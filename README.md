@@ -10,12 +10,7 @@ DAK is an experimental x86-64 operating-system project. It separates four respon
 
 ## System at a glance
 
-- **Kernel foundation:** Limine-based x86-64 Stage 1 validates the firmware handoff and Boot Info v1, initializes the early physical-frame path, allocates and clears a 4 KiB frame, emits `DAK_BOOT_OK stage=1`, then halts.
-- **Native capability ledger:** a C11 implementation provides generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. This is a delivered subsystem, not evidence that process/syscall or device enforcement is complete.
-- **Reaper policy:** deterministic reference contracts describe startup, memory, scheduling, bounded IPC, capabilities, service lifecycle and additional core subsystem policy. Reference-policy success is not native kernel enforcement.
-- **Mora desktop:** a Qt 6 Widgets host-native application creates windows managed by the host operating system. It is not a kernel compositor, kernel-owned desktop or session launched by the current Stage 1 kernel.
-- **Host hardware adapters:** optional native host-side components cover Windows GPU telemetry, bounded device controls, gamepad input, WASAPI routing and selected ONNX inference providers. They execute in the host application, not in kernel mode.
-- **Reference preview:** a local browser demonstration remains available for UI exploration. It is not a native compositor and does not execute external commands.
+The four authoritative upstream source checkouts are pinned by exact Git commits under `ecosystem/`. The separate `projects/` trees are DAK-owned integration and compatibility snapshots: they preserve host-specific adapters and release inputs, are not upstream mirrors, and are not overwritten by submodule synchronization. Each upstream checkout retains its own Git history and license. Host binaries remain user-space artifacts, never kernel binaries.
 
 ## Architecture and authority
 
@@ -28,7 +23,7 @@ DAK is an experimental x86-64 operating-system project. It separates four respon
 
 The kernel is the intended authority for hardware-visible system state. A policy decision is not an authorization by itself; admission, resource reservation, native effect execution and completion evidence must remain separate.
 
-## Build and verify
+The four upstream repositories are pinned under `ecosystem/` by `federation/repositories.v2.json`; DAK-local snapshots under `projects/` remain a distinct compatibility layer.
 
 **Baseline requirements:** Linux x86-64 for the ISO workflow, CMake 3.21+, GCC/binutils and the tools listed by the boot scripts. QEMU is required for virtual boot verification; OVMF is additionally required for UEFI testing. Qt 6 Widgets is optional for the host-native Mora desktop.
 
@@ -52,7 +47,25 @@ Run the BIOS/UEFI QEMU smoke test (provide OVMF firmware paths for UEFI):
 bash boot/test-qemu.sh --iso build/DAK-Stage1-x86_64.iso
 ```
 
-Build the ecosystem preview image:
+The ISO is content-sized. It is not artificially padded to 4 GiB: empty padding would only enlarge the download and would not add a filesystem, applications or missing OS functionality. A true multi-gigabyte desktop OS image depends on the native runtime layers still on the roadmap.
+
+## Boot status — important boundary
+
+Stage 1 has passed QEMU BIOS and UEFI boot verification. The kernel validates the firmware handoff, initializes one 4 KiB physical frame, prints DUCKOS_BOOT_OK stage=1 and halts. It does not yet start processes, a service manager, filesystem, user mode or the Mora compositor. The bundled Mora shell runs separately in the host browser from the ISO payload; it is not launched by the current kernel.
+
+This release is therefore a bootable kernel foundation plus an offline ecosystem payload, not yet a complete installable desktop operating system. No physical hardware qualification or Secure Boot claim is made.
+
+## Source federation
+
+The canonical upstream checkout topology is defined in `federation/repositories.v2.json`. Initialize pinned sources with:
+
+    git submodule update --init --recursive
+
+Mora's four ecosystem panels are registered in federation/mora-workbenches.v1.json. Each project is user-space scoped: hardware tools remain read-only, audio processing is offline by default, and external process execution remains disabled in the browser shell.
+
+A pre-release Git snapshot is preserved on branch archive/pre-release-snapshot-2026-11-25.
+
+Requirements: CMake and a C++ toolchain. Qt 6 Widgets is optional; when unavailable, CMake reports the missing component and does not register `dak_desktop_native`.
 
 ```sh
 bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
@@ -62,7 +75,7 @@ Each script exposes its exact arguments through `--help`; see [boot tooling](boo
 
 ## What is not complete
 
-The current Stage 1 kernel does not start processes, a service supervisor, filesystem, user mode, driver runtime or Mora session. The following remain pending or unqualified: reusable virtual-memory/address-space management, process model, syscall ABI, kernel-enforced capability checks, scheduler and timer/IRQ paths, device/driver isolation, storage, network, graphics/audio stack, installer and a kernel-owned desktop session.
+DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The [system documentation](docs/README.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md), [architecture decisions](docs/adr/README.md), [mathematical invariant map](math/README.md) and [federation map](federation/repositories.v2.json) describe ownership, interfaces and evidence.
 
 Reaper service contracts for installers, packages, updates and drivers currently make plan-only decisions. They do not write disks, install packages, load drivers, touch firmware, issue DMA or switch boot slots. Host-side execution is not kernel enforcement.
 
@@ -128,4 +141,46 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), [engineering governance](docs/ENGINEERI
 
 **License status:** the DAK repository has no root-level `LICENSE` file or project-wide license grant. Public visibility does not grant redistribution rights. Federated projects retain their own licenses; do not relicense or redistribute their contents beyond those grants. See [licensing status](docs/LICENSING_STATUS.md).
 
-**Build the foundation before the spectacle. Keep policy separate from enforcement. Keep the host desktop distinct from the kernel.**
+## Contribute
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+
+```sh
+git submodule update --init --recursive
+```
+
+The peer projects remain separate repositories with independent ownership, licenses, contracts and release cycles:
+
+- [Reaper](https://github.com/Ivan-VHS/Reaper)
+- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki)
+- [OPlague](https://github.com/Ivan-VHS/OPlague)
+- [VentuSample](https://github.com/Ivan-VHS/VentuSample)
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Bootable image](docs/BOOTABLE_IMAGE.md)
+- [Core subsystem MVP](docs/CORE_MVP_V1.md)
+- [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md)
+- [Project evolution ladder](docs/PROJECT_EVOLUTION_LADDER.md)
+- [Native Reaper integration](docs/REAPER_INTEGRATION.md)
+- [Documentation index](docs/README.md)
+
+The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
+
+## License and legal status
+
+No LICENSE file or license declaration is present at the repository root. Do not assume MIT, Apache-2.0 or redistribution rights. A license must be selected and approved by the rights holder before distribution.
+
+Do not redistribute bundled or third-party materials outside the applicable license grants. A Git submodule pin records a source revision; it does not change ownership or license terms.
+
+## Licensing and attribution
+
+The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v2.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
+
+The Dak root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for Dak-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
+
+## Engineering rule
+
+Describe behavior from source, tests, schemas, build output and CI evidence. A catalogue or roadmap is not proof of implementation. Browser preferences are not kernel enforcement; PE inspection is not process execution; a checksum is not proof of authorship.
