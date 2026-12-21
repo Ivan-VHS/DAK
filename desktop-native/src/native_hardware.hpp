@@ -16,10 +16,27 @@ struct ComputeAdapterSample {
     std::uint64_t shared_budget_bytes = 0;
     bool local_memory_available = false;
     bool shared_memory_available = false;
+    bool nvml_available = false;
+    bool nvml_gpu_utilization_available = false;
+    bool nvml_memory_utilization_available = false;
+    double nvml_gpu_utilization_percent = -1.0;
+    double nvml_memory_utilization_percent = -1.0;
+    bool nvml_temperature_available = false;
+    std::uint32_t nvml_temperature_celsius = 0;
+    bool nvml_power_available = false;
+    std::uint32_t nvml_power_milliwatts = 0;
+    bool nvml_graphics_clock_available = false;
+    std::uint32_t nvml_graphics_clock_mhz = 0;
+    bool nvml_memory_clock_available = false;
+    std::uint32_t nvml_memory_clock_mhz = 0;
+    bool nvml_memory_available = false;
+    std::uint64_t nvml_memory_total_bytes = 0;
+    std::uint64_t nvml_memory_used_bytes = 0;
 };
 
 struct ComputeSample {
     bool supported = false;
+    bool nvml_available = false;
     bool gpu_counter_available = false;
     bool npu_counter_available = false;
     double gpu_engine_percent = -1.0;
