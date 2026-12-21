@@ -29,6 +29,28 @@ add_library(dak_kaskad_k3 STATIC
 target_include_directories(dak_kaskad_k3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/pytyliki-k3")
 set_target_properties(dak_pytyliki_processor dak_kaskad_k3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# MEMENTO owns RIFT record semantics and Capsule persistence. Keep the upstream
+# C11 implementation as a bounded, local-only mobile adapter.
+add_library(dak_memento_rift STATIC
+    third_party/memento-rift/src/rift.c
+    third_party/memento-rift/src/capsule.c
+    third_party/memento-rift/include/memento/rift.h
+)
+target_include_directories(dak_memento_rift PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/memento-rift/include"
+)
+set_target_properties(dak_memento_rift PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(UNIX)
+    target_link_libraries(dak_memento_rift PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak_memento_rift PRIVATE /W4 /sdl /utf-8)
+else()
+    target_compile_options(dak_memento_rift PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 add_subdirectory(
     "${DAK_REPOSITORY_ROOT}/projects/reaper"
     "${CMAKE_CURRENT_BINARY_DIR}/reaper"
@@ -150,4 +172,16 @@ if(DAK_CONTINUUM_BUILD_TESTS AND NOT ANDROID)
     )
     target_link_libraries(dak_ventusample_adapter_tests PRIVATE dak_ventusample_adapter)
     add_test(NAME dak-ventusample-offline-preview COMMAND dak_ventusample_adapter_tests)
+
+    add_executable(dak_memento_rift_tests
+        third_party/memento-rift/tests/test_rift.c
+    )
+    target_link_libraries(dak_memento_rift_tests PRIVATE dak_memento_rift)
+    add_test(NAME dak-memento-rift-contracts COMMAND dak_memento_rift_tests)
+
+    add_executable(dak_memento_capsule_tests
+        third_party/memento-rift/tests/test_capsule.c
+    )
+    target_link_libraries(dak_memento_capsule_tests PRIVATE dak_memento_rift)
+    add_test(NAME dak-memento-capsule-persistence COMMAND dak_memento_capsule_tests)
 endif()

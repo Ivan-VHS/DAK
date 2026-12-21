@@ -25,6 +25,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +38,7 @@ private val Signal = Color(0xFFD75B50)
 private val Amber = Color(0xFFD3A45E)
 private val Muted = Color(0xFF9A9DA5)
 
-private data class Module(val title: String, val status: String, val detail: String)
+private data class Module(val title: String, val status: String, val detail: String, val url: String? = null)
 private val modules = listOf(
     Module("COMMAND", "HOST DISCONNECTED", "Command routing is unavailable until the trusted DAK host is installed and grants a scoped capability. No shell is exposed by this preview."),
     Module("ARCHIVE", "LOCAL SHELL", "Archive navigation is prepared. File access will use Android's user-selected document picker and scoped URI permissions."),
@@ -49,8 +50,14 @@ private val modules = listOf(
     Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
     Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
     Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution."),
-    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host."),
-    Module("CHRONO-SYNAPSE", "OPT-IN LOCAL MOTION", "Foreground-only accelerometer and gyroscope magnitudes in a bounded memory ring. No text, keys, coordinates, persistence, network or telemetry.")
+    Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host.", "https://github.com/Ivan-VHS/VentuSample"),
+    Module("PYTYLIKI WORKBENCH", "READ-ONLY HOST SNAPSHOT", "Pytyliki currently supplies logical CPU topology and memory totals through its public C API. Benchmark plans, utilization sampling and temperature readings are not part of this mobile adapter.", "https://github.com/Ivan-VHS/Pytyliki"),
+    Module("OPLAGUE INSPECTOR", "READ-ONLY IMPORT PENDING", "OPlague owns device inventory and driver lifecycle. DAK accepts only a typed read-only evidence summary today; the Android content importer, package signature verification and all device-changing operations remain disabled.", "https://github.com/Ivan-VHS/OPlague"),
+    Module("KASKAD WORKBENCH", "BOUNDED K3 INT64", "Evaluate canonical K3 integer notation with exact signed-int64 arithmetic. Full arbitrary-precision research, proof records and claim review remain in the Kaskad project.", "https://github.com/Ivan-VHS/Kaskad"),
+    Module("MEMENTO POCKET", "NATIVE RIFT + CAPSULE", "Create tasks, memos and alerts in the Android app-private directory using MEMENTO's upstream C11 RIFT and Capsule implementation. Records persist locally; there is no cloud sync or push delivery."),
+    Module("YNIFED DECISIONS", "CANONICAL WORKSPACE LINK", "Open Ynifed's authoritative decision and evidence workspace. DAK does not duplicate the decision database or pretend the current project catalogue preview is a full mobile Workbench.", "https://github.com/Ivan-VHS/Ynifed"),
+    Module("SAM / GATEHOUSE", "POLICY REFERENCE ONLY", "Review the canonical merge-policy project. This mobile surface does not connect to GitHub checks, request auto-merge, merge pull requests or modify repository protection.", "https://github.com/Ivan-VHS/SAM"),
+    Module("KUNGEN HANDBOOK", "READ-ONLY CURRICULUM", "Open the published Kungen Handbook for its curriculum, technique references and learning paths. DAK does not fork or silently edit the canonical curriculum.", "https://ivan-vhs.github.io/Kungen/")
 )
 
 class MainActivity : ComponentActivity() {
@@ -74,6 +81,7 @@ class MainActivity : ComponentActivity() {
             if (snapshot != null) {
                 AnthemHome(
                     initialSnapshot = snapshot,
+                    mementoStorePath = getFileStreamPath("memento.rift").absolutePath,
                     onK3Evaluate = { word ->
                         val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
                         evaluation to state.snapshot()
@@ -182,6 +190,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
+    mementoStorePath: String,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
     onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit,
@@ -204,6 +213,7 @@ private fun AnthemHome(
     var chronoSnapshot by remember { mutableStateOf(ChronoSynapseSnapshot.inactive()) }
     var chronoMessage by remember { mutableStateOf("SESSION DISABLED") }
     val systemDensity = LocalDensity.current
+    val uriHandler = LocalUriHandler.current
     CompositionLocalProvider(
         LocalDensity provides systemDensity.copy(fontScale = systemDensity.fontScale * 2f)
     ) {
@@ -274,6 +284,14 @@ private fun AnthemHome(
                 }
             } else {
                 Text(selected!!.detail, color = Color(0xFFE1DFD9), fontSize = 14.sp, lineHeight = 20.sp)
+                selected!!.url?.let { target ->
+                    Button(
+                        onClick = { uriHandler.openUri(target) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("OPEN CANONICAL PROJECT")
+                    }
+                }
                 Spacer(Modifier.height(16.dp))
                 if (selected!!.title == "FIELD NOTES") {
                     OutlinedTextField(
@@ -517,7 +535,13 @@ private fun AnthemHome(
                     }
                     ventuError?.let { Text(it, color = Signal, fontSize = 11.sp) }
                 }
-                Spacer(Modifier.weight(1f))
+                if (selected!!.title == "MEMENTO POCKET") {
+                    MementoPocketScreen(
+                        storagePath = mementoStorePath,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (selected!!.title != "MEMENTO POCKET") Spacer(Modifier.weight(1f))
                 Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) {
                     Text("RETURN TO MODULES")
                 }

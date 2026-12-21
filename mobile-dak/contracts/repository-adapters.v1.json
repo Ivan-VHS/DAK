@@ -1,6 +1,6 @@
 {
   "contract": "dak-anthem.adapters.v1",
-  "version": 1,
+  "version": 2,
   "adapters": [
     {
       "id": "reaper.policy",
@@ -44,9 +44,23 @@
       "id": "oplague.evidence",
       "repository": "Ivan-VHS/OPlague",
       "capability": "oplague.evidence.inspect",
-      "status": "typed-read-only-summary-adapter-implemented-platform-importer-pending",
+      "status": "typed-read-only-native-adapter-implemented-importer-pending",
       "implementation": "mobile-dak/native/src/repository_adapters.c",
-      "api": "dak_continuum_publish_oplage_snapshot"
+      "api": "dak_continuum_publish_oplage_snapshot",
+      "scope": [
+        "accept only an already parsed schema-v1 summary",
+        "require read_only_source = true",
+        "bound device count to 10,000 and audited packages to 256",
+        "reconcile device status counts and package validity counts",
+        "publish source digest, inspected byte total and item count"
+      ],
+      "not_provided": [
+        "Android content-URI importer and OPlague schema parser",
+        "source digest recomputation at the platform import boundary",
+        "publisher certificate or package signature verification",
+        "driver installation, extraction, loading or execution",
+        "device-changing operations"
+      ]
     },
     {
       "id": "ventusample.assets",
@@ -89,6 +103,74 @@
         "arbitrary precision",
         "full Kaskad mathematical corpus execution",
         "proof-assistant functionality"
+      ]
+    },
+    {
+      "id": "memento.rift",
+      "repository": "Ivan-VHS/MEMENTO",
+      "status": "native-local-rift-capsule-adapter-implemented",
+      "implementation": [
+        "mobile-dak/native/third_party/memento-rift/src/rift.c",
+        "mobile-dak/native/third_party/memento-rift/src/capsule.c",
+        "mobile-dak/android/app/src/main/cpp/memento_pocket_jni.cpp",
+        "mobile-dak/android/app/src/main/java/org/ivanvhs/dakanthem/MementoPocket.kt"
+      ],
+      "api": "RIFT C11 workspace API + Capsule v1 persistence",
+      "source_revision": "ce6f4eac4855f04ec2aea53fbaa806858837c113fbb79c1d02c549b0987c630c",
+      "scope": [
+        "create and list task, memo and alert records",
+        "priority and optional relative deadline",
+        "active, archived and crystallized lifecycle transitions",
+        "private app-local Capsule persistence with checksum validation",
+        "fail-closed load for corrupt or unsupported workspace data"
+      ],
+      "not_provided": [
+        "cloud synchronization or multi-device conflict resolution",
+        "Android notification scheduling or push delivery",
+        "thread graph and advanced MEMENTO visualization",
+        "cross-process or cross-device shared storage"
+      ]
+    },
+    {
+      "id": "ynifed.reference",
+      "repository": "Ivan-VHS/Ynifed",
+      "status": "canonical-repository-link-only",
+      "implementation": "mobile-dak/contracts/ecosystem-catalog.v1.json",
+      "scope": [
+        "open the authoritative Ynifed repository from the DAK app catalogue"
+      ],
+      "not_provided": [
+        "native decision database",
+        "Ynifed Workbench mobile UI",
+        "decision writes, sync or proof execution"
+      ]
+    },
+    {
+      "id": "sam.gatehouse",
+      "repository": "Ivan-VHS/SAM",
+      "status": "policy-reference-only",
+      "implementation": "mobile-dak/contracts/ecosystem-catalog.v1.json",
+      "scope": [
+        "open the canonical SAM/Gatehouse repository as a reference"
+      ],
+      "not_provided": [
+        "authenticated GitHub checks or review evidence",
+        "merge queue mutation or auto-merge request",
+        "pull request merge or branch protection changes"
+      ]
+    },
+    {
+      "id": "kungen.handbook",
+      "repository": "Ivan-VHS/Kungen",
+      "status": "published-handbook-link-only",
+      "implementation": "mobile-dak/contracts/ecosystem-catalog.v1.json",
+      "scope": [
+        "open the published Kungen Handbook in a browser"
+      ],
+      "not_provided": [
+        "offline curriculum mirror",
+        "training progress synchronization",
+        "native curriculum editor or authoritative curriculum writes"
       ]
     }
   ],
