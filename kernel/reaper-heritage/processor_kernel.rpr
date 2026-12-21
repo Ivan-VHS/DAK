@@ -2,6 +2,9 @@
 # These functions are deterministic policy models. They do not switch contexts,
 # program CPU registers, map physical memory, execute IRQ handlers or patch code.
 
+import "kernel_runtime.rpr" as runtime
+import "kernel_ipc.rpr" as ipc
+
 craft kernel_state_valid(state) {
     yield state == "boot" or state == "idle" or state == "active" or state == "diagnostic" or state == "degraded" or state == "halted"
 }
@@ -158,5 +161,38 @@ assert(kernel_patch_decision(1, 4096, true, true, true, true, 1, 0) == "defer-un
 assert(kernel_patch_decision(1, 4096, true, true, true, true, 0, 1) == "defer-until-quiescent", "patch allowed a device-owned DMA buffer")
 assert(kernel_patch_decision(1, 4096, true, true, true, true, 0, 0) == "commit-verified-inactive-bank-policy-only", "verified safe-point update was rejected")
 assert(kernel_patch_decision(1, 4096, true, false, true, true, 0, 0) == "reject-signature", "unsigned update accepted")
+
+export craft processor_kernel_service_profile() {
+    yield [
+        "reaper.kernel.service-profile.v1",
+        ["elf64-user-image-admission", "syscall-admission", "bounded-ipc"],
+        ["ELF64", "x86_64", "DABI64", "ring3"],
+        ["capability-checked", "single-producer-single-consumer", "release-acquire"],
+        [2, 64, 256],
+        ["policy-validation", "native-c11-transport"]
+    ]
+}
+
+export craft processor_kernel_image_admit(image, user_limit) {
+    yield runtime["kernel_runtime_image_decision"](image, user_limit)
+}
+
+export craft processor_kernel_syscall_admit(request, grants, in_interrupt, last_sequence, user_limit) {
+    yield runtime["kernel_runtime_syscall_admit"](
+        request, grants, in_interrupt, last_sequence, user_limit
+    )
+}
+
+export craft processor_kernel_ipc_channel_create(channel_id, sender_pid, receiver_pid, capacity) {
+    yield ipc["kernel_ipc_channel_make"](channel_id, sender_pid, receiver_pid, capacity)
+}
+
+export craft processor_kernel_ipc_send(channel, message, grants) {
+    yield ipc["kernel_ipc_send"](channel, message, grants)
+}
+
+export craft processor_kernel_ipc_receive(channel, receiver_pid, grants) {
+    yield ipc["kernel_ipc_receive"](channel, receiver_pid, grants)
+}
 
 emit "SELFHOST_PROCESSOR_KERNEL_OK"

@@ -1,67 +1,109 @@
-# DAK Desktop — native host shell and browser demonstration
+# DAK / MORA — Native Desktop
 
-**Project:** Ivan-VHS/DAK  
-**Architecture and engineering direction:** Ivan-VHS  
-**OS owner:** DAK
-**Policy language:** Reaper (language/toolchain dependency)  
-**Native host UI adapter:** Qt 6 Widgets / C++17  
-**Browser demo:** `desktop/demo/index.html`
+**Product:** DAK  
+**Desktop shell:** MORA  
+**Native host UI:** Qt 6 Widgets / C++20  
+**Implementation:** `desktop-native/`  
+**Status:** implemented host-native shell; kernel-owned desktop session remains a separate milestone.
 
-## Architecture boundaries
+MORA is the native desktop shell for DAK. It owns the host desktop presentation, the application catalogue, workspace selection and the launch hand-off to bounded native panels and allowlisted application processes.
 
-DAK owns the desktop and mobile operating-system source. Reaper is used as the policy language; it does not own the DAK desktop or the operating system. DAK Desktop currently contains three separately verified layers:
+## Composition
 
-1. **Native host desktop.** The Qt 6 application creates separate top-level windows, uses the host OS window manager for focus and input routing, and persists local shell preferences. It is a native application on the host OS, not a kernel-launched DAK session.
-2. **DAK policy layer written in Reaper.** DAK-owned `.rpr` modules validate workspace IDs, density profiles, window modes/actions, user-session scope, geometry, window counts, focus targets and versioned session snapshots. They do not allocate kernel surfaces, route hardware input or enforce process isolation. The new cross-platform contracts live under `policy/specs/ui/` and are tested by `policy/tests/cross_platform_shell_v1.rpr`.
-3. **HTML demo.** `desktop/demo/index.html` is a dependency-free interactive visual reference. It offers navigation, app discovery, movable demo windows, local notes and workspace presets. It does not run host commands, install packages, open arbitrary filesystem paths or launch processes. Resource/device values are labelled demo data.
+The native desktop follows the supplied hand-drawn composition:
 
-The x86_64 Stage 1 boot path remains unchanged. It does not launch Qt, browser content, application processes or a kernel compositor.
+1. **Top system bar** — DAK Start, MORA identity, workspace selector, global app search, notification entry, quick settings and live local clock.
+2. **Left app rail** — a compact two-column grid of up to eight workspace-specific shortcuts. Tiles resolve stable IDs from the canonical application catalogue.
+3. **Central workspace** — a quiet working canvas with a contextual greeting and direct entry points into common tasks.
+4. **Right Orbit rail** — app-catalogue summary, category distribution, quick-start actions and a clear session/runtime status.
+5. **Bottom dock** — Start, pinned first-party apps and a live display/Continuum status line.
 
-## Build the native host desktop
+The composition adapts its pinned app set to four independent workspaces:
 
-Requirements: CMake 3.21+, a C++17 compiler and Qt 6.4 Widgets.
+| Workspace | Purpose | Shortcut |
+|---|---|---|
+| Home | Everyday apps and personal workspace | `Alt+1` |
+| Studio | Reaper, VentuSample and engineering tools | `Alt+2` |
+| Play | Illidia, GameCharager and gaming tools | `Alt+3` |
+| System | Settings, security, recovery and diagnostics | `Alt+4` |
+
+The selected workspace is persisted in the user's Qt settings. Workspace switching changes the visible shortcut arrangement; it does not grant privileges or change the active security context.
+
+## Native interactions
+
+- **Start / app catalogue:** searchable native dialog with category filters, catalogue descriptions and explicit maturity states.
+- **Global search:** enter an app name or description and open the matching catalogue results.
+- **Pinned shortcuts and dock:** launch the selected built-in native panel or a configured external workbench.
+- **Quick settings:** displays the host display resolution, DPI and detected display count; provides full-screen and SetupUP entry points.
+- **Notifications:** presents the local notification entry point. It does not invent events; application-to-shell event forwarding is required before system notifications can appear here.
+- **Clock:** updates from the host system clock.
+- **Keyboard:** `Ctrl+K` or `Ctrl+Space` opens Start; `F11` toggles full-screen; `Ctrl+Q` quits the host desktop.
+
+The right-side catalogue bars count real entries in the loaded application catalogue. Display details are read from the active Qt screen. CPU and memory are displayed only when a provider has published those fields into the Continuum snapshot.
+
+## Application and process boundaries
+
+The shell consumes `mora/apps.json`, `catalogs/preinstalled-applications.v1.json`, `catalogs/native-launchers.v1.json` and the workbench federation catalogue through the existing `ApplicationCatalog`.
+
+Built-in native actions are routed to `NativeApps`. External processes are launched through `ApplicationLauncher`, which resolves the configured executable and working directory within the DAK package and uses a fixed program/argument list through `QProcess`. The shell does not interpret arbitrary command strings or run a shell to launch applications.
+
+Catalogue presence is not treated as proof that a complete application is implemented. The UI distinguishes built-in native panels, configured launchable processes and entries that remain specifications or prototypes.
+
+## Visual system
+
+MORA uses a warm editorial palette:
+
+| Role | Token | Value |
+|---|---|---|
+| Desktop canvas | Linen | `#F6F0E8` |
+| Main surface | Ivory | `#FBF7F1` |
+| Raised surface | Sand | `#EFE3D6` |
+| Secondary raised surface | Champagne | `#E5D1BC` |
+| Main text | Espresso | `#2D211B` |
+| Secondary text | Cocoa | `#5C4539` |
+| Muted text | Taupe | `#8B7668` |
+| Primary accent | Deep clay | `#B96F5D` |
+| Soft selection | Blush | `#F4D8CE` |
+| Divider | Warm line | `#D9C9BA` |
+| Success | Muted olive | `#64765E` |
+
+The implementation uses local Qt widgets and system fonts. It does not require a browser engine, WebView, CDN or remote font download.
+
+## Build and verify
+
+Requirements: CMake 3.21+, C++20 compiler and Qt 6.4+ Widgets.
+
+Linux:
 
 ```sh
-cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
-cmake --build build/dak-native --target dak_desktop_native --parallel
-ctest --test-dir build/dak-native --output-on-failure -R dak-native-desktop-smoke
+cmake -S desktop-native -B build/desktop -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/desktop --parallel 2
+ctest --test-dir build/desktop --output-on-failure
+./build/desktop/duckos-desktop --root "$PWD"
 ```
 
-Run `build/dak-native/dak_desktop_native` (use the matching configuration output directory on Windows). The target is optional if Qt 6 Widgets is not installed; CMake reports the target as skipped rather than claiming a native build succeeded.
+Windows (Visual Studio 2022 x64):
 
-The native smoke test checks navigation and creation of separate top-level host windows. It does not test a DAK kernel compositor or target-OS input drivers.
+```powershell
+cmake -S desktop-native -B build/desktop -A x64 -DBUILD_TESTING=ON
+cmake --build build/desktop --config Release --parallel
+ctest --test-dir build/desktop -C Release --output-on-failure
+.\build\desktop\Release\duckos-desktop.exe --root $PWD
+```
 
-## Run the HTML demo
+The native layout contract is checked by the `native-desktop-layout` CTest case using the offscreen Qt platform. The smoke/layout tests validate host UI construction; a real Windows window, DPI awareness and multi-monitor behavior require the separate qualification procedure in `docs/NATIVE_DESKTOP_QUALIFICATION.md`.
 
-Open `desktop/demo/index.html` directly in a modern browser. It has no external dependencies and works offline. Sample device/resource values are illustrative. The local note editor writes only to browser storage.
+## Architecture boundary
 
-Keyboard: `Ctrl+K` opens a Reaper panel, `Ctrl+1/2/3` select Home/Apps/Workspaces, and `Escape` closes the top demo window.
+The Qt desktop is a native **host application**. The host OS currently owns top-level window creation, focus and input routing. This implementation is not started by the DAK Stage 1 kernel and does not prove a kernel-owned compositor, user process model, syscall boundary, desktop IPC transport or target-OS driver stack.
 
-## Native shell backend
+The DAK kernel boot path, native contracts, Reaper policy, host-native MORA desktop and browser reference UI are separate layers. A successful host desktop build must never be presented as a completed kernel desktop session.
 
-The Qt shell panels are backed by the reusable C++17 `dak_shell_backend` module. It is compiled and tested independently of Qt, so local file/process/snapshot/PE/clipboard/notification/profile services remain testable on build agents without a GUI toolkit.
-
-The native panels now cover bounded file search, host diagnostics and process inventory, user-confirmed snapshots and rollback, PE/DLL inspection, explicit EXE launch, local privacy settings, manual clipboard vault, local notification centre, deterministic allowlisted terminal/assistant commands, telemetry CSV import, window tiling, and persisted audio/gamepad/workspace preferences. Each panel is a Qt host application surface; it does not grant kernel or driver privileges.
-
-See [DAK Native Shell Backend v1](DAK_SHELL_BACKEND.md) for the API map, limits, build gates and non-claims.
-
-## DAK desktop and mobile policy
-
-The shared MORA, desktop-session and mobile-app policy is documented in [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md). All OS-specific source and tests stay in DAK; Reaper remains the language/toolchain implementation.
-
-## Reaper contracts
-
-The Reaper policy is imported by `contract_tests.rpr` and exercised by tree-walk and VM CI jobs. It rejects unknown workspaces/profiles/actions, privileged machine scope, invalid window geometry, excess windows and invalid session snapshots.
-
-## Authoring and design standard
-
-This work applies the Ivan-VHS engineering style: explicit contracts, bounded inputs, deterministic policy functions, readable `craft` names, narrow responsibilities and evidence-based maturity claims. The interface uses Imperial Noir & Glass: near-black surfaces, restrained warm gold, monochrome typography, thin borders and reduced-motion support.
-
-**Architecture and engineering credit: Ivan-VHS.** Toolkit and peer-project licenses remain separate and must be respected.
+For backend API limits and safety guarantees, see [DAK Native Shell Backend](DAK_SHELL_BACKEND.md). For the consolidated product specification, see [MORA Shell Specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md). For real-window/DPI qualification, see [Native Desktop Qualification](NATIVE_DESKTOP_QUALIFICATION.md).
 
 
-## Native host hardware services
+## Reaper Studio integration
 
-The separate `desktop-native/` target owns Windows host adapters for per-adapter DXGI process-memory budgets, PDH GPU/NPU engine counters, SetupAPI safe-class device state changes, XInput/DirectInput controller polling, MMDevice/WASAPI PCM routing, and local ONNX Runtime inference. The optional Windows build enables DirectML; ONNX Runtime 1.24+ plugin libraries can be user-selected for compatible GPU/NPU execution providers.
+The `reaper-workbench` launcher now opens the actual `projects/reaper/reaper_desktop.py` Studio entry point with the local Python reference runtime. It is not routed to the C17 `--capabilities` diagnostic command anymore. The launcher is a fixed `python-script` manifest entry; `ApplicationLauncher` verifies the script and working directory remain inside the DAK package, selects the host Python interpreter and starts it with `QProcess` without a shell. Reaper Studio's existing native Tk desktop provides the project explorer, editor, diagnostics, run output, language services and debug tooling described in the [Reaper IDE guide](../projects/reaper/docs/REAPER_IDE.md).
 
-These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
+Reaper Studio requires Python 3.10–3.12 and Tkinter on the host. The native C17 `reaper-c` target remains separately built and shipped as an experimental command-line tool; it is not presented as feature-equivalent to the Python reference runtime.

@@ -1,7 +1,10 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
+import { initializeSettingsCenter } from "./settings-center.js";
 import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
+import { createAetherWin03Markup, initializeAetherWin03Panel } from "./aether-win03.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -14,8 +17,20 @@ import {
   savePreferences,
   validateRecoverySnapshot
 } from "./core.js";
+import {
+  applyResolvedShellConfig,
+  createDefaultShellControlConfig,
+  detectShellEnvironment,
+  exportShellControlConfig,
+  loadShellControlConfig,
+  normalizeShellControlConfig,
+  resolveShellControlConfig,
+  saveShellControlConfig,
+  SHELL_CONTROL_FIELDS,
+  updateShellControlConfig
+} from "./shell-control.js";
 
-const DAK_ACCENT = "#FFD700";
+const DUCK_ACCENT = "#FFD700";
 
 const appDefinitions = {
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
@@ -24,6 +39,7 @@ const appDefinitions = {
   gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
   po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
   illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
+  potreby: { name: "Potreby", subtitle: "Авторский файтинг", color: DAK_ACCENT, glyph: "⚔" },
   unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
   sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
@@ -44,7 +60,8 @@ const appDefinitions = {
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
+  workspace: { name: "Control", subtitle: "Быстрые параметры среды", color: DAK_ACCENT, glyph: "⌘" },
+  settings: { name: "Настройки", subtitle: "13 системных доменов", color: DAK_ACCENT, glyph: "⚙" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
@@ -57,6 +74,124 @@ const appDefinitions = {
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
   "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
 };
+
+const EMBEDDED_PAGE_DEFINITIONS = Object.freeze({
+  workspace: {
+    title: "Mora — рабочее пространство",
+    label: "Главное рабочее пространство",
+    path: "../../index.html",
+    description: "Единая домашняя страница Mora и подключённые рабочие проекты."
+  },
+  "desktop-preview": {
+    title: "DAK · Mora Desktop",
+    label: "DAK Desktop preview",
+    path: "../../desktop/index.html",
+    description: "Предпросмотр оболочки DAK Desktop. Демонстрационные показатели не являются телеметрией компьютера."
+  },
+  "newsroom-page": {
+    title: "Вечерний курьер · Duck",
+    label: "Вечерний курьер",
+    path: "../../desktop/newsroom/index.html",
+    description: "Встроенная новостная лента Duck на основе настроенных RSS/Atom-источников."
+  },
+  "desktop-demo": {
+    title: "DAK Desktop — preview",
+    label: "DAK Desktop concept",
+    path: "../desktop-demo/index.html",
+    description: "Отдельная концепция рабочего стола DAK."
+  },
+  "mora-home": {
+    title: "Mora OS — рабочий стол и приложения",
+    label: "Mora Home concept",
+    path: "../desktop-demo/mora-home.html",
+    description: "Крупноформатный концепт домашнего экрана Mora."
+  },
+  "ecosystem-portal": {
+    title: "Ivan-VHS — Systems Ecosystem",
+    label: "Systems Ecosystem",
+    path: "../portal/site/index.html",
+    description: "Обзор архитектуры и семейства проектов Ivan-VHS."
+  },
+  "project-portal": {
+    title: "Ivan-VHS Portal — Unified Flow",
+    label: "Unified Flow portal",
+    path: "../../portal/index.html",
+    description: "Портал владения проектами, интеграционных контрактов и релизов."
+  },
+  "mobile-companion": {
+    title: "DAK ANTHEM",
+    label: "DAK Mobile",
+    path: "../../mobile-dak/index.html",
+    description: "Сенсорная мобильная оболочка-компаньон DAK."
+  },
+  anthem: {
+    title: "IVAN-VHS / DAK ANTHEM",
+    label: "DAK Anthem",
+    path: "../../mobile-dak/blackline.html",
+    description: "Отдельный экран DAK Anthem с локальным хост-адаптером."
+  },
+  "hardware-suite": {
+    title: "DAK Hardware Performance Suite",
+    label: "Hardware Performance Suite",
+    path: "../../mora/hardware/index.html",
+    description: "Панель аппаратной производительности; доступность реальных датчиков зависит от native host."
+  },
+  "budget-planner": {
+    title: "500 UAH — бюджетный симулятор",
+    label: "Ka-bon · бюджет 500 грн",
+    path: "../../projects/pytyliki/docs/resource-allocation-500-uah.html",
+    description: "Интерактивный калькулятор распределения тестового бюджета. Это локальная модель, а не подключение к банку."
+  },
+  "control-center": {
+    title: "DAK · System Control Center",
+    label: "System Control Center",
+    path: "../../control-center/index.html",
+    description: "Каталог системных компонентов и инженерных слоёв DAK."
+  }
+});
+
+function embeddedPageMarkup(pageId, includePicker = false) {
+  const page = EMBEDDED_PAGE_DEFINITIONS[pageId] || EMBEDDED_PAGE_DEFINITIONS["desktop-preview"];
+  const options = Object.entries(EMBEDDED_PAGE_DEFINITIONS).map(([id, entry]) =>
+    '<option value="' + id + '"' + (id === pageId ? " selected" : "") + '>' + entry.label + '</option>'
+  ).join("");
+  return '<section class="embedded-page-panel">' +
+    (includePicker
+      ? '<div class="embedded-page-toolbar"><label class="embedded-page-picker">Встроенный экран<select data-embedded-page-select>' + options + '</select></label><span class="embedded-page-hint">Локальные страницы DAK · без отдельного окна браузера</span></div>'
+      : '<div class="embedded-page-toolbar"><span class="embedded-page-current">' + page.label + '</span><span class="embedded-page-hint">Встроенное приложение Mora</span></div>') +
+    '<iframe class="embedded-page-frame" data-embedded-page-frame src="' + page.path + '" title="' + page.title + '" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>' +
+    '<p class="embedded-page-status" data-embedded-page-status>' + page.description + '</p>' +
+    '</section>';
+}
+
+function initializeEmbeddedPagePanel(appWindow) {
+  const frame = appWindow.querySelector("[data-embedded-page-frame]");
+  const selector = appWindow.querySelector("[data-embedded-page-select]");
+  const status = appWindow.querySelector("[data-embedded-page-status]");
+  if (!frame) return;
+
+  const loadPage = (pageId) => {
+    const page = EMBEDDED_PAGE_DEFINITIONS[pageId];
+    if (!page) return;
+    frame.title = page.title;
+    if (frame.getAttribute("src") !== page.path) frame.setAttribute("src", page.path);
+    if (status) status.textContent = page.description;
+  };
+
+  if (selector) {
+    selector.addEventListener("change", () => loadPage(selector.value));
+    loadPage(selector.value);
+  } else {
+    const pageId = Object.keys(EMBEDDED_PAGE_DEFINITIONS).find((id) =>
+      EMBEDDED_PAGE_DEFINITIONS[id].path === frame.getAttribute("src")
+    );
+    if (pageId) loadPage(pageId);
+  }
+
+  frame.addEventListener("load", () => {
+    if (status) status.textContent += " · Экран загружен внутри Mora.";
+  }, { once: true });
+}
 
 const concreteThumpSessions = new WeakMap();
 
@@ -76,14 +211,14 @@ const BLADE_CHANNELS = Object.freeze({
   favorites: { label: "Избранное", appIds: null },
   creation: {
     label: "Создание",
-    appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
+    appIds: ["cockos", "kavun", "moi", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
   },
-  games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
+  games: { label: "Игры", appIds: ["illidia", "potreby", "gamecharager", "mora-boost"] },
   media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
-  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
+  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe", "aether-win03"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "settings", "workspace", "provenance", "desktop", "mora-commons"]
   }
 });
 
@@ -113,14 +248,17 @@ let pendingIntentPlan = null;
 
 const LOCALE_KEY = "dakos.mora.locale.v1";
 const LOCALE_TEXT = {
-  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"35 ПРИЛОЖЕНИЙ И ИНСТРУМЕНТОВ", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
-  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"35 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
+  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"36 ПРИЛОЖЕНИЙ И ИНСТРУМЕНТОВ", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
+  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"36 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
 };
 function readLocale() {
   try { const value = localStorage.getItem(LOCALE_KEY); return value === "zh-CN" || value === "ru-RU" ? value : "ru-RU"; }
   catch { return "ru-RU"; }
 }
 let currentLocale = readLocale();
+let shellControlConfig = loadShellControlConfig();
+let shellControlEnvironment = detectShellEnvironment(window);
+let resolvedShellControl = resolveShellControlConfig(shellControlConfig, shellControlEnvironment);
 function applyChromeLocale() {
   document.documentElement.lang = currentLocale;
   document.documentElement.dir = getMoraDirection();
@@ -159,15 +297,17 @@ async function setLocale(locale) {
   return true;
 }
 
+let moraThemeDocument = null;
+
 function applyThemeDocument(themeDocument) {
   if (!themeDocument || themeDocument.schema !== "mora.theme.v1" ||
-      themeDocument.defaultPalette !== "duck") return;
-  const palette = themeDocument.palettes?.duck;
-  const materials = themeDocument.materials;
-  const motion = themeDocument.motion;
-  const shape = themeDocument.shape;
-  if (!palette || !materials || !motion || !shape) return;
+      !themeDocument.palettes || !themeDocument.shape || !themeDocument.motion) return false;
+  const mode = preferences.appearance.theme === "light" ? "light" : "dark";
+  const palette = themeDocument.palettes[mode];
+  if (!palette) return false;
   const root = document.documentElement;
+  root.dataset.theme = mode;
+  root.style.colorScheme = mode;
   const set = (key, value) => {
     if (typeof value === "string" && value.length > 0) root.style.setProperty(key, value);
   };
@@ -181,18 +321,11 @@ function applyThemeDocument(themeDocument) {
     const value = Number.parseInt(match[1], 16);
     return "rgba(" + ((value >> 16) & 255) + "," + ((value >> 8) & 255) + "," + (value & 255) + "," + alpha + ")";
   };
-  set("--mora-canvas", palette.canvas);
-  set("--mora-page", palette.page);
-  set("--mora-surface", palette.surface);
-  set("--mora-elevated", palette.elevated);
-  set("--mora-text", palette.text);
-  set("--mora-brand", palette.brand);
-  set("--mora-brand-hover", palette.brandHover);
-  set("--mora-border", palette.border);
-  set("--mora-selection", palette.selection);
-  set("--mora-danger", palette.danger);
-  set("--mora-secondary", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.secondary, 0, 1, 0.72) + ")");
-  set("--mora-muted", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.tertiary, 0, 1, 0.42) + ")");
+  // Shell theme/profile owns semantic colors through the MORA token cascade.
+  // The legacy theme document may still tune material response, shape and motion,
+  // but must not write inline palette values that would defeat MORA Light/Dark
+  // or the user's selected Classic/Tactical/Explorer/Sovereign profile.
+  void palette;
   set("--mora-glass-background", materialColor(materials.backgroundGlass, "rgba(7,7,7,.88)"));
   set("--mora-glass-content", materialColor(materials.contentGlass, "rgba(17,17,17,.88)"));
   set("--mora-glass-modal", materialColor(materials.modalGlass, "rgba(17,17,17,.94)"));
@@ -212,13 +345,15 @@ function applyThemeDocument(themeDocument) {
   set("--ease-snappy", motion.easing.snappy);
   set("--ease-strict", motion.easing.strict);
 }
+
 async function loadThemeDocument() {
   try {
     const response = await fetch("./theme.json", { cache: "no-cache", credentials: "same-origin" });
     if (!response.ok) return;
-    applyThemeDocument(await response.json());
+    const themeDocument = await response.json();
+    if (applyThemeDocument(themeDocument)) moraThemeDocument = themeDocument;
   } catch {
-    /* Built-in CSS tokens remain available for file:// and offline previews. */
+    /* Built-in CSS tokens remain available offline and in static previews. */
   }
 }
 function prefersReducedMotion() {
@@ -227,16 +362,184 @@ function prefersReducedMotion() {
      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 function applyPreferences() {
-  document.documentElement.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
-  document.documentElement.dataset.theme = "dak";
+  const root = document.documentElement;
+  root.dataset.theme = preferences.appearance.theme === "light" ? "light" : "dark";
+  root.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
+  root.classList.toggle("reduce-transparency", preferences.appearance.reducedTransparency);
+  root.dataset.density = preferences.appearance.density;
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   root.dataset.powerProfile = preferences.powerProfile;
+  if (moraThemeDocument) applyThemeDocument(moraThemeDocument);
 }
 
 function persistPreferences() {
   preferences = normalizePreferences(preferences);
   savePreferences(preferences);
   applyPreferences();
+  refreshShellControlEnvironment();
+}
+
+const SHELL_CONTROL_CHOICES = Object.freeze({
+  theme: [["auto", "Системная"], ["light", "MORA Light"], ["dark", "MORA Dark"]],
+  layout: [["auto", "Авто"], ["mobile", "Mobile"], ["tablet", "Tablet"], ["desktop", "Desktop"]],
+  density: [["auto", "Авто"], ["compact", "Компактная"], ["comfortable", "Комфортная"], ["relaxed", "Свободная"]],
+  navigation: [["auto", "Авто"], ["classic", "Классическая"], ["rail", "Боковая"], ["bottom", "Нижняя"]],
+  windowing: [["auto", "Авто"], ["single", "Одно окно"], ["tiled", "Плитка"], ["floating", "Свободные окна"]],
+  material: [["auto", "Авто"], ["glass", "Стекло"], ["matte", "Матовая"], ["solid", "Сплошная"]],
+  motion: [["system", "Система"], ["full", "Полная"], ["reduced", "Сниженная"]],
+  wallpaper: [["auto", "Авто"], ["xp", "XP Blue"], ["graphite", "Графит"], ["field", "Field"], ["minimal", "Чистая"]],
+  icons: [["auto", "Авто"], ["classic", "Классика"], ["outline", "Контур"], ["solid", "Заливка"], ["minimal", "Минимум"]],
+  typography: [["auto", "Авто"], ["compact", "Компактная"], ["standard", "Стандарт"], ["large", "Крупная"]],
+  windowChrome: [["auto", "Авто"], ["classic", "Классическая"], ["minimal", "Минимальная"], ["compact", "Компактная"]],
+  dockPosition: [["auto", "Авто"], ["bottom", "Снизу"], ["left", "Слева"], ["right", "Справа"], ["top", "Сверху"]],
+  dockSize: [["auto", "Авто"], ["compact", "Маленькая"], ["standard", "Стандарт"], ["large", "Крупная"]],
+  inputMode: [["auto", "Авто"], ["touch", "Сенсор"], ["pointer", "Указатель"], ["hybrid", "Смешанный"]]
+});
+
+const SHELL_FIELD_LABELS = Object.freeze({
+  theme: "Тема",
+  layout: "Компоновка",
+  density: "Плотность",
+  navigation: "Навигация",
+  windowing: "Окна",
+  material: "Материалы",
+  motion: "Движение",
+  wallpaper: "Обои",
+  icons: "Иконки",
+  typography: "Типографика",
+  windowChrome: "Оформление окон",
+  dockPosition: "Положение панели",
+  dockSize: "Размер панели",
+  inputMode: "Режим ввода"
+});
+
+const SHELL_PROFILE_LABELS = Object.freeze({
+  classic: "Classic XP",
+  tactical: "Tactical",
+  explorer: "Explorer",
+  sovereign: "Sovereign"
+});
+
+function shellChoiceGroup(field) {
+  const selected = shellControlConfig.selections[field];
+  const choices = SHELL_CONTROL_CHOICES[field] || [];
+  const lockButton = '<button type="button" class="shell-lock-button" data-shell-lock="' + field +
+    '" aria-pressed="' + String(shellControlConfig.locks.includes(field)) + '" aria-label="Закрепить настройку ' +
+    SHELL_FIELD_LABELS[field] + '">' + (shellControlConfig.locks.includes(field) ? "Закреплено" : "Авто") + '</button>';
+  return '<section class="shell-control-group"><div class="shell-control-group-head"><div><strong>' +
+    SHELL_FIELD_LABELS[field] + '</strong><small>' + (resolvedShellControl[field] || "—") +
+    ' · ' + (resolvedShellControl.sourceByField[field] === "manual" ? "ручное" : "автоматическое") +
+    '</small></div>' + (shellControlConfig.mode === "hybrid" ? lockButton : '') + '</div>' +
+    '<div class="shell-choice-list" role="group" aria-label="' + SHELL_FIELD_LABELS[field] + '">' +
+    choices.map(([value, label]) => '<button type="button" class="shell-choice' +
+      (selected === value ? ' is-selected' : '') + '" data-shell-field="' + field +
+      '" data-shell-value="' + value + '" aria-pressed="' + String(selected === value) + '">' +
+      label + '</button>').join("") + '</div></section>';
+}
+
+function shellControlPanelMarkup() {
+  const modeChoices = [["auto", "Автоматически"], ["hybrid", "Смешанно"], ["manual", "Вручную"]];
+  const profileCopy = {
+    classic: "Голубая глубина, чистые панели и объёмная ясность Windows XP.",
+    tactical: "Графит, сталь и строгая инженерная геометрия.",
+    explorer: "Навигация, природные оттенки и исследовательская подача.",
+    sovereign: "Сдержанная композиция, контраст и глубокий красный акцент."
+  };
+  return '<section class="mora-shell-control" aria-labelledby="mora-shell-control-title">' +
+    '<div class="shell-control-heading"><div><p class="window-kicker">MORA · SHELL ORCHESTRATOR</p>' +
+    '<h3 id="mora-shell-control-title">Контроль оболочки</h3><p>Один визуальный язык для Desktop, Mobile и Tablet. Перестроение применяется к оболочке, не меняя системные службы или оборудование.</p></div>' +
+    '<span class="shell-live-indicator">LOCAL</span></div>' +
+    '<div class="shell-control-group"><div class="shell-control-group-head"><div><strong>Режим управления</strong><small>Автоматически, вручную или с фиксацией отдельных слоёв</small></div></div>' +
+    '<div class="shell-choice-list shell-mode-list" role="group" aria-label="Режим управления">' +
+    modeChoices.map(([value, label]) => '<button type="button" class="shell-choice' +
+      (shellControlConfig.mode === value ? ' is-selected' : '') + '" data-shell-mode="' + value +
+      '" aria-pressed="' + String(shellControlConfig.mode === value) + '">' + label + '</button>').join("") +
+    '</div></div>' +
+    '<div class="shell-control-group"><div class="shell-control-group-head"><div><strong>Визуальный профиль MORA</strong><small>' +
+    (profileCopy[shellControlConfig.profile] || "") + '</small></div></div>' +
+    '<div class="shell-profile-grid">' +
+    Object.entries(SHELL_PROFILE_LABELS).map(([value, label]) => '<button type="button" class="shell-profile-card profile-' + value +
+      (shellControlConfig.profile === value ? ' is-selected' : '') + '" data-shell-profile="' + value +
+      '" aria-pressed="' + String(shellControlConfig.profile === value) + '"><strong>' + label +
+      '</strong><span>' + profileCopy[value] + '</span></button>').join("") +
+    '</div></div>' +
+    '<div class="shell-control-grid">' +
+    SHELL_CONTROL_FIELDS.map(shellChoiceGroup).join("") +
+    '</div>' +
+    (shellControlConfig.mode === "hybrid"
+      ? '<div class="shell-control-note">В режиме «Смешанно» нажмите «Закрепить» у параметров, которые автоматике нельзя менять. Остальные слои продолжат адаптироваться.</div>'
+      : '') +
+    '<div class="shell-resolved-state" data-shell-resolved role="status" aria-live="polite"></div>' +
+    '<div class="shell-control-actions"><button type="button" class="action-button" data-shell-action="reset">Сбросить к Auto</button>' +
+    '<button type="button" class="subtle-button" data-shell-action="export">Экспорт</button>' +
+    '<button type="button" class="subtle-button" data-shell-action="import">Импорт</button>' +
+    '<input type="file" data-shell-import accept="application/json,.json" hidden></div>' +
+    '<p class="shell-control-boundary">Автоперестройка MORA работает на уровне интерфейса. Реальное переключение системной сессии, композитора, драйверов и служб требует отдельного нативного capability-контракта DAK и здесь не имитируется.</p>' +
+    '</section>';
+}
+
+function refreshShellControlEnvironment() {
+  shellControlEnvironment = detectShellEnvironment(window);
+  shellControlEnvironment.powerSave = preferences.powerProfile === "saver";
+  resolvedShellControl = resolveShellControlConfig(shellControlConfig, shellControlEnvironment);
+  applyResolvedShellConfig(document.documentElement, resolvedShellControl);
+}
+
+function applyShellControlChange(patch, message) {
+  const next = updateShellControlConfig(shellControlConfig, patch);
+  const persisted = saveShellControlConfig(next);
+  shellControlConfig = next;
+  refreshShellControlEnvironment();
+  updateWorkspacePanel();
+  showToast(message + (persisted ? " · сохранено" : " · действует до закрытия сессии"));
+}
+
+function updateShellControlPanel() {
+  const panel = windowLayer.querySelector('[data-window="workspace"]');
+  if (!panel) return;
+  panel.querySelectorAll("[data-shell-mode]").forEach((button) => {
+    const active = button.dataset.shellMode === shellControlConfig.mode;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  panel.querySelectorAll("[data-shell-profile]").forEach((button) => {
+    const active = button.dataset.shellProfile === shellControlConfig.profile;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  panel.querySelectorAll("[data-shell-field]").forEach((button) => {
+    const active = button.dataset.shellValue === shellControlConfig.selections[button.dataset.shellField];
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  panel.querySelectorAll("[data-shell-lock]").forEach((button) => {
+    const active = shellControlConfig.locks.includes(button.dataset.shellLock);
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+    button.textContent = active ? "Закреплено" : "Авто";
+  });
+  const status = panel.querySelector("[data-shell-resolved]");
+  if (status) {
+    const labels = {
+      theme: resolvedShellControl.theme === "light" ? "MORA Light" : "MORA Dark",
+      layout: resolvedShellControl.layout,
+      density: resolvedShellControl.density,
+      navigation: resolvedShellControl.navigation,
+      windowing: resolvedShellControl.windowing,
+      material: resolvedShellControl.material,
+      motion: resolvedShellControl.motion,
+      wallpaper: resolvedShellControl.wallpaper,
+      icons: resolvedShellControl.icons,
+      typography: resolvedShellControl.typography,
+      windowChrome: resolvedShellControl.windowChrome,
+      dockPosition: resolvedShellControl.dockPosition,
+      dockSize: resolvedShellControl.dockSize,
+      inputMode: resolvedShellControl.inputMode
+    };
+    status.textContent = "Сейчас: " + Object.entries(labels).map(([key, value]) =>
+      SHELL_FIELD_LABELS[key] + " — " + value
+    ).join(" · ") + " · окно " + Math.round(shellControlEnvironment.width) + " px";
+  }
 }
 
 function capabilityRow(id, title, description) {
@@ -347,6 +650,11 @@ function updateWorkspacePanel() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
+  panel.querySelectorAll("[data-theme-mode]").forEach((button) => {
+    const active = button.dataset.themeMode === preferences.appearance.theme;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   panel.querySelectorAll("[data-setting]").forEach((button) => {
     const enabled = button.dataset.setting === "focusMode"
       ? preferences.focusMode
@@ -358,6 +666,7 @@ function updateWorkspacePanel() {
       ? (isChinese() ? "已开启" : "Включено")
       : (isChinese() ? "已关闭" : "Выключено");
   });
+  updateShellControlPanel();
 }
 
 
@@ -434,6 +743,8 @@ function localCollectionPanel(appId, kicker, title, description, placeholder, la
 
 function extensionPanelMarkup(appId) {
   switch (appId) {
+    case "aether-win03":
+      return createAetherWin03Markup();
     case "sestem":
       return '<p class="window-kicker">SESTEM · ОБЗОР СИСТЕМЫ</p><h2 class="window-heading">Состояние DAK</h2>' +
         '<div class="extension-status-grid"><div class="extension-status-card"><strong>Mora Desktop</strong><span>Браузерная оболочка · активна</span></div>' +
@@ -452,6 +763,8 @@ function extensionPanelMarkup(appId) {
     }
     case "orriganize":
       return localCollectionPanel("orriganize","ORRIGANIZE · ПОРЯДОК ДЕЛ","Проекты и задачи","Собирайте рабочие пункты и идеи в локальном списке. Gloverty остаётся отдельным центром автоматизаций; системное расписание и синхронизация не подключены.","Новая задача или проект","Добавить пункт");
+    case "seamvault":
+      return seamvaultPanelMarkup();
     case "abriganza":
       return '<p class="window-kicker">ABRIGANZA · АРХИВНЫЙ ИНСПЕКТОР</p><h2 class="window-heading">Проверка архивного файла</h2>' +
         '<p class="window-copy">Прочитать имя, формат и размер выбранного архива. Содержимое не извлекается, не изменяется и не отправляется в сеть.</p>' +
@@ -509,6 +822,330 @@ function extensionPanelMarkup(appId) {
   }
 }
 
+
+
+function seamvaultPanelMarkup() {
+  const copy = isChinese() ? {
+    kicker: "SEAMVAULT · SEALED COMMITMENTS",
+    title: "带有证据的承诺",
+    intro: "承诺以不可变契约保存。每个契约在履行前都要经过校验；完成必须附带证据。",
+    create: "创建契约草稿",
+    titleLabel: "承诺内容",
+    weight: "权重",
+    deadline: "截止节拍",
+    dependencies: "依赖的已封存契约",
+    add: "创建草稿",
+    tick: "推进一个节拍",
+    export: "导出 .svl",
+    import: "导入 .svl",
+    graph: "因果图与契约状态",
+    tickLabel: "当前节拍",
+    score: "已履行权重",
+    count: "契约数量",
+    status: "数据只保存在此设备的浏览器配置中。",
+    integrity: "SHA-256 只验证文件完整性，不证明作者身份。设备同步、后台提醒和系统服务尚未连接。"
+  } : {
+    kicker: "SEAMVAULT · SEALED COMMITMENTS",
+    title: "Обязательства с доказательствами",
+    intro: "Решения хранятся как запечатанные контракты. Перед исполнением каждый пакт проходит проверку; завершение требует доказательства.",
+    create: "Новый пакт",
+    titleLabel: "Формулировка обязательства",
+    weight: "Вес",
+    deadline: "Дедлайн (такт)",
+    dependencies: "Зависит от запечатанных пактов",
+    add: "Создать черновик",
+    tick: "Следующий такт",
+    export: "Экспорт .svl",
+    import: "Импорт .svl",
+    graph: "Граф причинности и состояние пактов",
+    tickLabel: "Текущий такт",
+    score: "Вес исполненных",
+    count: "Всего пактов",
+    status: "Журнал хранится только в локальном профиле этого устройства.",
+    integrity: "SHA-256 проверяет целостность файла, но не подтверждает автора. Синхронизация устройств, фоновые напоминания и системный сервис не подключены."
+  };
+  return '<div class="seamvault-panel">' +
+    '<p class="window-kicker">' + copy.kicker + '</p><h2 class="window-heading">' + copy.title + '</h2>' +
+    '<p class="window-copy">' + copy.intro + '</p>' +
+    '<div class="seamvault-summary">' +
+      '<div class="seamvault-stat"><span>' + copy.tickLabel + '</span><strong data-seamvault-tick>0</strong></div>' +
+      '<div class="seamvault-stat"><span>' + copy.score + '</span><strong data-seamvault-score>0</strong></div>' +
+      '<div class="seamvault-stat"><span>' + copy.count + '</span><strong data-seamvault-count>0</strong></div>' +
+    '</div>' +
+    '<div class="seamvault-layout">' +
+      '<section class="seamvault-create"><h3>' + copy.create + '</h3>' +
+        '<form data-seamvault-create>' +
+          '<label>' + copy.titleLabel + '<input name="title" maxlength="120" required autocomplete="off"></label>' +
+          '<div class="seamvault-fields">' +
+            '<label>' + copy.weight + '<input name="weight" type="number" min="1" max="100" step="1" value="50" required></label>' +
+            '<label>' + copy.deadline + '<input name="deadlineTick" type="number" min="1" step="1" value="5" required></label>' +
+          '</div>' +
+          '<label>' + copy.dependencies + '<select name="dependencies" data-seamvault-dependencies multiple size="3"></select></label>' +
+          '<button class="action-button" type="submit">' + copy.add + '</button>' +
+        '</form>' +
+      '</section>' +
+      '<section class="seamvault-graph"><h3>' + copy.graph + '</h3><ol data-seamvault-pacts class="seamvault-pacts" aria-live="polite"></ol></section>' +
+    '</div>' +
+    '<div class="seamvault-toolbar">' +
+      '<button class="action-button" type="button" data-seamvault-tick>' + copy.tick + '</button>' +
+      '<button class="subtle-button" type="button" data-seamvault-export>' + copy.export + '</button>' +
+      '<label class="file-picker">' + copy.import + '<input type="file" accept=".svl,application/json" data-seamvault-import></label>' +
+    '</div>' +
+    '<p class="seamvault-status" data-seamvault-status role="status" aria-live="polite">' + copy.status + '</p>' +
+    '<p class="window-copy seamvault-integrity">' + copy.integrity + '</p>' +
+  '</div>';
+}
+
+function initializeSeamvaultPanel(owner) {
+  const form = owner.querySelector("[data-seamvault-create]");
+  const pactsList = owner.querySelector("[data-seamvault-pacts]");
+  const dependencies = owner.querySelector("[data-seamvault-dependencies]");
+  const status = owner.querySelector("[data-seamvault-status]");
+  const tickButton = owner.querySelector("[data-seamvault-tick]");
+  const exportButton = owner.querySelector("[data-seamvault-export]");
+  const importInput = owner.querySelector("[data-seamvault-import]");
+  if (!form || !pactsList || !dependencies || !status || !tickButton || !exportButton || !importInput) return;
+
+  const storageKey = "dak.mora.seamvault.v1";
+  let ledger = createLedger();
+  let storageBlocked = false;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      const checked = validateLedger(parsed);
+      if (!checked.ok) throw new Error(checked.error.message);
+      ledger = parsed;
+    } else {
+      localStorage.setItem(storageKey, JSON.stringify(ledger));
+    }
+  } catch (error) {
+    storageBlocked = true;
+    status.textContent = "Локальный журнал недоступен или повреждён: " + (error.message || "ошибка хранилища") + ". Исправьте хранилище или импортируйте проверенную капсулу.";
+  }
+
+  function saveLedger() {
+    try {
+      const checked = validateLedger(ledger);
+      if (!checked.ok) throw new Error(checked.error.message);
+      const serialized = JSON.stringify(ledger);
+      if (new TextEncoder().encode(serialized).byteLength > 4 * 1024 * 1024) {
+        throw new Error("Локальный журнал превысил предел 4 MiB.");
+      }
+      localStorage.setItem(storageKey, serialized);
+      storageBlocked = false;
+      status.textContent = "Изменения сохранены в локальном хранилище DAK.";
+      return true;
+    } catch (error) {
+      storageBlocked = true;
+      status.textContent = "Не удалось сохранить журнал: " + (error.message || "ошибка хранилища");
+      return false;
+    }
+  }
+
+  function makeText(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = value;
+    return element;
+  }
+
+  function render() {
+    const score = ledgerScore(ledger);
+    owner.querySelector("[data-seamvault-tick]").textContent = String(ledger[2]);
+    owner.querySelector("[data-seamvault-score]").textContent = score.ok ? String(score.value) : "—";
+    owner.querySelector("[data-seamvault-count]").textContent = String(ledger[3].length);
+    dependencies.replaceChildren();
+    ledger[3].filter((pact) => pact[5]).forEach((pact) => {
+      const option = document.createElement("option");
+      option.value = pact[1];
+      option.textContent = pact[1] + " · " + pact[2];
+      dependencies.append(option);
+    });
+
+    pactsList.replaceChildren();
+    if (ledger[3].length === 0) {
+      pactsList.append(makeText("li", "seamvault-empty", "Пока нет пактов. Создайте черновик, затем отдельно запечатайте его."));
+    }
+    ledger[3].forEach((pact) => {
+      const state = pactState(ledger, pact);
+      const item = document.createElement("li");
+      item.className = "seamvault-node";
+      const heading = document.createElement("div");
+      heading.className = "seamvault-node-heading";
+      heading.append(makeText("strong", "", pact[2]), makeText("span", "seamvault-state seamvault-state-" + state, state.toUpperCase()));
+      item.append(heading);
+      item.append(makeText("p", "seamvault-node-meta",
+        pact[1] + " · вес " + pact[3] + " · дедлайн " + pact[4] + " · такт " + ledger[2]));
+      if (pact[7].length) {
+        item.append(makeText("p", "seamvault-node-dependencies", "Зависит от: " + pact[7].join(", ")));
+      }
+      if (state === "draft") {
+        const seal = document.createElement("button");
+        seal.type = "button";
+        seal.className = "action-button";
+        seal.dataset.seamvaultSeal = pact[1];
+        seal.textContent = "Запечатать условия";
+        item.append(seal);
+      } else if (state === "sealed") {
+        const evidenceForm = document.createElement("form");
+        evidenceForm.className = "seamvault-evidence-form";
+        evidenceForm.dataset.seamvaultEvidenceForm = pact[1];
+        const evidence = document.createElement("input");
+        evidence.name = "evidence";
+        evidence.maxLength = 4096;
+        evidence.required = true;
+        evidence.autocomplete = "off";
+        evidence.placeholder = "Доказательство исполнения";
+        const fulfill = document.createElement("button");
+        fulfill.type = "submit";
+        fulfill.className = "subtle-button";
+        fulfill.textContent = "Подтвердить исполнение";
+        evidenceForm.append(evidence, fulfill);
+        item.append(evidenceForm);
+      } else if (state === "fulfilled") {
+        const result = ledger[4].find((entry) => entry[1] === pact[1]);
+        item.append(makeText("p", "seamvault-evidence", "Доказательство: " + result[4]));
+      } else {
+        item.append(makeText("p", "seamvault-expired", "Дедлайн прошёл. Пакт недействителен."));
+      }
+      pactsList.append(item);
+    });
+
+    form.querySelectorAll("input,select,button").forEach((control) => {
+      control.disabled = storageBlocked;
+    });
+    tickButton.disabled = storageBlocked;
+    exportButton.disabled = !validateLedger(ledger).ok;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (storageBlocked) return;
+    const data = new FormData(form);
+    const title = String(data.get("title") || "").trim();
+    const weight = Number(data.get("weight"));
+    const deadlineTick = Number(data.get("deadlineTick"));
+    const selectedDependencies = Array.from(dependencies.selectedOptions, (option) => option.value);
+    const drafted = forgePact({
+      id: nextPactId(ledger),
+      title,
+      weight,
+      deadlineTick,
+      originSeed: ledger[1],
+      dependencies: selectedDependencies
+    });
+    if (!drafted.ok) {
+      status.textContent = drafted.error.message;
+      return;
+    }
+    const registered = registerPact(ledger, drafted.value);
+    if (!registered.ok) {
+      status.textContent = registered.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = registered.value;
+    if (!saveLedger()) {
+      ledger = previous;
+      render();
+      return;
+    }
+    form.reset();
+    form.elements.weight.value = "50";
+    form.elements.deadlineTick.value = String(Math.max(5, ledger[2] + 1));
+    render();
+  });
+
+  pactsList.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-seamvault-seal]");
+    if (!button || storageBlocked) return;
+    const sealed = sealLedgerPact(ledger, button.dataset.seamvaultSeal);
+    if (!sealed.ok) {
+      status.textContent = sealed.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = sealed.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  pactsList.addEventListener("submit", (event) => {
+    const evidenceForm = event.target.closest("[data-seamvault-evidence-form]");
+    if (!evidenceForm || storageBlocked) return;
+    event.preventDefault();
+    const evidence = String(new FormData(evidenceForm).get("evidence") || "").trim();
+    const fulfilled = fulfillLedgerPact(ledger, evidenceForm.dataset.seamvaultEvidenceForm, evidence);
+    if (!fulfilled.ok) {
+      status.textContent = fulfilled.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = fulfilled.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  tickButton.addEventListener("click", () => {
+    if (storageBlocked) return;
+    const advanced = advanceTick(ledger);
+    if (!advanced.ok) {
+      status.textContent = advanced.error.message;
+      return;
+    }
+    const previous = ledger;
+    ledger = advanced.value;
+    if (!saveLedger()) ledger = previous;
+    render();
+  });
+
+  exportButton.addEventListener("click", async () => {
+    const capsule = await exportCapsule(ledger);
+    if (!capsule.ok) {
+      status.textContent = capsule.error.message;
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([capsule.value], { type: "application/json" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "seamvault-" + ledger[1] + ".svl";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    status.textContent = "Капсула .svl сформирована. SHA-256 проверяет целостность, но не авторство.";
+  });
+
+  importInput.addEventListener("change", async () => {
+    const file = importInput.files && importInput.files[0];
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) {
+      status.textContent = "Капсула превышает предел 16 MiB.";
+      importInput.value = "";
+      return;
+    }
+    const imported = await importCapsule(await file.text());
+    if (!imported.ok) {
+      status.textContent = imported.error.message;
+      importInput.value = "";
+      return;
+    }
+    if (!window.confirm("Заменить текущий локальный журнал данными проверенной капсулы?")) {
+      importInput.value = "";
+      return;
+    }
+    const previous = ledger;
+    ledger = imported.value;
+    if (!saveLedger()) ledger = previous;
+    else status.textContent = "Капсула проверена и импортирована. Подлинность автора не подтверждается.";
+    render();
+    importInput.value = "";
+  });
+
+  render();
+}
+
 function commonsPanelMarkup() {
   const filters = MORA_COMMONS_CATEGORIES.map((category) =>
     '<button class="commons-filter" type="button" data-commons-filter="' + category.id +
@@ -523,7 +1160,7 @@ function commonsPanelMarkup() {
     escapeMarkup(id) + '"' + (defaultComponents.has(id) ? " checked" : "") +
     '><span><strong>' + escapeMarkup(component.label) + '</strong><small>' +
     escapeMarkup(component.description) + '</small></span></label>'
-  ).join("");
+  ).join("") || '<p class="jora-copy">Модуль фабрики Jora не подключён в этой сборке. Остальные приложения Mora работают независимо.</p>';
 
   return '<p class="window-kicker">JORA · ЕДИНЫЙ МАГАЗИН И ФАБРИКА ПРИЛОЖЕНИЙ</p>' +
     '<h2 class="window-heading">Соберите приложение из возможностей</h2>' +
@@ -579,7 +1216,7 @@ function commonsPanelMarkup() {
         '<p class="jora-copy">Jora строит несколько графов с разными способами соединения модулей. Жёсткие зависимости остаются ацикличными; обратные события допускаются только через асинхронную шину.</p>' +
       '</fieldset>' +
       '<div class="jora-actions"><button class="action-button" type="button" data-action="jora-compose">Сформировать формулу</button><button class="subtle-button" type="button" data-action="jora-export" disabled>Экспортировать JSON</button></div>' +
-      '<div class="jora-preview" data-jora-preview aria-live="polite">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
+      '<div class="jora-preview" data-jora-preview role="status" aria-live="polite" aria-atomic="true">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
       '<p class="jora-footnote">Экспорт создаёт запрос для локальной сборки. Браузерная Mora не запускает процессы на компьютере и не устанавливает приложения самостоятельно.</p>' +
       '<p class="jora-command">duckos jora build ./jora-request.json ./Jora</p>' +
     '</section>' +
@@ -648,7 +1285,7 @@ function renderCommonsDetails(detailPanel, app) {
   }
   detailPanel.appendChild(list);
 
-  if (BASE_APP_DEFINITIONS[app.id]) {
+  if (appDefinitions[app.id]) {
     const launch = makeCommonsText("button", "action-button commons-launch", "Открыть приложение");
     launch.type = "button";
     launch.dataset.commonsLaunch = app.id;
@@ -758,7 +1395,7 @@ function initializeCommonsPanel(appWindow) {
       return;
     }
     const launch = event.target.closest("[data-commons-launch]");
-    if (launch && BASE_APP_DEFINITIONS[launch.dataset.commonsLaunch]) {
+    if (launch && appDefinitions[launch.dataset.commonsLaunch]) {
       openApp(launch.dataset.commonsLaunch);
     }
   });
@@ -818,7 +1455,16 @@ function federatedProjectPanel(projectId) {
 }
 
 function panelMarkup(appId) {
+  const moraV3Markup = moraV3PanelMarkup(appId);
+  if (moraV3Markup) return moraV3Markup;
   switch (appId) {
+    case "news":
+      return '<p class="window-kicker">ВЕЧЕРНИЙ КУРЬЕР · RSS / ATOM</p>' +
+        '<h2 class="window-heading">Новости Украины и мира</h2>' +
+        '<p class="window-copy">Локальная служба агрегирует только настроенные публичные HTTPS RSS/Atom-источники. Прочитанное и избранное хранятся в профиле браузера; полные материалы остаются у издателей.</p>' +
+        '<div class="newsroom-embed" style="min-height:680px;overflow:hidden;border:1px solid var(--mora-border);border-radius:12px;background:#2e1c10">' +
+        '<iframe title="Вечерний курьер — новостная лента" src="../../desktop/newsroom/index.html" loading="lazy" style="display:block;width:100%;height:680px;border:0"></iframe></div>' +
+        '<p class="window-copy">Служба ленты работает отдельно на 127.0.0.1:8765. Если она не запущена, окно покажет инструкцию подключения и не подставит вымышленные новости. См. docs/NEWSROOM.md.</p>';
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
         '<h2 class="window-heading">Звук под контролем</h2>' +
@@ -833,13 +1479,10 @@ function panelMarkup(appId) {
         '<button class="photo-tile" data-photo="Тихий залив">Тихий залив</button><button class="photo-tile" data-photo="Старый город">Старый город</button><button class="photo-tile" data-photo="Вечерний свет">Вечерний свет</button></div>' +
         '<p class="window-copy" data-photo-status>Выберите плитку, чтобы отметить фотографию.</p>';
     case "kabon":
-      return '<p class="window-kicker">ЛИЧНЫЙ БЮДЖЕТ · ДЕМО</p><h2 class="window-heading">Расходы за сегодня</h2>' +
-        '<div class="expense-total"><strong>₴ 1 840</strong><span>из ₴ 2 500 · 73,6%</span></div>' +
-        '<div class="expense-row"><span>Продукты</span><div class="expense-track"><i style="width:82%"></i></div><strong>₴ 740</strong></div>' +
-        '<div class="expense-row"><span>Транспорт</span><div class="expense-track"><i style="width:44%"></i></div><strong>₴ 260</strong></div>' +
-        '<div class="expense-row"><span>Кафе</span><div class="expense-track"><i style="width:68%"></i></div><strong>₴ 390</strong></div>' +
-        '<div class="expense-row"><span>Покупки</span><div class="expense-track"><i style="width:53%"></i></div><strong>₴ 450</strong></div>' +
-        '<p class="window-copy">Все суммы придуманы для демонстрации интерфейса. Банковские счета и платёжные сервисы не подключены.</p>';
+      return '<p class="window-kicker">KA-BON · ЛИЧНЫЙ БЮДЖЕТ</p>' +
+        '<h2 class="window-heading">Распределение и планирование расходов</h2>' +
+        embeddedPageMarkup("budget-planner") +
+        '<p class="window-copy">Симулятор встроен в Ka-bon. Вводимые значения остаются в локальной странице; банковские счета и платёжные сервисы не подключены.</p>';
     case "gloverty":
       return '<p class="window-kicker">АВТОМАТИЗАЦИЯ · ДЕМО</p><h2 class="window-heading">Сценарии дня</h2>' +
         '<div class="scene-list">' +
@@ -851,6 +1494,14 @@ function panelMarkup(appId) {
       return '<p class="window-kicker">ОРИЕНТИР · ДЕМО</p><h2 class="window-heading">Компас и направления</h2>' +
         '<div class="compass-layout"><div class="compass-rose"><span class="compass-north">N</span><span class="compass-needle">✦</span></div><div class="compass-details"><strong data-direction>Северо-восток</strong><span data-bearing>Азимут 045°</span><div class="compass-tabs"><button class="compass-tab active" data-direction-tab="Северо-восток" data-bearing-value="045">Северо-восток</button><button class="compass-tab" data-direction-tab="Юго-восток" data-bearing-value="135">Юго-восток</button><button class="compass-tab" data-direction-tab="Юго-запад" data-bearing-value="225">Юго-запад</button><button class="compass-tab" data-direction-tab="Северо-запад" data-bearing-value="315">Северо-запад</button></div></div></div>' +
         '<p class="window-copy">Направления иллюстративные. Геолокация и датчики компаса не используются.</p>';
+    case "potreby":
+      return '<p class="window-kicker">POTREBY · DAK GAMEWORKS</p>' +
+        '<h2 class="window-heading">Авторская боевая система</h2>' +
+        '<div class="game-list">' +
+        '<div class="game-card"><div class="game-top"><strong>8 оригинальных архетипов</strong><span>ROSTER v1</span></div><div class="game-bottom"><span>Arven · Neris · Mael · Droma</span><span>Siven · Orna · Rauk · Tessa</span></div></div>' +
+        '<div class="game-card"><div class="game-top"><strong>Тактическое боевое ядро</strong><span>60 Гц · Q16.16</span></div><div class="game-bottom"><span>Startup / recovery · stamina · guard</span><span>Combos · anti-spam · first-to-two</span></div></div>' +
+        '</div>' +
+        '<p class="window-copy">Reaper проверяет команды и тактические решения; C17 разрешает бой через общий DAK Game Engine. Эта панель пока является карточкой продукта: нативный запуск, игровое окно, графический рендерер, аудиобэкенд и онлайн-сервисы ещё не подключены. Внешние процессы отсюда не запускаются.</p>';
     case "illidia":
       return '<p class="window-kicker">БИБЛИОТЕКА · ДЕМО</p><h2 class="window-heading">Продолжить приключение</h2>' +
         '<div class="game-list">' +
@@ -905,6 +1556,21 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
+    case "klipot":
+      return '<p class="window-kicker">KLIPOT · SECURITY CENTER</p>' +
+        '<h2 class="window-heading">Единый центр защиты</h2>' +
+        '<div class="security-summary"><strong>Одна картина безопасности</strong><span>Антивирус, сетевой экран, аудит и доверие к компонентам.</span></div>' +
+        '<div class="device-list">' +
+        '<div class="device-row"><span class="device-symbol">◈</span><div class="device-copy"><strong>Endpoint antivirus</strong><span>Microsoft Defender / ClamAV · локальный статус и сканирование</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">⌁</span><div class="device-copy"><strong>Firewall</strong><span>Windows Firewall / UFW / firewalld / nftables / PF</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">◇</span><div class="device-copy"><strong>Beelzebul · BAV</strong><span>66-rule audit, Java Guard и отчёты сканеров</span></div><span class="device-state">REPORT</span></div>' +
+        '<div class="device-row"><span class="device-symbol">▣</span><div class="device-copy"><strong>OPlague</strong><span>Инвентаризация устройств, драйверов и подписей</span></div><span class="device-state">REPORT</span></div>' +
+        '</div>' +
+        '<div class="approval-actions"><button class="action-button" data-klipot-copy="python -m klipot status --json">Копировать проверку защиты</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot scan PATH --json">Команда сканирования</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot ingest bav-report.json beelzebul-report.json oplague-report.json">Свести отчёты модулей</button></div>' +
+        '<p class="window-copy" data-klipot-status>Панель Mora не имеет прямого доступа к защитным службам. Команды запускаются локально через Klipot CLI; PATH и имена отчётов нужно заменить реальными путями.</p>' +
+        '<p class="window-copy">Klipot v1 не меняет правила файервола, не удаляет файлы и не выполняет карантин. Недоступный провайдер остаётся UNKNOWN, а не CLEAR.</p>';
     case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +
@@ -939,19 +1605,34 @@ function panelMarkup(appId) {
         '<div class="system-notice"><span class="notice-dot"></span><span>dakos bridge plan ./game.exe --purpose game --compat-data PATH — подготовка структуры команды Proton без её выполнения</span></div></div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Реальный запуск EXE пока заблокирован: в DAK ещё нет NT process manager, Win32 API runtime и DirectX/Vulkan backend. Автозагрузка DLL, драйверов и обход античитов не выполняются.</span></div>' +
         '<p class="window-copy">Создание профиля пока формирует только изолированную структуру и manifest. Это фундамент совместимости, а не готовая замена Wine.</p>';
+    case "settings":
+      return '<div class="settings-loading" role="status">Загружается центр системных настроек…</div>';
     case "workspace":
       return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (currentLocale === "zh-CN" ? "DAK 工作空间" : "Рабочая среда DAK") + '</h2>' +
         '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (currentLocale === "zh-CN" ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
         '<select class="locale-select" data-locale-select aria-label="Interface language"><option value="ru-RU"' + (currentLocale === "ru-RU" ? " selected" : "") + '>Русский</option><option value="zh-CN"' + (currentLocale === "zh-CN" ? " selected" : "") + '>简体中文（普通话）</option></select></div>' +
+        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "外观" : "Внешний вид") + '</strong><span>' + (currentLocale === "zh-CN" ? "MORA Light 或 MORA Dark" : "Единая система MORA: светлая или тёмная тема") + '</span><div class="profile-options"><button type="button" class="profile-option" data-theme-mode="dark" aria-pressed="' + String(preferences.appearance.theme === "dark") + '">MORA Dark</button><button type="button" class="profile-option" data-theme-mode="light" aria-pressed="' + String(preferences.appearance.theme === "light") + '">MORA Light</button></div></div>' +
         '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "资源配置" : "Профиль ресурсов") + '</strong><span>' + (currentLocale === "zh-CN" ? "仅调整桌面偏好，不控制内核调度。" : "Локальная настройка оболочки, не планировщик ядра") + '</span>' +
         '<div class="profile-options">' + profileButton("saver", currentLocale === "zh-CN" ? "节能" : "Экономия") + profileButton("balanced", currentLocale === "zh-CN" ? "均衡" : "Баланс") + profileButton("performance", currentLocale === "zh-CN" ? "性能" : "Производительность") + '</div></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (currentLocale === "zh-CN" ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "降低透明度" : "Снижение прозрачности") + '</strong><span>' + (currentLocale === "zh-CN" ? "使用更致密的表面并关闭背景模糊" : "Плотные поверхности без фонового размытия") + '</span></div><button class="permission-toggle" data-setting="reducedTransparency" aria-pressed="' + String(preferences.appearance.reducedTransparency) + '">' + (preferences.appearance.reducedTransparency ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
+        shellControlPanelMarkup() +
         '<div class="system-notice"><span class="notice-dot"></span><span>' + (currentLocale === "zh-CN" ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
         '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
     case "red-sparrow":
       return redSparrowPanelMarkup();
+    case "html-library":
+      return '<p class="window-kicker">MORA · ВСТРОЕННЫЕ ПРИЛОЖЕНИЯ</p>' +
+        '<h2 class="window-heading">Все HTML-экраны DAK — внутри рабочего стола</h2>' +
+        embeddedPageMarkup("desktop-preview", true) +
+        '<p class="window-copy">Выберите рабочее приложение, страницу или концепт. Внешние ссылки остаются внешними; неизвестные адреса не принимаются.</p>';
+    case "newsroom":
+      return embeddedPageMarkup("newsroom-page");
+    case "hardware-suite":
+      return embeddedPageMarkup("hardware-suite");
+    case "mobile-companion":
+      return embeddedPageMarkup("mobile-companion");
     case "continuity":
       return continuityPanelMarkup();
     case "provenance":
@@ -960,6 +1641,12 @@ function panelMarkup(appId) {
         '<label class="file-picker">Выбрать файл для проверки<input type="file" data-provenance-file></label>' +
         '<div class="inspection-report" data-provenance-report>Файл ещё не выбран.</div>' +
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Проверка подписей и C2PA provenance manifest пока не реализована. Не считайте хеш криптографическим подтверждением происхождения.</span></div>';
+    case "moi":
+      return '<p class="window-kicker">MOI · AI VIRTUAL FITTING</p>' +
+        '<h2 class="window-heading">Moi · виртуальная примерочная</h2>' +
+        '<p class="window-copy">Ручной режим и каталог одежды работают независимо от AI. Для распознавания позы, сегментации и генеративной примерки можно включить отдельный локальный runtime; браузерная оболочка сама процессы не запускает.</p>' +
+        '<div class="moi-workbench-frame"><iframe src="../../projects/vertical-wardrobe/index.html" title="Moi — виртуальная примерочная" loading="lazy" referrerpolicy="no-referrer"></iframe></div>' +
+        '<div class="system-notice warning"><span class="notice-dot"></span><span>AI-провайдер экспериментальный. Проверь лицензии и запусти только локальный сервис на 127.0.0.1; модельные веса не входят в DAK.</span></div>';
     case "reaper-workbench":
       return federatedProjectPanel("reaper");
     case "pytyliki-workbench":
@@ -1059,11 +1746,24 @@ function updateActiveApp() {
 }
 
 function focusWindow(appWindow) {
+  windowLayer.querySelectorAll(".app-window.is-focused").forEach((item) => {
+    item.classList.remove("is-focused");
+  });
+  appWindow.classList.add("is-focused");
   appWindow.style.zIndex = String(++nextZIndex);
   updateActiveApp();
 }
 
+function restoreTopRemainingWindow() {
+  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => !item.classList.contains("is-closing"));
+  remaining.sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+  if (remaining[0]) focusWindow(remaining[0]);
+  else updateActiveApp();
+}
+
 function openApp(appId) {
+  if (!Object.prototype.hasOwnProperty.call(appDefinitions, appId)) return;
   const definition = appDefinitions[appId];
   if (!definition) return;
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
@@ -1087,7 +1787,7 @@ function openApp(appId) {
   const launchTarget = document.activeElement;
   appWindow = document.createElement("section");
   appWindow._launchTarget = launchTarget;
-  appWindow.className = "app-window";
+  appWindow.className = definition.embedded ? "app-window app-window-embedded" : "app-window";
   appWindow.dataset.window = appId;
   appWindow.setAttribute("role", "dialog");
   appWindow.setAttribute("aria-modal", "false");
@@ -1099,10 +1799,50 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
+  initializeMoraV3Panel(appWindow, appId);
   if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
+  if (definition.embedded) initializeEmbeddedPagePanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
   if (appId === "continuity") initializeContinuityPanel(appWindow);
+  if (appId === "settings") {
+    initializeSettingsCenter(appWindow, {
+      getApplied: () => ({
+        powerProfile: preferences.powerProfile,
+        focusMode: preferences.focusMode,
+        reducedMotion: preferences.appearance.reducedMotion,
+        reducedTransparency: preferences.appearance.reducedTransparency,
+        density: preferences.appearance.density,
+        locale: currentLocale,
+        "permission:camera": preferences.permissions.camera,
+        "permission:microphone": preferences.permissions.microphone,
+        "permission:location": preferences.permissions.location,
+        "permission:files": preferences.permissions.files,
+        "permission:network": preferences.permissions.network,
+        "permission:clipboard": preferences.permissions.clipboard
+      }),
+      onApply: async (changes) => {
+        if (["saver", "balanced", "performance"].includes(changes.powerProfile)) {
+          preferences.powerProfile = changes.powerProfile;
+        }
+        if (changes.focusMode !== undefined) preferences.focusMode = changes.focusMode === true;
+        if (changes.reducedMotion !== undefined) preferences.appearance.reducedMotion = changes.reducedMotion === true;
+        if (changes.reducedTransparency !== undefined) preferences.appearance.reducedTransparency = changes.reducedTransparency === true;
+        if (["comfortable", "compact"].includes(changes.density)) preferences.appearance.density = changes.density;
+        for (const capability of ["camera", "microphone", "location", "files", "network", "clipboard"]) {
+          const key = "permission:" + capability;
+          if (changes[key] !== undefined) preferences.permissions[capability] = changes[key] === true;
+        }
+        persistPreferences();
+        updateSecurityPanel();
+        updateWorkspacePanel();
+        if (changes.locale !== undefined && changes.locale !== currentLocale) {
+          const changed = await setLocale(changes.locale);
+          if (!changed) throw new Error("Не удалось применить язык интерфейса.");
+        }
+      }
+    });
+  }
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
@@ -1113,6 +1853,13 @@ function openApp(appId) {
   appWindow.querySelector(".window-close").focus();
   showToast(definition.name + " открыто");
 }
+
+windowLayer.addEventListener("mora-v3-open-app", (event) => {
+  const appId = event.detail && event.detail.appId;
+  if (typeof appId === "string" && Object.prototype.hasOwnProperty.call(appDefinitions, appId)) {
+    openApp(appId);
+  }
+});
 
 function initializeConcreteThumpPanel(owner) {
   sampleSession(owner);
@@ -1288,21 +2035,39 @@ function downloadConcreteThumpFile(fileName, source, mimeType) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function restoreWindowFocus(closingWindow) {
+  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => item !== closingWindow && !item.classList.contains("is-closing"))
+    .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+  const nextWindow = remaining[0];
+  const target = nextWindow
+    ? (nextWindow._lastFocusedElement?.isConnected
+        ? nextWindow._lastFocusedElement
+        : nextWindow.querySelector(".window-close, .window-titlebar"))
+    : closingWindow._launchTarget;
+  if (target?.isConnected && typeof target.focus === "function") {
+    target.focus({ preventScroll: true });
+  }
+}
+
 function closeWindow(appWindow) {
   if (!appWindow || appWindow.classList.contains("is-closing")) return;
+  appWindow.setAttribute("aria-hidden", "true");
+  restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
-    updateActiveApp();
+    restoreTopRemainingWindow();
     return;
   }
   appWindow.classList.add("is-closing");
-  appWindow.setAttribute("aria-hidden", "true");
   const finishClose = (event) => {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
     appWindow.removeEventListener("animationcancel", cancelClose);
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
-    updateActiveApp();
+    restoreTopRemainingWindow();
   };
   const cancelClose = () => appWindow.removeEventListener("animationend", finishClose);
   appWindow.addEventListener("animationend", finishClose);
@@ -1637,6 +2402,35 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const klipotCopy = event.target.closest("[data-klipot-copy]");
+  if (klipotCopy) {
+    const command = klipotCopy.dataset.klipotCopy;
+    const status = klipotCopy.closest(".app-window")?.querySelector("[data-klipot-status]");
+    const copyFallback = () => {
+      const field = document.createElement("textarea");
+      field.value = command;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    };
+    const copied = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(command).catch(copyFallback)
+      : Promise.resolve().then(copyFallback);
+    copied.then(() => {
+      if (status) status.textContent = "Команда скопирована. Выполните её в терминале на компьютере с установленным Klipot.";
+      showToast("Команда Klipot скопирована");
+    }).catch(() => {
+      if (status) status.textContent = "Не удалось скопировать. Команда: " + command;
+      showToast("Скопируйте команду вручную");
+    });
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
@@ -2011,6 +2805,13 @@ document.addEventListener("input", (event) => {
   if (valueLabel) valueLabel.textContent = range.value + "%";
 });
 
+windowLayer.addEventListener("focusin", (event) => {
+  const appWindow = event.target.closest(".app-window");
+  if (appWindow && !appWindow.classList.contains("is-closing")) {
+    appWindow._lastFocusedElement = event.target;
+  }
+});
+
 windowLayer.addEventListener("pointerdown", (event) => {
   const appWindow = event.target.closest(".app-window");
   if (!appWindow) return;
@@ -2043,10 +2844,12 @@ windowLayer.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !bladeDetails.open) {
-    closeTopWindow();
+  if (event.key !== "Escape") return;
+  if (bladeDetails.open) {
+    closeBladeDetails();
+    return;
   }
-  if (event.key === "Escape") closeTopWindow();
+  closeTopWindow();
 });
 
 
@@ -2090,6 +2893,67 @@ document.addEventListener("submit", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const shellMode = event.target.closest("[data-shell-mode]");
+  if (shellMode) {
+    applyShellControlChange({ mode: shellMode.dataset.shellMode }, "Режим MORA: " + shellMode.dataset.shellMode);
+    return;
+  }
+
+  const shellProfile = event.target.closest("[data-shell-profile]");
+  if (shellProfile) {
+    applyShellControlChange({ profile: shellProfile.dataset.shellProfile }, "Профиль MORA: " + SHELL_PROFILE_LABELS[shellProfile.dataset.shellProfile]);
+    return;
+  }
+
+  const shellField = event.target.closest("[data-shell-field]");
+  if (shellField) {
+    const field = shellField.dataset.shellField;
+    const value = shellField.dataset.shellValue;
+    if (!SHELL_CONTROL_CHOICES[field]?.some((choice) => choice[0] === value)) return;
+    applyShellControlChange({ selections: { [field]: value } }, SHELL_FIELD_LABELS[field] + ": " + value);
+    return;
+  }
+
+  const shellLock = event.target.closest("[data-shell-lock]");
+  if (shellLock) {
+    const field = shellLock.dataset.shellLock;
+    if (!SHELL_CONTROL_FIELDS.includes(field)) return;
+    const locks = new Set(shellControlConfig.locks);
+    if (locks.has(field)) locks.delete(field);
+    else locks.add(field);
+    applyShellControlChange({ locks: [...locks] }, SHELL_FIELD_LABELS[field] + (locks.has(field) ? " закреплено" : " снова адаптируется"));
+    return;
+  }
+
+  const shellAction = event.target.closest("[data-shell-action]");
+  if (shellAction?.dataset.shellAction === "reset") {
+    const defaults = createDefaultShellControlConfig();
+    const persisted = saveShellControlConfig(defaults);
+    shellControlConfig = defaults;
+    refreshShellControlEnvironment();
+    updateWorkspacePanel();
+    showToast(persisted ? "MORA возвращена к автоматическому профилю" : "Автоматический профиль действует до закрытия сессии");
+    return;
+  }
+  if (shellAction?.dataset.shellAction === "import") {
+    const input = shellAction.closest(".app-window")?.querySelector("[data-shell-import]");
+    input?.click();
+    return;
+  }
+  if (shellAction?.dataset.shellAction === "export") {
+    const blob = new Blob([exportShellControlConfig(shellControlConfig)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "mora-shell-control.v1.json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Профиль MORA экспортирован");
+    return;
+  }
+
   const approve = event.target.closest('[data-action="approve-intent"]');
   if (approve) {
     executeApprovedPlan();
@@ -2132,8 +2996,21 @@ document.addEventListener("click", (event) => {
     if (nextDensity !== "comfortable" && nextDensity !== "compact") return;
     preferences.appearance.density = nextDensity;
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast(nextDensity === "compact" ? "Компактная плотность включена" : "Комфортная плотность включена");
+    return;
+  }
+
+  const themeMode = event.target.closest("[data-theme-mode]");
+  if (themeMode) {
+    const mode = themeMode.dataset.themeMode;
+    if (mode !== "dark" && mode !== "light") return;
+    preferences.appearance.theme = mode;
+    persistPreferences();
+    applyPreferences();
+    updateWorkspacePanel();
+    showToast(mode === "dark" ? "MORA Dark включена" : "MORA Light включена");
     return;
   }
 
@@ -2149,6 +3026,7 @@ document.addEventListener("click", (event) => {
       return;
     }
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast("Настройки рабочего пространства сохранены");
     return;
@@ -2178,6 +3056,7 @@ document.addEventListener("click", (event) => {
       }
       preferences = normalizePreferences(snapshot.preferences);
       persistPreferences();
+      applyPreferences();
       updateSecurityPanel();
       updateWorkspacePanel();
       setRecoveryStatus("Настройки DAK восстановлены из точки от " + new Date(snapshot.createdAt).toLocaleString("ru-RU"));
@@ -2196,6 +3075,32 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  const shellImportInput = event.target.closest("[data-shell-import]");
+  if (shellImportInput) {
+    const file = shellImportInput.files?.[0];
+    shellImportInput.value = "";
+    if (!file) return;
+    if (file.size > 32 * 1024) {
+      showToast("Профиль MORA превышает лимит 32 КБ");
+      return;
+    }
+    try {
+      const imported = JSON.parse(await file.text());
+      if (imported?.schema !== "mora.shell-control.v1") {
+        throw new TypeError("Неизвестная версия профиля MORA");
+      }
+      const normalized = normalizeShellControlConfig(imported);
+      const persisted = saveShellControlConfig(normalized);
+      shellControlConfig = normalized;
+      refreshShellControlEnvironment();
+      updateWorkspacePanel();
+      showToast(persisted ? "Профиль MORA импортирован" : "Профиль импортирован только в текущую сессию");
+    } catch (error) {
+      showToast(error.message || "Не удалось прочитать профиль MORA");
+    }
+    return;
+  }
+
   const localeSelect = event.target.closest("[data-locale-select]");
   if (localeSelect) { setLocale(localeSelect.value); updateWorkspacePanel(); return; }
   const archiveInput = event.target.closest("[data-archive-file]");
@@ -2261,16 +3166,26 @@ document.addEventListener("keydown", (event) => {
 
 initializeBladeLauncher();
 applyPreferences();
+refreshShellControlEnvironment();
+window.addEventListener("resize", refreshShellControlEnvironment, { passive: true });
+window.addEventListener("orientationchange", refreshShellControlEnvironment, { passive: true });
+for (const query of ["(prefers-color-scheme: light)", "(prefers-reduced-motion: reduce)", "(prefers-reduced-transparency: reduce)", "(pointer: coarse)", "(hover: hover)"]) {
+  try {
+    const media = window.matchMedia(query);
+    if (typeof media.addEventListener === "function") media.addEventListener("change", refreshShellControlEnvironment);
+  } catch {
+    /* Environment signals are optional; automatic mode has safe defaults. */
+  }
+}
 void loadThemeDocument();
 updateClock();
 window.setInterval(updateClock, 1000);
 updateActiveApp();
-initializeMoraCategories();
 
 if ("serviceWorker" in navigator &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+    navigator.serviceWorker.register("./service-worker.js", { type: "module" }).catch(() => {
       // The desktop remains usable when offline installation is unavailable.
     });
   });
