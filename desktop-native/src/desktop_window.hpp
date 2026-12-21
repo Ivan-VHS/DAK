@@ -52,6 +52,7 @@ private:
 
     void buildUi();
     void rebuildGrid();
+    void showCommandPalette();
     void refreshContinuumContext();
     void refreshClock();
     void refreshManagedWindows();
@@ -60,6 +61,16 @@ private:
     void showProcessOutput(const ApplicationInfo &application, QProcess *process);
     void showApplicationInfo(const ApplicationInfo &application);
     QString statusText(const ApplicationInfo &application) const;
+    DesktopViewState currentViewState() const;
+    void commitViewState();
+    void applyViewState(const DesktopViewState &state);
+    void undoViewChange();
+    void redoViewChange();
+    void saveViewSnapshot();
+    void restoreViewSnapshot();
+    void previewIntent();
+    void showPrivacyDeclarations();
+    void refreshViewActions();
 
     void showStartMenu();
     void showQuickSettings();

@@ -1,7 +1,7 @@
 # Dak Boot Handoff Contract v1
 
 **Author / project direction:** Ivan-VHS  
-**Implementation status:** host-testable C11 boot/allocator/IDT contracts and an experimental x86_64 Limine Stage 1 kernel with CPU exception diagnostics. The image is firmware-bootable when the BIOS/UEFI QEMU gate passes; it is not a complete kernel or usable desktop OS.
+**Implementation status:** host-testable C11 boot/allocator/IDT contracts and an experimental x86_64 Limine Stage 1 kernel with CPU exception diagnostics and a bounded 80x25 boot diagnostic console. The console renders through the validated Limine 32-bpp RGB framebuffer/compositor when available and falls back to serial. The image is firmware-bootable only for firmware paths whose BIOS/UEFI QEMU gate passes; it is not a complete kernel or usable desktop OS.
 
 ## Purpose
 
@@ -13,6 +13,9 @@ Implemented files:
 - `foundation/boot_info.c` — range, memory-map, image-overlap and framebuffer validation.
 - `tests/test_boot_info.c` — host-side positive and negative fixtures.
 - `kernel/boot/entry.c` — freestanding x86_64 Limine entry, COM1 diagnostics, CPU-exception panic reporting and basic 32-bit RGB framebuffer output.
+- `kernel/console/text_console.c` / `.h` — fixed-capacity VGA-compatible 80x25 logical cell store, cursor, bounded writes and numeric formatting.
+- `kernel/console/framebuffer_console.c` / `.h` — bounded ARGB32 cell renderer for the existing compositor surface.
+- `dak/kernel/boot_console.rpr` — Reaper reference-policy mirror for cell encoding, cursor geometry and boot diagnostic lines; it does not perform privileged I/O.
 - `foundation/idt.h` / `foundation/idt.c` — host-testable 64-bit IDT gate construction.
 - `kernel/arch/x86_64/interrupts.c` and `exceptions.S` — IDT loading and normalized exception entry stubs.
 - `tests/test_idt.c` — descriptor and C/assembly exception-frame layout contracts.
@@ -54,7 +57,7 @@ new ABI version.
 The v1 record contains:
 
 - structure size and interface version;
-- boot flags;
+- a 64-bit flags field, which must be zero in v1 because no flag bits are currently assigned;
 - kernel physical base and byte length;
 - optional initramfs physical base and byte length;
 - optional framebuffer address, size, dimensions, pitch and bits per pixel;
@@ -105,7 +108,8 @@ The validator rejects:
 7. unsupported framebuffer depth, undersized pitch or undersized framebuffer extent;
 8. empty, oversized, unsorted, overlapping or malformed memory maps;
 9. unknown memory-region types;
-10. non-zero reserved fields in the v1 handoff record;
+10. boot-info v1 flags outside the currently defined (empty) supported mask;
+11. non-zero reserved fields in the v1 handoff record;
 11. a kernel or initramfs range not fully covered by reserved memory-map entries;
 12. a framebuffer range not fully covered by MMIO memory-map entries.
 
@@ -114,6 +118,8 @@ Memory-map entries must be sorted by ascending base and must not overlap. Gaps a
 ## Compatibility policy
 
 The version identifies the semantics of the record. `struct_size` allows a future compatible extension to append fields while retaining the v1 prefix. An incompatible change requires a new version and explicit negotiation in the boot protocol. The public record must not contain compiler-private pointers, C++ objects or kernel-private handles.
+
+The v1 `flags` field is reserved for future negotiated semantics: `DAK_BOOT_INFO_V1_SUPPORTED_FLAGS` is currently zero, and any nonzero bit is rejected with `DAK_BOOT_INFO_UNSUPPORTED_FLAGS`. Producers must not invent private flag meanings.
 
 The fixed v1 layout is independent of Reaper's IR and DABI64 layout. Reaper may describe and validate the boot contract, but the C handoff remains a separately versioned boundary; neither ABI may infer the other's structure layout.
 
@@ -126,7 +132,7 @@ This v1 handoff and stage-0 entry do not yet:
 - allocate general-purpose kernel memory;
 - start a scheduler, process, thread or syscall runtime;
 - mount an initramfs or filesystem;
-- provide a production framebuffer console, compositor or display driver;
+- provide a production terminal, virtual-terminal switching, keyboard input, font shaping or a complete display driver; the boot diagnostic renderer is a narrow Stage 1 surface only;
 - probe and initialise PCI/USB/ACPI devices or load drivers.
 
 The boot protocol, initial CPU target and fatal CPU-exception IDT are now present for Stage 1. The reusable allocator, page tables, owned GDT/TSS/IST, interrupt-controller routing, process and device subsystems remain subsequent native implementation gates.

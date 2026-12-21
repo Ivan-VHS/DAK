@@ -1,5 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
+#include "dak_desktop_motion.h"
 
 #include "desktop_scene.h"
 
@@ -42,6 +43,7 @@
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollArea>
+#include <QStyle>
 #include <QShortcut>
 #include <QSize>
 #include <QStringList>
@@ -51,6 +53,7 @@
 #include <QVariantMap>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QScrollBar>
 #include <QWidget>
 
 #include <algorithm>
@@ -62,6 +65,7 @@ namespace {
 
 QString shellStyle()
 {
+    const dak_desktop_palette *palette = dak_desktop_default_palette();
     return QStringLiteral(
         "QMainWindow#dakDesktop { background:#1E1C20; }"
         "QWidget#desktopRoot { background:#1E1C20; color:#FFFFFF; }"
@@ -246,6 +250,12 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     }
 
     buildUi();
+    QSettings settings;
+    const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
+        QStringLiteral("triad-1-volcanic-amber")).toString();
+    const int savedIndex = theme_->findData(savedTheme);
+    theme_->setCurrentIndex(savedIndex >= 0 ? savedIndex : 0);
+    applyTheme();
 }
 
 void DesktopWindow::resizeEvent(QResizeEvent *event)
@@ -279,6 +289,8 @@ void DesktopWindow::buildUi()
     top->addWidget(settingsButton);
     top->addSpacing(4);
     top->addWidget(brand);
+    top->addSpacing(12);
+    top->addWidget(publisher);
     top->addStretch();
 
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), topBar_);
@@ -417,6 +429,21 @@ void DesktopWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
+    auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(palette, &QShortcut::activated, this, [this] {
+        search_->setFocus(Qt::ShortcutFocusReason);
+        search_->selectAll();
+    });
+    auto *clearSearch = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(clearSearch, &QShortcut::activated, this, [this] {
+        if (!search_->text().isEmpty()) {
+            search_->clear();
+            search_->clearFocus();
+        }
+    });
+    auto *openFiles = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F), this);
+    connect(openFiles, &QShortcut::activated, this, [this] { openApplication(QStringLiteral("files")); });
+
     auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
     const auto focusStart = [this] { showStartMenu(); };
@@ -513,7 +540,7 @@ void DesktopWindow::refreshContinuumContext()
     }
 
     const dak_global_state_v1 *snapshot = view.snapshot;
-    const uint32_t columns = snapshot->layout.grid_columns;
+    const uint32_t requestedColumns = snapshot->layout.grid_columns;
     QString nextLayout = QStringLiteral("UNKNOWN");
     switch (static_cast<dak_form_factor>(snapshot->layout.form_factor)) {
     case DAK_FORM_FACTOR_PHONE: nextLayout = QStringLiteral("PHONE"); break;
