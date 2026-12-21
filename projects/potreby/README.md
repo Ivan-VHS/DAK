@@ -1,74 +1,60 @@
-# Potreby
+# Potreby — native fighting game for Duck
 
-**Potreby is the local-versus fighting game for Duck, integrated into Ivan-VHS/DAK.** The canonical project path is `projects/potreby/`. The playable roster is deliberately limited to **Ivan** and **Mora**.
+Potreby is a native C++20 desktop fighting game and a first-class **Games** application in the Duck desktop environment. It is a user-space application: the game owns its combat rules, roster, presentation, profile and match records. Duck/Mora owns application discovery, package installation and explicit process launch.
 
-## Implementation stack
+## Playable source baseline
 
-| Layer | Language / tool | Responsibility |
-|---|---|---|
-| Deterministic combat core | C17 | Fixed 60 Hz simulation, Q16.16 positions, bounded move tables, hit detection, blocking and state digest |
-| Host renderer | C++17 / Qt 6 Widgets | Pixel-grid presentation, keyboard input, HUD and local-versus window |
-| Gameplay contract | Reaper `.rpr` | Human-authored numeric match rules and versioned contract |
-| Fighter content | JSON | Fighter stats, moves, hitboxes and palette data outside the C/C++ source |
-| Build and tests | CMake / CTest, Bash and PowerShell-compatible CMake commands | Native build and deterministic regression tests |
+The first recovered, buildable package is based on the complete historical Ponble 0.2.0 C++ source snapshot. The source is renamed to Potreby, and profile storage migrates without overwriting the old profile. This is an honest playable compatibility baseline, **not** the documented 0.5.0-alpha feature set.
 
-Python is not a Potreby dependency. No Python scripts, runtime, asset packer or tests are added under this project.
+The recovered source contains 16 fighters, 9 arenas, Arcade/Story progression, local Versus, Training, Fighter Gallery, deterministic combat resolution, character signatures and procedural 2D presentation. Its gameplay self-test is included in CTest.
 
-The Reaper file records the numeric match contract. The current Reaper compiler still has a limited native lowering surface; Potreby therefore does not invoke the Python reference runtime or claim that this `.rpr` file is compiled into the game binary. The tested C17 combat core is the executable runtime contract for this increment.
+The newer 0.5.0-alpha specification remains the upgrade target. The complete 0.5.0 source tree, generated roster/arena data, audio and sprite assets were not present in the available project files and must be restored before the newer features can be called implemented.
 
-## Current vertical slice
+## Build
 
-- Exactly two definitions are admitted, in canonical player order: `ivan` then `mora`.
-- The simulation advances one fixed tick per call at 60 Hz.
-- Simulation state uses signed Q16.16 integers; no floating-point arithmetic or dynamic allocation occurs in the combat hot path.
-- Move timing, damage, hurtbox dimensions and hitbox geometry are loaded from fighter JSON by the Qt host, not hard-coded in the combat core.
-- Inputs support left, right, attack and block. A completed hit is registered once per move.
-- Simultaneous hit checks are resolved before damage is applied, so player iteration order does not silently suppress a trade.
-- A stable FNV-1a state digest is available for replay and determinism checks.
-- The game is local/offline. No networking, rollback transport, mod execution, audio subsystem or kernel privilege is claimed.
-
-## Controls
-
-| Player | Move | Attack | Block |
-|---|---|---|---|
-| Ivan | A / D | F | G |
-| Mora | Left / Right | K | Down |
-
-Press **R** to reset the match. The host renderer polls at a short interval but advances simulation only in whole 60 Hz ticks; rendering cadence never changes combat time.
-
-## Data layout
-
-```text
-projects/potreby/
-├── CMakeLists.txt
-├── README.md
-├── include/potreby/combat.h
-├── src/combat.c
-├── tests/test_combat.c
-├── host/qt/main.cpp
-├── data/fighters/
-│   ├── ivan/{fighter,moves,hitboxes,palette}.json
-│   └── mora/{fighter,moves,hitboxes,palette}.json
-├── reaper/round_contract.rpr
-└── integration/app.manifest.json
-```
-
-## Build and verify
-
-From the DAK repository root:
+Requirements: CMake 3.20+, C++20 compiler, X11 development headers/libraries.
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build --target potreby_combat_tests --parallel
-ctest --test-dir build --output-on-failure -R potreby
-# Optional host window and Mora launcher (requires Qt 6 Widgets):
-cmake --build build --target potreby_native dak_mora_native --parallel
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ```
 
-The C17 combat test target is available without Qt. The native game window and Mora launch integration are built only when Qt 6 Widgets is found. The first host renderer uses geometric pixel-grid stand-ins; importing final fighter sprite sheets, frame animation, arena art and golden-frame visual regression is a separate asset pass. The build uses DAK's Qt 6 / C++17 toolchain; no Python interpreter, package or test runner is added to Potreby.
+The DAK launcher package path is `release/bin/potreby`. The binary is generated by the build and is not committed.
 
-## Integration boundary
+## Launch
 
-Mora registers Potreby in its application catalogue. In the native Qt host shell, opening the Potreby entry requires a user confirmation and launches the build-tree executable through `QProcess` without a command shell. The standalone Duck app manifest is included for packaging work.
+```sh
+./release/bin/potreby
+```
 
-This is a host-native user-space application. It is not a kernel process, privileged service or claim that the Duck kernel already provides a complete desktop runtime. Installation into a protected system-app directory, signed `.pak` updates and atomic OS deployment remain separate release gates.
+Useful diagnostics:
+
+```sh
+./release/bin/potreby --help
+./release/bin/potreby --version
+./release/bin/potreby --self-test
+```
+
+## User data
+
+New data is stored in `$XDG_DATA_HOME/potreby`, or `$HOME/.local/share/potreby` when `XDG_DATA_HOME` is unset. On first launch, the game copies `profile.dat` from the known legacy Ponble locations only when the new profile does not already exist. The legacy file is retained.
+
+## Duck application boundary
+
+- Category: Games; launch is explicit and user-initiated from Mora.
+- Runtime: native user-space process; no shell, no elevation and no kernel driver access.
+- Renderer/input: X11 host backend in this recovered build.
+- No kernel-owned display, input, audio, GPU or process service is implied.
+- Windows and macOS builds are not claimed by this recovered source snapshot.
+
+
+## Key art and visual ModKit
+
+A static key-art composite and a production ModKit have been prepared for Potreby. The workbook contains 90 sheets, including eight visual profiles—Boxer, Nerd, Sailor, Cadet, Robot, Afro, Glitch and BatGirl—and guidance for pixel grids, palettes, outlines, lighting, animation states, VFX, HUD and visual QA.
+
+Delivery files: `Arcade_Fighter_Final_Key_Art.png` (1672×941), `Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx` (90 sheets), and `Arcade_Fighter_Final_Art_Package.zip`. Their SHA-256 hashes and scope are recorded in `assets/artwork/visual-modkit-release.v1.json`; the full-size binaries are supplied separately and are not copied into this source commit.
+
+**Readiness boundary:** key art is a static composition, not a gameplay screenshot or sprite atlas. It does not provide frame-by-frame animation, pivots, hitboxes/hurtboxes, frame data or playable fighter definitions.
+
+The recovered 0.2.0 executable retains its historical 16-fighter roster. Ivan and Mora are the target custom fighters for the next increment; they are not claimed as selectable until their individual atlases, animations, gameplay parameters, combat integration and regression tests exist.

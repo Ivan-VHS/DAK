@@ -103,23 +103,13 @@
       }
     },
     {
-      "id": "kaskad-research-workbench",
-      "kind": "static-document",
+      "id": "potreby",
+      "kind": "process",
       "platforms": {
         "unix": {
-          "program": "projects/kaskad/site/index.html",
+          "program": "projects/potreby/release/bin/potreby",
           "arguments": [],
-          "working_directory": "projects/kaskad"
-        },
-        "windows": {
-          "program": "projects/kaskad/site/index.html",
-          "arguments": [],
-          "working_directory": "projects/kaskad"
-        },
-        "macos": {
-          "program": "projects/kaskad/site/index.html",
-          "arguments": [],
-          "working_directory": "projects/kaskad"
+          "working_directory": "projects/potreby"
         }
       }
     }

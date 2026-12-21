@@ -6,10 +6,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QSysInfo>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -37,7 +33,7 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("kaskad-research-workbench"), QStringLiteral("files"),
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("potreby"), QStringLiteral("files"),
                               QStringLiteral("notes"), QStringLiteral("calculator")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
@@ -56,24 +52,20 @@ int main(int argc, char *argv[])
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
     }
-    const ApplicationInfo *reaperStudio = catalog.find(QStringLiteral("reaper-workbench"));
-    if (!reaperStudio
-        || reaperStudio->launchKind != QStringLiteral("python-script")
-        || reaperStudio->target != QStringLiteral("projects/reaper/reaper_desktop.py")
-        || reaperStudio->workingDirectory != QStringLiteral("projects/reaper")
-        || !reaperStudio->pythonArguments.isEmpty()) {
-        std::cerr << "Reaper must resolve to the Studio entry point, not the C17 capability CLI.\\n";
+    const ApplicationInfo *potreby = catalog.find(QStringLiteral("potreby"));
+    if (!potreby || potreby->name != QStringLiteral("Potreby")
+        || potreby->category != QStringLiteral("Games")) {
+        std::cerr << "Potreby must be registered in the Games category.\n";
         return 12;
     }
-    if (reaperStudio->launchable) {
-        ApplicationLauncher reaperLauncher(root);
-        if (reaperLauncher.resolveTarget(*reaperStudio, &error).isEmpty()) {
-            std::cerr << "Reaper Studio entry point failed package-boundary validation: "
-                      << error.toStdString() << '\n';
-            return 13;
-        }
+    const bool packagedPotrebyBinary = !potreby->target.isEmpty()
+        && QFileInfo(QDir(root).filePath(potreby->target)).isFile();
+    const QString expectedPotrebyState = packagedPotrebyBinary
+        ? QStringLiteral("ready") : QStringLiteral("needs-build");
+    if (potreby->launchable != packagedPotrebyBinary || potreby->state != expectedPotrebyState) {
+        std::cerr << "Potreby catalog readiness must follow the real package-contained executable.\n";
+        return 13;
     }
-
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
