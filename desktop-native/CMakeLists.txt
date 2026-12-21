@@ -142,6 +142,7 @@ else()
 endif()
 
 add_library(dak-mora-chrono-vault STATIC
+    src/chrono_vault.cpp
     src/chrono_vault.hpp
 )
 target_include_directories(dak-mora-chrono-vault PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
