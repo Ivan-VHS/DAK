@@ -77,13 +77,13 @@ The canonical GPR-01…GPR-66 catalogue remains the source for six domains: dete
 
 ## 8. Repository integration map
 
-- `duckos/gaming/session.rpr` — new Reaper reference contract for session validation, trusted-process membership, task admission/selection, frame budgets, notification quieting, reversible profile gates and lifecycle transitions.
+- `DAK/gaming/session.rpr` — new Reaper reference contract for session validation, trusted-process membership, task admission/selection, frame budgets, notification quieting, reversible profile gates and lifecycle transitions.
 - `system_platform_tests.rpr` — conformance cases run by the existing Reaper system-platform workflow on the tree-walk engine and VM.
-- `duckos/kernel/scheduler.rpr` — existing deterministic priority/deadline selection policy; it still does not perform context switches.
-- `duckos/kernel/processor.rpr` — existing CPU topology and ISA/capacity admission policy; it does not program APIC/ACPI or migrate work.
-- `duckos/kernel/deadline_admission.rpr` and `duckos/kernel/timing.rpr` — existing bounded utilization, deadline, jitter and IRQ-budget contracts.
-- `catalogs/game-performance-rules.v1.json` and `duckos/gaming/game-performance-rules.v1.json` — canonical and packaged 66-rule catalogues; retain byte-for-byte parity.
-- `duckos/gaming/policy.py` and `detection.py` — existing compatibility/host policy and read-only process discovery; they are not kernel scheduling or identity enforcement.
+- `DAK/kernel/scheduler.rpr` — existing deterministic priority/deadline selection policy; it still does not perform context switches.
+- `DAK/kernel/processor.rpr` — existing CPU topology and ISA/capacity admission policy; it does not program APIC/ACPI or migrate work.
+- `DAK/kernel/deadline_admission.rpr` and `DAK/kernel/timing.rpr` — existing bounded utilization, deadline, jitter and IRQ-budget contracts.
+- `catalogs/game-performance-rules.v1.json` and `DAK/gaming/game-performance-rules.v1.json` — canonical and packaged 66-rule catalogues; retain byte-for-byte parity.
+- `DAK/gaming/policy.py` and `detection.py` — existing compatibility/host policy and read-only process discovery; they are not kernel scheduling or identity enforcement.
 - `docs/GAMING_PERFORMANCE_INTEGRATION.md` — OPlague/Mora boundary and native bridge constraints.
 - `.architecture/reaper-system-platform.v1.json` — machine-readable source/test/workflow registration.
 

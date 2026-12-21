@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/klipot/center-status.v1.schema.json",
+  "title": "Klipot Center Status v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "product", "generated_at", "overall_state", "coverage", "components", "notice"],
+  "properties": {
+    "schema": {"const": "klipot.center-status.v1"},
+    "product": {"const": "Klipot"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "overall_state": {"enum": ["partial", "not_ready"]},
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ready_components", "total_components", "degraded", "enforcement"],
+      "properties": {
+        "ready_components": {"type": "integer", "minimum": 0, "maximum": 2},
+        "total_components": {"const": 2},
+        "degraded": {"type": "boolean"},
+        "enforcement": {"type": "string"}
+      }
+    },
+    "components": {"type": "array", "items": {"type": "object"}},
+    "notice": {"type": "string"}
+  }
+}

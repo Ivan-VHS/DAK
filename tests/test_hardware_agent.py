@@ -87,7 +87,7 @@ class LinuxSnapshotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             proc_root = root / "proc"
-            self._write(proc_root, "cpuinfo", "processor : 0\\nprocessor : 1\\n")
+            self._write(proc_root, "cpuinfo", "processor : 0\nprocessor : 1\n")
 
             report = hardware.collect_snapshot(
                 sys_root=root / "sys",
