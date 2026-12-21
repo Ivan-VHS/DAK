@@ -66,9 +66,10 @@ The separate `desktop-native/` target owns Windows host adapters for per-adapter
 
 These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
 
-## BLACKLINE native desktop integration
+## MORA Native Desktop Shell v1
 
-The existing native Qt desktop target now includes the BLACKLINE shell proposal: ten navigable desktop surfaces and ten validated design profiles. The implementation map, build steps, profile inventory and authority boundaries are documented in [DAK BLACKLINE Desktop Integration v1](DAK_BLACKLINE_DESKTOP_INTEGRATION_V1.md).
+The visual desktop surface, catalogue-backed Start menu, app grid, pinned and running-window dock, four DAK-owned shell workspaces, quick settings, calendar and bounded local shell notification panel are implemented in `desktop-native/src/desktop_window.cpp`. The shared C11 geometry and motion-budget contract is `foundation/desktop_scene.h` / `.c`; its regression target is `native-desktop-scene-contract`.
 
-BLACKLINE continues to run as a host-native Qt application. Its local workspaces and notification journal do not claim kernel services; missing package, network, power, radio and device providers remain unavailable or read-only. The kernel compositor and booted DAK desktop session remain separate acceptance gates.
+This is a host-native Qt shell. The taskbar and four workspaces manage DAK-owned Qt dialogs only; external application processes remain under the host OS window manager. The implementation does not claim a kernel-owned compositor or system-wide notification service. See [MORA Desktop Shell v1 implementation addendum](DAK_DESKTOP_ADDENDUM.md) and [task NEXT-10](engineering/next10/mora-native-desktop-shell-v1.md).
 
+Qt 6.4+ Widgets build and offscreen smoke verification are required before treating the native UI as platform-verified.

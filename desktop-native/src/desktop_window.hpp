@@ -2,23 +2,29 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
-#include "chrono_synapse_desktop.hpp"
+#include "desktop_scene.h"
 
 #include <dak/continuum_state.h>
+#include <QDateTime>
+#include <cstdint>
 #include <QMainWindow>
+#include <QPointer>
 #include <QProcess>
+#include <QRect>
+#include <QSettings>
+#include <QVector>
 
-class QAbstractButton;
-class QButtonGroup;
-class QComboBox;
 class QCheckBox;
+class QComboBox;
+class QDialog;
+class QFrame;
 class QGridLayout;
+class QHBoxLayout;
 class QLabel;
 class QLineEdit;
-class QPushButton;
-class QResizeEvent;
-class QVBoxLayout;
+class QToolButton;
 class QWidget;
+class QResizeEvent;
 
 class DesktopWindow final : public QMainWindow {
     Q_OBJECT
@@ -28,22 +34,28 @@ public:
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
-    struct DesktopViewState {
-        QString searchText;
-        QString category;
-        friend bool operator==(const DesktopViewState &, const DesktopViewState &) = default;
+    struct ShellNotification {
+        QString title;
+        QString body;
+        QDateTime createdAt;
+        bool read = false;
+    };
+
+    struct ManagedWindow {
+        QPointer<QWidget> window;
+        QPointer<QToolButton> taskButton;
     };
 
     void buildUi();
     void rebuildGrid();
     void showCommandPalette();
     void refreshContinuumContext();
-    void applyLayoutProfile();
-    void setWorkspace(const QString &workspaceId);
-    void setFocusMode(bool enabled);
-    void updateWorkspaceSummary(int visibleApplications);
-    void resizeEvent(QResizeEvent *event) override;
+    void refreshClock();
+    void refreshManagedWindows();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
     void showProcessOutput(const ApplicationInfo &application, QProcess *process);
@@ -60,44 +72,51 @@ private:
     void showPrivacyDeclarations();
     void refreshViewActions();
 
+    void showStartMenu();
+    void showQuickSettings();
+    void showNotifications();
+    void showCalendar();
+    void showSystemOverview();
+    void switchWorkspace(int workspace);
+    void arrangeManagedWindows(bool cascade);
+    void minimizeManagedWindows();
+    void restoreManagedWindows();
+    void pushNotification(const QString &title, const QString &body);
+    void persistNotifications();
+    void placeAndShowPanel(QDialog *panel, QWidget *anchor, int durationMs);
+    void animateWindowGeometry(QWidget *window, const QRect &target, int durationMs);
+    void closePanel(QPointer<QDialog> &panel);
+    void updateWorkspaceButtons();
+
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
-    uint32_t gridColumns_ = 4u;
-    uint32_t continuumGridColumns_ = 4u;
-    uint32_t accessibilityScaleMilli_ = 1000u;
-    QString activeWorkspace_ = QStringLiteral("home");
-    bool focusMode_ = false;
-    bool contextRailAvailable_ = false;
-    QString layoutProfileLabel_ = QStringLiteral("WIDE");
+    QSettings settings_;
+
+    uint32_t gridColumns_ = 3u;
     QString layoutLabel_ = QStringLiteral("DESKTOP");
-    QVBoxLayout *rootLayout_ = nullptr;
-    QWidget *workspaceBar_ = nullptr;
-    QWidget *contextPanel_ = nullptr;
-    QWidget *dockHost_ = nullptr;
-    QButtonGroup *workspaceGroup_ = nullptr;
-    QLabel *headline_ = nullptr;
-    QLabel *subtitle_ = nullptr;
-    QLabel *contextTitle_ = nullptr;
-    QLabel *contextSummary_ = nullptr;
-    QLabel *contextBody_ = nullptr;
-    QPushButton *focusButton_ = nullptr;
-    QLineEdit *search_ = nullptr;
-    QComboBox *category_ = nullptr;
-    QComboBox *theme_ = nullptr;
-    void applyTheme();
-    QGridLayout *grid_ = nullptr;
-    QWidget *gridHost_ = nullptr;
+    int currentWorkspace_ = 0;
+    bool reducedMotion_ = false;
+    bool ecoVisuals_ = false;
+    dak_desktop_scene_metrics_v1 sceneMetrics_{};
+
+    QWidget *desktopGridHost_ = nullptr;
+    QGridLayout *desktopGrid_ = nullptr;
+    QHBoxLayout *taskLayout_ = nullptr;
     QLabel *clock_ = nullptr;
+    QLabel *date_ = nullptr;
     QLabel *status_ = nullptr;
     QLabel *continuumStatus_ = nullptr;
-    QPushButton *undoViewButton_ = nullptr;
-    QPushButton *redoViewButton_ = nullptr;
-    QPushButton *restoreViewButton_ = nullptr;
-    DesktopViewState lastViewState_;
-    std::vector<DesktopViewState> undoViewStates_;
-    std::vector<DesktopViewState> redoViewStates_;
-    std::optional<DesktopViewState> savedViewSnapshot_;
-    bool applyingViewState_ = false;
-    bool viewStateInitialized_ = false;
+    QToolButton *startButton_ = nullptr;
+    QToolButton *notificationButton_ = nullptr;
+    QFrame *topBar_ = nullptr;
+    QFrame *dock_ = nullptr;
+    QToolButton *workspaceButtons_[4] = {nullptr, nullptr, nullptr, nullptr};
+
+    QVector<ManagedWindow> managedWindows_;
+    QVector<ShellNotification> notifications_;
+    QPointer<QDialog> startPanel_;
+    QPointer<QDialog> quickPanel_;
+    QPointer<QDialog> notificationPanel_;
+    QPointer<QDialog> calendarPanel_;
 };
