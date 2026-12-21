@@ -1,10 +1,9 @@
 # Repository-wide implementation directives
 
 **Machine-readable contract:** [engineering-evolution.v1.json](../engineering-evolution.v1.json)  
-**Validator:** [validate_engineering_evolution.py](../tools/validate_engineering_evolution.py)  
-**Repository-wide plan lifecycle:** [Markdown and Roadmap Execution Plan](MARKDOWN_AND_ROADMAP_EXECUTION_PLAN.md)
+**Validator:** [validate_engineering_evolution.py](../tools/validate_engineering_evolution.py)
 
-This document translates the 20 requested directions into shared engineering rules for Dak, OPlague, Reaper, VentuSample and Pytyliki. It supplements each project's architecture and product contracts; it does not claim every possible capability is already implemented.
+This document translates the 20 requested directions into shared engineering rules for DAK, OPlague, Reaper, VentuSample and Pytyliki. It supplements each project's architecture and product contracts; it does not claim every possible capability is already implemented.
 
 ## How to interpret the directions
 
@@ -44,7 +43,7 @@ This document translates the 20 requested directions into shared engineering rul
 
 | Repository | Focus | Boundaries that must remain explicit |
 |---|---|---|
-| Dak | Mora desktop, application catalog, local system tools, build/image manifests and future native service contracts | A browser shell or preference is not a kernel, bootloader, sandbox, driver, firmware updater, NPU runtime or native Windows execution environment |
+| DAK | Mora desktop, application catalog, local system tools, build/image manifests and future native service contracts | A browser shell or preference is not a kernel, bootloader, sandbox, driver, firmware updater, NPU runtime or native Windows execution environment |
 | OPlague | Windows PnP inventory, bounded INF/ZIP/UDRV inspection, integrity evidence and candidate compatibility reports | Inspection stays read-only; no driver installation/loading, extraction/execution, registry writes or device mutation |
 | Reaper | Language frontend, Python reference runtime, IR/VM, modules, resource ledger and C17 native stages | Native loading stays explicit and opt-in; resource quotas are not a security sandbox; C17 parity needs conformance evidence |
 | VentuSample | C++20/Qt desktop, deterministic offline audio generation, DSP and versioned sample-pack exchange | Imported media remains bounded; offline rendering is not real-time playback or DAW plugin hosting |
@@ -70,12 +69,3 @@ A change is ready to be adopted only when the applicable items are satisfied:
 Use the shared adoption sequence **Inventory → Model → Pilot → Verify → Adopt → Measure**. The sequence permits parallel inventory and independent design, but shared interfaces, state migrations, builds, merges and releases remain dependency-ordered. A status may be called `implemented` only when repository-specific code and reproducible evidence support it.
 
 No project should add kernel/BIOS writes, firmware flashing, driver installation, unbounded extraction, arbitrary shell execution or implicit native-library loading merely to satisfy a broad modernization phrase.
-
-
-## Structural consolidation, joining and absorption
-
-The additional SCJA-1 standard defines how to interpret compaction, joining, cohesion, absorption, consolidation, homogenization, accumulation, processing and controlled retirement across the five engineering repositories. It supplements—not replaces—the 20 canonical directions and the project contracts. It does not authorize bulk merging or assert that code has already been consolidated.
-
-- Normative standard: [Structural consolidation, joining and absorption](STRUCTURAL_CONSOLIDATION_STANDARD_V1.md)
-- Adoption requires the six stages Inventory → Model → Pilot → Verify → Adopt → Measure.
-- Project-specific ownership and safety boundaries are mandatory; see section 7 of the standard.

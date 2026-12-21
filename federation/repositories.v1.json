@@ -1,80 +1,72 @@
 {
-  "schema": "dakos.repository-federation.v1",
+  "schema": "DAK.repository-federation.v1",
   "version": 1,
   "owner": "Ivan-VHS",
-  "integration_host": "DAKOS",
+  "integration_host": "DAK",
   "checkout_strategy": "git-submodules",
-  "projects_root": "ecosystem",
+  "projects_root": "projects",
   "repositories": [
     {
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
-      "path": "ecosystem/Pytyliki",
+      "path": "projects/pytyliki",
       "default_branch": "main",
-      "pinned_commit": "5b96e2f17959eb8a6c739bbe4b072a01873c6a55",
+      "pinned_commit": "fcf9843bea20c8b6a2708f49c399bd8dfef31fba",
       "license": "MIT",
       "license_file": "LICENSE",
       "domain": "processor-systems",
-      "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities. Includes a standalone bounded-exact Kaskad K3 radix-1000 integer CLI (signed int64 domain).",
+      "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities.",
       "integration_mode": [
         "versioned C ABI",
         "JSON evidence reports",
-        "user-space inspection adapter",
-        "Kaskad K3 standalone CLI"
+        "user-space inspection adapter"
       ],
       "runtime_boundary": "user-space",
       "build_system": "CMake / C11",
       "depends_on": [],
       "optional_dependencies": [],
-      "integration_status": "host-tool-package",
+      "integration_status": "source-pinned-only",
       "auto_build": false,
-      "auto_execute": false,
-      "mirror_path": "federation/Pytyliki",
-      "mirror_pinned_commit": "c1112de22c6283b552b0c2dff16613b9d0f3d179"
+      "auto_execute": false
     },
     {
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
       "url": "https://github.com/Ivan-VHS/Reaper.git",
-      "path": "ecosystem/Reaper",
+      "path": "projects/reaper",
       "default_branch": "main",
-      "pinned_commit": "bc6363aabd588c6216140fe0a40c11fc623a9544",
+      "pinned_commit": "188b6782c9b672624891a14fff08d337e78092ea",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
-      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics and native toolchain contracts. Windows build/test compatibility fixes are backported on a DAK-compatible source revision without importing unrelated upstream history.",
+      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics and native toolchain contracts.",
       "integration_mode": [
         "native DAK Desktop workbench",
         "bounded user-space subprocess bridge",
         "user-space CLI",
         "versioned JSON protocol",
-        "sandboxed extension ABI",
-        "DAK-pinned Windows test compatibility backport"
+        "sandboxed extension ABI"
       ],
-      "runtime_boundary": "user-space-only; no kernel or OS-sandbox claim",
+      "runtime_boundary": "user-space-only",
       "build_system": "CMake / C17 plus Python reference runtime",
       "depends_on": [],
-      "optional_dependencies": [
-        "pytyliki"
-      ],
+      "optional_dependencies": [],
       "integration_status": "native-workbench",
       "auto_build": false,
-      "auto_execute": false,
-      "mirror_path": "federation/Reaper",
-      "mirror_pinned_commit": "bc6363aabd588c6216140fe0a40c11fc623a9544"
+      "auto_execute": false
     },
     {
       "id": "oplague",
       "repository": "Ivan-VHS/OPlague",
       "url": "https://github.com/Ivan-VHS/OPlague.git",
-      "path": "ecosystem/OPlague",
+      "path": "projects/oplague",
       "default_branch": "main",
-      "pinned_commit": "83e6396fde04eef7224bcfe38dd872086ce4d39c",
+      "pinned_commit": "b04346240171b9bfe7e723ae08db040cc0174c64",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "device-and-driver-evidence",
-      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM metadata, and bounded NVIDIA GPU telemetry export.",
+      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes and SBOM metadata.",
       "integration_mode": [
         "read-only user-space service",
         "versioned JSON evidence reports",
@@ -88,25 +80,23 @@
       ],
       "integration_status": "source-pinned-only",
       "auto_build": false,
-      "auto_execute": false,
-      "mirror_path": "federation/OPlague",
-      "mirror_pinned_commit": "83e6396fde04eef7224bcfe38dd872086ce4d39c"
+      "auto_execute": false
     },
     {
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
-      "path": "ecosystem/VentuSample",
+      "path": "projects/ventusample",
       "default_branch": "main",
-      "pinned_commit": "307cfd4ba2257c960ca8a5009cfb3b427b8d84ee",
+      "pinned_commit": "d2831b1481dcdee07cd1ab2c4e23055314a7bdfb",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "audio-and-dsp",
       "responsibility": "C++20 procedural audio and sample generation, offline DSP, WAV/MIDI processing, synthesis, effects and analysis.",
       "integration_mode": [
-        "versioned C++20/C11 user-space library boundary",
-        "offline render jobs and versioned pack manifests",
-        "optional Reaper C17 FFI via REAPER_SOURCE_DIR"
+        "versioned C/C++ library boundary",
+        "offline render jobs",
+        "JSON manifests"
       ],
       "runtime_boundary": "user-space-offline-by-default",
       "build_system": "CMake / C++20; optional Qt 6 desktop",
@@ -116,21 +106,19 @@
       ],
       "integration_status": "source-pinned-only",
       "auto_build": false,
-      "auto_execute": false,
-      "mirror_path": "federation/VentuSample",
-      "mirror_pinned_commit": "192943a7968b06b2dda696fea8488d39d12f8b1f"
+      "auto_execute": false
     }
   ],
   "shared_rules": [
-    "Each upstream repository remains an independently versioned Git repository and is pinned by an exact commit in the DAKOS superproject.",
+    "Each upstream repository remains an independently versioned Git repository and is pinned by an exact commit in the DAK superproject.",
     "Use git submodule update --init --recursive; never use --remote in a reproducible build or silently advance pins.",
-    "Do not copy upstream source files into DAKOS directories; preserve repository history, license files and notices.",
+    "Do not copy upstream source files into DAK directories; preserve repository history, license files and notices.",
     "Do not automatically build, load, launch or execute imported project content.",
     "Reaper tools and extensions run only in user space with explicit filesystem scope, capabilities, quotas and audit.",
     "The native DAK Desktop Reaper workbench uses a bounded subprocess bridge; it does not grant kernel, driver, administrator or ambient FFI privileges.",
     "Pytyliki and OPlague hardware inspection remains read-only; no clock, voltage, firmware, device or driver writes.",
     "VentuSample processing is offline by default; real-time audio and device access need a separate reviewed OS service contract.",
     "Validate licenses, provenance, schema versions and dependency boundaries before creating a native cross-project link.",
-    "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DAKOS image."
+    "An initialized submodule means source is present, not that the project is integrated, bootable, trusted or shipped in a DAK image."
   ]
 }
