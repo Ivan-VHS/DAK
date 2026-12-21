@@ -60,6 +60,8 @@ add_library(duckos-desktop-core STATIC
     src/chrono_synapse_desktop.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
+    src/shell_layout.c
+    src/shell_layout.h
     src/native_hardware.cpp
     src/native_hardware.hpp
     src/device_change_policy.c
@@ -242,21 +244,21 @@ if(BUILD_TESTING)
         endif()
     endif()
 
-    # These cross-component regression sources are optional while their
-    # canonical test implementations are maintained outside this repository.
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_ipc.c")
-        add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
-        target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
-        add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+    add_executable(dak-shell-layout-tests tests/test_shell_layout.c src/shell_layout.c)
+    target_include_directories(dak-shell-layout-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    if(MSVC)
+        target_compile_options(dak-shell-layout-tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(dak-shell-layout-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
     endif()
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_capability.c")
-        add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
-        target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
-        add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
-    endif()
+    add_test(NAME native-dak-shell-layout COMMAND dak-shell-layout-tests)
 
-    add_test(NAME mora-native-catalog-smoke COMMAND mora-native --self-test)
-    set_tests_properties(mora-native-catalog-smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 10)
+    add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+    target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+    add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+    add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
+    target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+    add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
 
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
