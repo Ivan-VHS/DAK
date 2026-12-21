@@ -1,16 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "schema": "duckos.repository-layout.v1",
+  "schema": "DAK.repository-layout.v1",
   "version": 1,
   "repository": "Ivan-VHS/DAK",
-  "profile_version": "1.2.0",
+  "profile_version": "1.1.0",
   "entries": [
     {
       "id": "project.readme",
       "path": "README.md",
       "kind": "file",
       "layer": "project-identity",
-      "owner": "duckos",
+      "owner": "DAK",
       "state": "present",
       "required": true,
       "purpose": "Project overview, runtime scope and public entry point."
@@ -20,7 +20,7 @@
       "path": "CONTRIBUTING.md",
       "kind": "file",
       "layer": "project-identity",
-      "owner": "duckos",
+      "owner": "DAK",
       "state": "present",
       "required": true,
       "purpose": "Contribution boundaries, native build commands and evidence requirements."
@@ -30,7 +30,7 @@
       "path": "SECURITY.md",
       "kind": "file",
       "layer": "project-identity",
-      "owner": "duckos",
+      "owner": "DAK",
       "state": "present",
       "required": true,
       "purpose": "Private vulnerability disclosure and safe research boundary."
@@ -203,7 +203,7 @@
       "owner": "docs",
       "state": "present",
       "required": true,
-      "purpose": "DuckOS repository layout, governance and source-of-truth contract."
+      "purpose": "DAK repository layout, governance and source-of-truth contract."
     },
     {
       "id": "boot.iso-builder",
@@ -307,7 +307,7 @@
     },
     {
       "id": "reaper.policy-root",
-      "path": "duckos",
+      "path": "DAK",
       "kind": "directory",
       "layer": "reaper-policy",
       "owner": "reaper",
@@ -317,7 +317,7 @@
     },
     {
       "id": "reaper.project-quality-policy",
-      "path": "duckos/system/project_quality.rpr",
+      "path": "DAK/system/project_quality.rpr",
       "kind": "file",
       "layer": "reaper-policy",
       "owner": "reaper",
@@ -423,7 +423,7 @@
       "owner": "build",
       "state": "present",
       "required": true,
-      "purpose": "Root CMake build graph for C11 host contracts, freestanding x86-64 Stage 1 kernel, BIOS/UEFI ISO targets and optional C++17/Qt host shell."
+      "purpose": "C11 host contracts, ISO targets and optional C++17/Qt host shell."
     },
     {
       "id": "build.package",
@@ -496,34 +496,24 @@
       "purpose": "Pinned protocol declaration with upstream 0BSD attribution."
     },
     {
-      "id": "docs.project-hierarchy",
-      "path": "docs/PROJECT_HIERARCHY_AND_REFERENCE_MODEL.md",
+      "id": "reaper.gaming-session-policy",
+      "path": "DAK/gaming/session.rpr",
+      "kind": "file",
+      "layer": "reaper-policy",
+      "owner": "reaper",
+      "state": "present",
+      "required": true,
+      "purpose": "Reaper reference policy for trusted game-session identity, task admission, frame budgets, quiet notifications and reversible profile gates."
+    },
+    {
+      "id": "docs.gaming-system-architecture",
+      "path": "docs/DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md",
       "kind": "file",
       "layer": "documentation",
       "owner": "docs",
       "state": "present",
       "required": true,
-      "purpose": "Typed project-tree, identity namespace and reference-resolution standard."
-    },
-    {
-      "id": "verification.project-hierarchy-manifest",
-      "path": "project-hierarchy.v1.json",
-      "kind": "file",
-      "layer": "verification",
-      "owner": "architecture",
-      "state": "present",
-      "required": true,
-      "purpose": "Machine-readable directory-root, identifier-namespace and reference-type manifest."
-    },
-    {
-      "id": "verification.project-hierarchy-schema",
-      "path": "schemas/project-hierarchy.v1.schema.json",
-      "kind": "file",
-      "layer": "verification",
-      "owner": "architecture",
-      "state": "present",
-      "required": true,
-      "purpose": "Versioned JSON Schema for the project hierarchy and reference manifest."
+      "purpose": "Gaming system architecture, ownership boundaries, measurable goals and native implementation gates."
     }
   ],
   "planned_subsystems": [

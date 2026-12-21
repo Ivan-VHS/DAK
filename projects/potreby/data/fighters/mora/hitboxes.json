@@ -1,0 +1,12 @@
+{
+  "schema": "potreby.hitboxes.v1",
+  "hitboxes": [
+    {
+      "id": "jab",
+      "offset_x_px": 16,
+      "offset_y_px": 14,
+      "width_px": 42,
+      "height_px": 22
+    }
+  ]
+}

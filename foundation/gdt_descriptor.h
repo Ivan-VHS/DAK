@@ -16,7 +16,7 @@ extern "C" {
 #define DAK_GDT_TSS_SELECTOR UINT16_C(0x28)
 #define DAK_GDT_TSS_LIMIT_MAX UINT32_C(0x000fffff)
 
-typedef struct __attribute__((packed)) dakos_tss64 {
+typedef struct __attribute__((packed)) DAK_tss64 {
     uint32_t reserved0;
     uint64_t rsp0;
     uint64_t rsp1;
@@ -32,16 +32,16 @@ typedef struct __attribute__((packed)) dakos_tss64 {
     uint64_t reserved2;
     uint16_t reserved3;
     uint16_t iomap_base;
-} dakos_tss64;
+} DAK_tss64;
 
-typedef enum dakos_gdt_status {
+typedef enum DAK_gdt_status {
     DAK_GDT_OK = 0,
     DAK_GDT_INVALID_ARGUMENT,
     DAK_GDT_INVALID_TSS_LIMIT
-} dakos_gdt_status;
+} DAK_gdt_status;
 
 /* Build null, ring-0/ring-3 flat segments and a 64-bit available-TSS descriptor. */
-dakos_gdt_status dakos_gdt_table_build(
+DAK_gdt_status DAK_gdt_table_build(
     uint64_t entries[DAK_GDT_ENTRY_COUNT],
     uint64_t tss_base,
     uint32_t tss_limit

@@ -361,6 +361,18 @@
       "executable": "release/bin/pytyliki-k3",
       "interface": "pytyliki.k3.result.v1",
       "auto_execute": false
+    },
+    {
+      "id": "kaskad-research-workbench",
+      "name": "Kaskad Research",
+      "project": "kaskad",
+      "path": "projects/kaskad",
+      "panel": "mora/app.js#kaskad-research-workbench",
+      "documentation": "projects/kaskad/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
     }
   ],
   "native_host_apps": [

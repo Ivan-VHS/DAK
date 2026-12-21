@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy-relay",
+  "name": "ENTROPY RELAY",
+  "kind": "standalone-game",
+  "language": "C#",
+  "framework": "net9.0",
+  "entryProject": "EntropyRelay.csproj",
+  "entryCommand": "dotnet run --project EntropyRelay.csproj",
+  "assets": "procedural-only",
+  "input": "single-button",
+  "phases": ["PULSE", "ORBIT", "GARDEN", "SIGNAL", "MEMORY"],
+  "isolated": true,
+  "usesSharedGameRuntime": false,
+  "usesExternalPackages": false
+}
