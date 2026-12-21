@@ -203,14 +203,7 @@
         "No public store backend, native application installer, kernel service or boot-image integration is provided",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/jora.js",
-        "duckos/jora/engine.py",
-        "duckos/jora/packages.py"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "abriganza",
@@ -265,14 +258,7 @@
         "No native DuckOS audio driver, system mixer, low-latency service, device routing or multitrack DAW is claimed",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/app.js",
-        "mora/concrete-thump.js",
-        "mora/concrete-thump-audio.js",
-        "tests/mora-concrete-thump.test.mjs"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "exedotexe",
@@ -293,12 +279,7 @@
         "Not an antivirus, publisher-signature validator or EXE runtime",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "gamecharager",
@@ -361,12 +342,7 @@
         "Does not duplicate source media or provide cloud media sync",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "orriganize",
@@ -387,12 +363,7 @@
         "No OS scheduler, account sync or shared collaboration",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "po-2",
@@ -413,12 +384,7 @@
         "No GPS, live maps, navigation or location tracking",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "poi",
@@ -523,12 +489,7 @@
         "Does not encrypt, authenticate recipients or enforce OS permissions",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "beelzebub-av",
@@ -563,14 +524,35 @@
         "Honeypot events never initiate filesystem scanning, quarantine, deletion or remediation.",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "apps/beelzebub-av/README.md",
-        "duckos/desktop/beelzebub.py",
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "seamvault",
+      "name": "Seamvault",
+      "domain": "commitment_governance",
+      "maturity_status": "partial",
+      "concepts": [
+        "sealed_commitment_contracts",
+        "invariant_adjudication",
+        "evidence_backed_pact_results",
+        "seeded_causal_dependency_dag",
+        "offline_svl_capsules"
+      ],
+      "capabilities": [
+        "create_and_seal_pacts",
+        "validate_deadline_and_fulfillment_invariants",
+        "record_evidence_backed_pact_results",
+        "maintain_deterministic_causal_ledger",
+        "import_and_export_integrity_checked_svl_capsules",
+        "responsive_desktop_and_mobile_presentation"
+      ],
+      "boundaries": [
+        "The current Mora implementation is a local browser prototype backed by the current device profile.",
+        "Capsule transfer is user-initiated file import/export; cloud sync, peer sync, background jobs and automatic reminders are not implemented.",
+        "SHA-256 checks capsule integrity only and does not authenticate the author or prove a publisher identity.",
+        "The Reaper source package is scoped to the implemented grammar profile; native C17 execution and full backend parity are not claimed."
+      ],
+      "naming_review": "not_assessed"
     }
   ],
   "workflows": [
@@ -778,7 +760,7 @@
       "versioned-packaged-json",
       "atomic-per-user-preferences-file"
     ],
-    "scope": "Native Tk user-space application running as a host process. It is not the DAK compositor, boot shell, window manager or kernel.",
+    "scope": "Native PySide6 user-space launcher running as a host process. It is not the DuckOS compositor, boot shell, window manager or kernel.",
     "app_boundaries": {
       "cockos": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "kavun": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
@@ -799,7 +781,8 @@
       "poi-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "po-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
       "gamecharager": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented."
+      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
+      "beelzebub-av": "Discovery panel only; the separate scanner and its explicit user-authorized workflow own scanning and quarantine."
     }
   }
 }
