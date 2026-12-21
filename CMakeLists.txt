@@ -7,42 +7,100 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DAK_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-add_library(dakos_boot_contract STATIC
+# Each low-level contract has one owning target. The compatibility umbrella
+# below composes these libraries without compiling their sources a second time.
+add_library(dak_boot_info STATIC
     foundation/boot_info.c
     foundation/boot_info.h
+)
+target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+add_library(dak_kernel_invariants STATIC
+    kernel/core/invariants.c
+    kernel/core/invariants.h
+)
+target_include_directories(dak_kernel_invariants PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+
+add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
 )
-target_include_directories(duckos_boot_contract
+target_include_directories(dak_frame_allocator
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-target_link_libraries(dak_frame_allocator PUBLIC dak_boot_info dak_kernel_invariants)
+target_link_libraries(dak_frame_allocator PRIVATE
+    dak_kernel_invariants
+)
 
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
 )
-target_include_directories(dakos_boot_contract PUBLIC
+target_include_directories(dak_idt PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+
+add_library(dak_gdt_descriptor STATIC
+    foundation/gdt_descriptor.c
+    foundation/gdt_descriptor.h
+)
+target_include_directories(dak_gdt_descriptor PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
-target_include_directories(dak_gdt_descriptor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
 add_library(dak_event_journal STATIC
     foundation/event_journal.c
     foundation/event_journal.h
 )
-target_include_directories(dak_event_journal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+target_include_directories(dak_event_journal PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
 
-# Preserve the established aggregate target for downstream bootstrap consumers.
+# Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
+add_library(dak_capability_ledger STATIC
+    kernel/security/capability_ledger.c
+    kernel/security/capability_ledger.h
+)
+target_include_directories(dak_capability_ledger PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+)
+set_target_properties(dak_capability_ledger PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
+# Host-testable visual contract for the shared Mora semantic palette.
+add_library(dak_mora_theme_contract STATIC
+    foundation/mora_theme_contract.c
+    foundation/mora_theme_contract.h
+)
+target_include_directories(dak_mora_theme_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_mora_theme_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(dak_mora_theme_contract PUBLIC m)
+endif()
+
+# Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
-target_include_directories(dak_interrupt_tables INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
-target_link_libraries(dak_interrupt_tables INTERFACE dak_idt dak_gdt_descriptor)
+target_include_directories(dak_interrupt_tables INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+target_link_libraries(dak_interrupt_tables INTERFACE
+    dak_idt
+    dak_gdt_descriptor
+)
 
-# Compatibility umbrella: existing consumers can keep linking this target,
-# while tests and new components link only the owning native module.
 add_library(dak_boot_contract INTERFACE)
 add_library(duckos_boot_contract ALIAS dak_boot_contract)
+add_library(dakos_boot_contract ALIAS dak_boot_contract)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
@@ -53,7 +111,25 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
+    dak_capability_ledger
+    dak_mora_theme_contract
 )
+
+foreach(target
+    dak_boot_info
+    dak_kernel_invariants
+    dak_frame_allocator
+    dak_idt
+    dak_gdt_descriptor
+    dak_event_journal
+    dak_capability_ledger
+)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+endforeach()
 
 add_library(duckos_desktop_ipc STATIC
     foundation/desktop_ipc.c
@@ -76,26 +152,292 @@ else()
     target_compile_options(duckos_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-if(MSVC)
-    target_compile_options(dakos_boot_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dakos_boot_contract PRIVATE -Wall -Wextra -Wpedantic)
-endif()
-
 if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dakos_boot_contract PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dakos_boot_contract PUBLIC -fsanitize=address,undefined)
+        foreach(target
+            dak_boot_info
+            dak_kernel_invariants
+            dak_frame_allocator
+            dak_idt
+            dak_gdt_descriptor
+            dak_event_journal
+            dak_capability_ledger
+        )
+            target_compile_options(${target} PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(${target} INTERFACE
+                -fsanitize=address,undefined
+            )
+        endforeach()
     else()
         message(FATAL_ERROR "DAK_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
 endif()
 
 
+
+# DAK-owned copies of Reaper-origin operating-system ABI and service runtime.
+add_library(dak_reaper_system_abi STATIC
+    native/reaper/src/system.c
+    native/reaper/src/dabi64.c
+    native/reaper/src/dabi64_desktop.c
+    native/reaper/src/dabi64_process.c
+)
+target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_reaper_system_abi PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_reaper_system_abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
+target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_system_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+
+
+# The compiler itself remains owned by Reaper. DAK links its pinned toolchain
+# only to build and qualify the DAK-owned target backends copied above.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
+    set(REAPER_BUILD_TESTS OFF CACHE BOOL "Do not duplicate the Reaper test suite inside DAK" FORCE)
+    add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
+
+    add_library(dak_reaper_dabi64_codegen STATIC
+        native/reaper/src/dabi64_program.c
+        native/reaper/src/codegen_dak_dabi64.c
+    )
+    target_include_directories(dak_reaper_dabi64_codegen PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/include
+    )
+    target_link_libraries(dak_reaper_dabi64_codegen PUBLIC dak_reaper_system_abi PRIVATE reaper_core)
+    set_target_properties(dak_reaper_dabi64_codegen PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_reaper_dabi64_codegen PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_reaper_dabi64_codegen PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+endif()
+
+
+
+# DAK-owned Kavun visual web-search core. The host supplies HTTP and credentials.
+add_library(dak_kavun_photo_search STATIC
+    src/kavun_photo_search.c
+    include/dak/kavun/photo_search.h
+)
+target_include_directories(dak_kavun_photo_search PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_kavun_photo_search PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kavun_photo_search PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kavun_photo_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kavun_photo_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kavun_photo_search INTERFACE -fsanitize=address,undefined)
+endif()
+
+# DAK-owned deterministic game engine core (host/user-space library; no device privileges).
+add_library(dak_game_engine STATIC
+    src/game_engine.c
+    include/dak/game/engine.h
+)
+target_include_directories(dak_game_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_game_engine PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_game_engine PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_game_engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_game_engine PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
+endif()
+
+# DAK-owned processor control plane migrated from Reaper.
+add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
+target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
+set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Kavun similar-image search policy and remote-candidate validation core.
+add_library(dak_kavun_vision_search STATIC
+    native/kavun/vision_search.c
+    include/dak/kavun/vision_search.h
+)
+target_include_directories(dak_kavun_vision_search PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_kavun_vision_search PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kavun_vision_search PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kavun_vision_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kavun_vision_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
+endif()
+
 include(CTest)
+
+# Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
+add_subdirectory(aur)
+
 if(BUILD_TESTING)
+
+    add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
+    target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
+    set_target_properties(dak_mora_theme_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+
+    add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
+    target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
+    set_target_properties(dak_kavun_photo_search_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kavun_photo_search_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kavun-photo-search-contracts COMMAND dak_kavun_photo_search_tests)
+
+    add_executable(dak_game_engine_tests tests/test_game_engine.c)
+    target_link_libraries(dak_game_engine_tests PRIVATE dak_game_engine)
+    set_target_properties(dak_game_engine_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_engine_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_engine_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_engine_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_engine_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
+
+    add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
+    target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
+    add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
+
+    add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
+    target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
+    set_target_properties(dak_kavun_vision_search_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kavun-vision-search-contracts COMMAND dak_kavun_vision_search_tests)
+
+
+    if(TARGET dak_reaper_dabi64_codegen)
+        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
+        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
+
+        add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
+        target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)
+    endif()
+
+
+    # Test the imported DAK-owned Reaper ABI and system-service implementation.
+    add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
+    target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
+    target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-desktop-abi COMMAND dak_reaper_dabi64_desktop_tests)
+
+    add_executable(dak_reaper_dabi64_process_tests native/reaper/tests/test_dabi64_process.c)
+    target_link_libraries(dak_reaper_dabi64_process_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-process-abi COMMAND dak_reaper_dabi64_process_tests)
+
+    add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
+    target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
+    add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_event_journal_tests tests/test_event_journal.c)
+    target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
+    if(MSVC)
+        target_compile_options(dak_event_journal_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_event_journal_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+
+    add_executable(dak_capability_ledger_tests tests/security/test_capability_ledger.c)
+    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    if(MSVC)
+        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
+
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
-    target_link_libraries(dakos_boot_info_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
         target_compile_options(dakos_boot_info_tests PRIVATE /W4 /sdl)
     else()
@@ -104,7 +446,7 @@ if(BUILD_TESTING)
     add_test(NAME dakos-boot-info-contract COMMAND dakos_boot_info_tests)
 
     add_executable(dakos_frame_allocator_tests tests/test_frame_allocator.c)
-    target_link_libraries(dakos_frame_allocator_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_frame_allocator_tests PRIVATE dak_frame_allocator)
     if(MSVC)
         target_compile_options(dakos_frame_allocator_tests PRIVATE /W4 /sdl)
     else()
@@ -113,7 +455,7 @@ if(BUILD_TESTING)
     add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
 
     add_executable(dakos_idt_tests tests/test_idt.c)
-    target_link_libraries(dakos_idt_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
     target_include_directories(dakos_idt_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
     )
@@ -125,7 +467,7 @@ if(BUILD_TESTING)
     add_test(NAME dakos-idt-contract COMMAND dakos_idt_tests)
 
     add_executable(dakos_gdt_tests tests/test_gdt.c)
-    target_link_libraries(dakos_gdt_tests PRIVATE dakos_boot_contract)
+    target_link_libraries(dakos_gdt_tests PRIVATE dak_gdt_descriptor)
     if(MSVC)
         target_compile_options(dakos_gdt_tests PRIVATE /W4 /sdl)
     else()
@@ -146,6 +488,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
     )
+    # Preserve historic target names while the canonical owner is dakos-boot-iso.
+    add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
+    add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
 endif()
 
 
@@ -161,6 +506,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
+    # Compatibility aliases; the canonical owner is dakos-release-iso.
+    add_custom_target(dak-release-iso DEPENDS dakos-release-iso)
+    add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)

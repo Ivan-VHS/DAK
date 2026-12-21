@@ -1,0 +1,42 @@
+{
+  "schema": "dak.connection-fg.input.v1",
+  "components": [
+    {
+      "id": "sample-inspector",
+      "capabilities": ["sample.inspect"],
+      "ports": [
+        {
+          "id": "analysis",
+          "direction": "out",
+          "data_type": "ventu.sample-analysis",
+          "version": "1.0.0",
+          "max_payload_bytes": 65536,
+          "required_capabilities": ["sample.inspect"]
+        }
+      ]
+    },
+    {
+      "id": "research-ledger",
+      "capabilities": ["research.record"],
+      "ports": [
+        {
+          "id": "observation",
+          "direction": "in",
+          "data_type": "ventu.sample-analysis",
+          "version": "1.2.0",
+          "max_payload_bytes": 32768,
+          "required_capabilities": ["research.record"]
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "source_component": "sample-inspector",
+      "source_port": "analysis",
+      "target_component": "research-ledger",
+      "target_port": "observation",
+      "max_payload_bytes": 16384
+    }
+  ]
+}
