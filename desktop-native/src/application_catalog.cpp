@@ -70,7 +70,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("mora-commons"), QStringLiteral("app-catalog")},
         {QStringLiteral("security"), QStringLiteral("security-status")},
         {QStringLiteral("updates"), QStringLiteral("release-status")},
-        {QStringLiteral("mora-boost"), QStringLiteral("gaming-center")},
+        {QStringLiteral("mora-boost"), QStringLiteral("performance-status")},
         {QStringLiteral("files"), QStringLiteral("file-manager")},
         {QStringLiteral("notes"), QStringLiteral("notes")},
         {QStringLiteral("calculator"), QStringLiteral("calculator")},
@@ -262,7 +262,7 @@ bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJ
         app.workingDirectory = platform.value(QStringLiteral("working_directory")).toString();
         app.launchKind = launcher.value(QStringLiteral("kind")).toString(QStringLiteral("process"));
         app.target = relativeTarget;
-        if (app.launchKind != QStringLiteral("process") && app.launchKind != QStringLiteral("python-script")) {
+        if (app.launchKind != QStringLiteral("process") && app.launchKind != QStringLiteral("python-script") && app.launchKind != QStringLiteral("static-document")) {
             if (error) *error = QStringLiteral("Unsupported native launcher kind for %1.").arg(app.id);
             return false;
         }

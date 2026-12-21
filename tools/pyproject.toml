@@ -3,16 +3,16 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "duckos-tools"
+name = "dak-tools"
 version = "0.1.0"
-description = "Small, careful system utilities for DuckOS"
+description = "Small, careful system utilities for DAK"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Ivan-VHS" }]
 dependencies = []
 
 [project.scripts]
-duckos = "duckos_tools.cli:main"
+dak-tools = "dak_tools.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
