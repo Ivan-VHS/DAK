@@ -98,18 +98,11 @@ DAK now records **x86_64 as the primary target for Intel and AMD**. The architec
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
 
-```sh
-git submodule update --init --recursive
-```
+## HopeYouRise / HYR
 
-The peer projects remain separate repositories with independent ownership, licenses, contracts and release cycles:
+Duck includes a bounded C11 host-adapter contract for running HopeYouRise as an unprivileged user-space game. The adapter validates session authority, ordered input, fixed-step budgets and presentation surfaces; concrete input, process and compositor providers are still required. See [HYR User-Space Integration v1](docs/HYR_USER_SPACE_INTEGRATION_V1.md).
 
-- [Reaper](https://github.com/Ivan-VHS/Reaper)
-- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki)
-- [OPlague](https://github.com/Ivan-VHS/OPlague)
-- [VentuSample](https://github.com/Ivan-VHS/VentuSample)
-
-## Documentation
+## Engineering documentation
 
 - [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
 - [Ivan-VHS portfolio delivery](distribution/PORTFOLIO_DELIVERY.md) — release, build, package, install-mode and stable-publication matrix for all ten repositories.

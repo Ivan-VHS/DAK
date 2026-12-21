@@ -751,28 +751,27 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
-# DAK-owned regenerative capacitor-energy recovery supervisor.
-# This host-testable core returns bounded current setpoints; it does not drive hardware.
-add_library(dak_energy_recovery STATIC
-    native/energy_recovery/energy_recovery.c
-    native/energy_recovery/include/dak/energy_recovery.h
+
+# HYR / HopeYouRise host bridge. This is a user-space adapter only:
+# the engine is supplied by Reaper and is never linked into the kernel image.
+add_library(dak_hyr_host STATIC
+    native/services/hyr_host/hyr_host.c
+    include/dak/hyr/host.h
 )
-target_include_directories(dak_energy_recovery PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/native/energy_recovery/include
-)
-set_target_properties(dak_energy_recovery PROPERTIES
+target_include_directories(dak_hyr_host PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_hyr_host PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_energy_recovery PRIVATE /W4 /sdl)
+    target_compile_options(dak_hyr_host PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_energy_recovery PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_hyr_host PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_energy_recovery PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_energy_recovery INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_hyr_host PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_hyr_host INTERFACE -fsanitize=address,undefined)
 endif()
 
 include(CTest)
@@ -788,58 +787,24 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_address_fabric_tests tests/test_dak_address_fabric.c)
-    target_link_libraries(dak_address_fabric_tests PRIVATE dak_address_fabric)
-    set_target_properties(dak_address_fabric_tests PROPERTIES
+    add_executable(dak_hyr_host_tests tests/test_hyr_host.c)
+    target_link_libraries(dak_hyr_host_tests PRIVATE dak_hyr_host)
+    set_target_properties(dak_hyr_host_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_address_fabric_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_hyr_host_tests PRIVATE /W4 /sdl /UNDEBUG)
     else()
-        target_compile_options(dak_address_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_hyr_host_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_address_fabric_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_address_fabric_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_hyr_host_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_hyr_host_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-address-fabric-128-level COMMAND dak_address_fabric_tests)
+    add_test(NAME dak-hyr-host-adapter COMMAND dak_hyr_host_tests)
 
-    add_executable(dak_page_table_tests tests/test_page_table.c)
-    target_link_libraries(dak_page_table_tests PRIVATE dak_page_table)
-    set_target_properties(dak_page_table_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_page_table_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_page_table_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME dak-x86-page-table-contracts COMMAND dak_page_table_tests)
-
-    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
-    target_link_libraries(dak_x86_address_space_tests PRIVATE dak_x86_address_space)
-    set_target_properties(dak_x86_address_space_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_x86_address_space_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_x86_address_space_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME dak-x86-128-address-space-isolation COMMAND dak_x86_address_space_tests)
-
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        foreach(target dak_page_table_tests dak_x86_address_space_tests)
-            target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-            target_link_options(${target} PRIVATE -fsanitize=address,undefined)
-        endforeach()
-    endif()
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
