@@ -28,7 +28,7 @@
     "native/services/mora_app_catalog.h",
     "native/services/mora_app_catalog.c",
     "native/services/tests/test_mora_app_catalog.c",
-    "tests/mora-system-apps.test.mjs",
+    "tests/mora-system-app-suite.test.mjs",
     "docs/MORA_SYSTEM_APP_SUITE_V1.md",
     "docs/engineering/next10/mora-system-app-suite-v1.md",
     ".vhs/tasks/mora-system-app-suite-v1.json",
@@ -40,9 +40,9 @@
   ],
   "verification": {
     "expected": [
-      "node --test tests/mora-system-apps.test.mjs",
+      "node --test tests/mora-system-app-suite.test.mjs",
       "cmake configure/build of dak_mora_app_catalog_tests and ctest -R dak-mora-app-catalog"
     ],
-    "status": "pending"
+    "status": "committed; CI pending"
   }
 }

@@ -39,7 +39,7 @@ The visual treatment follows DAK's Imperial Noir / White / Gold palette (`#FFD70
 
 From the repository root, serve with Python 3: `python -m http.server 4173 --bind 127.0.0.1` and open `http://127.0.0.1:4173/desktop/`.
 
-Node.js 18+ runs `node --test tests/mora-system-apps.test.mjs`. C11 route admission is covered by CMake test `dak-mora-app-catalog`.
+Node.js 18+ runs `node --test tests/mora-system-app-suite.test.mjs`. C11 route admission is covered by CMake test `dak-mora-app-catalog`.
 
 ## NEXT-10
 

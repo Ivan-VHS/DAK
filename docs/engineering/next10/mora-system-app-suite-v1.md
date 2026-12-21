@@ -17,7 +17,7 @@
 |---:|---|---|---|---|---|
 | 1 | Inspect shell, registry, architecture and UI contracts | AGENTS, architecture, continuity, NEXT-10 and actual entry points read | Extend existing shell | High | Verified |
 | 2 | Define additive ten-screen registry and strict route contract | Ten unique IDs; safe routes; preserve existing IDs | Avoid collision with canonical catalogue | High | Ready |
-| 3 | Implement JS contract helpers | Tests for routes, allow-list, workspaces and snapshots | Reject invalid local data | High | Predicted |
+| 3 | Implement JS contract helpers and standalone suite tests | Tests for routes, allow-list, workspaces and snapshots | Reject invalid local data | High | Predicted |
 | 4 | Implement ten responsive panels and shell navigation | Open/close and panel-specific flows work | Browser API differences | Medium | Predicted |
 | 5 | Add C11 route validator | Accept legacy/new routes; reject traversal, mismatch and nulls | No native process launching | High | Predicted |
 | 6 | Integrate validator into native Mora and CMake | Native target links C library; duplicates rejected | Qt SDK may be unavailable | Medium | Predicted |
