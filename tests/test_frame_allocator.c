@@ -224,59 +224,118 @@ static int test_contiguous_alignment_and_partial_release(void) {
     return 1;
 }
 
-static int test_variable_page_granules(void) {
-    const dakos_memory_region arm_16k_regions[] = {
-        {UINT64_C(0x00100000), UINT64_C(0x00030000), DAK_MEMORY_USABLE, 0u}
+static int test_dma32_address_ceiling(void) {
+    const dakos_memory_region regions[] = {
+        {UINT64_C(0x00001000), UINT64_C(0x00002000), DAK_MEMORY_USABLE, 0u},
+        {UINT64_C(0x100000000), UINT64_C(0x00008000), DAK_MEMORY_USABLE, 0u}
     };
     dakos_frame_allocator allocator;
-    uint64_t base = 0u;
+    dakos_frame_allocator before;
+    uint64_t physical = UINT64_C(0xfeedface);
 
-    CHECK(dakos_frame_allocator_init_with_page_size(
-        &allocator, arm_16k_regions, 1u, UINT64_C(0x00100000),
-        UINT64_C(16384)
+    CHECK(dakos_frame_allocator_init(
+        &allocator, regions, 2u, UINT64_C(0x1000)
     ) == DAK_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.page_size == UINT64_C(16384));
-    CHECK(allocator.total_pages == 12u);
+
+    before = allocator;
+    CHECK(dakos_frame_allocator_allocate_dma32(
+        &allocator, 3u, 1u, &physical
+    ) == DAK_FRAME_ALLOCATOR_EXHAUSTED);
+    CHECK(same_allocator(&allocator, &before));
+    CHECK(physical == UINT64_C(0xfeedface));
+
+    /* Unconstrained allocation may use the high region above 4 GiB. */
     CHECK(dakos_frame_allocator_allocate_contiguous(
-        &allocator, 2u, 4u, &base
+        &allocator, 3u, 1u, &physical
     ) == DAK_FRAME_ALLOCATOR_OK);
-    CHECK(base == UINT64_C(0x00100000));
-    CHECK((base % UINT64_C(65536)) == 0u);
-    CHECK(dakos_frame_allocator_free(&allocator, base, 2u) ==
+    CHECK(physical == UINT64_C(0x100000000));
+    CHECK(dakos_frame_allocator_free(&allocator, physical, 3u) ==
         DAK_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.free_pages == 12u);
-    CHECK(dakos_frame_allocator_accounting_valid(&allocator));
 
-    const dakos_memory_region arm_64k_regions[] = {
-        {UINT64_C(0x00200000), UINT64_C(0x00040000), DAK_MEMORY_USABLE, 0u}
-    };
-    CHECK(dakos_frame_allocator_init_with_page_size(
-        &allocator, arm_64k_regions, 1u, UINT64_C(0x00200000),
-        UINT64_C(65536)
+    /* A 32-bit DMA allocation must stay fully below 4 GiB. */
+    CHECK(dakos_frame_allocator_allocate_dma32(
+        &allocator, 2u, 1u, &physical
     ) == DAK_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.page_size == UINT64_C(65536));
-    CHECK(allocator.total_pages == 4u);
-    CHECK(dakos_frame_allocator_allocate(&allocator, &base) ==
-        DAK_FRAME_ALLOCATOR_OK);
-    CHECK(base == UINT64_C(0x00200000));
-    CHECK((base % UINT64_C(65536)) == 0u);
-    CHECK(dakos_frame_allocator_release(&allocator, base, 1u) ==
+    CHECK(physical == UINT64_C(0x1000));
+    CHECK(physical + 2u * DAK_FRAME_PAGE_SIZE <= UINT64_C(0x100000000));
+    CHECK(dakos_frame_allocator_free(&allocator, physical, 2u) ==
         DAK_FRAME_ALLOCATOR_OK);
     CHECK(dakos_frame_allocator_accounting_valid(&allocator));
+    CHECK(allocator.free_pages == allocator.total_pages);
+    CHECK(allocator.allocated_pages == 0u);
+    return 1;
+}
 
-    CHECK(dakos_frame_allocator_init_with_page_size(
-        &allocator, arm_16k_regions, 1u, UINT64_C(0x00100000),
-        UINT64_C(3000)
-    ) == DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT);
-    CHECK(dakos_frame_allocator_init_with_page_size(
-        &allocator, arm_16k_regions, 1u, UINT64_C(0x00100000), 0u
-    ) == DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT);
-    CHECK(dakos_frame_allocator_init_with_page_size(
-        &allocator, arm_16k_regions, 1u, UINT64_C(0x00100000),
-        UINT64_C(8192)
+static int test_fragmented_allocator_hot_path(void) {
+    enum { FRAGMENT_COUNT = 128u };
+    const uint64_t base_address = UINT64_C(0x01000000);
+    dakos_memory_region regions[FRAGMENT_COUNT * 2u - 1u];
+    uint64_t allocations[FRAGMENT_COUNT];
+    dakos_frame_allocator allocator;
+    uint32_t region_index = 0u;
+
+    /*
+     * Create 128 three-page usable extents separated by one reserved page.
+     * Allocate each extent, punch out its middle page, then release the
+     * remaining pieces. This exercises large, simultaneously populated
+     * free-range and allocation ledgers.
+     */
+    for (uint32_t index = 0u; index < FRAGMENT_COUNT; ++index) {
+        const uint64_t start =
+            base_address + (uint64_t)index * UINT64_C(0x4000);
+        regions[region_index++] = (dakos_memory_region){
+            start, UINT64_C(0x3000), DAK_MEMORY_USABLE, 0u
+        };
+        if (index + 1u < FRAGMENT_COUNT) {
+            regions[region_index++] = (dakos_memory_region){
+                start + UINT64_C(0x3000), UINT64_C(0x1000),
+                DAK_MEMORY_RESERVED, 0u
+            };
+        }
+    }
+    CHECK(region_index == FRAGMENT_COUNT * 2u - 1u);
+    CHECK(dakos_frame_allocator_init(
+        &allocator, regions, region_index, base_address
     ) == DAK_FRAME_ALLOCATOR_OK);
-    CHECK(allocator.page_size == UINT64_C(8192));
-    CHECK(allocator.total_pages == 24u);
+
+    for (uint32_t index = 0u; index < FRAGMENT_COUNT; ++index) {
+        const uint64_t expected =
+            base_address + (uint64_t)index * UINT64_C(0x4000);
+        CHECK(dakos_frame_allocator_allocate_contiguous(
+            &allocator, 3u, 1u, &allocations[index]
+        ) == DAK_FRAME_ALLOCATOR_OK);
+        CHECK(allocations[index] == expected);
+    }
+    CHECK(allocator.range_count == 0u);
+    CHECK(allocator.allocation_count == FRAGMENT_COUNT);
+
+    for (uint32_t index = 0u; index < FRAGMENT_COUNT; ++index) {
+        CHECK(dakos_frame_allocator_free(
+            &allocator, allocations[index] + DAK_FRAME_PAGE_SIZE, 1u
+        ) == DAK_FRAME_ALLOCATOR_OK);
+    }
+    CHECK(allocator.range_count == FRAGMENT_COUNT);
+    CHECK(allocator.allocation_count == FRAGMENT_COUNT * 2u);
+    CHECK(allocator.free_pages == FRAGMENT_COUNT);
+    CHECK(allocator.allocated_pages == FRAGMENT_COUNT * 2u);
+    CHECK(dakos_frame_allocator_accounting_valid(&allocator));
+
+    for (uint32_t index = 0u; index < FRAGMENT_COUNT; ++index) {
+        CHECK(dakos_frame_allocator_free(
+            &allocator, allocations[index], 1u
+        ) == DAK_FRAME_ALLOCATOR_OK);
+        CHECK(dakos_frame_allocator_free(
+            &allocator,
+            allocations[index] + 2u * DAK_FRAME_PAGE_SIZE,
+            1u
+        ) == DAK_FRAME_ALLOCATOR_OK);
+    }
+
+    CHECK(dakos_frame_allocator_accounting_valid(&allocator));
+    CHECK(allocator.free_pages == allocator.total_pages);
+    CHECK(allocator.allocated_pages == 0u);
+    CHECK(allocator.range_count == FRAGMENT_COUNT);
+    CHECK(allocator.allocation_count == 0u);
     return 1;
 }
 
@@ -288,7 +347,8 @@ int main(void) {
         !test_rejects_invalid_allocate_arguments() ||
         !test_release_reuses_frames_and_rejects_double_free() ||
         !test_contiguous_alignment_and_partial_release() ||
-        !test_variable_page_granules()) {
+        !test_dma32_address_ceiling() ||
+        !test_fragmented_allocator_hot_path()) {
         return 1;
     }
     puts("Dak frame allocator tests passed");
