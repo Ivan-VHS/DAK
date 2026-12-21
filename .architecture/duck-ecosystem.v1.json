@@ -1,0 +1,563 @@
+{
+  "$schema": "./duck-ecosystem.v1.schema.json",
+  "schema": "ivan-vhs.duck-ecosystem.v1",
+  "version": 1,
+  "observed_at": "2026-12-19",
+  "product": {
+    "id": "duck",
+    "name": "Duck",
+    "source_repository": "Ivan-VHS/DAK",
+    "repository_name_is_product_name": false
+  },
+  "github": {
+    "owner": "Ivan-VHS",
+    "default_branch": "main",
+    "federation_allowlist_owner": "Ivan-VHS/SAM",
+    "federation_allowlist_path": ".github/federation-repos.json",
+    "merge_method": "squash",
+    "repositories_count": 10,
+    "note": "Inventory and allow-list membership do not prove runtime integration or current green CI."
+  },
+  "maturity_states": [
+    "proposed",
+    "specified",
+    "implemented",
+    "tested",
+    "integrated",
+    "release_verified"
+  ],
+  "repositories": [
+    {
+      "id": "duck",
+      "repository": "Ivan-VHS/DAK",
+      "domain": "Duck OS, kernel, OS contracts, Mora, system applications and game integration",
+      "ownership": [
+        "boot and kernel integration",
+        "DABI64 public OS contracts",
+        "user-space service boundaries",
+        "Mora shell and app manifests",
+        "Duck game-engine public contracts and integration",
+        "system build and release"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "ARCHITECTURE.md",
+        "PRODUCT_SYSTEM.md",
+        ".architecture/full-system-roadmap.v1.json",
+        ".architecture/game-runtime.v2.json",
+        "docs/DAK_KERNEL_ARCHITECTURE_V2.md",
+        "docs/DAK_GAME_ENGINE_CORE_V1.md"
+      ],
+      "integrates_with": [
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "memento",
+        "sam",
+        "kaskad",
+        "ynifed"
+      ],
+      "constraints": [
+        "Host desktop, browser and PWA are not kernel capabilities.",
+        "Kernel remains game-agnostic.",
+        "Only verified manifests and ABI/runtime targets may be presented as launchable native apps."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "domain": "Programming language, compiler, FlowIR, VHS-IR and declarative policy",
+      "ownership": [
+        "grammar and semantic model",
+        "typed FlowIR and compiler diagnostics",
+        "VHS-IR producers and verifier contract integration",
+        "Duck DABI64 target code generation",
+        "OS and game policy"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "ARCHITECTURE.md",
+        "docs/VHS_IR_V2_UNIFIED_EXECUTION.md",
+        "language-fabric/v2/ir.schema.json",
+        "language-fabric/v2/opcode-registry.v1.json"
+      ],
+      "integrates_with": [
+        "duck",
+        "pytyliki",
+        "sam",
+        "ynifed",
+        "kaskad",
+        "ventusample"
+      ],
+      "constraints": [
+        "No backend may consume unverified IR.",
+        "Effects do not grant capabilities.",
+        "VHS-IR v2 adoption is staged; legacy IR formats retain meaning until tested adapters replace them."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "domain": "C11 processor inspection, bounded measurement and native hardware evidence/mechanisms",
+      "ownership": [
+        "read-only CPU and host profile",
+        "repeatable bounded measurements",
+        "native low-level adapters where explicitly owned",
+        "hardware evidence envelopes"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/FEATURES.md"
+      ],
+      "integrates_with": [
+        "duck",
+        "reaper",
+        "sam",
+        "oplague"
+      ],
+      "constraints": [
+        "Host probing is read-only.",
+        "Simulated MMIO/DMA is not physical device access.",
+        "Hardware claims require target-specific evidence."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "domain": "Read-only device inventory and driver-package inspection",
+      "ownership": [
+        "device metadata collection",
+        "bounded driver/package parsing",
+        "signature metadata and evidence reports"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/FEATURES.md"
+      ],
+      "integrates_with": [
+        "duck",
+        "pytyliki",
+        "memento",
+        "sam"
+      ],
+      "constraints": [
+        "No driver install/load/remove/modify.",
+        "No firmware flashing or package execution.",
+        "Hashes and signer metadata do not certify safety."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "domain": "Offline audio generation and DSP",
+      "ownership": [
+        "audio/DSP algorithms",
+        "offline audio generation and rendering",
+        "audio assets, presets and format metadata",
+        "audio project/workstation lifecycle"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/AUDIO_SUITE.md"
+      ],
+      "integrates_with": [
+        "duck",
+        "reaper",
+        "sam",
+        "memento"
+      ],
+      "constraints": [
+        "Exclusive audio/DSP implementation owner in the ecosystem.",
+        "Other repositories use versioned audio intents/adapters, not duplicated DSP.",
+        "Realtime host/device capability is not inferred from offline rendering."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "domain": "K3 mathematical system, research corpus and computational evidence",
+      "ownership": [
+        "canonical definitions and assumptions",
+        "claim/proof/counterexample registry",
+        "finite exact reference operations and vectors",
+        "research site and publication sources"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "docs/INDEX.md",
+        "docs/K3_CLAIM_REGISTRY.json",
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md"
+      ],
+      "integrates_with": [
+        "reaper",
+        "sam",
+        "ynifed",
+        "memento"
+      ],
+      "constraints": [
+        "Kaskad owns mathematical claim and proof state.",
+        "Finite computations/tests are not mathematical proofs.",
+        "Consumers reference pinned artifacts; they do not rewrite Kaskad claims."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "ynifed",
+      "repository": "Ivan-VHS/Ynifed",
+      "domain": "Decision archive, YNI federation language, .ynq data language and Nexus application/query layer",
+      "ownership": [
+        "decision archive and revision history",
+        "YNI typed federation manifest",
+        ".ynq bounded typed data declarations",
+        "Reaper-owned Nexus app/query integration"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "docs/YNIFED_CORE_SPEC_V0_1.md",
+        "docs/YNIFED_DATA_LANGUAGE_V0_1.md",
+        "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md"
+      ],
+      "integrates_with": [
+        "reaper",
+        "sam",
+        "memento",
+        "duck"
+      ],
+      "constraints": [
+        "YNI, .ynq, decision archive and Reaper/Nexus have distinct execution models.",
+        "YNI graph tracing does not perform remote Git operations.",
+        "A proof prototype does not imply general proof certification."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "memento",
+      "repository": "Ivan-VHS/MEMENTO",
+      "domain": "Local-first typed RIFT state, reminders and recovery",
+      "ownership": [
+        "RIFT schemas and state model",
+        "deterministic time-injected projections",
+        "Capsule snapshots and stale-safe recovery",
+        "idempotent outbox contracts"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "docs/RIFT_V2.md",
+        "federation/ivan-vhs-ecosystem-mesh-peer.v1.json"
+      ],
+      "integrates_with": [
+        "duck",
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "kaskad",
+        "ynifed",
+        "sam"
+      ],
+      "constraints": [
+        "User-owned state changes require explicit user action and recovery evidence.",
+        "No hidden polling, background network synchronization or peer payload execution.",
+        "Peer runtime links remain unverified until both adapters pass conformance."
+      ],
+      "maturity": "specified"
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "domain": "GitHub merge gate, merge queue and fleet automation",
+      "ownership": [
+        "cross-repository allow-list",
+        "fail-closed PR eligibility",
+        "queue planning and merge receipts",
+        "GitHub auto-merge request adapter"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "docs/POLYGLOT_ARCHITECTURE.md",
+        "policy/merge_queue_policy.rpr",
+        "contracts/merge_gate.v1.json",
+        ".github/federation-repos.json",
+        "scripts/fleet_automerge.sh"
+      ],
+      "integrates_with": [
+        "duck",
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "kaskad",
+        "ynifed",
+        "memento",
+        "kungen"
+      ],
+      "constraints": [
+        "Only the GitHub adapter has remote mutation authority.",
+        "Request auto-merge only; never bypass review/check/ruleset gates.",
+        "Desired-state files do not prove remote ruleset configuration."
+      ],
+      "maturity": "implemented"
+    },
+    {
+      "id": "kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "domain": "Independent Karate handbook and learning system",
+      "ownership": [
+        "curriculum and methodology",
+        "practice/safety guidance",
+        "research and publication",
+        "repository-specific learning UX"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "ARCHITECTURE.md",
+        "docs/reference/repository-map.md",
+        "docs/governance/governance-charter.md"
+      ],
+      "integrates_with": [
+        "sam"
+      ],
+      "constraints": [
+        "Independent product and content ownership.",
+        "No Duck runtime dependency.",
+        "Historical/source and safeguarding boundaries remain local to the project."
+      ],
+      "maturity": "implemented"
+    }
+  ],
+  "integration_edges": [
+    {
+      "from": "reaper",
+      "to": "duck",
+      "contract": "VHS-IR v2 / DABI64 target and versioned OS/game policy",
+      "status": "specified",
+      "direction": "policy-and-target-codegen"
+    },
+    {
+      "from": "pytyliki",
+      "to": "duck",
+      "contract": "versioned native ABI and hardware evidence",
+      "status": "specified",
+      "direction": "native-mechanisms-and-observation"
+    },
+    {
+      "from": "oplague",
+      "to": "duck",
+      "contract": "read-only device/package evidence envelopes",
+      "status": "specified",
+      "direction": "evidence-only"
+    },
+    {
+      "from": "ventusample",
+      "to": "duck",
+      "contract": "versioned offline audio request/result and future qualified service adapter",
+      "status": "specified",
+      "direction": "user-initiated-audio"
+    },
+    {
+      "from": "memento",
+      "to": "duck",
+      "contract": "RIFT state/reminder/recovery references through Mora adapter",
+      "status": "specified",
+      "direction": "explicit-user-state-handoff"
+    },
+    {
+      "from": "kaskad",
+      "to": "reaper",
+      "contract": "pinned mathematical definitions/reference vectors where required",
+      "status": "specified",
+      "direction": "research-reference"
+    },
+    {
+      "from": "ynifed",
+      "to": "sam",
+      "contract": "typed federation and decision metadata",
+      "status": "specified",
+      "direction": "metadata"
+    },
+    {
+      "from": "sam",
+      "to": "duck",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "reaper",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "pytyliki",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "oplague",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "ventusample",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "kaskad",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "ynifed",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "memento",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    },
+    {
+      "from": "sam",
+      "to": "kungen",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
+    }
+  ],
+  "system_layers": [
+    {
+      "id": "boot",
+      "owner": "duck",
+      "target": "Limine/DuckBoot handoff and early boot",
+      "maturity": "partial"
+    },
+    {
+      "id": "kernel-mechanisms",
+      "owner": "duck",
+      "target": "freestanding C11/x86-64 mechanisms, memory, interrupts, scheduler, process and capability enforcement",
+      "maturity": "partial"
+    },
+    {
+      "id": "abi",
+      "owner": "duck",
+      "target": "DABI64 versioned syscall and object-handle boundary",
+      "maturity": "specified"
+    },
+    {
+      "id": "compiler-ir",
+      "owner": "reaper",
+      "target": "FlowIR and VHS-IR v2 producer/verifier/backend pipeline",
+      "maturity": "partial"
+    },
+    {
+      "id": "native-evidence",
+      "owner": "pytyliki",
+      "target": "read-only machine facts and qualified native adapters",
+      "maturity": "partial"
+    },
+    {
+      "id": "user-runtime",
+      "owner": "duck",
+      "target": "ELF/runtime entry, user processes, service supervisor and IPC",
+      "maturity": "planned"
+    },
+    {
+      "id": "system-services",
+      "owner": "duck",
+      "target": "VFS, storage, network, graphics, audio broker, package/update, health",
+      "maturity": "planned"
+    },
+    {
+      "id": "desktop-shell",
+      "owner": "duck",
+      "target": "Mora single primary desktop/session shell",
+      "maturity": "host_only"
+    },
+    {
+      "id": "system-applications",
+      "owner": "duck",
+      "target": "manifest-driven user-space system applications",
+      "maturity": "partial"
+    },
+    {
+      "id": "game-engine",
+      "owner": "duck",
+      "target": "deterministic C17 host/user-space engine core and future user-mode providers",
+      "maturity": "partial"
+    },
+    {
+      "id": "audio",
+      "owner": "ventusample",
+      "target": "offline C11/C++20 audio generation and DSP",
+      "maturity": "implemented"
+    },
+    {
+      "id": "websites",
+      "owner": "owning_repository",
+      "target": "static/documentation/product web delivery",
+      "maturity": "implemented"
+    },
+    {
+      "id": "fleet-automation",
+      "owner": "sam",
+      "target": "allow-listed commit/PR validation and safe auto-merge request",
+      "maturity": "implemented"
+    }
+  ],
+  "rollout": {
+    "controller": "sam",
+    "stages": [
+      "inventory",
+      "contract-freeze",
+      "leaf-implementation",
+      "kernel-vertical-slice",
+      "userland-runtime",
+      "desktop-and-applications",
+      "game-and-media",
+      "release-and-rollback",
+      "fleet-maintenance"
+    ],
+    "rings": [
+      "canary",
+      "limited",
+      "broad",
+      "stable"
+    ],
+    "rule": "A stage advances only on exact-SHA validation and recorded acceptance evidence. Unknown or missing checks block advancement."
+  },
+  "global_invariants": [
+    "Product operating-system name is Duck; DAK is the repository identifier and may remain in stable API identifiers.",
+    "Every domain has exactly one authoritative repository owner.",
+    "A specification, schema, host preview or passing host test does not prove a native kernel capability.",
+    "All cross-repository calls use versioned contracts and pinned revisions.",
+    "The kernel is game-agnostic and owns privileged enforcement.",
+    "VentuSample is the sole audio and DSP implementation owner.",
+    "Mora is the single primary desktop and session shell.",
+    "No commit is written to main without reviewed policy and repository acceptance gates.",
+    "Missing telemetry, missing checks and unsupported target features fail closed or remain unknown."
+  ]
+}

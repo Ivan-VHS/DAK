@@ -130,6 +130,40 @@ static int test_smoothing_and_integrity(void) {
     CHECK(duckos_kernel_crc32(NULL, 1u) == 0u);
     return 1;
 }
+static int test_crash_record_integrity(void) {
+    duckos_kernel_crash_record record;
+    (void)memset(&record, 0, sizeof record);
+    record.cpu_id = 2u;
+    record.reason_code = 0x1001u;
+    record.flags = 0x05u;
+    record.sequence = 17u;
+    record.timestamp_ticks = 123456u;
+    record.instruction_pointer = UINT64_C(0xffffffff80001000);
+    record.stack_pointer = UINT64_C(0xffff900000001000);
+    record.fault_address = UINT64_C(0x0000000012345000);
+
+    CHECK(duckos_kernel_crash_record_seal(&record));
+    CHECK(record.magic == DUCKOS_KERNEL_CRASH_MAGIC);
+    CHECK(record.version == DUCKOS_KERNEL_CRASH_VERSION);
+    CHECK(duckos_kernel_crash_record_valid(&record));
+
+    duckos_kernel_crash_record corrupted = record;
+    corrupted.fault_address ^= UINT64_C(0x1000);
+    CHECK(!duckos_kernel_crash_record_valid(&corrupted));
+
+    corrupted = record;
+    corrupted.cpu_id = (uint16_t)DUCKOS_KERNEL_MAX_CRASH_CPUS;
+    CHECK(!duckos_kernel_crash_record_valid(&corrupted));
+    CHECK(!duckos_kernel_crash_record_seal(&corrupted));
+
+    corrupted = record;
+    corrupted.reason_code = 0u;
+    CHECK(!duckos_kernel_crash_record_seal(&corrupted));
+    CHECK(!duckos_kernel_crash_record_seal(NULL));
+    CHECK(!duckos_kernel_crash_record_valid(NULL));
+    return 1;
+}
+
 
 int main(void) {
     if (!test_accounting_and_monotonic_clock() ||
@@ -137,7 +171,8 @@ int main(void) {
         !test_wait_graph_and_retry_budget() ||
         !test_interrupt_security_and_identifiers() ||
         !test_idempotent_transition_and_watchdog() ||
-        !test_smoothing_and_integrity()) {
+        !test_smoothing_and_integrity() ||
+        !test_crash_record_integrity()) {
         return 1;
     }
     puts("DuckOS kernel invariant tests passed");

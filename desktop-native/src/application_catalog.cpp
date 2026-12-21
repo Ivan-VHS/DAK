@@ -48,7 +48,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("kavun"), QStringLiteral("local-collection")},
         {QStringLiteral("kabon"), QStringLiteral("local-collection")},
         {QStringLiteral("gloverty"), QStringLiteral("local-collection")},
-        {QStringLiteral("illidia"), QStringLiteral("local-collection")},
+        {QStringLiteral("illidia"), QStringLiteral("gaming-center")},
         {QStringLiteral("unify"), QStringLiteral("local-collection")},
         {QStringLiteral("orriganize"), QStringLiteral("local-collection")},
         {QStringLiteral("olaab"), QStringLiteral("local-collection")},
@@ -79,7 +79,8 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("driver-manager"), QStringLiteral("driver-manager")},
         {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
-        {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")}
+        {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")},
+        {QStringLiteral("application-forge"), QStringLiteral("application-forge")}
     };
     return actions.value(id);
 }
@@ -128,14 +129,17 @@ bool ApplicationCatalog::load(const QString &rootPath, ApplicationCatalog *catal
 
     ApplicationCatalog loaded;
     loaded.rootPath_ = rootInfo.canonicalFilePath();
-    QJsonObject mora, preinstalled, workbenches, launchers;
+    QJsonObject mora, preinstalled, workbenches, launchers, externalWorkbenches;
     if (!readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("mora/apps.json")), &mora, error)
         || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("catalogs/preinstalled-applications.v1.json")), &preinstalled, error)
         || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("federation/mora-workbenches.v1.json")), &workbenches, error)
-        || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("catalogs/native-launchers.v1.json")), &launchers, error)) {
+        || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("catalogs/native-launchers.v1.json")), &launchers, error)
+        || !readObject(QDir(loaded.rootPath_).filePath(QStringLiteral("federation/mora-external-workbenches.v1.json")), &externalWorkbenches, error)) {
         return false;
     }
-    if (!loaded.addBuiltIns(mora, preinstalled, error) || !loaded.addWorkbenches(workbenches, launchers, error)) return false;
+    if (!loaded.addBuiltIns(mora, preinstalled, error)
+        || !loaded.addWorkbenches(workbenches, launchers, error)
+        || !loaded.addExternalWorkbenches(externalWorkbenches, error)) return false;
     *catalog = std::move(loaded);
     return true;
 }
@@ -214,8 +218,46 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
     addUtility(QStringLiteral("notes"), QStringLiteral("Notes"), QStringLiteral("notes"), QStringLiteral("Productivity"));
     addUtility(QStringLiteral("calculator"), QStringLiteral("Calculator"), QStringLiteral("calculator"), QStringLiteral("Utilities"));
     addUtility(QStringLiteral("clock"), QStringLiteral("Clock"), QStringLiteral("clock"), QStringLiteral("Utilities"));
+
+    const QJsonArray browserWorkbenches = mora.value(QStringLiteral("browser_workbenches")).toArray();
+    for (const QJsonValue &value : browserWorkbenches) {
+        const QJsonObject entry = value.toObject();
+        ApplicationInfo app;
+        app.id = entry.value(QStringLiteral("id")).toString().trimmed();
+        app.name = entry.value(QStringLiteral("name")).toString().trimmed();
+        const QString relativeTarget = entry.value(QStringLiteral("path")).toString().trimmed();
+        const QString runtime = entry.value(QStringLiteral("runtime")).toString();
+        if (app.id.isEmpty() || app.name.isEmpty() || seen.contains(app.id)) {
+            if (error) *error = QStringLiteral("Browser workbench has a missing or duplicate identity.");
+            return false;
+        }
+        if (runtime != QStringLiteral("browser-pwa")
+            || entry.value(QStringLiteral("external_launch")).toString() != QStringLiteral("user_initiated_browser")
+            || entry.value(QStringLiteral("auto_execute")).toBool(true)) {
+            if (error) *error = QStringLiteral("Browser workbench %1 violates the user-initiated PWA launch policy.").arg(app.id);
+            return false;
+        }
+        const bool relativeSafe = !relativeTarget.isEmpty()
+            && !relativeTarget.startsWith(QLatin1Char('/'))
+            && !relativeTarget.startsWith(QStringLiteral(".."))
+            && !QDir::isAbsolutePath(relativeTarget);
+        const QString absoluteTarget = QDir(rootPath_).filePath(relativeTarget);
+        const QFileInfo targetInfo(absoluteTarget);
+        const bool targetSafe = relativeSafe && targetInfo.isFile()
+            && targetInfo.suffix().compare(QStringLiteral("html"), Qt::CaseInsensitive) == 0
+            && isInsideRoot(rootPath_, absoluteTarget);
+        app.category = entry.value(QStringLiteral("category")).toString(QStringLiteral("Applications"));
+        app.description = entry.value(QStringLiteral("description")).toString();
+        app.target = relativeTarget;
+        app.launchKind = QStringLiteral("browser-pwa");
+        app.state = targetSafe ? QStringLiteral("browser-pwa") : QStringLiteral("needs-install");
+        app.launchable = targetSafe;
+        if (!targetSafe) app.description += QStringLiteral(" · Local PWA entry point is missing or outside the DAK package.");
+        seen.insert(app.id);
+        applications_.push_back(std::move(app));
+    }
     return true;
-}
+
 
 bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJsonObject &launchers, QString *error)
 {
@@ -300,6 +342,91 @@ bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJ
     return true;
 }
 
+
+bool ApplicationCatalog::addExternalWorkbenches(const QJsonObject &externalWorkbenches, QString *error)
+{
+    if (externalWorkbenches.value(QStringLiteral("schema")).toString()
+            != QStringLiteral("mora.external-workbenches.v1")
+        || externalWorkbenches.value(QStringLiteral("version")).toInt() != 1) {
+        if (error) *error = QStringLiteral("Unsupported Mora external workbench registry schema/version.");
+        return false;
+    }
+
+    const QJsonObject policy = externalWorkbenches.value(QStringLiteral("policy")).toObject();
+    if (policy.value(QStringLiteral("source_of_truth")).toString() != QStringLiteral("upstream_repository")
+        || policy.value(QStringLiteral("remote_content_loading")).toBool(true)
+        || policy.value(QStringLiteral("browser_surface")).toString() != QStringLiteral("panel_only")
+        || policy.value(QStringLiteral("external_process_launch")).toBool(true)
+        || policy.value(QStringLiteral("auto_execute")).toBool(true)
+        || !policy.value(QStringLiteral("local_checkout_required_for_future_native_adapter")).toBool(false)) {
+        if (error) *error = QStringLiteral("External workbench policy must remain upstream-owned, offline and panel-only.");
+        return false;
+    }
+
+    const QJsonArray entries = externalWorkbenches.value(QStringLiteral("workbenches")).toArray();
+    if (entries.isEmpty()) {
+        if (error) *error = QStringLiteral("Mora external workbench registry contains no peers.");
+        return false;
+    }
+
+    QSet<QString> seen;
+    for (const QJsonValue &value : entries) {
+        const QJsonObject entry = value.toObject();
+        const QString id = entry.value(QStringLiteral("id")).toString().trimmed();
+        const QString name = entry.value(QStringLiteral("name")).toString().trimmed();
+        const QString project = entry.value(QStringLiteral("project")).toString().trimmed();
+        const QString repository = entry.value(QStringLiteral("repository")).toString().trimmed();
+        const QString mode = entry.value(QStringLiteral("integration_mode")).toString();
+        const QString maturity = entry.value(QStringLiteral("maturity")).toString();
+        if (id.isEmpty() || name.isEmpty() || project.isEmpty()
+            || repository != QStringLiteral("https://github.com/") + project
+            || !project.startsWith(QStringLiteral("Ivan-VHS/"))
+            || seen.contains(id)) {
+            if (error) *error = QStringLiteral("External workbench identity is incomplete, duplicated or inconsistent: %1").arg(id);
+            return false;
+        }
+        seen.insert(id);
+
+        // Four core peers are already represented by the native launcher contract.
+        // Only panel-only peers are added here to avoid duplicate launcher cards.
+        if (mode != QStringLiteral("panel_only")) continue;
+        if (maturity != QStringLiteral("specified_not_activated")
+            || entry.value(QStringLiteral("contract_path")).toString().isEmpty()) {
+            if (error) *error = QStringLiteral("Panel-only workbench %1 must remain specified and not activated.").arg(id);
+            return false;
+        }
+
+        ApplicationInfo app;
+        app.id = QStringLiteral("external-") + id;
+        app.name = name;
+        app.sourceRepository = repository;
+        app.nativeAction.clear();
+        app.launchable = false;
+        app.state = QStringLiteral("panel-only");
+        if (id == QStringLiteral("kaskad")) {
+            app.category = QStringLiteral("Research");
+            app.description = QStringLiteral("Offline research atlas. Open-source records remain authoritative; this descriptor is not an activated runtime panel.");
+        } else if (id == QStringLiteral("ynifed")) {
+            app.category = QStringLiteral("Productivity");
+            app.description = QStringLiteral("Decision archive descriptor. Local snapshots and transitions remain upstream-owned; no remote content or background polling.");
+        } else if (id == QStringLiteral("memento")) {
+            app.category = QStringLiteral("Productivity");
+            app.description = QStringLiteral("Local-first RIFT workspace descriptor. The panel is not activated and does not modify persisted records.");
+        } else if (id == QStringLiteral("sam")) {
+            app.category = QStringLiteral("Developer Tools");
+            app.description = QStringLiteral("Read-only merge-queue governance descriptor. No GitHub API mutation, credential use or automatic merge.");
+        } else if (id == QStringLiteral("kungen")) {
+            app.category = QStringLiteral("Education");
+            app.description = QStringLiteral("Offline educational handbook descriptor. Curriculum sources remain authoritative; no external process launch.");
+        } else {
+            app.category = QStringLiteral("External Workbenches");
+            app.description = QStringLiteral("External workbench is catalogued but not activated. A local reviewed adapter is required before use.");
+        }
+        applications_.push_back(std::move(app));
+    }
+    return true;
+}
+
 const QVector<ApplicationInfo> &ApplicationCatalog::applications() const noexcept { return applications_; }
 QString ApplicationCatalog::rootPath() const { return rootPath_; }
 const ApplicationInfo *ApplicationCatalog::find(const QString &id) const noexcept
@@ -310,7 +437,18 @@ const ApplicationInfo *ApplicationCatalog::find(const QString &id) const noexcep
 int ApplicationCatalog::launchableCount() const noexcept
 {
     int count = 0;
-    for (const ApplicationInfo &app : applications_) if (app.launchable && app.nativeAction.isEmpty()) ++count;
+    for (const ApplicationInfo &app : applications_) {
+        if (app.launchable && app.nativeAction.isEmpty()
+            && app.launchKind != QStringLiteral("browser-pwa")) ++count;
+    }
+    return count;
+}
+int ApplicationCatalog::browserPwaCount() const noexcept
+{
+    int count = 0;
+    for (const ApplicationInfo &app : applications_) {
+        if (app.launchKind == QStringLiteral("browser-pwa")) ++count;
+    }
     return count;
 }
 int ApplicationCatalog::nativeCount() const noexcept
