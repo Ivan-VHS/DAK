@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QDialog>
+#include <QString>
 #include <dak/continuum_state.h>
 #include <QElapsedTimer>
 #include <QTimer>
@@ -20,6 +21,7 @@ class MoraInnovationHub final : public QDialog {
     Q_OBJECT
 public:
     explicit MoraInnovationHub(QWidget *parent = nullptr, dak_global_state_store *continuumStore = nullptr, QString dakRoot = {});
+    ~MoraInnovationHub() override;
 
 private:
     void buildUi();
@@ -72,6 +74,7 @@ private:
     QComboBox *chameleonProfile_ = nullptr;
     QSpinBox *windowCount_ = nullptr;
     QSpinBox *cpuQuota_ = nullptr;
+    QSpinBox *sandboxCpuSeconds_ = nullptr;
     QSpinBox *memoryQuota_ = nullptr;
     QSpinBox *storageQuota_ = nullptr;
     QSpinBox *processQuota_ = nullptr;
