@@ -7,7 +7,7 @@ const STORE_APPS = Object.freeze([
   ["kavun", "Kavun", "Media", "Галерея локально выбранных изображений."],
   ["vhs-planet", "VHS Planet Studio", "Media", "Локальный аудио- и видеоплеер на движке браузера."],
   ["dak-cloud", "DAK Cloud", "System", "Экспорт и импорт выбранных настроек без облачной синхронизации."],
-  ["setupup", "Settings", "System", "Настройки оболочки и доступности."]
+  ["dak-settings", "Settings", "System", "Масштаб, плотность и доступность оболочки."]
 ]);
 
 const WORKSPACES = Object.freeze([
@@ -22,7 +22,8 @@ const CLOUD_KEYS = Object.freeze([
   "mora.commons.favorites.v1",
   "dakos.mora.setupup.v1",
   "dakos.mora.concrete-thump.v1",
-  "dakos.mora.workspaces.v1"
+  "dakos.mora.workspaces.v1",
+  "dakos.mora.ui-prefs.v1"
 ]);
 
 const objectUrls = new WeakMap();
@@ -35,7 +36,8 @@ export const MORA_V3_APP_DEFINITIONS = Object.freeze({
   expedition: { name: "Экспедиция", subtitle: "Файлы и папки", color: "#FFD700", glyph: "▤" },
   "system-monitor": { name: "Mora Monitor", subtitle: "Монитор системы", color: "#FFD700", glyph: "⌁" },
   "vhs-planet": { name: "VHS Planet Studio", subtitle: "Аудио и видео", color: "#FFD700", glyph: "◖" },
-  "dak-cloud": { name: "DAK Cloud", subtitle: "Резервные копии", color: "#FFD700", glyph: "☁" }
+  "dak-cloud": { name: "DAK Cloud", subtitle: "Резервные копии", color: "#FFD700", glyph: "☁" },
+  "dak-settings": { name: "Settings", subtitle: "Настройки и персонализация", color: "#FFD700", glyph: "⚙" }
 });
 
 export function moraV3PanelMarkup(appId) {
@@ -95,6 +97,15 @@ export function moraV3PanelMarkup(appId) {
         '<p data-vhs-status>Выберите локальный медиафайл, чтобы начать воспроизведение.</p></div>' +
         '<ul class="mora-v3-media-list" data-vhs-list></ul>' +
         '<p class="window-copy">Файлы остаются на устройстве. Воспроизведение выполняется браузерным медиадвижком; системные аудиоустройства и DSP-маршрутизация не изменяются.</p>';
+    case "dak-settings":
+      return '<p class="window-kicker">SETTINGS · CUSTOMIZATION</p><h2 class="window-heading">Настройки и персонализация</h2>' +
+        '<form class="mora-v3-settings" data-settings-form><label>Масштаб интерфейса <output data-settings-scale-value>100%</output>' +
+        '<input type="range" min="80" max="140" step="5" value="100" data-settings-scale></label>' +
+        '<label>Плотность интерфейса<select data-settings-density><option value="comfortable">Комфортная</option><option value="compact">Компактная</option></select></label>' +
+        '<label class="mora-v3-check"><input type="checkbox" data-settings-motion> Уменьшить анимацию</label>' +
+        '<p class="window-copy">Единая палитра DAK: чёрный, белый и жёлтый. Цветовые акценты системы не переключаются.</p>' +
+        '<button type="submit" class="action-button">Сохранить настройки</button></form>' +
+        '<p class="extension-status" data-settings-status>Параметры сохраняются локально в профиле браузера.</p>';
     case "dak-cloud":
       return '<p class="window-kicker">DAK CLOUD · BACKUP BRIDGE</p><h2 class="window-heading">Резервные копии настроек</h2>' +
         '<div class="mora-v3-cloud-stats"><strong>Локальный профиль</strong><span>Экспортируйте выбранные настройки и избранное в файл JSON. Личные заметки и содержимое документов не включаются.</span></div>' +
@@ -356,6 +367,49 @@ export function initializeMoraV3Panel(root, appId) {
   }
 
   if (appId === "vhs-planet") initializeMedia(root);
+
+  if (appId === "dak-settings") {
+    const form = root.querySelector("[data-settings-form]");
+    const scale = root.querySelector("[data-settings-scale]");
+    const scaleValue = root.querySelector("[data-settings-scale-value]");
+    const density = root.querySelector("[data-settings-density]");
+    const motion = root.querySelector("[data-settings-motion]");
+    const status = root.querySelector("[data-settings-status]");
+    let saved = { scale: 100, density: "comfortable", reducedMotion: false };
+    try {
+      const parsed = JSON.parse(localStorage.getItem("dakos.mora.ui-prefs.v1") || "null");
+      if (parsed && Number.isInteger(parsed.scale) && parsed.scale >= 80 && parsed.scale <= 140 &&
+          (parsed.density === "comfortable" || parsed.density === "compact") &&
+          typeof parsed.reducedMotion === "boolean") saved = parsed;
+    } catch {
+      // Defaults keep the settings panel available when storage is unavailable.
+    }
+    scale.value = String(saved.scale);
+    scaleValue.value = saved.scale + "%";
+    density.value = saved.density;
+    motion.checked = saved.reducedMotion;
+    root.style.fontSize = saved.scale + "%";
+    root.dataset.density = saved.density;
+    root.dataset.reducedMotion = String(saved.reducedMotion);
+    scale.addEventListener("input", () => { scaleValue.value = scale.value + "%"; });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const next = {
+        scale: Number(scale.value),
+        density: density.value === "compact" ? "compact" : "comfortable",
+        reducedMotion: motion.checked
+      };
+      try {
+        localStorage.setItem("dakos.mora.ui-prefs.v1", JSON.stringify(next));
+        root.style.fontSize = next.scale + "%";
+        root.dataset.density = next.density;
+        root.dataset.reducedMotion = String(next.reducedMotion);
+        status.textContent = "Настройки сохранены в локальном профиле.";
+      } catch {
+        status.textContent = "Хранилище недоступно: настройки не сохранены.";
+      }
+    });
+  }
 
   if (appId === "dak-cloud") {
     root.querySelector("[data-cloud-export]")?.addEventListener("click", () => exportCloudSettings(root));
