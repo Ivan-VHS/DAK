@@ -20,6 +20,9 @@ $(BUILD_DIR):
 $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
+$(BUILD_DIR)/resource-governor-core.o: ../../foundation/resource_governor.c ../../foundation/resource_governor.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -ffreestanding -fno-builtin -I../../foundation -c $< -o $@
+
 $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation/security.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -fno-builtin -DDUCKOS_SECURITY_FREESTANDING $(INCLUDES) -c $< -o $@
 
