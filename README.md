@@ -1,138 +1,123 @@
-# DAK
+# DAK — Operating-System Engineering Project
 
-**An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
+**A verifiable x86-64 operating-system foundation, with MORA as its user-facing desktop environment.**
 
-DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
+DAK is an operating-system engineering project built in layers: firmware handoff, kernel foundations, native host services, policy contracts and reproducible application sources. **MORA** is the shared desktop experience and visual system used by the Ivan-VHS application family. These layers are related, but they are not interchangeable: a desktop preview is not a kernel feature, and a policy contract is not proof of privileged hardware enforcement.
 
-[![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
+[Open MORA](ecosystem/mora/index.html) · [MORA desktop guide](docs/MORA_DESKTOP.md) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
-## Desktop application downloads
+<p align="center"><img src="assets/readme/dak-overview.svg" alt="DAK boot foundation, policy contracts and separate MORA host desktop" width="100%"></p>
 
-[**DAK Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
+## What is available today
 
-The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a DAK kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
+- **MORA desktop shell.** A local desktop environment with an application catalogue, browser workspaces and system panels. The catalogue distinguishes browser modules, MORA tools and external native applications; listing an app does not mean every underlying service is complete.
+- **Native host application.** The optional Qt 6 Widgets target opens real top-level host-OS windows. It runs as a normal host application, not as a desktop launched by the DAK kernel.
+- **x86-64 boot foundation.** The Stage 1 image validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB physical frame, reports the boot marker and halts. BIOS and UEFI boot checks have passed in QEMU.
+- **Reaper policy integration.** Reaper supplies reference policy contracts for system and application behavior. Reference-runtime success does not establish native kernel enforcement.
+- **Native capability ledger.** DAK includes a C11 kernel/core capability-ledger implementation with its own tests and sanitizer workflow. Integration with active process, syscall, scheduler and device paths remains incomplete.
+- **Federated workbenches.** Reaper, Pytyliki, OPlague and VentuSample are pinned as separate source projects with their own code, tests and license notices.
 
+## Two separate experiences: MORA and the kernel
 
-## System surfaces
-
-| Layer | Current scope | Boundary |
+| Part | What it provides | Current boundary |
 |---|---|---|
-| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation and serial diagnostics | Experimental early boot; no complete user session |
-| Native contracts | Boot metadata, memory invariants, descriptor tables, event journal and related C APIs | Tested libraries are not a complete kernel service |
-| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
-| Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
-| Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
-| Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
+| MORA desktop | Local shell, app catalogue, browser workspaces and host-side application launch | User-space host integration; not a kernel compositor or isolated OS session |
+| Browser reference preview | A way to inspect the shell in a browser | No native process bridge; native launch controls are unavailable |
+| DAK Stage 1 kernel | Verified firmware handoff and early physical-frame allocation | Stops after the Stage 1 boot marker; no user session or general process model |
 
-## Architecture
+The current boot image is a kernel foundation plus an offline source-and-tools payload. It is **not yet a complete installable desktop operating system**. The kernel does not currently provide the full process model, filesystem, service supervisor, installer, native compositor, production driver stack or a normal user session. No physical-hardware qualification or Secure Boot support is claimed.
 
-~~~text
-                        DAK
-                         |
-          +--------------+---------------+
-          |              |               |
-          v              v               v
-     x86_64 boot     native contracts   host surfaces
-          |              |            /      |      \\
-          v              v           v       v       v
-      early kernel   tested C APIs  MORA   browser   mobile PWA
-                                      desktop shell
-~~~
+## Run MORA locally
 
-The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
-
-## Run the browser desktop
-
-**Requirement:** Python 3.
+From the DAK repository root, start the local host:
 
 ~~~sh
-python -m http.server 4173 --bind 127.0.0.1
+python mora_host.py
 ~~~
 
-Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the server with Ctrl+C.
+The host binds to loopback and serves the MORA desktop with its local application-discovery and allowlisted launch interface. Native project launches depend on the corresponding repository and its documented entry point or built executable being present.
 
-The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
-
-~~~sh
-PYTHONPATH=native/services python -m duckos_services news serve
-~~~
-
-The service binds to 127.0.0.1:8765, reads RSS/Atom feeds and maintains a local cache. Without it, the shell remains usable without fabricating headlines.
-
-## Run the mobile PWA
-
-Serve the repository root:
+For a browser-only reference preview:
 
 ~~~sh
 python -m http.server 8000
 ~~~
 
-Open http://localhost:8000/mobile-dak/ in a browser. Service-worker installation requires HTTPS or localhost. Use the browser's Add to Home Screen action to install the PWA shell.
+Open the local MORA page in your browser. This preview does not provide the native process bridge, so native launch controls remain unavailable.
 
-The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes.
+## Build the native MORA host
 
-## Build and test
+The Qt 6 Widgets desktop target is optional.
 
-Browser shell tests (Node.js 18 or newer):
-
-~~~sh
-npm test
-~~~
-
-Native kernel and service targets (Clang, LLD, Python 3 and Make):
+### Linux
 
 ~~~sh
-make -C native kernel initramfs test
+cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
+cmake --build build/mora-native --target dak_mora_native --parallel
+./build/mora-native/dak_mora_native
 ~~~
 
-These targets build the experimental freestanding image, create the initramfs archive and run the available native and Python checks. They do not provide a complete installable operating system.
+### Windows PowerShell
 
-Root native contract libraries (CMake 3.21+ and a C11 compiler):
+~~~powershell
+cmake -S . -B build/mora-native -A x64 -DDAK_BUILD_NATIVE_MORA=ON
+cmake --build build/mora-native --config Release --target dak_mora_native
+.\build\mora-native\Release\dak_mora_native.exe
+~~~
+
+## Build the preview release image
+
+The reproducible release pipeline targets Linux x86_64 and requires the pinned source repositories, a C/C++ toolchain, CMake, Python 3, Node.js, Qt 6 Widgets, QEMU, OVMF, xorriso and the packaging utilities documented in the [release guide](docs/RELEASE_EDITION.md).
 
 ~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
+git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
+cd DAK
+bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
 ~~~
 
-The Qt desktop is a host application and is built separately from the kernel. Consult the current desktop build guide for Qt modules and platform-specific setup.
+The image includes the DAK source, MORA shell, documentation, manifests, notices, federated projects and tested host tools. Host executables are not kernel modules and are not launched by the current Stage 1 kernel.
 
-## Kernel status
+## MORA identity
 
-The early boot path validates boot information, initializes early structures, performs the currently implemented memory work, emits diagnostics and stops. It does not yet provide a complete user-space session.
+MORA is the common visual language for Ivan-VHS desktop, mobile and tablet surfaces. Its canonical theme names are **MORA Light** and **MORA Dark**. Product-specific information density and interaction patterns may differ, but the shared identity should remain recognizable and accessible.
 
-Do not treat process isolation, a complete scheduler, syscall execution, full virtual-memory and page-table lifecycle, VFS and filesystem drivers, device enumeration, native networking, general driver loading or a complete graphics stack as completed kernel capabilities unless implementation status and tests explicitly say so.
+The MORA shell uses a local host boundary. Application launch is restricted to registered IDs and fixed host-side entry points; browser input is not treated as an arbitrary shell command. See the [MORA desktop guide](docs/MORA_DESKTOP.md) and [design-system source](ecosystem/mora/DESIGN_SYSTEM.md).
 
-## Repository map
+## Documentation and source ownership
 
-| Path | Responsibility |
-|---|---|
-| kernel/ | Early kernel source and boot path |
-| foundation/ | Boot metadata and low-level contracts |
-| native/ | Native kernel, initramfs, platform services and utilities |
-| desktop/ | Browser reference desktop |
-| desktop-native/ | Host-native Qt desktop |
-| mobile-dak/ | Mobile PWA and integration scaffolding |
-| projects/ | Integrated project sources |
-| docs/ | Architecture, implementation status and release records |
+[Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Release edition](docs/RELEASE_EDITION.md) · [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md) · [System services](docs/DAK_SYSTEM_SERVICES_V1.md) · [Documentation index](docs/README.md)
 
-## Engineering documentation
+DAK now records **x86_64 as the primary target for Intel and AMD**. The architecture policy retains **Elbrus as a compatibility-preserved track**; this recognition does not claim that an Elbrus compiler backend, boot image or physical-hardware test matrix is already available. The x86_64 target is vendor-neutral and does not split Intel and AMD into incompatible code paths.
+
+## Contribute
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+
+```sh
+git submodule update --init --recursive
+```
+
+The peer projects remain separate repositories with independent ownership, licenses, contracts and release cycles:
+
+- [Reaper](https://github.com/Ivan-VHS/Reaper)
+- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki)
+- [OPlague](https://github.com/Ivan-VHS/OPlague)
+- [VentuSample](https://github.com/Ivan-VHS/VentuSample)
+
+## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
-- [Bootable image guide](docs/BOOTABLE_IMAGE.md)
-- [MORA desktop](docs/DAK_DESKTOP.md)
-- [Mobile shell](mobile-dak/README.md)
-- [Native platform notes](native/README.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security](SECURITY.md)
+- [Bootable image](docs/BOOTABLE_IMAGE.md)
+- [Core subsystem MVP](docs/CORE_MVP_V1.md)
+- [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md)
+- [Project evolution ladder](docs/PROJECT_EVOLUTION_LADDER.md)
+- [Native Reaper integration](docs/REAPER_INTEGRATION.md)
+- [Documentation index](docs/README.md)
 
-DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
+The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
 
-## Shared visual system
+## License and legal status
 
 This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
 
