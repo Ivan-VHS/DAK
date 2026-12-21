@@ -204,6 +204,14 @@ if(BUILD_TESTING)
     target_link_libraries(dak-mora-swarm-tests PRIVATE dak-mora-swarm Qt6::Core Qt6::Network)
     add_test(NAME mora-swarm-message-policy COMMAND dak-mora-swarm-tests)
 
+    add_executable(dak-ventusample-spatial-adapter-tests
+        ../mobile-dak/native/tests/test_ventusample_adapter.cpp
+    )
+    target_link_libraries(dak-ventusample-spatial-adapter-tests PRIVATE
+        dak_ventusample_adapter dak_continuum_state
+    )
+    add_test(NAME mora-spatial-audio-continuum-adapter COMMAND dak-ventusample-spatial-adapter-tests)
+
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
     target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
