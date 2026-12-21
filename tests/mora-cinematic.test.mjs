@@ -20,6 +20,8 @@ test("cinematic desktop layers onto the existing host shell without deleting its
   assert.match(html, /mora-visual-tokens\.v1\.css/);
   assert.match(html, /mora-cinematic\.css/);
   assert.match(html, /mora-cinematic\.js/);
+  assert.match(html, /ui-resolution-layout-v2\.css/);
+  assert.match(css, /#ux-desktop-tools/);
   for (const id of ["appDialog", "commandDialog", "fileWorkbench", "newsroomFrame", "searchTrigger", "themeToggle"]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing host-shell integration point: " + id);
   }
