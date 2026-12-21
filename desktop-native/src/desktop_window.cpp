@@ -1,5 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
+#include "native_ui_contract.h"
 
 #include <algorithm>
 #include <QApplication>
@@ -76,6 +77,14 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
     setMinimumSize(960, 640);
+    setStyleSheet(QStringLiteral(
+        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; min-height:44px; padding:8px 12px; }"
+        "QPushButton:hover { border-color:#FFE600; }"
+        "QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border:2px solid #FFE600; }"
+        "QPushButton:focus { outline:2px solid #FFE600; outline-offset:2px; }"
+        "QScrollArea { border:0; }"));
     buildUi();
     QSettings settings;
     const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
@@ -161,17 +170,21 @@ void DesktopWindow::buildUi()
 
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
+    search_->setObjectName(QStringLiteral("applicationSearch"));
     search_->setPlaceholderText(QStringLiteral("Найти приложение…"));
+    search_->setAccessibleName(QStringLiteral("Поиск приложений"));
+    search_->setAccessibleDescription(QStringLiteral("Поиск по названию, идентификатору и описанию. Escape очищает поиск и категорию."));
+    search_->setMinimumHeight(44);
+    search_->setFocusPolicy(Qt::StrongFocus);
     category_ = new QComboBox(root);
-    QStringList categories;
-    for (const ApplicationInfo &application : catalog_.applications()) {
-        if (!application.category.isEmpty() && !categories.contains(application.category)) {
-            categories.push_back(application.category);
-        }
-    }
-    categories.sort(Qt::CaseInsensitive);
-    category_->addItem(QStringLiteral("Все приложения"));
-    category_->addItems(categories);
+    category_->setObjectName(QStringLiteral("applicationCategory"));
+    category_->setAccessibleName(QStringLiteral("Категория приложений"));
+    category_->setAccessibleDescription(QStringLiteral("Ограничить каталог выбранной категорией"));
+    category_->setMinimumHeight(44);
+    category_->setFocusPolicy(Qt::StrongFocus);
+    category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
+                         QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
+                         QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
     auto *commands = new QPushButton(QStringLiteral("Команды  Ctrl+K"), root);
@@ -208,7 +221,9 @@ void DesktopWindow::buildUi()
     catalogLabel->setObjectName(QStringLiteral("accentText"));
     catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px;"));
     status_ = new QLabel(root);
-    status_->setObjectName(QStringLiteral("mutedText"));
+    status_->setObjectName(QStringLiteral("applicationCatalogStatus"));
+    status_->setAccessibleName(QStringLiteral("Состояние каталога приложений"));
+    status_->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
@@ -227,6 +242,9 @@ void DesktopWindow::buildUi()
     auto *dock = new QHBoxLayout;
     const auto addDockButton = [dock, root](const QString &title, const QString &id) {
         auto *button = new QPushButton(title, root);
+        button->setMinimumHeight(44);
+        button->setAccessibleName(title);
+        button->setFocusPolicy(Qt::StrongFocus);
         QObject::connect(button, &QPushButton::clicked, root, [root, id] {
             auto *window = qobject_cast<DesktopWindow *>(root->window());
             if (window) window->openApplication(id);
@@ -275,7 +293,16 @@ void DesktopWindow::buildUi()
         search_->selectAll();
     };
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(commandPalette, &QShortcut::activated, this, &DesktopWindow::showCommandPalette);
+    connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    auto *clearFilters = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    clearFilters->setObjectName(QStringLiteral("clearApplicationFiltersShortcut"));
+    connect(clearFilters, &QShortcut::activated, this, [this] {
+        if (!search_->text().isEmpty() || category_->currentIndex() != 0) {
+            search_->clear();
+            category_->setCurrentIndex(0);
+            search_->setFocus(Qt::ShortcutFocusReason);
+        }
+    });
     auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
     connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
     auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
@@ -468,6 +495,14 @@ void DesktopWindow::rebuildGrid()
         description->setMaximumHeight(42);
         auto *button = new QPushButton(application.launchable ? QStringLiteral("Открыть") : QStringLiteral("Подробнее"), card);
         button->setObjectName(QStringLiteral("launchButton"));
+        button->setMinimumHeight(44);
+        button->setFocusPolicy(Qt::StrongFocus);
+        button->setAccessibleName(application.launchable
+            ? QStringLiteral("Открыть %1").arg(application.name)
+            : QStringLiteral("Подробнее о %1").arg(application.name));
+        button->setAccessibleDescription(application.launchable
+            ? QStringLiteral("Запустить подключённое приложение")
+            : QStringLiteral("Посмотреть сведения о состоянии и доступности приложения"));
         cardLayout->addWidget(name);
         cardLayout->addWidget(state);
         cardLayout->addWidget(description, 1);
@@ -477,7 +512,37 @@ void DesktopWindow::rebuildGrid()
         ++index;
         ++visible;
     }
-    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов · %4 columns")
+    const bool hasFilter = !query.isEmpty() || selectedCategory != QStringLiteral("Все приложения");
+    const dak_ui_content_state contentState = dak_ui_resolve_content_state(
+        static_cast<size_t>(catalog_.applications().size()),
+        static_cast<size_t>(visible),
+        hasFilter ? 1 : 0);
+    if (contentState != DAK_UI_CONTENT_READY) {
+        QString message;
+        switch (contentState) {
+        case DAK_UI_CONTENT_EMPTY_CATALOG:
+            message = QStringLiteral("Каталог приложений пуст. Проверьте источник каталога DAK.");
+            break;
+        case DAK_UI_CONTENT_FILTER_NO_MATCHES:
+            message = QStringLiteral("Ничего не найдено. Нажмите Escape, чтобы очистить поиск и категорию.");
+            break;
+        case DAK_UI_CONTENT_NO_VISIBLE_APPS:
+            message = QStringLiteral("В каталоге пока нет доступных для отображения приложений.");
+            break;
+        case DAK_UI_CONTENT_READY:
+        default:
+            break;
+        }
+        auto *emptyState = new QLabel(message, gridHost_);
+        emptyState->setObjectName(QStringLiteral("applicationCatalogEmptyState"));
+        emptyState->setAccessibleName(QStringLiteral("Пустое состояние каталога приложений"));
+        emptyState->setAccessibleDescription(message);
+        emptyState->setWordWrap(true);
+        emptyState->setMinimumHeight(72);
+        emptyState->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        grid_->addWidget(emptyState, 0, 0, 1, static_cast<int>(gridColumns_));
+    }
+    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов · %4 столбцов")
         .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(gridColumns_));
 }
 

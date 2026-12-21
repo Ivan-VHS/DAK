@@ -1,4 +1,4 @@
-# DAK native desktop prototype
+# DAK native desktop
 
 This directory contains an experimental wlroots compositor and a separate Wayland EGL/GLES shell-preview client. It is distinct from the current Qt 6 host-native Mora application and from the legacy browser reference preview.
 
@@ -37,6 +37,6 @@ Known software renderer names are reported as software. Other renderer names are
 
 This is a graphical bring-up prototype, not the current Mora host-native shell and not a completed kernel-owned DAK desktop. It currently draws graphical panels but has no text shaping, input actions, application launch service, accessibility layer or settings backend.
 
-The DAK bring-up kernel still has no PCI enumeration, DRM/KMS, GPU memory management, command submission, firmware loader, IOMMU integration or vendor GPU driver. The EGL/GLES path can only use host Mesa/DRM on a suitable Linux host; it is not GPU acceleration provided by the DAK kernel.
+The DAK bring-up kernel still has no PCI enumeration, DRM/KMS, GPU memory management, command submission, firmware loader, IOMMU integration or vendor GPU driver. The EGL/GLES path can only use host Mesa/DRM when run on a suitable Linux host; it is not GPU acceleration provided by the DuckOS kernel.
 
-The [root README visual gallery](../../README.md#mora-and-ecosystem-ui-gallery) distinguishes existing browser-preview and federated-workbench captures. It does not contain a verified screenshot of this compositor prototype or the newer Qt Mora shell.
+The native shell preview uses a bounded C11 responsive layout contract. Meson compiles the resolver into the Wayland client and runs its geometry boundary tests independently of the EGL/Wayland runtime.
