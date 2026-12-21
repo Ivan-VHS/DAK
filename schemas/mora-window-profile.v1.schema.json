@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-window-profile.v1.schema.json",
+  "title": "Mora window interaction profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "version",
+    "id",
+    "project",
+    "surface_mode",
+    "windowing",
+    "composition",
+    "appearance",
+    "policy",
+    "maturity"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schema": {
+      "const": "mora.window-profile.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^Ivan-VHS/[A-Za-z0-9._-]+$"
+    },
+    "surface_mode": {
+      "enum": [
+        "desktop_shell",
+        "registered_application",
+        "panel_only"
+      ]
+    },
+    "windowing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "window_title",
+        "placement",
+        "multiple_instances",
+        "floating_panels",
+        "focus",
+        "drag",
+        "constrain_to_work_area",
+        "close",
+        "minimize",
+        "restore"
+      ],
+      "properties": {
+        "owner": {
+          "enum": [
+            "mora_shell",
+            "native_app_host",
+            "mora_panel_host"
+          ]
+        },
+        "window_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "placement": {
+          "enum": [
+            "workspace_managed",
+            "native_top_level",
+            "embedded_panel"
+          ]
+        },
+        "multiple_instances": {
+          "type": "boolean"
+        },
+        "floating_panels": {
+          "type": "boolean"
+        },
+        "focus": {
+          "enum": [
+            "single_active_surface",
+            "host_window_activation",
+            "panel_focus"
+          ]
+        },
+        "drag": {
+          "enum": [
+            "shell_titlebar_only",
+            "native_titlebar_only",
+            "host_panel_reorder"
+          ]
+        },
+        "constrain_to_work_area": {
+          "const": true
+        },
+        "close": {
+          "enum": [
+            "application_lifecycle",
+            "hide_panel_preserve_context"
+          ]
+        },
+        "minimize": {
+          "enum": [
+            "taskbar_restore",
+            "host_managed",
+            "not_applicable"
+          ]
+        },
+        "restore": {
+          "enum": [
+            "restore_last_context",
+            "host_managed",
+            "not_applicable"
+          ]
+        }
+      }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header_context",
+        "navigation",
+        "primary_view",
+        "context_panel",
+        "footer_actions",
+        "filter_chips",
+        "floating_preview",
+        "dock_actions"
+      ],
+      "properties": {
+        "header_context": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "navigation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "primary_view": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 180
+        },
+        "context_panel": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 180
+        },
+        "footer_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "filter_chips": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 48
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "floating_preview": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 180
+        },
+        "dock_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theme_source",
+        "inherits_shell_tokens",
+        "material_style",
+        "canvas_reference",
+        "text_reference",
+        "accent_reference",
+        "glass_policy"
+      ],
+      "properties": {
+        "theme_source": {
+          "const": "MORA_THEME_MODE"
+        },
+        "inherits_shell_tokens": {
+          "const": true
+        },
+        "material_style": {
+          "const": "warm_matte"
+        },
+        "canvas_reference": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "text_reference": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "accent_reference": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "glass_policy": {
+          "enum": [
+            "subtle_overlays_only",
+            "avoid_translucency"
+          ]
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_only",
+        "no_hidden_polling",
+        "no_auto_execution",
+        "privileged_operations",
+        "confirmation",
+        "writes",
+        "data_owner"
+      ],
+      "properties": {
+        "local_only": {
+          "const": true
+        },
+        "no_hidden_polling": {
+          "const": true
+        },
+        "no_auto_execution": {
+          "const": true
+        },
+        "privileged_operations": {
+          "const": false
+        },
+        "confirmation": {
+          "enum": [
+            "required_for_external_launch",
+            "required_for_launch_and_hardware_sessions",
+            "required_for_launch_and_debug_execution",
+            "not_applicable_read_only",
+            "required_for_generation_and_export",
+            "required_for_each_mutation"
+          ]
+        },
+        "writes": {
+          "enum": [
+            "application_owned",
+            "read_only",
+            "explicit_user_action",
+            "transactional_local"
+          ]
+        },
+        "data_owner": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 180
+        }
+      }
+    },
+    "maturity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verification_status"
+      ],
+      "properties": {
+        "status": {
+          "const": "specified"
+        },
+        "verification_status": {
+          "const": "not_run"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "surface_mode": {
+            "const": "desktop_shell"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "windowing": {
+            "properties": {
+              "owner": {
+                "const": "mora_shell"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "surface_mode": {
+            "const": "registered_application"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "windowing": {
+            "properties": {
+              "owner": {
+                "const": "native_app_host"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "surface_mode": {
+            "const": "panel_only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "windowing": {
+            "properties": {
+              "owner": {
+                "const": "mora_panel_host"
+              },
+              "placement": {
+                "const": "embedded_panel"
+              },
+              "floating_panels": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
