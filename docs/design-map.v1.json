@@ -1,0 +1,174 @@
+{
+  "schema": "ivhs.design-map.v1",
+  "version": "1.0.0",
+  "project": "Duck",
+  "repository": "Ivan-VHS/DAK",
+  "scope": "OS identity, kernel/host architecture documentation, native host desktop, browser reference preview and release evidence",
+  "primaryJourney": {
+    "name": "Evaluate a Duck system build",
+    "steps": [
+      "Choose the documented platform and firmware target",
+      "Inspect the boot and kernel evidence",
+      "Review capability and policy boundaries",
+      "Open the host-native desktop surface",
+      "Inspect services and app catalogue scope",
+      "Verify the build, tests and release bundle"
+    ]
+  },
+  "informationArchitecture": [
+    "Platform",
+    "Boot",
+    "Kernel foundations",
+    "Capabilities and policy",
+    "Duck desktop / Mora",
+    "Services",
+    "Applications",
+    "Release lab",
+    "Documentation"
+  ],
+  "surfaceMap": [
+    {
+      "id": "boot",
+      "name": "Boot and platform",
+      "purpose": "Show firmware handoff, platform profile and boot evidence",
+      "modules": [
+        "boot target and firmware mode",
+        "stage/event log",
+        "handoff validation status",
+        "QEMU or hardware evidence"
+      ]
+    },
+    {
+      "id": "kernel",
+      "name": "Kernel foundations",
+      "purpose": "Describe the implemented kernel slice and its current limits",
+      "modules": [
+        "boot stage",
+        "memory/frame foundations",
+        "exception/interrupt foundations",
+        "pending subsystem boundary"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "name": "Capability and policy centre",
+      "purpose": "Expose grants, quotas, delegation and revocation without conflating policy with enforcement",
+      "modules": [
+        "capability ledger",
+        "grant and generation",
+        "quota/reservation state",
+        "policy contract vs native enforcement label"
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "Duck desktop and Mora",
+      "purpose": "Present the host-native desktop separately from kernel boot",
+      "modules": [
+        "host-managed windows",
+        "app catalogue",
+        "workspace/session policy",
+        "browser preview disclosure"
+      ]
+    },
+    {
+      "id": "services",
+      "name": "System services",
+      "purpose": "Map host services and future kernel service boundaries",
+      "modules": [
+        "service catalogue",
+        "hardware adapters",
+        "provider and host boundary",
+        "implementation status"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Release and evidence lab",
+      "purpose": "Collect build, test, package and source-federation evidence",
+      "modules": [
+        "source revisions",
+        "build/test matrix",
+        "release bundle",
+        "known limitations"
+      ]
+    }
+  ],
+  "componentFamilies": [
+    "system-shell",
+    "boot-target-card",
+    "boot-event-row",
+    "layer-boundary",
+    "capability-record",
+    "quota-meter",
+    "service-card",
+    "host-window",
+    "app-catalogue-item",
+    "evidence-link",
+    "release-matrix",
+    "status-banner"
+  ],
+  "stateVocabulary": [
+    "not-built",
+    "build-ready",
+    "boot-pending",
+    "boot-verified",
+    "platform-unsupported",
+    "kernel-subsystem-pending",
+    "policy-reference-only",
+    "host-service-available",
+    "desktop-host-running",
+    "release-validated",
+    "evidence-incomplete"
+  ],
+  "layout": {
+    "desktop": "system navigator + layer-aware overview + primary work surface + persistent implementation-state rail",
+    "tablet": "collapsible navigation with kernel/host sections as separate tabs",
+    "compact": "one layer per screen; keep platform, layer owner and status visible"
+  },
+  "interaction": {
+    "principles": [
+      "every capability names its owning layer",
+      "boot evidence identifies firmware and target",
+      "reference policy is visually distinct from native enforcement",
+      "host-managed desktop windows are not represented as kernel windows",
+      "release claims link to source revisions and test records"
+    ],
+    "keyboard": "system navigation and desktop tasks are keyboard accessible",
+    "feedback": "status label + shape/icon + colour; do not use progress animation as boot evidence"
+  },
+  "dataVisualization": {
+    "rules": [
+      "architecture flows retain trust boundaries",
+      "host service values identify provider and host process",
+      "capability quotas show units and generation",
+      "pending kernel mechanisms are visually separate from available host features",
+      "release matrix shows platform and exact test scope"
+    ]
+  },
+  "accessibility": {
+    "minimumTargetPx": 44,
+    "normalContrast": 4.5,
+    "focusVisible": true,
+    "reducedMotion": true,
+    "screenReaderLabels": true
+  },
+  "implementationBoundary": {
+    "nativeAdapter": "Qt 6 desktop/native host and browser reference surfaces; do not imply the kernel owns host-managed windows",
+    "cssExport": "assets/identity/tokens.css",
+    "nonGoals": [
+      "no new kernel capability claims",
+      "no conflation of policy contract and native enforcement",
+      "no browser preview presented as a kernel compositor"
+    ]
+  },
+  "rollout": {
+    "foundation": "Duck product identity, repo/product naming rule, palette, lockup, surface map and validators ship here",
+    "adoption": "map Mora and native host controls to shared semantic roles while preserving layer ownership",
+    "acceptance": [
+      "every capability shows its layer owner",
+      "kernel/host/browser labels are explicit",
+      "boot evidence records platform and firmware mode"
+    ]
+  }
+}

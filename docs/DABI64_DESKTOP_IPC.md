@@ -1,45 +1,54 @@
-# DuckOS DABI64 Desktop IPC foundation
+# DAK DABI64 System IPC foundation
 
-**Status:** C11 endpoint queue and shared Reaper wire validator/catalogue are implemented and host-tested. Syscall delivery, scheduler identity, endpoint registry, kernel locking/wakeups and desktop services are not yet connected.
+**Status:** the C11 bounded endpoint and system bridge coordinator are implemented in the feature branch; host CTest and repository CI evidence are pending. Syscall delivery, scheduler-owned caller lookup, endpoint registry, wait-queue wakeups and hardware-backed service execution remain separate integration stages.
 
 ## Shared ABI source
 
-DuckOS consumes DABI64 Desktop Host v1 from the pinned Reaper specialist submodule at projects/reaper. CMake compiles the Reaper system operation catalogue and DABI64 validators into the DuckOS desktop IPC foundation target. This prevents a second local copy of the request/response layout and operation identifiers.
+The wire contract is the DAK-owned DABI64 v1 request/response layout at native/reaper/include/dak/reaper/dabi64_desktop.h. CMake links the endpoint to dak_reaper_system_abi, which owns the DAK system-operation catalogue and validators. ABI v1 field sizes and offsets are not changed by the System Bridge increment.
 
-The upstream ABI contract is tracked in Reaper PR #331. This DuckOS PR is dependent on that PR and must not merge ahead of it.
+Although the historical type names contain Desktop, the operation validator resolves every registered DakSystemOperation, including process, thread, synchronization, filesystem, clock, network, crypto and desktop domains. The old CMake target duckos_desktop_ipc is retained as a compatibility target name; dak_system_ipc is the canonical alias.
 
 ## Endpoint model
 
-A desktop IPC endpoint connects exactly two kernel principals: an owner and a peer. A principal is a task identifier plus a generation value, so a recycled task ID cannot silently inherit a previous endpoint identity.
+An endpoint connects exactly two kernel-owned principals: owner and peer. Each principal is a task identifier plus generation, preventing a recycled task ID from inheriting an older endpoint.
 
-Each endpoint owns two independent bounded queues:
-- owner-to-peer requests and events;
-- peer-to-owner requests and events.
+Each endpoint owns two bounded FIFO queues:
+- owner-to-peer;
+- peer-to-owner.
 
-All storage slots are supplied by trusted kernel/service code. A user process never supplies queue pointers or storage addresses. Each slot stores exact DABI64 frame bytes plus sender/receiver identity, sequence, request ID and operation metadata.
+Every queue uses trusted, non-overlapping slot storage supplied by kernel/service code. Frames never contain queue pointers, task identity or capability authority claims.
+
+## Message kinds
+
+- **Request:** DABI64 Request v1; next per-sender sequence required; one response-pending entry is allocated.
+- **Event:** DABI64 Request v1; next per-sender sequence required; no response is permitted.
+- **Response:** DABI64 Response v1; correlated to a request previously received by the sending side. The established response layout has no sequence field.
+
+Requests and events accept every registered DAK system operation. Unknown operations and malformed frames are rejected. Frame and payload sizes are bounded by the existing DABI64 v1 limits.
 
 ## Admission rules
 
-The C11 endpoint primitive:
-1. Requires non-zero endpoint identity and distinct owner/peer task-generation pairs.
-2. Rejects null, undersized, oversized or overlapping slot buffers.
-3. Accepts desktop operation IDs only and validates DABI64 v1 request headers through the Reaper library.
-4. Requires sequence numbers to increase exactly by one per sender; rejected/full sends do not consume sequence numbers.
-5. Copies complete frames into kernel/service-owned slots and derives recipients from endpoint membership.
-6. Returns backpressure when a queue is full and preserves queued messages when a receiver's buffer is too small.
-7. Delivers only to the endpoint's recorded receiver principal and reports sender metadata.
-8. Allows only the owner principal to close an endpoint; close clears queued frame bytes.
+The endpoint primitive validates frame structure, queue capacity, sender membership and sequence order. It exposes admission callbacks before queue publication and before queue consumption.
 
-The endpoint primitive does not itself check operation capabilities. The kernel capability broker must run before a service executes an accepted operation.
+The System Bridge binds four Capability Ledger grants to the exact endpoint object ID and generation:
+- owner SUBMIT and READ;
+- peer SUBMIT and READ.
+
+Each grant must cover the full frame range. On send or receive, the coordinator obtains the next sequence from the capability record, reserves the actual frame byte count and one operation, then commits. Send admission commits before the queue publishes a new tail/count. Failed admission leaves the queue unchanged and clears the unpublished slot. A full queue is rejected before consuming capability quota.
+
+Unmatched or expired responses are consumed and zeroed, never delivered as application data. Request deadlines are exclusive (now >= expires_at). Duplicate pending request IDs are rejected.
 
 ## Concurrency and syscall boundary
 
-Endpoint operations are not internally lock-free or self-synchronizing. The owning kernel service must serialize access with its lock and must not call these functions from competing CPUs or interrupt contexts without that protection.
+The queue and coordinator are bounded but not internally lock-free. The owning kernel service must serialize endpoint operations and must not call them from NMI context. Cross-CPU locking and scheduler wait/wakeup integration are not implemented by this increment.
 
-The current API takes a principal record because no scheduler-owned task object is available yet. This record is intended for internal kernel callers only. A future syscall adapter must resolve identity from the current task structure and must never copy PID, generation or capability claims from user memory into the principal.
+Caller identity and capability handles are supplied to this internal API by trusted kernel code. A future syscall adapter must derive identity from the current scheduler task and resolve opaque handles through a process-owned table; it must not copy task IDs, generations or raw ledger handles from user memory.
 
-The current Stage 1 boot path has no user address spaces, ring-3 entry, syscall handler, task scheduler or blocking IPC wakeups. The endpoint queue is a tested foundation component, not a user-visible IPC service.
+## Verification targets
 
-## Tests
+CTest now includes:
+- dak-capability-ledger — native capability reserve/commit/revoke behavior;
+- dak-system-ipc-transport — DABI64 request/response/event transport and bounded FIFO rules;
+- dak-system-bridge-contracts — capability admission, request correlation, deadlines and denial paths.
 
-The native CTest target duckos-dabi64-ipc-foundation verifies endpoint storage, principal generation and peer checks, DABI64 frame validation, desktop-operation allowlisting, bidirectional delivery, sequence replay rejection, full/empty backpressure, non-destructive small-buffer receive, owner-only close and clearing of consumed frame bytes.
+See docs/DAK_SYSTEM_BRIDGE_V1.md for the full contract, limitations and verification commands.
