@@ -351,11 +351,39 @@ The current Jora catalogue is a local per-user registry. Supported channels are 
 
 The canonical registry currently contains 25 base components. The larger 666-variation catalogue is not yet imported as 666 independently implemented variation records; it remains future catalogue expansion. See [Jora integration](JORA_INTEGRATION.md).
 
+## 4. Mandatory write access across all applications
 
-## Seamvault — sealed personal commitments
+All 22 applications in this catalogue are **read/write applications**. Each must provide persistent application-owned state and at least one end-to-end create/update/save workflow. The machine-readable catalogue lists `application_state_persist` and the domain-specific write capabilities for every entry. The list below defines the required write surface; it is a product requirement, not a claim that all backends are already implemented.
 
-Seamvault stores decisions, promises and obligations as sealed pact contracts rather than unchecked task-list entries. A pact moves through `draft → sealed → fulfilled` or becomes `void` after its deadline. Fulfillment is admitted only after pact validation and requires a non-empty evidence note; every accepted result becomes a `PactResult` in the ordered ledger.
+| Application | Required writable state and operations |
+|---|---|
+| Cockos | Create/edit audio projects; save recordings, mixer profiles and session state. |
+| Kavun | Create/update memory slices and story albums; save non-destructive retouch history and user annotations. |
+| Ka-bon | Save and edit receipt records, expenses, categories, subscriptions and budgets. |
+| Gloverty | Create/update automation rules, gestures, shortcuts and macros; persist enabled state. |
+| Po | Save bookmarks, tab groups, browser preferences and user-managed reading lists. |
+| Illidia | Create/update game profiles, play sessions, clips, collection state and local launch preferences. |
+| Unify | Save paired-device profiles, selected sync settings, transfer queues and receipts. |
+| Jora | Save formula drafts, generate/export source packages and maintain local catalogue entries. |
+| Abriganza | Save archive-inspection reports, annotations and comparison history; the archive payload itself remains unmodified. |
+| Concrete Thump | Save rhythm projects, sequences and presets; export WAV, prompts and Reaper timing artifacts. |
+| EXEdotEXE | Save inspection reports, hash-result history and user annotations; inspected executables remain unmodified. |
+| GameCharager | Create/update game profiles, notes and launch configurations. |
+| Love-IL | Create/update private journal entries and support archive/restore. |
+| Olaab | Create/update albums, collection labels, media tags and notes. |
+| Orriganize | Create/update projects and tasks, save task transitions and archive lists. |
+| Po-2 | Create/update routes, reorder stops and save route notes. |
+| Poi | Save quick captures, update tags and archive/restore saved items. |
+| Poi-2 | Create/update knowledge cards, collections and annotations. |
+| Sestem | Save dashboard layouts, personal annotations, watchlists and alert preferences; observing system state does not authorize changing it. |
+| SetupUP | Save theme/workspace preferences and first-run completion state. |
+| Seu-Beu | Save sharing-review records, checklist state and reusable review templates. |
+| Beelzebub AV | Save scan profiles, exception lists, quarantine/restore receipts and user-managed allowlists. |
 
-The domain source is the DAK-owned Reaper package in [`apps/seamvault/`](../apps/seamvault/README.md). Reaper supplies the portable domain and presentation contracts; the DAK repository owns the application and its system integration. The Mora browser panel is a local-first prototype with a responsive desktop/mobile presentation policy, explicit manual tick advancement, dependency selection and a causal DAG. A dependency can only point to an earlier sealed pact, so cycles are rejected by construction.
+### 4.1 Access semantics and completion
 
-The `.svl` capsule is a user-selected export/import file. SHA-256 detects changes relative to the embedded digest; it does **not** authenticate the author or establish publisher trust. Cloud/peer synchronization, automatic reminders, background workers, native C17 execution and a native storage provider are not implemented by this integration. The package maturity therefore remains `partial`.
+- `read-only` may describe an individual input operation, such as inventory collection, archive inspection, executable metadata parsing or security scanning. It never describes the whole application.
+- Each write is confined to application-owned state or a user-selected workspace, with validation, persistence, error reporting and recovery appropriate to the data.
+- Writes to operating-system state, drivers, firmware, devices, other users' files or external services require a separate typed capability and explicit authorization. These boundaries do not make the application read-only.
+- Canonical source material and protected records remain versioned. User annotations, drafts and workspaces provide the writable surface without silently changing protected source data.
+- A missing write backend is a capability-level `partial` or `missing` gap. The product is not release-complete until at least one core write workflow is verified across restart and failure paths.
