@@ -1,0 +1,132 @@
+{
+  "schema": "dak.repository-federation.v2",
+  "version": 2,
+  "owner": "Ivan-VHS",
+  "integration_host": "Ivan-VHS/DAK",
+  "checkout_strategy": "git-submodules",
+  "repositories": [
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "url": "https://github.com/Ivan-VHS/Pytyliki.git",
+      "path": "ecosystem/Pytyliki",
+      "default_branch": "main",
+      "pinned_commit": "ad76f19b722ebf6644989c373e196eae260eceb6",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "domain": "processor-systems",
+      "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities. Includes a standalone bounded-exact Kaskad K3 radix-1000 integer CLI (signed int64 domain).",
+      "integration_mode": [
+        "versioned C ABI",
+        "JSON evidence reports",
+        "user-space inspection adapter",
+        "Kaskad K3 standalone CLI"
+      ],
+      "runtime_boundary": "user-space",
+      "build_system": "CMake / C11",
+      "depends_on": [],
+      "optional_dependencies": [],
+      "integration_status": "host-tool-package",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/pytyliki"
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "url": "https://github.com/Ivan-VHS/Reaper.git",
+      "path": "ecosystem/Reaper",
+      "default_branch": "main",
+      "pinned_commit": "421e55351f316f3990dd7e1355798640cd34dc38",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "language-and-toolchain",
+      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics and native toolchain contracts. Windows build/test compatibility fixes are backported on a DAK-compatible source revision without importing unrelated upstream history.",
+      "integration_mode": [
+        "native DAK Desktop workbench",
+        "bounded user-space subprocess bridge",
+        "user-space CLI",
+        "versioned JSON protocol",
+        "sandboxed extension ABI",
+        "DAK-pinned Windows test compatibility backport"
+      ],
+      "runtime_boundary": "user-space-only; no kernel or OS-sandbox claim",
+      "build_system": "CMake / C17 plus Python reference runtime",
+      "depends_on": [],
+      "optional_dependencies": [
+        "pytyliki"
+      ],
+      "integration_status": "native-workbench",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/reaper"
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "url": "https://github.com/Ivan-VHS/OPlague.git",
+      "path": "ecosystem/OPlague",
+      "default_branch": "main",
+      "pinned_commit": "ef52a36dd0dd98d9e77b0f5e78b64676078a4be6",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "device-and-driver-evidence",
+      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM metadata, and bounded NVIDIA GPU telemetry export.",
+      "integration_mode": [
+        "read-only user-space service",
+        "versioned JSON evidence reports",
+        "optional Reaper C17 scalar ABI bridge"
+      ],
+      "runtime_boundary": "user-space-read-only",
+      "build_system": "Python 3.10+ / Tkinter; Windows live inventory",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "source-pinned-only",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/oplague"
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "url": "https://github.com/Ivan-VHS/VentuSample.git",
+      "path": "ecosystem/VentuSample",
+      "default_branch": "main",
+      "pinned_commit": "e2664bfdfd8b1c1e87506d8a58c82ea6e62e8484",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "audio-and-dsp",
+      "responsibility": "C++20 procedural audio and sample generation, offline DSP, WAV/MIDI processing, synthesis, effects and analysis.",
+      "integration_mode": [
+        "versioned C++20/C11 user-space library boundary",
+        "offline render jobs and versioned pack manifests",
+        "optional Reaper C17 FFI via REAPER_SOURCE_DIR"
+      ],
+      "runtime_boundary": "user-space-offline-by-default",
+      "build_system": "CMake / C++20; optional Qt 6 desktop",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "source-pinned-only",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/ventusample"
+    }
+  ],
+  "shared_rules": [
+    "The four authoritative upstream Git checkouts exist only under ecosystem/ and remain independent repositories pinned by exact commits.",
+    "federation/ contains contracts, manifests, schemas and integration evidence; it never contains duplicate source checkouts.",
+    "projects/ contains DAK-owned integration and compatibility snapshots. These files are not upstream mirrors and must not be overwritten by submodule synchronization.",
+    "Refresh upstream pins only through a reviewed change that checks source provenance, interfaces, licenses and compatibility overlays.",
+    "Use git submodule update --init --recursive; never use --remote in reproducible builds.",
+    "Do not automatically build, load, launch or execute imported project content.",
+    "Reaper policy and extensions remain user-space scoped; they do not gain kernel or administrator authority.",
+    "Pytyliki and OPlague hardware inspection remains read-only; VentuSample processing remains offline by default.",
+    "Kaskad remains an independent mathematics-first repository and is integrated through mathematical artifacts and its research shell, not as a DAK source submodule.",
+    "A pinned checkout or policy adapter is not proof of a running service, native backend parity, bootability or release readiness."
+  ],
+  "source_root": "ecosystem"
+}
