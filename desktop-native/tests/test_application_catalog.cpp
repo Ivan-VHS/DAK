@@ -31,13 +31,21 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("kaskad-research-workbench"), QStringLiteral("files"),
                               QStringLiteral("notes"), QStringLiteral("calculator")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
             return 3;
         }
     }
+    const ApplicationInfo *kaskad = catalog.find(QStringLiteral("kaskad-research-workbench"));
+    if (!kaskad || !kaskad->launchable
+        || kaskad->launchKind != QStringLiteral("static-document")
+        || kaskad->target != QStringLiteral("projects/kaskad/site/index.html")) {
+        std::cerr << "Kaskad must be available as a package-contained read-only research portal.\\n";
+        return 12;
+    }
+
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;

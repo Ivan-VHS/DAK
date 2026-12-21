@@ -92,7 +92,7 @@ The BAV Scanner Worker MUST NOT run as an unrestricted administrator/root proces
 
 The Reaper repository already contains a Beelzebul 66-rule **repository scanner** (`tools/beelzebul.py`, `security/beelzebul.v1.json`, its regression tests and CI workflow). It audits tracked repository files, source patterns, paths and workflow metadata in read-only mode. Its `beelzebul.report.v1` output is useful for developer/repository assurance, but it is not an endpoint scanner: it does not provide general file-on-access protection, process-memory scanning, behavior monitoring or kernel enforcement. Preserve it as a distinct specialist tool; do not relabel its results as an antivirus scan of the host.
 
-Reaper also defines `dakos.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
+Reaper also defines `DAK.bav.defense-context.v1` and `security/defense-context.v1.tsv`, a 60-term descriptive vocabulary grouped into WMD/CBRN, Chinese military-platform and air-defence context. A match means only that content discusses a listed subject. It MUST NOT raise malware confidence, create a malicious verdict, block execution/builds, trigger quarantine or revoke capabilities. Keep these context tags separate from malware evidence and the detection-rule engine.
 
 DAK includes a bounded Java 21 `ContextClassifier` and self-test, now consolidated into the Beelzebub AV application source and loaded from a packaged copy of the versioned TSV catalogue. It performs Unicode NFKC normalization and whole-phrase matching on a manually selected text file. It emits category/term tags only; it does not infer intent, classify malware or authorize response actions. CI checks that the packaged catalogue matches the canonical `security/defense-context.v1.tsv`.
 
@@ -104,17 +104,17 @@ The scanner MUST not execute a file to inspect it. Parsers for executable format
 
 ### 4.3 Reaper integration
 
-Reaper is the primary language and contract layer for new Dak-owned system services. BAV policy, bundle parsing and deterministic rule evaluation SHOULD be expressed in Reaper as the native compiler and runtime gain the necessary capabilities.
+Reaper is the primary language and contract layer for new DAK-owned system services. BAV policy, bundle parsing and deterministic rule evaluation SHOULD be expressed in Reaper as the native compiler and runtime gain the necessary capabilities.
 
 The current Reaper reference runtime and partial native compiler are not a kernel service or a security boundary. A production BAV worker MUST NOT claim native isolation, hard real-time behavior or privileged enforcement until the target Reaper runtime, ABI and DAK process/capability services are implemented and verified.
 
-No Python implementation is prescribed for Dak-owned BAV system services. Existing specialist repositories keep their own established languages and roles.
+No Python implementation is prescribed for DAK-owned BAV system services. Existing specialist repositories keep their own established languages and roles.
 
 ## 5. Canonical .bav bundle v1
 
 A .bav file is a UTF-8 JSON document validated against ../schemas/bav-security-bundle.v1.schema.json.
 
-The root schema identifier is dakos.bav.security-bundle.v1. A bundle contains:
+The root schema identifier is DAK.bav.security-bundle.v1. A bundle contains:
 
 - bundle identity, monotonically increasing sequence, creation and expiry times, and release channel;
 - publisher key identifier and display label;
@@ -255,7 +255,7 @@ The .bav suffix is reserved exclusively for Beelzebub AV signed security bundles
 
 The buffer layout/allocation specification is renamed to .bufspec. Its schema and parser are separate contracts and are not implemented by this BAV document.
 
-Do not confuse the file suffix with Reaper's existing policy identifier dakos.bav.defense-context.v1 or its security/defense-context.v1.tsv catalog. Those are a policy namespace and a plain-text context vocabulary, not .bav files and not malware signatures.
+Do not confuse the file suffix with Reaper's existing policy identifier DAK.bav.defense-context.v1 or its security/defense-context.v1.tsv catalog. Those are a policy namespace and a plain-text context vocabulary, not .bav files and not malware signatures.
 
 The Reaper extension registry, examples, validators, IDE syntax, content-type detection and DAK package registry must be updated in separate, reviewable changes before either extension is advertised as supported. Until then, .bav and .bufspec are specified formats only; no parser or runtime support is implied.
 

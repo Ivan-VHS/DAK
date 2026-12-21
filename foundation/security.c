@@ -7,7 +7,7 @@ static void *security_memset(void *destination, int value, size_t count) {
     return destination;
 }
 static void *security_memcpy(void *destination, const void *source, size_t count) {
-    unsigned char *out = (unsigned char *)destination;
+    volatile unsigned char *out = (volatile unsigned char *)destination;
     const unsigned char *in = (const unsigned char *)source;
     for (size_t index = 0u; index < count; ++index) out[index] = in[index];
     return destination;
@@ -108,6 +108,9 @@ duckos_security_status duckos_security_event_validate(const duckos_security_even
         !string_ok(e->indicator, sizeof(e->indicator), 0) ||
         !string_ok(e->image_name, sizeof(e->image_name), 0))
         return DUCKOS_SECURITY_INVALID_EVENT;
+    if ((e->flags & DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH) != 0u &&
+        (e->kind != (uint32_t)DUCKOS_SECURITY_FILE_MODIFY || e->indicator[0] == '\0'))
+        return DUCKOS_SECURITY_INVALID_EVENT;
     return DUCKOS_SECURITY_OK;
 }
 
@@ -141,7 +144,7 @@ duckos_security_status duckos_security_ingest(
     v.advisory_only = 1u;
     copy_text(v.event_id, sizeof(v.event_id), e->event_id);
 
-    engine->events[engine->next_write] = *e;
+    (void)security_memcpy(&engine->events[engine->next_write], e, sizeof(*e));
     engine->next_write = (engine->next_write + 1u) % DUCKOS_SECURITY_EVENT_CAPACITY;
     if (engine->count < DUCKOS_SECURITY_EVENT_CAPACITY) ++engine->count;
 
@@ -163,6 +166,8 @@ duckos_security_status duckos_security_ingest(
         signal(&v, DUCKOS_SECURITY_IND_UNVERIFIED_DRIVER, 45u);
 
     if (file_kind(e->kind)) {
+        if ((e->flags & DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH) != 0u)
+            signal(&v, DUCKOS_SECURITY_IND_KNOWN_MALWARE, 80u);
         uint32_t mutations = 0u;
         for (size_t i = 0; i < engine->count; ++i) {
             const duckos_security_event_v1 *candidate;

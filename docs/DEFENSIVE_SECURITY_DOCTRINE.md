@@ -1,12 +1,12 @@
 # Defensive security doctrine and BAV context taxonomy
 
-**Policy:** `dakos.bav.defense-context.v1`  
+**Policy:** `DAK.bav.defense-context.v1`  
 **Catalog:** [`security/defense-context.v1.tsv`](../security/defense-context.v1.tsv)  
 **Status:** context taxonomy is defined; full antivirus coverage is not implied.
 
 ## Purpose
 
-This policy carries three groups of user-supplied Russian-language terms into repository security governance and Dak BAV design:
+This policy carries three groups of user-supplied Russian-language terms into repository security governance and DAK BAV design:
 
 | Category ID | Context family | Terms |
 |---|---|---:|
@@ -41,7 +41,7 @@ A context match MUST NOT increase the malware risk score, set `blocked`, trigger
 9. **Fail safely.** Parser errors, timeouts, missing trust roots and unsupported formats produce `review` or `unknown`, never a fabricated `clear`.
 10. **Supply-chain integrity.** Pin dependencies and CI actions, generate an SBOM, review transitive dependencies, sign release artifacts and verify the signature before installation.
 
-## BAV integration boundary in Dak
+## BAV integration boundary in DAK
 
 The BAV context-classification library has been consolidated into the Java 17 Beelzebub AV application. Its Context Review page reads explicitly selected local text/source files, loads the packaged TSV catalog, applies Unicode NFKC normalization and whole-phrase boundaries, rejects oversized input and returns category/term IDs only. It does not scan binaries, inspect process memory, verify signatures or detect malware.
 
@@ -58,7 +58,7 @@ Mora/Sentinel preferences are not OS enforcement. Native process isolation, file
 
 ## Repository-specific application
 
-- **Dak:** BAV context tags are local metadata; Sentinel and the native security broker remain separate enforcement layers.
+- **DAK:** BAV context tags are local metadata; Sentinel and the native security broker remain separate enforcement layers.
 - **Reaper:** keep the 66-rule repository baseline intact; treat the catalog as text data and validate it as part of policy governance.
 - **OPlague:** driver/INF/ZIP/PE metadata is evidence, not an authorization to install or load a driver. The project remains read-only.
 - **Pytyliki:** hardware and source inspection stays advisory and bounded; no firmware flashing, device writes or privileged operations are added.
@@ -77,4 +77,4 @@ The context self-test validates only descriptive tagging. The complete BAV self-
 
 ## Canonical location
 
-The shared context catalogue is maintained in Dak. Product repositories may keep local copies for their scanner workflow, but must preserve the same meaning: context terms are descriptive metadata, never malware signatures or standalone blocking evidence.
+The shared context catalogue is maintained in DAK. Product repositories may keep local copies for their scanner workflow, but must preserve the same meaning: context terms are descriptive metadata, never malware signatures or standalone blocking evidence.
