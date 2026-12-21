@@ -553,7 +553,7 @@ static void handle_control_request(struct duckos_server *server, int client_fd,
 
     if (strncmp(request, "MORA/1 APPLY ", 13u) == 0) {
         if (!parse_layout(request + 13u, &chosen) ||
-            !apply_layout(server, chosen, width, height, count)) {
+            !apply_layout(server, chosen, width, height)) {
             send_control_reply(client_fd, "ERR invalid-layout-or-apply-failed\n");
             return;
         }
@@ -570,7 +570,7 @@ static void handle_control_request(struct duckos_server *server, int client_fd,
             return;
         }
         const bool saved = save_mora_ai_model(server);
-        (void)apply_layout(server, chosen, width, height, count);
+        (void)apply_layout(server, chosen, width, height);
         (void)snprintf(reply, sizeof(reply), "OK action=feedback-learned layout=%s persisted=%s samples=%llu\n",
             mora_ai_layout_name(chosen), saved ? "yes" : "no",
             (unsigned long long)server->mora_ai.training_samples);
