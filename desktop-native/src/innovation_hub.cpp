@@ -2,11 +2,14 @@
 
 #include "chrono_vault.hpp"
 #include "innovation_core.h"
+#include "native_hardware.hpp"
+#include <dak/ventusample_adapter.h>
 
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -33,6 +36,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <vector>
 #include <cstdint>
 
 namespace {
@@ -128,8 +133,8 @@ bool writeAtomically(const QString &path, const QByteArray &bytes, QString *erro
 }
 }
 
-MoraInnovationHub::MoraInnovationHub(QWidget *parent)
-    : QDialog(parent)
+MoraInnovationHub::MoraInnovationHub(QWidget *parent, dak_global_state_store *continuumStore, QString dakRoot)
+    : QDialog(parent), continuumStore_(continuumStore), dakRoot_(std::move(dakRoot))
 {
     setWindowTitle(QStringLiteral("Mora Innovation Hub · DAK"));
     resize(1240, 850);
@@ -140,6 +145,7 @@ MoraInnovationHub::MoraInnovationHub(QWidget *parent)
     connect(&focusTick_, &QTimer::timeout, this, &MoraInnovationHub::updateFocusClock);
     buildUi();
     refreshChronoList();
+    refreshSpatialEndpoints();
     updateFocusClock();
 }
 
@@ -247,14 +253,36 @@ void MoraInnovationHub::buildUi()
     grid->addWidget(focus, 1, 1);
 
     // 05 — coordinate validation only. No audio device is opened by DAK here.
-    auto *spatial = makeCard(QStringLiteral("05 · Acoustic 3D Space"), QStringLiteral("SCENE VALIDATOR"),
-        QStringLiteral("Validates normalized spatial-zone coordinates and unique IDs. A trusted spatial-audio provider is not connected; no sound is played."));
-    auto *spatialButton = new QPushButton(QStringLiteral("Проверить 3D-сцену"), spatial);
+    auto *spatial = makeCard(QStringLiteral("05 · Acoustic 3D Space"), QStringLiteral("VENTUSAMPLE DSP + WASAPI"),
+        QStringLiteral("Offline binaural DSP in VentuSample (ITD/ILD, head-shadow FIR, distance). The DAK host routes the rendered stereo PCM to a user-selected active output; no background or real-time capture."));
+    auto *spatialForm = new QGridLayout;
+    audioEndpoint_ = new QComboBox(spatial);
+    auto *endpointRefresh = new QPushButton(QStringLiteral("Обновить"), spatial);
+    spatialForm->addWidget(new QLabel(QStringLiteral("Выход"), spatial), 0, 0);
+    spatialForm->addWidget(audioEndpoint_, 0, 1);
+    spatialForm->addWidget(endpointRefresh, 0, 2);
+    const auto addCoordinate = [spatial, spatialForm](const QString &label, int row, QDoubleSpinBox **slot, double value, double low, double high, double step) {
+        *slot = new QDoubleSpinBox(spatial);
+        (*slot)->setRange(low, high);
+        (*slot)->setSingleStep(step);
+        (*slot)->setDecimals(2);
+        (*slot)->setValue(value);
+        spatialForm->addWidget(new QLabel(label, spatial), row, 0);
+        spatialForm->addWidget(*slot, row, 1, 1, 2);
+    };
+    addCoordinate(QStringLiteral("X · left/right (m)"), 1, &spatialX_, 1.0, -10.0, 10.0, 0.1);
+    addCoordinate(QStringLiteral("Y · elevation (m)"), 2, &spatialY_, 0.0, -10.0, 10.0, 0.1);
+    addCoordinate(QStringLiteral("Z · front/back (m)"), 3, &spatialZ_, -1.0, -10.0, 10.0, 0.1);
+    addCoordinate(QStringLiteral("Gain"), 4, &spatialGain_, 0.8, 0.0, 1.0, 0.05);
+    qobject_cast<QVBoxLayout *>(spatial->layout())->addLayout(spatialForm);
+    auto *spatialButton = new QPushButton(QStringLiteral("Сгенерировать и воспроизвести 2-секундный тест"), spatial);
+    spatialButton->setObjectName(QStringLiteral("primary"));
     spatialStatus_ = new QLabel(spatial);
     spatialStatus_->setObjectName(QStringLiteral("muted"));
     qobject_cast<QVBoxLayout *>(spatial->layout())->addWidget(spatialButton);
     qobject_cast<QVBoxLayout *>(spatial->layout())->addWidget(spatialStatus_);
-    connect(spatialButton, &QPushButton::clicked, this, &MoraInnovationHub::validateSpatialScene);
+    connect(endpointRefresh, &QPushButton::clicked, this, &MoraInnovationHub::refreshSpatialEndpoints);
+    connect(spatialButton, &QPushButton::clicked, this, &MoraInnovationHub::playSpatialPreview);
     grid->addWidget(spatial, 2, 0);
 
     // 06 — quota validation only; process isolation remains a kernel/service integration gate.
@@ -503,6 +531,102 @@ void MoraInnovationHub::validateSpatialScene()
     setStatus(spatialStatus_, result == MORA_INNOVATION_OK
         ? QStringLiteral("Scene valid: 3 unique normalized zones. Spatial audio provider: unavailable.")
         : resultName(result));
+}
+
+
+void MoraInnovationHub::refreshSpatialEndpoints()
+{
+    audioEndpoint_->clear();
+    const auto endpoints = dak::hardware::list_audio_endpoints();
+    for (const auto &endpoint : endpoints) {
+        if (!endpoint.active) continue;
+        const QString label = QString::fromStdString(endpoint.name);
+        audioEndpoint_->addItem(endpoint.is_default ? label + QStringLiteral(" · по умолчанию") : label,
+            QString::fromStdString(endpoint.id));
+    }
+    if (audioEndpoint_->count() == 0) {
+        setStatus(spatialStatus_, QStringLiteral("Нет активных output endpoints. В текущей сборке аппаратный audio route доступен через Windows WASAPI."));
+    } else {
+        setStatus(spatialStatus_, QStringLiteral("%1 active output endpoint(s). Spatial DSP is offline; playback is one-shot and user-confirmed.")
+            .arg(audioEndpoint_->count()));
+    }
+}
+
+void MoraInnovationHub::playSpatialPreview()
+{
+    if (continuumStore_ == nullptr) {
+        setStatus(spatialStatus_, QStringLiteral("DAK Continuum audio store is unavailable."));
+        return;
+    }
+    const QString endpointName = audioEndpoint_->currentText();
+    const QString endpointId = audioEndpoint_->currentData().toString();
+    if (endpointId.isEmpty()) {
+        setStatus(spatialStatus_, QStringLiteral("Choose an active audio output endpoint first."));
+        return;
+    }
+    if (QMessageBox::question(this, QStringLiteral("Spatial audio test"),
+        QStringLiteral("Render a local binaural test tone and play it through “%1”?")
+            .arg(endpointName), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+
+    constexpr uint32_t sampleRate = 48000u;
+    constexpr uint64_t frameCount = UINT64_C(96000);
+    std::vector<float> mono(static_cast<std::size_t>(frameCount));
+    for (uint64_t frame = 0u; frame < frameCount; ++frame) {
+        const double time = static_cast<double>(frame) / static_cast<double>(sampleRate);
+        const double fade = std::min(1.0, std::min(time / 0.04, (2.0 - time) / 0.08));
+        const double sweep = 330.0 + 180.0 * (time / 2.0);
+        mono[static_cast<std::size_t>(frame)] = static_cast<float>(
+            0.22 * fade * (std::sin(2.0 * 3.141592653589793 * sweep * time) +
+                           0.18 * std::sin(2.0 * 3.141592653589793 * sweep * 2.01 * time)));
+    }
+
+    dak_ventu_spatial_request_v1 request{};
+    request.struct_size = static_cast<uint32_t>(sizeof(request));
+    request.sample_rate_hz = sampleRate;
+    request.frame_count = frameCount;
+    request.x_m = static_cast<float>(spatialX_->value());
+    request.y_m = static_cast<float>(spatialY_->value());
+    request.z_m = static_cast<float>(spatialZ_->value());
+    request.gain = static_cast<float>(spatialGain_->value());
+
+    dak_ventu_preview_info_v1 info{};
+    const uint64_t timestampNs = static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
+    const dak_continuum_result rendered = dak_ventu_spatial_render(
+        continuumStore_, mono.data(), &request, timestampNs, &info);
+    if (rendered != DAK_CONTINUUM_OK) {
+        setStatus(spatialStatus_, QStringLiteral("VentuSample spatial render failed (%1).")
+            .arg(static_cast<int>(rendered)));
+        return;
+    }
+
+    const float *pinned = nullptr;
+    uint64_t sampleCount = 0u;
+    const dak_continuum_result pinnedResult =
+        dak_ventu_preview_pin(info.token, info.generation, &pinned, &sampleCount);
+    if (pinnedResult != DAK_CONTINUUM_OK || pinned == nullptr || sampleCount == 0u ||
+        sampleCount > UINT64_C(3840000)) {
+        (void)dak_ventu_preview_release(continuumStore_, info.token, info.generation, timestampNs + UINT64_C(1));
+        setStatus(spatialStatus_, QStringLiteral("Rendered buffer could not be pinned safely."));
+        return;
+    }
+
+    std::vector<float> stereo;
+    try {
+        stereo.assign(pinned, pinned + static_cast<std::size_t>(sampleCount));
+    } catch (const std::bad_alloc &) {
+        (void)dak_ventu_preview_release(continuumStore_, info.token, info.generation, timestampNs + UINT64_C(1));
+        (void)dak_ventu_preview_unpin(info.token, info.generation);
+        setStatus(spatialStatus_, QStringLiteral("Not enough memory to route the bounded audio buffer."));
+        return;
+    }
+    (void)dak_ventu_preview_release(continuumStore_, info.token, info.generation, timestampNs + UINT64_C(1));
+    (void)dak_ventu_preview_unpin(info.token, info.generation);
+
+    const dak::hardware::OperationResult played = dak::hardware::route_audio_pcm_to_endpoint(
+        endpointId.toStdString(), sampleRate, 2u, stereo, true);
+    setStatus(spatialStatus_, played.succeeded
+        ? QStringLiteral("Binaural PCM rendered and played through %1 · %2 frames.").arg(endpointName).arg(info.frame_count)
+        : QStringLiteral("DSP render succeeded; output route failed: %1").arg(QString::fromStdString(played.message)));
 }
 
 void MoraInnovationHub::validateSandboxEnvelope()
