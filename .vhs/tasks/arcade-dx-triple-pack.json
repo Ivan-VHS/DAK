@@ -1,0 +1,40 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "arcade-dx-triple-pack",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_language": "c",
+  "selected_languages": ["c", "csharp"],
+  "host_application_language": "csharp",
+  "rationale": "The DAK-owned C17 implementation anchor is a bounded pixel-frame ABI bridge with regression tests. The requested three game simulations and hosts are implemented in C# for standard external .NET hosts. C# is not added to DAK's executable language profile and is not claimed to run inside Duck until a compatible CLR adapter, interop/diagnostic bridge, conformance suite, sandbox and capability policy are qualified.",
+  "runtime_scope": {
+    "csharp": "external-host-only",
+    "duck_execution": "denied-pending-versioned-dotnet-runtime-adapter",
+    "framework_targets": ["net8.0", "net9.0", "net10.0"]
+  },
+  "native_anchor": {
+    "language": "c17",
+    "header": "include/dak/game/arcade_bridge.h",
+    "implementation": "src/arcade_bridge.c",
+    "tests": "tests/test_arcade_bridge.c"
+  },
+  "changed_areas": [
+    "C#/Arcade.DX",
+    "C#/Arcade.Host",
+    "C#/Arcade.Host.WinForms",
+    "C#/Arcade.Tests",
+    "contracts/gaming/dak.arcade-dx-host.v1.json",
+    "include/dak/game/arcade_bridge.h",
+    "src/arcade_bridge.c",
+    "tests/test_arcade_bridge.c",
+    ".github/workflows/dak-arcade-dx.yml",
+    "CMakeLists.txt",
+    "docs/engineering/next10/dak-arcade-dx-triple-pack.md"
+  ],
+  "verification": {
+    "native_bridge_local": "pass-under-addresssanitizer-and-undefinedbehaviorsanitizer-gcc-c17",
+    "dotnet_build_and_tests": "pending-ci-dotnet-sdk-unavailable-in-editing-environment",
+    "duck_clr_execution": "not-implemented-not-claimed",
+    "managed_ci": "workflow-added-pending-first-run"
+  }
+}
