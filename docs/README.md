@@ -1,6 +1,14 @@
 # DAK documentation
 
-## Virtualization and guest testing
+- [Duck DABI64 Ring 3 bootstrap v1](DUCK_DABI64_RING3_BOOTSTRAP_V1.md) — active Limine process path, DPL3 syscall gate, bounded ELF loader and first `duck-init` smoke process.
+- [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md) — exact Boot → Kernel → DABI64 → Ring 3 → Mora → system-app gates and current host/native maturity boundaries.
+
+
+## Documentation governance
+
+- [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, status, evidence and consolidation rules.
+- [Documentation application matrix](DOCUMENTATION_APPLICATION_MATRIX_V1.md) — repository-specific source-of-truth boundaries for all ten projects.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — DAK-specific publication and review gates.
 
 - [Virtualization Lab v1](VIRTUALIZATION_LAB_V1.md) — QEMU PC/ARM64 system guests, Android AVD startup, test-mode storage and host prerequisites.
 

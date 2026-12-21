@@ -11,8 +11,8 @@
 #define TEST_PHYSICAL_PAGES 512u
 #define TEST_KERNEL_DATA_FRAME (UINT64_C(0x1ff) * DAK_FRAME_PAGE_SIZE)
 
-static uint8_t physical_memory[TEST_PHYSICAL_PAGES - 1u][DAK_FRAME_PAGE_SIZE]
-    __attribute__((aligned(DAK_FRAME_PAGE_SIZE)));
+_Alignas(DAK_FRAME_PAGE_SIZE) static uint8_t physical_memory
+    [TEST_PHYSICAL_PAGES - 1u][DAK_FRAME_PAGE_SIZE];
 static uint8_t physical_used[TEST_PHYSICAL_PAGES];
 static duckos_page_table_space *active_space;
 

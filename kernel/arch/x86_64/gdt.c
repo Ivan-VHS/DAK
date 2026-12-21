@@ -26,7 +26,14 @@ extern void DAK_x86_gdt_load(
     uint16_t tss_selector
 );
 
-int DAK_x86_gdt_init(void) {
+int dakos_x86_gdt_set_rsp0(uintptr_t stack_top) {
+    if (!gdt_initialized || stack_top == 0u || (stack_top & 0x0fu) != 0u)
+        return 0;
+    tss.rsp0 = (uint64_t)stack_top;
+    return 1;
+}
+
+int dakos_x86_gdt_init(void) {
     if (gdt_initialized) return 1;
 
     tss.rsp0 = (uint64_t)(uintptr_t)(kernel_privilege_stack + sizeof(kernel_privilege_stack));

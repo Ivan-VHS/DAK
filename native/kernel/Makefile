@@ -3,7 +3,7 @@ LD = ld.lld
 BUILD_DIR := build
 INCLUDES := -Iinclude -I../../foundation -I../../kernel/core
 CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
-	-ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+	-ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
 	-mno-red-zone -mcmodel=kernel -mno-mmx -mno-sse -mno-sse2
 LDFLAGS := -nostdlib -static -no-pie -z max-page-size=0x1000 -T linker.ld
@@ -29,9 +29,9 @@ $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation
 $(BUILD_DIR)/security-api.o: src/security.c include/security_api.h ../../foundation/security.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -fno-builtin $(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/desktop-core.o: ../../kernel/core/desktop_core.c ../../kernel/core/desktop_core.h | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
+$(BUILD_DIR)/memory.o: src/memory.c include/runtime_memory.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 $(BUILD_DIR)/kernel.elf: $(OBJECTS) linker.ld
 	$(LD) $(LDFLAGS) $(OBJECTS) -o $@
 

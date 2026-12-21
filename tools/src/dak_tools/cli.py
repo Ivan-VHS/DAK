@@ -118,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\nОстановлено пользователем.", file=sys.stderr)
         return 130
     except (OSError, RuntimeError, ValueError) as error:
-        print(f"dak: {error}", file=sys.stderr)
+        print(f"dak-tools: {error}", file=sys.stderr)
         return 2
 
 

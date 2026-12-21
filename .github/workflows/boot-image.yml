@@ -10,8 +10,13 @@ on:
       - "native/tests/test_initramfs_validator.c"
       - "tests/qemu/run-stage1-smoke.sh"
       - "foundation/**"
-      - "tools/boot/**"
-      - "scripts/write_boot_manifest.py"
+      - "dakboot/**"
+      - "native/reaper/include/dak/reaper/dabi64_process.h"
+      - "tests/qemu/**"
+      - "tests/test_dak_address_fabric.c"
+      - "tests/test_page_table.c"
+      - "tests/test_x86_address_space.c"
+      - "tests/test_elf64.c"
       - "tests/test_boot_info.c"
       - "tests/test_frame_allocator.c"
       - "tests/test_page_table.c"
@@ -49,8 +54,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: dakos-boot-iso-${{ github.event.pull_request.head.ref || github.ref }}
-  cancel-in-progress: false
+  group: dak-boot-iso-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   bootable-iso:
@@ -66,9 +71,7 @@ jobs:
       - name: Install native image and emulator tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential cmake ninja-build binutils curl tar make xorriso \
-            qemu-system-x86 ovmf python3
+          sudo apt-get install -y build-essential binutils cmake ninja-build curl xorriso qemu-system-x86 ovmf
 
       - name: Build host boot contracts and run regression tests
         run: |
@@ -84,8 +87,8 @@ jobs:
       - name: Build pinned BIOS/UEFI ISO
         run: |
           bash boot/build-iso.sh \
-            --work-dir build/dakos-boot \
-            --output build/Dak-Stage2-x86_64.iso
+            --work-dir build/dak-boot \
+            --output build/DAK-Stage1-x86_64.iso
 
       - name: Verify the generated ISO checksum
         run: |
@@ -117,7 +120,7 @@ jobs:
           QEMU_MEMORY_MB: "256"
         run: |
           bash boot/test-qemu.sh \
-            --iso build/Dak-Stage2-x86_64.iso \
+            --iso build/DAK-Stage1-x86_64.iso \
             --output-dir build/qemu \
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH" \
@@ -158,11 +161,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: DAK-Stage1-x86_64-${{ github.run_id }}
+          name: DAK-Stage1-x86_64-ISO
           path: |
-            build/Dak-Stage1-x86_64.iso
-            build/Dak-Stage1-x86_64.iso.sha256
-            build/host/ctest-results.xml
+            build/DAK-Stage1-x86_64.iso
+            build/DAK-Stage1-x86_64.iso.sha256
             build/qemu/*.log
             build/qemu/build-evidence.txt
             build/qemu/build-manifest.json

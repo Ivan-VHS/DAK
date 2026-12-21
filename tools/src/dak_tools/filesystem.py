@@ -95,7 +95,7 @@ def dir_tree_diff(left: str, right: str, as_json: bool = False) -> None:
             })
 
     if as_json:
-        print(json.dumps({"schema": "dak.dir-tree-diff.v1", "changes": changes},
+        print(json.dumps({"schema": "duckos.dir-tree-diff.v1", "changes": changes},
                          ensure_ascii=False, indent=2))
         return
 

@@ -203,9 +203,9 @@ int duckos_x86_paging_activate_space(duckos_page_table_space *space) {
     __asm__ volatile ("mov %0, %%cr3" : : "r"(space->root_physical) : "memory");
     if (active_page_tables != NULL) active_page_tables->active = 0u;
     space->active = 1u;
-    if (duckos_x86_paging_read_cr3() != new_cr3) return 0;
-    active_paging_levels = paging_levels;
-    return 1;
+    active_page_tables = space;
+    return (duckos_x86_paging_read_cr3() & space->physical_address_mask) ==
+        space->root_physical;
 }
 
 int duckos_x86_paging_protect_range(
