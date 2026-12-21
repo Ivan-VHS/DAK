@@ -64,10 +64,35 @@ Every mode defines: `canvas`, `page`, `surface`, `elevated`, `text`, `secondary`
 
 **Current implementation profile:** `Mora 2027 · Graphite and Signal Gold`, defined by `design-system/dak-mora-2027.json` and `design-system/dak-mora-2027.css`. This versioned supplement supersedes the older Imperial Noir & Glass material and neon-acrylic treatments for new and migrated Mora shell surfaces; those descriptions remain historical context only.
 
-- Structural chrome is matte graphite and near-black. Information surfaces use white and warm ivory; muted gold marks selection, focus and primary action only. Semantic status colours remain distinct, labelled and low-frequency.
-- The desktop composition keeps the upper system/status strip, left launcher/navigation rail, open central workspace, contextual widget column and bottom dock/taskbar. Launcher categories disclose progressively; app identities and registry IDs remain unchanged.
-- Native Qt host adapters consume the same C semantic palette as the browser/mobile layer. This keeps semantic colour roles aligned without pretending that CSS styles are a kernel compositor.
-- Browser and mobile presentation use local/system typography fallbacks and local style assets. Mobile remains touch-first and offline-capable.
-- Twelve original abstract 1920×1080 SVG backgrounds are published in `desktop/wallpapers/wallpapers.v1.json`; none contains a person, character likeness, franchise mark, remote asset or copied fictional glyph system.
-- The normal-text contrast floor remains 4.5:1, control contrast 3:1, minimum target 44 px, visible keyboard focus and reduced-motion behavior. Do not communicate status through hue alone.
-- Preview, mobile PWA and host-native Qt shell maturity remain distinct from a DAK kernel-owned compositor, display/input service or provider-backed hardware telemetry.
+The profile tile is deliberately a local session summary: it shows the number of currently open Mora windows and opens Control. It does not imply an authenticated Duck account, online presence, hardware health, achievements or a gamerscore. Favorites are stored in the browser's local profile under a versioned key; they are not synced to a remote account.
+
+App cards open the existing panel by its registered app ID. They do not launch arbitrary executables or claim native operating-system process control. Any native launch path must remain separately permissioned and implemented by an appropriate Duck service.
+
+
+## Screen and viewport targets
+
+The desktop is responsive to CSS viewport size rather than assuming one fixed monitor resolution. The current layout profiles cover:
+
+| Class | Target examples | Layout behavior |
+|---|---|---|
+| 8K / 5K | 7680×4320, 5120×2880 | Wider centered workspace, larger type, launcher cards, dock and windows |
+| 4K / UHD | 3840×2160, 4096×2160 | Expanded three-column desktop, wider app rail and native-size panel surfaces |
+| QHD / WQHD | 2560×1440, 3440×1440 | Fluid desktop width with a larger central workspace |
+| Full HD | 1920×1080, 1920×1200 | Standard three-column desktop and readable floating application windows |
+| Compact desktop / laptop | 1366×768, 1440×900 | Two-column layout, independently scrollable app region and reduced vertical chrome |
+| Tablet | 1024×768, 1180×820 | Touch-sized controls and reflowed workspace |
+| Phone | 390×844, 360×800, 320×568 | Single-column document flow, horizontal launcher rail and safe-area-aware dock |
+
+Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-column composition to protect the central content width. Short landscape viewports reduce vertical spacing instead of clipping the launcher or dock. The shell uses dynamic/small viewport units where browser chrome can change the visible height, and includes safe-area insets for notched devices.
+
+The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
+
+Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+
+## Application-scoped visual profiles
+
+MORA may host first-party applications whose content has a distinct visual vocabulary. Such profiles are strictly local to their owning application root and must not redefine the desktop shell palette, global preferences, launcher, dock, or native window material.
+
+**AETHER-WIN03 / Spectre-K** is one such app-scoped profile. Its Void Black, Luna Blue, Kable Yellow and Ghost Cyan values are permitted only inside `.aether-win03`; the Ging and Shanks accents remain profile-specific semantic accents inside that app. The app's MORA Light / MORA Dark switch changes only the app root and does not change the user's MORA shell appearance. Application content may use its own branded colours, while shell chrome remains MORA black, white and gold.
+
+App-scoped exceptions must keep local state namespaced, avoid external runtime dependencies, preserve focus and touch-target contracts, honor reduced motion, and document any unavailable device or system capabilities. A visual motif never implies a native service or privileged permission.

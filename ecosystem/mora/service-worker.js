@@ -1,7 +1,10 @@
-const CACHE = "mora-shell-v13-future-luminous";
+const CACHE = "mora-shell-v11-aether-win03";
 const ASSETS = [
   "./",
   "./index.html",
+  "./aether-win03.html",
+  "./aether-win03.css",
+  "./aether-win03.js",
   "./styles.css",
   "../../design-system/future-luminous-shell-v1.css",
   "./app.js",
