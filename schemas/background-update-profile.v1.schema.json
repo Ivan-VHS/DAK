@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/background-update-profile.v1.schema.json",
+  "title": "Ivan-VHS Background Update Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "policy_reference",
+    "project",
+    "repository",
+    "product_kind",
+    "runtime_status",
+    "update_mode",
+    "channels",
+    "default_channel",
+    "feed",
+    "check",
+    "install",
+    "verification",
+    "data",
+    "notes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.background-update-profile.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "policy_reference": {
+      "const": "Ivan-VHS/DAK:distribution/background-update-policy.v1.json"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^Ivan-VHS/[A-Za-z0-9_-]+$"
+    },
+    "product_kind": {
+      "enum": [
+        "operating-system",
+        "desktop-application",
+        "developer-tool",
+        "command-line-tool",
+        "research-corpus",
+        "documentation"
+      ]
+    },
+    "runtime_status": {
+      "enum": [
+        "not-yet-integrated",
+        "native-ab-slot-writer-pending",
+        "not-applicable"
+      ]
+    },
+    "update_mode": {
+      "enum": [
+        "background",
+        "on-launch",
+        "manual",
+        "none"
+      ]
+    },
+    "channels": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "nightly",
+          "beta",
+          "stable",
+          "research"
+        ]
+      }
+    },
+    "default_channel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "nightly",
+        "beta",
+        "stable",
+        "research",
+        null
+      ]
+    },
+    "feed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "path"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "published-feed",
+            "planned",
+            "not-applicable"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interval_hours",
+        "jitter_percent",
+        "silent",
+        "defer_on_metered_network",
+        "defer_on_battery_saver"
+      ],
+      "properties": {
+        "interval_hours": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 168
+        },
+        "jitter_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "silent": {
+          "type": "boolean"
+        },
+        "defer_on_metered_network": {
+          "type": "boolean"
+        },
+        "defer_on_battery_saver": {
+          "type": "boolean"
+        }
+      }
+    },
+    "install": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "automatic_stage",
+        "automatic_apply",
+        "requires_idle",
+        "never_force_restart",
+        "never_force_reboot",
+        "preserve_user_data",
+        "ask_before_privileged_changes"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "a-b-stage-ask-before-reboot",
+            "stage-and-apply-at-next-launch",
+            "stage-and-apply-after-clean-exit",
+            "stage-and-apply-at-next-process-start",
+            "explicit-version-selection",
+            "none"
+          ]
+        },
+        "automatic_stage": {
+          "type": "boolean"
+        },
+        "automatic_apply": {
+          "type": "boolean"
+        },
+        "requires_idle": {
+          "type": "boolean"
+        },
+        "never_force_restart": {
+          "const": true
+        },
+        "never_force_reboot": {
+          "const": true
+        },
+        "preserve_user_data": {
+          "const": true
+        },
+        "ask_before_privileged_changes": {
+          "const": true
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport",
+        "hash",
+        "signature",
+        "provenance",
+        "fail_closed",
+        "verify_repository_identity"
+      ],
+      "properties": {
+        "transport": {
+          "const": "HTTPS"
+        },
+        "hash": {
+          "const": "SHA-256"
+        },
+        "signature": {
+          "const": "Cosign"
+        },
+        "provenance": {
+          "const": "GitHub Actions build provenance"
+        },
+        "fail_closed": {
+          "const": true
+        },
+        "verify_repository_identity": {
+          "const": true
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preserve_local_data",
+        "backup_before_schema_migration",
+        "silent_destructive_migration",
+        "rollback_on_health_failure"
+      ],
+      "properties": {
+        "preserve_local_data": {
+          "const": true
+        },
+        "backup_before_schema_migration": {
+          "const": true
+        },
+        "silent_destructive_migration": {
+          "const": false
+        },
+        "rollback_on_health_failure": {
+          "type": "boolean"
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
