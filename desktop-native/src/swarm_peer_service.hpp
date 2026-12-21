@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QSet>
 #include <QJsonObject>
 #include <QString>
 #include <QtGlobal>
@@ -38,7 +39,8 @@ signals:
 private:
     class Listener;
     Listener *listener_ = nullptr;
+    QSet<QString> receivedMessageIds_;
 
-    void receiveValidatedHandoff(const QJsonObject &message);
+    bool receiveValidatedHandoff(const QJsonObject &message);
 };
 
