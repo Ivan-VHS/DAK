@@ -181,3 +181,7 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 ## Ecosystem mesh
 
 This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
+
+## Connection FG
+
+[Connection FG Framework v1](docs/CONNECTION_FG_FRAMEWORK_V1.md) adds a pure typed-port connection planner with version, capability and payload validation. It complements `federation/integration-graph.v1.json`; it does not execute services or grant kernel capabilities.
