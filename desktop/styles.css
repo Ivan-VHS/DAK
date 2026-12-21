@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
   color-scheme: dark;
@@ -18,7 +18,7 @@
   --green: #22C55E;
   --amber: #FFD700;
   --shadow: 0 24px 80px rgba(0, 0, 0, .52);
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-family: 'Segoe UI', 'Noto Sans', Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
