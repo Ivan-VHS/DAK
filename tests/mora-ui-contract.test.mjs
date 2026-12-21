@@ -96,7 +96,7 @@ test("Future Luminous material tokens are shared without replacing product ident
   assert.match(desktopCss, /--atlas-canvas/);
   assert.match(moraCss, /--mora-brand:\s*#FFD700/);
   assert.match(mobileCss, /--gold:#d6b16c/);
-  assert.match(moraSw, /mora-shell-v12-future-luminous/);
+  assert.match(moraSw, /mora-shell-v13-future-luminous/);
   assert.match(moraSw, /MATERIAL_STYLESHEET/);
   assert.match(mobileSw, /mobile-dak-shell-v2-future-luminous/);
   assert.match(mobileSw, /future-luminous-shell-v1\.css/);
