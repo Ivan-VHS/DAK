@@ -1080,3 +1080,6 @@ select:focus-visible, textarea:focus-visible {
 @media (max-width: 900px) {
   .app-shell { width: 100%; min-height: 100dvh; margin: 0; border-radius: 0; }
 }
+
+/* Experimental MORA spatial research entry. */
+.mora-spatial-link { text-decoration: none; }
