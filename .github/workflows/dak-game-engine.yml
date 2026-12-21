@@ -1,0 +1,88 @@
+name: DAK Game Engine core
+
+on:
+  pull_request:
+    paths:
+      - "include/dak/game/**"
+      - "src/game_engine.c"
+      - "tests/test_game_engine.c"
+      - "tests/test_game_engine_contract.py"
+      - "schemas/dak.game-engine-command.v1.schema.json"
+      - "contracts/game-engine/**"
+      - "policy/specs/gaming/engine_commands.rpr"
+      - "policy/tests/game_engine_commands_v1.rpr"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-game-engine.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "include/dak/game/**"
+      - "src/game_engine.c"
+      - "tests/test_game_engine.c"
+      - "tests/test_game_engine_contract.py"
+      - "schemas/dak.game-engine-command.v1.schema.json"
+      - "contracts/game-engine/**"
+      - "policy/specs/gaming/engine_commands.rpr"
+      - "policy/tests/game_engine_commands_v1.rpr"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-game-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  command-contract:
+    name: Reaper policy and command schema
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out DAK and pinned Reaper
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate DAK command schema and fixtures
+        run: python -m unittest tests.test_game_engine_contract -v
+      - name: Check Reaper command policy and conformance source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check policy/specs/gaming/engine_commands.rpr
+          python -m reaper --check policy/tests/game_engine_commands_v1.rpr
+      - name: Run Reaper command policy on reference runtime
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper policy/tests/game_engine_commands_v1.rpr | tee game-engine-policy.txt
+          grep -qx "DAK_GAME_ENGINE_COMMANDS_V1:PASS" game-engine-policy.txt
+      - name: Run Reaper command policy on bytecode VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --engine vm policy/tests/game_engine_commands_v1.rpr | tee game-engine-policy-vm.txt
+          grep -qx "DAK_GAME_ENGINE_COMMANDS_V1:PASS" game-engine-policy-vm.txt
+
+  native-runtime:
+    name: C17 game engine core with ASan and UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure C17 engine with sanitizers
+        run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build game engine contract tests
+        run: cmake --build build --target dak_game_engine_tests --parallel
+      - name: Run game engine contract tests
+        run: ctest --test-dir build --output-on-failure -R dak-game-engine-core

@@ -97,6 +97,8 @@ LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 
 KERNEL_C_FLAGS=(
     -std=c11 -O2 -Wall -Wextra -Werror
+    # Prevent host libc fortify wrappers in the freestanding kernel image.
+    -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
     -ffreestanding -fno-stack-protector -fno-pic -fno-pie
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
@@ -117,9 +119,13 @@ compile_kernel_c() {
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dakos-entry.o
+compile_kernel_c kernel/src/string.c kernel-string.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
+compile_kernel_c kernel/src/string.c freestanding-string.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
+compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
+compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c foundation/page_table.c page-table.o
 compile_kernel_c foundation/idt.c idt.o
@@ -138,11 +144,15 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
+    "$WORK_DIR/objects/kernel-string.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
+    "$WORK_DIR/objects/freestanding-string.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
+    "$WORK_DIR/objects/capability-ledger.o" \
+    "$WORK_DIR/objects/event-journal.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
     "$WORK_DIR/objects/rule-epoch.o" \

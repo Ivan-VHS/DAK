@@ -1,0 +1,9 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://github.com/Ivan-VHS/DAK/blob/main/schemas/ecosystem-delivery.v1.schema.json","title":"Ivan-VHS Ecosystem Delivery Configuration","type":"object","additionalProperties":false,
+  "required":["schema","version","status","authority","default_channel","artifact_registry","object_mirrors","channels","update_feed","secret_store","operations","projects","external_provisioning"],
+  "properties":{
+    "schema":{"const":"ivan-vhs.ecosystem-delivery.v1"},"version":{"const":1},"status":{"type":"string"},"authority":{"type":"string"},"default_channel":{"enum":["nightly","beta","stable","research"]},
+    "artifact_registry":{"type":"object"},"object_mirrors":{"type":"object"},"channels":{"type":"object"},"update_feed":{"type":"object"},"secret_store":{"type":"object"},"operations":{"type":"object"},"external_provisioning":{"type":"object"},
+    "projects":{"type":"array","minItems":6,"items":{"type":"object","required":["id","repository","artifact_name","channels","artifact_class","current_formats","update_client","update_feed_status","delta_status"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"repository":{"type":"string","pattern":"^Ivan-VHS/[A-Za-z0-9_-]+$"},"artifact_name":{"type":"string","minLength":1},"channels":{"type":"array","minItems":1,"items":{"enum":["nightly","beta","stable","research"]}},"artifact_class":{"type":"string"},"current_formats":{"type":"array","items":{"type":"string"}},"planned_formats":{"type":"array","items":{"type":"string"}},"update_client":{"type":"string"},"update_feed_status":{"type":"string"},"delta_status":{"type":"string"},"operations_profile":{"type":"string"}},"additionalProperties":true}}
+  }
+}

@@ -1,6 +1,9 @@
 #include "native_hardware.hpp"
 
 #include <algorithm>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cmath>
 #include <filesystem>
@@ -15,6 +18,21 @@ int main(int argc, char **argv)
     for (const auto& adapter : compute.adapters) {
         assert(!adapter.name.empty());
         if (adapter.local_memory_available) assert(adapter.local_budget_bytes > 0U);
+        if (adapter.nvml_gpu_utilization_available)
+            assert(adapter.nvml_gpu_utilization_percent >= 0.0 && adapter.nvml_gpu_utilization_percent <= 100.0);
+        if (adapter.nvml_memory_utilization_available)
+            assert(adapter.nvml_memory_utilization_percent >= 0.0 && adapter.nvml_memory_utilization_percent <= 100.0);
+        if (adapter.nvml_temperature_available) assert(adapter.nvml_temperature_celsius <= 150U);
+        if (adapter.nvml_power_available) assert(adapter.nvml_power_milliwatts > 0U);
+        if (adapter.nvml_memory_available) {
+            assert(adapter.nvml_memory_total_bytes > 0U);
+            assert(adapter.nvml_memory_used_bytes <= adapter.nvml_memory_total_bytes);
+        }
+        assert(!adapter.nvml_available ||
+            adapter.nvml_gpu_utilization_available || adapter.nvml_memory_utilization_available ||
+            adapter.nvml_temperature_available || adapter.nvml_power_available ||
+            adapter.nvml_graphics_clock_available || adapter.nvml_memory_clock_available ||
+            adapter.nvml_memory_available);
     }
     const auto gamepads = dak::hardware::read_gamepads();
     assert(gamepads.size() <= 36);
@@ -36,6 +54,7 @@ int main(int argc, char **argv)
     }
 #else
     assert(!compute.supported);
+    assert(!compute.nvml_available);
     assert(dak::hardware::read_gamepads().empty());
     assert(dak::hardware::list_manageable_drivers().empty());
     assert(dak::hardware::list_audio_endpoints().empty());
@@ -49,6 +68,19 @@ int main(int argc, char **argv)
     const auto empty_inference = dak::hardware::run_onnx_model({}, {}, "cpu");
     assert(!empty_inference.succeeded);
     assert(!empty_inference.error.empty());
+#ifdef DAK_HAS_ONNXRUNTIME
+    assert(empty_inference.runtime_available);
+#else
+    assert(!empty_inference.runtime_available);
+#endif
+    const auto denied_gamepad = dak::hardware::set_gamepad_vibration(0, 65535, 65535, false);
+    assert(!denied_gamepad.succeeded);
+    const auto denied_audio = dak::hardware::play_audio_test_tone("endpoint", false);
+    assert(!denied_audio.succeeded);
+    const auto denied_pcm = dak::hardware::route_audio_pcm_to_endpoint("endpoint", 48000, 2, {0.0f, 0.0f}, false);
+    assert(!denied_pcm.succeeded);
+    const auto denied_driver = dak::hardware::set_driver_device_enabled("USB\\VID_0000&PID_0000", false, false);
+    assert(!denied_driver.succeeded);
     if (dak::hardware::onnx_runtime_available() && argc > 1) {
         dak::hardware::TensorInput input_x;
         input_x.name = "X";
@@ -74,10 +106,10 @@ int main(int argc, char **argv)
     }
 #ifndef DAK_HAS_ONNXRUNTIME
     assert(!dak::hardware::onnx_runtime_available());
-    assert(!inference.runtime_available);
+    assert(!empty_inference.runtime_available);
 #else
     assert(dak::hardware::onnx_runtime_available());
-    assert(inference.runtime_available);
+    assert(empty_inference.runtime_available);
 #endif
 #ifndef DAK_HAS_ONNXRUNTIME_DML
     assert(!dak::hardware::onnx_directml_available());
