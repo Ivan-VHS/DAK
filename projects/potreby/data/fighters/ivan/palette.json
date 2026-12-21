@@ -1,0 +1,8 @@
+{
+  "schema": "potreby.palette.v1",
+  "colors": {
+    "body": "#F2C94C",
+    "accent": "#FFFFFF",
+    "outline": "#171717"
+  }
+}
