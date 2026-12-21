@@ -1,10 +1,10 @@
-# Полный переход DuckOS на Reaper: архитектура, миграция и согласованное развитие двух проектов
+# Полный переход DAK на Reaper: архитектура, миграция и согласованное развитие двух проектов
 
-**Документ:** DuckOS–Reaper Full Language Migration and Platform Unification Plan  
+**Документ:** DAK–Reaper Full Language Migration and Platform Unification Plan  
 **Версия:** 0.1.0 (проектная спецификация)  
 **Дата фиксации исходного состояния:** 24 ноября 2026 года  
 **Язык документа:** русский  
-**Канонический владелец системных контрактов:** DuckOS  
+**Канонический владелец системных контрактов:** DAK  
 **Канонический владелец языка, компилятора и исполнения:** Reaper  
 **Статус:** архитектурный план; не является заявлением о завершённом переносе  
 **Связанный проектный документ Reaper:** docs/DUCKOS_NATIVE_TARGET_PROFILE.md
@@ -13,21 +13,21 @@
 
 ## 1. Назначение и границы
 
-Этот документ задаёт сквозную программу преобразования DuckOS в операционную систему, чьи системные политики, сервисная логика, прикладные процессы и системные инструменты реализуются на Reaper. Одновременно он задаёт встречную программу развития Reaper: язык должен получить недостающие свойства полноценного системного языка, чтобы DuckOS мог использовать его не только как язык контрактов и сценариев, но и как основную реализационную платформу.
+Этот документ задаёт сквозную программу преобразования DAK в операционную систему, чьи системные политики, сервисная логика, прикладные процессы и системные инструменты реализуются на Reaper. Одновременно он задаёт встречную программу развития Reaper: язык должен получить недостающие свойства полноценного системного языка, чтобы DAK мог использовать его не только как язык контрактов и сценариев, но и как основную реализационную платформу.
 
-Термин «полный перевод» означает перенос семантически значимой логики, алгоритмов, системных сервисов, политик, конфигурационной обработки и пользовательских приложений на Reaper. Он не означает механическое удаление каждого байта Python, C, JavaScript, HTML, CSS, JSON или ассемблера. Эти технологии могут оставаться в строго ограниченных ролях: ранний bootstrap, целевой машинный код, архитектурные инструкции, статическая разметка, оформление, совместимые внешние библиотеки и данные. Критерий перехода состоит в том, что ни один высокоуровневый системный сценарий DuckOS не зависит от Python-реализации как единственного источника поведения, а все публичные системные контракты могут быть проверены и исполнены официальным Reaper toolchain.
+Термин «полный перевод» означает перенос семантически значимой логики, алгоритмов, системных сервисов, политик, конфигурационной обработки и пользовательских приложений на Reaper. Он не означает механическое удаление каждого байта Python, C, JavaScript, HTML, CSS, JSON или ассемблера. Эти технологии могут оставаться в строго ограниченных ролях: ранний bootstrap, целевой машинный код, архитектурные инструкции, статическая разметка, оформление, совместимые внешние библиотеки и данные. Критерий перехода состоит в том, что ни один высокоуровневый системный сценарий DAK не зависит от Python-реализации как единственного источника поведения, а все публичные системные контракты могут быть проверены и исполнены официальным Reaper toolchain.
 
 Документ разделяет четыре категории: подтверждённое состояние (код, тест, файл или CI уже присутствует); частичная реализация (часть функции существует, но полной готовностью не является); целевая спецификация (требование к будущей архитектуре); критерий приёмки (проверяемое условие до следующего этапа). Ни один раздел не является доказательством наличия загрузочного ядра, физического менеджера памяти, защищённой модели процессов, рабочего драйверного загрузчика, полноценного Win32/NT-слоя или нативного графического композитора.
 
 ## 2. Основное архитектурное решение
 
-**DuckOS использует Reaper как основной язык системной реализации. Reaper остаётся независимым языком программирования и инструментальной платформой.** Это создаёт направленную зависимость: DuckOS зависит от версионированных языковых, runtime, ABI и compiler-контрактов Reaper; Reaper не зависит от внутренней структуры DuckOS и обязан работать вне него.
+**DAK использует Reaper как основной язык системной реализации. Reaper остаётся независимым языком программирования и инструментальной платформой.** Это создаёт направленную зависимость: DAK зависит от версионированных языковых, runtime, ABI и compiler-контрактов Reaper; Reaper не зависит от внутренней структуры DAK и обязан работать вне него.
 
-Reaper владеет грамматикой, лексической и синтаксической семантикой, AST, типовой системой, системой эффектов, промежуточным представлением, оптимизатором, VM, нативными backend-ами, стандартной библиотекой, модульной системой, отладчиком, LSP/DAP и компиляторными диагностическими контрактами. DuckOS владеет загрузочной последовательностью, системной ABI, ядром, системными вызовами, политикой памяти, планировщиком, процессами, IPC, VFS, драйверной моделью, сервисным менеджером, пакетной системой, безопасностью платформы, desktop-композитором и интеграцией приложений.
+Reaper владеет грамматикой, лексической и синтаксической семантикой, AST, типовой системой, системой эффектов, промежуточным представлением, оптимизатором, VM, нативными backend-ами, стандартной библиотекой, модульной системой, отладчиком, LSP/DAP и компиляторными диагностическими контрактами. DAK владеет загрузочной последовательностью, системной ABI, ядром, системными вызовами, политикой памяти, планировщиком, процессами, IPC, VFS, драйверной моделью, сервисным менеджером, пакетной системой, безопасностью платформы, desktop-композитором и интеграцией приложений.
 
 Между ними существует версионированный контракт целевой платформы. Он описывает ABI, целевой triple/profile, правила вызова, размеры и выравнивания типов, владение ресурсами, системные эффекты, capability-модель, формат объектного модуля, диагностические сведения и требования загрузчика. Python, C и JavaScript не объявляются «запрещёнными» глобально. Каждый оставшийся фрагмент обязан иметь объяснимую роль, ограниченную поверхность API, владельца, входные и выходные контракты, тесты и план возможной замены.
 
-Центральная техническая цель — довести цепочку «исходник Reaper → lexer/parser → typed IR → verified system IR → target backend → object/image → linker → bootable artifact» до состояния, в котором весь системный код DuckOS проверяется и компилируется официальным Reaper toolchain. Пока нативная цепочка не достигла такого состояния, Python reference runtime остаётся эталоном совместимости для поддерживаемого языкового среза, но не должен считаться конечным системным исполнителем.
+Центральная техническая цель — довести цепочку «исходник Reaper → lexer/parser → typed IR → verified system IR → target backend → object/image → linker → bootable artifact» до состояния, в котором весь системный код DAK проверяется и компилируется официальным Reaper toolchain. Пока нативная цепочка не достигла такого состояния, Python reference runtime остаётся эталоном совместимости для поддерживаемого языкового среза, но не должен считаться конечным системным исполнителем.
 
 ## 3. Зафиксированная исходная точка и проверенные факты
 
@@ -35,14 +35,14 @@ Reaper владеет грамматикой, лексической и синт
 
 | Репозиторий | Ветка | Проверенный commit | Роль |
 |---|---|---|---|
-| Ivan-VHS/DuckOS | main | b2040d6426d97725c3c22293ece66b79b2ab2fef | ОС, контракты, desktop, сервисы |
+| Ivan-VHS/DAK | main | b2040d6426d97725c3c22293ece66b79b2ab2fef | ОС, контракты, desktop, сервисы |
 | Ivan-VHS/Reaper | main | 9cfb9f496e3f005ca65e15df013ad7814a27f815 | язык, runtime, compiler, Studio |
 
-В дереве DuckOS submodule projects/reaper закреплён на cd84d347959f9b6cf60d87ab3d36bc94e05fd80f. Сравнение этого pin с Reaper main показало, что upstream-ветка опережает закреплённый commit на два commit-а и не отстаёт от него. В этой разнице обнаружены профиль системных возможностей, его валидатор, workflow и обновление документационного индекса; это не основание молча перемещать submodule pin. Pin обновляется отдельным согласованным изменением DuckOS после выполнения тестов на выбранном Reaper commit.
+В дереве DAK submodule projects/reaper закреплён на cd84d347959f9b6cf60d87ab3d36bc94e05fd80f. Сравнение этого pin с Reaper main показало, что upstream-ветка опережает закреплённый commit на два commit-а и не отстаёт от него. В этой разнице обнаружены профиль системных возможностей, его валидатор, workflow и обновление документационного индекса; это не основание молча перемещать submodule pin. Pin обновляется отдельным согласованным изменением DAK после выполнения тестов на выбранном Reaper commit.
 
-DuckOS уже позиционируется в docs/ARCHITECTURE.md как Reaper-first OS implementation. Его код содержит Reaper-модули ядровых политик в duckos/kernel/*.rpr, duckos/drivers/*.rpr, duckos/security/*.rpr, duckos/storage/*.rpr, duckos/services/*.rpr, duckos/system/*.rpr и duckos/ui/*.rpr. Наличие этих модулей доказывает формализацию контрактов и проверку некоторых алгоритмов на Reaper reference runtime; оно не доказывает работу физических устройств или выполнение в kernel mode.
+DAK уже позиционируется в docs/ARCHITECTURE.md как Reaper-first OS implementation. Его код содержит Reaper-модули ядровых политик в DAK/kernel/*.rpr, DAK/drivers/*.rpr, DAK/security/*.rpr, DAK/storage/*.rpr, DAK/services/*.rpr, DAK/system/*.rpr и DAK/ui/*.rpr. Наличие этих модулей доказывает формализацию контрактов и проверку некоторых алгоритмов на Reaper reference runtime; оно не доказывает работу физических устройств или выполнение в kernel mode.
 
-В DuckOS остаются значимые Python-подсистемы: CLI, deployment/build validation, manifest, hardware inventory, image layout, module ABI, PE/ELF inspection, compatibility-prefix tooling, runtime discovery, DuckBridge, terminal, native desktop services, Reaper launcher/workbench и вспомогательная логика. MORA использует JavaScript, HTML, CSS и JSON. Фундаментальная структура включает C-файлы boot-info и CMake. Следовательно, миграция должна иметь несколько независимых потоков и общий план совместимости.
+В DAK остаются значимые Python-подсистемы: CLI, deployment/build validation, manifest, hardware inventory, image layout, module ABI, PE/ELF inspection, compatibility-prefix tooling, runtime discovery, DAKBridge, terminal, native desktop services, Reaper launcher/workbench и вспомогательная логика. MORA использует JavaScript, HTML, CSS и JSON. Фундаментальная структура включает C-файлы boot-info и CMake. Следовательно, миграция должна иметь несколько независимых потоков и общий план совместимости.
 
 Reaper уже имеет lexer/parser, AST, reference tree-walk runtime, Canonical IR, bytecode VM, консервативный type checker, модульный loader, resource/heap accounting, transaction API, CLI/REPL, Studio, LSP/DAP, Kora helpers, Python FFI boundary, экспериментальный C17 AOT scalar subset, отдельный native C17 lexer/parser/IR/lower/optimizer path, QCS validation frontend, hardware/embedded workbench и первые self-hosting tokenizer/parser примеры. Это существенная база, но не полный нативный компилятор.
 
@@ -50,7 +50,7 @@ Reaper уже имеет lexer/parser, AST, reference tree-walk runtime, Canonic
 
 ### 3.1. Что уже можно повторно использовать
 
-DuckOS должен сохранить и превратить в тестовые спецификации уже существующие политики: startup phase order; signed range arithmetic; 64-byte frame arena model; SoA size calculations; priority/deadline scheduler selection; least-loaded worker policy; bounded FIFO queue; byte-accounted UDB backpressure; capability membership and attenuation; untrusted/validated/quarantined states; driver ABI descriptor checks; resource and IRQ conflict detection; service restart budget; content-addressed graph references; journal sequence monotonicity; deterministic LWW merge; CPU/accelerator/node-mesh selection; bounded telemetry policy; reduced-motion and frame-budget checks. Эти модули — исходные семантические эталоны, но для каждого следует разделить pure policy, host adapter и privileged implementation.
+DAK должен сохранить и превратить в тестовые спецификации уже существующие политики: startup phase order; signed range arithmetic; 64-byte frame arena model; SoA size calculations; priority/deadline scheduler selection; least-loaded worker policy; bounded FIFO queue; byte-accounted UDB backpressure; capability membership and attenuation; untrusted/validated/quarantined states; driver ABI descriptor checks; resource and IRQ conflict detection; service restart budget; content-addressed graph references; journal sequence monotonicity; deterministic LWW merge; CPU/accelerator/node-mesh selection; bounded telemetry policy; reduced-motion and frame-budget checks. Эти модули — исходные семантические эталоны, но для каждого следует разделить pure policy, host adapter и privileged implementation.
 
 ### 3.2. Что нельзя считать готовой системой
 
@@ -78,7 +78,7 @@ DuckOS должен сохранить и превратить в тестовы
 
 Содержит Unicode-aware lexer, parser frontends, AST, canonical syntax model, type checker, effect checker, ownership/borrow checker, HIR/MIR/IR, verifier, optimizer, target lowering, code generator, assembler/object writer либо надёжный промежуточный bridge, linker integration, debug/source maps, package metadata и deterministic diagnostics. Языковой слой не содержит правил конкретной ОС и не привязан к kernel structures.
 
-### 5.2. Слой целевой платформы DuckOS
+### 5.2. Слой целевой платформы DAK
 
 Содержит machine description, ABI profile, linker layout, boot protocol, syscall ABI, kernel object types, memory map, interrupt model, scheduler hooks, IPC primitives, capability identifiers, driver ABI, service manager API, VFS API и platform services. Все поля версионированы и имеют проверяемую схему.
 
@@ -96,7 +96,7 @@ Mora и приложения используют единые typed UI/service 
 
 ### 5.6. Слой инструментов разработки
 
-Reaper Studio и Duck Desktop остаются отдельными продуктами. Studio отвечает за исходный код, диагностики, граф IR, профили целей, debug, linker maps и hardware workbench. Duck Desktop предоставляет OS-level administration surface: установка компонентов, сервисы, логи, права, устройства и состояние ядра. Между ними используется versioned local protocol, а не импорт приватных Python-классов.
+Reaper Studio и DAK Desktop остаются отдельными продуктами. Studio отвечает за исходный код, диагностики, граф IR, профили целей, debug, linker maps и hardware workbench. DAK Desktop предоставляет OS-level administration surface: установка компонентов, сервисы, логи, права, устройства и состояние ядра. Между ними используется versioned local protocol, а не импорт приватных Python-классов.
 
 ## 6. Принципы, которые миграция не имеет права нарушать
 
@@ -109,11 +109,11 @@ Reaper Studio и Duck Desktop остаются отдельными продук
 7. **Доказательства отдельно от заявлений.** Результат reference interpreter теста не выдаётся за native codegen, emulator boot или hardware qualification.
 8. **Fail closed.** Некорректная метаинформация, неподходящая архитектура, неизвестная capability, испорченный digest, отсутствующая подпись или превышенный лимит ведут к отказу.
 9. **Воспроизводимость.** Pinned toolchains, source commits, submodule commits, build flags, generated artifacts, reproducible timestamps and hashes фиксируются.
-10. **Независимость Reaper.** DuckOS target profile — одна из целей языка; его наличие не навязывает Reaper API всем другим пользователям.
+10. **Независимость Reaper.** DAK target profile — одна из целей языка; его наличие не навязывает Reaper API всем другим пользователям.
 11. **Модульность и расширяемость.** Добавление архитектуры, драйвера, service provider, frontend locale, plugin или backend не требует переписывать доменное ядро.
 12. **Обратимость миграции.** На каждой стадии существует рабочий предыдущий путь или recovery artifact, пока новый путь не квалифицирован.
 
-## 7. Языковой контракт Reaper для DuckOS
+## 7. Языковой контракт Reaper для DAK
 
 ### 7.1. Стабильный пользовательский синтаксис
 
@@ -184,11 +184,11 @@ Python удаляется с critical path только после того, к�
 
 Для каждого build command определяется, кто его исполняет, какие входы читает, какие outputs создаёт, какие privileges нужны, может ли он писать за пределы staging root и как восстанавливается после сбоя. Нельзя позволять скриптам миграции автоматически вызывать найденные toolchain binaries без явного запуска build step и проверки их hash/version.
 
-## 10. Системный ABI DuckOS и ABI Reaper
+## 10. Системный ABI DAK и ABI Reaper
 
 ### 10.1. Kernel ABI
 
-DuckOS определяет отдельную versioned kernel ABI. Она включает target architecture и sub-architecture; data model и fixed-width base types; calling convention и stack alignment; register preservation и syscall transition rules; error code layout; handle representation and generation; capability token representation; memory mapping, ownership, pinning and unmapping; cancellation and timeout convention; syscall table version; kernel object layout only where explicitly public; module entry, init, shutdown and dependency contract; debug/unwind and panic metadata; endianness and atomic memory order guarantees.
+DAK определяет отдельную versioned kernel ABI. Она включает target architecture и sub-architecture; data model и fixed-width base types; calling convention и stack alignment; register preservation и syscall transition rules; error code layout; handle representation and generation; capability token representation; memory mapping, ownership, pinning and unmapping; cancellation and timeout convention; syscall table version; kernel object layout only where explicitly public; module entry, init, shutdown and dependency contract; debug/unwind and panic metadata; endianness and atomic memory order guarantees.
 
 Compiler-internal Python classes, AST node representation, CPython object addresses, arbitrary pointers и внутренние структуры Reaper runtime никогда не экспортируются как kernel ABI.
 
@@ -200,7 +200,7 @@ System calls группируются по доменам: process/thread, memor
 
 ### 10.3. Reaper host ABI и module ABI
 
-Reaper native module format не смешивается с DuckOS driver ABI. Reaper имеет общий object/module interface, DuckOS target profile добавляет constrained system-module descriptor. Descriptor включает module identity, semantic version, compiler edition, language ABI, target triple, kernel ABI, exported symbols, imports, required capabilities, memory/stack budget, dependency list, signature metadata, build provenance and entrypoints.
+Reaper native module format не смешивается с DAK driver ABI. Reaper имеет общий object/module interface, DAK target profile добавляет constrained system-module descriptor. Descriptor включает module identity, semantic version, compiler edition, language ABI, target triple, kernel ABI, exported symbols, imports, required capabilities, memory/stack budget, dependency list, signature metadata, build provenance and entrypoints.
 
 Загрузка происходит в несколько стадий: parse metadata; validate target; verify hash/signature; resolve dependency graph; check capability policy; allocate protected memory; map sections; apply relocations; verify executable permissions; execute controlled init; publish handles only after successful init. Ошибка на любой стадии приводит к cleanup и rollback без публикации частично созданного модуля.
 
@@ -258,7 +258,7 @@ A driver lifecycle includes discovered, matched, verified, authorized, staged, m
 
 Hardware operations live behind narrow typed Reaper intrinsics and platform adapters. MMIO register descriptors include address space, width, access policy, reset value when known, alignment, endianness, volatile/atomic semantics and side-effect description. Volatile alone is not a memory barrier. IRQ handlers are bounded, avoid allocations and blocking locks, and defer expensive work. DMA specifies cache-coherency operations and device/CPU ownership transfer.
 
-The current DuckOS driver orchestrator checks descriptor conflicts and package metadata. Future implementation must not reinterpret a descriptor check as actual device support. Real PCI/USB/ACPI scanning, IOMMU, DMA isolation, MSI/MSI-X, interrupt routing and firmware quirks each need separate target-specific tests.
+The current DAK driver orchestrator checks descriptor conflicts and package metadata. Future implementation must not reinterpret a descriptor check as actual device support. Real PCI/USB/ACPI scanning, IOMMU, DMA isolation, MSI/MSI-X, interrupt routing and firmware quirks each need separate target-specific tests.
 
 ## 17. Storage, VFS и transactional state
 
@@ -302,25 +302,25 @@ App actions are capability-specific and typed. For example, file inspection can 
 
 ## 21. Reaper improvements required by the OS target
 
-Reaper development runs in parallel with DuckOS migration. Priority improvements include: published language edition and compatibility policy; complete typed AST/HIR and source-map-preserving diagnostics; a sound-enough type system for privileged boundaries; ownership/borrow/lifetime and resource-state checking; effect/capability propagation through imports and call graphs; stable serialized IR and independent verifier; MIR/CFG with explicit errors, drops, atomics and memory operations; target profiles for x86_64 first, then AArch64 and RISC-V64; complete host native backend with debug symbols and reproducibility; freestanding runtime profile with no implicit Python dependency; object and relocation support or a formally pinned linker bridge; stable C ABI and target module metadata; linker map, stack and memory-use reporting; compiler/bootstrap parity tests; deterministic standard library for OS services; language server support for ownership/effect/capability diagnostics; debugger support for native registers, stack frames, kernel symbols and panic reports; language-level conformance suite runnable on interpreter, VM and native target; fuzzing and property tests for lexer, parser, verifier, loader and binary writers; documentation distinguishing current runtime, partial target and proposed feature.
+Reaper development runs in parallel with DAK migration. Priority improvements include: published language edition and compatibility policy; complete typed AST/HIR and source-map-preserving diagnostics; a sound-enough type system for privileged boundaries; ownership/borrow/lifetime and resource-state checking; effect/capability propagation through imports and call graphs; stable serialized IR and independent verifier; MIR/CFG with explicit errors, drops, atomics and memory operations; target profiles for x86_64 first, then AArch64 and RISC-V64; complete host native backend with debug symbols and reproducibility; freestanding runtime profile with no implicit Python dependency; object and relocation support or a formally pinned linker bridge; stable C ABI and target module metadata; linker map, stack and memory-use reporting; compiler/bootstrap parity tests; deterministic standard library for OS services; language server support for ownership/effect/capability diagnostics; debugger support for native registers, stack frames, kernel symbols and panic reports; language-level conformance suite runnable on interpreter, VM and native target; fuzzing and property tests for lexer, parser, verifier, loader and binary writers; documentation distinguishing current runtime, partial target and proposed feature.
 
-The OS profile must not dictate that all Reaper programs need kernel privileges or system-specific syntax. Hosted command-line programs should continue to run without a DuckOS source tree or privileged helper.
+The OS profile must not dictate that all Reaper programs need kernel privileges or system-specific syntax. Hosted command-line programs should continue to run without a DAK source tree or privileged helper.
 
-## 22. DuckOS improvements required by the OS target
+## 22. DAK improvements required by the OS target
 
-DuckOS must strengthen its own platform contracts: one authoritative architecture document and reconciled status vocabulary; stable boot-info schema and ABI version; system-call table and user/kernel boundary definition; process and thread lifecycle; protected memory map and allocator families; preemptive scheduling and synchronization implementation; explicit IPC schema registry; real capability broker and audit pipeline; driver discovery, signature and isolated loading architecture; VFS and durable transactional storage; service manifest and supervisor; package manager with A/B/recovery update; initramfs and bootable-image build; emulator harness and hardware test matrix; native compositor/input/accessibility contracts; Mora service API and browser/native shared data contract; migration of Python domain logic and JavaScript domain policy; crash dump, persistent logs and safe recovery; power, clock and thermal policy implementations; performance budgets and observability.
+DAK must strengthen its own platform contracts: one authoritative architecture document and reconciled status vocabulary; stable boot-info schema and ABI version; system-call table and user/kernel boundary definition; process and thread lifecycle; protected memory map and allocator families; preemptive scheduling and synchronization implementation; explicit IPC schema registry; real capability broker and audit pipeline; driver discovery, signature and isolated loading architecture; VFS and durable transactional storage; service manifest and supervisor; package manager with A/B/recovery update; initramfs and bootable-image build; emulator harness and hardware test matrix; native compositor/input/accessibility contracts; Mora service API and browser/native shared data contract; migration of Python domain logic and JavaScript domain policy; crash dump, persistent logs and safe recovery; power, clock and thermal policy implementations; performance budgets and observability.
 
-DuckOS не копирует Reaper compiler code в собственное дерево. Он потребляет pinned Reaper distribution и target profile. В DuckOS остаются только OS-side adapter, build orchestration, contract tests и runtime components, специфичные для платформы.
+DAK не копирует Reaper compiler code в собственное дерево. Он потребляет pinned Reaper distribution и target profile. В DAK остаются только OS-side adapter, build orchestration, contract tests и runtime components, специфичные для платформы.
 
 ## 23. Inter-repository contract и version negotiation
 
-Два репозитория версионируются независимо. Интеграция не должна зависеть от mutable main или недокументированных relative imports. DuckOS pins reviewed Reaper commit в Git submodule и federation registry. Reaper publishes target profile capability contract. DuckOS проверяет, что minimum required Reaper version и language edition поддерживаются выбранным pin.
+Два репозитория версионируются независимо. Интеграция не должна зависеть от mutable main или недокументированных relative imports. DAK pins reviewed Reaper commit в Git submodule и federation registry. Reaper publishes target profile capability contract. DAK проверяет, что minimum required Reaper version и language edition поддерживаются выбранным pin.
 
 Required compatibility fields: reaper_language_edition; reaper_ir_version; reaper_native_abi; duckos_target_profile; duckos_kernel_abi; duckos_driver_abi; object_format; architecture; capability_registry_version; syscall_table_version; module_manifest_schema; build_toolchain_lock_digest.
 
 При mismatch compilation или loading завершается actionable machine-readable diagnostic. Система не делает silent downgrade ABI и не переинтерпретирует unknown fields. Minor backward-compatible additions допустимы только там, где schemas явно допускают extension fields. Breaking changes требуют major version и migration tooling.
 
-Reaper upstream may advance independently. DuckOS submodule pin changes in a dedicated commit after: Reaper CI green; DuckOS .rpr corpus check; tree-walk and VM contract suite; differential interpreter/VM/native tests; system profile validator; API compatibility check; review of changed public contracts. Federation registry and pin обновляются в одном DuckOS pull request. Pin advance никогда не выполняется background updater или build workflow.
+Reaper upstream may advance independently. DAK submodule pin changes in a dedicated commit after: Reaper CI green; DAK .rpr corpus check; tree-walk and VM contract suite; differential interpreter/VM/native tests; system profile validator; API compatibility check; review of changed public contracts. Federation registry and pin обновляются в одном DAK pull request. Pin advance никогда не выполняется background updater или build workflow.
 
 ## 24. Testing strategy
 
@@ -343,9 +343,9 @@ Property-based testing and fuzzing target parsers, IR verifier, manifest reader,
 
 ## 25. CI/CD и branch discipline
 
-Reaper CI owns language/runtime/compiler tests, native C17 build, target profile schema, self-hosting checks and toolchain inventory. DuckOS CI owns OS contract tests, deployment manifests, app catalog, federation pin validation and cross-repository integration.
+Reaper CI owns language/runtime/compiler tests, native C17 build, target profile schema, self-hosting checks and toolchain inventory. DAK CI owns OS contract tests, deployment manifests, app catalog, federation pin validation and cross-repository integration.
 
-A full integration workflow checks out DuckOS recursively at recorded submodule pins, verifies the Reaper commit equals federation metadata, records compiler version, validates every .rpr file, executes policy suite through tree-walk and VM, runs static checks, verifies project contracts and generates machine-readable evidence. Native backend gates are added only after that backend can run the relevant conformance set.
+A full integration workflow checks out DAK recursively at recorded submodule pins, verifies the Reaper commit equals federation metadata, records compiler version, validates every .rpr file, executes policy suite through tree-walk and VM, runs static checks, verifies project contracts and generates machine-readable evidence. Native backend gates are added only after that backend can run the relevant conformance set.
 
 Build cache keys include OS, architecture, compiler revision, language edition, ABI, target profile, dependency lock and schema set. Cache artifacts are never trusted solely because a cache key matches; digest is verified. CI tokens use least privilege. No workflow should have broad write permission to system branches unless a narrowly scoped release action requires it.
 
@@ -359,7 +359,7 @@ Inventory all modules; reconcile conflicting docs; record current source commits
 
 ### Stage 1 — Reaper language contract
 
-Publish edition, canonical AST, syntax profiles, stable diagnostic codes, type model and module import rules. Add parse-only and typecheck-only support for all DuckOS .rpr. Exit when all current modules compile deterministically under a pinned Reaper version and produce stable diagnostics.
+Publish edition, canonical AST, syntax profiles, stable diagnostic codes, type model and module import rules. Add parse-only and typecheck-only support for all DAK .rpr. Exit when all current modules compile deterministically under a pinned Reaper version and produce stable diagnostics.
 
 ### Stage 2 — Verified IR and runtime parity
 
@@ -371,7 +371,7 @@ Expand native AOT from scalar subset through lists, modules, closures or a delib
 
 ### Stage 4 — Freestanding compiler target and ABI
 
-Add target profiles, object generation, relocations, linker integration, freestanding startup, stack and memory layouts. Publish DuckOS ABI and module descriptor. Exit when minimal Reaper program links for emulator target and ABI conformance suite passes.
+Add target profiles, object generation, relocations, linker integration, freestanding startup, stack and memory layouts. Publish DAK ABI and module descriptor. Exit when minimal Reaper program links for emulator target and ABI conformance suite passes.
 
 ### Stage 5 — Kernel bring-up
 
@@ -399,7 +399,7 @@ During migration there are three supported execution routes: legacy Python host 
 
 For data migration, JSON and schema validation remain language-neutral. Reaper reads/writes versioned contracts and Python tools are retained temporarily as differential oracle. A schema migration is monotonic and reversible where possible; destructive conversions run against a copied snapshot and require explicit approval.
 
-For process integration, DuckOS keeps the current secure subprocess boundary until a dedicated native executable exists. Argument vectors, shell disabled, bounded timeout, bounded stdout/stderr, regular source-file check and no implicit privileges remain mandatory. The eventual native workbench talks to Reaper CLI protocol; it does not load arbitrary compiler internals into Duck Desktop.
+For process integration, DAK keeps the current secure subprocess boundary until a dedicated native executable exists. Argument vectors, shell disabled, bounded timeout, bounded stdout/stderr, regular source-file check and no implicit privileges remain mandatory. The eventual native workbench talks to Reaper CLI protocol; it does not load arbitrary compiler internals into DAK Desktop.
 
 ## 28. Localization, syntax modes and documentation
 
@@ -448,13 +448,13 @@ Cryptographic policy names algorithms and key lifecycle. SHA-256 is suitable for
 
 ## 32. Architecture decision records required before implementation
 
-Следующие решения должны быть написаны, проверены и версионированы; этот документ намеренно не выдумывает окончательные ответы там, где репозитории оставляют вопрос открытым: primary boot protocol and firmware support; x86_64 ABI and object format for first native target; linker choice and allowed external binutils; kernel execution and privilege model; page size and physical memory allocation policy; preemption, interrupt and scheduler design; process model and syscall calling convention; handle and capability representation; IPC ordering and shared-memory ownership; filesystem and journal format; signed package and driver trust root; crash/panic and recovery model; native graphics protocol and compositor backend; browser/WASM delivery strategy for Reaper application logic; Python bootstrap end-of-support criteria; language edition and MOST syntax evolution policy; compatibility guarantees for Reaper libraries and DuckOS images.
+Следующие решения должны быть написаны, проверены и версионированы; этот документ намеренно не выдумывает окончательные ответы там, где репозитории оставляют вопрос открытым: primary boot protocol and firmware support; x86_64 ABI and object format for first native target; linker choice and allowed external binutils; kernel execution and privilege model; page size and physical memory allocation policy; preemption, interrupt and scheduler design; process model and syscall calling convention; handle and capability representation; IPC ordering and shared-memory ownership; filesystem and journal format; signed package and driver trust root; crash/panic and recovery model; native graphics protocol and compositor backend; browser/WASM delivery strategy for Reaper application logic; Python bootstrap end-of-support criteria; language edition and MOST syntax evolution policy; compatibility guarantees for Reaper libraries and DAK images.
 
 An ADR includes context, decision, rejected alternatives, compatibility impact, security impact, performance impact, migration path, rollback path and test evidence. A decision without owner and acceptance test is not normative.
 
 ## 33. Definition of completion
 
-Миграция завершена только тогда, когда все production system services DuckOS имеют Reaper implementation либо явно обоснованное low-level исключение; ни один Python module не требуется для выполнения системной логики в production DuckOS image; все Reaper modules проходят type/effect/ownership/target checks; native backend поддерживает точный language subset образа с semantic parity; image build не зависит от Python interpreter во время runtime; boot path, kernel, syscalls, processes, IPC, capabilities, drivers, VFS, packages and service manager реализованы и тестируются; MORA browser/native clients используют одни Reaper-owned service contracts; внешние executable modules проверяются по подписанной metadata и совместимому ABI; update recovery прошёл fault-injection tests; compiler воспроизводим и self-hosted в документированном объёме; существуют emulator и physical hardware qualification reports для каждого заявленного target; документация, capability registry, project contract, CI и release artifacts согласованы.
+Миграция завершена только тогда, когда все production system services DAK имеют Reaper implementation либо явно обоснованное low-level исключение; ни один Python module не требуется для выполнения системной логики в production DAK image; все Reaper modules проходят type/effect/ownership/target checks; native backend поддерживает точный language subset образа с semantic parity; image build не зависит от Python interpreter во время runtime; boot path, kernel, syscalls, processes, IPC, capabilities, drivers, VFS, packages and service manager реализованы и тестируются; MORA browser/native clients используют одни Reaper-owned service contracts; внешние executable modules проверяются по подписанной metadata и совместимому ABI; update recovery прошёл fault-injection tests; compiler воспроизводим и self-hosted в документированном объёме; существуют emulator и physical hardware qualification reports для каждого заявленного target; документация, capability registry, project contract, CI и release artifacts согласованы.
 
 Частичная готовность фиксируется отдельно по каждому этапу и подсистеме. Нельзя сводить многомерное состояние системы к одному зелёному индикатору.
 
