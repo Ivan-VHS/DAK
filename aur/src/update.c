@@ -97,7 +97,9 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
                              const dak_aur_ops *ops) {
     dak_aur_status status;
     if (policy == NULL || !valid_ops(ops) ||
-        !bounded_string(policy->architecture, DAK_AUR_ARCH_MAX)) {
+        policy->architecture == NULL ||
+        policy->architecture[0] == '\0' ||
+        strlen(policy->architecture) >= DAK_AUR_ARCH_MAX) {
         return DAK_AUR_INVALID_ARGUMENT;
     }
     status = dak_aur_validate_manifest(manifest);
@@ -128,14 +130,21 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
     return DAK_AUR_OK;
 }
 
+/* Publish a phase in memory only after the persistence adapter confirms that
+ * the candidate record is durable. A failed write leaves the caller's record
+ * identical to the last confirmed phase. */
 static bool persist_phase(const dak_aur_ops *ops, dak_aur_record *record,
                           dak_aur_phase phase) {
-    const dak_aur_phase previous_phase = record->phase;
-    record->phase = phase;
-    if (!ops->persist_record(record, ops->context)) {
-        record->phase = previous_phase;
+    dak_aur_record candidate;
+    if (ops == NULL || record == NULL || ops->persist_record == NULL) {
         return false;
     }
+    candidate = *record;
+    candidate.phase = phase;
+    if (!ops->persist_record(&candidate, ops->context)) {
+        return false;
+    }
+    *record = candidate;
     return true;
 }
 
@@ -207,24 +216,32 @@ dak_aur_status dak_aur_confirm_boot(const dak_aur_ops *ops,
     return DAK_AUR_OK;
 }
 
-dak_aur_status dak_aur_retry_rollback(const dak_aur_ops *ops,
-                                      dak_aur_record *record,
-                                      dak_aur_slot running_slot) {
-    if (!valid_ops(ops) || !valid_recovery_record(record) ||
-        (running_slot != record->candidate_slot &&
-         running_slot != record->previous_slot)) {
+dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
+                                           dak_aur_record *record,
+                                           dak_aur_slot running_slot) {
+    dak_aur_record candidate;
+    if (!valid_ops(ops) || record == NULL ||
+        record->phase != DAK_AUR_PHASE_BOOT_PENDING ||
+        running_slot != record->candidate_slot ||
+        record->attempt_limit == 0u) {
         return DAK_AUR_INVALID_STATE;
     }
-    if (record->phase == DAK_AUR_PHASE_BOOT_PENDING) {
-        /* A pending candidate may be abandoned only after the old slot is live. */
-        if (running_slot != record->previous_slot) {
-            return DAK_AUR_INVALID_STATE;
-        }
-        if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
-            return DAK_AUR_PERSIST_FAILED;
-        }
-    } else if (record->phase != DAK_AUR_PHASE_ROLLBACK_PENDING) {
-        return DAK_AUR_INVALID_STATE;
+
+    /* A failed durable increment must not consume an attempt in caller memory. */
+    candidate = *record;
+    if (candidate.boot_attempts < UINT32_MAX) {
+        ++candidate.boot_attempts;
+    }
+    if (!ops->persist_record(&candidate, ops->context)) {
+        return DAK_AUR_PERSIST_FAILED;
+    }
+    *record = candidate;
+
+    if (record->boot_attempts < record->attempt_limit) {
+        return DAK_AUR_OK;
+    }
+    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
+        return DAK_AUR_PERSIST_FAILED;
     }
     /* The platform callback must be idempotent across a crash/retry boundary. */
     if (!ops->restore_boot_slot(record->previous_slot, ops->context)) {
