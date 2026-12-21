@@ -1,0 +1,446 @@
+{
+  "$schema": "../schemas/ivan-vhs-ecosystem-mesh.v1.schema.json",
+  "schema": "ivan-vhs.ecosystem-mesh.v1",
+  "version": 1,
+  "owner": "Ivan-VHS",
+  "coordinator": {
+    "id": "dak",
+    "repository": "Ivan-VHS/DAK",
+    "role": "operating-system-and-release-coordinator",
+    "authority": "Owns boot and kernel boundaries, user-space capability policy, MORA host surfaces, package composition and coordinated release gates."
+  },
+  "policy": {
+    "peer_optional": true,
+    "cross_repository_runtime_dependencies": false,
+    "automatic_peer_build": false,
+    "automatic_peer_execution": false,
+    "implicit_network_access": false,
+    "implicit_privilege_grant": false,
+    "kernel_loads_peer_code": false,
+    "device_access_default": "read-only",
+    "audio_processing_default": "offline",
+    "unavailable_peer_behavior": "typed-unavailable-state; no partial privileged action",
+    "maturity_rule": "A schema, profile, pinned source or documentation reference does not establish runtime interoperability. Runtime status requires producer and consumer evidence on the exact source revisions."
+  },
+  "repositories": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "role": "operating-system-and-release-coordinator",
+      "authority": "Owns kernel and user-space security boundaries, system policy, MORA, Portal, package composition and release orchestration.",
+      "runtime_boundary": "kernel-and-user-space-separated",
+      "source": {
+        "kind": "coordinator",
+        "path": ".",
+        "profile": "README.md",
+        "revision_policy": "current-checkout"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "role": "semantic-and-application-language",
+      "authority": "Owns Reaper language semantics, grammar, compiler, Typed IR, verifier, reference VM, diagnostics and explicit effect/capability contracts. DAK owns any kernel enforcement.",
+      "runtime_boundary": "user-space-only",
+      "source": {
+        "kind": "vendored-snapshot",
+        "path": "projects/reaper",
+        "profile": "projects/reaper/docs/NEXUS_FEDERATION_PROFILE_V1.md",
+        "revision_manifest": "federation/integration-graph.v1.json",
+        "revision_policy": "exact-snapshot-pin-in-integration-graph"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "native-systems-and-diagnostics",
+      "authority": "Owns bounded native C11 mechanisms, processor and memory inspection, diagnostics evidence, measurement utilities and explicit C ABI contracts.",
+      "runtime_boundary": "user-space-native; hardware-inspection-read-only",
+      "source": {
+        "kind": "vendored-snapshot",
+        "path": "projects/pytyliki",
+        "profile": "projects/pytyliki/docs/NEXUS_DIAGNOSTICS_PROFILE_V1.md",
+        "revision_manifest": "federation/integration-graph.v1.json",
+        "revision_policy": "exact-snapshot-pin-in-integration-graph"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "role": "read-only-device-evidence",
+      "authority": "Owns bounded device and driver-package inspection, signature and provenance evidence, hashes, SBOM metadata and read-only GPU telemetry export.",
+      "runtime_boundary": "user-space-read-only",
+      "source": {
+        "kind": "vendored-snapshot",
+        "path": "projects/oplague",
+        "profile": "projects/oplague/docs/NEXUS_DEVICE_PROFILE_V1.md",
+        "revision_manifest": "federation/integration-graph.v1.json",
+        "revision_policy": "exact-snapshot-pin-in-integration-graph"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "offline-audio-and-dsp",
+      "authority": "Owns procedural audio and sample generation, offline DSP, WAV/MIDI processing and versioned pack/render metadata. Real-time device access remains a separate DAK service boundary.",
+      "runtime_boundary": "user-space-offline-by-default",
+      "source": {
+        "kind": "vendored-snapshot",
+        "path": "projects/ventusample",
+        "profile": "projects/ventusample/docs/NEXUS_AUDIO_PROFILE_V1.md",
+        "revision_manifest": "federation/integration-graph.v1.json",
+        "revision_policy": "exact-snapshot-pin-in-integration-graph"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "mathematical-source-of-truth",
+      "authority": "Owns mathematical definitions, axioms, claim identifiers, proof records, counterexamples, claim status and reference vectors.",
+      "runtime_boundary": "documentation-and-evidence-only; no product-runtime-dependency",
+      "source": {
+        "kind": "external-reference",
+        "profile_url": "https://github.com/Ivan-VHS/Kaskad/blob/main/docs/DAK_FORMAL_CONTRACTS.md",
+        "peer_profile_url": "https://github.com/Ivan-VHS/Kaskad/blob/main/federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "revision_policy": "unpinned-document-reference; not-buildable"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    },
+    {
+      "id": "ynifed",
+      "repository": "Ivan-VHS/Ynifed",
+      "role": "decision-context-and-provenance",
+      "authority": "Owns decision snapshots, alternatives, lifecycle transitions, temporal relationships, archive records and audit verification.",
+      "runtime_boundary": "user-space-local-artifact-handoff; not-runtime-certified",
+      "source": {
+        "kind": "external-reference",
+        "profile_url": "https://github.com/Ivan-VHS/Ynifed/blob/main/docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md",
+        "peer_profile_url": "https://github.com/Ivan-VHS/Ynifed/blob/main/federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "revision_policy": "unpinned-document-reference; not-buildable"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    },
+    {
+      "id": "memento",
+      "repository": "Ivan-VHS/MEMENTO",
+      "role": "local-first-attention-and-recovery",
+      "authority": "Owns RIFT typed sticker/workspace state, bounded history, deterministic reminder projections, Capsule recovery and idempotent outbox semantics.",
+      "runtime_boundary": "user-space-local-artifact-handoff; not-runtime-certified",
+      "source": {
+        "kind": "external-reference",
+        "profile_url": "https://github.com/Ivan-VHS/MEMENTO/blob/main/docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md",
+        "peer_profile_url": "https://github.com/Ivan-VHS/MEMENTO/blob/main/federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "revision_policy": "unpinned-document-reference; not-buildable"
+      },
+      "automatic_peer_build": false,
+      "automatic_peer_execution": false
+    }
+  ],
+  "links": [
+    {
+      "id": "pytyliki.reaper.c-abi.v1",
+      "from": "pytyliki",
+      "to": "reaper",
+      "contract": "pytyliki.c-abi.v1",
+      "channel": "explicit-trusted-library-path; bounded-caller-owned-buffers",
+      "status": "implemented_interoperability",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": "federation/integration-graph.v1.json"
+        },
+        {
+          "kind": "local",
+          "path": "projects/pytyliki/src/interop.h"
+        },
+        {
+          "kind": "local",
+          "path": "projects/reaper/reaper/native.py"
+        }
+      ],
+      "limits": [
+        "The caller selects the trusted library path explicitly.",
+        "The consumer validates ABI version and bounded buffer contracts.",
+        "This user-space ABI does not grant kernel, driver or administrator authority."
+      ]
+    },
+    {
+      "id": "oplague.reaper.device-snapshot.v1",
+      "from": "oplague",
+      "to": "reaper",
+      "contract": "oplage.device-snapshot.v1",
+      "channel": "bounded-read-only-json",
+      "status": "implemented_interoperability",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": "federation/integration-graph.v1.json"
+        },
+        {
+          "kind": "local",
+          "path": "projects/oplague/schemas/oplage.device-snapshot.v1.schema.json"
+        },
+        {
+          "kind": "local",
+          "path": "projects/reaper/reaper/federation.py"
+        },
+        {
+          "kind": "local",
+          "path": "projects/reaper/tests/test_federation.py"
+        }
+      ],
+      "limits": [
+        "The report is read-only evidence and remains source-attributed.",
+        "A canonical digest is integrity evidence, not a publisher signature.",
+        "Device matching does not authorize driver installation or device mutation."
+      ]
+    },
+    {
+      "id": "dak.reaper.hardware-inventory.v1",
+      "from": "dak",
+      "to": "reaper",
+      "contract": "dakos.hardware-inventory.v1",
+      "channel": "bounded-read-only-json",
+      "status": "implemented_interoperability",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": "federation/integration-graph.v1.json"
+        },
+        {
+          "kind": "local",
+          "path": "schemas/hardware-inventory.v1.schema.json"
+        },
+        {
+          "kind": "local",
+          "path": "projects/reaper/reaper/dakos_bridge.py"
+        },
+        {
+          "kind": "local",
+          "path": "projects/reaper/tests/test_dakos_bridge.py"
+        }
+      ],
+      "limits": [
+        "DAK redacts device instance identifiers in exported snapshots.",
+        "Reaper performs user-space read-only audit.",
+        "No device, firmware or driver mutation is exposed."
+      ]
+    },
+    {
+      "id": "oplague.dak.gpu-telemetry.v1",
+      "from": "oplague",
+      "to": "dak",
+      "contract": "oplage.gpu-telemetry.v1",
+      "channel": "trusted-ingest-normalized-record",
+      "status": "policy_adapter_only",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": "federation/integration-graph.v1.json"
+        },
+        {
+          "kind": "local",
+          "path": "projects/oplague/tools/gpu_telemetry_export.py"
+        },
+        {
+          "kind": "local",
+          "path": "projects/oplague/docs/GPU_TELEMETRY_BRIDGE_V1.md"
+        }
+      ],
+      "limits": [
+        "A trusted ingest layer must validate the complete schema and canonical digest.",
+        "Publisher/build attestation is pending.",
+        "AMD and Intel telemetry providers are not claimed.",
+        "The adapter is not end-to-end trusted telemetry."
+      ]
+    },
+    {
+      "id": "ventusample.reaper.pack.v1",
+      "from": "ventusample",
+      "to": "reaper",
+      "contract": "ventusample.pack.v1",
+      "channel": "offline-json-manifest",
+      "status": "specified_only",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": "federation/integration-graph.v1.json"
+        },
+        {
+          "kind": "local",
+          "path": "federation/unified-flow.v1.json"
+        },
+        {
+          "kind": "local",
+          "path": "projects/ventusample/docs/NEXUS_AUDIO_PROFILE_V1.md"
+        }
+      ],
+      "limits": [
+        "The pack-v1 relationship remains specified until consumer-side conformance is verified on the declared revisions.",
+        "Pack-v2 is not silently treated as pack-v1.",
+        "The metadata contract does not start DSP, open audio assets or grant real-time device access."
+      ]
+    },
+    {
+      "id": "reaper.dak.system-contract.v1",
+      "from": "reaper",
+      "to": "dak",
+      "contract": "reaper.dak-system-contract.v1",
+      "channel": "versioned-language-and-policy-contract",
+      "status": "specified_only",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": ".migration/profile.v1.json"
+        },
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/dak-system-services.v1.json"
+        }
+      ],
+      "limits": [
+        "The DAK system-service manifest is a contract, not executable handlers.",
+        "The current compiler does not parse the proposed system declarations.",
+        "DABI64 value and call-frame rules are not a kernel syscall dispatcher."
+      ]
+    },
+    {
+      "id": "pytyliki.dak.diagnostic-profile.v1",
+      "from": "pytyliki",
+      "to": "dak",
+      "contract": "pytyliki.dak-diagnostic-profile.v1",
+      "channel": "read-only-diagnostic-profile",
+      "status": "planned",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": ".migration/profile.v1.json"
+        },
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/Pytyliki/blob/main/docs/NEXUS_DIAGNOSTICS_PROFILE_V1.md"
+        }
+      ],
+      "limits": [
+        "No DAK native service adapter is claimed.",
+        "Measurements remain advisory and preserve unknown or unavailable values.",
+        "No scheduler, clock, voltage, affinity or memory-manager mutation."
+      ]
+    },
+    {
+      "id": "oplague.dak.device-evidence.v1",
+      "from": "oplague",
+      "to": "dak",
+      "contract": "oplage.dak-device-evidence.v1",
+      "channel": "read-only-evidence-envelope",
+      "status": "planned",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "local",
+          "path": ".migration/profile.v1.json"
+        },
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/OPlague/blob/main/docs/NEXUS_DEVICE_PROFILE_V1.md"
+        }
+      ],
+      "limits": [
+        "No DAK native ingest or driver service is claimed.",
+        "Package inspection remains read-only and bounded.",
+        "A compatibility candidate is evidence, not certification."
+      ]
+    },
+    {
+      "id": "kaskad.dak.mathematical-reference.v1",
+      "from": "kaskad",
+      "to": "dak",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "channel": "stable-claim-ids-proof-links-and-reference-vectors",
+      "status": "documentation_reference_only",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/Kaskad/blob/main/docs/DAK_FORMAL_CONTRACTS.md"
+        },
+        {
+          "kind": "local",
+          "path": ".migration/profile.v1.json"
+        }
+      ],
+      "limits": [
+        "Kaskad remains the sole authority for axioms, proof bodies, claim identifiers and proof status.",
+        "Consumer tests and numerical experiments are not mathematical proofs.",
+        "No product runtime dependency is introduced."
+      ]
+    },
+    {
+      "id": "ynifed.dak.context-handoff.v1",
+      "from": "ynifed",
+      "to": "dak",
+      "contract": "ynifed.decision-snapshot",
+      "channel": "user-selected-local-context-handoff",
+      "status": "specified_not_runtime_certified",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/Ynifed/blob/main/docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md"
+        },
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/Ynifed/blob/main/federation/ivan-vhs-ecosystem-mesh-peer.v1.json"
+        }
+      ],
+      "limits": [
+        "No adapter pair or runtime conformance is claimed.",
+        "Decision snapshots, alternatives and audit receipts remain Ynifed-owned.",
+        "No silent Git mutation, hidden synchronization or background polling."
+      ]
+    },
+    {
+      "id": "memento.dak.rift-workspace.v1",
+      "from": "memento",
+      "to": "dak",
+      "contract": "memento.rift-state-v2",
+      "channel": "user-selected-local-artifact-and-mora-panel-handoff",
+      "status": "specified_not_runtime_certified",
+      "runtime_dependency": false,
+      "evidence": [
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/MEMENTO/blob/main/docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md"
+        },
+        {
+          "kind": "remote",
+          "url": "https://github.com/Ivan-VHS/MEMENTO/blob/main/federation/ivan-vhs-ecosystem-mesh-peer.v1.json"
+        }
+      ],
+      "limits": [
+        "No adapter pair or runtime conformance is claimed.",
+        "MEMENTO remains authoritative for sticker state, history, recovery and outbox semantics.",
+        "No hidden clock, polling, push, task execution or state mutation."
+      ]
+    }
+  ]
+}
