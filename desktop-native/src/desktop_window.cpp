@@ -611,9 +611,7 @@ void DesktopWindow::openApplication(const QString &id)
     const ApplicationInfo *application = catalog_.find(id);
     if (!application) return;
     if (!application->nativeAction.isEmpty()) {
-        NativeApps::open(application->nativeAction, application->id, application->name, this);
-        pushNotification(application->name, QStringLiteral("Открыто нативное приложение в текущем рабочем пространстве."));
-        QTimer::singleShot(60, this, &DesktopWindow::refreshManagedWindows);
+        NativeApps::open(application->nativeAction, application->id, application->name, catalog_.rootPath(), this);
         return;
     }
     if (application->launchable) {
