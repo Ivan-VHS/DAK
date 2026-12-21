@@ -101,15 +101,17 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
-# Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
-add_library(dak_capability_ledger STATIC
-    kernel/core/capability_ledger.c
-    kernel/core/capability_ledger.h
+# Read-only privacy and anti-stalkerware audit contracts.
+add_library(dak_privacy_guard STATIC
+    security/privacy_guard.c
+    security/privacy_guard.h
 )
-target_include_directories(dak_capability_ledger PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+target_include_directories(dak_privacy_guard PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
-set_target_properties(dak_capability_ledger PROPERTIES
+target_link_libraries(dak_privacy_guard PUBLIC dak_event_journal)
+set_target_properties(dak_privacy_guard PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
@@ -170,7 +172,7 @@ foreach(target
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
-    dak_capability_ledger
+    dak_privacy_guard
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -211,7 +213,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
-            dak_capability_ledger
+            dak_privacy_guard
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -433,23 +435,23 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
-    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
-    set_target_properties(dak_capability_ledger_tests PROPERTIES
+    add_executable(dak_privacy_guard_tests tests/test_privacy_guard.c)
+    target_link_libraries(dak_privacy_guard_tests PRIVATE dak_privacy_guard)
+    set_target_properties(dak_privacy_guard_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_privacy_guard_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_privacy_guard_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_privacy_guard_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_privacy_guard_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-kernel-capability-ledger-v1 COMMAND dak_capability_ledger_tests)
+    add_test(NAME dak-privacy-guard-contracts COMMAND dak_privacy_guard_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
