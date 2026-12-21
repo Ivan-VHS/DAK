@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+
+SOURCE=/usr/share/dak/source
+BUILD=/tmp/dak-native-build
+
+if [ ! -d "$SOURCE/dak" ] || [ ! -d "$SOURCE/mora" ]; then
+    echo "DAK source overlay is incomplete" >&2
+    exit 1
+fi
+
+cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build "$BUILD" --parallel
+cmake --install "$BUILD"
+
+python3 -m pip install --break-system-packages --no-deps "$SOURCE"
+install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
+cp -a "$SOURCE/mora/." /usr/share/dak/mora/
+cp -a "$SOURCE/docs/." /usr/share/dak/docs/
+
+install -D -m 0755 "$SOURCE/packaging/live-build/dak-session" /usr/bin/dak-session
+install -D -m 0644 "$SOURCE/packaging/live-build/dak.desktop" /usr/share/xsessions/dak.desktop
+install -D -m 0644 "$SOURCE/systemd/dak-hostd.service" /lib/systemd/system/dak-hostd.service
+
+getent group dak >/dev/null 2>&1 || groupadd --system dak
+install -d -m 0755 /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-dak.conf <<'EOF'
+[Seat:*]
+user-session=dak
+greeter-session=lightdm-gtk-greeter
+EOF
+if [ -d /usr/share/dak/Reaper ]; then
+    python3 -m pip install --break-system-packages --no-deps /usr/share/dak/Reaper
+fi
+
+systemctl enable lightdm.service
+systemctl enable dak-hostd.service

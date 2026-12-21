@@ -1,0 +1,48 @@
+{
+  "schema": "dak.ui-foundry.tokens.v1",
+  "name": "DAK / UI Foundry",
+  "paletteOwnership": "dak",
+  "colors": {
+    "canvas": "#050505",
+    "surface": "#111315",
+    "surfaceRaised": "#1A1C20",
+    "surfaceSoft": "#202226",
+    "text": "#F5F5F5",
+    "muted": "#D8DADF",
+    "mutedSoft": "#979BA4",
+    "accent": "#FFD700",
+    "accentSoft": "rgba(255,215,0,0.14)",
+    "blue": "#3B82F6",
+    "success": "#22C55E",
+    "critical": "#E35D52",
+    "border": "rgba(216,218,223,0.14)"
+  },
+  "geometry": {
+    "spacingBase": "4px",
+    "space1": "4px",
+    "space2": "8px",
+    "space3": "12px",
+    "space4": "16px",
+    "space6": "24px",
+    "space8": "32px",
+    "targetMin": "44px",
+    "radiusControl": "10px",
+    "radiusCard": "16px",
+    "radiusWindow": "20px"
+  },
+  "motion": {
+    "feedback": "120ms",
+    "panel": "200ms",
+    "context": "320ms",
+    "springMass": 1,
+    "springStiffness": 260,
+    "springDamping": 25
+  },
+  "typography": {
+    "uiFamily": "Manrope, Segoe UI, sans-serif",
+    "bodySize": "14px",
+    "bodyLineHeight": 1.5,
+    "displaySize": "24px",
+    "telemetryFigures": "tabular-nums"
+  }
+}

@@ -60,7 +60,7 @@ This PR is the message and grant core only. It is not claimed to be kernel-enfor
 
 ## Host hardware and local inference extension
 
-The native Qt host adapter adds Windows GPU/NPU telemetry, a limited device/driver state manager, XInput/DirectInput controllers, WASAPI endpoint routing and local ONNX model execution. These functions run in the host process and are not kernel drivers.
+The native Qt host adapter adds Windows GPU/NPU telemetry, a limited device/driver manager with selected-device signed INF installation and Windows rollback, XInput/DirectInput controllers, WASAPI endpoint routing and local ONNX model execution. These functions run in the host process and are not kernel drivers.
 
 Reaper System Runtime now declares separate capability-gated DABI64 operation IDs for GPU telemetry, gamepad enumeration/vibration, driver inventory/state, audio endpoint/stream routing and AI model inspection/inference. The frame codec and host-side queue tests accept these new operation IDs.
 
