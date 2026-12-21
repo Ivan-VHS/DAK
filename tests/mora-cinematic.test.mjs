@@ -42,6 +42,10 @@ test("art tooling and desktop presentation remain offline-first", async () => {
   const desktopCss = await read("desktop/mora-cinematic.css");
   assert.match(gallery, /wallpapers\.v1\.json/);
   assert.match(gallery, /show-safe/);
+  assert.match(gallery, /id="svgInput"/);
+  assert.match(gallery, /unsafeContent/);
+  assert.match(gallery, /hide-widgets/);
+  assert.match(gallery, /body\\[data-theme="light"\\]/);
   assert.match(gallery, /window\.print/);
   assert.match(validator, /contrast\(/);
   assert.doesNotMatch(gallery, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/i);
