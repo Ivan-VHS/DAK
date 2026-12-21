@@ -160,10 +160,22 @@
         "Sharing permissions are configurable per data type",
         "Lost-device discovery is not guaranteed live location tracking"
       ],
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "prototype/mora-home.html"
-      ]
+      "capabilities": [
+        "component_formula_parser",
+        "bounded_integration_graph",
+        "language_toolchain_selection",
+        "reaper_source_package_generation",
+        "package_sha256_validation",
+        "local_experimental_catalog"
+      ],
+      "boundaries": [
+        "Mora browser interface previews formulas and stores drafts only in the current browser profile",
+        "Native duckos jora CLI creates source-first packages and performs bounded static checks",
+        "Reaper reference-runtime static checking does not prove native compilation or executable runtime behavior",
+        "Local catalog publication is limited to experimental and verified_preview channels",
+        "No public store backend, native application installer, kernel service or boot-image integration is provided"
+      ],
+      "naming_review": "not_assessed"
     },
     {
       "id": "sestem",
@@ -176,15 +188,55 @@
         "shortcuts_to_system_tools"
       ],
       "boundaries": [
-        "Reports documented shell and project states only",
-        "Does not read native hardware sensors or claim kernel health"
+        "Reads selected file metadata only",
+        "Does not extract archives, execute embedded files or scan for malware"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "domain": "rhythm_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "bpm_selection",
+        "swing_selection",
+        "local_rhythm_profiles",
+        "bounded_local_audio_sample_import",
+        "local_audio_sample_preview",
+        "sample_provenance_metadata",
+        "sixteen_step_browser_sequencer",
+        "browser_synthesized_trap_drums_and_808",
+        "local_choir_sample_chopping",
+        "four_bar_wav_render",
+        "production_prompt_export_500_characters",
+        "reaper_timing_helper_export"
+      ],
+      "boundaries": [
+        "Saves BPM, swing, sequence and sample metadata in Mora browser storage; audio file bytes are not stored in the profile",
+        "The browser prototype imports user-selected audio only for local preview and sequencing; files are not uploaded or transmitted",
+        "The browser sequencer synthesizes a bounded kick, snare, hi-hat and 808 pattern and can render a four-bar WAV",
+        "Choir chops are sourced from user-selected audio; no third-party recordings are bundled or fetched",
+        "The Reaper helper calculates reference swing timing markers; it does not play audio, create MIDI or control a DAW",
+        "No native DuckOS audio driver, system mixer, low-latency service, device routing or multitrack DAW is claimed"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "exedotexe",
+      "name": "EXEdotEXE",
+      "domain": "executable_inspection",
+      "maturity_status": "specified",
+      "capabilities": [
+        "pe_elf_header_inspection",
+        "local_sha256_report",
+        "bounded_user_selected_file"
+      ],
+      "boundaries": [
+        "Inspects a user-selected file in the browser",
+        "Not an antivirus, publisher-signature validator or EXE runtime"
+      ],
+      "naming_review": "not_assessed"
     },
     {
       "id": "setupup",
@@ -200,12 +252,7 @@
         "Changes Mora browser-profile preferences only",
         "Not an OS installer, disk partitioner or bootloader configurator"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "orriganize",
@@ -221,12 +268,7 @@
         "Entries remain in the current browser profile",
         "No OS scheduler, account sync or shared collaboration"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "abriganza",
@@ -242,12 +284,7 @@
         "Reads selected file metadata only",
         "Does not extract archives, execute embedded files or scan for malware"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "olaab",
@@ -305,12 +342,7 @@
         "Provides a user-operated review checklist only",
         "Does not encrypt, authenticate recipients or enforce OS permissions"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "love-il",
@@ -326,158 +358,7 @@
         "Journal text stays in the current browser profile",
         "No cloud sync, medical advice or secure-vault claim"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
-    },
-    {
-      "id": "poi",
-      "name": "Poi",
-      "domain": "quick_capture",
-      "maturity_status": "specified",
-      "capabilities": [
-        "quick_text_capture",
-        "local_saved_items",
-        "manual_item_removal"
-      ],
-      "boundaries": [
-        "Stores short text entries locally",
-        "No system-wide search or global capture shortcut"
-      ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
-    },
-    {
-      "id": "poi-2",
-      "name": "Poi-2",
-      "domain": "knowledge_cards",
-      "maturity_status": "specified",
-      "capabilities": [
-        "local_reference_cards",
-        "card_capture",
-        "manual_card_removal"
-      ],
-      "boundaries": [
-        "Stores text cards in the Mora browser profile",
-        "No semantic index, external knowledge source or cloud collaboration"
-      ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
-    },
-    {
-      "id": "po-2",
-      "name": "Po-2",
-      "domain": "manual_route_planning",
-      "maturity_status": "specified",
-      "capabilities": [
-        "manual_stop_list",
-        "ordered_waypoints",
-        "local_route_notes"
-      ],
-      "boundaries": [
-        "User enters stop names manually",
-        "No GPS, live maps, navigation or location tracking"
-      ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
-    },
-    {
-      "id": "gamecharager",
-      "name": "GameCharager",
-      "domain": "game_library",
-      "maturity_status": "specified",
-      "capabilities": [
-        "local_game_profiles",
-        "executable_header_inspection",
-        "game_notes"
-      ],
-      "boundaries": [
-        "Game entries and diagnostics remain local",
-        "Does not launch executables, install drivers or manage anti-cheat"
-      ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
-    },
-    {
-      "id": "exedotexe",
-      "name": "EXEdotEXE",
-      "domain": "executable_inspection",
-      "maturity_status": "specified",
-      "capabilities": [
-        "pe_elf_header_inspection",
-        "local_sha256_report",
-        "bounded_user_selected_file"
-      ],
-      "boundaries": [
-        "Inspects a user-selected file in the browser",
-        "Not an antivirus, publisher-signature validator or EXE runtime"
-      ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
-    },
-    {
-      "id": "moi",
-      "name": "Moi",
-      "domain": "style_and_virtual_fitting",
-      "maturity_status": "partial",
-      "entry": "projects/vertical-wardrobe/index.html",
-      "capabilities": [
-        "photo_based_fitting_canvas",
-        "garment_catalog",
-        "custom_garment_import",
-        "draggable_2d_layers",
-        "vertical_wear_code",
-        "compatibility_review",
-        "local_png_export",
-        "automatic_pose_keypoints",
-        "18_class_body_and_clothing_segmentation",
-        "local_ai_virtual_try_on",
-        "loopback_only_inference",
-        "manual_2d_fallback"
-      ],
-      "boundaries": [
-        "The manual 2D fitting canvas remains available without AI packages or model weights.",
-        "The optional AI service binds only to 127.0.0.1 and accepts explicit local DAK/Mora browser origins.",
-        "Every AI request requires local-processing consent, an adult-subject confirmation and photo-use rights confirmation.",
-        "Person and garment photos are decoded in memory, bounded by byte and pixel limits, stripped of EXIF metadata and not persisted by the service.",
-        "FASHN Human Parser inherits NVIDIA SegFormer licence terms restricted to permitted non-commercial research/evaluation use; the bundled parser must not be used commercially.",
-        "Model weights are downloaded separately and are not bundled or committed.",
-        "Generated try-on is an image-generation estimate, not physical cloth simulation, exact sizing, certified garment patterns or guaranteed seam/logo preservation.",
-        "AI inference, model-weight downloads, GPU performance and commercial replacement-parser readiness must be verified separately."
-      ],
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "projects/vertical-wardrobe/index.html",
-        "projects/vertical-wardrobe/app.js",
-        "projects/vertical-wardrobe/ai.js",
-        "projects/vertical-wardrobe/ai/server.py",
-        "projects/vertical-wardrobe/ai/tests/test_server.py",
-        "projects/vertical-wardrobe/native/photo_asset_contract.c",
-        "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c"
-      ]
+      "naming_review": "not_assessed"
     }
   ],
   "workflows": [

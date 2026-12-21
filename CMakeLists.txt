@@ -23,6 +23,28 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
+# DAK-owned capability authority ledger. It is part of the native core test
+# graph, but is not linked into Stage 1 until process/syscall ownership exists.
+add_library(dak_capability_ledger STATIC
+    kernel/core/capability_ledger.c
+    kernel/core/capability_ledger.h
+)
+target_include_directories(dak_capability_ledger PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+set_target_properties(dak_capability_ledger PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_capability_ledger PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_capability_ledger PRIVATE
+        -Wall -Wextra -Wpedantic -Werror
+    )
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -157,6 +179,7 @@ if(DAK_ENABLE_SANITIZERS)
         foreach(target
             dak_boot_info
             dak_kernel_invariants
+            dak_capability_ledger
             dak_frame_allocator
             dak_idt
             dak_gdt_descriptor
@@ -210,7 +233,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
     add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
 
     add_library(dak_reaper_dabi64_codegen STATIC
-        native/reaper/src/dabi64_program.c
         native/reaper/src/codegen_dak_dabi64.c
     )
     target_include_directories(dak_reaper_dabi64_codegen PUBLIC
@@ -232,27 +254,18 @@ endif()
 
 
 
-# DAK-owned Kavun visual web-search core. The host supplies HTTP and credentials.
-add_library(dak_kavun_photo_search STATIC
-    src/kavun_photo_search.c
-    include/dak/kavun/photo_search.h
-)
-target_include_directories(dak_kavun_photo_search PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-set_target_properties(dak_kavun_photo_search PROPERTIES
+# DAK ANTHEM bounded mobile-runtime primitives (host-testable; not boot-linked).
+add_library(dak_anthem_runtime STATIC native/anthem/src/anthem_runtime.c)
+target_include_directories(dak_anthem_runtime PUBLIC native/anthem/include)
+set_target_properties(dak_anthem_runtime PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_kavun_photo_search PRIVATE /W4 /sdl)
+    target_compile_options(dak_anthem_runtime PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_kavun_photo_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_kavun_photo_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_kavun_photo_search INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_anthem_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 # DAK-owned deterministic game engine core (host/user-space library; no device privileges).
@@ -315,6 +328,39 @@ include(CTest)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+    add_executable(dak_anthem_runtime_tests native/anthem/tests/test_anthem_runtime.c)
+    target_link_libraries(dak_anthem_runtime_tests PRIVATE dak_anthem_runtime)
+    set_target_properties(dak_anthem_runtime_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    add_test(NAME dak_anthem_runtime_tests COMMAND dak_anthem_runtime_tests)
+
+
+    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    set_target_properties(dak_capability_ledger_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_capability_ledger_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_capability_ledger_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_capability_ledger_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-kernel-capability-ledger COMMAND dak_capability_ledger_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
@@ -391,10 +437,6 @@ if(BUILD_TESTING)
 
 
     if(TARGET dak_reaper_dabi64_codegen)
-        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
-        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
-        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
-
         add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
         target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
         add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)

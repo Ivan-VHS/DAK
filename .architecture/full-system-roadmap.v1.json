@@ -259,7 +259,7 @@
       "current_boundary": "Package/catalogue, PE/ELF inspection, compatibility planning and BAV declarative contracts exist as host/policy foundations; no kernel-enforced package sandbox or endpoint scanner is claimed.",
       "current_evidence": [
         "tools/compat/duckos/manifest.py",
-        "tools/compat/duckos/compat/runtime.py",
+        "tools/compat/duckos/compat/bridge.py",
         "docs/BAV_SECURITY_BUNDLE_V1.md",
         "catalogs/preinstalled-applications.v1.json"
       ],
