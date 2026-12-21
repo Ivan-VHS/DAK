@@ -1,0 +1,21 @@
+schema_version = 1
+
+[terms.boot_handoff]
+name = "Boot handoff"
+definition = "The explicit transfer of execution and machine-state information from the boot environment to the kernel entry contract."
+
+[terms.kernel_contract]
+name = "Kernel contract"
+definition = "A stated precondition, invariant or observable behavior owned by a kernel subsystem."
+
+[terms.capability_ledger]
+name = "Capability ledger"
+definition = "A record of platform capabilities and maturity evidence; it must distinguish detected, implemented and verified states."
+
+[terms.host_desktop]
+name = "Host desktop"
+definition = "A desktop application running on a host operating system, distinct from a native kernel desktop session."
+
+[terms.compositor]
+name = "Compositor"
+definition = "The component responsible for composing and presenting application surfaces under the declared graphics and windowing contract."

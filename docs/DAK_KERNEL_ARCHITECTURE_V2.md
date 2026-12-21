@@ -103,6 +103,10 @@ Its complete contract is in [DAK_CAPABILITY_LEDGER_V1.md](DAK_CAPABILITY_LEDGER_
 
 A capability is not merely a boolean permission. It is a lease over a particular object generation and resource range, bounded in time and resource cost. The authority graph can be revoked as a subtree without relying on process-name or PID lookups.
 
+The Stage 1 boot path now statically links and initializes this ledger before processing firmware state. It also initializes the fixed-capacity event journal and records boot milestones using a boot-local monotonic sequence counter. This establishes an in-memory authority/audit foundation without allocating memory or enabling interrupts. The bootstrap epoch and kernel authority identity are local to this boot instance; they are not persistent identities.
+
+This does **not** issue capabilities to processes, connect the ledger to DABI64, authorize drivers, or provide durable audit storage. The journal is a single-writer early-boot buffer; it must not be reused by interrupt or multi-CPU callers until synchronization and overflow/recovery semantics are implemented.
+
 ### Drivers and device ownership
 
 Drivers are admitted as isolated resource consumers, not ambient kernel authorities. A device lease names the device generation, permitted MMIO/port range, IRQ set, DMA domain, operation rights and expiry. Hardware ownership is serialized through the device broker. The broker verifies that DMA buffers are pinned and mapped to the intended device domain before submission, and that interrupts are routed only to the owning driver endpoint.
@@ -129,6 +133,14 @@ The target desktop is a kernel-supervised service graph, not a privileged applic
 
 The existing host-native Mora application remains a host application until the DAK process, syscall, compositor and device-service paths exist.
 
+### Kernel application-session control plane
+
+The bounded C11 application-session manager v1 is now implemented as a host-testable kernel control-plane library. It owns session membership and generation-safe application-instance records after a process supervisor has created and admitted a process. It provides supervisor-only attach/start/finish/restart transitions; owner-scoped inspection, focus/background, suspend/resume, stop and graceful close; one foreground application per session; boot-epoch-bound handles; bounded restart budgets; and an ordered, lossless lifecycle event queue with explicit acknowledgement and transactional backpressure.
+
+The manager is exposed through `dak_app_session`, composed into the boot-contract interface for future adapters, and tested by `dak-kernel-app-sessions`. Its policy mirror is `dak/kernel/app_sessions.rpr`; the implementation boundary and integration plan are documented in [DAK Kernel Application Sessions v1](DAK_KERNEL_APP_SESSIONS_V1.md).
+
+This is a lifecycle/control-plane implementation, **not yet a complete runnable user session**. It is not wired to the current freestanding Stage 1 process path, a qualified process manager, ELF mapping, Ring 3 entry, DABI64 syscall enforcement, real preemptive scheduling, a service supervisor, IPC event consumption or the kernel compositor. The current host-native Mora shell does not gain kernel process-launch ability merely by linking this library.
+
 ## Integrated capabilities beyond conventional permission bits
 
 The design's unusual property is the combination of five mechanisms in one resource-authority path:
@@ -154,18 +166,20 @@ Recovery uses monotonically increasing object/service epochs. Recovery does not 
 | x86-64 Stage 1 boot and Boot Info validation | PARTIAL | Firmware boot evidence; not a user session |
 | Physical frame allocator and early page-table foundation | PARTIAL | Native contracts and boot checks; not a full VM |
 | GDT/TSS/IST and exception IDT | PARTIAL | Bootstrap CPU only; no complete APIC/SMP path |
-| Capability Ledger v1 | IMPLEMENTED CORE | Native C11 unit, bounded storage, standalone CMake tests and Reaper policy mirror; not yet a syscall or driver callsite |
+| Capability Ledger v1 | IMPLEMENTED BOOTSTRAP CORE | Freestanding Stage 1 image links and initializes the bounded ledger; native contract tests; no process/DABI64 or driver callsite |
+| Boot event journal | IMPLEMENTED BOOTSTRAP | Fixed-capacity, no-allocation journal records boot milestones in memory; boot-local ordering only, not persistent or multi-writer safe |
 | Process isolation and ring-3 transition | MISSING | Design only |
 | Preemptive SMP scheduler and timer delivery | MISSING/PARTIAL | Existing policy/model pieces do not prove hardware scheduling |
 | DABI64 syscall enforcement | MISSING | ABI integration remains required |
 | MMIO/DMA/IRQ driver broker | MISSING | Resource types are defined; hardware broker is not shipped |
 | VFS, block and network stack | MISSING | Separate future native subsystems |
-| Kernel-owned compositor and user session | MISSING | Host-native Mora is not a kernel session |
+| Kernel app-session lifecycle control plane | IMPLEMENTED HOST-TESTABLE CORE | Bounded C11 session/app lifecycle manager, generation-safe handles and lossless event queue; no real process-launch callsite yet |
+| Kernel-owned compositor and full user desktop session | MISSING | Host-native Mora is not a kernel session; app-session control plane is not wired to process/IPC/device services |
 
 ## Implementation order
 
-1. Connect the capability ledger to the boot audit journal and to the native kernel build.
-2. Build process-generation ownership and per-process DABI64 handle tables.
+1. Extend the boot-local capability ledger into process-generation ownership and per-process DABI64 handle tables; add kernel-authenticated callsites.
+2. Add synchronized multi-CPU audit writers and a durable audit provider only after the storage and service boundaries exist.
 3. Implement ring-3 entry/return, syscall entry, fault-safe user-copy and address-space isolation.
 4. Add AP startup, interrupt-controller routing, timer source and preemptive scheduling.
 5. Add the device broker with MMIO, IRQ and DMA ownership, followed by storage queues and VFS.
