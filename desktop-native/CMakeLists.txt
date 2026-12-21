@@ -123,16 +123,36 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+
+# Shared, bounded C11 policy core for Mora's experimental innovation panels.
+add_library(dak-mora-innovation-core STATIC
+    ../native/mora/innovation_core.c
+    ../native/mora/innovation_core.h
+)
+target_include_directories(dak-mora-innovation-core PUBLIC ../native/mora)
+set_target_properties(dak-mora-innovation-core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak-mora-innovation-core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak-mora-innovation-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_executable(duckos-desktop WIN32
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
+    src/innovation_hub.cpp
+    src/innovation_hub.hpp
     src/native_apps.cpp
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-mora-innovation-core Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -147,6 +167,15 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-mora-innovation-core-tests tests/test_mora_innovation_core.c)
+    target_link_libraries(dak-mora-innovation-core-tests PRIVATE dak-mora-innovation-core)
+    if(MSVC)
+        target_compile_options(dak-mora-innovation-core-tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak-mora-innovation-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME mora-innovation-core COMMAND dak-mora-innovation-core-tests)
+
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
     target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
