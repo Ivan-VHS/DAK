@@ -6,12 +6,7 @@
 
 #include <QAbstractAnimation>
 #include <QApplication>
-#include <QCalendarWidget>
-#include <QCheckBox>
-#include <QColor>
-#include <QEasingCurve>
-#include <QEvent>
-#include <QFont>
+#include <algorithm>
 #include <QComboBox>
 #include <QDate>
 #include <QDateTime>
@@ -84,125 +79,21 @@ QString cardStyle()
 
 QPixmap iconPixmap(const ApplicationInfo &application, int size)
 {
-    QPixmap pixmap(size, size);
-    pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing, true);
-    const QRectF surface(1.0, 1.0, static_cast<qreal>(size - 2), static_cast<qreal>(size - 2));
-    painter.setBrush(QColor(QStringLiteral("#FFFFFF")));
-    painter.setPen(QPen(QColor(QStringLiteral("#C7C5C8")), 1.0));
-    painter.drawRoundedRect(surface, 4.0, 4.0);
-    painter.fillRect(QRectF(2.0, static_cast<qreal>(size - 7), static_cast<qreal>(size - 4), 5.0),
-        QColor(QStringLiteral("#FFD700")));
-    QFont font = painter.font();
-    font.setBold(true);
-    font.setPixelSize(std::max(16, size / 3));
-    painter.setFont(font);
-    painter.setPen(QColor(QStringLiteral("#171619")));
-    const QString mark = application.name.trimmed().left(2).toUpper();
-    painter.drawText(surface.adjusted(0.0, 0.0, 0.0, -4.0), Qt::AlignCenter, mark);
-    return pixmap;
-}
-
-QDialog *createShellPanel(QWidget *parent, const QString &objectName, const QString &title,
-    const QString &subtitle)
-{
-    auto *panel = new QDialog(parent, Qt::Popup | Qt::FramelessWindowHint);
-    panel->setObjectName(QStringLiteral("shellPanel"));
-    panel->setProperty("dak.shell.panel", true);
-    panel->setAttribute(Qt::WA_DeleteOnClose, true);
-    panel->setProperty("dak.panel.kind", objectName);
-    panel->setStyleSheet(shellStyle());
-    auto *layout = new QVBoxLayout(panel);
-    layout->setContentsMargins(18, 16, 18, 16);
-    layout->setSpacing(10);
-    auto *heading = new QLabel(title, panel);
-    heading->setObjectName(QStringLiteral("panelTitle"));
-    auto *detail = new QLabel(subtitle, panel);
-    detail->setObjectName(QStringLiteral("panelSubtitle"));
-    detail->setWordWrap(true);
-    layout->addWidget(heading);
-    layout->addWidget(detail);
-    return panel;
-}
-
-QPushButton *panelButton(const QString &text, QWidget *parent)
-{
-    auto *button = new QPushButton(text, parent);
-    button->setObjectName(QStringLiteral("panelAction"));
-    button->setCursor(Qt::PointingHandCursor);
-    return button;
-}
-
-class MotionIconButton final : public QToolButton {
-public:
-    explicit MotionIconButton(QWidget *parent, int iconSize, bool motionEnabled)
-        : QToolButton(parent), baseIconSize_(iconSize), motionEnabled_(motionEnabled)
-    {
-        setIconSize(QSize(baseIconSize_, baseIconSize_));
-    }
-
-    void setMotionEnabled(bool enabled) { motionEnabled_ = enabled; }
-
-protected:
-    void enterEvent(QEnterEvent *event) override
-    {
-        QToolButton::enterEvent(event);
-        animateIcon(static_cast<int>(std::lround(static_cast<double>(baseIconSize_) * 1.07)));
-    }
-
-    void leaveEvent(QEvent *event) override
-    {
-        QToolButton::leaveEvent(event);
-        animateIcon(baseIconSize_);
-    }
-
-private:
-    void animateIcon(int targetSize)
-    {
-        if (!motionEnabled_) {
-            setIconSize(QSize(targetSize, targetSize));
-            return;
-        }
-        if (iconAnimation_) {
-            iconAnimation_->stop();
-            iconAnimation_->deleteLater();
-        }
-        iconAnimation_ = new QPropertyAnimation(this, "iconSize", this);
-        iconAnimation_->setDuration(140);
-        iconAnimation_->setStartValue(iconSize());
-        iconAnimation_->setEndValue(QSize(targetSize, targetSize));
-        iconAnimation_->setEasingCurve(QEasingCurve::OutCubic);
-        iconAnimation_->start(QAbstractAnimation::DeleteWhenStopped);
-    }
-
-    int baseIconSize_ = 48;
-    bool motionEnabled_ = true;
-    QPointer<QPropertyAnimation> iconAnimation_;
-};
-
-QToolButton *dockButton(const QString &text, const QString &tooltip, QWidget *parent,
-    const QString &objectName)
-{
-    auto *button = new QToolButton(parent);
-    button->setText(text);
-    button->setToolTip(tooltip);
-    button->setObjectName(objectName);
-    button->setCursor(Qt::PointingHandCursor);
-    return button;
-}
-
-} // namespace
-
-DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store *continuumStore, QWidget *parent)
-    : QMainWindow(parent), catalog_(std::move(catalog)), launcher_(catalog_.rootPath(), this),
-      continuumStore_(continuumStore), settings_()
-{
-    setObjectName(QStringLiteral("dakDesktop"));
-    setWindowTitle(QStringLiteral("Mora · DAK Desktop"));
-    resize(1440, 900);
-    setMinimumSize(960, 640);
-    const dak_mora_theme_palette *theme = dak_mora_theme_2027_dark_palette();
+    setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
+    QScreen *activeScreen = QGuiApplication::primaryScreen();
+    const QRect available = activeScreen
+        ? activeScreen->availableGeometry()
+        : QRect(0, 0, 1920, 1080);
+    const int heightLimit = std::min(available.height() * 82 / 100, 1440);
+    const int windowWidth = std::min({
+        available.width() * 82 / 100,
+        2560,
+        heightLimit * 16 / 9
+    });
+    const int windowHeight = windowWidth * 9 / 16;
+    resize(windowWidth, windowHeight);
+    move(available.center() - rect().center());
+    setMinimumSize(480, 270);
     setStyleSheet(QStringLiteral(
         "QMainWindow,QWidget { background:#0A0A0A; color:%1; }"
         "QLineEdit,QComboBox,QPlainTextEdit { background:%2; color:%1; border:1px solid #4A4A4A; border-radius:9px; padding:9px; }"
