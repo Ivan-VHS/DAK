@@ -20,24 +20,24 @@ def component(
     version: str = "1.2.0",
     payload: int = 4096,
 ) -> Component:
-    ports = []
-    ports.append(PortContract(
-        id="out",
-        direction="out",
-        data_type="audio.sample-block",
-        version=version,
-        max_payload_bytes=payload,
-        required_capabilities=("audio.read",) if output and "audio.read" in capabilities else (),
-    ))
-    else:
-        ports.append(PortContract(
+    ports = (
+        PortContract(
             id="in",
             direction="in",
             data_type="audio.sample-block",
             version=version,
             max_payload_bytes=payload,
-        ))
-    return Component(component_id, tuple(ports), capabilities)
+        ),
+        PortContract(
+            id="out",
+            direction="out",
+            data_type="audio.sample-block",
+            version=version,
+            max_payload_bytes=payload,
+            required_capabilities=("audio.read",) if output and "audio.read" in capabilities else (),
+        ),
+    )
+    return Component(component_id, ports, capabilities)
 
 
 class ConnectionFGTests(unittest.TestCase):
