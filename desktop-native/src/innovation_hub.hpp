@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QDialog>
+#include <dak/continuum_state.h>
 #include <QElapsedTimer>
 #include <QTimer>
 
@@ -8,11 +9,12 @@ class QComboBox;
 class QLabel;
 class QListWidget;
 class QSpinBox;
+class QDoubleSpinBox;
 
 class MoraInnovationHub final : public QDialog {
     Q_OBJECT
 public:
-    explicit MoraInnovationHub(QWidget *parent = nullptr);
+    explicit MoraInnovationHub(QWidget *parent = nullptr, dak_global_state_store *continuumStore = nullptr, QString dakRoot = {});
 
 private:
     void buildUi();
@@ -28,6 +30,8 @@ private:
     void pauseFocusClock();
     void resetFocusClock();
     void validateSpatialScene();
+    void refreshSpatialEndpoints();
+    void playSpatialPreview();
     void validateSandboxEnvelope();
     void previewKineticGesture();
     void copyContextEnvelope();
@@ -39,6 +43,11 @@ private:
     QLabel *focusClockLabel_ = nullptr;
     QLabel *attentionStatus_ = nullptr;
     QLabel *spatialStatus_ = nullptr;
+    QComboBox *audioEndpoint_ = nullptr;
+    QDoubleSpinBox *spatialX_ = nullptr;
+    QDoubleSpinBox *spatialY_ = nullptr;
+    QDoubleSpinBox *spatialZ_ = nullptr;
+    QDoubleSpinBox *spatialGain_ = nullptr;
     QLabel *sandboxStatus_ = nullptr;
     QLabel *kineticStatus_ = nullptr;
     QLabel *contextStatus_ = nullptr;
@@ -55,4 +64,6 @@ private:
     qint64 focusRemainingMs_ = 25 * 60 * 1000;
     qint64 focusStartedWithMs_ = 25 * 60 * 1000;
     bool focusRunning_ = false;
+    dak_global_state_store *continuumStore_ = nullptr;
+    QString dakRoot_;
 };
