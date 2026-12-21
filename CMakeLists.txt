@@ -469,36 +469,32 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
-# DAK Neuro Improve: allocation-free C11 source admission policy for the host-side reviewer.
-add_library(dak_neuro_policy SHARED
-    src/neuro_policy.c
-    include/dak/neuro/policy.h
+
+# Bounded adaptive resource policy shared by the freestanding kernel and host tests.
+add_library(dak_resource_governor STATIC
+    foundation/resource_governor.c
+    foundation/resource_governor.h
 )
-target_include_directories(dak_neuro_policy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_compile_definitions(dak_neuro_policy PRIVATE DAK_NEURO_POLICY_BUILD)
-set_target_properties(dak_neuro_policy PROPERTIES
+target_include_directories(dak_resource_governor PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_resource_governor PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/neuro/lib"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/neuro/bin"
-    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/neuro/lib"
 )
-foreach(configuration DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-    set_target_properties(dak_neuro_policy PROPERTIES
-        LIBRARY_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/neuro/lib"
-        RUNTIME_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/neuro/bin"
-        ARCHIVE_OUTPUT_DIRECTORY_${configuration} "${CMAKE_BINARY_DIR}/neuro/lib"
-    )
-endforeach()
 if(MSVC)
-    target_compile_options(dak_neuro_policy PRIVATE /W4 /sdl)
+    target_compile_options(dak_resource_governor PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_neuro_policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_resource_governor PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_neuro_policy PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_neuro_policy PRIVATE -fsanitize=address,undefined)
+    target_compile_options(dak_resource_governor PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_resource_governor INTERFACE -fsanitize=address,undefined)
 endif()
 
 include(CTest)
@@ -508,23 +504,27 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
-    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
-    set_target_properties(dak_capability_ledger_tests PROPERTIES
+    add_executable(dak_resource_governor_tests tests/test_resource_governor.c)
+    target_link_libraries(dak_resource_governor_tests PRIVATE dak_resource_governor)
+    set_target_properties(dak_resource_governor_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_resource_governor_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_resource_governor_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_resource_governor_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_resource_governor_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-kernel-capability-ledger-v1 COMMAND dak_capability_ledger_tests)
+    add_test(NAME dak-resource-governor-contracts COMMAND dak_resource_governor_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
