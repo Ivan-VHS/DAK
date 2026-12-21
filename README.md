@@ -6,12 +6,12 @@ DAK is an experimental x86_64 operating-system project that combines an early Li
 
 | Surface | Current purpose | Implementation boundary |
 |---|---|---|
-| x86_64 boot and kernel | Limine handoff, boot information validation, early frame allocation, serial diagnostics and framebuffer output | Experimental early boot path; it does not start a complete user session |
-| Native platform contracts | Boot metadata, memory and kernel invariants, interrupt descriptors, event journal and security foundations | Individually tested contracts do not imply a complete kernel service |
-| MORA native desktop | Host-native Qt 6 desktop shell and application workbench | Runs as a host application, not as the DAK kernel compositor |
-| Browser desktop | Local browser reference shell with app panels and shell interactions | Does not boot the kernel or execute privileged host operations |
-| Mobile shell | Installable, touch-first PWA foundation under `mobile-dak/` | Browser shell only; not a native mobile OS or Android ROM |
-| Reaper system policy | Versioned policy contracts for startup, memory, scheduling, IPC and services | Reference-runtime policy is not a native scheduler or privileged kernel implementation |
+| x86_64 boot path | Limine BIOS/UEFI Stage 1, owned GDT/TSS/IST and IDT, physical frames, owned CR3/page tables, NX/CR0.WP, bounded buddy pool and linked BSP scheduler core | Experimental Stage 1; timer/preemption, ring 3, process isolation, syscalls, filesystem and general drivers remain unavailable |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, frame/buddy allocators, scheduler/context tests, capability ledger and event journal | Host tests and linked primitives are not a complete kernel service |
+| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
+| Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
+| Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
 ## Desktop and mobile previews
 
@@ -91,7 +91,7 @@ ctest --test-dir build/desktop --output-on-failure
 
 ## Boot and kernel status
 
-The experimental boot path validates Limine handoff data, initializes early boot structures, reports boot metadata, performs the currently implemented early memory work and halts. It does not start a complete desktop session or application stack.
+The Stage 1 path validates firmware handoff, installs owned CPU tables and exception gates, takes over page tables, checks W^X permissions, runs the bounded buddy-pool self-test and initializes the BSP scheduler core. It still halts before user mode: no timer preemption, SMP task execution, ring-3 processes, syscall services, native filesystem or general driver stack is shipped.
 
 Process management, a complete scheduler, syscall execution, virtual memory and page-table lifecycle, VFS and filesystem drivers, device enumeration, native networking, full driver loading and a complete graphics stack are not implied by the host shell or the early boot image. Consult the implementation status before treating any subsystem as available.
 
