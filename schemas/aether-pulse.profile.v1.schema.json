@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/aether-pulse.profile.v1.schema.json",
+  "title": "AETHER-PULSE opt-in telemetry profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "product",
+    "release",
+    "targets",
+    "enabled",
+    "sample_interval_ms",
+    "collection",
+    "privacy",
+    "sync",
+    "policy",
+    "retention"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.aether-pulse.profile.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "product": {
+      "const": "AETHER-PULSE"
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "requested_label",
+        "state",
+        "artifacts_verified"
+      ],
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "requested_label": {
+          "const": "1.0.0-FINAL"
+        },
+        "state": {
+          "enum": [
+            "architecture-only",
+            "alpha",
+            "beta",
+            "released"
+          ]
+        },
+        "artifacts_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "windows-x86_64",
+          "android-arm64"
+        ]
+      }
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "sample_interval_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 60000
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "allowed_metrics",
+        "excluded_signals",
+        "source_policy"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "observe_only",
+            "owned_worker_policy"
+          ]
+        },
+        "allowed_metrics": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "cpu_pressure_permille",
+              "memory_pressure_permille",
+              "thermal_pressure_permille",
+              "io_pressure_permille"
+            ]
+          }
+        },
+        "excluded_signals": {
+          "const": [
+            "wifi_csi",
+            "rf_phase",
+            "microphone_audio",
+            "acoustic_spectrum",
+            "magnetometer",
+            "camera",
+            "location",
+            "human_presence",
+            "proximity",
+            "cognitive_state",
+            "clipboard",
+            "keystrokes",
+            "screen_content",
+            "active_window_content",
+            "process_command_line",
+            "raw_tsc",
+            "raw_cntvct"
+          ]
+        },
+        "source_policy": {
+          "const": "documented_os_read_only_user_mode_only"
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "explicit_user_opt_in",
+        "visible_status",
+        "local_first",
+        "no_identity_inference",
+        "no_context_capture"
+      ],
+      "properties": {
+        "explicit_user_opt_in": {
+          "const": true
+        },
+        "visible_status": {
+          "const": true
+        },
+        "local_first": {
+          "const": true
+        },
+        "no_identity_inference": {
+          "const": true
+        },
+        "no_context_capture": {
+          "const": true
+        }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "protocol",
+        "bilateral_consent",
+        "authenticated_peer_required",
+        "state_changing_0rtt",
+        "payload_scope"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "protocol": {
+          "const": "dak.rmsp.sync.v1"
+        },
+        "bilateral_consent": {
+          "const": true
+        },
+        "authenticated_peer_required": {
+          "const": true
+        },
+        "state_changing_0rtt": {
+          "const": false
+        },
+        "payload_scope": {
+          "const": "coarse_aggregate_metrics_only"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_mode",
+        "automatic_scope",
+        "allowed_actions",
+        "prohibited_actions",
+        "handoff"
+      ],
+      "properties": {
+        "default_mode": {
+          "const": "observe_only"
+        },
+        "automatic_scope": {
+          "const": "aether_pulse_owned_worker_threads_only"
+        },
+        "allowed_actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "recommend_profile",
+              "lower_owned_worker_priority"
+            ]
+          }
+        },
+        "prohibited_actions": {
+          "const": [
+            "global_scheduler_policy",
+            "other_process_priority",
+            "cpu_frequency",
+            "voltage",
+            "system_power_plan",
+            "network_route",
+            "irq_configuration",
+            "kernel_driver_installation",
+            "kernel_hooks",
+            "clipboard_capture",
+            "context_interception"
+          ]
+        },
+        "handoff": {
+          "const": "explicit_user_selection_or_confirmation"
+        }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_persistence",
+        "max_in_memory_seconds",
+        "persistent_history_opt_in",
+        "max_history_days"
+      ],
+      "properties": {
+        "default_persistence": {
+          "const": "memory_only"
+        },
+        "max_in_memory_seconds": {
+          "const": 300
+        },
+        "persistent_history_opt_in": {
+          "const": true
+        },
+        "max_history_days": {
+          "const": 7
+        }
+      }
+    }
+  }
+}

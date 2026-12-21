@@ -1,4 +1,4 @@
-# Reaper-native Duck Desktop policy v1
+# DAK Desktop policy v1 (Reaper source language)
 
 **Status:** executable Reaper policy contracts; native desktop services remain separately gated.  
 **Owner:** DuckOS.  
@@ -7,11 +7,11 @@
 
 ## Scope
 
-This change adds a Reaper-first policy layer for the native Duck Desktop. It extends the existing DuckOS UI and security contracts rather than introducing a second window protocol or a browser-owned desktop runtime.
+This DAK-owned change adds a policy layer for the native Duck Desktop, written in the Reaper programming language. It extends the existing DuckOS UI and security contracts rather than introducing a second window protocol or a browser-owned desktop runtime.
 
 The policy modules cover DDP surface descriptors, ownership, buffer bounds, configure serials, damage rectangles and focused input routing; window ownership, lifecycle, geometry, focus eligibility, stacking layers, notification-safe placement, tiling and fullscreen capability checks; taskbar visibility, application grouping and Jora launch admission; app-manifest trust, resource ceilings, opaque per-app VFS roots, filesystem/network grants and child capability attenuation; Jora workspace graph validation, profile-switch preconditions and semantic theme tokens.
 
-The source is actual Reaper language: export craft, when, yield, each, make, vary, change and array descriptors. It does not introduce an invented contract/struct/enum syntax. The Reaper reference runtime remains the authoritative executor for these contracts; the limited native compiler is not claimed to compile the whole UI policy surface.
+The source is actual Reaper language: export craft, when, yield, each, make, vary, change and array descriptors. It does not introduce an invented contract/struct/enum syntax. The Reaper reference runtime is the current executor for these DAK-owned contracts; the limited native compiler is not claimed to compile the whole UI policy surface. Reaper provides language semantics and execution tooling, while DAK remains the sole source-of-truth repository for the operating-system policy and integration.
 
 ## Policy modules
 
@@ -50,7 +50,7 @@ App manifests bind a package identity to a verified signature state, trust label
 
 A permission request never silently mutates the grant set. Even after consent is recorded, the native permission broker must persist a scoped grant before access can be allowed. A child app context must receive a distinct opaque VFS root ID, and only a subset of its parent's capabilities and resource limits. The native VFS broker remains responsible for proving that the child's root is a valid derived scope.
 
-The execution-boundary contract always returns policy-only-no-execution. This is intentional: a Reaper allow value is not a kernel sandbox. Native enforcement still requires process address spaces, validated syscalls/handles, a privileged capability broker, filesystem enforcement and a real isolated application runtime.
+The execution-boundary contract always returns policy-only-no-execution. This is intentional: a DAK Reaper-language policy result is not a kernel sandbox or privilege grant. Native enforcement still requires process address spaces, validated syscalls/handles, a privileged capability broker, filesystem enforcement and a real isolated application runtime.
 
 ## Theme tokens
 

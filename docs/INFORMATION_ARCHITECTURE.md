@@ -25,6 +25,8 @@ This map is the canonical navigation graph for Dak. It describes the documentati
 
 ## Complete documentation catalog
 
+- [REAPER OS SOURCE OWNERSHIP AUDIT V1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md)
+
 Every Markdown page currently under `docs/` is listed below. Nested directories retain their path so the links resolve without guessing. This catalog is navigation, not proof of implementation.
 
 ### A
@@ -45,6 +47,7 @@ Every Markdown page currently under `docs/` is listed below. Nested directories 
 
 DAK may link to specialist repositories, but a link is not evidence of shared source, ABI compatibility, native launchability or feature parity. Cross-repository integration must name the interface, version and verification evidence.
 
+- [DAK CROSS-PLATFORM SHELL POLICY V1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md)
 - [DAK DESKTOP](DAK_DESKTOP.md)
 - [DEFENSIVE SECURITY DOCTRINE](DEFENSIVE_SECURITY_DOCTRINE.md)
 - [DEPLOYMENT](DEPLOYMENT.md)
@@ -92,6 +95,10 @@ DAK may link to specialist repositories, but a link is not evidence of shared so
 - [PROJECT EVOLUTION LADDER](PROJECT_EVOLUTION_LADDER.md)
 
 ### R
+
+- [DAK Mesh Sync Protocol v1](DAK_MESH_SYNC_PROTOCOL_V1.md) — specified-only QUIC session replication contract, bounded frames, causal clocks, durable ACK and conflict policy.
+- RMSP composes the Tier 13 `global_hive.rpr` federation-admission policy through `policy/specs/network/rmsp_federation.rpr`; this is not a second peer-trust or transport stack.
+- [ADR-0003 — Reaper Mesh Sync Protocol v1](adr/0003-reaper-mesh-sync-protocol-v1.md) — proposed DAK user-space transport and replication decision.
 
 - [REAPER INTEGRATION](REAPER_INTEGRATION.md)
 - [RELEASE EDITION](RELEASE_EDITION.md)

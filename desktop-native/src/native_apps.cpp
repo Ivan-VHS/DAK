@@ -1,6 +1,7 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
 #include "native_hardware_panels.hpp"
+#include "file_workbench.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -26,8 +27,10 @@
 #include <QRegularExpression>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
 #include <QSettings>
+#include <QSpinBox>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QTimer>
@@ -54,7 +57,9 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName, QWidget *parent)
 {
-    if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
+    if (action == QStringLiteral("gaming-center")) {
+        showGamingCenter(parent);
+    } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
         || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")
         || action == QStringLiteral("app-catalog")) {
         showSystemOverview(parent);
@@ -68,6 +73,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showFileInspector(parent, false);
     } else if (action == QStringLiteral("file-verifier")) {
         showFileInspector(parent, true);
+    } else if (action == QStringLiteral("application-forge")) {
+        showApplicationForge(parent);
     } else if (action == QStringLiteral("notes")) {
         showNotes(appId, appName, parent);
     } else if (action == QStringLiteral("local-collection")) {
@@ -79,7 +86,7 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         auto *layout = new QVBoxLayout(dialog);
         auto *time = new QLabel(dialog);
         time->setAlignment(Qt::AlignCenter);
-        time->setStyleSheet(QStringLiteral("font-size:84px;font-weight:700;color:#ffd400;"));
+        time->setStyleSheet(QStringLiteral("font-size:210px;font-weight:700;color:#ffd400;"));
         layout->addWidget(time);
         auto *timer = new QTimer(dialog);
         QObject::connect(timer, &QTimer::timeout, dialog, [time] {
@@ -263,16 +270,7 @@ void NativeApps::showSettings(QWidget *parent)
 
 void NativeApps::showFileManager(QWidget *parent)
 {
-    auto *dialog = makeDialog(QStringLiteral("DuckOS Files"), parent);
-    auto *layout = new QVBoxLayout(dialog);
-    auto *model = new QFileSystemModel(dialog);
-    model->setRootPath(QDir::homePath());
-    auto *tree = new QTreeView(dialog);
-    tree->setModel(model);
-    tree->setRootIndex(model->index(QDir::homePath()));
-    tree->setColumnWidth(0, 360);
-    layout->addWidget(tree);
-    dialog->show();
+    DakFileWorkbench::show(parent);
 }
 
 
@@ -399,7 +397,7 @@ void NativeApps::showCalculator(QWidget *parent)
     auto *operation = new QComboBox(dialog);
     operation->addItems({QStringLiteral("+"), QStringLiteral("−"), QStringLiteral("×"), QStringLiteral("÷")});
     auto *result = new QLabel(QStringLiteral("0"), dialog);
-    result->setStyleSheet(QStringLiteral("font-size:52px;font-weight:700;color:#ffd400;"));
+    result->setStyleSheet(QStringLiteral("font-size:130px;font-weight:700;color:#ffd400;"));
     form->addRow(QStringLiteral("Первое число"), left);
     form->addRow(QStringLiteral("Действие"), operation);
     form->addRow(QStringLiteral("Второе число"), right);
@@ -443,6 +441,156 @@ void NativeApps::showSystemOverview(QWidget *parent)
     dialog->show();
 }
 
+void NativeApps::showApplicationForge(QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("Application Forge"), parent);
+    dialog->resize(940, 720);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *form = new QFormLayout();
+
+    auto makePathRow = [dialog](QLineEdit **field, const QString &placeholder, bool directory) {
+        auto *row = new QWidget(dialog);
+        auto *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        auto *lineEdit = new QLineEdit(row);
+        lineEdit->setPlaceholderText(placeholder);
+        *field = lineEdit;
+        auto *browse = new QPushButton(QStringLiteral("Browse…"), row);
+        rowLayout->addWidget(lineEdit, 1);
+        rowLayout->addWidget(browse);
+        QObject::connect(browse, &QPushButton::clicked, row, [dialog, lineEdit, directory] {
+            const QString selected = directory
+                ? QFileDialog::getExistingDirectory(dialog, QStringLiteral("Select directory"))
+                : QFileDialog::getOpenFileName(dialog, QStringLiteral("Select JSON request"), {}, QStringLiteral("JSON files (*.json)"));
+            if (!selected.isEmpty()) lineEdit->setText(selected);
+        });
+        return row;
+    };
+
+    QLineEdit *requestPath = nullptr;
+    QLineEdit *workspaceRoot = nullptr;
+    QLineEdit *outputParent = nullptr;
+    QLineEdit *workspaceName = nullptr;
+    form->addRow(QStringLiteral("Request JSON"), makePathRow(&requestPath, QStringLiteral("Select an Application Forge request"), false));
+    form->addRow(QStringLiteral("Workspace to scan (optional)"), makePathRow(&workspaceRoot, QStringLiteral("Existing Git workspace"), true));
+    form->addRow(QStringLiteral("Output parent (optional)"), makePathRow(&outputParent, QStringLiteral("New workspace will be created here"), true));
+    workspaceName = new QLineEdit(dialog);
+    workspaceName->setPlaceholderText(QStringLiteral("Defaults to project ID"));
+    form->addRow(QStringLiteral("New workspace name"), workspaceName);
+    layout->addLayout(form);
+
+    auto *approval = new QCheckBox(
+        QStringLiteral("I understand that this writes a new generated workspace; do not execute generated code."),
+        dialog);
+    layout->addWidget(approval);
+    auto *run = new QPushButton(QStringLiteral("Analyze / Generate"), dialog);
+    auto *output = new QPlainTextEdit(dialog);
+    output->setReadOnly(true);
+    output->setPlaceholderText(QStringLiteral("Application Forge output and diagnostics appear here."));
+    layout->addWidget(run);
+    layout->addWidget(output, 1);
+
+    auto *process = new QProcess(dialog);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    auto *timeout = new QTimer(dialog);
+    timeout->setSingleShot(true);
+    QObject::connect(timeout, &QTimer::timeout, dialog, [process, output] {
+        if (process->state() != QProcess::NotRunning) {
+            output->appendPlainText(QStringLiteral("\n[DAK] Application Forge exceeded the 60-second desktop limit; stopping the CLI."));
+            process->kill();
+        }
+    });
+    QObject::connect(process, &QProcess::readyRead, dialog, [process, output] {
+        output->appendPlainText(QString::fromUtf8(process->readAll()));
+    });
+    QObject::connect(process,
+        qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+        dialog,
+        [run, timeout, output](int code, QProcess::ExitStatus status) {
+            timeout->stop();
+            run->setEnabled(true);
+            output->appendPlainText(status == QProcess::NormalExit
+                ? QStringLiteral("\n[DAK] Application Forge finished with exit code %1.").arg(code)
+                : QStringLiteral("\n[DAK] Application Forge terminated abnormally."));
+        });
+    QObject::connect(process, &QProcess::errorOccurred, dialog,
+        [run, timeout, output, process](QProcess::ProcessError error) {
+            Q_UNUSED(error);
+            if (process->state() == QProcess::NotRunning) {
+                timeout->stop();
+                run->setEnabled(true);
+                output->appendPlainText(QStringLiteral("\n[DAK] Could not start the dakos CLI: %1").arg(process->errorString()));
+            }
+        });
+
+    QObject::connect(run, &QPushButton::clicked, dialog,
+        [dialog, requestPath, workspaceRoot, outputParent, workspaceName, approval, run, output, process, timeout] {
+            const QString request = requestPath->text().trimmed();
+            if (request.isEmpty() || !QFileInfo(request).isFile()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("Select an existing Application Forge JSON request."));
+                return;
+            }
+            const QString destination = outputParent->text().trimmed();
+            const bool writeRequested = !destination.isEmpty();
+            if (writeRequested) {
+                if (!QFileInfo(destination).isDir() || !approval->isChecked()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("Choose an existing output parent and tick the explicit write approval."));
+                    return;
+                }
+                if (QMessageBox::question(dialog, QStringLiteral("Confirm generated workspace"),
+                    QStringLiteral("Write the verified scaffold into a new directory under:\n%1\n\nExisting files will not be replaced; generated code will not run. Continue?").arg(destination),
+                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+                    return;
+                }
+            }
+
+            QString program = QStandardPaths::findExecutable(QStringLiteral("dakos"));
+            if (program.isEmpty()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("The dakos CLI is not installed or is not available in PATH."));
+                return;
+            }
+            QStringList arguments{
+                QStringLiteral("reaper"), QStringLiteral("forge"),
+                QStringLiteral("--input"), request
+            };
+            const QString scanRoot = workspaceRoot->text().trimmed();
+            if (!scanRoot.isEmpty()) {
+                if (!QFileInfo(scanRoot).isDir()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("The workspace scan path must be an existing directory."));
+                    return;
+                }
+                arguments << QStringLiteral("--workspace-root") << scanRoot;
+            }
+            if (writeRequested) {
+                arguments << QStringLiteral("--write-to") << destination;
+                const QString name = workspaceName->text().trimmed();
+                if (!name.isEmpty()) arguments << QStringLiteral("--workspace-name") << name;
+                arguments << QStringLiteral("--approve-write");
+            }
+
+            output->clear();
+            output->appendPlainText(QStringLiteral("[DAK] Starting local Application Forge…"));
+            run->setEnabled(false);
+            process->setProgram(program);
+            process->setArguments(arguments);
+            process->setWorkingDirectory(QDir::currentPath());
+            process->start();
+            if (!process->waitForStarted(3000)) {
+                run->setEnabled(true);
+                timeout->stop();
+                output->appendPlainText(QStringLiteral("[DAK] Start failed: %1").arg(process->errorString()));
+                return;
+            }
+            timeout->start(60000);
+        });
+    dialog->show();
+}
+
+
 void NativeApps::showRhythmProfile(QWidget *parent)
 {
     auto *dialog = makeDialog(QStringLiteral("Concrete Thump · Rhythm profile"), parent);
@@ -466,6 +614,109 @@ void NativeApps::showRhythmProfile(QWidget *parent)
         settings.setValue(QStringLiteral("rhythm/swing"), swing->value());
         QMessageBox::information(dialog, QStringLiteral("Concrete Thump"), QStringLiteral("Профиль сохранён локально. Audio engine ещё не подключён."));
     });
+    layout->addWidget(save);
+    dialog->show();
+}
+
+
+void NativeApps::showGamingCenter(QWidget *parent)
+{
+    QSettings stored(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Native Desktop"));
+    auto *dialog = makeDialog(QStringLiteral("Mora Boost · DAK Gaming Center"), parent);
+    dialog->resize(760, 620);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *intro = new QLabel(
+        QStringLiteral("Игровые профили DAK — локальные предпочтения пользователя. "
+                       "Сейчас они сохраняются в профиле MORA и не меняют настройки ядра или оборудования."),
+        dialog);
+    intro->setWordWrap(true);
+    intro->setStyleSheet(QStringLiteral("color:#b7b7b7; padding:8px;"));
+    layout->addWidget(intro);
+
+    auto *form = new QFormLayout;
+    auto *mode = new QComboBox(dialog);
+    mode->addItem(QStringLiteral("Balanced"), QStringLiteral("balanced"));
+    mode->addItem(QStringLiteral("Performance"), QStringLiteral("performance"));
+    mode->addItem(QStringLiteral("Quiet"), QStringLiteral("quiet"));
+    mode->addItem(QStringLiteral("Handheld"), QStringLiteral("handheld"));
+    const QString savedMode = stored.value(QStringLiteral("gaming/mode"), QStringLiteral("balanced")).toString();
+    const int modeIndex = mode->findData(savedMode);
+    mode->setCurrentIndex(modeIndex >= 0 ? modeIndex : 0);
+
+    auto *fpsCap = new QSpinBox(dialog);
+    fpsCap->setRange(0, 1000);
+    fpsCap->setSpecialValueText(QStringLiteral("Без ограничения"));
+    fpsCap->setSuffix(QStringLiteral(" FPS"));
+    fpsCap->setValue(stored.value(QStringLiteral("gaming/fps-cap"), 120).toInt());
+
+    auto *refresh = new QSpinBox(dialog);
+    refresh->setRange(30, 1000);
+    refresh->setSuffix(QStringLiteral(" Hz"));
+    refresh->setValue(stored.value(QStringLiteral("gaming/display-refresh"), 144).toInt());
+
+    auto *renderScale = new QSpinBox(dialog);
+    renderScale->setRange(50, 200);
+    renderScale->setSuffix(QStringLiteral(" %"));
+    renderScale->setValue(stored.value(QStringLiteral("gaming/render-scale-percent"), 100).toInt());
+
+    auto *backgroundBudget = new QSpinBox(dialog);
+    backgroundBudget->setRange(0, 100);
+    backgroundBudget->setSuffix(QStringLiteral(" %"));
+    backgroundBudget->setValue(stored.value(QStringLiteral("gaming/background-budget-percent"), 25).toInt());
+
+    auto *overlay = new QCheckBox(QStringLiteral("Разрешить игровой overlay (предпочтение)"), dialog);
+    overlay->setChecked(stored.value(QStringLiteral("gaming/overlay-enabled"), false).toBool());
+    auto *telemetry = new QCheckBox(QStringLiteral("Разрешить локальную игровую телеметрию"), dialog);
+    telemetry->setChecked(stored.value(QStringLiteral("gaming/telemetry-opt-in"), false).toBool());
+    auto *restore = new QCheckBox(QStringLiteral("Восстанавливать профильные настройки после игровой сессии"), dialog);
+    restore->setChecked(stored.value(QStringLiteral("gaming/restore-on-exit"), true).toBool());
+
+    form->addRow(QStringLiteral("Режим"), mode);
+    form->addRow(QStringLiteral("Ограничение кадров"), fpsCap);
+    form->addRow(QStringLiteral("Целевая частота дисплея"), refresh);
+    form->addRow(QStringLiteral("Масштаб рендеринга"), renderScale);
+    form->addRow(QStringLiteral("Бюджет фоновых задач"), backgroundBudget);
+    form->addRow(QString(), overlay);
+    form->addRow(QString(), telemetry);
+    form->addRow(QString(), restore);
+    layout->addLayout(form);
+
+    auto *boundary = new QLabel(
+        QStringLiteral("Пока не подключены DAK-native провайдеры, эти поля не управляют "
+                       "FPS limiter, scheduler, GPU selection, драйверами, TDP, частотами, "
+                       "напряжением, вентиляторами, VRR/HDR, аудиоустройствами или другими процессами. "
+                       "Телеметрия выключена по умолчанию; неизвестные значения не подменяются нулём."),
+        dialog);
+    boundary->setWordWrap(true);
+    boundary->setStyleSheet(QStringLiteral("color:#e0bd62; padding:8px; border:1px solid #49402a;"));
+    layout->addWidget(boundary);
+
+    auto *save = new QPushButton(QStringLiteral("Сохранить локальный профиль"), dialog);
+    QObject::connect(save, &QPushButton::clicked, dialog,
+        [mode, fpsCap, refresh, renderScale, backgroundBudget, overlay, telemetry, restore, dialog] {
+            if (fpsCap->value() > 0 && fpsCap->value() > refresh->value()) {
+                QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                    QStringLiteral("Ограничение FPS не может превышать выбранную частоту дисплея."));
+                return;
+            }
+            QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Native Desktop"));
+            output.setValue(QStringLiteral("gaming/mode"), mode->currentData().toString());
+            output.setValue(QStringLiteral("gaming/fps-cap"), fpsCap->value());
+            output.setValue(QStringLiteral("gaming/display-refresh"), refresh->value());
+            output.setValue(QStringLiteral("gaming/render-scale-percent"), renderScale->value());
+            output.setValue(QStringLiteral("gaming/background-budget-percent"), backgroundBudget->value());
+            output.setValue(QStringLiteral("gaming/overlay-enabled"), overlay->isChecked());
+            output.setValue(QStringLiteral("gaming/telemetry-opt-in"), telemetry->isChecked());
+            output.setValue(QStringLiteral("gaming/restore-on-exit"), restore->isChecked());
+            output.sync();
+            if (output.status() != QSettings::NoError) {
+                QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                    QStringLiteral("Не удалось сохранить настройки в локальном профиле пользователя."));
+                return;
+            }
+            QMessageBox::information(dialog, QStringLiteral("DAK Gaming Center"),
+                QStringLiteral("Предпочтения сохранены локально. Аппаратные и системные параметры не изменялись."));
+        });
     layout->addWidget(save);
     dialog->show();
 }
