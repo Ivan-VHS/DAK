@@ -372,6 +372,15 @@
       "maturity": "local_settings_backup_no_remote_sync",
       "execution_surface": "native-host-panel",
       "native_process_launch": "not-applicable"
+    },
+    {
+      "id": "dak-settings",
+      "name": "Settings",
+      "category": "system",
+      "panel": "ecosystem/mora/app.js#dak-settings",
+      "maturity": "native_qt_and_browser_local_preferences",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
     }
   ],
   "widgets": [
