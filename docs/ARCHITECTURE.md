@@ -99,6 +99,13 @@ A graph node is represented as `[content_hash, payload_kind, dependencies]`. The
 
 The CRDT module currently implements one narrowly defined operation: a last-writer-wins register ordered by Lamport clock, actor ID and deterministic textual tie-break. It is not a complete CRDT hypergraph, and it does not provide durable storage, structural sharing, BLAKE3 hashing or general multi-user synchronization.
 
+
+## Tier 13 — Infernal Core on Reaper
+
+The Tier 13 proposal is integrated as DAK-owned Reaper policy modules, not as a second kernel or a new privileged ABI. The bounded observation model, code-tier admission policy, capsule checkpoint/restore policy and federation peer-admission policy live in `policy/specs/{kernel,runtime,applications,network}/`; `policy/specs/system/tier13.rpr` combines their readiness evidence. The normative mapping and limitations are in [DAK Tier 13 Reaper Implementation v1](DAK_TIER_13_REAPER_IMPLEMENTATION_V1.md).
+
+These policies execute on the Reaper reference runtime and VM. They do not establish omniscient hardware monitoring, a JIT compiler, biological consciousness transfer, a blockchain or live P2P execution. DAK's native providers remain separately qualified; remote execution is still disabled in the current Reaper backend binding.
+
 ## Three execution media and telemetry
 
 - **Land / CPU:** predictable scalar and branch-heavy work.

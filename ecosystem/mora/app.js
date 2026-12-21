@@ -1,4 +1,3 @@
-import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
 
@@ -17,41 +16,41 @@ import {
 const DAK_ACCENT = "#FFD700";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: DUCK_ACCENT, glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DUCK_ACCENT, glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DUCK_ACCENT, glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, glyph: "∞" },
-  sestem: { name: "Sestem", subtitle: "Статус системы", color: DUCK_ACCENT, glyph: "♟" },
-  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DUCK_ACCENT, glyph: "✳" },
-  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DUCK_ACCENT, glyph: "▦" },
-  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DUCK_ACCENT, glyph: "▤" },
-  olaab: { name: "Olaab", subtitle: "Медиатека", color: DUCK_ACCENT, glyph: "◈" },
-  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DUCK_ACCENT, glyph: "♫" },
-  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DUCK_ACCENT, glyph: "◇" },
-  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DUCK_ACCENT, glyph: "♡" },
-  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DUCK_ACCENT, glyph: "⌖" },
-  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DUCK_ACCENT, glyph: "▧" },
-  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DUCK_ACCENT, glyph: "➤" },
-  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DUCK_ACCENT, glyph: "▣" },
-  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DUCK_ACCENT, glyph: "E" },
-  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DUCK_ACCENT, glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: DUCK_ACCENT, glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: DUCK_ACCENT, glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: DUCK_ACCENT, glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
-  "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" },
-  desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DUCK_ACCENT, glyph: "▦" },
-  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DUCK_ACCENT, glyph: "雀" },
-  "mora-commons": { name: "DAK Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" },
-  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DUCK_ACCENT, glyph: "R" },
-  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DUCK_ACCENT, glyph: "P" },
-  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DUCK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DUCK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DUCK_ACCENT, glyph: "K" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
+  sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
+  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
+  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
+  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
+  olaab: { name: "Olaab", subtitle: "Медиатека", color: DAK_ACCENT, glyph: "◈" },
+  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DAK_ACCENT, glyph: "♫" },
+  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DAK_ACCENT, glyph: "◇" },
+  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DAK_ACCENT, glyph: "♡" },
+  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DAK_ACCENT, glyph: "⌖" },
+  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DAK_ACCENT, glyph: "▧" },
+  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
+  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
+  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
+  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
+  "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
+  desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
+  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DAK_ACCENT, glyph: "雀" },
+  "mora-commons": { name: "DAK Commons", subtitle: "Единый центр приложений", color: DAK_ACCENT, glyph: "✣" },
+  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
+  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
+  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
 };
 
 const concreteThumpSessions = new WeakMap();
@@ -79,7 +78,7 @@ const BLADE_CHANNELS = Object.freeze({
   tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
   }
 });
 
@@ -155,66 +154,53 @@ async function setLocale(locale) {
   return true;
 }
 
+let moraThemeDocument = null;
+
 function applyThemeDocument(themeDocument) {
   if (!themeDocument || themeDocument.schema !== "mora.theme.v1" ||
-      themeDocument.defaultPalette !== "duck") return;
-  const palette = themeDocument.palettes?.duck;
-  const materials = themeDocument.materials;
-  const motion = themeDocument.motion;
-  const shape = themeDocument.shape;
-  if (!palette || !materials || !motion || !shape) return;
+      !themeDocument.palettes || !themeDocument.shape || !themeDocument.motion) return false;
+  const mode = preferences.appearance.theme === "light" ? "light" : "dark";
+  const palette = themeDocument.palettes[mode];
+  if (!palette) return false;
   const root = document.documentElement;
+  root.dataset.theme = mode;
+  root.style.colorScheme = mode;
   const set = (key, value) => {
     if (typeof value === "string" && value.length > 0) root.style.setProperty(key, value);
   };
   const bounded = (value, min, max, fallback) =>
     Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-  const materialColor = (material, fallback) => {
-    const color = typeof material?.fill === "string" ? material.fill : fallback;
-    const alpha = bounded(material?.opacity, 0, 1, 0.9);
-    const match = /^#([0-9a-f]{6})$/i.exec(color);
-    if (!match) return color;
-    const value = Number.parseInt(match[1], 16);
-    return "rgba(" + ((value >> 16) & 255) + "," + ((value >> 8) & 255) + "," + (value & 255) + "," + alpha + ")";
-  };
-  set("--mora-canvas", palette.canvas);
-  set("--mora-page", palette.page);
-  set("--mora-surface", palette.surface);
-  set("--mora-elevated", palette.elevated);
-  set("--mora-text", palette.text);
-  set("--mora-brand", palette.brand);
-  set("--mora-brand-hover", palette.brandHover);
-  set("--mora-border", palette.border);
-  set("--mora-selection", palette.selection);
-  set("--mora-danger", palette.danger);
-  set("--mora-secondary", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.secondary, 0, 1, 0.72) + ")");
-  set("--mora-muted", "rgba(255,255,255," + bounded(themeDocument.textOpacity?.tertiary, 0, 1, 0.42) + ")");
-  set("--mora-glass-background", materialColor(materials.backgroundGlass, "rgba(7,7,7,.88)"));
-  set("--mora-glass-content", materialColor(materials.contentGlass, "rgba(17,17,17,.88)"));
-  set("--mora-glass-modal", materialColor(materials.modalGlass, "rgba(17,17,17,.94)"));
-  set("--mora-background-blur", bounded(materials.backgroundGlass.blurPx, 0, 36, 28) + "px");
-  set("--mora-content-blur", bounded(materials.contentGlass.blurPx, 0, 36, 18) + "px");
-  set("--mora-modal-blur", bounded(materials.modalGlass.blurPx, 0, 36, 32) + "px");
-  set("--mora-grain-opacity", String(bounded(materials.modalGlass.grainOpacity, 0, 0.05, 0.03)));
-  set("--mora-specular-opacity", String(bounded(materials.modalGlass.specularOpacity, 0, 0.25, 0.12)));
-  set("--mora-radius-window", bounded(shape.windowRadius, 4, 8, 6) + "px");
-  set("--mora-radius-card", bounded(shape.cardRadius, 4, 8, 6) + "px");
-  set("--mora-radius-control", bounded(shape.controlRadius, 4, 8, 4) + "px");
-  set("--motion-fast", bounded(motion.fastMs, 0, 300, 120) + "ms");
-  set("--motion-standard", bounded(motion.standardMs, 0, 300, 180) + "ms");
-  set("--motion-spatial", bounded(motion.spatialMs, 0, 300, 220) + "ms");
-  set("--motion-emphasis", bounded(motion.emphasisMs, 0, 300, 280) + "ms");
-  set("--ease-spring", motion.easing.spring);
-  set("--ease-snappy", motion.easing.snappy);
-  set("--ease-strict", motion.easing.strict);
+  for (const [token, key] of Object.entries({
+    "--mora-canvas":"canvas", "--mora-page":"page", "--mora-surface":"surface",
+    "--mora-elevated":"elevated", "--mora-text":"text", "--mora-secondary":"secondary",
+    "--mora-muted":"muted", "--mora-brand":"brand", "--mora-brand-hover":"brandHover",
+    "--mora-on-brand":"onBrand", "--mora-secondary-accent":"secondaryAccent",
+    "--mora-border":"border", "--mora-selection":"selection",
+    "--mora-selection-text":"selectionText", "--mora-focus":"focus",
+    "--mora-success":"success", "--mora-warning":"warning",
+    "--mora-danger":"danger", "--mora-info":"info", "--line":"border",
+    "--ink":"text", "--muted":"muted", "--panel":"panel"
+  })) set(token, palette[key] || (key === "secondaryAccent" ? palette.brand : ""));
+  set("--mora-radius-window", bounded(themeDocument.shape.windowRadius, 8, 24, 16) + "px");
+  set("--mora-radius-card", bounded(themeDocument.shape.cardRadius, 6, 20, 12) + "px");
+  set("--mora-radius-control", bounded(themeDocument.shape.controlRadius, 4, 16, 8) + "px");
+  set("--motion-fast", bounded(themeDocument.motion.fastMs, 0, 240, 120) + "ms");
+  set("--motion-standard", bounded(themeDocument.motion.standardMs, 0, 320, 180) + "ms");
+  set("--motion-spatial", bounded(themeDocument.motion.spatialMs, 0, 400, 240) + "ms");
+  const blur = preferences.appearance.reducedTransparency ? 0 :
+    bounded(themeDocument.materials?.backdropBlurPx, 0, 28, 16);
+  set("--mora-backdrop-blur", blur + "px");
+  return true;
 }
+
 async function loadThemeDocument() {
   try {
     const response = await fetch("./theme.json", { cache: "no-cache", credentials: "same-origin" });
     if (!response.ok) return;
-    applyThemeDocument(await response.json());
+    const themeDocument = await response.json();
+    if (applyThemeDocument(themeDocument)) moraThemeDocument = themeDocument;
   } catch {
-    /* Built-in CSS tokens remain available for file:// and offline previews. */
+    /* Built-in CSS tokens remain available offline and in static previews. */
   }
 }
 function prefersReducedMotion() {
@@ -223,10 +209,14 @@ function prefersReducedMotion() {
      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 function applyPreferences() {
-  document.documentElement.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
-  document.documentElement.dataset.theme = "dak";
+  const root = document.documentElement;
+  root.dataset.theme = preferences.appearance.theme === "light" ? "light" : "dark";
+  root.classList.toggle("reduce-motion", preferences.appearance.reducedMotion);
+  root.classList.toggle("reduce-transparency", preferences.appearance.reducedTransparency);
+  root.dataset.density = preferences.appearance.density;
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   root.dataset.powerProfile = preferences.powerProfile;
+  if (moraThemeDocument) applyThemeDocument(moraThemeDocument);
 }
 
 function persistPreferences() {
@@ -340,6 +330,11 @@ function updateWorkspacePanel() {
   });
   panel.querySelectorAll("[data-density]").forEach((button) => {
     const active = button.dataset.density === preferences.appearance.density;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  panel.querySelectorAll("[data-theme-mode]").forEach((button) => {
+    const active = button.dataset.themeMode === preferences.appearance.theme;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   });
@@ -575,7 +570,7 @@ function commonsPanelMarkup() {
         '<p class="jora-copy">Jora строит несколько графов с разными способами соединения модулей. Жёсткие зависимости остаются ацикличными; обратные события допускаются только через асинхронную шину.</p>' +
       '</fieldset>' +
       '<div class="jora-actions"><button class="action-button" type="button" data-action="jora-compose">Сформировать формулу</button><button class="subtle-button" type="button" data-action="jora-export" disabled>Экспортировать JSON</button></div>' +
-      '<div class="jora-preview" data-jora-preview aria-live="polite">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
+      '<div class="jora-preview" data-jora-preview role="status" aria-live="polite" aria-atomic="true">Выберите модули и сформируйте комбинацию. Jora предложит имя и покажет итоговую формулу.</div>' +
       '<p class="jora-footnote">Экспорт создаёт запрос для локальной сборки. Браузерная Mora не запускает процессы на компьютере и не устанавливает приложения самостоятельно.</p>' +
       '<p class="jora-command">duckos jora build ./jora-request.json ./Jora</p>' +
     '</section>' +
@@ -901,6 +896,21 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
+    case "klipot":
+      return '<p class="window-kicker">KLIPOT · SECURITY CENTER</p>' +
+        '<h2 class="window-heading">Единый центр защиты</h2>' +
+        '<div class="security-summary"><strong>Одна картина безопасности</strong><span>Антивирус, сетевой экран, аудит и доверие к компонентам.</span></div>' +
+        '<div class="device-list">' +
+        '<div class="device-row"><span class="device-symbol">◈</span><div class="device-copy"><strong>Endpoint antivirus</strong><span>Microsoft Defender / ClamAV · локальный статус и сканирование</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">⌁</span><div class="device-copy"><strong>Firewall</strong><span>Windows Firewall / UFW / firewalld / nftables / PF</span></div><span class="device-state">HOST</span></div>' +
+        '<div class="device-row"><span class="device-symbol">◇</span><div class="device-copy"><strong>Beelzebul · BAV</strong><span>66-rule audit, Java Guard и отчёты сканеров</span></div><span class="device-state">REPORT</span></div>' +
+        '<div class="device-row"><span class="device-symbol">▣</span><div class="device-copy"><strong>OPlague</strong><span>Инвентаризация устройств, драйверов и подписей</span></div><span class="device-state">REPORT</span></div>' +
+        '</div>' +
+        '<div class="approval-actions"><button class="action-button" data-klipot-copy="python -m klipot status --json">Копировать проверку защиты</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot scan PATH --json">Команда сканирования</button>' +
+        '<button class="subtle-button" data-klipot-copy="python -m klipot ingest bav-report.json beelzebul-report.json oplague-report.json">Свести отчёты модулей</button></div>' +
+        '<p class="window-copy" data-klipot-status>Панель Mora не имеет прямого доступа к защитным службам. Команды запускаются локально через Klipot CLI; PATH и имена отчётов нужно заменить реальными путями.</p>' +
+        '<p class="window-copy">Klipot v1 не меняет правила файервола, не удаляет файлы и не выполняет карантин. Недоступный провайдер остаётся UNKNOWN, а не CLEAR.</p>';
     case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +
@@ -939,6 +949,7 @@ function panelMarkup(appId) {
       return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (currentLocale === "zh-CN" ? "DAK 工作空间" : "Рабочая среда DAK") + '</h2>' +
         '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (currentLocale === "zh-CN" ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
         '<select class="locale-select" data-locale-select aria-label="Interface language"><option value="ru-RU"' + (currentLocale === "ru-RU" ? " selected" : "") + '>Русский</option><option value="zh-CN"' + (currentLocale === "zh-CN" ? " selected" : "") + '>简体中文（普通话）</option></select></div>' +
+        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "外观" : "Внешний вид") + '</strong><span>' + (currentLocale === "zh-CN" ? "MORA Light 或 MORA Dark" : "Единая система MORA: светлая или тёмная тема") + '</span><div class="profile-options"><button type="button" class="profile-option" data-theme-mode="dark" aria-pressed="' + String(preferences.appearance.theme === "dark") + '">MORA Dark</button><button type="button" class="profile-option" data-theme-mode="light" aria-pressed="' + String(preferences.appearance.theme === "light") + '">MORA Light</button></div></div>' +
         '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "资源配置" : "Профиль ресурсов") + '</strong><span>' + (currentLocale === "zh-CN" ? "仅调整桌面偏好，不控制内核调度。" : "Локальная настройка оболочки, не планировщик ядра") + '</span>' +
         '<div class="profile-options">' + profileButton("saver", currentLocale === "zh-CN" ? "节能" : "Экономия") + profileButton("balanced", currentLocale === "zh-CN" ? "均衡" : "Баланс") + profileButton("performance", currentLocale === "zh-CN" ? "性能" : "Производительность") + '</div></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
@@ -948,6 +959,8 @@ function panelMarkup(appId) {
         '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
     case "red-sparrow":
       return redSparrowPanelMarkup();
+    case "continuity":
+      return continuityPanelMarkup();
     case "provenance":
       return '<p class="window-kicker">PROOF · FILE ORIGIN</p><h2 class="window-heading">Проверка файла</h2>' +
         '<p class="window-copy">SHA-256 вычисляется локально в браузере. Это помогает сравнить контрольные суммы, но не подтверждает автора или подлинность содержимого.</p>' +
@@ -1096,6 +1109,7 @@ function openApp(appId) {
   if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
+  if (appId === "continuity") initializeContinuityPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
@@ -1281,15 +1295,31 @@ function downloadConcreteThumpFile(fileName, source, mimeType) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function restoreWindowFocus(closingWindow) {
+  const remaining = Array.from(windowLayer.querySelectorAll(".app-window"))
+    .filter((item) => item !== closingWindow && !item.classList.contains("is-closing"))
+    .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+  const nextWindow = remaining[0];
+  const target = nextWindow
+    ? (nextWindow._lastFocusedElement?.isConnected
+        ? nextWindow._lastFocusedElement
+        : nextWindow.querySelector(".window-close, .window-titlebar"))
+    : closingWindow._launchTarget;
+  if (target?.isConnected && typeof target.focus === "function") {
+    target.focus({ preventScroll: true });
+  }
+}
+
 function closeWindow(appWindow) {
   if (!appWindow || appWindow.classList.contains("is-closing")) return;
+  appWindow.setAttribute("aria-hidden", "true");
+  restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
     appWindow.remove();
     updateActiveApp();
     return;
   }
   appWindow.classList.add("is-closing");
-  appWindow.setAttribute("aria-hidden", "true");
   const finishClose = (event) => {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
@@ -1630,6 +1660,35 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const klipotCopy = event.target.closest("[data-klipot-copy]");
+  if (klipotCopy) {
+    const command = klipotCopy.dataset.klipotCopy;
+    const status = klipotCopy.closest(".app-window")?.querySelector("[data-klipot-status]");
+    const copyFallback = () => {
+      const field = document.createElement("textarea");
+      field.value = command;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    };
+    const copied = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(command).catch(copyFallback)
+      : Promise.resolve().then(copyFallback);
+    copied.then(() => {
+      if (status) status.textContent = "Команда скопирована. Выполните её в терминале на компьютере с установленным Klipot.";
+      showToast("Команда Klipot скопирована");
+    }).catch(() => {
+      if (status) status.textContent = "Не удалось скопировать. Команда: " + command;
+      showToast("Скопируйте команду вручную");
+    });
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
@@ -2004,6 +2063,13 @@ document.addEventListener("input", (event) => {
   if (valueLabel) valueLabel.textContent = range.value + "%";
 });
 
+windowLayer.addEventListener("focusin", (event) => {
+  const appWindow = event.target.closest(".app-window");
+  if (appWindow && !appWindow.classList.contains("is-closing")) {
+    appWindow._lastFocusedElement = event.target;
+  }
+});
+
 windowLayer.addEventListener("pointerdown", (event) => {
   const appWindow = event.target.closest(".app-window");
   if (!appWindow) return;
@@ -2036,10 +2102,12 @@ windowLayer.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !bladeDetails.open) {
-    closeTopWindow();
+  if (event.key !== "Escape") return;
+  if (bladeDetails.open) {
+    closeBladeDetails();
+    return;
   }
-  if (event.key === "Escape") closeTopWindow();
+  closeTopWindow();
 });
 
 
@@ -2125,8 +2193,21 @@ document.addEventListener("click", (event) => {
     if (nextDensity !== "comfortable" && nextDensity !== "compact") return;
     preferences.appearance.density = nextDensity;
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast(nextDensity === "compact" ? "Компактная плотность включена" : "Комфортная плотность включена");
+    return;
+  }
+
+  const themeMode = event.target.closest("[data-theme-mode]");
+  if (themeMode) {
+    const mode = themeMode.dataset.themeMode;
+    if (mode !== "dark" && mode !== "light") return;
+    preferences.appearance.theme = mode;
+    persistPreferences();
+    applyPreferences();
+    updateWorkspacePanel();
+    showToast(mode === "dark" ? "MORA Dark включена" : "MORA Light включена");
     return;
   }
 
@@ -2142,6 +2223,7 @@ document.addEventListener("click", (event) => {
       return;
     }
     persistPreferences();
+    applyPreferences();
     updateWorkspacePanel();
     showToast("Настройки рабочего пространства сохранены");
     return;
@@ -2171,6 +2253,7 @@ document.addEventListener("click", (event) => {
       }
       preferences = normalizePreferences(snapshot.preferences);
       persistPreferences();
+      applyPreferences();
       updateSecurityPanel();
       updateWorkspacePanel();
       setRecoveryStatus("Настройки DAK восстановлены из точки от " + new Date(snapshot.createdAt).toLocaleString("ru-RU"));
@@ -2258,7 +2341,6 @@ void loadThemeDocument();
 updateClock();
 window.setInterval(updateClock, 1000);
 updateActiveApp();
-initializeMoraCategories();
 
 if ("serviceWorker" in navigator &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

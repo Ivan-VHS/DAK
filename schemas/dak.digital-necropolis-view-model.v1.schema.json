@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/dak.digital-necropolis-view-model.v1.schema.json",
+  "title": "DAK Digital Necropolis View Model v1",
+  "description": "Validated presentation contract emitted by Reaper and consumed by the authenticated native DAK shell.",
+  "type": "array",
+  "minItems": 9,
+  "maxItems": 9,
+  "prefixItems": [
+    {
+      "const": "dak.digital-necropolis.view.v1"
+    },
+    {
+      "type": "string",
+      "enum": [
+        "dashboard",
+        "capsules",
+        "capsule_detail",
+        "ingest",
+        "integrity",
+        "recovery",
+        "workers",
+        "retention",
+        "audit"
+      ]
+    },
+    {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {
+          "enum": [
+            "desktop",
+            "desktop-touch",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "enum": [
+            "side-rail",
+            "adaptive-rail",
+            "compact-rail",
+            "bottom-navigation"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 56
+        },
+        {
+          "type": "integer",
+          "minimum": 750,
+          "maximum": 2000
+        },
+        {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 24
+        }
+      ],
+      "items": false
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,63}$"
+      }
+    },
+    {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,63}$"
+      }
+    },
+    {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "heading",
+          "main",
+          "navigation",
+          "status",
+          "alert",
+          "complementary",
+          "contentinfo",
+          "search"
+        ]
+      }
+    },
+    {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "keyboard-navigation",
+          "visible-focus",
+          "reduced-motion",
+          "text-scale",
+          "high-contrast",
+          "screen-reader-labels",
+          "large-touch-targets",
+          "safe-area-insets"
+        ]
+      }
+    }
+  ],
+  "items": false
+}

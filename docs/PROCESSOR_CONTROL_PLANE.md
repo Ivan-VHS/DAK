@@ -1,13 +1,13 @@
 # DAK Processor Control Plane v1
 
-**Status:** Reaper policy contracts plus a bounded native C11 scheduler, x86_64 CPU probe and general-register context-switch primitive. Stage 1 ISO has passed QEMU BIOS and UEFI boot checks; boot initializes and probes only BSP 0. It still does not run a preemptive or SMP scheduler.  
+**Status:** DAK-owned Reaper-language policy contracts, a bounded native C11 scheduler, x86_64 CPU probe, general-register context-switch primitive, and the migrated processor-control validation library. Stage 1 ISO has passed QEMU BIOS and UEFI boot checks; boot initializes and probes only BSP 0. It still does not run a preemptive or SMP scheduler.  
 **Primary target:** x86_64, Intel and AMD. Elbrus remains a compatibility track, not a claimed boot target.
 
 ## Scope
 
 DAK's processor control plane covers inventory, topology, execution blocks, CPU/core lifecycle, AP startup prerequisites, SMT, threads, affinity, preemption policy, scheduling, interrupts, local timers, cache/NUMA locality, power and thermal policy, PMU, virtualization, security and microcode provenance, debugging, verification, revision control, live update, rollback, telemetry and replay.
 
-The Reaper policy is `duckos/kernel/processor.rpr`, with `duckos/kernel/processor_tests.rpr` as its fixture. Native C11 scheduling is in `kernel/processor/scheduler.[ch]`.
+DAK owns the policy sources. CPU placement is defined by `policy/specs/kernel/processor.rpr`; the extended processor-control contract is `kernel/processor/processor_control.rpr`; the reliability/RAS model is `kernel/processor/reliability_core_v1.rpr`. Their fixtures are `examples/processor-control.rpr` and `examples/processor-reliability.rpr`. Reaper is the pinned language/toolchain used to validate and execute these DAK-owned modules. Native C11 scheduling remains in `kernel/processor/scheduler.[ch]`.
 
 ## Native code added
 
@@ -24,17 +24,17 @@ The C11 scheduler provides a fixed-capacity kernel-side data model for up to 64 
 - bounded tick accounting and a reschedule-pending signal;
 - CPU drain/offline checks which reject outstanding critical sections and threads pinned exclusively to the retiring CPU;
 - topology generation increments on successful CPU release;
-- cooperative context dispatch through `duckos_scheduler_switch`, which saves the outgoing thread's stack pointer and selects the next eligible saved context;
+- cooperative context dispatch through `dak_scheduler_switch`, which saves the outgoing thread's stack pointer and selects the next eligible saved context;
 - an idle-context handoff, allowing a blocked or exited thread to return to its previously saved idle call frame.
 
 The scheduler is a bounded native core, not yet a production preemptive SMP scheduler. It still needs per-CPU run queues, inter-processor interrupts, work stealing/load balancing, an interrupt-safe timer entry, wait/wake queues, priority inheritance and integration into the booted runtime.
 
 ### x86_64 architecture helpers
 
-- `kernel/arch/x86_64/cpu.[ch]` probes CPUID vendor/family/model/stepping, logical/core counts and feature bits, including the advertised MCE and MCA capabilities (CPUID leaf 1 EDX bits 7 and 14). These bits report availability only; DuckOS does not yet read machine-check MSRs or handle recoverable machine-check records. AVX/AVX2/AVX-512 are reported only when OSXSAVE and the required XCR0 state are present.
+- `kernel/arch/x86_64/cpu.[ch]` probes CPUID vendor/family/model/stepping, logical/core counts and feature bits, including the advertised MCE and MCA capabilities (CPUID leaf 1 EDX bits 7 and 14). These bits report availability only; DAK does not yet read machine-check MSRs or handle recoverable machine-check records. AVX/AVX2/AVX-512 are reported only when OSXSAVE and the required XCR0 state are present.
 - `kernel/arch/x86_64/context.[ch]` builds a bounded initial thread stack frame with a System V entry-stack alignment and an explicit initial RFLAGS value.
 - `kernel/arch/x86_64/context.S` provides a real x86_64 context-switch primitive, saving/restoring the ABI-preserved integer registers, RFLAGS and stack pointer.
-- `duckos_x86_64_scheduler_platform` supplies the x86_64 scheduler callbacks for interrupt save/restore and the assembly context switch. Its interrupt helpers are privileged and are intended for ring 0 only.
+- `dak_x86_64_scheduler_platform` supplies the x86_64 scheduler callbacks for interrupt save/restore and the assembly context switch. Its interrupt helpers are privileged and are intended for ring 0 only.
 - Hosted C tests exercise scheduler admission, topology generations, selection, drain and the assembly context-switch primitive.
 - The Stage 1 ISO build script compiles and links the scheduler, CPU probe and context-switch objects. The bootstrap path initializes the bounded scheduler for BSP 0 and prints the read-only CPUID profile. QEMU validated the produced Stage 1 image through both BIOS and UEFI; this is boot validation, not SMP qualification. CMake exposes a native processor runtime target and corresponding tests.
 
@@ -42,7 +42,7 @@ The context-switch primitive is integer-register + RFLAGS v1. It does not yet sa
 
 ## Processor ownership
 
-Reaper defines the policy vocabulary and validates descriptors. DAK's native architecture layer owns privileged operations: CPUID and future MSR access, local APIC setup, AP trampoline/SIPI, per-CPU stacks and data, context switch, interrupt routing, TSC/deadline timers, PMU and platform power controls. Pytyliki owns host-side processor discovery and measurements; it is not the DAK kernel driver.
+DAK-owned Reaper modules define the policy vocabulary and validate descriptors. DAK's native architecture layer owns privileged operations: CPUID and future MSR access, local APIC setup, AP trampoline/SIPI, per-CPU stacks and data, context switch, interrupt routing, TSC/deadline timers, PMU and platform power controls. Pytyliki owns host-side processor discovery and measurements; it is not the DAK kernel driver.
 
 A policy decision is not an instruction to execute. A native backend must check the same target, generation, privilege and capability again at the point of use.
 

@@ -4,6 +4,12 @@
 **Product:** Dak operating-system foundation; Mora has a browser reference preview and a host-native Qt 6 Widgets desktop application.  
 **Source of truth:** native source, Reaper contracts, tests, CMake targets, CI and the versioned system-capability profile.
 
+## DAK Gaming Experience 133
+
+The gaming feature programme is specified in [DAK Gaming Experience 133](DAK_GAMING_EXPERIENCE_133.md). It consolidates Nobara-inspired setup/runtime ergonomics and Bazzite-inspired deployment/recovery behavior into DAK-owned services. The catalogue contains exactly 133 numbered functions across library/launch, compatibility, graphics, performance, input, audio/capture, package/update/recovery, security/network and handheld/HTPC.
+
+P0 adds a strict profile schema, safe default, Reaper policy validation, policy tests and a local MORA Gaming Center preference panel. These are contracts and user-level preferences, not a kernel gaming stack. P1–P4 remain gated on native DAK process/session services, filesystem/package lifecycle, graphics/compositor, device/driver, audio/input, signed image and recovery enforcement.
+
 ## Product maturity contract
 
 Dak currently combines three distinct surfaces. They must never be conflated:
