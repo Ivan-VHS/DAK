@@ -1,0 +1,405 @@
+#include "blackline_shell.hpp"
+#include "blackline_shell_helpers.hpp"
+
+#include "native_apps.hpp"
+#include "blackline_desktop_profiles.h"
+
+#include <QAbstractButton>
+#include <QApplication>
+#include <QDir>
+#include <QFont>
+#include <QKeySequence>
+#include <QButtonGroup>
+#include <QBoxLayout>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDateTime>
+#include <QDialog>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QFormLayout>
+#include <QFrame>
+#include <QGridLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QShortcut>
+#include <QSignalBlocker>
+#include <QStyle>
+#include <QTextCursor>
+#include <QSettings>
+#include <QStorageInfo>
+#include <QStackedWidget>
+#include <QStringList>
+#include <QSysInfo>
+#include <QThread>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <QWidget>
+#include <QProcess>
+#include <QScreen>
+#include <QGuiApplication>
+
+#include <algorithm>
+#include <utility>
+
+
+using namespace blackline_ui;
+
+BlacklineShellWindow::BlacklineShellWindow(
+    ApplicationCatalog catalog,
+    dak_global_state_store *continuumStore,
+    QWidget *parent)
+    : QMainWindow(parent),
+      catalog_(std::move(catalog)),
+      launcher_(catalog_.rootPath(), this),
+      continuumStore_(continuumStore)
+{
+    setWindowTitle(QStringLiteral("DAK OS // BLACKLINE"));
+    resize(1600, 960);
+    setMinimumSize(1080, 720);
+    setWindowFlag(Qt::Window, true);
+    buildUi();
+
+    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+    activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
+    applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("mora-home")).toString(), false);
+    refreshSystemFacts();
+    refreshNotifications();
+
+    auto *timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, [this] {
+        if (clock_ != nullptr) {
+            clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
+        }
+        refreshSystemFacts();
+    });
+    timer->start(1000);
+    if (clock_ != nullptr) {
+        clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
+    }
+}
+
+void BlacklineShellWindow::buildUi()
+{
+    auto *root = new QWidget(this);
+    root_ = root;
+    root->setObjectName(QStringLiteral("blacklineRoot"));
+    auto *rootLayout = new QHBoxLayout(root);
+    rootLayout->setContentsMargins(12, 12, 12, 12);
+    rootLayout->setSpacing(12);
+
+    auto *sidebar = new QFrame(root);
+    sidebar_ = sidebar;
+    sidebar->setObjectName(QStringLiteral("blacklineSidebar"));
+    sidebar->setMinimumWidth(190);
+    sidebar->setMaximumWidth(232);
+    auto *sidebarLayout = new QVBoxLayout(sidebar);
+    sidebarLayout->setContentsMargins(12, 14, 12, 14);
+    sidebarLayout->setSpacing(8);
+
+    auto *brand = new QLabel(QStringLiteral("DAK OS\nBLACKLINE"), sidebar);
+    brand->setObjectName(QStringLiteral("brandMark"));
+    brand->setWordWrap(true);
+    sidebarLayout->addWidget(brand);
+    sidebarLayout->addWidget(makeEyebrow(QStringLiteral("NATIVE DESKTOP // v1"), sidebar));
+
+    const QStringList names = {
+        QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
+        QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМА"), QStringLiteral("НАСТРОЙКИ"),
+        QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
+        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ")
+    };
+    navigation_ = new QButtonGroup(this);
+    navigation_->setExclusive(true);
+    for (int index = 0; index < names.size(); ++index) {
+        auto *button = new QPushButton(QStringLiteral("%1  /  %2").arg(index + 1, 2, 10, QLatin1Char('0')).arg(names.at(index)), sidebar);
+        button->setObjectName(QStringLiteral("navButton"));
+        button->setCheckable(true);
+        button->setMinimumHeight(46);
+        navigation_->addButton(button, index);
+        sidebarLayout->addWidget(button);
+        connect(button, &QPushButton::clicked, this, [this, index] { navigateTo(index); });
+    }
+    sidebarLayout->addStretch(1);
+    workspaceStatus_ = new QLabel(sidebar);
+    workspaceStatus_->setObjectName(QStringLiteral("workspaceStatus"));
+    workspaceStatus_->setWordWrap(true);
+    sidebarLayout->addWidget(workspaceStatus_);
+    auto *power = makeAction(QStringLiteral("ЗАВЕРШИТЬ ОБОЛОЧКУ"), sidebar);
+    connect(power, &QPushButton::clicked, this, [this] {
+        const auto answer = QMessageBox::question(this, QStringLiteral("DAK BLACKLINE"),
+            QStringLiteral("Закрыть только окно нативной оболочки DAK? Системное питание компьютера не будет изменено."),
+            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+        if (answer == QMessageBox::Yes) close();
+    });
+    sidebarLayout->addWidget(power);
+
+    auto *content = new QWidget(root);
+    auto *contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(8, 2, 4, 2);
+    contentLayout->setSpacing(10);
+
+    auto *topbar = new QFrame(content);
+    topbar->setObjectName(QStringLiteral("blacklineTopbar"));
+    auto *topbarLayout = new QHBoxLayout(topbar);
+    topbarLayout->setContentsMargins(16, 8, 16, 8);
+    pageTitle_ = new QLabel(QStringLiteral("COMMAND"), topbar);
+    pageTitle_->setObjectName(QStringLiteral("topbarTitle"));
+    topbarLayout->addWidget(pageTitle_);
+    topbarLayout->addStretch(1);
+    profileSelector_ = new QComboBox(topbar);
+    profileSelector_->setObjectName(QStringLiteral("profileSelector"));
+    for (size_t index = 0U; index < dak_blackline_profile_count(); ++index) {
+        const dak_blackline_profile *profile = dak_blackline_profile_at(index);
+        if (profile == nullptr || dak_blackline_profile_validate(profile) != DAK_BLACKLINE_PROFILE_ISSUE_NONE) continue;
+        profileSelector_->addItem(QString::fromUtf8(profile->name), QString::fromUtf8(profile->id));
+    }
+    topbarLayout->addWidget(profileSelector_);
+    clock_ = new QLabel(topbar);
+    clock_->setObjectName(QStringLiteral("clockLabel"));
+    clock_->setMinimumWidth(250);
+    clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    topbarLayout->addWidget(clock_);
+    contentLayout->addWidget(topbar);
+
+    pages_ = new QStackedWidget(content);
+    pages_->setObjectName(QStringLiteral("blacklinePages"));
+    pages_->addWidget(buildHomePage());
+    pages_->addWidget(buildApplicationsPage());
+    pages_->addWidget(buildFilesPage());
+    pages_->addWidget(buildTerminalPage());
+    pages_->addWidget(buildSystemPage());
+    pages_->addWidget(buildSettingsPage());
+    pages_->addWidget(buildStorePage());
+    pages_->addWidget(buildWorkspacesPage());
+    pages_->addWidget(buildNotificationsPage());
+    pages_->addWidget(buildControlPage());
+    contentLayout->addWidget(pages_, 1);
+
+    auto *dock = new QFrame(content);
+    dock_ = dock;
+    dock->setObjectName(QStringLiteral("blacklineDock"));
+    auto *dockLayout = new QHBoxLayout(dock);
+    dockLayout->setContentsMargins(10, 6, 10, 6);
+    dockLayout->setSpacing(8);
+    const QList<QPair<QString, int>> dockEntries = {
+        {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
+        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9}
+    };
+    for (const auto &entry : dockEntries) {
+        auto *button = makeAction(entry.first, dock);
+        button->setMinimumWidth(76);
+        connect(button, &QPushButton::clicked, this, [this, page = entry.second] { navigateTo(page); });
+        dockLayout->addWidget(button);
+    }
+    dockLayout->addStretch(1);
+    status_ = new QLabel(QStringLiteral("LOCAL SHELL · SAFE HOST MODE"), dock);
+    status_->setObjectName(QStringLiteral("statusLabel"));
+    dockLayout->addWidget(status_);
+    contentLayout->addWidget(dock);
+
+    rootLayout->addWidget(sidebar);
+    rootLayout->addWidget(content, 1);
+    setCentralWidget(root);
+
+    connect(profileSelector_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        if (index < 0) return;
+        applyProfile(profileSelector_->itemData(index).toString());
+    });
+
+    auto *fullscreen = new QShortcut(QKeySequence(Qt::Key_F11), this);
+    connect(fullscreen, &QShortcut::activated, this, [this] {
+        isFullScreen() ? showMaximized() : showFullScreen();
+    });
+    auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(palette, &QShortcut::activated, this, [this] {
+        navigateTo(1);
+        if (applicationSearch_ != nullptr) {
+            applicationSearch_->setFocus(Qt::ShortcutFocusReason);
+            applicationSearch_->selectAll();
+        }
+    });
+    for (int index = 0; index < 9; ++index) {
+        auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
+        connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
+    }
+}
+
+void BlacklineShellWindow::navigateTo(int index)
+{
+    if (pages_ == nullptr || index < 0 || index >= pages_->count()) return;
+    pages_->setCurrentIndex(index);
+    if (navigation_ != nullptr) {
+        if (QAbstractButton *button = navigation_->button(index)) button->setChecked(true);
+    }
+    static const QStringList titles = {
+        QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
+        QStringLiteral("TERMINAL"), QStringLiteral("SYSTEM"), QStringLiteral("SETTINGS"),
+        QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
+        QStringLiteral("CONTROL")
+    };
+    if (pageTitle_ != nullptr) pageTitle_->setText(titles.at(index));
+    if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
+}
+
+void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
+{
+    const QByteArray id = profileId.toUtf8();
+    const dak_blackline_profile *profile = dak_blackline_profile_find(id.constData());
+    if (profile == nullptr || dak_blackline_profile_validate(profile) != DAK_BLACKLINE_PROFILE_ISSUE_NONE) {
+        profile = dak_blackline_profile_at(0U);
+    }
+    if (profile == nullptr) return;
+
+    activeProfileId_ = QString::fromUtf8(profile->id);
+    const QString background = colorHex(profile->background);
+    const QString surface = colorHex(profile->surface);
+    const QString raised = colorHex(profile->raised);
+    const QString text = colorHex(profile->text);
+    const QString secondary = colorHex(profile->secondary);
+    const QString accent = colorHex(profile->accent);
+    const QString onAccent = colorHex(profile->on_accent);
+    const QString border = colorHex(profile->border);
+    const QString focus = colorHex(profile->focus);
+    const bool highContrast = QSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"))
+        .value(QStringLiteral("appearance/high-contrast"), false).toBool();
+    const QString resolvedText = highContrast ? QStringLiteral("#FFFFFF") : text;
+    const QString resolvedBorder = highContrast ? focus : border;
+
+    const QString layoutStyle = QString::number(profile->layout);
+    const QString sidebarStyle = QString::number(profile->sidebar_style);
+    const QString dockStyle = QString::number(profile->dock_style);
+    applicationColumns_ = profile->density == 0U ? 4 : (profile->density == 1U ? 3 : 2);
+    QSettings appearance(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+    bool scaleOk = false;
+    const int scalePercent = appearance.value(QStringLiteral("appearance/scale"), QStringLiteral("100%"))
+        .toString().remove(QLatin1Char('%')).toInt(&scaleOk);
+    const int fontSizePx = scaleOk ? qBound(11, (13 * qBound(80, scalePercent, 150) + 50) / 100, 20) : 13;
+    const bool reducedMotion = appearance.value(QStringLiteral("appearance/reduced-motion"), true).toBool();
+    if (root_ != nullptr) root_->setProperty("reducedMotion", reducedMotion);
+
+    if (root_ != nullptr) root_->setProperty("profileLayout", layoutStyle);
+    if (sidebar_ != nullptr) {
+        sidebar_->setProperty("sidebarStyle", sidebarStyle);
+        static const int sidebarWidths[] = {190, 156, 176, 148, 156, 156, 196, 180, 168, 184};
+        const size_t widthIndex = profile->sidebar_style <= 9U ? profile->sidebar_style : 1U;
+        sidebar_->setFixedWidth(sidebarWidths[widthIndex]);
+    }
+    if (dock_ != nullptr) {
+        dock_->setProperty("dockStyle", dockStyle);
+        dock_->setVisible(profile->dock_style != 5U);
+        if (auto *dockLayout = qobject_cast<QHBoxLayout *>(dock_->layout())) {
+            dockLayout->setSpacing(profile->dock_style == 2U ? 14 : 8);
+            dockLayout->setDirection((profile->dock_style == 3U || profile->dock_style == 7U)
+                ? QBoxLayout::RightToLeft : QBoxLayout::LeftToRight);
+        }
+    }
+
+    QString stylesheet = QStringLiteral(
+        "QMainWindow, QWidget#blacklineRoot { background:%1; color:%2; }"
+        "QWidget { color:%2; font-size:%12px; }"
+        "QFrame#blacklineSidebar, QFrame#blacklineTopbar, QFrame#blacklineDock { background:%3; border:1px solid %4; border-radius:12px; }"
+        "QFrame#blacklinePanel { background:%3; border:1px solid %4; border-radius:12px; }"
+        "QFrame#blacklinePanel:hover { border-color:%5; }"
+        "QLabel#brandMark { color:%5; font-size:25px; font-weight:900; letter-spacing:1px; }"
+        "QLabel#pageHeading { color:%2; font-size:29px; font-weight:900; letter-spacing:1px; }"
+        "QLabel#heroClock { color:%2; font-size:84px; font-weight:900; }"
+        "QLabel#eyebrow { color:%5; font-size:11px; font-weight:800; letter-spacing:1px; }"
+        "QLabel#panelHeading { color:%5; font-size:13px; font-weight:900; letter-spacing:1px; }"
+        "QLabel#statValue { color:%2; font-size:17px; font-weight:700; }"
+        "QLabel#mutedText, QLabel#statusLabel, QLabel#workspaceStatus { color:%6; }"
+        "QLabel#topbarTitle { color:%2; font-size:16px; font-weight:900; letter-spacing:2px; }"
+        "QLabel#clockLabel { color:%6; font-size:12px; font-weight:700; }"
+        "QLabel#projectLine { color:%2; border-bottom:1px solid %4; padding:8px; }"
+        "QPushButton#navButton { background:%7; color:%2; border:1px solid %4; border-radius:8px; padding:9px; text-align:left; font-weight:700; }"
+        "QPushButton#navButton:hover { border-color:%5; }"
+        "QPushButton#navButton:checked { background:%5; color:%8; border-color:%5; }"
+        "QPushButton#primaryAction { background:%5; color:%8; border:1px solid %5; border-radius:8px; padding:9px 14px; font-weight:900; }"
+        "QPushButton#secondaryAction { background:%7; color:%2; border:1px solid %4; border-radius:8px; padding:9px 14px; font-weight:700; }"
+        "QPushButton:hover { border-color:%9; }"
+        "QLineEdit, QComboBox, QListWidget, QPlainTextEdit { background:%7; color:%2; border:1px solid %4; border-radius:8px; padding:8px; selection-background-color:%5; selection-color:%8; }"
+        "QPlainTextEdit#terminalOutput { background:%10; color:%11; font-family:Consolas, 'Cascadia Mono', monospace; font-size:14px; }"
+        "QScrollArea { border:0; background:transparent; }"
+        "QCheckBox { spacing:10px; padding:8px; }"
+        "QCheckBox::indicator { width:18px; height:18px; }"
+        "QComboBox QAbstractItemView { background:%7; color:%2; selection-background-color:%5; selection-color:%8; }"
+        "QFrame#blacklineSidebar[sidebarStyle=\"2\"] { border-right:3px solid %5; border-radius:4px; }"
+        "QFrame#blacklineSidebar[sidebarStyle=\"5\"] { border-left:3px solid %5; border-radius:2px; }"
+        "QFrame#blacklineDock[dockStyle=\"2\"] { border-radius:22px; margin-left:40px; margin-right:40px; }"
+        "QFrame#blacklineDock[dockStyle=\"3\"] { border-top:2px solid %5; border-radius:3px; }"
+        "QFrame#blacklineDock[dockStyle=\"7\"] { border-bottom:3px solid %5; border-radius:3px; }"
+        "QWidget#blacklineRoot[profileLayout=\"3\"] QLabel#pageHeading { font-size:36px; letter-spacing:2px; }"
+        "QWidget#blacklineRoot[profileLayout=\"4\"] QFrame#blacklinePanel { border-radius:2px; }"
+        "QWidget#blacklineRoot[profileLayout=\"5\"] QFrame#blacklinePanel { border-radius:5px; }"
+        "QWidget#blacklineRoot[profileLayout=\"6\"] QLabel#pageHeading { font-size:34px; letter-spacing:3px; }"
+        "QWidget#blacklineRoot[profileLayout=\"7\"] QFrame#blacklinePanel { border-radius:3px; }"
+        "QWidget#blacklineRoot[profileLayout=\"8\"] QPlainTextEdit#terminalOutput { border:2px solid %5; }"
+        "QWidget#blacklineRoot[profileLayout=\"10\"] QFrame#blacklinePanel { border-left:3px solid %5; }"
+    );
+    stylesheet = stylesheet.arg(background).arg(resolvedText).arg(surface).arg(resolvedBorder)
+        .arg(accent).arg(secondary).arg(raised).arg(onAccent).arg(focus)
+        .arg(QStringLiteral("#050607")).arg(QStringLiteral("#E7EDF0")).arg(fontSizePx);
+    setStyleSheet(stylesheet);
+
+    if (profileSelector_ != nullptr) {
+        const int index = profileSelector_->findData(activeProfileId_);
+        if (index >= 0 && profileSelector_->currentIndex() != index) {
+            const QSignalBlocker blocker(profileSelector_);
+            profileSelector_->setCurrentIndex(index);
+        }
+    }
+    if (persist) {
+        QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+        settings.setValue(QStringLiteral("appearance/profile"), activeProfileId_);
+        settings.sync();
+        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)));
+    }
+    if (applicationCategory_ != nullptr) {
+        const QString category = profile->layout == DAK_BLACKLINE_LAYOUT_STUDIO
+            ? QStringLiteral("Multimedia")
+            : (profile->layout == DAK_BLACKLINE_LAYOUT_GAMING ? QStringLiteral("Games") : QStringLiteral("Все приложения"));
+        const int categoryIndex = applicationCategory_->findText(category);
+        if (categoryIndex >= 0) applicationCategory_->setCurrentIndex(categoryIndex);
+    }
+    switch (profile->layout) {
+    case DAK_BLACKLINE_LAYOUT_HOME:
+    case DAK_BLACKLINE_LAYOUT_CINEMATIC:
+        navigateTo(0);
+        break;
+    case DAK_BLACKLINE_LAYOUT_LAUNCHER:
+        navigateTo(1);
+        break;
+    case DAK_BLACKLINE_LAYOUT_TIMELINE:
+        navigateTo(8);
+        break;
+    case DAK_BLACKLINE_LAYOUT_GRID:
+        navigateTo(4);
+        break;
+    case DAK_BLACKLINE_LAYOUT_MINIMAL:
+    case DAK_BLACKLINE_LAYOUT_CONSOLE:
+        navigateTo(3);
+        break;
+    case DAK_BLACKLINE_LAYOUT_STUDIO:
+    case DAK_BLACKLINE_LAYOUT_GAMING:
+        navigateTo(1);
+        break;
+    case DAK_BLACKLINE_LAYOUT_CONTROL:
+        navigateTo(9);
+        break;
+    default:
+        navigateTo(0);
+        break;
+    }
+    rebuildApplicationCards();
+
+    if (status_ != nullptr) {
+        status_->setText(QStringLiteral("PROFILE · %1 · LOCAL SHELL").arg(QString::fromUtf8(profile->name)));
+    }
+}
