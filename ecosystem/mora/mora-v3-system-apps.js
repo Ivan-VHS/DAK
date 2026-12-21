@@ -52,6 +52,11 @@ export function moraV3PanelMarkup(appId) {
           '</strong><p>' + description + '</p><button type="button" class="action-button" data-store-open="' + id +
           '">Открыть</button></article>').join("") +
         '</div><p class="window-copy">Каталог и запуск встроенных панелей доступны. Удалённая загрузка и установка пакетов появятся после подключения подписанного пакетного менеджера DAK.</p>';
+    case "kavun":
+      return '<p class="window-kicker">KAVUN · GALLERY</p><h2 class="window-heading">Ваша фототека</h2>' +
+        '<label class="file-picker">Добавить изображения<input type="file" data-gallery-files accept="image/*" multiple></label>' +
+        '<div class="mora-v3-gallery-grid" data-gallery-grid></div>' +
+        '<p class="extension-status" data-gallery-status>Изображения ещё не выбраны. Оригиналы остаются на устройстве.</p>';
     case "reaper-terminal":
       return '<p class="window-kicker">REAPER TERMINAL · DAK USERLAND</p>' +
         '<h2 class="window-heading">Командная строка</h2>' +
@@ -304,6 +309,8 @@ export function initializeMoraV3Panel(root, appId) {
       root.dispatchEvent(new CustomEvent("mora-v3-open-app", { bubbles: true, detail: { appId: appIdToOpen } }));
     });
   }
+
+  if (appId === "kavun") initializeGallery(root);
 
   if (appId === "reaper-terminal") {
     const form = root.querySelector("[data-terminal-form]");
