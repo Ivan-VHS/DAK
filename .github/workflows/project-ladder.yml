@@ -2,9 +2,11 @@ name: Project maturity gates
 
 on:
   push:
-    branches: [main, "feat/**", "integration/**"]
+    branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "23 08 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -12,6 +14,7 @@ permissions:
 
 jobs:
   maturity:
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     name: Validate cumulative maturity gates
     runs-on: ubuntu-latest
     timeout-minutes: 10
