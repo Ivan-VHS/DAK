@@ -1,4 +1,4 @@
-name: DuckOS compatibility checks
+name: DAK compatibility checks
 
 on:
   pull_request:
