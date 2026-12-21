@@ -431,6 +431,8 @@ static void test_extended_resource_domains_are_valid(void) {
 
 int main(void) {
     test_kernel_only_root_issuance();
+    test_one_shot_consume_composes_reserve_and_commit();
+    test_one_shot_consume_rejects_oversized_actual_before_reserve();
     test_delegation_is_strict_attenuation();
     test_reserve_commit_refund_and_replay();
     test_child_revocation_refunds_only_unused_escrow();
