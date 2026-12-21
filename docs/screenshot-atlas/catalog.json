@@ -13,7 +13,7 @@
       "viewport": "430x932",
       "deviceScaleFactor": 3.1622776601683795,
       "format": "PNG · lossless",
-      "expectedPixels": "1360x2947"
+      "expectedPixels": "1361x2947"
     },
     "pixelMultiplier": 10,
     "resolutionPolicy": "Ten times the total pixel count at unchanged CSS viewport geometry and aspect ratio."
