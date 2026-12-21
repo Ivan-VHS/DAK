@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.16)
+project(duck_everyday_native C)
+
+include(CTest)
+
+add_library(duck_everyday_money STATIC money_core.c)
+target_include_directories(duck_everyday_money PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(duck_everyday_money PUBLIC c_std_11)
+
+if(MSVC)
+  target_compile_options(duck_everyday_money PRIVATE /W4 /WX)
+else()
+  target_compile_options(duck_everyday_money PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+if(BUILD_TESTING)
+  add_executable(duck_everyday_money_tests test_money_core.c)
+  target_link_libraries(duck_everyday_money_tests PRIVATE duck_everyday_money)
+  if(MSVC)
+    target_compile_options(duck_everyday_money_tests PRIVATE /W4 /WX)
+  else()
+    target_compile_options(duck_everyday_money_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME duck_everyday_money_tests COMMAND duck_everyday_money_tests)
+endif()
