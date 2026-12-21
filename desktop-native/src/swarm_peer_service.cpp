@@ -5,6 +5,8 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
+#include <QStringList>
 #include <QJsonDocument>
 #include <QJsonValue>
 #include <QSet>
@@ -20,6 +22,7 @@
 #include <QtEndian>
 
 #include <algorithm>
+#include <cmath>
 
 #ifdef Q_OS_UNIX
 #include <sys/stat.h>
@@ -128,7 +131,6 @@ bool loadIdentity(const QString &certificatePath, const QString &privateKeyPath,
     configuration.setCaCertificates({peerCertificate});
     configuration.setPeerVerifyMode(QSslSocket::VerifyPeer);
     configuration.setPeerVerifyDepth(2);
-    configuration.setSessionTicketEnabled(false);
 
     identity->certificate = certificate;
     identity->privateKey = privateKey;
@@ -208,8 +210,8 @@ protected:
     {
         if (sockets_.size() >= 4) {
             QTcpSocket reject;
-            if (reject.setSocketDescriptor(socketDescriptor)) reject.disconnectFromHost();
-            else ::close(static_cast<int>(socketDescriptor));
+            (void)reject.setSocketDescriptor(socketDescriptor);
+            reject.abort();
             return;
         }
 
@@ -453,8 +455,7 @@ bool MoraSwarmPeerService::sendHandoff(const QString &host, quint16 port,
     }
 
     QByteArray response;
-    while (response.size() < static_cast<qsizetype>(kMaximumFrameBytes + 4u) &&
-        !response.contains('\n')) {
+    while (response.size() < static_cast<qsizetype>(kMaximumFrameBytes + 4u)) {
         if (socket.bytesAvailable() == 0 && !socket.waitForReadyRead(kNetworkTimeoutMs)) break;
         response += socket.readAll();
         /* The frame is length-prefixed; stop once its full declared size arrives. */
