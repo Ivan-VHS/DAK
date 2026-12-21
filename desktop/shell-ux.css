@@ -1,4 +1,4 @@
-#shell{zoom:var(--ux-shell-zoom,1)}.ux-desktop-tools{margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(12,28,46,.72)}.ux-tools-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:var(--muted);font-size:10px;letter-spacing:0.3em}.ux-quiet{border:1px solid var(--line-bright);border-radius:8px;padding:7px 11px;background:rgba(45,115,159,.16);color:var(--text);cursor:pointer}.ux-tools-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.ux-tool{display:flex;flex-direction:column;gap:4px;min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text);text-align:left;cursor:pointer}.ux-tool strong{font-size:10px}.ux-tool small,.ux-muted{color:var(--muted);font-size:10px}.ux-overlay{position:fixed;z-index:2000;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:12vh 18px 18px;background:#0009}.ux-sheet{width:min(720px,100%);max-height:75vh;overflow:auto;border:1px solid #526779;border-radius:18px;padding:17px;background:#091725;color:#edf7ff;box-shadow:0 24px 90px #000b}.ux-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.ux-sheet-head small{font-size:10px;letter-spacing:0.35em;color:#90a8ba}.ux-sheet-head h2{margin:4px 0;font-size:11px}.ux-close{width:34px;height:34px;border:1px solid #455a6d;border-radius:50%;background:#152b40;color:inherit;font-size:11px;cursor:pointer}.ux-search{width:100%;height:48px;border:1px solid #526b80;border-radius:11px;padding:0 14px;background:#06111d;color:inherit;font:inherit}.ux-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.ux-action{min-height:42px;border:1px solid #334b60;border-radius:9px;padding:9px 11px;background:#11283c;color:inherit;text-align:left;cursor:pointer}.ux-empty{color:#9db0bf;padding:12px}.ux-undo{margin-left:12px;border:0;background:transparent;color:#f5c47c;font-weight:800;cursor:pointer}.ux-sheet .ux-action{display:block;width:100%;margin-top:7px}.ux-high-contrast, #shell[data-high-contrast="true"]{--text:#fff;--muted:#fff;--line:rgba(255,255,255,.65)}#shell[data-reduced-motion="true"] *,#shell[data-reduced-motion="true"] *:before,#shell[data-reduced-motion="true"] *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#shell[data-auto-hide-dock="true"] .dock{opacity:0;transform:translate(-50%,18px);pointer-events:none;transition:opacity .18s,transform .18s}#shell[data-auto-hide-dock="true"][data-dock-reveal="true"] .dock{opacity:1;transform:translate(-50%,0);pointer-events:auto}@media(max-width:900px){.ux-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ux-results{grid-template-columns:1fr}}
+#shell{zoom:var(--ux-shell-zoom,1)}.ux-desktop-tools{margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(12,28,46,.72)}.ux-tools-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:var(--muted);font-size:0.75rem;letter-spacing:0.3em}.ux-quiet{border:1px solid var(--line-bright);border-radius:8px;padding:7px 11px;background:rgba(45,115,159,.16);color:var(--text);cursor:pointer}.ux-tools-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.ux-tool{display:flex;flex-direction:column;gap:4px;min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text);text-align:left;cursor:pointer}.ux-tool strong{font-size:0.75rem}.ux-tool small,.ux-muted{color:var(--muted);font-size:0.75rem}.ux-overlay{position:fixed;z-index:2000;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:12vh 18px 18px;background:#0009}.ux-sheet{width:min(720px,100%);max-height:75vh;overflow:auto;border:1px solid #526779;border-radius:18px;padding:17px;background:#091725;color:#edf7ff;box-shadow:0 24px 90px #000b}.ux-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.ux-sheet-head small{font-size:0.75rem;letter-spacing:0.35em;color:#90a8ba}.ux-sheet-head h2{margin:4px 0;font-size:0.75rem}.ux-close{width:34px;height:34px;border:1px solid #455a6d;border-radius:50%;background:#152b40;color:inherit;font-size:0.75rem;cursor:pointer}.ux-search{width:100%;height:48px;border:1px solid #526b80;border-radius:11px;padding:0 14px;background:#06111d;color:inherit;font:inherit}.ux-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.ux-action{min-height:42px;border:1px solid #334b60;border-radius:9px;padding:9px 11px;background:#11283c;color:inherit;text-align:left;cursor:pointer}.ux-empty{color:#9db0bf;padding:12px}.ux-undo{margin-left:12px;border:0;background:transparent;color:#f5c47c;font-weight:800;cursor:pointer}.ux-sheet .ux-action{display:block;width:100%;margin-top:7px}.ux-high-contrast, #shell[data-high-contrast="true"]{--text:#fff;--muted:#fff;--line:rgba(255,255,255,.65)}#shell[data-reduced-motion="true"] *,#shell[data-reduced-motion="true"] *:before,#shell[data-reduced-motion="true"] *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#shell[data-auto-hide-dock="true"] .dock{opacity:0;transform:translate(-50%,18px);pointer-events:none;transition:opacity .18s,transform .18s}#shell[data-auto-hide-dock="true"][data-dock-reveal="true"] .dock{opacity:1;transform:translate(-50%,0);pointer-events:auto}@media(max-width:900px){.ux-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ux-results{grid-template-columns:1fr}}
 
 /* Warm Atelier adapters for the desktop command sheet and UX tools. */
 #shell .ux-desktop-tools { border-color: rgba(92,69,57,.18); background: rgba(251,248,241,.96); }
@@ -31,3 +31,94 @@
 #shell[data-theme="dark"] .ux-action:hover, #shell[data-theme="dark"] .ux-action:focus-visible { border-color: rgba(208,154,133,.4); background: #5C4539; }
 #shell[data-theme="dark"] .ux-empty { color: #BFA690; }
 #shell[data-theme="dark"] .ux-undo { color: #E1DAC8; }
+
+
+
+/* MORA shell UX surfaces — keep command palette aligned with the shell tokens. */
+#shell .ux-desktop-tools {
+  border-color: #34373D;
+  border-radius: 11px;
+  background: #111315;
+}
+#shell .ux-tools-head { color: #D8DADF; }
+#shell .ux-quiet {
+  border-color: #665600;
+  border-radius: 8px;
+  color: #FFD700;
+  background: #1A1C20;
+}
+#shell .ux-tool {
+  border-color: #34373D;
+  border-radius: 9px;
+  color: #F5F5F5;
+  background: #0D0F11;
+}
+#shell .ux-tool:hover,
+#shell .ux-tool:focus-visible,
+#shell .ux-action:hover,
+#shell .ux-action:focus-visible {
+  border-color: #665600;
+  background: #1A1C20;
+}
+#shell .ux-tool small,
+#shell .ux-muted { color: #B8BBC1; }
+#shell .ux-overlay { background: rgba(0, 0, 0, .7); }
+#shell .ux-sheet {
+  border-color: #34373D;
+  border-radius: 13px;
+  color: #F5F5F5;
+  background: #111315;
+  box-shadow: 0 22px 60px rgba(0,0,0,.52);
+}
+#shell .ux-sheet-head small { color: #FFD700; }
+#shell .ux-sheet-head h2 { color: #F5F5F5; }
+#shell .ux-close {
+  border-color: #555B64;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+#shell .ux-search {
+  border-color: #555B64;
+  border-radius: 10px;
+  color: #F5F5F5;
+  background: #050505;
+}
+#shell .ux-search::placeholder { color: #A6A9AF; }
+#shell .ux-action {
+  border-color: #34373D;
+  border-radius: 9px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+#shell .ux-empty { color: #B8BBC1; }
+#shell .ux-undo { color: #FFD700; }
+
+#shell[data-theme="light"] .ux-desktop-tools,
+#shell[data-theme="light"] .ux-sheet {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FFFFFF;
+}
+#shell[data-theme="light"] .ux-tools-head,
+#shell[data-theme="light"] .ux-tool small,
+#shell[data-theme="light"] .ux-muted,
+#shell[data-theme="light"] .ux-empty {
+  color: #4A4A4A;
+}
+#shell[data-theme="light"] .ux-quiet,
+#shell[data-theme="light"] .ux-action,
+#shell[data-theme="light"] .ux-tool,
+#shell[data-theme="light"] .ux-close {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #F4F3EE;
+}
+#shell[data-theme="light"] .ux-sheet-head small,
+#shell[data-theme="light"] .ux-undo { color: #806200; }
+#shell[data-theme="light"] .ux-sheet-head h2 { color: #171717; }
+#shell[data-theme="light"] .ux-search {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FCFCF8;
+}
+#shell[data-theme="light"] .ux-search::placeholder { color: #4A4A4A; }

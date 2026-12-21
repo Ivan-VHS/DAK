@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 NATIVE_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_ROOT="$(cd "$NATIVE_ROOT/.." && pwd)"
@@ -11,6 +11,16 @@ trap 'rm -rf "$WORK_ROOT"' EXIT
 LIMINE_DIR="${LIMINE_DIR:-}"
 LIMINE_TOOL="${LIMINE_TOOL:-}"
 BUSYBOX_STATIC="${BUSYBOX_STATIC:-}"
+ISO_PATH="${ISO_PATH:-$BUILD_ROOT/DuckOS-x86_64.iso}"
+
+if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
+    SOURCE_DATE_EPOCH="$(git -C "$REPO_ROOT" log -1 --format=%ct 2>/dev/null || printf '0')"
+fi
+[[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]+$ ]] || {
+    echo "build-iso: SOURCE_DATE_EPOCH must be a non-negative integer" >&2
+    exit 1
+}
+export SOURCE_DATE_EPOCH TZ=UTC LC_ALL=C
 
 if [[ -z "$LIMINE_DIR" ]]; then
     echo "build-iso: set LIMINE_DIR to the directory containing Limine boot assets" >&2
@@ -55,12 +65,12 @@ make -C "$NATIVE_ROOT/kernel" CC=clang LD=ld.lld
 
 rm -rf "$STAGING"
 mkdir -p "$BUILD_ROOT" "$STAGING/boot/EFI/BOOT"
-cp "$NATIVE_ROOT/kernel/build/kernel.elf" "$STAGING/boot/kernel.elf"
-cp "$LIMINE_DIR/limine-bios.sys" "$STAGING/boot/limine-bios.sys"
-cp "$LIMINE_DIR/limine-bios-cd.bin" "$STAGING/boot/limine-bios-cd.bin"
-cp "$LIMINE_DIR/limine-uefi-cd.bin" "$STAGING/boot/limine-uefi-cd.bin"
-cp "$EFI_BINARY" "$STAGING/boot/EFI/BOOT/BOOTX64.EFI"
-cp "$NATIVE_ROOT/boot/limine.conf" "$STAGING/limine.conf"
+install -m 0644 "$NATIVE_ROOT/kernel/build/kernel.elf" "$STAGING/boot/kernel.elf"
+install -m 0644 "$LIMINE_DIR/limine-bios.sys" "$STAGING/boot/limine-bios.sys"
+install -m 0644 "$LIMINE_DIR/limine-bios-cd.bin" "$STAGING/boot/limine-bios-cd.bin"
+install -m 0644 "$LIMINE_DIR/limine-uefi-cd.bin" "$STAGING/boot/limine-uefi-cd.bin"
+install -m 0644 "$EFI_BINARY" "$STAGING/boot/EFI/BOOT/BOOTX64.EFI"
+install -m 0644 "$NATIVE_ROOT/boot/limine.conf" "$STAGING/limine.conf"
 
 INITRAMFS_ROOT="$WORK_ROOT/initramfs"
 mkdir -p "$INITRAMFS_ROOT"
@@ -80,11 +90,16 @@ python3 "$NATIVE_ROOT/initramfs/mkinitramfs.py" \
     --root "$INITRAMFS_ROOT" \
     --output "$STAGING/boot/initramfs.cpio"
 
-ISO_PATH="$BUILD_ROOT/DuckOS-x86_64.iso"
+# Normalize metadata so xorriso sees a stable input tree on repeated builds.
+find "$STAGING" -type d -exec chmod 0755 {} +
+find "$STAGING" -type f -exec chmod 0644 {} +
+find "$STAGING" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+
 mkdir -p "$(dirname "$ISO_PATH")"
+rm -f "$ISO_PATH"
 
 xorriso -as mkisofs \
-    -R -r -J -hfsplus -apm-block-size 2048 \
+    -R -r -J -V DUCKOS_BOOT \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
     --efi-boot boot/limine-uefi-cd.bin \
@@ -92,4 +107,10 @@ xorriso -as mkisofs \
     "$STAGING" -o "$ISO_PATH"
 
 "$LIMINE_TOOL" bios-install "$ISO_PATH"
-echo "created $ISO_PATH"
+
+[[ -s "$ISO_PATH" ]] || {
+    echo "build-iso: xorriso did not produce a non-empty ISO" >&2
+    exit 1
+}
+printf 'created %s (%s bytes; SOURCE_DATE_EPOCH=%s)\n' \
+    "$ISO_PATH" "$(stat -c '%s' "$ISO_PATH")" "$SOURCE_DATE_EPOCH"
