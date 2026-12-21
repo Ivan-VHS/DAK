@@ -9,7 +9,7 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "duckos/**"
+      - "dak/**"
       - "mora/**"
       - "tests/**"
   push:
@@ -21,7 +21,7 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "duckos/**"
+      - "dak/**"
       - "mora/**"
       - "tests/**"
   workflow_dispatch:

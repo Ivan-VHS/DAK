@@ -32,7 +32,7 @@ QString cardStyle()
         "QFrame#appCard { background:#111111; border:1px solid #383838; border-radius:12px; }"
         "QFrame#appCard:hover { border:1px solid #ffd400; background:#181818; }"
         "QLabel#appName { color:#f3f3f3; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#b7b7b7; font-size:11px; }"
+        "QLabel#appState { color:#b7b7b7; font-size:12px; }"
         "QPushButton#launchButton { background:#ffd400; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
 }
 }
@@ -63,7 +63,7 @@ void DesktopWindow::buildUi()
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
     brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#ffd400;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
-    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#b7b7b7;"));
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:12px; color:#b7b7b7;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#dddddd;"));
@@ -75,7 +75,7 @@ void DesktopWindow::buildUi()
     layout->addLayout(top);
 
     auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#f5f5f5;"));
+    headline->setStyleSheet(QStringLiteral("font-size:30px; font-weight:800; color:#f5f5f5;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
     subtitle->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
     layout->addWidget(headline);
@@ -196,8 +196,8 @@ void DesktopWindow::refreshContinuumContext()
 
     const uint64_t sourceTimestampNs =
         static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
-    // The desktop target has no Pytyliki-to-Continuum provider yet. Keep processor
-    // fields UNKNOWN rather than publishing fabricated CPU or memory measurements.
+    (void)dak_continuum_refresh_pytyliki(continuumStore_, sourceTimestampNs);
+
     dak_device_context_v1 context{};
     context.struct_size = static_cast<uint32_t>(sizeof(context));
     context.status = static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE);
@@ -213,7 +213,8 @@ void DesktopWindow::refreshContinuumContext()
     context.hardware_keyboard = hardwareKeyboard ? 1u : 0u;
     context.pointing_device = pointingDevice ? 1u : 0u;
     context.external_display = QGuiApplication::screens().size() > 1 ? 1u : 0u;
-    context.source_timestamp_ns = sourceTimestampNs;
+    context.source_timestamp_ns =
+        static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
 
     const dak_continuum_result published =
         dak_global_state_publish_device(continuumStore_, &context);

@@ -1,16 +1,17 @@
 # Ivan-VHS ecosystem portal
 
-A dependency-free, responsive static website introducing the six public Ivan-VHS repositories and their explicit integration boundaries:
+A dependency-free, responsive static website introducing the six Ivan-VHS repositories and their explicit integration boundaries:
 
-- [DAKOS](https://github.com/Ivan-VHS/DAKOS) — operating-system foundation
+- [DAK](https://github.com/Ivan-VHS/DAK) — operating-system foundation
 - [Reaper](https://github.com/Ivan-VHS/Reaper) — systems language and developer workbench
 - [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) — processor-systems workstation
-- [OPlague](https://github.com/Ivan-VHS/OPlague) — device, driver and gaming workbench
+- [OPlague](https://github.com/Ivan-VHS/OPlague) — device and driver evidence workbench
 - [VentuSample](https://github.com/Ivan-VHS/VentuSample) — procedural audio workstation
+- [Kaskad](https://github.com/Ivan-VHS/Kaskad) — mathematical research corpus
 
 ## Local preview
 
-Open \`index.html\` directly in a modern browser. The page has no build step, package manager, remote font, analytics script or runtime dependency.
+Open `index.html` directly in a modern browser. The page has no build step, package manager, remote font, analytics script or runtime dependency.
 
 ## Languages
 
@@ -18,20 +19,20 @@ The interface supports English, Ukrainian, Russian and Simplified Chinese. The f
 
 ## GitHub Pages
 
-The workflow at \`.github/workflows/portal-pages.yml\` publishes this directory to GitHub Pages when changes reach \`main\`.
+The workflow at `.github/workflows/portal-pages.yml` publishes this directory to GitHub Pages when changes reach `main`.
 
-Before the first deployment, open **DAKOS → Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The expected project-site URL is:
+Before deployment, open **DAK → Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The expected project-site URL is:
 
-\`https://ivan-vhs.github.io/DAKOS/\`
+`https://ivan-vhs.github.io/DAK/`
 
 ## Vercel
 
-The repository-root \`vercel.json\` sets \`portal\` as the static output directory. Import the DAKOS repository in Vercel and deploy from the repository root; no build command or framework is required.
+The repository-root `vercel.json` sets `portal` as the static output directory. Import the DAK repository in Vercel and deploy from the repository root; no build command or framework is required.
 
 ## Unified Flow
 
-The canonical dependency and migration topology lives in [`federation/unified-flow.v1.json`](../federation/unified-flow.v1.json); the accepted package envelope is defined by [`schemas/migration-package.v1.schema.json`](../schemas/migration-package.v1.schema.json). The portal presents the declared topology and maturity boundaries. Live workflow state remains authoritative in each repository's GitHub Actions and is not fabricated as a static dashboard metric.
+The canonical dependency and migration topology lives in [unified-flow.v1.json](../federation/unified-flow.v1.json); the accepted package envelope is defined by [migration-package.v1.schema.json](../schemas/migration-package.v1.schema.json). The portal presents declared topology and maturity boundaries. Live workflow state remains authoritative in each repository's GitHub Actions and is not fabricated as a static dashboard metric.
 
 ## Content policy
 
-The portal describes the repository state documented on their default branches. It distinguishes verified, partial and planned work and does not imply that every project already runs natively inside DAKOS. Repository documentation remains the source of truth.
+The portal describes the state documented on each repository's default branch. It distinguishes verified, partial and planned work and does not imply that every project already runs natively inside DAK. Repository documentation remains the source of truth.

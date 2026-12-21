@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/gaming/dak.arcade-run-report.v1.schema.json",
+  "title": "Duck OS Arcade1B run report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repo",
+    "account",
+    "gameId",
+    "seed",
+    "phase",
+    "loopIndex",
+    "score",
+    "combo",
+    "fuelOrTimer",
+    "p95FrameMs",
+    "p99FrameMs",
+    "taskName",
+    "author",
+    "timestampUtc"
+  ],
+  "properties": {
+    "repo": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "account": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "gameId": { "type": "string", "pattern": "^[0-9]{2}$" },
+    "seed": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "phase": { "enum": ["loopA", "fever", "loopB"] },
+    "loopIndex": { "type": "integer", "minimum": 0 },
+    "score": { "type": "integer" },
+    "combo": { "type": "integer", "minimum": 0 },
+    "fuelOrTimer": { "type": "number", "minimum": 0 },
+    "p95FrameMs": { "type": "number", "minimum": 0 },
+    "p99FrameMs": { "type": "number", "minimum": 0 },
+    "taskName": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "timestampUtc": { "type": "string", "format": "date-time" }
+  }
+}
