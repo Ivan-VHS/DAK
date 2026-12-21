@@ -21,25 +21,66 @@
     "maturity"
   ],
   "properties": {
-    "$schema": { "type": "string", "format": "uri" },
-    "schema": { "const": "mora.workbench.v1" },
-    "version": { "const": 1 },
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
-    "project": { "type": "string", "pattern": "^Ivan-VHS/[A-Za-z0-9._-]+$" },
-    "repository": { "type": "string", "format": "uri" },
-    "display_name": { "type": "string", "minLength": 1, "maxLength": 80 },
-    "summary": { "type": "string", "minLength": 1, "maxLength": 180 },
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schema": {
+      "const": "mora.workbench.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^Ivan-VHS/[A-Za-z0-9._-]+$"
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
     "kind": {
-      "enum": ["research_atlas", "decision_archive", "attention_workspace"]
+      "enum": [
+        "research_atlas",
+        "decision_archive",
+        "attention_workspace",
+        "merge_queue_control_plane",
+        "curriculum_handbook"
+      ]
     },
     "surface": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mode", "entrypoint", "default_view"],
+      "required": [
+        "mode",
+        "entrypoint",
+        "default_view"
+      ],
       "properties": {
-        "mode": { "const": "panel_only" },
-        "entrypoint": { "type": "null" },
-        "default_view": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" }
+        "mode": {
+          "const": "panel_only"
+        },
+        "entrypoint": {
+          "type": "null"
+        },
+        "default_view": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        }
       }
     },
     "theme": {
@@ -54,18 +95,33 @@
         "visual_reference_status"
       ],
       "properties": {
-        "theme_environment": { "const": "MORA_THEME_MODE" },
+        "theme_environment": {
+          "const": "MORA_THEME_MODE"
+        },
         "themes": {
           "type": "array",
-          "items": { "enum": ["dark", "light"] },
+          "items": {
+            "enum": [
+              "dark",
+              "light"
+            ]
+          },
           "minItems": 2,
           "maxItems": 2,
           "uniqueItems": true
         },
-        "inherits_shell_tokens": { "const": true },
-        "supports_reduced_motion": { "const": true },
-        "visual_reference": { "const": "warm_boutique_editorial" },
-        "visual_reference_status": { "const": "design_target_only" }
+        "inherits_shell_tokens": {
+          "const": true
+        },
+        "supports_reduced_motion": {
+          "const": true
+        },
+        "visual_reference": {
+          "const": "warm_boutique_editorial"
+        },
+        "visual_reference_status": {
+          "const": "design_target_only"
+        }
       }
     },
     "policy": {
@@ -79,35 +135,62 @@
         "writes"
       ],
       "properties": {
-        "local_only": { "const": true },
-        "network_access": { "const": false },
-        "external_process_launch": { "const": false },
-        "auto_execute": { "const": false },
+        "local_only": {
+          "const": true
+        },
+        "network_access": {
+          "const": false
+        },
+        "external_process_launch": {
+          "const": false
+        },
+        "auto_execute": {
+          "const": false
+        },
         "writes": {
-          "enum": ["read_only", "explicit_user_action", "transactional_local"]
+          "enum": [
+            "read_only",
+            "explicit_user_action",
+            "transactional_local"
+          ]
         }
       }
     },
     "capabilities": {
       "type": "array",
-      "items": { "type": "string", "minLength": 2, "maxLength": 64 },
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 64
+      },
       "minItems": 1,
       "maxItems": 16,
       "uniqueItems": true
     },
     "constraints": {
       "type": "array",
-      "items": { "type": "string", "minLength": 8, "maxLength": 240 },
+      "items": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 240
+      },
       "minItems": 1,
       "maxItems": 16
     },
     "maturity": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "verification_status"],
+      "required": [
+        "status",
+        "verification_status"
+      ],
       "properties": {
-        "status": { "const": "specified" },
-        "verification_status": { "const": "not_run" }
+        "status": {
+          "const": "specified"
+        },
+        "verification_status": {
+          "const": "not_run"
+        }
       }
     }
   }

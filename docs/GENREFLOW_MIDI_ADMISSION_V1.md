@@ -1,8 +1,8 @@
-# DuckOS GENREFLOW MIDI Admission Contract v1
+# DAK GENREFLOW MIDI Admission Contract v1
 
 **Genre/compiler authority:** Reaper / GENREFLOW  
 **MIDI parser and offline processing:** VentuSample  
-**OS admission adapter:** `duckos/audio/genreflow.rpr`  
+**OS admission adapter:** `DAK/audio/genreflow.rpr`  
 **Verification:** Reaper reference engine and VM  
 **Status:** executable user-space policy contract
 
@@ -10,7 +10,7 @@
 
 GENREFLOW is a genre-oriented musical programming language. Reaper owns its
 genre semantics, composition model, compiler and musical IR. VentuSample
-parses Standard MIDI Files and owns offline DSP/rendering. Duck OS does not
+parses Standard MIDI Files and owns offline DSP/rendering. DAK does not
 reimplement either component. It validates a compact import descriptor
 produced by a trusted, separately bounded MIDI parser.
 
@@ -54,13 +54,13 @@ remain separate native work with independent capabilities and test backends.
 
 ## Verification
 
-The policy fixture is `duckos/audio/genreflow_tests.rpr`. It checks valid
+The policy fixture is `DAK/audio/genreflow_tests.rpr`. It checks valid
 format-1 import and malformed schema, format, PPQ, tempo, meter, event-count,
 callback and upload rejection. The existing Reaper contract workflow executes
 it with both the tree-walk reference engine and VM.
 
 ```sh
-PYTHONPATH=projects/reaper python -m reaper --check duckos/audio/genreflow_tests.rpr
-PYTHONPATH=projects/reaper python -m reaper duckos/audio/genreflow_tests.rpr
-PYTHONPATH=projects/reaper python -m reaper --engine vm duckos/audio/genreflow_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --check DAK/audio/genreflow_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper DAK/audio/genreflow_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm DAK/audio/genreflow_tests.rpr
 ```
