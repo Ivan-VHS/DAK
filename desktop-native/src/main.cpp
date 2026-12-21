@@ -65,7 +65,9 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QFont interfaceFont = app.font();
-    interfaceFont.setPointSize(10);
+    // Keep the platform family, but do not inherit unusually tiny theme defaults.
+    interfaceFont.setPointSizeF(qMax(10.5, interfaceFont.pointSizeF()));
+    interfaceFont.setStyleHint(QFont::SansSerif);
     app.setFont(interfaceFont);
     QSettings desktopSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
     const bool reducedMotion = desktopSettings.value(
