@@ -15,17 +15,18 @@
 
 # DAK implementation status
 
-## Kavun Visual Web Search v1 — 2026-12-07
+## MORA native kernel scene v1 — 2026-12-07
 
-- [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
-- [x] Added a 4 MiB prepared-image limit, eight-result cap, HTTPS-only result validation, duplicate elimination and visual-match-first ordering.
-- [x] Added CTest coverage for consent, request encoding, capacity reporting, ABI and format rejection, result ordering, URL filtering, Unicode labels and malformed/no-result responses.
-- [x] Registered the C11 library and its tests in the root CMake build.
-- [ ] Obtain a passing DAK CMake/CTest and repository-quality run for this branch.
-- [ ] Implement Kavun's native photo viewer and the floating visual-match card.
-- [ ] Connect an asynchronous HTTPS adapter, DAK credential-vault access and a hardened remote-thumbnail loader.
+- [x] Added a freestanding C11 MORA renderer under `kernel/graphics`; no Qt, WebView, browser engine, heap allocation or host GUI API is used by the renderer.
+- [x] Added a bounded ARGB8888 render contract with 640×480 minimum, 1280×720 maximum, 2048-pixel stride cap, explicit capacity validation, address-overflow checks and untouched row padding.
+- [x] Added a warm linen/espresso desktop composition: persistent top bar, navigation rail, central workspace, compact Orbit context panel and dock; centered on wider scanout modes.
+- [x] Wired the renderer into the Stage 1 framebuffer surface initialized by the boot-console integration branch. The existing text console remains available as a framebuffer fallback for smaller modes and as a serial diagnostic fallback.
+- [x] Added the renderer to the freestanding ISO object graph and the root CMake/CTest graph.
+- [x] Added host contract tests for full/compact layouts, palette output, stride padding, invalid geometry, short buffers and failure atomicity.
+- [ ] Confirm the new renderer and updated BIOS/UEFI Stage 1 image pass strict-C, CMake/CTest and QEMU CI on this branch before calling the slice verified.
+- [ ] Continue from boot presentation to owned page-backed surfaces, user address spaces, process generations, DABI64 window/surface capabilities, input routing, scheduler-driven presentation and a real user-mode MORA session.
 
-**Maturity:** partial host-side contract. No user-visible photo-search overlay, live network request or credential integration is shipped by this change.
+**Maturity:** native kernel-rendered MORA boot scene. This does not yet provide an interactive desktop, process-backed windows, pointer/keyboard input, application launch, user workspaces, GPU acceleration or a persistent user session. Stage 1 still halts after boot diagnostics.
 
 ## DAK Gaming Experience 133 — 2026-12-05
 

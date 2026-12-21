@@ -44,8 +44,13 @@ services-test:
 
 security-test:
 	mkdir -p $(BUILD)
-	clang -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
+	$(CC) -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
 	$(BUILD)/security-test
+
+resource-governor-test:
+	mkdir -p $(BUILD)
+	$(CC) -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -I../foundation ../foundation/resource_governor.c ../tests/test_resource_governor.c -o $(BUILD)/resource-governor-tests
+	$(BUILD)/resource-governor-tests
 
 clean:
 	$(MAKE) -C kernel clean
