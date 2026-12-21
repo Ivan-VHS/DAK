@@ -15,7 +15,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "duckos.early-math-content-pack.v1"
+      "const": "DAK.early-math-content-pack.v1"
     },
     "version": {
       "const": 1

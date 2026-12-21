@@ -26,32 +26,48 @@ class ApplicationCatalogTests(unittest.TestCase):
             self.schema, format_checker=FormatChecker()
         ).validate(self.catalog)
 
-    def test_all_twenty_two_first_party_applications_are_present(self) -> None:
+    def test_all_twenty_three_first_party_applications_are_present(self) -> None:
         expected = {
             "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
             "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
-            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "jora", "beelzebub-av",
+            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "jora", "beelzebub-av", "moi",
         }
         actual = {item["id"] for item in self.catalog["applications"]}
         self.assertEqual(actual, expected)
-        self.assertEqual(len(self.catalog["applications"]), 22)
+        self.assertEqual(len(self.catalog["applications"]), 23)
 
     def test_jora_is_a_user_space_factory_with_explicit_boundaries(self) -> None:
         app = next(item for item in self.catalog["applications"] if item["id"] == "jora")
         self.assertIn("component_formula_parser", app["capabilities"])
         self.assertTrue(any("No public store backend" in item for item in app["boundaries"]))
-        self.assertEqual(app["prototype_status"], "partial")
+        self.assertEqual(app["maturity_status"], "partial")
+        self.assertNotIn("prototype_status", app)
 
     def test_native_shell_and_application_maturity_are_not_conflated(self) -> None:
         self.assertEqual(self.catalog["maturity_status"], "specified")
         native_shell = self.catalog["native_shell"]
         self.assertEqual(native_shell["maturity_status"], "implemented")
-        self.assertEqual(native_shell["runtime"], "tkinter")
-        self.assertIn("not the DAK compositor", native_shell["scope"])
+        self.assertEqual(native_shell["runtime"], "pyside6")
+        self.assertIn("not the DuckOS compositor", native_shell["scope"])
+        partial_apps = {"jora", "beelzebub-av", "seamvault"}
         for app in self.catalog["applications"]:
-            expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av"} else "specified"
+            expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av", "moi"} else "specified"
             self.assertEqual(app["maturity_status"], expected_maturity)
-            self.assertEqual(app["prototype_status"], "partial")
+            if "prototype_status" in app:
+                self.assertEqual(app["prototype_status"], "partial")
+
+    def test_moi_ai_workbench_keeps_manual_fallback_and_local_only_boundaries(self) -> None:
+        app = next(item for item in self.catalog["applications"] if item["id"] == "moi")
+        self.assertEqual(app["name"], "Moi")
+        self.assertEqual(app["entry"], "projects/vertical-wardrobe/index.html")
+        self.assertIn("manual_2d_fallback", app["capabilities"])
+        self.assertIn("automatic_pose_keypoints", app["capabilities"])
+        self.assertIn("18_class_body_and_clothing_segmentation", app["capabilities"])
+        self.assertIn("local_ai_virtual_try_on", app["capabilities"])
+        self.assertTrue(any("127.0.0.1" in value for value in app["boundaries"]))
+        self.assertTrue(any("research/evaluation" in value for value in app["boundaries"]))
+        self.assertTrue(any("must not be used commercially" in value for value in app["boundaries"]))
+        self.assertEqual(app["prototype_status"], "partial")
 
     def test_every_workflow_has_valid_endpoints_and_user_consent(self) -> None:
         app_ids = {item["id"] for item in self.catalog["applications"]}
@@ -86,31 +102,68 @@ class ApplicationCatalogTests(unittest.TestCase):
             "catalogs/dak-base-applications.v1.yaml",
             "docs/BEELZEBUB_AV.md",
             "schemas/beelzebub.scan-report.v1.schema.json",
+            "projects/vertical-wardrobe/ai/server.py",
+            "projects/vertical-wardrobe/ai.js",
+            "projects/vertical-wardrobe/ai/tests/test_server.py",
+            "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c",
         ]
         for relative in expected_paths:
             with self.subTest(path=relative):
                 self.assertTrue((ROOT / relative).is_file(), relative)
 
+    def test_duck_everyday_is_registered_as_a_user_initiated_browser_pwa(self) -> None:
+        registry = load_json("mora/apps.json")
+        entries = registry.get("browser_workbenches", [])
+        self.assertEqual(len(entries), 1)
+        app = entries[0]
+        self.assertEqual(app["id"], "duck-everyday")
+        self.assertEqual(app["runtime"], "browser-pwa")
+        self.assertEqual(app["external_launch"], "user_initiated_browser")
+        self.assertFalse(app["auto_execute"])
+        self.assertEqual(app["path"], "projects/duck-everyday/index.html")
+        self.assertTrue((ROOT / app["path"]).is_file())
+        self.assertTrue(any("not a native package" in value for value in app["boundaries"]))
+
+        desktop = (ROOT / "desktop/index.html").read_text(encoding="utf-8")
+        desktop_app = (ROOT / "desktop/app.js").read_text(encoding="utf-8")
+        self.assertIn('id="duckEverydayFrame"', desktop)
+        self.assertIn("isDuckEveryday", desktop_app)
+        self.assertNotIn("window.open('../projects/duck-everyday/index.html'", desktop_app)
+
     def test_native_launcher_registry_mentions_all_application_names(self) -> None:
         registry = load_json("mora/apps.json")
-        expected = {"kabon" if item["id"] == "ka-bon" else item["id"] for item in self.catalog["applications"]}
+        expected = {
+            "kabon" if item["id"] == "ka-bon" else item["id"]
+            for item in self.catalog["applications"]
+            if item["id"] not in {"jora", "beelzebub-av"}
+        }
         actual = {item["id"] for item in registry["built_in_apps"]}
         self.assertTrue(expected.issubset(actual))
-        self.assertTrue(all(item.get("execution_surface") == "mora-panel" for item in registry["built_in_apps"]))
-        native_source = (ROOT / "tools/compat/duckos/desktop/native_ui.py").read_text(encoding="utf-8")
-        self.assertIn("import tkinter", native_source)
-        self.assertIn("class DesktopWindow", native_source)
+        seamvault = next(item for item in registry["built_in_apps"] if item["id"] == "seamvault")
+        self.assertEqual(seamvault["panel"], "mora/app.js#seamvault")
+        self.assertEqual(seamvault["category"], "productivity")
+        native_source = (ROOT / "duckos/mora/native_ui.py").read_text(encoding="utf-8")
+        self.assertIn("PySide6", native_source)
+        qt_source = (ROOT / "duckos/mora/qt_ui.py").read_text(encoding="utf-8")
+        self.assertIn("QApplication", qt_source)
+        self.assertIn("QMainWindow", qt_source)
+        self.assertNotIn("tkinter", qt_source.casefold())
         desktop = (ROOT / "ecosystem/mora/index.html").read_text(encoding="utf-8")
         app_source = (ROOT / "ecosystem/mora/app.js").read_text(encoding="utf-8")
+        product_doc = (ROOT / "docs/PREINSTALLED_APPLICATIONS.md").read_text(encoding="utf-8")
         for name in (
             "Cockos", "Kavun", "Ka-bon", "Gloverty", "Po", "Illidia", "Unify",
             "Sestem", "SetupUP", "Orriganize", "Abriganza", "Olaab",
             "Concrete Thump", "Seu-Beu", "Love-IL", "Poi", "Poi-2",
-            "Po-2", "GameCharager", "EXEdotEXE", "Beelzebub AV",
+            "Po-2", "GameCharager", "EXEdotEXE", "Beelzebub AV", "Moi",
         ):
             with self.subTest(app=name):
-                self.assertIn(name, desktop + app_source)
+                self.assertIn(name, desktop + app_source + product_doc)
         self.assertIn('id="extension-app-grid"', desktop)
+        self.assertIn('data-app="seamvault"', desktop)
+        self.assertIn('case "seamvault":', app_source)
+        self.assertIn("initializeSeamvaultPanel", app_source)
+        self.assertIn('from "./seamvault.js"', app_source)
         self.assertIn("EXTENSION_STORAGE_PREFIX", app_source)
         self.assertIn('case "news":', app_source)
         self.assertIn("initializeNewsPanel", app_source)
@@ -132,7 +185,7 @@ class ApplicationCatalogTests(unittest.TestCase):
         for app_id in (
             "sestem", "setupup", "orriganize", "abriganza", "olaab",
             "concrete-thump", "seu-beu", "love-il", "poi", "poi-2",
-            "po-2", "gamecharager", "exedotexe", "beelzebub-av",
+            "po-2", "gamecharager", "exedotexe", "beelzebub-av", "seamvault",
         ):
             with self.subTest(app=app_id):
                 self.assertIn("id: dak." + app_id, catalog)

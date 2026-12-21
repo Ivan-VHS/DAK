@@ -14,9 +14,9 @@ jobs:
       uses: conda-incubator/setup-miniconda@v3
       with:
         python-version: '3.10'
-        auto-activate-base: true
+        auto-activate: true
         activate-environment: base
-        miniforge-variant: Mambaforge
+        miniforge-variant: Miniforge3
         use-mamba: true
     - name: Install dependencies
       run: |

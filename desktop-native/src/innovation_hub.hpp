@@ -1,0 +1,58 @@
+#pragma once
+
+#include <QDialog>
+#include <QElapsedTimer>
+#include <QTimer>
+
+class QComboBox;
+class QLabel;
+class QListWidget;
+class QSpinBox;
+
+class MoraInnovationHub final : public QDialog {
+    Q_OBJECT
+public:
+    explicit MoraInnovationHub(QWidget *parent = nullptr);
+
+private:
+    void buildUi();
+    void applySleepProfile(int index);
+    void applyChameleonProfile(int index);
+    void refreshChronoList();
+    void addChronoCheckpoint();
+    void restoreChronoCheckpoint();
+    void removeChronoCheckpoint();
+    void previewWindowLayout();
+    void updateFocusClock();
+    void startFocusClock();
+    void pauseFocusClock();
+    void resetFocusClock();
+    void validateSpatialScene();
+    void validateSandboxEnvelope();
+    void previewKineticGesture();
+    void copyContextEnvelope();
+    void exportOfflineHandoff();
+
+    QListWidget *chronoList_ = nullptr;
+    QLabel *chronoStatus_ = nullptr;
+    QLabel *layoutStatus_ = nullptr;
+    QLabel *focusClockLabel_ = nullptr;
+    QLabel *attentionStatus_ = nullptr;
+    QLabel *spatialStatus_ = nullptr;
+    QLabel *sandboxStatus_ = nullptr;
+    QLabel *kineticStatus_ = nullptr;
+    QLabel *contextStatus_ = nullptr;
+    QLabel *peerStatus_ = nullptr;
+    QComboBox *sleepProfile_ = nullptr;
+    QComboBox *chameleonProfile_ = nullptr;
+    QSpinBox *windowCount_ = nullptr;
+    QSpinBox *cpuQuota_ = nullptr;
+    QSpinBox *memoryQuota_ = nullptr;
+    QSpinBox *storageQuota_ = nullptr;
+    QSpinBox *processQuota_ = nullptr;
+    QTimer focusTick_;
+    QElapsedTimer focusClock_;
+    qint64 focusRemainingMs_ = 25 * 60 * 1000;
+    qint64 focusStartedWithMs_ = 25 * 60 * 1000;
+    bool focusRunning_ = false;
+};
