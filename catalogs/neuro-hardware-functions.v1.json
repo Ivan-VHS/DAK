@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "dak.neuro-hardware-functions.v1",
+  "version": 1,
+  "owner": "Ivan-VHS/DAK",
+  "canonical_language": "Reaper",
+  "native_abi": "DAK C17 user-space library",
+  "description": "Bounded engineering analysis and policy functions over caller-supplied hardware measurements and system descriptors.",
+  "functions": [
+    {
+      "id": "reverse_trace_step",
+      "reaper": "debugger_step",
+      "native": "dak_neuro_debug_step",
+      "status": "reference_and_host_native",
+      "domain": "debugging",
+      "effect": "recorded_trace_navigation",
+      "boundary": "Recorded snapshots only; no reverse execution of live CPU state."
+    },
+    {
+      "id": "cold_difference",
+      "reaper": "cold_difference",
+      "native": "dak_neuro_cold_difference",
+      "status": "reference_and_host_native",
+      "domain": "numerical_analysis",
+      "effect": "pure_compute",
+      "boundary": "Baseline subtraction with a measurement deadband."
+    },
+    {
+      "id": "cloud_power_plan",
+      "reaper": "cloud_power_plan",
+      "native": "dak_neuro_cloud_power_plan",
+      "status": "reference_and_host_native",
+      "domain": "compute_planning",
+      "effect": "local_compute_plan",
+      "boundary": "No network call or transfer; opt-in only marks remote eligibility."
+    },
+    {
+      "id": "copper_thermal_estimate",
+      "reaper": "copper_thermal_estimate",
+      "native": "dak_neuro_copper_thermal_estimate",
+      "status": "reference_and_host_native",
+      "domain": "thermal_analysis",
+      "effect": "pure_compute",
+      "boundary": "Conduction-path estimate only; not a physical cooling actuator or complete thermal model."
+    },
+    {
+      "id": "pcb_load_assessment",
+      "reaper": "pcb_load_assess",
+      "native": "dak_neuro_pcb_load_assess",
+      "status": "reference_and_host_native",
+      "domain": "board_analysis",
+      "effect": "pure_compute",
+      "boundary": "Uses supplied current, resistance and rating; cannot certify PCB safety."
+    },
+    {
+      "id": "peripheral_power_sum",
+      "reaper": "peripheral_power_sum",
+      "native": "dak_neuro_peripheral_power_sum",
+      "status": "reference_and_host_native",
+      "domain": "power_budget",
+      "effect": "pure_compute",
+      "boundary": "Sums loads on one declared rail; prohibits cross-rail power pooling."
+    },
+    {
+      "id": "boost_headroom",
+      "reaper": "boost_headroom",
+      "native": "dak_neuro_boost_headroom",
+      "status": "reference_and_host_native",
+      "domain": "performance_policy",
+      "effect": "recommendation_only",
+      "boundary": "Returns a bounded headroom score; does not alter clocks, voltage, TDP or fans."
+    },
+    {
+      "id": "hardware_equivalence",
+      "reaper": "hardware_equivalence",
+      "native": "dak_neuro_hardware_equivalence",
+      "status": "reference_and_host_native",
+      "domain": "compatibility",
+      "effect": "pure_compute",
+      "boundary": "Compares declared feature requirements; does not prove silicon identity."
+    },
+    {
+      "id": "system_equivalence",
+      "reaper": "system_equivalence",
+      "native": "dak_neuro_system_equivalence",
+      "status": "reference_and_host_native",
+      "domain": "abi_compatibility",
+      "effect": "pure_compute",
+      "boundary": "Compares ABI/ISA/width/endianness/calling convention contracts."
+    },
+    {
+      "id": "system_debugger",
+      "reaper": "debugger_step",
+      "native": "dak_neuro_debug_step",
+      "status": "reference_and_host_native",
+      "domain": "debugging",
+      "effect": "recorded_trace_navigation",
+      "boundary": "No live register access, breakpoints, kernel attach or process control."
+    },
+    {
+      "id": "function_summator",
+      "reaper": "function_sum",
+      "native": "dak_neuro_function_sum",
+      "status": "reference_and_host_native",
+      "domain": "aggregation",
+      "effect": "pure_compute",
+      "boundary": "Kahan-compensated weighted scalar aggregation."
+    },
+    {
+      "id": "monopoly_summator",
+      "reaper": "monopoly_sum",
+      "native": "dak_neuro_monopoly_hhi",
+      "status": "reference_and_host_native",
+      "domain": "provider_concentration",
+      "effect": "pure_compute",
+      "boundary": "Computes HHI from supplied shares; not a legal or regulatory conclusion."
+    },
+    {
+      "id": "neural_model_score",
+      "reaper": "neural_score",
+      "native": null,
+      "status": "reaper_reference_only",
+      "domain": "neural_inference",
+      "effect": "caller_supplied_model",
+      "boundary": "Delegates to the existing validated Reaper neural model; no model weights or native AOT parity are supplied."
+    }
+  ],
+  "limits": {
+    "scalar_magnitude": 1000000,
+    "features_reaper": 128,
+    "features_native_bitmask": 64,
+    "trace_frames": 256,
+    "power_devices_per_rail": 32,
+    "function_terms": 128,
+    "integer_exponent": 64,
+    "market_share_total_min": 0.999,
+    "market_share_total_max": 1.001
+  },
+  "effect_policy": {
+    "default_data_scope": "local_only",
+    "remote_transfer_performed": false,
+    "mmio": false,
+    "dma": false,
+    "irq": false,
+    "firmware_write": false,
+    "clock_write": false,
+    "voltage_write": false,
+    "fan_control": false,
+    "driver_install": false,
+    "cross_rail_power_transfer": false
+  }
+}

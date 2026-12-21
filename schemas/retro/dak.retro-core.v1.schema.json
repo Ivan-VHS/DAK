@@ -1,0 +1,18 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://ivan-vhs.github.io/DAK/schemas/retro/dak.retro-core.v1.schema.json",
+ "title":"DAK Retro core manifest v1","type":"object","additionalProperties":false,
+ "required":["schema","core_id","display_name","system","version","abi","capabilities","limits","provenance"],
+ "properties":{
+  "schema":{"const":"dak.retro-core.v1"},
+  "core_id":{"type":"string","minLength":1,"maxLength":63,"pattern":"^[a-z0-9][a-z0-9._-]*$"},
+  "display_name":{"type":"string","minLength":1,"maxLength":127},
+  "system":{"enum":["atari-2600","nes","master-system","game-boy","pc-engine","mega-drive","super-nintendo","game-gear","game-boy-advance","playstation","sega-saturn","nintendo-64","dreamcast","arcade","dos","zx-spectrum","commodore-64","psp"]},
+  "version":{"type":"string","minLength":1,"maxLength":32},
+  "abi":{"type":"object","additionalProperties":false,"required":["major","minor"],"properties":{"major":{"const":1},"minor":{"const":0}}},
+  "capabilities":{"type":"array","uniqueItems":true,"items":{"enum":["video","audio","input","save-state","cheat-codes","netplay","rewind","runahead"]},"allOf":[{"contains":{"const":"video"}},{"contains":{"const":"input"}}]},
+  "limits":{"type":"object","additionalProperties":false,"required":["max_width","max_height","max_audio_sample_rate","max_audio_channels"],"properties":{"max_width":{"type":"integer","minimum":1,"maximum":16384},"max_height":{"type":"integer","minimum":1,"maximum":16384},"max_audio_sample_rate":{"type":"integer","minimum":0,"maximum":384000},"max_audio_channels":{"type":"integer","minimum":0,"maximum":8}}},
+  "deterministic":{"type":"boolean"},
+  "provenance":{"type":"object","additionalProperties":false,"required":["source","license","content_digest"],"properties":{"source":{"type":"string","minLength":1,"maxLength":512},"license":{"type":"string","minLength":1,"maxLength":128},"content_digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}}}
+ }
+}

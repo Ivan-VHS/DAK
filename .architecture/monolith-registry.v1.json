@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "ivhs.monolith-registry.v1",
+  "version": "1.0.0",
+  "status": "portfolio-target-contract",
+  "canonical_standard": "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
+  "topology": "logical-monolith-of-bounded-modular-products",
+  "single_owner_per_capability": true,
+  "cross_repository_source_imports": "prohibited",
+  "module_dependency_graph": "acyclic",
+  "repositories": [
+    {
+      "repository": "Ivan-VHS/DAK",
+      "domain": "operating-system-and-system-platform",
+      "owns": [
+        "kernel",
+        "native-abi",
+        "system-services",
+        "capability-policy",
+        "Mora-session",
+        "application-manifests"
+      ],
+      "does_not_own": [
+        "language-semantics",
+        "audio-dsp",
+        "processor-measurement"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "domain": "language-and-compiler",
+      "owns": [
+        "language-semantics",
+        "compiler",
+        "FlowIR",
+        "verifier",
+        "backends",
+        "language-runtime",
+        "language-tooling"
+      ],
+      "does_not_own": [
+        "OS-kernel",
+        "audio-engine",
+        "generic-hardware-measurement"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "domain": "audio-production-and-DSP",
+      "owns": [
+        "audio-production",
+        "sample-generation",
+        "slicing",
+        "synthesis",
+        "DSP",
+        "routing",
+        "mastering",
+        "plugin-host",
+        "audio-project-data"
+      ],
+      "does_not_own": [
+        "OS-policy",
+        "general-compiler",
+        "repository-merge-policy"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "domain": "processor-and-host-diagnostics",
+      "owns": [
+        "processor-characterization",
+        "hardware-capability-evidence",
+        "repeatable-measurement",
+        "native-diagnostics"
+      ],
+      "does_not_own": [
+        "OS-policy",
+        "audio-DSP",
+        "device-inventory-UX"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "domain": "device-inventory-and-lifecycle",
+      "owns": [
+        "hardware-inventory",
+        "driver-package-evidence",
+        "operator-change-plans",
+        "controlled-device-lifecycle-UX"
+      ],
+      "does_not_own": [
+        "processor-benchmark-authority",
+        "kernel-mechanisms",
+        "audio-engine"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/SAM",
+      "domain": "repository-automation",
+      "owns": [
+        "repository-intake",
+        "merge-eligibility",
+        "dependency-aware-queue",
+        "GitHub-auto-merge-actuator",
+        "decision-receipts"
+      ],
+      "does_not_own": [
+        "product-build-logic",
+        "domain-application-runtime"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/MEMENTO",
+      "domain": "local-first-task-and-context",
+      "owns": [
+        "task-records",
+        "memo-records",
+        "alert-records",
+        "RIFT-lifecycle",
+        "persistence",
+        "projections"
+      ],
+      "does_not_own": [
+        "general-decision-compiler",
+        "product-session-state"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Kaskad",
+      "domain": "mathematical-research-and-scientific-computing",
+      "owns": [
+        "K3-mathematics",
+        "proof-and-research-records",
+        "numerical-experiments",
+        "scientific-computing-workflows"
+      ],
+      "does_not_own": [
+        "general-programming-language",
+        "OS",
+        "audio-runtime"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Ynifed",
+      "domain": "decision-archive-and-federation",
+      "owns": [
+        "decision-archive",
+        "YNI-federation-language",
+        "Ynifed-Data-Language",
+        "proof-compiler-domain"
+      ],
+      "does_not_own": [
+        "general-compiler-authority",
+        "generic-task-and-memo-storage"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Kungen",
+      "domain": "martial-arts-methodology-and-education",
+      "owns": [
+        "curriculum",
+        "methodology",
+        "technique-library",
+        "learning-material",
+        "practice-safety-guidance"
+      ],
+      "does_not_own": [
+        "OS",
+        "compiler",
+        "hardware-subsystems",
+        "audio-subsystems"
+      ]
+    }
+  ],
+  "portfolio_invariants": [
+    "Every capability has exactly one canonical owner.",
+    "Every product has one composition root and an acyclic internal module graph.",
+    "Cross-repository exchange uses versioned contracts or package artifacts, never private source imports.",
+    "The audio engine, DSP, sample generation and audio plugin host exist only in VentuSample.",
+    "DAK kernel and privileged mechanisms remain isolated from desktop and application code.",
+    "Device inspection does not imply authorization to mutate a device.",
+    "Existing product data, APIs, ABI, formats, licenses and visual identities are preserved unless migrated explicitly.",
+    "A specification or binding manifest is not evidence of executable implementation."
+  ],
+  "migration_gates": [
+    "file-and-target-inventory",
+    "canonical-owner-assigned",
+    "module-dependency-graph-acyclic",
+    "cross-repository-contract-versioned",
+    "compatibility-and-parity-tests",
+    "clean-build-and-focused-tests",
+    "security-and-runtime-boundary-review",
+    "consumer-migration-evidence",
+    "legacy-retirement-review"
+  ]
+}
