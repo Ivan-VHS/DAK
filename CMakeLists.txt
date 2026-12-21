@@ -666,13 +666,9 @@ endif()
 # DAK-owned processor control plane migrated from Reaper.
 add_library(dak_processor_control STATIC
     native/processor_control/processor_control.c
-    native/processor_control/power_runtime.c
-    kernel/processor/x86_64_power_discovery.c
+    native/processor_control/placement_policy.c
 )
-target_include_directories(dak_processor_control PUBLIC
-    native/processor_control/include
-    kernel/processor
-)
+target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
 set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
@@ -1111,6 +1107,35 @@ if(BUILD_TESTING)
         target_link_options(dak_neuro_hardware_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-neuro-hardware-contracts COMMAND dak_neuro_hardware_tests)
+
+    add_executable(dak_processor_placement_tests
+        native/processor_control/tests/test_placement_policy.c
+    )
+    target_link_libraries(dak_processor_placement_tests PRIVATE dak_processor_control)
+    set_target_properties(dak_processor_placement_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_processor_placement_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_processor_placement_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_processor_placement_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_processor_placement_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(
+        NAME dak-processor-heterogeneous-placement
+        COMMAND dak_processor_placement_tests
+    )
 
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
