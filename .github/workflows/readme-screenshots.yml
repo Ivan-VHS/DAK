@@ -8,6 +8,7 @@ on:
       - "desktop/**"
       - "mobile-dak/**"
       - "tools/desktop-qa/capture-browser-atlas.mjs"
+      - "tools/ui-foundry/**"
   pull_request:
     branches: [main]
     paths:
@@ -15,6 +16,8 @@ on:
       - "README.md"
       - "desktop/**"
       - "mobile-dak/**"
+      - "tools/desktop-qa/capture-browser-atlas.mjs"
+      - "tools/ui-foundry/**"
   workflow_dispatch:
 
 permissions:

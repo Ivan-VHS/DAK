@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "capture:atlas": "node tools/desktop-qa/capture-browser-atlas.mjs"
+    "capture:atlas": "node tools/desktop-qa/capture-browser-atlas.mjs",
+    "test:foundry": "node --test tests/ui-foundry.test.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -187,6 +187,14 @@ async function main() {
       expectedSelector: 'body'
     });
 
+    await capture(browser, {
+      name: 'atlas/09-ui-foundry.png',
+      url: 'http://127.0.0.1:4173/tools/ui-foundry/',
+      viewport: desktop,
+      deviceScaleFactor: 2,
+      expectedSelector: '#foundryShell'
+    });
+
     const manifest = {
       schema: 'dak.screenshot-atlas.v1',
       generatedAt: new Date().toISOString(),
