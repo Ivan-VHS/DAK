@@ -24,6 +24,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
+#include <QLocalSocket>
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
@@ -227,20 +228,40 @@ void MoraInnovationHub::buildUi()
     grid->addWidget(chronoCard, 0, 1);
 
     // 03 — a deterministic tile planner, not AI and not a compositor move operation.
-    auto *tiler = makeCard(QStringLiteral("03 · Dynamic Window Collaborator"), QStringLiteral("HEURISTIC PREVIEW"),
-        QStringLiteral("Calculates bounded placement geometry for up to eight windows. AI inference and compositor-owned window transactions are not connected."));
-    auto *tilerRow = new QHBoxLayout;
+    auto *tiler = makeCard(QStringLiteral("03 · Dynamic AI Window Collaborator"), QStringLiteral("LIVE WLROOTS + LOCAL MLP"),
+        QStringLiteral("The DAK compositor analyses actual mapped-window geometry, predicts a layout with a local trainable model, and applies it to real scene nodes. User-selected feedback updates the local model."));
+    auto *aiActions = new QHBoxLayout;
+    auto *aiAuto = new QPushButton(QStringLiteral("AI · предсказать и применить"), tiler);
+    aiAuto->setObjectName(QStringLiteral("primary"));
+    aiLayout_ = new QComboBox(tiler);
+    aiLayout_->addItem(QStringLiteral("Grid"), QStringLiteral("grid"));
+    aiLayout_->addItem(QStringLiteral("Focus"), QStringLiteral("focus"));
+    aiLayout_->addItem(QStringLiteral("Columns"), QStringLiteral("columns"));
+    aiLayout_->addItem(QStringLiteral("Stack"), QStringLiteral("stack"));
+    auto *aiLearn = new QPushButton(QStringLiteral("Обучить по выбору"), tiler);
+    aiActions->addWidget(aiAuto, 1);
+    aiActions->addWidget(aiLayout_);
+    aiActions->addWidget(aiLearn);
+    qobject_cast<QVBoxLayout *>(tiler->layout())->addLayout(aiActions);
+    aiStatus_ = new QLabel(QStringLiteral("Compositor connection is checked when an action is requested."), tiler);
+    aiStatus_->setObjectName(QStringLiteral("muted"));
+    aiStatus_->setWordWrap(true);
+    qobject_cast<QVBoxLayout *>(tiler->layout())->addWidget(aiStatus_);
+
+    auto *previewRow = new QHBoxLayout;
     windowCount_ = new QSpinBox(tiler);
     windowCount_->setRange(1, static_cast<int>(MORA_INNOVATION_MAX_WINDOWS));
     windowCount_->setValue(4);
-    auto *tileButton = new QPushButton(QStringLiteral("Рассчитать раскладку"), tiler);
-    tilerRow->addWidget(new QLabel(QStringLiteral("Окон:"), tiler));
-    tilerRow->addWidget(windowCount_);
-    tilerRow->addWidget(tileButton, 1);
-    qobject_cast<QVBoxLayout *>(tiler->layout())->addLayout(tilerRow);
-    layoutStatus_ = new QLabel(QStringLiteral("План ещё не рассчитан."), tiler);
+    auto *tileButton = new QPushButton(QStringLiteral("Локальный preview"), tiler);
+    previewRow->addWidget(new QLabel(QStringLiteral("Окон:"), tiler));
+    previewRow->addWidget(windowCount_);
+    previewRow->addWidget(tileButton, 1);
+    qobject_cast<QVBoxLayout *>(tiler->layout())->addLayout(previewRow);
+    layoutStatus_ = new QLabel(QStringLiteral("Geometry preview is available when the compositor is offline."), tiler);
     layoutStatus_->setObjectName(QStringLiteral("muted"));
     qobject_cast<QVBoxLayout *>(tiler->layout())->addWidget(layoutStatus_);
+    connect(aiAuto, &QPushButton::clicked, this, [this] { requestCompositorAi(false); });
+    connect(aiLearn, &QPushButton::clicked, this, [this] { requestCompositorAi(true); });
     connect(tileButton, &QPushButton::clicked, this, &MoraInnovationHub::previewWindowLayout);
     grid->addWidget(tiler, 1, 0);
 
@@ -527,6 +548,60 @@ void MoraInnovationHub::previewWindowLayout()
             .arg(rect.width).arg(rect.height).arg(rect.x).arg(rect.y));
     }
     setStatus(layoutStatus_, rows.join(QStringLiteral("\n")) + QStringLiteral("\nGeometry preview only; no OS windows moved."));
+}
+
+
+void MoraInnovationHub::requestCompositorAi(bool learnFromSelection)
+{
+    const QString runtimeDirectory = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    if (runtimeDirectory.isEmpty() || !QFileInfo(runtimeDirectory).isDir()) {
+        setStatus(aiStatus_, QStringLiteral("XDG_RUNTIME_DIR is unavailable. Start the DAK wlroots compositor in a user session."));
+        return;
+    }
+
+    const QString socketPath = QDir(runtimeDirectory).filePath(QStringLiteral("dak-mora-ai.sock"));
+    QLocalSocket socket;
+    socket.connectToServer(socketPath, QIODevice::ReadWrite);
+    if (!socket.waitForConnected(500)) {
+        setStatus(aiStatus_, QStringLiteral("Mora compositor control socket is not available. AI preview requires the running DAK wlroots compositor."));
+        return;
+    }
+
+    QString command = QStringLiteral("MORA/1 AUTO");
+    if (learnFromSelection) {
+        const QString layout = aiLayout_->currentData().toString();
+        if (QMessageBox::question(this, QStringLiteral("Обучить Mora AI"),
+            QStringLiteral("Использовать раскладку %1 как явный выбор пользователя? Модель обновит локальные веса и применит выбранную схему.")
+                .arg(aiLayout_->currentText()),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+            socket.disconnectFromServer();
+            return;
+        }
+        command = QStringLiteral("MORA/1 LEARN ") + layout;
+    }
+
+    const QByteArray payload = command.toUtf8() + '\n';
+    if (socket.write(payload) != payload.size() || !socket.waitForBytesWritten(750)) {
+        setStatus(aiStatus_, QStringLiteral("Could not send a bounded layout request to the compositor."));
+        socket.abort();
+        return;
+    }
+
+    QByteArray reply;
+    while (reply.size() < 512 && !reply.contains('\n')) {
+        if (socket.bytesAvailable() == 0 && !socket.waitForReadyRead(1200)) break;
+        reply += socket.readAll();
+    }
+    socket.disconnectFromServer();
+    if (reply.isEmpty() || !reply.contains('\n')) {
+        setStatus(aiStatus_, QStringLiteral("Compositor AI request timed out or returned an incomplete reply."));
+        return;
+    }
+
+    const QString response = QString::fromUtf8(reply.left(511)).trimmed();
+    setStatus(aiStatus_, response.startsWith(QStringLiteral("OK "))
+        ? response
+        : QStringLiteral("Compositor refused the layout request: %1").arg(response));
 }
 
 void MoraInnovationHub::updateFocusClock()
