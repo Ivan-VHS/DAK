@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ivan-vhs:dak:reaper-os:dependency-graph:v1",
+  "title": "DAK Reaper OS dependency graph v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "status",
+    "platforms",
+    "repositories",
+    "packages",
+    "peer_flows",
+    "wal_contract",
+    "offline_sync",
+    "conflict_resolution",
+    "mobile_power",
+    "activation_order",
+    "extension_policy",
+    "maturity"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.reaper-os.dependency-graph.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "status": {
+      "const": "specified"
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "resource_profile"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "desktop",
+              "mobile"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource_profile": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "priority",
+          "status",
+          "offline_cache_dir",
+          "cache_policy",
+          "trust_requirements",
+          "offline_behavior"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "repo.core.os",
+              "repo.drivers.hw",
+              "repo.snapshots.vault",
+              "repo.ui.shells",
+              "repo.community.ext"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "core",
+              "drivers",
+              "snapshots",
+              "ui",
+              "extensions"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "status": {
+            "const": "specified"
+          },
+          "offline_cache_dir": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "cache_policy": {
+            "enum": [
+              "last_known_good",
+              "fallback_hal",
+              "snapshot_replica",
+              "builtin",
+              "sandbox_only"
+            ]
+          },
+          "trust_requirements": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "bundled_themes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "offline_behavior": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "repository",
+          "target_role",
+          "activation_stage",
+          "depends_on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repository": {
+            "enum": [
+              "repo.core.os",
+              "repo.drivers.hw",
+              "repo.snapshots.vault",
+              "repo.ui.shells",
+              "repo.community.ext"
+            ]
+          },
+          "target_role": {
+            "enum": [
+              "any",
+              "desktop",
+              "mobile"
+            ]
+          },
+          "activation_stage": {
+            "enum": [
+              "foundation",
+              "sync",
+              "ui",
+              "extensions"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 256,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "peer_flows": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "producer",
+          "consumer",
+          "data",
+          "constraints"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer": {
+            "enum": [
+              "desktop",
+              "mobile"
+            ]
+          },
+          "consumer": {
+            "enum": [
+              "desktop",
+              "mobile"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "constraints": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "wal_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "magic",
+        "magic_u32",
+        "frame_checksum",
+        "required_record_fields",
+        "operations",
+        "invariants"
+      ],
+      "properties": {
+        "magic": {
+          "const": "RWAL"
+        },
+        "magic_u32": {
+          "const": "0x5257414C"
+        },
+        "frame_checksum": {
+          "const": "BLAKE3"
+        },
+        "required_record_fields": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "SET",
+              "INC",
+              "DEL"
+            ]
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "offline_sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "link_status_values",
+        "outbox",
+        "replay_order",
+        "ack_identity",
+        "coalescing",
+        "reconnect"
+      ],
+      "properties": {
+        "link_status_values": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "online",
+              "degraded",
+              "offline",
+              "unknown"
+            ]
+          }
+        },
+        "outbox": {
+          "type": "string"
+        },
+        "replay_order": {
+          "type": "string"
+        },
+        "ack_identity": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "coalescing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "SET",
+            "INC",
+            "DEL"
+          ],
+          "properties": {
+            "SET": {
+              "type": "string"
+            },
+            "INC": {
+              "type": "string"
+            },
+            "DEL": {
+              "type": "string"
+            }
+          }
+        },
+        "reconnect": {
+          "type": "string"
+        }
+      }
+    },
+    "conflict_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "SET",
+        "INC",
+        "DEL",
+        "link_status"
+      ],
+      "properties": {
+        "SET": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strategy",
+            "order",
+            "tie_break"
+          ],
+          "properties": {
+            "strategy": {
+              "const": "LWW"
+            },
+            "order": {
+              "const": [
+                "lamport_ts",
+                "actor_id"
+              ]
+            },
+            "tie_break": {
+              "type": "string"
+            }
+          }
+        },
+        "INC": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strategy",
+            "identity"
+          ],
+          "properties": {
+            "strategy": {
+              "const": "PN-Counter"
+            },
+            "identity": {
+              "type": "string"
+            }
+          }
+        },
+        "DEL": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strategy",
+            "compaction"
+          ],
+          "properties": {
+            "strategy": {
+              "const": "tombstone"
+            },
+            "compaction": {
+              "type": "string"
+            }
+          }
+        },
+        "link_status": {
+          "type": "string"
+        }
+      }
+    },
+    "mobile_power": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "battery_soc_range",
+        "low_battery_threshold_source",
+        "no_implicit_threshold",
+        "offload_triggers",
+        "required_link_status",
+        "unavailable_peer_behavior"
+      ],
+      "properties": {
+        "battery_soc_range": {
+          "const": [
+            0,
+            100
+          ]
+        },
+        "low_battery_threshold_source": {
+          "type": "string"
+        },
+        "no_implicit_threshold": {
+          "const": true
+        },
+        "offload_triggers": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_link_status": {
+          "const": "online"
+        },
+        "unavailable_peer_behavior": {
+          "type": "string"
+        }
+      }
+    },
+    "activation_order": {
+      "type": "array",
+      "const": [
+        "foundation",
+        "sync",
+        "ui",
+        "extensions"
+      ]
+    },
+    "extension_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sandbox_required",
+        "declared_dependencies_required",
+        "may_block_core_boot",
+        "auto_execute",
+        "unknown_permission"
+      ],
+      "properties": {
+        "sandbox_required": {
+          "const": true
+        },
+        "declared_dependencies_required": {
+          "const": true
+        },
+        "may_block_core_boot": {
+          "const": false
+        },
+        "auto_execute": {
+          "const": false
+        },
+        "unknown_permission": {
+          "const": "deny"
+        }
+      }
+    },
+    "maturity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "graph_state",
+        "package_repositories_active",
+        "native_mesh_transport",
+        "durable_repository_backends",
+        "desktop_mobile_runtime_sync"
+      ],
+      "properties": {
+        "graph_state": {
+          "const": "specified"
+        },
+        "package_repositories_active": {
+          "const": false
+        },
+        "native_mesh_transport": {
+          "const": "not-implemented"
+        },
+        "durable_repository_backends": {
+          "const": "not-implemented"
+        },
+        "desktop_mobile_runtime_sync": {
+          "const": "not-implemented"
+        }
+      }
+    }
+  }
+}
