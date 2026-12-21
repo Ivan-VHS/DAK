@@ -252,43 +252,25 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-# General DAK Shell <-> Kernel service bridge: DABI64 frames over the existing
-# bounded IPC queues, admitted by the kernel Capability Ledger.
-target_link_libraries(duckos_desktop_ipc PUBLIC dak_reaper_system_abi)
-
-add_library(dak_system_bridge STATIC
-    kernel/core/system_bridge.c
-    kernel/core/system_bridge.h
+# DAK-owned Reaper Affect System: bounded expressive profiles and host-side transforms.
+add_library(dak_reaper_affect STATIC
+    native/reaper/src/affect.c
+    native/reaper/include/dak/reaper/affect.h
 )
-target_include_directories(dak_system_bridge PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
-)
-target_link_libraries(dak_system_bridge PUBLIC
-    dak_capability_ledger
-    dak_system_ipc
-    dak_reaper_system_abi
-)
-set_target_properties(dak_system_bridge PROPERTIES
-    C_STANDARD 11
+target_include_directories(dak_reaper_affect PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_reaper_affect PROPERTIES
+    C_STANDARD 17
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_system_bridge PRIVATE /W4 /sdl)
+    target_compile_options(dak_reaper_affect PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_system_bridge PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
+    target_compile_options(dak_reaper_affect PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_system_bridge PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_system_bridge INTERFACE
-        -fsanitize=address,undefined
-    )
+    target_compile_options(dak_reaper_affect PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_reaper_affect INTERFACE -fsanitize=address,undefined)
 endif()
 
 
@@ -832,36 +814,23 @@ if(BUILD_TESTING)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
 
-    add_executable(dak_text_console_tests tests/test_text_console.c)
-    target_link_libraries(dak_text_console_tests PRIVATE dak_text_console)
-    add_executable(dak_framebuffer_console_tests tests/test_framebuffer_console.c)
-    target_link_libraries(dak_framebuffer_console_tests PRIVATE dak_framebuffer_console)
+    add_executable(dak_reaper_affect_tests native/reaper/tests/test_affect.c)
+    target_link_libraries(dak_reaper_affect_tests PRIVATE dak_reaper_affect)
+    set_target_properties(dak_reaper_affect_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
     if(MSVC)
-        target_compile_options(dak_text_console_tests PRIVATE /W4 /sdl)
-        target_compile_options(dak_framebuffer_console_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_reaper_affect_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_text_console_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
-        target_compile_options(dak_framebuffer_console_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
-    endif()
-    add_test(NAME dak-boot-text-console COMMAND dak_text_console_tests)
-    add_test(NAME dak-boot-framebuffer-console COMMAND dak_framebuffer_console_tests)
-
-    add_executable(dak_mora_kernel_shell_tests tests/test_mora_kernel_shell.c)
-    target_link_libraries(dak_mora_kernel_shell_tests PRIVATE dak_mora_kernel_shell)
-    if(MSVC)
-        target_compile_options(dak_mora_kernel_shell_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_mora_kernel_shell_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+        target_compile_options(dak_reaper_affect_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_mora_kernel_shell_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer
-        )
-        target_link_options(dak_mora_kernel_shell_tests PRIVATE
-            -fsanitize=address,undefined
-        )
+        target_compile_options(dak_reaper_affect_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_reaper_affect_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-mora-kernel-shell-contracts COMMAND dak_mora_kernel_shell_tests)
+    add_test(NAME dak-reaper-affect-contracts COMMAND dak_reaper_affect_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
