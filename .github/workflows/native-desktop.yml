@@ -1,19 +1,18 @@
-name: DAK native desktop
+name: DuckOS native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
-    tags: ["v*"]
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "portal/**", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", ".github/workflows/native-desktop.yml" ]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: dak-native-desktop-${{ github.event.pull_request.head.ref || github.ref }}
+  group: duckos-native-desktop-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,7 +22,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout pinned source graph
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Install native Qt toolchain
@@ -39,18 +38,18 @@ jobs:
       - name: Publish Linux native desktop
         uses: actions/upload-artifact@v4
         with:
-          name: DAK-Native-Desktop-Linux-x64
+          name: DuckOS-Native-Desktop-Linux-x64
           path: build/desktop/duckos-desktop
           if-no-files-found: error
           retention-days: 90
 
   windows:
-    name: Windows 11 DAK native desktop bundle
+    name: Windows 11 native desktop bundle
     runs-on: windows-2022
     timeout-minutes: 75
     steps:
       - name: Checkout pinned source graph
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Set up Python for OPlague and its tests
@@ -58,6 +57,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Rust toolchain for OPlague native desktop
+        uses: dtolnay/rust-toolchain@stable
       - name: Install Qt 6 for MSVC 2022
         uses: jurplel/install-qt-action@v4
         with:
@@ -88,16 +89,16 @@ jobs:
         run: |
           cmake -S projects/ventusample -B build/ventusample -A x64 -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=OFF -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
           cmake --build build/ventusample --config Release --target VentuSample --parallel 2
-      - name: Build DAK native desktop
+      - name: Build DuckOS native desktop
         shell: pwsh
         run: |
           cmake -S desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
           cmake --build build/desktop --config Release --parallel 2
           build/desktop/Release/duckos-desktop.exe --validate-catalog --root "$PWD"
-      - name: Assemble portable DAK native desktop tree
+      - name: Assemble portable DuckOS native desktop tree
         shell: pwsh
         run: |
-          $package = Join-Path $PWD "dist\DAK"
+          $package = Join-Path $PWD "dist\DuckOS"
           $bin = Join-Path $package "release\bin"
           New-Item -ItemType Directory -Force -Path $bin, "$package\projects", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts" | Out-Null
           Copy-Item "build\desktop\Release\duckos-desktop.exe" "$bin\duckos-desktop.exe"
@@ -105,7 +106,7 @@ jobs:
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
           Copy-Item "build\ventusample\Release\VentuSample.exe" "$bin\VentuSample.exe"
-          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample", "duck-everyday")) { Copy-Item "projects\$project" "$package\projects\$project" -Recurse -Force }
+          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample", "kaskad")) { Copy-Item "projects\$project" "$package\projects\$project" -Recurse -Force }
           Copy-Item "mora\apps.json" "$package\mora\apps.json"
           Copy-Item "catalogs\preinstalled-applications.v1.json" "$package\catalogs\preinstalled-applications.v1.json"
           Copy-Item "catalogs\native-launchers.v1.json" "$package\catalogs\native-launchers.v1.json"
@@ -119,32 +120,13 @@ jobs:
           $catalogText = $catalogReport -join "`n"
           Write-Output $catalogText
           if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
-          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
+          "DuckOS Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
+          Compress-Archive -Path "$package\*" -DestinationPath "dist\DuckOS-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
         uses: actions/upload-artifact@v4
         with:
-          name: DAK-Native-Desktop-Windows-x64
-          path: dist/DAK-Native-Desktop-Windows-x64.zip
+          name: DuckOS-Native-Desktop-Windows-x64
+          path: dist/DuckOS-Native-Desktop-Windows-x64.zip
           if-no-files-found: error
           retention-days: 90
-
-  publish-release:
-    name: Publish DAK native desktop release
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: windows
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Download Windows desktop bundle
-        uses: actions/download-artifact@v4
-        with:
-          name: DAK-Native-Desktop-Windows-x64
-          path: release-assets
-      - name: Publish versioned release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: release-assets/DAK-Native-Desktop-Windows-x64.zip

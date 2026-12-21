@@ -1,7 +1,7 @@
 {
   "schema_version": "1.4.0",
   "shell": {
-    "id": "ivan-vhs.DAK.mora",
+    "id": "ivan-vhs.duckos.mora",
     "name": "Mora",
     "data_policy": "fictional_demo_data"
   },
@@ -17,33 +17,6 @@
       "name": "Kavun",
       "category": "photos",
       "panel": "mora/app.js#kavun"
-    },
-    {
-      "id": "moi",
-      "name": "Moi",
-      "category": "media-processing",
-      "domain": "style_and_virtual_fitting",
-      "panel": "mora/app.js#moi",
-      "maturity": "partial_manual_plus_optional_local_ai",
-      "data_policy": "local_only_explicit_user_opt_in_no_photo_persistence",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented",
-      "capabilities": [
-        "manual_2d_virtual_fitting",
-        "ten_original_garment_catalogue",
-        "pose_keypoint_analysis",
-        "18_class_body_clothing_segmentation",
-        "local_ai_virtual_try_on",
-        "catalog_svg_garment_reference",
-        "session_only_look_builds",
-        "local_png_export"
-      ],
-      "limitations": [
-        "fashn_human_parser_non_commercial_research_evaluation_only",
-        "no_physics_grade_cloth_simulation",
-        "no_certified_body_measurements_or_fit_guarantee",
-        "model_weights_user_installed_and_not_bundled"
-      ]
     },
     {
       "id": "kabon",
@@ -229,7 +202,7 @@
     },
     {
       "id": "desktop",
-      "name": "DAK Desktop",
+      "name": "Duck Desktop",
       "category": "workspace",
       "panel": "mora/app.js#desktop",
       "maturity": "partial_native_userland_tool"
@@ -256,8 +229,8 @@
   ],
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
-    "external_launch": "specified_not_enabled",
-    "execution_rule": "A future native launcher must resolve trusted installed paths and require explicit operator approval. Never execute manifest commands through a shell."
+    "external_launch": "native_allowlisted_user_confirmed",
+    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false."
   },
   "system_services": [
     {
@@ -336,7 +309,7 @@
       "documentation": "projects/reaper/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "user-space toolchain",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     },
     {
@@ -348,7 +321,7 @@
       "documentation": "projects/pytyliki/README.md",
       "license": "MIT",
       "runtime_boundary": "user-space compute and read-only host inspection",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     },
     {
@@ -360,7 +333,7 @@
       "documentation": "projects/oplague/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "read-only user-space device and driver evidence",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     },
     {
@@ -372,8 +345,98 @@
       "documentation": "projects/ventusample/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "offline-by-default user-space audio and DSP",
-      "external_launch": "user_managed_not_enabled",
+      "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
+    },
+    {
+      "id": "kaskad-k3-workbench",
+      "name": "Kaskad K3",
+      "project": "pytyliki",
+      "path": "projects/pytyliki",
+      "panel": "mora/app.js#kaskad-k3-workbench",
+      "documentation": "projects/pytyliki/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "bounded-exact radix-1000 host CLI; signed-int64 domain; native calculator in Mora",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "executable": "release/bin/pytyliki-k3",
+      "interface": "pytyliki.k3.result.v1",
+      "auto_execute": false
+    },
+    {
+      "id": "kaskad-research-workbench",
+      "name": "Kaskad Research",
+      "project": "kaskad",
+      "path": "projects/kaskad",
+      "panel": "mora/app.js#kaskad-research-workbench",
+      "documentation": "projects/kaskad/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
+    }
+  ],
+  "native_host_apps": [
+    {
+      "id": "hardware-monitor",
+      "name": "Hardware Monitor",
+      "category": "System",
+      "description": "Live Windows DXGI/PDH GPU and NPU telemetry; missing sensors remain unknown.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "driver-manager",
+      "name": "Driver & Device Manager",
+      "category": "System",
+      "description": "Read-only device inventory plus explicitly confirmed enable/disable for a narrow safe device-class allowlist; no driver-package installation.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "gamepad-hardware",
+      "name": "Gamepad Hardware",
+      "category": "Input",
+      "description": "Live XInput and DirectInput state with opt-in XInput vibration.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "audio-routing",
+      "name": "Audio Routing",
+      "category": "Audio",
+      "description": "Enumerate active Windows render endpoints and route DAK-owned PCM streams through WASAPI without changing the system default.",
+      "maturity": "native_host_backend_v1"
+    },
+    {
+      "id": "ai-inference",
+      "name": "Local AI Inference",
+      "category": "AI",
+      "description": "Run local ONNX models on CPU, optional DirectML, or a user-approved ONNX Runtime plugin execution provider.",
+      "maturity": "optional_runtime_native_backend_v1"
+    }
+  ],
+  "native_host_services": [
+    {
+      "id": "gpu-npu-observability",
+      "maturity": "implemented_native_windows",
+      "scope": "DXGI process video-memory budget plus PDH GPU/NPU engine counters; unavailable sensors remain unknown; host telemetry only"
+    },
+    {
+      "id": "driver-device-control",
+      "maturity": "implemented_native_windows",
+      "scope": "SetupAPI/Configuration Manager inventory for a small allowlist and confirmed elevated enable/disable; no package install, update or removal"
+    },
+    {
+      "id": "gamepad-provider",
+      "maturity": "implemented_native_windows",
+      "scope": "XInput and DirectInput 8 controller state with hotplug refresh; vibration limited to confirmed XInput commands"
+    },
+    {
+      "id": "audio-endpoint-routing",
+      "maturity": "implemented_native_windows",
+      "scope": "MMDevice endpoint discovery and per-DAK-stream WASAPI PCM routing; system default and other applications are not changed"
+    },
+    {
+      "id": "local-ai-inference",
+      "maturity": "optional_native_runtime",
+      "scope": "ONNX Runtime CPU session by optional SDK; optional DirectML and ORT 1.22+ plugin EP selection for GPU/NPU with explicit trust prompt and CPU fallback"
     }
   ]
 }
