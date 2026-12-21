@@ -15,7 +15,7 @@
 | Kavun | Kavun Gallery | Нативные миниатюры локально выбранных изображений и открытие оригинала системным просмотрщиком; browser preview показывает выбранные локальные изображения через object URLs. |
 | VHS Planet Studio | VHS Planet Studio | Локальная медиатека; native host передаёт файл системному плееру, browser preview воспроизводит через HTML audio/video. Нативный DSP/audio routing не имитируется. |
 | Duck Cloud | DAK Cloud | Версионированный JSON export/import ограниченного набора настроек с проверкой схемы и подтверждением при восстановлении. Это локальный backup bridge, не облачная синхронизация. |
-| Settings | SetupUP / Settings | Сохранение масштаба UI, плотности и reduced-motion; палитра DAK фиксирована. |
+| Settings | DAK Settings / SetupUP | Сохранение масштаба UI, плотности и reduced-motion; палитра DAK фиксирована. |
 
 ## Границы доступа и данных
 
