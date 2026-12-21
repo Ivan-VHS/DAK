@@ -37,9 +37,8 @@ The native Qt host desktop runs under an existing host operating system; it is n
 
 | Part | What it provides | Current boundary |
 |---|---|---|
-| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
-| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
-| Windows hardware management | Hardware inventory, Driver Store export, selected Windows Update driver installation, and exact PnP enable/disable/restart/remove | Host-side admin operations with explicit confirmation and a local journal; not kernel-owned driver loading |
+| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal, capability ledger and boot-local desktop state initialization | Experimental early boot; no process/session launch, syscall authority enforcement or kernel compositor |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal, bounded desktop state core and related C APIs | Contract/test targets are not a complete user session or device-backed desktop |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
@@ -107,15 +106,11 @@ Duck includes a bounded C11 host-adapter contract for running HopeYouRise as an 
 
 The SAMBU-era recovery workbench is now rooted at [workbench/experimental-lab](workbench/experimental-lab/README.md), with its canonical work register in [ecosystem/legacy-work-register.v1.json](ecosystem/legacy-work-register.v1.json). Unclassified source bundles are isolated in the [neutral recovery intake](workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md).
 
-## Engineering documentation
+- [DAK System Surface 130 v1](docs/DAK_SYSTEM_SURFACE_130_V1.md) — Reaper catalogue, kernel desktop state primitives, capabilities and explicit provider maturity.
 
 - [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
-- [Ivan-VHS portfolio delivery](distribution/PORTFOLIO_DELIVERY.md) — release, build, package, install-mode and stable-publication matrix for all ten repositories.
-- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, evidence and consolidation rules.
 - [Documentation control](docs/DOCUMENTATION_CONTROL.md) — publication, evidence and naming rules.
-- [Documentation application matrix](docs/DOCUMENTATION_APPLICATION_MATRIX_V1.md) — canonical topic owners and consolidation boundaries across all ten Ivan-VHS repositories.
 - [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
-- [MORA Experience v1](docs/MORA_EXPERIENCE_V1.md) — implemented adaptive layouts, workspace profiles, accessible presentation and portable preferences.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)

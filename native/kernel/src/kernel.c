@@ -8,8 +8,7 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
-#include "device_registry.h"
-#include "boot_trace.h"
+#include "desktop_core.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -50,26 +49,8 @@ static volatile struct limine_module_request module_request = {
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
-static duck_device_registry device_registry;
-static duck_boot_trace boot_trace;
-
-static void record_boot(
-    const char *stage,
-    duck_boot_state state,
-    duck_boot_level level,
-    uint64_t timestamp,
-    const char *detail
-)
-{
-    const duck_boot_code code = duck_boot_trace_record(
-        &boot_trace, stage, state, level, timestamp, detail
-    );
-    if (code != DUCK_BOOT_OK) {
-        serial_write("[boot-trace] rejected event: ");
-        serial_write(duck_boot_code_name(code));
-        serial_write("\n");
-    }
-}
+/* Boot-local state only; no compositor or user process is attached yet. */
+static DakDesktopCore desktop_core;
 
 static noreturn void halt_forever(void)
 {
@@ -115,7 +96,33 @@ static void draw_boot_screen(void)
     serial_write("[video] boot framebuffer painted\n");
 }
 
-static uint64_t report_memory_map(void)
+static void initialize_desktop_state(void)
+{
+    DakDesktopBounds bounds = {0, 0, 1024U, 768U};
+
+    if (framebuffer_request.response != NULL &&
+        framebuffer_request.response->framebuffer_count > 0U &&
+        framebuffer_request.response->framebuffers != NULL) {
+        const struct limine_framebuffer *fb =
+            framebuffer_request.response->framebuffers[0];
+        if (fb != NULL && fb->width >= 320U && fb->width <= 16384U &&
+            fb->height >= 200U && fb->height <= 16384U) {
+            bounds.width = (uint32_t)fb->width;
+            bounds.height = (uint32_t)fb->height;
+        }
+    }
+
+    if (dak_desktop_core_init(&desktop_core, 1U, 1U, 4U, &bounds) !=
+        DAK_DESKTOP_OK) {
+        serial_write("[desktop-core] state initialization failed\\n");
+        return;
+    }
+
+    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\\n");
+    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
+}
+
+static void report_memory_map(void)
 {
     if (memmap_request.response == NULL ||
         memmap_request.response->entries == NULL) {
@@ -241,13 +248,8 @@ _Noreturn void kmain(void)
                 "early kernel entry reached");
 
     duckos_kernel_security_init();
-    record_boot("security", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
-                "security subsystem initialization started");
-    record_boot("security", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
-                "security subsystem initialized");
-
-    serial_write("\nDuck kernel bring-up\n");
-    serial_write("[security] native BAV event/risk core initialized\n");
+    serial_write("\nDAK kernel bring-up\n");
+    serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
     record_boot("limine", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
@@ -332,18 +334,8 @@ _Noreturn void kmain(void)
                     trace_time++, "no initramfs module supplied");
     }
 
-    record_boot("framebuffer", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
-                "initializing early display");
-    if (framebuffer_request.response != NULL &&
-        framebuffer_request.response->framebuffer_count > 0u) {
-        draw_boot_screen();
-        record_boot("framebuffer", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
-                    trace_time++, "framebuffer painting routine completed");
-    } else {
-        draw_boot_screen();
-        record_boot("framebuffer", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
-                    trace_time++, "no framebuffer supplied");
-    }
+    draw_boot_screen();
+    initialize_desktop_state();
 
     record_boot("device-registry", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "fixed-capacity device registry initialized");

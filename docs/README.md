@@ -27,11 +27,16 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 
 ## Desktop and application interfaces
 
-- [DAK Desktop](DAK_DESKTOP.md) — native host shell, Reaper session policies and interactive HTML demo.
-- [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
-- [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
-- [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.
-- [Browser reference preview](../mora/index.html) — retained browser prototype, not a native compositor.
+- [DAK System Surface 130 v1](DAK_SYSTEM_SURFACE_130_V1.md) — canonical 130-item OS surface catalogue, Reaper admission policy and the first bounded native kernel desktop-state slice.
+
+- [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
+- [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
+- [Duck Desktop](DAK_DESKTOP.md) — native host shell, Duck-owned Reaper-language session policies and interactive HTML demo.
+- [Duck Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — Duck-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
+- [Duck native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
+- [Duck Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
+- [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
+- [Browser reference preview](../desktop/index.html) — retained browser prototype, not a native compositor.
 
 ## Learning and family experience
 
