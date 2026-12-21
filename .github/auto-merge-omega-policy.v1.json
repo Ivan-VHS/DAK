@@ -12,7 +12,7 @@
   "allow_fork_prs": false,
   "required_workflows": [
     "Repository completeness gate",
-    "Repository automation contract",
+    "Dak bootstrap validation",
     "Workflow Static Analysis",
     "Automatic Copilot code review",
     "Reaper contract tests",
