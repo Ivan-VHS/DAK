@@ -22,6 +22,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QListView>
 #include <QListWidgetItem>
 #include <QMessageBox>
 #include <QPlainTextEdit>
