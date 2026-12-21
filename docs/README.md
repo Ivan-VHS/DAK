@@ -202,6 +202,6 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
 
-## Compute and accelerator infrastructure
+## Language identity additions
 
-- [DAK Compute Fabric v1](DAK_COMPUTE_FABRIC_V1.md) — device/provider ABI, deterministic selection, DMA admission, workload budgets and event journal.
+- [DAK Boot Atlas v1](BOOT_ATLAS_NOTATION_V1.md) — proposed static boot dependency and resource descriptor; does not replace Reaper-owned policy.
