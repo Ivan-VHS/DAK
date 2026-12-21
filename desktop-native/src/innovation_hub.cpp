@@ -10,6 +10,7 @@
 #include <QClipboard>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -46,6 +47,7 @@
 #include <vector>
 #include <cstdint>
 #include <new>
+#include <utility>
 
 namespace {
 QString hubStyle()
@@ -154,6 +156,11 @@ MoraInnovationHub::MoraInnovationHub(QWidget *parent, dak_global_state_store *co
     refreshChronoList();
     refreshSpatialEndpoints();
     updateFocusClock();
+}
+
+MoraInnovationHub::~MoraInnovationHub()
+{
+    stopSandboxProcess();
 }
 
 void MoraInnovationHub::buildUi()
@@ -300,7 +307,9 @@ void MoraInnovationHub::buildUi()
     memoryQuota_ = new QSpinBox(sandbox); memoryQuota_->setRange(64, 16384); memoryQuota_->setValue(512); memoryQuota_->setSuffix(QStringLiteral(" MiB"));
     storageQuota_ = new QSpinBox(sandbox); storageQuota_->setRange(64, 4096); storageQuota_->setValue(256); storageQuota_->setSuffix(QStringLiteral(" MiB file cap"));
     processQuota_ = new QSpinBox(sandbox); processQuota_->setRange(1, 256); processQuota_->setValue(32);
-    quotaForm->addRow(QStringLiteral("CPU policy"), cpuQuota_);
+    sandboxCpuSeconds_ = new QSpinBox(sandbox); sandboxCpuSeconds_->setRange(1, 600); sandboxCpuSeconds_->setValue(60); sandboxCpuSeconds_->setSuffix(QStringLiteral(" sec"));
+    quotaForm->addRow(QStringLiteral("CPU weight policy"), cpuQuota_);
+    quotaForm->addRow(QStringLiteral("CPU-time ceiling"), sandboxCpuSeconds_);
     quotaForm->addRow(QStringLiteral("RAM ceiling"), memoryQuota_);
     quotaForm->addRow(QStringLiteral("File ceiling"), storageQuota_);
     quotaForm->addRow(QStringLiteral("Process ceiling"), processQuota_);
@@ -319,8 +328,10 @@ void MoraInnovationHub::buildUi()
     sandboxProgram_->setPlaceholderText(QStringLiteral("python3 или /workspace/tool"));
     sandboxArguments_ = new QLineEdit(sandbox);
     sandboxArguments_->setPlaceholderText(QStringLiteral("Аргументы процесса (без shell)"));
+    auto *programBrowse = new QPushButton(QStringLiteral("Файл…"), sandbox);
     programRow->addWidget(sandboxProgram_, 1);
     programRow->addWidget(sandboxArguments_, 2);
+    programRow->addWidget(programBrowse);
     qobject_cast<QVBoxLayout *>(sandbox->layout())->addLayout(programRow);
 
     sandboxReadOnly_ = new QCheckBox(QStringLiteral("Workspace read-only"), sandbox);
@@ -343,6 +354,7 @@ void MoraInnovationHub::buildUi()
     sandboxStatus_->setObjectName(QStringLiteral("muted"));
     qobject_cast<QVBoxLayout *>(sandbox->layout())->addWidget(sandboxStatus_);
     connect(workspaceBrowse, &QPushButton::clicked, this, &MoraInnovationHub::chooseSandboxWorkspace);
+    connect(programBrowse, &QPushButton::clicked, this, &MoraInnovationHub::chooseSandboxProgram);
     connect(sandboxRunButton_, &QPushButton::clicked, this, &MoraInnovationHub::runSandboxProcess);
     connect(sandboxStop, &QPushButton::clicked, this, &MoraInnovationHub::stopSandboxProcess);
     grid->addWidget(sandbox, 2, 1);
@@ -761,7 +773,7 @@ void MoraInnovationHub::runSandboxProcess()
         script,
         QStringLiteral("--workspace"), workspace,
         QStringLiteral("--wall-seconds"), QStringLiteral("300"),
-        QStringLiteral("--cpu-seconds"), QStringLiteral("60"),
+        QStringLiteral("--cpu-seconds"), QString::number(sandboxCpuSeconds_->value()),
         QStringLiteral("--memory-mib"), QString::number(memoryQuota_->value()),
         QStringLiteral("--file-size-mib"), QString::number(storageQuota_->value()),
         QStringLiteral("--process-count"), QString::number(processQuota_->value()),
@@ -796,8 +808,8 @@ void MoraInnovationHub::runSandboxProcess()
         }
     });
     sandboxRunButton_->setEnabled(false);
-    setStatus(sandboxStatus_, QStringLiteral("Starting Bubblewrap: network namespace is isolated; RAM %1 MiB · file %2 MiB · process limit %3 · CPU time 60 s.")
-        .arg(memoryQuota_->value()).arg(storageQuota_->value()).arg(processQuota_->value()));
+    setStatus(sandboxStatus_, QStringLiteral("Starting Bubblewrap: network namespace is isolated; RAM %1 MiB · file %2 MiB · process limit %3 · CPU time %4 s.")
+        .arg(memoryQuota_->value()).arg(storageQuota_->value()).arg(processQuota_->value()).arg(sandboxCpuSeconds_->value()));
     sandboxProcess_->start();
     if (!sandboxProcess_->waitForStarted(3000)) {
         sandboxRunButton_->setEnabled(true);
