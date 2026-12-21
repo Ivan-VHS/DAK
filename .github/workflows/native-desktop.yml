@@ -2,11 +2,11 @@ name: DAK native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "native/desktop/compositor/**", "native/security/**", "mobile-dak/native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "portal/**", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "native/desktop/compositor/**", "native/security/**", "mobile-dak/native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "portal/**", ".github/workflows/native-desktop.yml" ]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev qt6-qpa-plugins
+      - name: Set up Python for Linux sandbox policy tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test sandbox isolation policy and hard resource bounds
+        run: python -m unittest discover -s native/security -p 'test_duck_sandbox.py' -v
       - name: Configure, build and test
         run: |
           cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
