@@ -97,6 +97,8 @@ LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 
 KERNEL_C_FLAGS=(
     -std=c11 -O2 -Wall -Wextra -Werror
+    # Prevent host libc fortify wrappers in the freestanding kernel image.
+    -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
     -ffreestanding -fno-stack-protector -fno-pic -fno-pie
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
@@ -105,7 +107,10 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/core"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
+    -I "$ROOT/kernel/drivers"
     -I "$ROOT/third_party/limine-protocol"
+    -I "$ROOT/native/processor_control/include"
+    -I "$ROOT/kernel/processor"
 )
 
 compile_kernel_c() {
@@ -117,8 +122,22 @@ compile_kernel_c() {
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dakos-entry.o
+compile_kernel_c kernel/drivers/device.c driver-device.o
+compile_kernel_c kernel/drivers/platform_arch.c driver-platform-arch.o
+compile_kernel_c kernel/drivers/driver_package.c driver-package.o
+compile_kernel_c kernel/drivers/device_classes.c driver-device-classes.o
+compile_kernel_c kernel/drivers/firmware_inventory.c driver-firmware-inventory.o
+compile_kernel_c kernel/drivers/hw_resources.c driver-hw-resources.o
+compile_kernel_c kernel/drivers/acpi_mcfg.c driver-acpi-mcfg.o
+compile_kernel_c kernel/drivers/acpi_madt.c driver-acpi-madt.o
+compile_kernel_c kernel/drivers/pci.c driver-pci.o
+compile_kernel_c kernel/drivers/pci_x86_64.c driver-pci-x86_64.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
+compile_kernel_c kernel/graphics/mora_kernel_shell.c mora-kernel-shell.o
+compile_kernel_c kernel/console/text_console.c text-console.o
+compile_kernel_c kernel/console/framebuffer_console.c framebuffer-console.o
 compile_kernel_c foundation/boot_info.c boot-info.o
+compile_kernel_c kernel/src/string.c freestanding-string.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
 compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
 compile_kernel_c foundation/event_journal.c event-journal.o
@@ -131,6 +150,9 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c native/processor_control/processor_control.c processor-control.o
+compile_kernel_c native/processor_control/power_runtime.c processor-power-runtime.o
+compile_kernel_c kernel/processor/x86_64_power_discovery.c x86-power-discovery.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
@@ -140,8 +162,22 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dakos-entry.o" \
+    "$WORK_DIR/objects/driver-device.o" \
+    "$WORK_DIR/objects/driver-platform-arch.o" \
+    "$WORK_DIR/objects/driver-package.o" \
+    "$WORK_DIR/objects/driver-device-classes.o" \
+    "$WORK_DIR/objects/driver-firmware-inventory.o" \
+    "$WORK_DIR/objects/driver-hw-resources.o" \
+    "$WORK_DIR/objects/driver-acpi-mcfg.o" \
+    "$WORK_DIR/objects/driver-acpi-madt.o" \
+    "$WORK_DIR/objects/driver-pci.o" \
+    "$WORK_DIR/objects/driver-pci-x86_64.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
+    "$WORK_DIR/objects/mora-kernel-shell.o" \
+    "$WORK_DIR/objects/text-console.o" \
+    "$WORK_DIR/objects/framebuffer-console.o" \
     "$WORK_DIR/objects/boot-info.o" \
+    "$WORK_DIR/objects/freestanding-string.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
@@ -154,6 +190,9 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
+    "$WORK_DIR/objects/processor-control.o" \
+    "$WORK_DIR/objects/processor-power-runtime.o" \
+    "$WORK_DIR/objects/x86-power-discovery.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dakos.elf"
