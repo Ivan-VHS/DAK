@@ -45,7 +45,7 @@ test("art tooling and desktop presentation remain offline-first", async () => {
   assert.match(gallery, /id="svgInput"/);
   assert.match(gallery, /unsafeContent/);
   assert.match(gallery, /hide-widgets/);
-  assert.match(gallery, /body\\[data-theme="light"\\]/);
+  assert.ok(gallery.includes('body[data-theme="light"]'));
   assert.match(gallery, /window\.print/);
   assert.match(validator, /contrast\(/);
   assert.doesNotMatch(gallery, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/i);
