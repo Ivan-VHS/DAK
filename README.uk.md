@@ -1,6 +1,10 @@
 # DAK — архітектура операційної системи з пріоритетом Reaper
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
+![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** Проєкт є частиною інженерного портфеля зі спільною візуальною оболонкою; межі ядра, завантаження, нативної системи та MORA у DAK залишаються визначальними. [Стандарт бренду портфеля](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
+
+**Експериментальна основа операційної системи x86_64 з окремими desktop- і mobile-інтерфейсами.**
 
 **Нова операційна система з перших принципів — шар за шаром, із перевірюваною інженерією.**
 

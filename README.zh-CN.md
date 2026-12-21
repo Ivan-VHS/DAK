@@ -1,6 +1,10 @@
 # DAK — Reaper 优先的操作系统架构
 
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
+![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目采用统一的作品集视觉外壳，同时保留 DAK 内核、启动流程、原生系统与 MORA 的工程边界。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
+
+**具有独立桌面与移动界面的实验性 x86_64 操作系统基础。**
 
 **从第一性原理构建新操作系统——逐层推进，每一层都可验证。**
 
