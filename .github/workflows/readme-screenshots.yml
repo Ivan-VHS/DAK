@@ -1,6 +1,13 @@
 name: README browser screenshots
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/readme-screenshots.yml"
+      - "desktop/**"
+      - "mobile-dak/**"
+      - "tools/desktop-qa/capture-browser-atlas.mjs"
   pull_request:
     branches: [main]
     paths:
@@ -27,8 +34,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install Chromium
-        run: npx --yes playwright@1.51.1 install --with-deps chromium
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
       - name: Serve checked-in browser interfaces
         run: |
           python -m http.server 4173 --bind 127.0.0.1 --directory . > /tmp/dak-http.log 2>&1 &
@@ -38,28 +47,28 @@ jobs:
           done
           cat /tmp/dak-http.log
           exit 1
-      - name: Capture desktop browser shell
-        run: |
-          mkdir -p assets/screenshots
-          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="1440,960" --full-page http://127.0.0.1:4173/desktop/ assets/screenshots/dak-desktop.png
-      - name: Capture mobile PWA shell
-        run: |
-          npx --yes playwright@1.51.1 screenshot --browser chromium --viewport-size="390,844" --full-page http://127.0.0.1:4173/mobile-dak/ assets/screenshots/dak-mobile.png
-      - name: Commit fresh captures to the pull request
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      - name: Capture responsive screenshot atlas
         env:
-          TARGET_BRANCH: ${{ github.head_ref }}
+          DAK_DESKTOP_URL: http://127.0.0.1:4173/desktop/
+          DAK_MOBILE_URL: http://127.0.0.1:4173/mobile-dak/
+        run: node tools/desktop-qa/capture-browser-atlas.mjs
+      - name: Commit fresh captures to the branch
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/screenshots/dak-desktop.png assets/screenshots/dak-mobile.png
+          git add assets/screenshots/dak-desktop.png assets/screenshots/dak-mobile.png assets/screenshots/atlas/
           if ! git diff --cached --quiet; then
             git commit -m "docs(readme): refresh DAK browser screenshots"
             git push origin "HEAD:${TARGET_BRANCH}"
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: dak-browser-shell-screenshots
-          path: assets/screenshots/dak-*.png
+          name: dak-browser-shell-screenshot-atlas
+          path: |
+            assets/screenshots/dak-*.png
+            assets/screenshots/atlas/
           if-no-files-found: error
           retention-days: 30

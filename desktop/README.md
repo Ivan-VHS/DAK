@@ -64,3 +64,28 @@ RSS/Atom responses and are not represented as host telemetry.
 - Right-click an app shortcut for contextual actions. Closing an app panel offers a short Undo action.
 - The quick-control strip exposes local appearance, focus, motion, zoom, dock and workspace-preview settings.
 - The mobile service and native kernel APIs are not implied by this browser preview. See docs/DAK_SHELL_UX_STANDARD_V1.md for the 55-item feature ledger and native gates.
+
+
+## Visual validation and Screenshot Atlas
+
+Install the pinned browser renderer and run the deterministic capture set from
+the repository root:
+
+```sh
+npm install --no-save --package-lock=false playwright@1.51.1
+npx playwright install chromium
+python -m http.server 4173 --directory .
+node tools/desktop-qa/capture-browser-atlas.mjs
+```
+
+The atlas checks the browser preview at desktop 4K output
+(`1920x1080 @2x`) and mobile high density (`390x844 @3x`). It captures the
+overview, command palette, quick controls, local-file workbench, project
+window, notification center and mobile surface. Transitions are frozen for
+repeatable frames; the run fails on horizontal overflow, broken image assets
+or browser runtime errors. A JSON manifest records viewport, density and
+validation results for every scene.
+
+This is a browser-preview atlas only. It does not pretend to be a screenshot
+of the native Qt desktop or expose host telemetry that the preview does not
+own.
