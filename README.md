@@ -71,7 +71,7 @@ Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the 
 The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
 
 ~~~sh
-PYTHONPATH=native/services python -m duckos_services news serve
+PYTHONPATH=native/services python -m dak_services news serve
 ~~~
 
 The service binds to 127.0.0.1:8765, reads RSS/Atom feeds and maintains a local cache. Without it, the shell remains usable without fabricating headlines.

@@ -1,4 +1,4 @@
-name: DuckOS dual-track application builds
+name: DAK dual-track application builds
 
 on:
   pull_request:
@@ -7,7 +7,6 @@ on:
       - "projects/**"
       - "mora/**"
       - "tools/**"
-      - "portal/**"
       - ".github/workflows/application-build-matrix.yml"
   push:
     branches: [main, "build/**"]
@@ -23,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: duckos-application-builds-${{ github.event.pull_request.number || github.ref }}
+  group: dak-application-builds-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,7 +32,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout exact federated sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
 
@@ -157,7 +156,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout exact federated sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
 
@@ -279,7 +278,7 @@ jobs:
     name: Duck-native application target readiness
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
       - name: Report native target prerequisites
         run: |

@@ -1,0 +1,16 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "virtualization-lab-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "host-virtualization-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "c++",
+    "cmake",
+    "json",
+    "markdown"
+  ],
+  "rationale": "C11 owns the bounded QEMU system-guest profile and VM controller. Qt/C++ integrates the native MORA host UI. CMake builds and tests the controller; JSON/Markdown carry the native application registry, CI workflow and operational boundary. External QEMU and Android Emulator runtimes are invoked without vendoring third-party implementation code."
+}

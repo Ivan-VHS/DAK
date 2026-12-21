@@ -38,7 +38,9 @@ craft dabi64_pair_valid(request, response) {
     when request[5] != response[5] {
         yield ["ERR", "DABI64 response request id mismatch", request[5], response[5]]
     }
-    yield ["OK", [request_check[1], response_check[1]]]
+    make request_length := request_check[1]
+    make response_length := response_check[1]
+    yield ["OK", [request_length, response_length]]
 }
 
 craft dabi64_operation_allowed(operation, granted_operations) {

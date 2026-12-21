@@ -1,0 +1,95 @@
+name: Processor portability common-kernel cross-build
+
+on:
+  pull_request:
+    paths:
+      - "kernel/arch/common/**"
+      - "kernel/arch/x86_64/cpu.*"
+      - "foundation/frame_allocator.*"
+      - "tests/test_frame_allocator.c"
+      - "tests/test_cpu_model.c"
+      - "tests/test_arch_hal.c"
+      - "CMakeLists.txt"
+      - ".github/workflows/processor-portability.yml"
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  common-hal-cross-build:
+    name: Common CPU/HAL/memory compile (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x86-64
+            target: x86_64-unknown-linux-gnu
+          - name: i386 legacy
+            target: i386-unknown-linux-gnu
+          - name: ARMv7-A 32-bit
+            target: armv7a-none-eabi
+          - name: RISC-V 32
+            target: riscv32-unknown-elf
+          - name: MIPS32 little-endian
+            target: mipsel-unknown-linux-gnu
+          - name: AArch64
+            target: aarch64-unknown-linux-gnu
+          - name: RISC-V 64
+            target: riscv64-unknown-linux-gnu
+          - name: LoongArch 64
+            target: loongarch64-unknown-linux-gnu
+          - name: PowerPC 64 little-endian
+            target: powerpc64le-unknown-linux-gnu
+          - name: PowerPC 64 big-endian
+            target: powerpc64-unknown-linux-gnu
+          - name: IBM Z s390x
+            target: s390x-unknown-linux-gnu
+
+    steps:
+      - name: Check out DAK
+        uses: actions/checkout@v4
+
+      - name: Install Clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y clang
+
+      - name: Compile freestanding C11 CPU, HAL and frame allocator contracts
+        env:
+          TARGET_TRIPLE: ${{ matrix.target }}
+        run: |
+          set -eu
+          RESOURCE_DIR="$(clang -print-resource-dir)"
+          mkdir -p build/processor-portability
+          for source in \
+            kernel/arch/common/cpu_model.c \
+            kernel/arch/common/arch_hal.c \
+            foundation/frame_allocator.c
+          do
+            object="build/processor-portability/$(basename "${source%.c}").o"
+            clang \
+              --target="${TARGET_TRIPLE}" \
+              -std=c11 \
+              -ffreestanding \
+              -fno-builtin \
+              -nostdinc \
+              -isystem "${RESOURCE_DIR}/include" \
+              -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+              -Ikernel/arch/common \
+              -Ifoundation \
+              -Ikernel/core \
+              -c "${source}" \
+              -o "${object}"
+          done
+
+      - name: Upload compile evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: common-hal-${{ matrix.name }}
+          path: build/processor-portability/*.o
+          if-no-files-found: error
+          retention-days: 7
