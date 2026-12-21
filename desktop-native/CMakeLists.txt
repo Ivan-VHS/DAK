@@ -224,3 +224,7 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
 endif()
 
 install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+
+
+# Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
+add_subdirectory(ui-foundry)

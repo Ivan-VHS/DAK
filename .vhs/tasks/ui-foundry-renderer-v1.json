@@ -1,0 +1,50 @@
+{
+  "schema": "vhs.task.v1",
+  "task_id": "ui-foundry-renderer-v1",
+  "repository": "Ivan-VHS/DAK",
+  "scope": "Bounded native layout engine and optional high-fidelity Qt Quick scene studio for host-side DAK application shells.",
+  "ownership": {
+    "product": "DAK",
+    "layout_contract": "DAK native C11 library",
+    "scene_authoring": "DAK host-side Qt Quick studio",
+    "kernel_boundary": "No Qt, QML, allocation or host renderer dependencies added to freestanding kernel targets."
+  },
+  "languages": [
+    {
+      "name": "C11",
+      "role": "Primary implementation anchor for deterministic bounded layout geometry.",
+      "files": ["desktop-native/ui-foundry/src/ui_foundry_layout.c", "desktop-native/ui-foundry/include/dak/ui_foundry_layout.h", "desktop-native/ui-foundry/tests/test_layout.c"]
+    },
+    {
+      "name": "C++20",
+      "role": "Qt host adapter and standalone native scene application entry point.",
+      "files": ["desktop-native/ui-foundry/src/foundry_layout_engine.cpp", "desktop-native/ui-foundry/src/foundry_layout_engine.hpp", "desktop-native/ui-foundry/src/main.cpp"]
+    },
+    {
+      "name": "QML / Qt Quick",
+      "role": "Declarative material primitives, interaction components and a separate host-side scene studio.",
+      "files": ["desktop-native/ui-foundry/qml/Main.qml", "desktop-native/ui-foundry/qml/components/"]
+    },
+    {
+      "name": "JavaScript / Node.js",
+      "role": "Repository-level static integration and architecture regression checks only.",
+      "files": ["tests/ui-foundry.test.mjs"]
+    }
+  ],
+  "routing_rationale": "C11 is the real implementation anchor for the DAK layout behavior. C++20 is used only at the existing Qt host boundary. QML is the optional scene description layer allowed for separate declarative scenes. Reaper system policy and Pytyliki hardware functions are not changed.",
+  "constraints": {
+    "max_nodes": 256,
+    "max_grid_columns": 32,
+    "max_viewport_axis_logical_px": 32768,
+    "max_scale_factor": 8,
+    "kernel_integration": false,
+    "primary_mora_widget_runtime_replaced": false
+  },
+  "verification": {
+    "c11_unit_tests": "passed locally",
+    "cmake_ctest": "passed locally",
+    "node_static_tests": "passed locally",
+    "qt_quick_build": "NOT RUN; Qt SDK unavailable",
+    "remote_commit": "pending"
+  }
+}
