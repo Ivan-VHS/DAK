@@ -109,6 +109,7 @@ kbd { padding: 3px 6px; border: 1px solid rgba(167, 204, 229, .17); border-radiu
 .main-nav, .project-nav { display: flex; flex-direction: column; gap: 5px; }
 .nav-item, .project-item { display: flex; align-items: center; width: 100%; min-height: 42px; padding: 0 11px; border: 1px solid transparent; border-radius: 10px; color: #9bb3c7; background: transparent; cursor: pointer; text-align: left; transition: .17s ease; }
 .nav-item { gap: 11px; font-size: 12px; }
+.nav-item { text-decoration: none; }
 .nav-item:hover, .project-item:hover { border-color: rgba(94, 181, 229, .14); color: var(--text); background: rgba(50, 113, 158, .11); }
 .nav-item.active { border-color: rgba(89, 189, 248, .19); color: #e5f6ff; background: linear-gradient(90deg, rgba(41, 134, 194, .2), rgba(32, 84, 125, .12)); box-shadow: inset 2px 0 #57c9ff; }
 .nav-icon { display: grid; place-items: center; width: 22px; color: #89d8fa; font-size: 18px; }
