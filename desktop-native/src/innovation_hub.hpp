@@ -16,6 +16,7 @@ class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
 class QProcess;
+class QCloseEvent;
 class SwarmPeerService;
 
 class MoraInnovationHub final : public QDialog {
@@ -23,6 +24,9 @@ class MoraInnovationHub final : public QDialog {
 public:
     explicit MoraInnovationHub(QWidget *parent = nullptr, dak_global_state_store *continuumStore = nullptr, QString dakRoot = {});
     ~MoraInnovationHub() override;
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     void buildUi();
