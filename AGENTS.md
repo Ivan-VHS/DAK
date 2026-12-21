@@ -102,9 +102,10 @@ Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS
 - Extend existing boot, ABI, kernel and target workflows rather than adding a duplicate generic quality workflow.
 - State the exact firmware, architecture, image and test path behind every boot or hardware claim.
 
+## Portfolio alignment v1
 
-## Reciprocal repository-language evolution v1 (mandatory)
+This repository participates in the Ivan-VHS portfolio under the [Reaper Ecosystem Repository Integration v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/ECOSYSTEM_REPOSITORY_INTEGRATION_V1.md) and the [machine-readable repository registry](https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/ecosystem-repository-registry.v1.json).
 
-Apply [the local reciprocal-evolution profile](docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md), the machine-readable policy at `.vhs/reciprocal-evolution.v1.json`, and the canonical [Reaper standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md) for every non-trivial task.
+Apply the shared [Ivan-VHS Code Style v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md) together with this repository's existing language, domain, ABI, security and documentation standards. Local rules may refine the baseline but must not weaken it.
 
-Assess both directions: repository capabilities that should enrich the owning language, and mature language capabilities that should enrich this repository. Distill by purpose, ownership, maturity, compatibility and evidence; never copy blindly or duplicate ownership. When a missing language capability blocks safe native implementation, evolve that language in the same task where feasible, add native positive/negative/boundary tests, then use it. Record concrete no-transfer reasons. Preserve local language maturity, APIs, ABI, formats, provenance, resource bounds and security boundaries. Never claim compilation, execution, parity or hardware support without fresh evidence.
+Preserve native languages, product ownership, public APIs, ABIs, serialized formats, deterministic behavior, resource limits and existing safety boundaries. Reaper source files, a binding manifest or a layout-only CI gate are not proof of runtime integration; use the repository's recorded maturity and promote it only with executed adapter-level evidence. Keep changes focused: no mass renaming, blanket formatting or third-language runtime/tooling introduced solely for uniformity.
