@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "aether-2x-kernel-power",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feature/aether-2x-kernel-power",
+  "goal": "Integrate and qualify a safe AETHER-2X power policy foundation, read-only firmware inventory and a gated x86_64 idle callback in the DAK kernel.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Freestanding power policy manager, firmware table parser, CPUID probe integration, x86_64 idle callback and regression tests.",
+      "rationale": "DAK kernel-native mechanisms remain C11 and do not introduce host dependencies or allocations."
+    },
+    {
+      "language": "Reaper",
+      "role": "Pure policy contract and tests.",
+      "rationale": "Reaper owns OS policy decisions; privileged actions remain in capability-gated native adapters."
+    },
+    {
+      "language": "Bash",
+      "role": "Freestanding boot image object graph.",
+      "rationale": "The existing pinned ISO build script is the canonical kernel compile/link graph."
+    },
+    {
+      "language": "CMake",
+      "role": "Native library and host-test integration.",
+      "rationale": "Preserves the repository's existing build and test targets."
+    },
+    {
+      "language": "Markdown",
+      "role": "Architecture ownership, boundaries and rolling NEXT-10 evidence.",
+      "rationale": "Documents implemented code separately from unsupported hardware paths."
+    }
+  ],
+  "excluded_implementation_languages": [
+    "Rust",
+    "C++",
+    "Python",
+    "JavaScript",
+    "TypeScript",
+    "PowerShell"
+  ],
+  "changed_artifacts": [
+    "kernel/include/duckos/power.h",
+    "kernel/power/power_manager.c",
+    "kernel/arch/x86_64/power_idle.h",
+    "kernel/arch/x86_64/power_idle.c",
+    "kernel/include/duckos/firmware.h",
+    "kernel/firmware/firmware_inventory.c",
+    "kernel/arch/x86_64/cpu.c",
+    "kernel/boot/entry.c",
+    "foundation/boot_info.h",
+    "foundation/boot_info.c",
+    "tests/test_power_manager.c",
+    "tests/test_power_idle.c",
+    "tests/test_firmware_inventory.c",
+    "tests/test_boot_info.c",
+    "policy/specs/kernel/power_management.rpr",
+    "policy/tests/power_management_tests.rpr",
+    "CMakeLists.txt",
+    "boot/build-iso.sh",
+    "docs/AETHER_2X_DAK_POWER_INTEGRATION_V1.md",
+    "docs/PROCESSOR_CONTROL_PLANE.md",
+    "docs/engineering/next10/aether-2x-kernel-power.md",
+    ".vhs/tasks/aether-2x-kernel-power.json"
+  ],
+  "verification": {
+    "power_manager_native_tests": "added; committed-source CTest pending",
+    "firmware_inventory_tests": "added; cover RSDP v1/v2, XSDT-to-RSDT fallback, MADT APIC/x2APIC entries and duplicate enabled IDs, FADT flags, SMBIOS 2.x/3.x and truncated records, checksum/bounds/map rejection, read-only CPUID; committed-source CTest pending",
+    "idle_admission_tests": "added; no privileged HLT executed in hosted tests; committed-source CTest pending",
+    "boot_info_reserved_mapped_test": "added; CTest pending",
+    "strict_freestanding_build": "pending GitHub Actions",
+    "full_cmake_build_and_ctest": "pending GitHub Actions",
+    "reaper_policy_tests": "pending GitHub Actions",
+    "stage1_iso_and_bios_uefi_qemu": "pending GitHub Actions",
+    "physical_apic_timer_ipi": "not implemented; HLT callback is gated and not registered at boot",
+    "vendor_frequency_thermal_io_adapter": "not implemented; capability ABI only",
+    "physical_energy_benchmark": "not run; no qualified hardware adapter or target hardware evidence"
+  }
+}

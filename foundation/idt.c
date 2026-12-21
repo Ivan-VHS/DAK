@@ -2,12 +2,12 @@
 
 #include <stddef.h>
 
-_Static_assert(sizeof(dakos_idt_gate) == 16u, "x86_64 IDT gates must be 16 bytes");
-_Static_assert(offsetof(dakos_idt_gate, offset_high) == 8u, "IDT offset-high layout mismatch");
-_Static_assert(offsetof(dakos_idt_gate, reserved) == 12u, "IDT reserved-field layout mismatch");
+_Static_assert(sizeof(DAK_idt_gate) == 16u, "x86_64 IDT gates must be 16 bytes");
+_Static_assert(offsetof(DAK_idt_gate, offset_high) == 8u, "IDT offset-high layout mismatch");
+_Static_assert(offsetof(DAK_idt_gate, reserved) == 12u, "IDT reserved-field layout mismatch");
 
-dakos_idt_status dakos_idt_gate_set(
-    dakos_idt_gate *gate,
+DAK_idt_status DAK_idt_gate_set(
+    DAK_idt_gate *gate,
     uint64_t handler,
     uint16_t code_selector,
     uint8_t ist
@@ -29,7 +29,7 @@ dakos_idt_status dakos_idt_gate_set(
     return DAK_IDT_OK;
 }
 
-uint64_t dakos_idt_gate_target(const dakos_idt_gate *gate) {
+uint64_t DAK_idt_gate_target(const DAK_idt_gate *gate) {
     if (gate == 0) return 0u;
     return (uint64_t)gate->offset_low |
         ((uint64_t)gate->offset_middle << 16u) |

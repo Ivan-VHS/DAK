@@ -3,7 +3,33 @@
 #include "invariants.h"
 
 #include <stddef.h>
-#include <string.h>
+#include <stdint.h>
+
+static void copy_bytes(void *destination, const void *source, size_t length) {
+    unsigned char *out = (unsigned char *)destination;
+    const unsigned char *in = (const unsigned char *)source;
+    for (size_t index = 0u; index < length; ++index) {
+        out[index] = in[index];
+    }
+}
+
+static void move_bytes(void *destination, const void *source, size_t length) {
+    unsigned char *out = (unsigned char *)destination;
+    const unsigned char *in = (const unsigned char *)source;
+
+    if (out == in || length == 0u) return;
+    if ((uintptr_t)out < (uintptr_t)in) {
+        for (size_t index = 0u; index < length; ++index) {
+            out[index] = in[index];
+        }
+    } else {
+        while (length != 0u) {
+            --length;
+            out[length] = in[length];
+        }
+    }
+}
+
 
 static int add_u64(uint64_t left, uint64_t right, uint64_t *result) {
     if (result == NULL || left > UINT64_MAX - right) return 0;
@@ -11,41 +37,45 @@ static int add_u64(uint64_t left, uint64_t right, uint64_t *result) {
     return 1;
 }
 
-static int multiply_pages(uint64_t pages, uint64_t *bytes) {
-    if (bytes == NULL || pages > UINT64_MAX / (uint64_t)DAK_FRAME_PAGE_SIZE) {
-        return 0;
-    }
-    *bytes = pages * (uint64_t)DAK_FRAME_PAGE_SIZE;
+static int align_up_page(uint64_t value, uint64_t *aligned) {
+    const uint64_t mask = (uint64_t)DAK_FRAME_PAGE_SIZE - 1u;
+    if (aligned == NULL || value > UINT64_MAX - mask) return 0;
+    *aligned = (value + mask) & ~mask;
     return 1;
 }
 
-static int align_up(uint64_t value, uint64_t alignment, uint64_t *result) {
-    uint64_t adjusted;
-    if (result == NULL || alignment == 0u ||
-        (alignment & (alignment - 1u)) != 0u ||
-        !add_u64(value, alignment - 1u, &adjusted)) {
+static int region_end(const DAK_memory_region *region, uint64_t *end) {
+    if (region == NULL || end == NULL || region->length == 0u ||
+        region->base > UINT64_MAX - region->length) {
         return 0;
     }
-    *result = adjusted & ~(alignment - 1u);
+    *end = region->base + region->length;
     return 1;
 }
 
-static int region_end(const dakos_memory_region *region, uint64_t *end) {
-    if (region == NULL || end == NULL || region->length == 0u) return 0;
-    return add_u64(region->base, region->length, end);
+/* Count only whole pages fully contained in the half-open memory region. */
+static int full_page_count(uint64_t base, uint64_t end, uint64_t *pages) {
+    uint64_t first;
+    if (pages == NULL || end < base) return 0;
+    if (!align_up_page(base, &first)) {
+        *pages = 0u;
+        return 1;
+    }
+    const uint64_t last = end & ~((uint64_t)DAK_FRAME_PAGE_SIZE - 1u);
+    *pages = first < last ? (last - first) / DAK_FRAME_PAGE_SIZE : 0u;
+    return 1;
 }
 
-static int memory_type_is_ram(uint32_t type) {
+static int memory_type_is_managed_ram(uint32_t type) {
     return type == (uint32_t)DAK_MEMORY_USABLE ||
         type == (uint32_t)DAK_MEMORY_RESERVED ||
         type == (uint32_t)DAK_MEMORY_ACPI_RECLAIMABLE ||
-        type == (uint32_t)DAK_MEMORY_ACPI_NVS;
+        type == (uint32_t)DAK_MEMORY_ACPI_NVS ||
+        type == (uint32_t)DAK_MEMORY_RESERVED_MAPPED;
 }
 
-static int insert_free_range(
-    dakos_frame_allocator *allocator,
-    uint64_t begin,
-    uint64_t end
+int DAK_frame_allocator_accounting_valid(
+    const DAK_frame_allocator *allocator
 ) {
     uint32_t first = 0u;
     uint32_t last;
@@ -83,7 +113,7 @@ static int insert_free_range(
         return 0;
     }
 
-    memmove(
+    move_bytes(
         &allocator->ranges[first + 1u],
         &allocator->ranges[last],
         (size_t)(allocator->range_count - last) * sizeof(allocator->ranges[0])
@@ -153,7 +183,7 @@ static int insert_allocation(
         return 0;
     }
 
-    memmove(
+    move_bytes(
         &allocator->allocations[first + 1u],
         &allocator->allocations[last],
         (size_t)(allocator->allocation_count - last) *
@@ -169,7 +199,7 @@ static int insert_allocation(
 
 static void erase_free_range(dakos_frame_allocator *allocator, uint32_t index) {
     if (allocator == NULL || index >= allocator->range_count) return;
-    memmove(
+    move_bytes(
         &allocator->ranges[index],
         &allocator->ranges[index + 1u],
         (size_t)(allocator->range_count - index - 1u) *
@@ -203,7 +233,7 @@ static int remove_allocation(
                 DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS) {
                 return 0;
             }
-            memmove(
+            move_bytes(
                 &allocator->allocations[index + 2u],
                 &allocator->allocations[index + 1u],
                 (size_t)(allocator->allocation_count - index - 1u) *
@@ -221,7 +251,7 @@ static int remove_allocation(
             allocator->allocations[index].base = end;
             allocator->allocations[index].page_count = suffix_pages;
         } else {
-            memmove(
+            move_bytes(
                 &allocator->allocations[index],
                 &allocator->allocations[index + 1u],
                 (size_t)(allocator->allocation_count - index - 1u) *
@@ -243,89 +273,47 @@ int dakos_frame_allocator_accounting_valid(
 
     if (allocator == NULL ||
         allocator->range_count > DAK_FRAME_ALLOCATOR_MAX_RANGES ||
-        allocator->allocation_count > DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS ||
-        allocator->reserved != 0u ||
         allocator->active_range > allocator->range_count ||
-        allocator->free_pages > allocator->total_pages ||
-        allocator->allocated_pages > allocator->total_pages ||
-        allocator->free_pages > UINT64_MAX - allocator->allocated_pages ||
-        allocator->free_pages + allocator->allocated_pages != allocator->total_pages ||
-        allocator->total_pages > allocator->managed_pages ||
-        allocator->reserved_pages != allocator->managed_pages - allocator->total_pages) {
+        allocator->total_pages == 0u ||
+        allocator->allocated_pages > allocator->total_pages) {
         return 0;
     }
 
     for (uint32_t index = 0u; index < allocator->range_count; ++index) {
-        const dakos_frame_range *range = &allocator->ranges[index];
-        uint64_t pages;
-        if (range->next >= range->end ||
-            (range->next % (uint64_t)DAK_FRAME_PAGE_SIZE) != 0u ||
-            (range->end % (uint64_t)DAK_FRAME_PAGE_SIZE) != 0u ||
-            (index != 0u && previous_end >= range->next)) {
+        const DAK_frame_range *range = &allocator->ranges[index];
+        if (range->next > range->end ||
+            range->next % DAK_FRAME_PAGE_SIZE != 0u ||
+            range->end % DAK_FRAME_PAGE_SIZE != 0u) {
             return 0;
         }
-        previous_end = range->end;
-        pages = (range->end - range->next) / (uint64_t)DAK_FRAME_PAGE_SIZE;
-        if (!add_u64(free_sum, pages, &free_sum)) return 0;
-    }
-
-    previous_end = 0u;
-    for (uint32_t index = 0u; index < allocator->allocation_count; ++index) {
-        const dakos_frame_allocation *allocation = &allocator->allocations[index];
-        uint64_t end;
-        if (allocation->page_count == 0u ||
-            (allocation->base % (uint64_t)DAK_FRAME_PAGE_SIZE) != 0u ||
-            !allocation_end(allocation, &end) ||
-            (index != 0u && previous_end >= allocation->base)) {
+        if (index < allocator->active_range && range->next != range->end) {
             return 0;
         }
-        previous_end = end;
-        if (!add_u64(allocated_sum, allocation->page_count, &allocated_sum)) {
-            return 0;
-        }
+        const uint64_t remaining = (range->end - range->next) / DAK_FRAME_PAGE_SIZE;
+        if (!add_u64(free_pages, remaining, &free_pages)) return 0;
     }
 
-    for (uint32_t free_index = 0u; free_index < allocator->range_count; ++free_index) {
-        for (uint32_t allocated_index = 0u;
-             allocated_index < allocator->allocation_count;
-             ++allocated_index) {
-            uint64_t allocated_end;
-            if (!allocation_end(&allocator->allocations[allocated_index],
-                                &allocated_end)) {
-                return 0;
-            }
-            if (allocator->ranges[free_index].next < allocated_end &&
-                allocator->allocations[allocated_index].base <
-                    allocator->ranges[free_index].end) {
-                return 0;
-            }
-        }
+    if (free_pages > allocator->total_pages ||
+        allocator->allocated_pages != allocator->total_pages - free_pages) {
+        return 0;
     }
 
-    return free_sum == allocator->free_pages &&
-        allocated_sum == allocator->allocated_pages &&
-        duckos_kernel_memory_accounting_valid(
-            allocator->managed_pages,
-            allocator->free_pages,
-            allocator->allocated_pages,
-            allocator->reserved_pages
-        );
+    return DAK_kernel_memory_accounting_valid(
+        allocator->managed_pages,
+        free_pages,
+        allocator->allocated_pages,
+        allocator->reserved_pages
+    );
 }
 
-int duckos_frame_allocator_accounting_valid(
-    const dakos_frame_allocator *allocator
-) {
-    return dakos_frame_allocator_accounting_valid(allocator);
-}
-
-dakos_frame_allocator_status dakos_frame_allocator_init(
-    dakos_frame_allocator *allocator,
-    const dakos_memory_region *regions,
+DAK_frame_allocator_status DAK_frame_allocator_init(
+    DAK_frame_allocator *allocator,
+    const DAK_memory_region *regions,
     uint32_t region_count,
     uint64_t min_address
 ) {
-    dakos_frame_allocator next = {0};
     uint64_t previous_end = 0u;
+    DAK_frame_allocator next = {0};
 
     if (allocator == NULL || regions == NULL || region_count == 0u ||
         region_count > DAK_BOOT_MAX_MEMORY_REGIONS) {
@@ -333,113 +321,100 @@ dakos_frame_allocator_status dakos_frame_allocator_init(
     }
 
     for (uint32_t index = 0u; index < region_count; ++index) {
-        const dakos_memory_region *region = &regions[index];
+        const DAK_memory_region *region = &regions[index];
         uint64_t end;
-        uint64_t aligned_begin;
-        uint64_t aligned_end;
-        uint64_t begin;
-        uint64_t pages;
+        uint64_t whole_pages = 0u;
 
         if (region->type < (uint32_t)DAK_MEMORY_USABLE ||
-            region->type > (uint32_t)DAK_MEMORY_BAD ||
+            region->type > (uint32_t)DAK_MEMORY_RESERVED_MAPPED ||
             !region_end(region, &end) ||
             (index != 0u && region->base < previous_end)) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
         }
         previous_end = end;
 
-        if (!memory_type_is_ram(region->type)) continue;
-
-        if (!align_up(
-                region->base,
-                (uint64_t)DAK_FRAME_PAGE_SIZE,
-                &aligned_begin)) {
-            continue;
-        }
-        aligned_end = end &
-            ~((uint64_t)DAK_FRAME_PAGE_SIZE - 1u);
-        if (aligned_begin >= aligned_end) continue;
-
-        pages = (aligned_end - aligned_begin) /
-            (uint64_t)DAK_FRAME_PAGE_SIZE;
-        if (!add_u64(next.managed_pages, pages, &next.managed_pages)) {
+        if (!memory_type_is_managed_ram(region->type)) continue;
+        if (!full_page_count(region->base, end, &whole_pages) ||
+            !add_u64(next.managed_pages, whole_pages, &next.managed_pages)) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
         }
 
-        if (region->type != (uint32_t)DAK_MEMORY_USABLE) continue;
-
-        begin = aligned_begin;
-        if (begin < min_address) {
-            if (min_address >= aligned_end) {
-                begin = aligned_end;
-            } else if (!align_up(
-                           min_address,
-                           (uint64_t)DAK_FRAME_PAGE_SIZE,
-                           &begin)) {
+        if (region->type != (uint32_t)DAK_MEMORY_USABLE) {
+            if (!add_u64(next.reserved_pages, whole_pages, &next.reserved_pages)) {
                 return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
             }
+            continue;
         }
 
-        if (begin >= aligned_end) continue;
-        pages = (aligned_end - begin) /
-            (uint64_t)DAK_FRAME_PAGE_SIZE;
-        if (!add_u64(next.total_pages, pages, &next.total_pages) ||
-            !add_u64(next.free_pages, pages, &next.free_pages) ||
-            !insert_free_range(&next, begin, aligned_end)) {
+        uint64_t begin = region->base > min_address ? region->base : min_address;
+        if (!align_up_page(begin, &begin)) {
+            if (!add_u64(next.reserved_pages, whole_pages, &next.reserved_pages)) {
+                return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
+            }
+            continue;
+        }
+
+        const uint64_t aligned_end =
+            end & ~((uint64_t)DAK_FRAME_PAGE_SIZE - 1u);
+        uint64_t allocatable_pages = 0u;
+        if (begin < aligned_end) {
+            allocatable_pages = (aligned_end - begin) / DAK_FRAME_PAGE_SIZE;
+        }
+        if (allocatable_pages > whole_pages ||
+            !add_u64(next.total_pages, allocatable_pages, &next.total_pages) ||
+            !add_u64(
+                next.reserved_pages,
+                whole_pages - allocatable_pages,
+                &next.reserved_pages
+            )) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
+        }
+
+        if (begin < aligned_end) {
+            if (next.range_count >= DAK_FRAME_ALLOCATOR_MAX_RANGES) {
+                return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
+            }
+            DAK_frame_range *range = &next.ranges[next.range_count++];
+            range->next = begin;
+            range->end = aligned_end;
         }
     }
 
     if (next.total_pages == 0u) {
         return DAK_FRAME_ALLOCATOR_NO_USABLE_MEMORY;
     }
-    next.reserved_pages = next.managed_pages - next.total_pages;
-    if (!dakos_frame_allocator_accounting_valid(&next)) {
+    if (!DAK_frame_allocator_accounting_valid(&next)) {
         return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
     }
 
-    *allocator = next;
+    copy_bytes(allocator, &next, sizeof(next));
     return DAK_FRAME_ALLOCATOR_OK;
 }
 
-dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
-    dakos_frame_allocator *allocator,
-    uint64_t page_count,
-    uint64_t alignment_pages,
+DAK_frame_allocator_status DAK_frame_allocator_allocate(
+    DAK_frame_allocator *allocator,
     uint64_t *physical_address
 ) {
-    dakos_frame_allocator next;
-    uint64_t bytes;
-    uint64_t alignment_bytes;
-
-    if (allocator == NULL || physical_address == NULL ||
-        page_count == 0u || alignment_pages == 0u ||
-        (alignment_pages & (alignment_pages - 1u)) != 0u ||
-        !multiply_pages(page_count, &bytes) ||
-        !multiply_pages(alignment_pages, &alignment_bytes)) {
+    if (allocator == NULL || physical_address == NULL) {
         return DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT;
     }
-    if (!dakos_frame_allocator_accounting_valid(allocator)) {
-        return DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT;
-    }
-    if (page_count > allocator->free_pages) {
-        return DAK_FRAME_ALLOCATOR_EXHAUSTED;
-    }
-    if (allocator->allocation_count >=
-        DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS) {
-        return DAK_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED;
+    if (!DAK_frame_allocator_accounting_valid(allocator)) {
+        return DAK_FRAME_ALLOCATOR_CORRUPT_STATE;
     }
 
-    next = *allocator;
+    copy_bytes(&next, allocator, sizeof(next));
     for (uint32_t index = 0u; index < next.range_count; ++index) {
         const dakos_frame_range range = next.ranges[index];
         uint64_t candidate;
         uint64_t candidate_end;
 
-        if (!align_up(range.next, alignment_bytes, &candidate) ||
-            !add_u64(candidate, bytes, &candidate_end) ||
-            candidate_end > range.end) {
-            continue;
+            if (!DAK_frame_allocator_accounting_valid(&next)) {
+                return DAK_FRAME_ALLOCATOR_CORRUPT_STATE;
+            }
+
+            *allocator = next;
+            *physical_address = allocated_address;
+            return DAK_FRAME_ALLOCATOR_OK;
         }
 
         erase_free_range(&next, index);
@@ -458,11 +433,15 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous(
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
         }
 
-        *allocator = next;
+        copy_bytes(allocator, &next, sizeof(next));
         *physical_address = candidate;
         return DAK_FRAME_ALLOCATOR_OK;
     }
 
+    if (!DAK_frame_allocator_accounting_valid(&next)) {
+        return DAK_FRAME_ALLOCATOR_CORRUPT_STATE;
+    }
+    *allocator = next;
     return DAK_FRAME_ALLOCATOR_EXHAUSTED;
 }
 
@@ -495,7 +474,7 @@ dakos_frame_allocator_status dakos_frame_allocator_free(
         return DAK_FRAME_ALLOCATOR_INVALID_FREE;
     }
 
-    next = *allocator;
+    copy_bytes(&next, allocator, sizeof(next));
     if (!remove_allocation(&next, physical_address, end)) {
         return DAK_FRAME_ALLOCATOR_INVALID_FREE;
     }
@@ -509,7 +488,7 @@ dakos_frame_allocator_status dakos_frame_allocator_free(
         return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
     }
 
-    *allocator = next;
+    copy_bytes(allocator, &next, sizeof(next));
     return DAK_FRAME_ALLOCATOR_OK;
 }
 

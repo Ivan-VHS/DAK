@@ -18,7 +18,7 @@ export function createDefaultPreferences() {
       reducedMotion: false,
       reducedTransparency: false,
       density: "comfortable",
-      theme: "dak"
+      theme: "dark"
     },
     focusMode: false,
     powerProfile: "balanced",
@@ -42,7 +42,7 @@ export function normalizePreferences(value) {
       reducedMotion: appearance.reducedMotion === true,
       reducedTransparency: appearance.reducedTransparency === true,
       density: appearance.density === "compact" ? "compact" : defaults.appearance.density,
-      theme: "dak"
+      theme: appearance.theme === "light" ? "light" : "dark"
     },
     focusMode: source.focusMode === true,
     powerProfile: POWER_PROFILES.includes(source.powerProfile)
@@ -107,7 +107,8 @@ const APP_ALIASES = [
   { id: "security", pattern: /sentinel|безопасност/i },
   { id: "updates", pattern: /restore|обновлен|восстановлен/i },
   { id: "runtime", pattern: /bridge|совместим|runtime|\.exe/i },
-  { id: "workspace", pattern: /control|настройк|системн/i },
+  { id: "settings", pattern: /settings|настройк|параметр(ы|ов)?\s+систем/i },
+  { id: "workspace", pattern: /control|рабочая среда|быстрые параметры/i },
   { id: "provenance", pattern: /proof|подлин|происхожд|провер.*файл/i },
   { id: "mora-boost", pattern: /mora\s*boost|игров(ая|ую)\s+лаборатор|game\s*boost/i },
   { id: "red-sparrow", pattern: /red\s*sparrow|красн.*вороб|赤雀|chi\s*que/i }
