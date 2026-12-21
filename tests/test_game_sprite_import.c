@@ -7,7 +7,16 @@
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+#if defined(DAK_GAME_SPRITE_IMPORT_HAS_PNG)
+#include <png.h>
+#endif
+
+#if defined(DAK_GAME_SPRITE_IMPORT_HAS_WEBP)
+#include <webp/encode.h>
+#endif
 
 typedef struct TestTextureProvider {
     uint32_t uploads;
@@ -143,6 +152,58 @@ static void test_tga_rle_and_bmp_decoders(void) {
     dak_game_sprite_decoded_image_free(&image);
 }
 
+#if defined(DAK_GAME_SPRITE_IMPORT_HAS_PNG)
+static void test_png_codec_when_available(void) {
+    const uint8_t source_pixel[] = {90u, 80u, 70u, 128u};
+    png_image png;
+    png_alloc_size_t encoded_size = 0u;
+    uint8_t *encoded;
+    DakGameSpriteDecodedImage decoded;
+
+    memset(&png, 0, sizeof(png));
+    png.version = PNG_IMAGE_VERSION;
+    png.width = 1u;
+    png.height = 1u;
+    png.format = PNG_FORMAT_RGBA;
+    assert(png_image_write_to_memory(
+        &png, NULL, &encoded_size, 0, source_pixel, 4, NULL) != 0);
+    assert(encoded_size > 0u);
+    encoded = (uint8_t *)malloc((size_t)encoded_size);
+    assert(encoded != NULL);
+    assert(png_image_write_to_memory(
+        &png, encoded, &encoded_size, 0, source_pixel, 4, NULL) != 0);
+
+    assert(dak_game_sprite_decode_memory(
+        encoded, (size_t)encoded_size, &decoded) == DAK_GAME_SPRITE_IMPORT_OK);
+    assert(decoded.width == 1u && decoded.height == 1u);
+    assert(memcmp(decoded.rgba, source_pixel, sizeof(source_pixel)) == 0);
+
+    dak_game_sprite_decoded_image_free(&decoded);
+    png_image_free(&png);
+    free(encoded);
+}
+#endif
+
+#if defined(DAK_GAME_SPRITE_IMPORT_HAS_WEBP)
+static void test_webp_codec_when_available(void) {
+    const uint8_t source_pixel[] = {140u, 100u, 60u, 128u};
+    uint8_t *encoded = NULL;
+    size_t encoded_size;
+    DakGameSpriteDecodedImage decoded;
+
+    encoded_size = WebPEncodeLosslessRGBA(
+        source_pixel, 1, 1, 4, &encoded);
+    assert(encoded_size > 0u && encoded != NULL);
+    assert(dak_game_sprite_decode_memory(
+        encoded, encoded_size, &decoded) == DAK_GAME_SPRITE_IMPORT_OK);
+    assert(decoded.width == 1u && decoded.height == 1u);
+    assert(memcmp(decoded.rgba, source_pixel, sizeof(source_pixel)) == 0);
+
+    dak_game_sprite_decoded_image_free(&decoded);
+    WebPFree(encoded);
+}
+#endif
+
 static void test_decoder_rejects_truncated_and_unknown_data(void) {
     const uint8_t broken_bmp[] = {'B', 'M', 0u, 0u, 0u};
     const uint8_t unknown[] = {'N', 'O', 'T', 'A', 'N', 'I', 'M', 'G'};
@@ -274,6 +335,12 @@ int main(void) {
     test_tga_rgba_decoder_and_alpha();
     test_tga_rle_and_bmp_decoders();
     test_decoder_rejects_truncated_and_unknown_data();
+#if defined(DAK_GAME_SPRITE_IMPORT_HAS_PNG)
+    test_png_codec_when_available();
+#endif
+#if defined(DAK_GAME_SPRITE_IMPORT_HAS_WEBP)
+    test_webp_codec_when_available();
+#endif
     test_import_registers_sorted_assets_and_premultiplies_alpha();
     test_import_remove_respects_live_asset_references();
     test_batch_failure_rolls_back_uploaded_textures_and_registry();
