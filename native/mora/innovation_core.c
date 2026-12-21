@@ -55,7 +55,7 @@ mora_innovation_result mora_plan_window_tiles(uint32_t width, uint32_t height,
         const uint32_t row = i / columns;
         const uint64_t x = (uint64_t)gutter + (uint64_t)col * (uint64_t)(cell_w + gutter);
         const uint64_t y = (uint64_t)gutter + (uint64_t)row * (uint64_t)(cell_h + gutter);
-        if (x > INT32_MAX || y > INT32_MAX) return MORA_INNOVATION_LIMIT_EXCEEDED;
+        if (x > (uint64_t)INT32_MAX || y > (uint64_t)INT32_MAX) return MORA_INNOVATION_LIMIT_EXCEEDED;
         result.windows[i] = (mora_rect_i32){(int32_t)x, (int32_t)y, (int32_t)cell_w, (int32_t)cell_h};
     }
     *plan = result;
