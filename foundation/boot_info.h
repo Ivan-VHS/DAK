@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 #define DAK_BOOT_INFO_VERSION 1u
+#define DAK_BOOT_INFO_V1_SUPPORTED_FLAGS UINT64_C(0)
 #define DAK_BOOT_MAX_MEMORY_REGIONS 256u
 
 typedef enum dakos_memory_type {
@@ -65,8 +66,16 @@ typedef enum dakos_boot_info_status {
     DAK_BOOT_INFO_OVERLAPPING_IMAGES = -7,
     DAK_BOOT_INFO_KERNEL_NOT_RESERVED = -8,
     DAK_BOOT_INFO_INITRAMFS_NOT_RESERVED = -9,
-    DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO = -10
+    DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO = -10,
+    DAK_BOOT_INFO_INVALID_RESERVED_FIELD = -11,
+    DAK_BOOT_INFO_UNSUPPORTED_FLAGS = -12
 } dakos_boot_info_status;
+
+/* Legacy spelling aliases retained for existing kernel and boot consumers. */
+typedef dakos_memory_type duckos_memory_type;
+typedef dakos_memory_region duckos_memory_region;
+typedef dakos_boot_info_v1 duckos_boot_info_v1;
+typedef dakos_boot_info_status duckos_boot_info_status;
 
 /*
  * Validate a bootloader handoff before the kernel consumes its addresses.

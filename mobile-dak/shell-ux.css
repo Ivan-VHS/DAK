@@ -1,0 +1,133 @@
+html{font-size:clamp(100%, var(--ux-font-size, 100%), 160%);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ux-mobile-tools{margin:18px 18px calc(92px + env(safe-area-inset-bottom));padding:15px;border:1px solid #41434a;border-radius:18px;background:var(--panel,#1b1d22)}
+.ux-tools-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.ux-eyebrow{color:#aaa;font-size:0.75rem;letter-spacing:0.33em;font-weight:800}
+.ux-quiet,.ux-command-trigger{border:1px solid #585b63;border-radius:10px;background:#292c34;color:inherit;padding:8px 10px}
+.ux-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ux-control{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:62px;border:1px solid #484b53;border-radius:12px;padding:10px;background:#24262d;color:inherit;text-align:left}.ux-control small,.ux-muted,.ux-footnote,.ux-sync-state{color:#a3a5ad;font-size:0.75rem;line-height:1.45}.ux-sync-state{padding:9px;border-radius:9px;background:#302d28}.ux-footnote{margin:10px 0 0}
+.ux-queue{margin-left:7px;color:#d3a45e;font-size:0.75rem;font-weight:800}.ux-overlay{position:fixed;z-index:1000;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:10px;background:#0009}.ux-sheet{width:min(100%,560px);max-height:85dvh;overflow:auto;border:1px solid #5c5d64;border-radius:22px;padding:16px;background:#17191e;color:#f6f6f6;box-shadow:0 18px 70px #0009}
+.ux-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.ux-sheet-head small{color:#aaa;letter-spacing:0.25em;font-size:0.75rem}.ux-sheet-head h2{margin:4px 0 0;font-size:1.125rem}.ux-close{width:36px;height:36px;border:1px solid #555;border-radius:50%;background:#292b31;color:inherit;font-size:0.75rem}
+.ux-search{width:100%;min-height:48px;border:1px solid #666;border-radius:12px;padding:0 13px;background:#0e1014;color:inherit;font:inherit}.ux-results{display:grid;gap:7px;margin-top:12px}.ux-action{width:100%;min-height:44px;margin-top:8px;border:1px solid #484b53;border-radius:11px;padding:10px 12px;background:#24272e;color:inherit;text-align:left}.ux-empty{padding:12px;color:#aaa;text-align:center}
+.ux-notice{display:grid;gap:5px;margin:7px 0;border:1px solid #3b3e45;border-radius:11px;padding:11px;background:#202229}.ux-notice small,.ux-notice p{margin:0;color:#aaa;font-size:0.75rem}.ux-group-title{margin:15px 0 5px;color:#d3a45e;font-size:0.875rem}.ux-undo{margin-left:10px;border:0;background:transparent;color:#f1c57f;font-size:0.75rem;font-weight:800}.ux-settings{margin-top:18px;border-top:1px solid #444;padding-top:12px}.ux-settings h2{font-size:1.125rem}.ux-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:0.875rem}
+html[data-one-hand="true"] .bottom-nav{min-height:88px}html[data-high-contrast="true"]{--muted:#fff}html[data-high-contrast="true"] .ux-sheet,html[data-high-contrast="true"] .ux-mobile-tools{border:2px solid #fff}
+html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *:before,html[data-reduce-motion="true"] *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+html[data-power-saver="true"] .ambient,html[data-power-saver="true"] .glow{display:none!important}
+
+
+
+/* BLACKLINE mobile UX surfaces — same palette, touch-first sheet geometry. */
+.ux-mobile-tools {
+  border-color: #34373D;
+  border-radius: 16px;
+  background: #111315;
+}
+.ux-tools-title { color: #F5F5F5; }
+.ux-eyebrow { color: #D8DADF; }
+.ux-quiet,
+.ux-command-trigger {
+  min-height: 44px;
+  border-color: #555B64;
+  border-radius: 10px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-control {
+  min-height: 64px;
+  border-color: #34373D;
+  border-radius: 11px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-control small,
+.ux-muted,
+.ux-footnote,
+.ux-sync-state { color: #B8BBC1; }
+.ux-sync-state {
+  border: 1px solid #665600;
+  background: #1A1C20;
+}
+.ux-queue,
+.ux-group-title,
+.ux-undo { color: #FFD700; }
+.ux-overlay { background: rgba(0,0,0,.72); }
+.ux-sheet {
+  border-color: #34373D;
+  border-radius: 18px 18px 12px 12px;
+  color: #F5F5F5;
+  background: #111315;
+  box-shadow: 0 18px 48px rgba(0,0,0,.52);
+}
+.ux-sheet-head small { color: #FFD700; }
+.ux-sheet-head h2 { color: #F5F5F5; }
+.ux-close {
+  width: 40px;
+  height: 40px;
+  border-color: #555B64;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-search {
+  min-height: 48px;
+  border-color: #555B64;
+  border-radius: 11px;
+  color: #F5F5F5;
+  background: #050505;
+}
+.ux-search::placeholder { color: #A6A9AF; }
+.ux-action {
+  min-height: 46px;
+  border-color: #34373D;
+  border-radius: 10px;
+  color: #F5F5F5;
+  background: #1A1C20;
+}
+.ux-empty { color: #B8BBC1; }
+.ux-notice {
+  border-color: #34373D;
+  border-radius: 10px;
+  background: #1A1C20;
+}
+.ux-notice small,
+.ux-notice p { color: #B8BBC1; }
+.ux-settings { border-top-color: #34373D; }
+
+html[data-theme="light"] .ux-mobile-tools,
+html[data-theme="light"] .ux-sheet,
+html[data-theme="light"] .ux-notice {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FFFFFF;
+}
+html[data-theme="light"] .ux-tools-title,
+html[data-theme="light"] .ux-sheet-head h2 { color: #171717; }
+html[data-theme="light"] .ux-eyebrow,
+html[data-theme="light"] .ux-control small,
+html[data-theme="light"] .ux-muted,
+html[data-theme="light"] .ux-footnote,
+html[data-theme="light"] .ux-sync-state,
+html[data-theme="light"] .ux-notice small,
+html[data-theme="light"] .ux-notice p,
+html[data-theme="light"] .ux-empty { color: #4A4A4A; }
+html[data-theme="light"] .ux-quiet,
+html[data-theme="light"] .ux-command-trigger,
+html[data-theme="light"] .ux-control,
+html[data-theme="light"] .ux-close,
+html[data-theme="light"] .ux-action {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #F4F3EE;
+}
+html[data-theme="light"] .ux-search {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FCFCF8;
+}
+html[data-theme="light"] .ux-search::placeholder { color: #4A4A4A; }
+html[data-theme="light"] .ux-group-title,
+html[data-theme="light"] .ux-queue,
+html[data-theme="light"] .ux-undo { color: #806200; }
+
+html[data-high-contrast="true"] .ux-action,
+html[data-high-contrast="true"] .ux-control,
+html[data-high-contrast="true"] .ux-sheet,
+html[data-high-contrast="true"] .ux-mobile-tools {
+  border-width: 2px;
+}

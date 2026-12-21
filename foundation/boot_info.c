@@ -107,6 +107,12 @@ dakos_boot_info_status dakos_boot_info_validate(
         info->version != DAK_BOOT_INFO_VERSION) {
         return DAK_BOOT_INFO_UNSUPPORTED_VERSION;
     }
+    if ((info->flags & ~DAK_BOOT_INFO_V1_SUPPORTED_FLAGS) != 0u) {
+        return DAK_BOOT_INFO_UNSUPPORTED_FLAGS;
+    }
+    if (info->reserved != 0u) {
+        return DAK_BOOT_INFO_INVALID_RESERVED_FIELD;
+    }
     if (info->memory_region_count != region_count ||
         region_count == 0u ||
         region_count > DAK_BOOT_MAX_MEMORY_REGIONS) {
@@ -131,7 +137,7 @@ dakos_boot_info_status dakos_boot_info_validate(
         const dakos_memory_region *region = &regions[index];
         uint64_t current_end;
 
-        if (region->length == 0u ||
+        if (region->length == 0u || region->flags != 0u ||
             !memory_type_valid(region->type) ||
             !range_end(region->base, region->length, &current_end)) {
             return DAK_BOOT_INFO_INVALID_MEMORY_MAP;
@@ -194,6 +200,8 @@ const char *dakos_boot_info_status_name(dakos_boot_info_status status) {
         case DAK_BOOT_INFO_KERNEL_NOT_RESERVED: return "kernel range is not reserved";
         case DAK_BOOT_INFO_INITRAMFS_NOT_RESERVED: return "initramfs range is not reserved";
         case DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO: return "framebuffer range is not MMIO";
+        case DAK_BOOT_INFO_INVALID_RESERVED_FIELD: return "reserved boot-info field is nonzero";
+        case DAK_BOOT_INFO_UNSUPPORTED_FLAGS: return "boot-info v1 contains unsupported flags";
         default: return "unknown boot-info status";
     }
 }
@@ -203,9 +211,9 @@ duckos_boot_info_status duckos_boot_info_validate(
     const duckos_memory_region *regions,
     size_t region_count
 ) {
-    return dak_boot_info_validate(info, regions, region_count);
+    return dakos_boot_info_validate(info, regions, region_count);
 }
 
 const char *duckos_boot_info_status_name(duckos_boot_info_status status) {
-    return dak_boot_info_status_name(status);
+    return dakos_boot_info_status_name(status);
 }

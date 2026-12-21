@@ -1,0 +1,14 @@
+{
+  "schema": "potreby.moves.v1",
+  "moves": [
+    {
+      "id": 1,
+      "name": "Counter Jab",
+      "startup_frames": 4,
+      "active_frames": 3,
+      "recovery_frames": 11,
+      "damage": 9,
+      "hitbox_id": "jab"
+    }
+  ]
+}

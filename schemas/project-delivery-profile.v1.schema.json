@@ -1,0 +1,20 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://github.com/Ivan-VHS/DAK/blob/main/schemas/project-delivery-profile.v1.schema.json",
+  "title":"Per-repository Delivery Profile",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schema","version","project","repository","artifact","channels","publication","updates","operations"],
+  "properties":{
+    "schema":{"const":"ivan-vhs.project-delivery-profile.v1"},
+    "version":{"const":1},
+    "project":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},
+    "repository":{"type":"string","pattern":"^Ivan-VHS/[A-Za-z0-9_-]+$"},
+    "artifact":{"type":"object","required":["workflow","name","kind","current_formats"],"properties":{"workflow":{"type":"string"},"name":{"type":"string"},"kind":{"type":"string"},"current_formats":{"type":"array","items":{"type":"string"}},"planned_formats":{"type":"array","items":{"type":"string"}}},"additionalProperties":true},
+    "channels":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["nightly","beta","stable","research"]}},
+    "publication":{"type":"object","required":["registry","s3_replicas","signature"],"properties":{"registry":{"type":"string"},"s3_replicas":{"const":3},"delta":{"type":"string"},"signature":{"type":"string"}}},
+    "updates":{"type":"object","required":["feed","client","install_policy"],"properties":{"feed":{"type":"string"},"client":{"type":"string"},"install_policy":{"type":"string"}}},
+    "operations":{"type":"object","required":["telemetry_default"],"properties":{"telemetry_default":{"const":"disabled"},"crash_upload":{"type":"string"}}},
+    "release_gate":{"type":"object"}
+  }
+}

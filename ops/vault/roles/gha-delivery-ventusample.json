@@ -1,0 +1,1 @@
+{"role_type":"jwt","user_claim":"sub","bound_audiences":["vault"],"bound_claims_type":"glob","bound_claims":{"repository":"Ivan-VHS/VentuSample","job_workflow_ref":"Ivan-VHS/DAK/.github/workflows/reusable-delivery.yml@refs/heads/main","ref":["refs/heads/main","refs/tags/v*"]},"token_policies":["delivery-ventusample"],"token_ttl":"5m","token_max_ttl":"5m"}

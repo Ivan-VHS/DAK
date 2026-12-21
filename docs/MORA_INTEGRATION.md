@@ -55,7 +55,9 @@ Optional capabilities are isolated behind extras and entry points:
 
 The seven original apps remain: Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify. Газета is an eighth core launcher app. Mora Boost is an additional system tool that opens the native OPlague gaming workbench; it does not make the browser a privileged driver or telemetry service.
 
-The browser reference preview also contains 13 extended first-party app concepts: Sestem, SetupUP, ORGze, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE. Their initial roles are working interpretations because the names were supplied without briefs. Those panels provide bounded browser interactions and do not claim native service implementations. The Qt shell currently integrates only the native Poi, Abriganza and illustrative VentuSample panels; other catalogue entries open descriptive placeholder windows.
+The browser reference preview also contains 13 extended first-party app concepts: Sestem, SetupUP, ORGze, Abriganza, Olaab, Concrete Thump, Seu-Beu, Love-IL, Poi, Poi-2, Po-2, GameCharager and EXEdotEXE. The Qt shell now additionally registers native Mora v3 panels for DAK Store, Reaper Terminal, Workspaces, Control Center, Expedition, Mora Monitor, Kavun Gallery, VHS Planet Studio, DAK Cloud and Settings. Their exact maturity and access boundaries are documented in [Mora v3 system apps](MORA_V3_SYSTEM_APPS.md). These are still host/user-space applications: virtual desktop isolation, remote cloud sync, package installation and kernel-owned services remain separate work.
+
+See [Mora v3 system apps](MORA_V3_SYSTEM_APPS.md) for the screen-by-screen implementation map, local data handling and native/browser capability boundaries.
 
 ## Run and validate
 
@@ -197,3 +199,14 @@ The release edition adds four first-party workbench panels to the Mora system-ap
 - **VentuSample** — C++20 audio/DSP workbench, with Qt 6 desktop when built.
 
 Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).
+## Additional repository workbench contracts
+
+The external registry adds three upstream-owned, panel-only integration contracts:
+
+- **Kaskad** — a read-only research atlas for canonical definitions, claims, proofs, counterexamples and computational evidence. It does not edit mathematical source records.
+- **Ynifed** — a decision-context archive panel for snapshots, alternatives, temporal relationships and audit evidence. Mutations require explicit user actions routed through Ynifed-owned validation.
+- **MEMENTO** — an RIFT attention workspace reusing its explicit-time, local Capsule, complete-history and stale-safe undo contracts.
+
+These entries have no executable entry point. They are not enabled in the native process launcher and do not cause remote code loading. Their upstream repositories remain the source of truth. See the [Mora ecosystem workbench map](MORA_ECOSYSTEM_WORKBENCHES_V1.md), [external registry](../federation/mora-external-workbenches.v1.json) and [descriptor schema](../schemas/mora-workbench.v1.schema.json).
+
+Their visual target is the warm boutique/editorial reference: linen/ivory surfaces, espresso/cocoa/taupe structure, sand/champagne materials, restrained burgundy/clay accents, soft diffuse lighting and matte finishes. The target is recorded but not yet renderer-verified.
