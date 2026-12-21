@@ -22,6 +22,22 @@ void *memmove(void *destination, const void *source, size_t count) {
     return destination;
 }
 
+void *__memmove_chk(void *destination, const void *source, size_t count, size_t destination_size) {
+    if (count > destination_size) __builtin_trap();
+    return memmove(destination, source, count);
+}
+
+void *__memcpy_chk(void *destination, const void *source, size_t count, size_t destination_size) {
+    if (count > destination_size) __builtin_trap();
+    return memcpy(destination, source, count);
+}
+
+void *__memset_chk(void *destination, int value, size_t count, size_t destination_size) {
+    if (count > destination_size) __builtin_trap();
+    return memset(destination, value, count);
+}
+
+
 void *memset(void *destination, int value, size_t count) {
     uint8_t *out = (uint8_t *)destination;
     for (size_t i = 0u; i < count; ++i) out[i] = (uint8_t)value;

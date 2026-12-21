@@ -31,6 +31,18 @@ Run `build/dak-native/dak_desktop_native` (use the matching configuration output
 
 The native smoke test checks navigation and creation of separate top-level host windows. It does not test a DAK kernel compositor or target-OS input drivers.
 
+### Native Mora Control Center
+
+The Qt host desktop contains a **SYSTEM CONTROL** action. It opens a native Qt 6 Widgets catalogue window backed by `control-center/catalog.json`; local file openings are validated by the C11 repository-path policy and then constrained to the canonical repository root. A separate offscreen smoke test is available:
+
+```sh
+cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
+```
+
+The browser Control Center and desktop demo remain optional visual references. The native desktop does not embed HTML, WebView or a local HTTP server.
+
 ## Run the HTML demo
 
 Open `desktop/demo/index.html` directly in a modern browser. It has no external dependencies and works offline. Sample device/resource values are illustrative. The local note editor writes only to browser storage.
@@ -65,3 +77,11 @@ This work applies the Ivan-VHS engineering style: explicit contracts, bounded in
 The separate `desktop-native/` target owns Windows host adapters for per-adapter DXGI process-memory budgets, PDH GPU/NPU engine counters, SetupAPI safe-class device state changes, XInput/DirectInput controller polling, MMDevice/WASAPI PCM routing, and local ONNX Runtime inference. The optional Windows build enables DirectML; ONNX Runtime 1.24+ plugin libraries can be user-selected for compatible GPU/NPU execution providers.
 
 These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
+
+## MORA Native Desktop Shell v1
+
+The visual desktop surface, catalogue-backed Start menu, app grid, pinned and running-window dock, four DAK-owned shell workspaces, quick settings, calendar and bounded local shell notification panel are implemented in `desktop-native/src/desktop_window.cpp`. The shared C11 geometry and motion-budget contract is `foundation/desktop_scene.h` / `.c`; its regression target is `native-desktop-scene-contract`.
+
+This is a host-native Qt shell. The taskbar and four workspaces manage DAK-owned Qt dialogs only; external application processes remain under the host OS window manager. The implementation does not claim a kernel-owned compositor or system-wide notification service. See [MORA Desktop Shell v1 implementation addendum](DAK_DESKTOP_ADDENDUM.md) and [task NEXT-10](engineering/next10/mora-native-desktop-shell-v1.md).
+
+Qt 6.4+ Widgets build and offscreen smoke verification are required before treating the native UI as platform-verified.
