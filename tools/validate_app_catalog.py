@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the DAKOS application catalog and its versioned transfer contract."""
+"""Validate the DAK application catalog and its versioned transfer contract."""
 from __future__ import annotations
 
 import json
@@ -30,51 +30,32 @@ def main() -> int:
         "cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify",
         "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
         "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
-        "jora", "beelzebub-av", "seamvault",
     }
     actual = {app["id"] for app in catalog["applications"]}
-    if actual != expected or len(actual) != 23:
+    if actual != expected or len(actual) != 20:
         raise SystemExit(f"Unexpected app catalog IDs: {sorted(actual)}")
 
-    native_shell = catalog["native_shell"]
-    if native_shell["maturity_status"] != "implemented":
-        raise SystemExit("Mora native user-space shell must be marked implemented")
-    if native_shell["runtime"] != "pyside6":
-        raise SystemExit("Mora must use the native PySide6 runtime")
-
-    if native_shell.get("path") != "duckos/mora/qt_ui.py":
-        raise SystemExit("Mora desktop path must target the PySide6 Qt Widgets shell")
-
-    toolkit_path = ROOT / "duckos" / "mora" / "data" / "gui-toolkits.json"
-    toolkits = json.loads(toolkit_path.read_text(encoding="utf-8"))
-    entries = toolkits.get("entries", [])
-    if len(entries) != 66 or sorted(item.get("number") for item in entries) != list(range(1, 67)):
-        raise SystemExit("Mora toolkit registry must contain exactly 66 uniquely numbered entries")
-    if toolkits.get("primary_runtime") != "PySide6" or toolkits.get("html_runtime") or toolkits.get("webview"):
-        raise SystemExit("Mora toolkit policy must keep PySide6 primary and browser runtimes disabled")
-
-    partial_apps = {"jora", "beelzebub-av", "seamvault"}
     for app in catalog["applications"]:
-        expected_maturity = "partial" if app["id"] in partial_apps else "specified"
-        if app["maturity_status"] != expected_maturity:
+        if app["maturity_status"] != "specified":
             raise SystemExit(
-                f"{app['id']}: expected maturity status {expected_maturity}"
+                f"{app['id']}: native app maturity must remain specified"
             )
-        if "prototype_status" in app or "prototype_evidence" in app:
+        if app["prototype_status"] != "partial":
             raise SystemExit(
-                f"{app['id']}: retired browser-prototype metadata must be removed"
+                f"{app['id']}: browser prototype status must remain partial"
+            )
+        expected_evidence = (
+            "prototype/mora-home.html"
+            if app["id"] in {"cockos", "kavun", "ka-bon", "gloverty", "po", "illidia", "unify"}
+            else "mora/index.html"
+        )
+        if expected_evidence not in app["prototype_evidence"]:
+            raise SystemExit(
+                f"{app['id']}: missing browser-prototype evidence path {expected_evidence}"
             )
 
-    seamvault = next(app for app in catalog["applications"] if app["id"] == "seamvault")
-    if not {"create_and_seal_pacts", "record_evidence_backed_pact_results",
-            "maintain_deterministic_causal_ledger"}.issubset(seamvault["capabilities"]):
-        raise SystemExit("Seamvault application capabilities are incomplete")
-    if not any("SHA-256" in boundary and "author" in boundary
-               for boundary in seamvault["boundaries"]):
-        raise SystemExit("Seamvault capsule integrity/authorship boundary is missing")
-
-    if len(catalog["workflows"]) != 10:
-        raise SystemExit("Expected four core, five extended and one security workflow")
+    if len(catalog["workflows"]) != 9:
+        raise SystemExit("Expected four core and five extended app workflows")
 
     for workflow in catalog["workflows"]:
         if workflow["source"] not in actual or workflow["target"] not in actual:

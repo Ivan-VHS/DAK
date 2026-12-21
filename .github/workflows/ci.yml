@@ -2,7 +2,7 @@ name: DAK CI
 
 on:
   pull_request:
-    branches: [main, native-mora-desktop]
+    branches: [main]
   push:
     branches: [main, "feat/**"]
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dakos-ci-${{ github.workflow }}-${{ github.ref }}
+  group: DAK-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,19 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.10"
       - run: python -m pip install --upgrade pip jsonschema pyyaml
-      - name: Install the local DAK package and smoke-test console entry points
-        run: |
-          python -m pip install -e . --no-deps
-          dak-lco --help
-          dak-digital-necropolis --help
       - run: python -m unittest discover -s tests -v
       - run: python tools/validate_app_catalog.py
-      - run: python tools/validate_system_apps.py
       - run: python tools/validate_engineering_evolution.py
 
   python-3-11:
@@ -40,14 +36,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
       - run: python -m pip install --upgrade pip jsonschema pyyaml
       - run: python -m unittest discover -s tests -v
       - run: python tools/validate_app_catalog.py
-      - run: python tools/validate_system_apps.py
       - run: python tools/validate_engineering_evolution.py
 
   python-3-12:
@@ -64,71 +61,36 @@ jobs:
       - run: python -m pip install --upgrade pip jsonschema pyyaml
       - run: python -m unittest discover -s tests -v
       - run: python tools/validate_app_catalog.py
-      - run: python tools/validate_system_apps.py
       - run: python tools/validate_engineering_evolution.py
 
-  mora-native:
-    name: Mora native desktop tests
+  mora-node:
+    name: Mora shell tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v7.0.1
         with:
-          python-version: "3.12"
-      - run: python -m unittest discover -s tests -p 'test_mora.py' -v
-      - run: python -m compileall -q duckos/mora
-
-  mora-qt:
-    name: Mora native Qt desktop
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
         with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pip
-      - name: Install Qt runtime libraries for headless tests
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1
-      - run: python -m pip install -e ".[native-ui]"
-      - run: python -m unittest discover -s tests -p 'test_mora_qt.py' -v
-        env:
-          QT_QPA_PLATFORM: offscreen
-      - run: python -m compileall -q duckos/mora
-
-  mora-optional-adapters:
-    name: Mora optional toolkit adapters
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pip
-      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
-      - run: python -m pip install -e ".[native-ui,terminal-ui,gpu-tools,plots,native-ffi]"
-      - run: python -c "import textual, rich, prompt_toolkit, dearpygui.dearpygui, pyqtgraph, cffi"
-      - run: python -m compileall -q duckos/mora
+          node-version: "22"
+      - run: npm test
 
   native-c:
     name: Native C
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
-          submodules: recursive
+          persist-credentials: false
       - name: Build native targets when present
         shell: bash
         run: |
           set -euo pipefail
           if [[ -f CMakeLists.txt ]]; then
-            sudo apt-get update
-            sudo apt-get install -y ninja-build
-            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDAK_ENABLE_SANITIZERS=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF
-            cmake --build build --parallel 2
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+            cmake --build build --parallel
             ctest --test-dir build --output-on-failure
           elif find src include -type f -name '*.c' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cc' -print -quit 2>/dev/null | grep -q . || find src include -type f -name '*.cpp' -print -quit 2>/dev/null | grep -q .; then
             echo "::error::Native source exists but no CMakeLists.txt build contract is defined."
@@ -136,43 +98,3 @@ jobs:
           else
             echo "::notice::No native C/C++ source tree or build target exists in this DAK repository revision; native compilation is not applicable yet."
           fi
-
-  reaper-boot-contract:
-    name: Reaper / DAK boot-contract parity
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Initialize the pinned Reaper source checkout
-        run: git submodule update --init projects/reaper
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Configure native contract and Reaper cross-language tests
-        run: >-
-          cmake -S . -B build/reaper-boot-contract -DCMAKE_BUILD_TYPE=Release
-          -DDUCKOS_REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/projects/reaper"
-          -DDUCKOS_ENABLE_REAPER_CONTRACT_TESTS=ON
-      - name: Build the DAK C contract and conformance runner
-        run: cmake --build build/reaper-boot-contract --parallel
-      - name: Run C, Reaper reference and Reaper native parity tests
-        run: ctest --test-dir build/reaper-boot-contract --output-on-failure
-
-  unified-check:
-    name: Unified native, kernel, Python and browser contour
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-      - name: Install native and validation dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang lld
-          python -m pip install --upgrade pip jsonschema pyyaml
-      - name: Run the one-command repository check
-        run: make check

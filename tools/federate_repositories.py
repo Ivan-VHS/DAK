@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and initialize Dak's pinned Ivan-VHS project submodules."""
+"""Validate and initialize DAK's pinned Ivan-VHS project submodules."""
 from __future__ import annotations
 
 import argparse
@@ -11,12 +11,12 @@ import sys
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Sequence
 
-SCHEMA = "dak.repository-federation.v2"
+SCHEMA = "DAK.repository-federation.v1"
 EXPECTED_PROJECTS = {
-    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT", "ecosystem/Pytyliki", "projects/pytyliki"),
-    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0", "ecosystem/Reaper", "projects/reaper"),
-    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0", "ecosystem/OPlague", "projects/oplague"),
-    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0", "ecosystem/VentuSample", "projects/ventusample"),
+    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT"),
+    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0"),
+    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0"),
+    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0"),
 }
 PIN = re.compile(r"^[0-9a-f]{40}$")
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
@@ -35,9 +35,9 @@ def validate_manifest(data: Any) -> list[str]:
     if not isinstance(data, dict):
         return ["repository registry must be a JSON object"]
     required = {
-        "schema": SCHEMA, "version": 2, "owner": "Ivan-VHS",
-        "integration_host": "Ivan-VHS/DAK", "checkout_strategy": "git-submodules",
-        "source_root": "ecosystem",
+        "schema": SCHEMA, "version": 1, "owner": "Ivan-VHS",
+        "integration_host": "DAK", "checkout_strategy": "git-submodules",
+        "projects_root": "projects",
     }
     errors = [f"{key}: expected {value!r}, got {data.get(key)!r}"
               for key, value in required.items() if data.get(key) != value]
@@ -69,7 +69,7 @@ def validate_manifest(data: Any) -> list[str]:
             if item.get("license") != expected[1]:
                 errors.append(f"{project_id}: expected upstream license {expected[1]}")
 
-        expected_path = expected[2] if expected else ""
+        expected_path = f"projects/{project_id}"
         path = item.get("path")
         if path != expected_path:
             errors.append(f"{project_id}: path must be {expected_path}")
@@ -80,23 +80,7 @@ def validate_manifest(data: Any) -> list[str]:
             parsed = PurePosixPath(path)
             if parsed.is_absolute() or ".." in parsed.parts or "\\" in path:
                 errors.append(f"{project_id}: submodule path is not safe relative text")
-        expected_mirror = f"federation/{repository_name}"
-        mirror_path = item.get("mirror_path")
-        if mirror_path != expected_mirror or mirror_path in seen_paths:
-            errors.append(f"{project_id}: mirror_path must be {expected_mirror}")
-        else:
-            seen_paths.add(mirror_path)
-        if not isinstance(item.get("mirror_pinned_commit"), str) or not PIN.fullmatch(item["mirror_pinned_commit"]):
-            errors.append(f"{project_id}: mirror_pinned_commit must be a 40-character lowercase Git SHA")
 
-        expected_overlay = expected[3] if expected else ""
-        overlay_path = item.get("overlay_path")
-        if overlay_path != expected_overlay:
-            errors.append(f"{project_id}: overlay_path must be {expected_overlay}")
-        if isinstance(overlay_path, str):
-            overlay = PurePosixPath(overlay_path)
-            if overlay.is_absolute() or ".." in overlay.parts or "\\" in overlay_path:
-                errors.append(f"{project_id}: overlay_path is not safe relative text")
         expected_url = f"https://github.com/{expected[0]}.git" if expected else ""
         if item.get("url") != expected_url:
             errors.append(f"{project_id}: clone URL must be the canonical HTTPS GitHub URL")
@@ -118,12 +102,7 @@ def validate_manifest(data: Any) -> list[str]:
                 errors.append(f"{project_id}: {field} must be an array of repository IDs")
             elif len(set(values)) != len(values):
                 errors.append(f"{project_id}: {field} contains duplicate IDs")
-        expected_status = {
-            "reaper": "native-workbench",
-            "pytyliki": "host-tool-package",
-            "oplague": "source-pinned-only",
-            "ventusample": "source-pinned-only",
-        }.get(project_id)
+        expected_status = "native-workbench" if project_id == "reaper" else "source-pinned-only"
         if item.get("integration_status") != expected_status:
             errors.append(f"{project_id}: integration_status must be {expected_status!r}")
         if item.get("auto_build") is not False or item.get("auto_execute") is not False:
@@ -175,7 +154,7 @@ def validate_manifest(data: Any) -> list[str]:
 
 
 def load_registry(root: Path) -> dict[str, Any]:
-    path = root / "federation" / "repositories.v2.json"
+    path = root / "federation" / "repositories.v1.json"
     try:
         if path.stat().st_size > 2 * 1024 * 1024:
             raise FederationError("repository registry exceeds the 2 MiB limit")
@@ -221,12 +200,9 @@ def validate_gitmodules(root: Path, projects: Sequence[Mapping[str, Any]]) -> li
     except FederationError as error:
         return [str(error)]
     errors = []
-    expected: dict[str, Mapping[str, Any]] = {}
-    for project in projects:
-        expected[project["path"]] = project
-        expected[project["mirror_path"]] = project
+    expected = {item["path"]: item for item in projects}
     if set(found) != set(expected):
-        errors.append(".gitmodules entries do not exactly match the primary and mirror repository registry")
+        errors.append(".gitmodules entries do not exactly match the pinned repository registry")
     for project_path, project in expected.items():
         entry = found.get(project_path)
         if entry is None:
@@ -260,7 +236,7 @@ def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
 
 def validate_gitlinks(root: Path, projects: Sequence[Mapping[str, Any]]) -> list[str]:
     if _git(root, "rev-parse", "--show-toplevel", check=False).returncode:
-        return ["Dak source directory is not a Git working tree"]
+        return ["DAK source directory is not a Git working tree"]
     errors = []
     for project in projects:
         result = _git(root, "ls-tree", "HEAD", project["path"], check=False)
@@ -278,11 +254,6 @@ def validate_gitlinks(root: Path, projects: Sequence[Mapping[str, Any]]) -> list
             errors.append(f"{project['path']} pin differs: registry={project['pinned_commit']} Git tree={sha}")
         if path != project["path"]:
             errors.append(f"unexpected Git tree path for {project['path']}")
-        overlay = project.get("overlay_path", "")
-        overlay_result = _git(root, "ls-tree", "HEAD", overlay, check=False)
-        overlay_fields = overlay_result.stdout.strip().split(None, 3)
-        if len(overlay_fields) < 4 or overlay_fields[0] != "040000" or overlay_fields[1] != "tree":
-            errors.append(f"{overlay} must remain a DAK-owned tree, not an upstream submodule")
     return errors
 
 
@@ -314,7 +285,7 @@ def _submodule_states(root: Path, projects: Sequence[Mapping[str, Any]]) -> list
 def status_report(root: Path, registry: Mapping[str, Any]) -> dict[str, Any]:
     result = _git(root, "submodule", "status", "--recursive", check=False)
     return {
-        "schema": "dak.repository-federation-status.v2",
+        "schema": "DAK.repository-federation-status.v1",
         "root": str(root),
         "repositories": _submodule_states(root, registry["repositories"]),
         "recursive_submodule_status": result.stdout.splitlines(),
@@ -359,7 +330,7 @@ def run_action(root: Path, action: str, *, jobs: int = 4) -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("validate", "status", "sync"))
-    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Dak checkout root")
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="DAK checkout root")
     parser.add_argument("--jobs", type=int, default=4, help="parallel submodule jobs for sync (1..16)")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     args = parser.parse_args(argv)
@@ -368,7 +339,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.json:
             print(json.dumps(report, ensure_ascii=False, indent=2))
         else:
-            print(f"Dak repository federation: {args.action}")
+            print(f"DAK repository federation: {args.action}")
             for item in report["repositories"]:
                 print(f"{item['state']:28} {item['id']:12} {item['actual_commit'] or 'not cloned'}")
             print("Pinned-source validation: passed")
@@ -376,10 +347,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1 if args.action == "status" and incomplete else 0
     except (FederationError, OSError, ValueError) as error:
         if args.json:
-            print(json.dumps({"schema": "dak.repository-federation-error.v2", "error": str(error)},
+            print(json.dumps({"schema": "DAK.repository-federation-error.v1", "error": str(error)},
                              ensure_ascii=False, indent=2), file=sys.stderr)
         else:
-            print(f"Dak repository federation: {error}", file=sys.stderr)
+            print(f"DAK repository federation: {error}", file=sys.stderr)
         return 2
 
 

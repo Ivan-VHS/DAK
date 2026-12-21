@@ -1,10 +1,10 @@
 {
-  "schema": "dakos.preinstalled-applications.v1",
+  "schema": "DAK.preinstalled-applications.v1",
   "version": 1,
-  "operating_system": "DAKOS",
+  "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification only. The 22 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAKOS services or boot-image inclusion.",
+  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAK services or boot-image inclusion.",
   "applications": [
     {
       "id": "cockos",
@@ -15,19 +15,18 @@
         "per_application_volume_mixer",
         "voice_recorder",
         "multitrack_recording",
-        "call_noise_suppression",
-        "application_state_persist",
-        "audio_project_create_update",
-        "recording_session_save",
-        "mixer_profile_save"
+        "call_noise_suppression"
       ],
       "boundaries": [
         "Visible microphone permission and recording state",
         "Per-application control depends on host audio-session support",
-        "Not specified as a professional DAW or hidden recorder",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Not specified as a professional DAW or hidden recorder"
       ],
-      "naming_review": "required_before_public_distribution"
+      "naming_review": "required_before_public_distribution",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
     },
     {
       "id": "kavun",
@@ -42,17 +41,16 @@
         "event_place_grouping",
         "non_destructive_retouch",
         "story_albums",
-        "visual_content_search",
-        "application_state_persist",
-        "memory_slice_create_update",
-        "retouch_edit_history_save",
-        "story_album_save"
+        "visual_content_search"
       ],
       "boundaries": [
         "Slices are logical groups and need not duplicate source files",
         "Location and image indexing are user-controllable",
-        "Private media metadata requires privacy controls",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Private media metadata requires privacy controls"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -66,17 +64,16 @@
         "categorized_expenses",
         "subscription_tracking",
         "recurring_payment_reminders",
-        "shared_family_budget",
-        "application_state_persist",
-        "receipt_record_update",
-        "expense_category_edit",
-        "budget_and_subscription_state_save"
+        "shared_family_budget"
       ],
       "boundaries": [
         "Extracted values require user confirmation",
         "No payment execution or automatic transfers are specified",
-        "Financial and family data require explicit access controls",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Financial and family data require explicit access controls"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -89,17 +86,16 @@
         "touchpad_gesture_configuration",
         "touchscreen_gesture_configuration",
         "keyboard_shortcuts",
-        "no_code_macros",
-        "application_state_persist",
-        "automation_rule_create_update",
-        "gesture_profile_save",
-        "macro_create_update"
+        "no_code_macros"
       ],
       "boundaries": [
         "Rules expose triggers actions scope and enabled state",
         "Privileged or destructive actions require permission and confirmation",
-        "Loop prevention and failure behavior are required",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Loop prevention and failure behavior are required"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -111,17 +107,16 @@
         "vertical_tabs",
         "reading_mode",
         "tracker_protection",
-        "command_address_bar",
-        "application_state_persist",
-        "bookmark_create_update",
-        "tab_group_save",
-        "browser_preferences_save"
+        "command_address_bar"
       ],
       "boundaries": [
         "Tracker protection is not anonymity",
         "Site permissions and private browsing state must be understandable",
-        "Commands must be distinguishable from URLs and searches",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Commands must be distinguishable from URLs and searches"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -135,17 +130,16 @@
         "game_clip_capture",
         "user_controlled_clip_sharing",
         "achievement_profile",
-        "session_do_not_disturb",
-        "application_state_persist",
-        "game_profile_create_update",
-        "play_session_and_clip_save",
-        "game_collection_state_save"
+        "session_do_not_disturb"
       ],
       "boundaries": [
         "Cloud saves require a compatible provider and conflict handling",
         "Clip capture and sharing require user control",
-        "Do Not Disturb must be reversible",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Do Not Disturb must be reversible"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -159,274 +153,17 @@
         "one_touch_file_transfer",
         "selected_settings_sync",
         "browser_tab_sync",
-        "lost_device_discovery",
-        "application_state_persist",
-        "paired_device_profile_save",
-        "transfer_queue_and_receipt_save",
-        "sync_selection_update"
+        "lost_device_discovery"
       ],
       "boundaries": [
         "Pairing must be authenticated and revocable",
         "Sharing permissions are configurable per data type",
-        "Lost-device discovery is not guaranteed live location tracking",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Lost-device discovery is not guaranteed live location tracking"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
-    },
-    {
-      "id": "jora",
-      "name": "Jora",
-      "domain": "application_store_and_source_synthesis",
-      "maturity_status": "partial",
-      "concepts": [
-        "formula_composition",
-        "reaper_first_codegen",
-        "bounded_polyglot_selection",
-        "local_app_catalog"
-      ],
-      "capabilities": [
-        "component_formula_parser",
-        "bounded_integration_graph",
-        "language_toolchain_selection",
-        "reaper_source_package_generation",
-        "package_sha256_validation",
-        "local_experimental_catalog",
-        "application_state_persist",
-        "formula_draft_save",
-        "source_package_create_export",
-        "catalog_entry_create_update"
-      ],
-      "boundaries": [
-        "Mora browser interface previews formulas and stores drafts only in the current browser profile",
-        "Native duckos jora CLI creates source-first packages and performs bounded static checks",
-        "Reaper reference-runtime static checking does not prove native compilation or executable runtime behavior",
-        "Local catalog publication is limited to experimental and verified_preview channels",
-        "No public store backend, native application installer, kernel service or boot-image integration is provided",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "abriganza",
-      "name": "Abriganza",
-      "domain": "archive_inspection",
-      "maturity_status": "specified",
-      "capabilities": [
-        "archive_metadata_selection",
-        "filename_and_size_report",
-        "bounded_file_selection",
-        "application_state_persist",
-        "inspection_report_save",
-        "archive_annotation_save",
-        "comparison_history_save"
-      ],
-      "boundaries": [
-        "Reads selected file metadata only",
-        "Does not extract archives, execute embedded files or scan for malware",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "concrete-thump",
-      "name": "Concrete Thump",
-      "domain": "rhythm_planning",
-      "maturity_status": "specified",
-      "capabilities": [
-        "bpm_selection",
-        "swing_selection",
-        "local_rhythm_profiles",
-        "bounded_local_audio_sample_import",
-        "local_audio_sample_preview",
-        "sample_provenance_metadata",
-        "sixteen_step_browser_sequencer",
-        "browser_synthesized_trap_drums_and_808",
-        "local_choir_sample_chopping",
-        "four_bar_wav_render",
-        "production_prompt_export_500_characters",
-        "reaper_timing_helper_export",
-        "application_state_persist",
-        "rhythm_project_save",
-        "pattern_and_preset_create_update",
-        "wav_and_prompt_export"
-      ],
-      "boundaries": [
-        "Saves BPM, swing, sequence and sample metadata in Mora browser storage; audio file bytes are not stored in the profile",
-        "The browser prototype imports user-selected audio only for local preview and sequencing; files are not uploaded or transmitted",
-        "The browser sequencer synthesizes a bounded kick, snare, hi-hat and 808 pattern and can render a four-bar WAV",
-        "Choir chops are sourced from user-selected audio; no third-party recordings are bundled or fetched",
-        "The Reaper helper calculates reference swing timing markers; it does not play audio, create MIDI or control a DAW",
-        "No native DuckOS audio driver, system mixer, low-latency service, device routing or multitrack DAW is claimed",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "exedotexe",
-      "name": "EXEdotEXE",
-      "domain": "executable_inspection",
-      "maturity_status": "specified",
-      "capabilities": [
-        "pe_elf_header_inspection",
-        "local_sha256_report",
-        "bounded_user_selected_file",
-        "application_state_persist",
-        "inspection_report_save",
-        "hash_result_history_save",
-        "file_analysis_annotation_save"
-      ],
-      "boundaries": [
-        "Inspects a user-selected file in the browser",
-        "Not an antivirus, publisher-signature validator or EXE runtime",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "gamecharager",
-      "name": "GameCharager",
-      "domain": "game_library",
-      "maturity_status": "specified",
-      "capabilities": [
-        "local_game_profiles",
-        "executable_header_inspection",
-        "game_notes",
-        "application_state_persist",
-        "game_profile_create_update",
-        "game_notes_save",
-        "launch_configuration_save"
-      ],
-      "boundaries": [
-        "Game entries and diagnostics remain local",
-        "Does not launch executables, install drivers or manage anti-cheat",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "love-il",
-      "name": "Love-IL",
-      "domain": "private_journal",
-      "maturity_status": "specified",
-      "capabilities": [
-        "local_text_entries",
-        "entry_removal",
-        "profile_scoped_storage",
-        "application_state_persist",
-        "journal_entry_create_update",
-        "private_collection_save",
-        "entry_archive_restore"
-      ],
-      "boundaries": [
-        "Journal text stays in the current Mora user-space data",
-        "No cloud sync, medical advice or secure-vault claim",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "olaab",
-      "name": "Olaab",
-      "domain": "media_collections",
-      "maturity_status": "specified",
-      "capabilities": [
-        "local_album_labels",
-        "media_tag_lists",
-        "collection_notes",
-        "application_state_persist",
-        "album_and_collection_create_update",
-        "media_tag_save",
-        "collection_notes_save"
-      ],
-      "boundaries": [
-        "Stores text references and labels only",
-        "Does not duplicate source media or provide cloud media sync",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "orriganize",
-      "name": "Orriganize",
-      "domain": "projects_tasks",
-      "maturity_status": "specified",
-      "capabilities": [
-        "local_project_lists",
-        "task_capture",
-        "manual_item_removal",
-        "application_state_persist",
-        "project_and_task_create_update",
-        "task_state_transition_save",
-        "list_archive_restore"
-      ],
-      "boundaries": [
-        "Entries remain in the current browser profile",
-        "No OS scheduler, account sync or shared collaboration",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "po-2",
-      "name": "Po-2",
-      "domain": "manual_route_planning",
-      "maturity_status": "specified",
-      "capabilities": [
-        "manual_stop_list",
-        "ordered_waypoints",
-        "local_route_notes",
-        "application_state_persist",
-        "route_create_update",
-        "stop_order_save",
-        "route_notes_save"
-      ],
-      "boundaries": [
-        "User enters stop names manually",
-        "No GPS, live maps, navigation or location tracking",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "poi",
-      "name": "Poi",
-      "domain": "quick_capture",
-      "maturity_status": "specified",
-      "capabilities": [
-        "quick_text_capture",
-        "local_saved_items",
-        "manual_item_removal",
-        "application_state_persist",
-        "quick_capture_create_save",
-        "capture_tag_update",
-        "saved_item_archive_restore"
-      ],
-      "boundaries": [
-        "Stores short text entries locally",
-        "No system-wide search or global capture shortcut",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "poi-2",
-      "name": "Poi-2",
-      "domain": "knowledge_cards",
-      "maturity_status": "specified",
-      "capabilities": [
-        "local_reference_cards",
-        "card_capture",
-        "manual_card_removal",
-        "application_state_persist",
-        "knowledge_card_create_update",
-        "card_collection_save",
-        "card_annotation_save"
-      ],
-      "boundaries": [
-        "Stores text cards in the Mora Mora user-space data",
-        "No semantic index, external knowledge source or cloud collaboration",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
-      ],
-      "naming_review": "not_assessed"
     },
     {
       "id": "sestem",
@@ -436,18 +173,18 @@
       "capabilities": [
         "shell_health_summary",
         "subsystem_maturity_view",
-        "shortcuts_to_system_tools",
-        "application_state_persist",
-        "dashboard_layout_save",
-        "user_annotations_save",
-        "watchlist_and_alert_preferences_save"
+        "shortcuts_to_system_tools"
       ],
       "boundaries": [
         "Reports documented shell and project states only",
-        "Does not read native hardware sensors or claim kernel health",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Does not read native hardware sensors or claim kernel health"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
       "id": "setupup",
@@ -457,18 +194,102 @@
       "capabilities": [
         "theme_selection",
         "workspace_preferences",
-        "setup_completion_marker",
-        "application_state_persist",
-        "theme_preference_save",
-        "workspace_preferences_save",
-        "setup_state_persist"
+        "setup_completion_marker"
       ],
       "boundaries": [
         "Changes Mora browser-profile preferences only",
-        "Not an OS installer, disk partitioner or bootloader configurator",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Not an OS installer, disk partitioner or bootloader configurator"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "orriganize",
+      "name": "Orriganize",
+      "domain": "projects_tasks",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_project_lists",
+        "task_capture",
+        "manual_item_removal"
+      ],
+      "boundaries": [
+        "Entries remain in the current browser profile",
+        "No OS scheduler, account sync or shared collaboration"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "abriganza",
+      "name": "Abriganza",
+      "domain": "archive_inspection",
+      "maturity_status": "specified",
+      "capabilities": [
+        "archive_metadata_selection",
+        "filename_and_size_report",
+        "bounded_file_selection"
+      ],
+      "boundaries": [
+        "Reads selected file metadata only",
+        "Does not extract archives, execute embedded files or scan for malware"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "olaab",
+      "name": "Olaab",
+      "domain": "media_collections",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_album_labels",
+        "media_tag_lists",
+        "collection_notes"
+      ],
+      "boundaries": [
+        "Stores text references and labels only",
+        "Does not duplicate source media or provide cloud media sync"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "domain": "rhythm_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "bpm_selection",
+        "swing_selection",
+        "local_rhythm_profiles"
+      ],
+      "boundaries": [
+        "Saves rhythm metadata in Mora browser storage",
+        "Does not synthesize, record or route audio"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
       "id": "seu-beu",
@@ -478,81 +299,144 @@
       "capabilities": [
         "recipient_checklist",
         "content_scope_checklist",
-        "retention_checklist",
-        "application_state_persist",
-        "sharing_review_record_save",
-        "recipient_checklist_state_save",
-        "review_template_create_update"
+        "retention_checklist"
       ],
       "boundaries": [
         "Provides a user-operated review checklist only",
-        "Does not encrypt, authenticate recipients or enforce OS permissions",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Does not encrypt, authenticate recipients or enforce OS permissions"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
-      "id": "beelzebub-av",
-      "name": "Beelzebub AV",
-      "domain": "endpoint_file_protection",
-      "maturity_status": "partial",
+      "id": "love-il",
+      "name": "Love-IL",
+      "domain": "private_journal",
+      "maturity_status": "specified",
       "capabilities": [
-        "on_demand_recursive_directory_scan",
-        "streaming_sha256_hashing",
-        "eicar_test_string_detection",
-        "local_sha256_indicator_import",
-        "conservative_script_pattern_heuristics",
-        "user_approved_file_quarantine",
-        "selected_directory_change_monitoring",
-        "local_beelzebub_event_ingestion",
-        "redacted_honeypot_behavior_telemetry",
-        "loopback_authenticated_event_bridge",
-        "application_state_persist",
-        "scan_profile_create_update",
-        "quarantine_and_restore_receipt_save",
-        "exception_and_allowlist_management"
+        "local_text_entries",
+        "entry_removal",
+        "profile_scoped_storage"
       ],
       "boundaries": [
-        "Runs as a separate Java 17+ user-space process; it is not a kernel minifilter.",
-        "Detection is limited to the EICAR test string, imported SHA-256 indicators and conservative script heuristics; no maintained malware corpus is bundled.",
-        "WatchService observes only explicitly selected folders and cannot intercept every filesystem operation or guarantee real-time prevention.",
-        "No process blocking, memory, network or boot scanning, automatic disinfection, automatic deletion, cloud upload or automatic signature feed is implemented.",
-        "Quarantine is an explicit user-approved move; restoration verifies SHA-256 and refuses to overwrite an existing destination.",
-        "The Mora browser panel cannot access the host filesystem; native scanning is exposed through Duck Desktop and the DuckOS CLI.",
-        "Honeypot telemetry is behavioural evidence from a decoy, not proof of host infection.",
-        "The Go event bridge binds to loopback only, requires a bearer token and stores normalized metadata/hashes rather than raw credentials, commands, cookies, headers or request bodies.",
-        "Honeypot events never initiate filesystem scanning, quarantine, deletion or remediation.",
-        "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
+        "Journal text stays in the current browser profile",
+        "No cloud sync, medical advice or secure-vault claim"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
-      "id": "seamvault",
-      "name": "Seamvault",
-      "domain": "commitment_governance",
-      "maturity_status": "partial",
-      "concepts": [
-        "sealed_commitment_contracts",
-        "invariant_adjudication",
-        "evidence_backed_pact_results",
-        "seeded_causal_dependency_dag",
-        "offline_svl_capsules"
-      ],
+      "id": "poi",
+      "name": "Poi",
+      "domain": "quick_capture",
+      "maturity_status": "specified",
       "capabilities": [
-        "create_and_seal_pacts",
-        "validate_deadline_and_fulfillment_invariants",
-        "record_evidence_backed_pact_results",
-        "maintain_deterministic_causal_ledger",
-        "import_and_export_integrity_checked_svl_capsules",
-        "responsive_desktop_and_mobile_presentation"
+        "quick_text_capture",
+        "local_saved_items",
+        "manual_item_removal"
       ],
       "boundaries": [
-        "The current Mora implementation is a local browser prototype backed by the current device profile.",
-        "Capsule transfer is user-initiated file import/export; cloud sync, peer sync, background jobs and automatic reminders are not implemented.",
-        "SHA-256 checks capsule integrity only and does not authenticate the author or prove a publisher identity.",
-        "The Reaper source package is scoped to the implemented grammar profile; native C17 execution and full backend parity are not claimed."
+        "Stores short text entries locally",
+        "No system-wide search or global capture shortcut"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "poi-2",
+      "name": "Poi-2",
+      "domain": "knowledge_cards",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_reference_cards",
+        "card_capture",
+        "manual_card_removal"
+      ],
+      "boundaries": [
+        "Stores text cards in the Mora browser profile",
+        "No semantic index, external knowledge source or cloud collaboration"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "po-2",
+      "name": "Po-2",
+      "domain": "manual_route_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "manual_stop_list",
+        "ordered_waypoints",
+        "local_route_notes"
+      ],
+      "boundaries": [
+        "User enters stop names manually",
+        "No GPS, live maps, navigation or location tracking"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "gamecharager",
+      "name": "GameCharager",
+      "domain": "game_library",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_game_profiles",
+        "executable_header_inspection",
+        "game_notes"
+      ],
+      "boundaries": [
+        "Game entries and diagnostics remain local",
+        "Does not launch executables, install drivers or manage anti-cheat"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "exedotexe",
+      "name": "EXEdotEXE",
+      "domain": "executable_inspection",
+      "maturity_status": "specified",
+      "capabilities": [
+        "pe_elf_header_inspection",
+        "local_sha256_report",
+        "bounded_user_selected_file"
+      ],
+      "boundaries": [
+        "Inspects a user-selected file in the browser",
+        "Not an antivirus, publisher-signature validator or EXE runtime"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     }
   ],
   "workflows": [
@@ -636,15 +520,6 @@
       "action": "hand_off_bpm_and_swing_metadata",
       "maturity_status": "specified",
       "user_consent_required": true
-    },
-    {
-      "id": "security.executable-to-beelzebub-av.v1",
-      "source": "exedotexe",
-      "target": "beelzebub-av",
-      "trigger": "user_requests_a_scan_of_the_executable_parent_directory",
-      "action": "request_on_demand_directory_scan_in_native_beelzebub_av",
-      "maturity_status": "specified",
-      "user_consent_required": true
     }
   ],
   "integration_contract_requirements": [
@@ -664,7 +539,7 @@
       "localStorage",
       "IndexedDB"
     ],
-    "scope": "Interactive local prototype. It is not a native DAKOS system application or proof of integration with OS services.",
+    "scope": "Interactive local prototype. It is not a native DAK system application or proof of integration with OS services.",
     "app_boundaries": {
       "cockos": [
         "Microphone recording and local track import/mixdown are available where browser media APIs permit.",
@@ -732,12 +607,6 @@
       ],
       "exedotexe": [
         "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
-      ],
-      "beelzebub-av": [
-        "A separate Java 17+ native user-space scanner provides on-demand directory scans, local SHA-256 indicators, EICAR detection, bounded script heuristics, selected-folder WatchService monitoring and explicit quarantine.",
-        "Mora provides a discovery panel only; the native Duck Desktop adapter and CLI bridge to the Java process. Kernel-level and all-system real-time protection remain unimplemented.",
-        "An optional Go bridge ingests authenticated loopback-only events from an external Beelzebub v3 deception runtime and displays redacted behavioural telemetry in Honeypot Intel.",
-        "Honeypot event classifications are not host malware verdicts and are isolated from the file scanner's quarantine workflow; upstream Beelzebub requires the companion event-forwarder patch."
       ]
     }
   },
@@ -749,40 +618,7 @@
       "schema": "schemas/unify.transfer.v1.schema.json",
       "max_package_bytes": 20971520,
       "max_clip_bytes": 12582912,
-      "scope": "Manual export/import of selected tab metadata, user-selected clips and selected local settings; not live device synchronization."
+      "scope": "Manual export/import of selected browser tabs, user-selected clips and selected local settings; not live device synchronization."
     }
-  ],
-  "native_shell": {
-    "path": "tools/compat/duckos/desktop/native_ui.py",
-    "maturity_status": "implemented",
-    "runtime": "tkinter",
-    "storage": [
-      "versioned-packaged-json",
-      "atomic-per-user-preferences-file"
-    ],
-    "scope": "Native PySide6 user-space launcher running as a host process. It is not the DuckOS compositor, boot shell, window manager or kernel.",
-    "app_boundaries": {
-      "cockos": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "kavun": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "ka-bon": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "gloverty": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "po": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "illidia": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "unify": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "sestem": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "setupup": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "orriganize": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "abriganza": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "olaab": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "concrete-thump": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "seu-beu": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "love-il": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "poi": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "poi-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "po-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "gamecharager": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "beelzebub-av": "Discovery panel only; the separate scanner and its explicit user-authorized workflow own scanning and quarantine."
-    }
-  }
+  ]
 }

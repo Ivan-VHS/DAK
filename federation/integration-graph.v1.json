@@ -1,9 +1,9 @@
 {
-  "schema": "dakos.ecosystem-integration-graph.v1",
+  "schema": "DAK.ecosystem-integration-graph.v1",
   "version": 1,
   "host": {
-    "id": "dakos",
-    "repository": "Ivan-VHS/DAKOS",
+    "id": "DAK",
+    "repository": "Ivan-VHS/DAK",
     "role": "federation-host-and-operating-system",
     "runtime_boundary": "kernel-and-user-space-separate",
     "kernel_may_load_peer_code": false
@@ -13,7 +13,7 @@
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
       "path": "projects/reaper",
-      "pinned_commit": "e1cd8451bedad22a85bdd218d53ac174b68e26c3",
+      "pinned_commit": "188b6782c9b672624891a14fff08d337e78092ea",
       "license": "Apache-2.0",
       "license_file": "projects/reaper/LICENSE",
       "runtime_boundary": "user-space-only",
@@ -25,7 +25,7 @@
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "path": "projects/pytyliki",
-      "pinned_commit": "455e1c9d397b6dd308a9ce68aa194e686fa4fa1a",
+      "pinned_commit": "fcf9843bea20c8b6a2708f49c399bd8dfef31fba",
       "license": "MIT",
       "license_file": "projects/pytyliki/LICENSE",
       "runtime_boundary": "user-space-only",
@@ -49,7 +49,7 @@
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
       "path": "projects/ventusample",
-      "pinned_commit": "8363c33138027856ac6cac4821b471e990caeace",
+      "pinned_commit": "d2831b1481dcdee07cd1ab2c4e23055314a7bdfb",
       "license": "Apache-2.0",
       "license_file": "projects/ventusample/LICENSE",
       "runtime_boundary": "user-space-offline-by-default",
@@ -91,26 +91,26 @@
       "boundary": "Reaper validates exact fields, read-only source mode, counters, bounds and canonical digest before comparison. Digest is integrity evidence, not a publisher signature."
     },
     {
-      "id": "dakos.reaper.hardware-inventory.v1",
-      "producer": "dakos",
+      "id": "DAK.reaper.hardware-inventory.v1",
+      "producer": "DAK",
       "consumer": "reaper",
-      "contract": "dakos.hardware-inventory.v1",
+      "contract": "DAK.hardware-inventory.v1",
       "version": 1,
       "status": "implemented_interop",
       "transport": "bounded-read-only-json",
       "artifacts": [
-        "dakos/hardware_inventory.py",
+        "DAK/hardware_inventory.py",
         "schemas/hardware-inventory.v1.schema.json",
-        "projects/reaper/schemas/dakos.hardware-inventory.v1.schema.json",
-        "projects/reaper/reaper/dakos_bridge.py",
-        "projects/reaper/tests/test_dakos_bridge.py"
+        "projects/reaper/schemas/DAK.hardware-inventory.v1.schema.json",
+        "projects/reaper/reaper/DAK_bridge.py",
+        "projects/reaper/tests/test_DAK_bridge.py"
       ],
-      "boundary": "DAKOS host inventory redacts device instance IDs per snapshot. Reaper performs read-only audit; no device or driver mutation."
+      "boundary": "DAK host inventory redacts device instance IDs per snapshot. Reaper performs read-only audit; no device or driver mutation."
     },
     {
-      "id": "oplague.dakos.gpu-telemetry.v1",
+      "id": "oplague.DAK.gpu-telemetry.v1",
       "producer": "oplague",
-      "consumer": "dakos",
+      "consumer": "DAK",
       "contract": "oplage.gpu-telemetry.v1",
       "version": 1,
       "status": "policy_adapter_only",
@@ -119,8 +119,8 @@
         "projects/oplague/schemas/oplage.gpu-telemetry.v1.schema.json",
         "projects/oplague/tools/gpu_telemetry_export.py",
         "projects/oplague/docs/GPU_TELEMETRY_BRIDGE_V1.md",
-        "dakos/gpu/oplage_bridge.rpr",
-        "dakos/system/telemetry.rpr",
+        "DAK/gpu/oplage_bridge.rpr",
+        "DAK/system/telemetry.rpr",
         "contract_tests.rpr"
       ],
       "boundary": "The pinned OPlague source includes the v1 schema, read-only NVIDIA exporter and bridge documentation. The Reaper adapter accepts normalized records only after a trusted ingest layer validates the complete schema and canonical digest. Publisher/build attestation and AMD/Intel providers remain pending; this edge is not end-to-end trusted telemetry."
@@ -135,16 +135,9 @@
       "transport": "offline-json-manifest",
       "artifacts": [
         "projects/ventusample/schemas/ventusample.pack.v1.schema.json",
-        "projects/ventusample/docs/REAPER_PACK_AUDIT.md",
-        "projects/ventusample/docs/NEXUS_AUDIO_PROFILE_V1.md",
-        "projects/reaper/reaper/ventusample.py",
-        "projects/reaper/reaper/ventusample_pack.v1.schema.json",
-        "projects/reaper/reaper/runtime.py",
-        "projects/reaper/tests/test_ventusample_pack.py",
-        "projects/reaper/tests/test_gpu_telemetry.py",
-        "projects/reaper/docs/NEXUS_FEDERATION_PROFILE_V1.md"
+        "projects/ventusample/docs/REAPER_PACK_AUDIT.md"
       ],
-      "boundary": "Reaper reference runtime consumes only VentuSample pack-v1 metadata, validates the schema and safe WAV names, derives 22 normalized descriptors and performs deterministic comparisons with a canonical report digest. It never opens WAV assets, runs DSP or starts real-time audio. Pack v2 is not silently treated as v1."
+      "boundary": "The VentuSample pack-v1 producer schema and audit document exist in the pinned VentuSample source. The pinned Reaper checkout has no pack consumer or the newer NEXUS federation profile document; treat the edge as metadata-only and specified-only."
     }
   ],
   "release_pipeline": {
@@ -165,7 +158,7 @@
   "shared_rules": [
     "Keep peer repositories as exact, independently versioned Git submodules; do not flatten or copy peer source trees.",
     "Validate pinned source graph, licenses, interface artifacts and schema versions before integration.",
-    "Prefer versioned JSON for data exchange and narrow C ABI for synchronous compute; use IPC only after the DAKOS process model and syscall boundary are live.",
+    "Prefer versioned JSON for data exchange and narrow C ABI for synchronous compute; use IPC only after the DAK process model and syscall boundary are live.",
     "Imported executables remain user-space programs, never kernel modules or privileged services.",
     "Do not automatically load native libraries, run imported tools, install drivers or mutate devices.",
     "OPlague and Pytyliki hardware evidence remains read-only; unknown telemetry values remain unknown.",

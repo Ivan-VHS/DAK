@@ -1,11 +1,11 @@
-# Dak preinstalled application suite
+# DAK preinstalled application suite
 
-**Catalog ID:** `dakos.preinstalled-applications.v1`  
+**Catalog ID:** `DAK.preinstalled-applications.v1`  
 **Catalog version:** 1.0  
 **Maturity:** `specified`  
-**Distribution intent:** seven default applications in the Dak product design
+**Distribution intent:** seven default applications in the DAK product design
 
-This document defines the intended roles, first-scope capabilities and cross-application workflows for 23 DAK first-party application concepts. The original seven remain the core suite; 16 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
+This document defines the intended roles, first-scope capabilities and cross-application workflows for 20 DAK first-party application concepts. The original seven remain the core suite; 13 additions expand the product catalog and Mora desktop. The names of the additions were provided without functional descriptions, so their initial roles are explicit working interpretations. This is a product specification, not evidence that the applications, services, cloud backends or operating-system integrations have been implemented or shipped.
 
 The machine-readable inventory is maintained in [`preinstalled-applications.v1.json`](../catalogs/preinstalled-applications.v1.json). The separate DAK package-design catalog is [`dak-base-applications.v1.yaml`](../catalogs/dak-base-applications.v1.yaml). Shared terminology and maturity rules come from the [Ivan-VHS Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md).
 
@@ -20,13 +20,12 @@ The machine-readable inventory is maintained in [`preinstalled-applications.v1.j
 | **Po** | Web browser | Browse with vertical tabs, reading mode, tracker protection and command-capable address bar |
 | **Illidia** | Games | Manage games, saves, clips, achievements and focused play sessions |
 | **Unify** | Device connectivity | Connect devices for clipboard, notifications, file transfer and state continuity |
-| **Jora** | Application synthesis and catalogue | Compose app formulas, generate Reaper-first source packages and manage a local verified-preview catalogue |
 | **Sestem** | System overview | Show documented shell status and subsystem maturity |
 | **SetupUP** | First-run setup | Choose Mora theme and record completion of local setup |
 | **Orriganize** | Projects and tasks | Keep lightweight local project and task lists |
 | **Abriganza** | Archive inspection | Read selected archive name, format and size without extraction |
 | **Olaab** | Media collections | Organize local album labels and text references to media |
-| **Concrete Thump** | Rhythm planning and ritual sample preparation | Build tempo/swing profiles, classify Orthodox chant and East Slavic ritual sources, audition selected local audio, export a production prompt and a Reaper timing worksheet |
+| **Concrete Thump** | Rhythm planning | Create BPM and swing profiles for later manual use |
 | **Seu-Beu** | Sharing review | Check recipient, selected content and retention before a hand-off |
 | **Love-IL** | Private journal | Keep personal text notes in the local browser profile |
 | **Poi** | Quick capture | Save short notes for later sorting |
@@ -34,8 +33,6 @@ The machine-readable inventory is maintained in [`preinstalled-applications.v1.j
 | **Po-2** | Route planning | Arrange manually entered stops without GPS |
 | **GameCharager** | Game library | Track local game profiles and inspect selected executables |
 | **EXEdotEXE** | Executable inspection | Inspect PE/ELF metadata and calculate a local SHA-256 digest |
-| **Beelzebub AV** | Endpoint file scanning | Inspect selected directories with a Java user-space scanner, local hash indicators and explicit quarantine |
-| **Seamvault** | Commitment governance | Seal personal commitments as contracts with invariants, evidence-backed results and a deterministic causal ledger |
 
 The names are product working names. **Cockos** is flagged for a naming and trademark review before public distribution. No trademark clearance is asserted for Cockos or the other names by this specification.
 
@@ -70,7 +67,6 @@ Initial capability scope:
 - Fast, non-destructive retouching.
 - Story albums that combine selected media into a browsable event narrative.
 - Search by visible image content, subject and scene.
-- Optional **Поиск фото** mode: consent-based visual web search with a compact floating thumbnail card beside and slightly overlapping the viewed photo. The native UI and network adapter remain separate implementation gates until verified.
 
 Boundaries and design rules:
 
@@ -136,8 +132,6 @@ Boundaries and design rules:
 
 **Purpose:** a game library and companion workspace for play sessions.
 
-A local host-side Python implementation now provides a unified SQLite library, Steam/Epic/GOG manifest discovery, custom executable scanning, manual registration, per-game runtime profiles, SHA-256 review and direct process launch. This is not yet a native DuckOS service and is not connected to the browser shell through privileged IPC. See [Illidia universal game library and launcher](ILLIDIA_GAME_LAUNCHER.md).
-
 Initial capability scope:
 
 - Local game library and launch organization.
@@ -175,7 +169,7 @@ Boundaries and design rules:
 
 ### 2.8 Extended Mora application concepts
 
-The following scope is intentionally modest because most of these additional names arrived without product briefs. Each Mora panel reuses the existing window manager, theme tokens, toast feedback and profile storage. No new native process, filesystem, networking or audio privileges are implied.
+The following scope is intentionally modest because these 13 names arrived without product briefs. Each Mora panel reuses the existing window manager, theme tokens, toast feedback and profile storage. No new native process, filesystem, networking or audio privileges are implied.
 
 | App | Implemented in the Mora panel | Boundary |
 |---|---|---|
@@ -184,7 +178,7 @@ The following scope is intentionally modest because most of these additional nam
 | Orriganize | Add and remove project/task text entries | Browser-profile storage only; no system scheduler or sync |
 | Abriganza | Inspect selected archive filename, extension and size | No extraction, malware scanning or execution |
 | Olaab | Local album and media-collection labels | Stores text references, not media files |
-| Concrete Thump | BPM/swing profiles, separate Orthodox and East Slavic source selections, bounded local audio import and preview, a 16-step kick/snare/hat/808/choir sequencer, synthesized drum playback, local choir chops, four-bar WAV render, sample-credit/rights metadata, 500-character prompt, JSON and Reaper timing exports | Browser-local Web Audio workflow only; audio bytes remain in the current session; no native audio driver, system mixer, device routing, MIDI or full multitrack DAW |
+| Concrete Thump | BPM and swing controls with saved local profiles | No audio synthesis, recording or device routing |
 | Seu-Beu | Manual checklist before sharing selected material | Not encryption, recipient authentication or OS security |
 | Love-IL | Local personal text entries | No cloud sync or secure-vault claim |
 | Poi | Quick text capture | No system-wide search or global shortcut |
@@ -192,31 +186,8 @@ The following scope is intentionally modest because most of these additional nam
 | Po-2 | Manually ordered route-stop list | No GPS, live map or navigation service |
 | GameCharager | Local game list and read-only executable inspection | Does not launch games or install drivers |
 | EXEdotEXE | PE/ELF inspection and SHA-256 report for a selected file | Not an antivirus, signature verifier or executable runtime |
-| Gazette | Aggregated public RSS headlines, topic filters, search, local bookmarks and cached headline fallback | Uses the external rss2json.com converter; full articles stay on publisher sites, and no native news service or account sync is implied |
 
-The native Mora registry is maintained in mora/apps.json and packaged with the Python application. Each product identity is separate from the maturity of its native services. File inspection is user initiated and remains local to the host process.
-
-### 2.9 Газета — news aggregation
-
-**Purpose:** a separate newspaper-like news desk inside Mora, with a paper-print surface distinct from the global DuckOS desktop palette.
-
-Initial browser capability scope:
-
-- Six topic sections: Ukraine, Dnipro, World, Technology, Economy and Science.
-- Search within the selected section and manually refresh the latest 24-hour article list.
-- Display title, publisher domain, source language/country and publication timestamp; open the original HTTPS publisher page.
-- Save up to 100 article links as local bookmarks.
-- Retain up to eight recent query result sets in the current browser profile for offline fallback.
-
-Provider and trust boundaries:
-
-- The current Mora panel requests the public GDELT DOC 2.0 JSON ArtList endpoint. GDELT documents JSON output, cross-origin access and search across machine-translated coverage in 65 languages.
-- The feed displays article metadata rather than copying full article bodies. Publisher links open separately; no subscription or access-control bypass is attempted.
-- GDELT is an aggregator, not an editorial verification service. The interface does not rank publisher trust, fact-check claims or imply that a headline is independently verified.
-- Requests are user-triggered, rate-limited in the browser and sent without cookies or a referrer. The provider still receives the network request and can observe its query and connection metadata.
-- Local cache and bookmarks are not synchronized between devices. The native `dak.news-feed.v1` provider, capability registration and package integration remain specified, not implemented.
-
-Gazette is the explicit network-enabled exception in this group: it reads six configured public feeds via the RSS-to-JSON converter, stores a bounded set of normalized headline records and bookmarks in the current browser profile, and links back to each publisher for the full story. The converter sees feed requests; Mora Sentinel currently stores preferences only and does not enforce per-app network permissions. See [News feed implementation and data boundaries](NEWS_FEED.md).
+Entries are namespaced by app in the Mora browser profile. Each text collection is limited to 100 entries and 160 characters per entry. File inspection is user initiated and remains local to the browser. The mora/apps.json registry and core.js app ID list are updated together so the launcher and panel router share one inventory.
 
 ## 3. Cross-application workflows
 
@@ -285,105 +256,44 @@ Names in this catalog are working product names. Cockos requires an explicit nam
 ## 7. Related documents
 
 - [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md)
-- [Dak documentation index](README.md)
+- [DAK documentation index](README.md)
 - [Machine-readable application catalog](../catalogs/preinstalled-applications.v1.json)
 
-## 8. Native Mora shell and application maturity
+## 8. Interactive browser prototype
 
-Mora is now a native PySide6 / Qt Widgets user-space application. The former browser prototype has been retired and its HTML, CSS, DOM-driven JavaScript and browser storage layer have been removed. The Qt launcher reads packaged JSON registry data and opens individual application panels without a WebView or embedded browser.
+A runnable browser prototype is maintained at [`prototype/mora-home.html`](../prototype/mora-home.html). It provides a local interaction layer for all seven application concepts and demonstrates selected cross-app flows.
 
-The following maturity values remain separate:
+The catalogue deliberately keeps two maturity values separate:
 
-- `maturity_status: specified` describes the intended native Dak applications. This repository does not yet contain seven native application packages, OS services, package manifests or a bootable distribution.
+- `maturity_status: specified` describes the intended native DAK applications. This repository does not yet contain seven native application packages, OS services, package manifests or a bootable distribution.
 - `prototype_status: partial` describes the interactive browser implementation. It is useful for exercising local workflows, but it is not equivalent to a native OS application.
 
-### Current native shell surfaces
+### Implemented in the browser prototype
 
-| Application | Working local behavior | Still requires native Dak services or external providers |
+| Application | Working local behavior | Still requires native DAK services or external providers |
 |---|---|---|
-| Launcher | Application grid, search, category filters and native app windows | Does not replace the host window manager |
-| Control | Local focus, density, reduced-motion and preference profile | Does not change kernel scheduling, hardware power or global desktop settings |
-| Sentinel | Persisted preference flags for listed capabilities | Does not grant or enforce process/device permissions |
-| Restore | JSON export and import of normalized Mora settings | Not a system updater, image backup or boot rollback |
-| Proof | SHA-256 for a selected local file | Does not verify a signer or prove authorship |
-| Bridge | Read-only PE/ELF inspection | Does not execute targets or install compatibility runtimes |
-| Duck Desktop | Opens the existing native maintenance utility | User-space tool, not the compositor |
-| Reaper Studio | Opens the separate Reaper workbench process | No embedded language runtime or kernel privilege |
-| Mora Commons | Local application catalogue from packaged JSON | Catalogue entries are not installed services |
+| Cockos | Microphone recording when permitted, local audio-file import, track playback and offline WAV mixdown | System-wide per-process volume control and integration with other applications' audio sessions |
+| Kavun | Local image/video import, event slices, metadata search, non-destructive image filters and PNG export | Automatic visual recognition, semantic image search and automatic location intelligence |
+| Ka-bon | Expense ledger, category totals, receipt-photo attachment, subscription reminders and local family-member entries | Receipt OCR, bank connections, cloud synchronization and shared multi-user accounts |
+| Gloverty | Local rule creation, enable/disable controls and manual execution of supported actions | Background scheduler, OS event bus, global shortcuts and touchpad/touchscreen gesture service |
+| Po | Local tab list, external navigation, address commands and a reading view for pasted text | Native browser engine, isolated tab processes, network-level tracker filtering and download management |
+| Illidia | Local game library, progress and achievement entries, user-authorized screen recording and clip export | Launching installed executables, cloud saves, provider-backed achievements and OS-level Do Not Disturb |
+| Unify | Browser clipboard access where permitted and manual JSON export/import for tabs, clips and selected settings | Authenticated pairing, live device sync, phone notifications and lost-device discovery |
 
-### Product concepts awaiting native implementation
+The prototype stores app metadata in browser `localStorage` and media blobs in `IndexedDB`. Data is local to the browser profile and is not shared automatically between devices. Microphone and screen capture use browser permission prompts and may require HTTPS or localhost. External links open in the host browser.
 
-Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify remain product concepts with defined responsibilities and integration requirements. Their previous browser demonstration is not shipped as an alternate runtime. The native Mora shell may display their registry cards, but this does not imply that audio capture, image processing, finance storage, automation scheduling, browser tabs, game launching or device pairing are implemented.
+### Prototype cross-app workflows
 
-The thirteen additional application identities are likewise catalogue entries with partial or specified maturity. Their panels must not claim access to devices, archives, audio engines, navigation sensors, system installation or network synchronization unless a dedicated native service has been delivered.
+- Gloverty can prepare a local Ka-bon weekly summary when the user manually runs an enabled rule.
+- A Cockos recording can be added to Kavun's local media collection and assigned to an event slice.
+- Po can export selected tab metadata in a Unify transfer package.
+- Illidia can export selected clips in a Unify transfer package within the documented per-file limit.
 
-## 9. Unify transfer package specification
+These are local prototype workflows. They do not establish a system-wide event bus, automatic schedules, authenticated device transport or cloud synchronization.
 
-The versioned [`unify.transfer.v1`](UNIFY_TRANSFER_FORMAT_V1.md) JSON-file contract describes a user-mediated hand-off format for selected Po tabs, Illidia clips and selected settings. The format is validated by [`schemas/unify.transfer.v1.schema.json`](../schemas/unify.transfer.v1.schema.json).
 
 ## 9. Unify transfer package
 
 The browser prototype uses the versioned [`unify.transfer.v1`](UNIFY_TRANSFER_FORMAT_V1.md) JSON-file contract for manual transfer of selected Po tabs, Illidia clips and selected local settings. The format is validated by [`schemas/unify.transfer.v1.schema.json`](../schemas/unify.transfer.v1.schema.json).
 
 The prototype enforces a 20 MiB package limit, a 12 MiB per-clip limit, and bounds on tab and clip counts. This is a user-mediated file hand-off, not authenticated pairing or live synchronization.
-
-
-## Jora — formula-driven application synthesis
-
-**Maturity:** partial user-space implementation.
-
-Jora is available from the Mora application grid and the native DuckOS CLI. Formula Studio resolves Russian and English aliases against the versioned component registry, detects duplicate/conflicting components, proposes an independent application identity, previews a bounded integration graph and explains the language plan. The browser panel stores local formula drafts; it does not launch processes.
-
-Native workflow:
-
-```sh
-duckos jora status
-duckos jora formula "текстовый редактор + аудиоредактор + переводчик"
-duckos jora create --formula "текстовый редактор + аудиоредактор + переводчик" --output ./slovovolna.jora
-duckos jora verify ./slovovolna.jora
-duckos jora publish ./slovovolna.jora --channel experimental
-duckos jora catalog
-```
-
-The generator writes a versioned source-first package with a Reaper .rpr entry point, formula and integration graph, selected language plan, synthetic demo content, a store-listing draft, README and SHA-256 inventory. Verification checks package paths and hashes, syntax-checks supported helper languages when their compiler exists, and requests a static Reaper CLI check when the pinned Reaper checkout is available.
-
-The current Jora catalogue is a local per-user registry. Supported channels are experimental and verified_preview; verified_preview requires a successful Reaper static check. There is no public server, stable-release pipeline, native installer, system package manager, kernel execution or boot-image integration. A Reaper reference-runtime static check is not native compilation or a full application runtime.
-
-The canonical registry currently contains 25 base components. The larger 666-variation catalogue is not yet imported as 666 independently implemented variation records; it remains future catalogue expansion. See [Jora integration](JORA_INTEGRATION.md).
-
-## 4. Mandatory write access across all applications
-
-All 22 applications in this catalogue are **read/write applications**. Each must provide persistent application-owned state and at least one end-to-end create/update/save workflow. The machine-readable catalogue lists `application_state_persist` and the domain-specific write capabilities for every entry. The list below defines the required write surface; it is a product requirement, not a claim that all backends are already implemented.
-
-| Application | Required writable state and operations |
-|---|---|
-| Cockos | Create/edit audio projects; save recordings, mixer profiles and session state. |
-| Kavun | Create/update memory slices and story albums; save non-destructive retouch history and user annotations. |
-| Ka-bon | Save and edit receipt records, expenses, categories, subscriptions and budgets. |
-| Gloverty | Create/update automation rules, gestures, shortcuts and macros; persist enabled state. |
-| Po | Save bookmarks, tab groups, browser preferences and user-managed reading lists. |
-| Illidia | Create/update game profiles, play sessions, clips, collection state and local launch preferences. |
-| Unify | Save paired-device profiles, selected sync settings, transfer queues and receipts. |
-| Jora | Save formula drafts, generate/export source packages and maintain local catalogue entries. |
-| Abriganza | Save archive-inspection reports, annotations and comparison history; the archive payload itself remains unmodified. |
-| Concrete Thump | Save rhythm projects, sequences and presets; export WAV, prompts and Reaper timing artifacts. |
-| EXEdotEXE | Save inspection reports, hash-result history and user annotations; inspected executables remain unmodified. |
-| GameCharager | Create/update game profiles, notes and launch configurations. |
-| Love-IL | Create/update private journal entries and support archive/restore. |
-| Olaab | Create/update albums, collection labels, media tags and notes. |
-| Orriganize | Create/update projects and tasks, save task transitions and archive lists. |
-| Po-2 | Create/update routes, reorder stops and save route notes. |
-| Poi | Save quick captures, update tags and archive/restore saved items. |
-| Poi-2 | Create/update knowledge cards, collections and annotations. |
-| Sestem | Save dashboard layouts, personal annotations, watchlists and alert preferences; observing system state does not authorize changing it. |
-| SetupUP | Save theme/workspace preferences and first-run completion state. |
-| Seu-Beu | Save sharing-review records, checklist state and reusable review templates. |
-| Beelzebub AV | Save scan profiles, exception lists, quarantine/restore receipts and user-managed allowlists. |
-
-### 4.1 Access semantics and completion
-
-- `read-only` may describe an individual input operation, such as inventory collection, archive inspection, executable metadata parsing or security scanning. It never describes the whole application.
-- Each write is confined to application-owned state or a user-selected workspace, with validation, persistence, error reporting and recovery appropriate to the data.
-- Writes to operating-system state, drivers, firmware, devices, other users' files or external services require a separate typed capability and explicit authorization. These boundaries do not make the application read-only.
-- Canonical source material and protected records remain versioned. User annotations, drafts and workspaces provide the writable surface without silently changing protected source data.
-- A missing write backend is a capability-level `partial` or `missing` gap. The product is not release-complete until at least one core write workflow is verified across restart and failure paths.
