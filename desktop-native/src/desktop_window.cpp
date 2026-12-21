@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <QApplication>
 #include <QComboBox>
+#include <QCheckBox>
+#include <QSignalBlocker>
 #include <QDateTime>
 #include <QDialog>
 #include <QFrame>
@@ -16,7 +18,10 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QDialogButtonBox>
 #include <QMessageBox>
+#include <QInputDialog>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSettings>
@@ -67,6 +72,7 @@ QString cardStyle(int index) {
 DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store *continuumStore, QWidget *parent)
     : QMainWindow(parent), catalog_(std::move(catalog)), launcher_(catalog_.rootPath(), this), continuumStore_(continuumStore)
 {
+    accentColor_ = configuredAccent();
     setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
     setMinimumSize(960, 640);
@@ -127,16 +133,75 @@ void DesktopWindow::buildUi()
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
+    auto *chronoRow = new QHBoxLayout;
+    auto *chronoConsent = new QCheckBox(
+        QStringLiteral("CHRONO-SYNAPSE · разрешить локальные интервалы событий внутри DAK"),
+        root);
+    chronoConsent->setStyleSheet(QStringLiteral("color:#dddddd; font-size:16px;"));
+    chronoStatus_ = new QLabel(QStringLiteral("OFF · события не собираются"), root);
+    chronoStatus_->setStyleSheet(QStringLiteral("color:#a1a1a1; font-size:14px;"));
+    chronoRow->addWidget(chronoConsent);
+    chronoRow->addStretch();
+    chronoRow->addWidget(chronoStatus_);
+    layout->addLayout(chronoRow);
+    connect(chronoConsent, &QCheckBox::toggled, this, [this, chronoConsent](bool enabled) {
+        if (!enabled) {
+            chronoSession_.stop();
+            chronoStatus_->setText(QStringLiteral("OFF · буфер очищен"));
+            return;
+        }
+        if (!chronoSession_.start()) {
+            const QSignalBlocker blocker(chronoConsent);
+            chronoConsent->setChecked(false);
+            chronoStatus_->setText(QStringLiteral("UNAVAILABLE · локальная сессия не запущена"));
+            return;
+        }
+        chronoStatus_->setText(QStringLiteral("ON · только тип события и интервалы · без содержимого"));
+    });
+
     auto *toolbar = new QHBoxLayout;
     search_ = new QLineEdit(root);
     search_->setPlaceholderText(QStringLiteral("Найти приложение…"));
     category_ = new QComboBox(root);
-    category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
-                         QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
-                         QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
+    QStringList categories;
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        if (!application.category.isEmpty() && !categories.contains(application.category)) {
+            categories.push_back(application.category);
+        }
+    }
+    categories.sort(Qt::CaseInsensitive);
+    category_->addItem(QStringLiteral("Все приложения"));
+    category_->addItems(categories);
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
+    auto *commands = new QPushButton(QStringLiteral("Команды  Ctrl+K"), root);
+    connect(commands, &QPushButton::clicked, this, &DesktopWindow::showCommandPalette);
+    toolbar->addWidget(commands);
     layout->addLayout(toolbar);
+
+    auto *contextActions = new QHBoxLayout;
+    undoViewButton_ = new QPushButton(QStringLiteral("↶  Отменить вид"), root);
+    redoViewButton_ = new QPushButton(QStringLiteral("↷  Повторить вид"), root);
+    auto *saveViewButton = new QPushButton(QStringLiteral("Снимок вида"), root);
+    restoreViewButton_ = new QPushButton(QStringLiteral("Вернуть снимок"), root);
+    auto *intentButton = new QPushButton(QStringLiteral("Намерение…"), root);
+    auto *privacyButton = new QPushButton(QStringLiteral("Потоки данных"), root);
+    contextActions->addWidget(undoViewButton_);
+    contextActions->addWidget(redoViewButton_);
+    contextActions->addWidget(saveViewButton);
+    contextActions->addWidget(restoreViewButton_);
+    contextActions->addWidget(intentButton);
+    contextActions->addWidget(privacyButton);
+    contextActions->addStretch();
+    layout->addLayout(contextActions);
+
+    connect(undoViewButton_, &QPushButton::clicked, this, [this] { undoViewChange(); });
+    connect(redoViewButton_, &QPushButton::clicked, this, [this] { redoViewChange(); });
+    connect(saveViewButton, &QPushButton::clicked, this, [this] { saveViewSnapshot(); });
+    connect(restoreViewButton_, &QPushButton::clicked, this, [this] { restoreViewSnapshot(); });
+    connect(intentButton, &QPushButton::clicked, this, [this] { previewIntent(); });
+    connect(privacyButton, &QPushButton::clicked, this, [this] { showPrivacyDeclarations(); });
+    refreshViewActions();
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
@@ -172,7 +237,7 @@ void DesktopWindow::buildUi()
     addDockButton(QStringLiteral("Notes"), QStringLiteral("notes"));
     addDockButton(QStringLiteral("Calculator"), QStringLiteral("calculator"));
     addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
-    addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
+    addDockButton(QStringLiteral("System"), QStringLiteral("sestem"));
     dock->addStretch();
     layout->addLayout(dock);
 
@@ -188,6 +253,21 @@ void DesktopWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
+    auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(palette, &QShortcut::activated, this, [this] {
+        search_->setFocus(Qt::ShortcutFocusReason);
+        search_->selectAll();
+    });
+    auto *clearSearch = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(clearSearch, &QShortcut::activated, this, [this] {
+        if (!search_->text().isEmpty()) {
+            search_->clear();
+            search_->clearFocus();
+        }
+    });
+    auto *openFiles = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F), this);
+    connect(openFiles, &QShortcut::activated, this, [this] { openApplication(QStringLiteral("files")); });
+
     auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
     const auto focusSearch = [this] {
@@ -195,21 +275,34 @@ void DesktopWindow::buildUi()
         search_->selectAll();
     };
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    connect(commandPalette, &QShortcut::activated, this, &DesktopWindow::showCommandPalette);
     auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
     connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
     auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
-    connect(commandPaletteMeta, &QShortcut::activated, this, focusSearch);
+    connect(commandPaletteMeta, &QShortcut::activated, this, &DesktopWindow::showCommandPalette);
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
         clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
+        const auto chrono = chronoSession_.snapshot();
+        if (chrono.enabled) {
+            chronoStatus_->setText(
+                QStringLiteral("ON · key intervals %1 · scroll intervals %2 · pointer-action intervals %3")
+                    .arg(chrono.keyIntervalSamples)
+                    .arg(chrono.scrollIntervalSamples)
+                    .arg(chrono.pointerActionIntervalSamples));
+        } else {
+            chronoStatus_->setText(QStringLiteral("OFF · события не собираются"));
+        }
         refreshContinuumContext();
     });
     timer->start(1000);
     clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
     refreshContinuumContext();
     rebuildGrid();
+    lastViewState_ = currentViewState();
+    viewStateInitialized_ = true;
+    refreshViewActions();
 }
 
 

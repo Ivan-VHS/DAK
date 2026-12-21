@@ -1,0 +1,669 @@
+{
+  "$schema": "../schemas/ivan-vhs-ecosystem-mesh.v1.schema.json",
+  "schema": "ivan-vhs.ecosystem-mesh.v1",
+  "version": 1,
+  "status": "integration_baseline",
+  "authority": "DAK is the federation index host; each repository remains authoritative for its own source, APIs, schemas, tests, releases and domain data.",
+  "policy": {
+    "topology": "complete_peer_mesh_with_explicitly_scoped_handoffs",
+    "repositories_remain_independent": true,
+    "source_of_truth": "owning_repository",
+    "transports": [
+      "versioned local JSON artifacts",
+      "caller-owned C ABI where explicitly supported",
+      "user-invoked local tools",
+      "Mora panel-only handoff"
+    ],
+    "pin_exact_commits_before_reproducible_build": true,
+    "floating_branch_consumption": false,
+    "automatic_peer_code_execution": false,
+    "kernel_loads_peer_code": false,
+    "cross_repository_writes": "explicit_user_action_and_owner_validation",
+    "background_polling": false,
+    "implicit_network_access": false,
+    "hardware_or_driver_mutation": false,
+    "audio_implementation_owner": "VentuSample only",
+    "mathematical_authority": "Kaskad",
+    "scientific_evidence_rule": "tests, measurements, specifications and proofs remain distinct evidence classes",
+    "partial_failure": "stop_at_failed_boundary; preserve completed receipts; do not silently retry non-idempotent operations"
+  },
+  "projects": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "role": "Duck OS platform, Mora host, system integration and reproducible delivery",
+      "ownership": "Duck OS kernel, system policy, host desktop, boot and release assembly remain DAK-owned.",
+      "exports": [
+        {
+          "id": "duck.host-target-profile",
+          "description": "Host platform and target context; does not grant privileged access",
+          "reference": "docs/ARCHITECTURE.md"
+        },
+        {
+          "id": "mora.workbench-host",
+          "description": "Panel-only workbench host and navigation contracts",
+          "reference": "docs/MORA_ECOSYSTEM_WORKBENCHES_V1.md"
+        },
+        {
+          "id": "duck.release-evidence",
+          "description": "Pinned source, build/test and release evidence envelopes",
+          "reference": "docs/RELEASE_EDITION.md"
+        }
+      ],
+      "consumes": [
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "kaskad",
+        "ynifed",
+        "memento"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "role": "Flow-first systems language, semantic core, compiler/runtime contracts and developer tooling",
+      "ownership": "Reaper owns its source syntax, semantics, conformance corpus, compiler/runtime and language tooling.",
+      "exports": [
+        {
+          "id": "reaper.semantic-core",
+          "description": "Normative language semantics and supported source forms",
+          "reference": "docs/REAPER_SEMANTIC_CORE_V1.md"
+        },
+        {
+          "id": "reaper.diagnostics",
+          "description": "Structured source-aware diagnostics and developer-tool contracts",
+          "reference": "docs/ARCHITECTURE.md"
+        },
+        {
+          "id": "reaper.backend-profile",
+          "description": "Backend capability and conformance scope; partial backends remain explicitly partial",
+          "reference": "docs/COMPILER_PIPELINE_V1.md"
+        }
+      ],
+      "consumes": [
+        "dak",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "kaskad",
+        "ynifed",
+        "memento"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "C11 processor-systems workstation, bounded measurements and native low-level primitives",
+      "ownership": "Pytyliki owns processor discovery, bounded measurement, native C11 primitives and its versioned evidence ABI.",
+      "exports": [
+        {
+          "id": "pytyliki.processor-profile",
+          "description": "Processor, ISA and topology observations with platform limits",
+          "reference": "docs/FEATURES.md"
+        },
+        {
+          "id": "pytyliki.benchmark-report",
+          "description": "Bounded reproducible CPU/memory workload reports",
+          "reference": "docs/PYTYLIKI_TRACE_LEDGER_V1.md"
+        },
+        {
+          "id": "pytyliki.native-abi",
+          "description": "Caller-owned C ABI and structured report exchange",
+          "reference": "docs/BACKEND_RUNTIME_V1.md"
+        }
+      ],
+      "consumes": [
+        "dak",
+        "reaper",
+        "oplague",
+        "ventusample",
+        "kaskad",
+        "ynifed",
+        "memento"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "role": "Read-only device, driver-package and hardware evidence workbench",
+      "ownership": "OPlague owns read-only device/package inspection, candidate matching and evidence provenance; it does not install or execute drivers.",
+      "exports": [
+        {
+          "id": "oplague.device-snapshot",
+          "description": "Versioned read-only device inventory and source-attributed telemetry",
+          "reference": "docs/FEATURES.md"
+        },
+        {
+          "id": "oplague.package-evidence",
+          "description": "Bounded INF/ZIP/UDRV package inspection and integrity evidence",
+          "reference": "docs/OPLAGUE_EVIDENCE_CASE_V1.md"
+        },
+        {
+          "id": "oplague.candidate-graph",
+          "description": "Hardware-ID candidate relationships; not compatibility certification",
+          "reference": "docs/DEVICE_COMPATIBILITY_GRAPH.md"
+        }
+      ],
+      "consumes": [
+        "dak",
+        "reaper",
+        "pytyliki",
+        "ventusample",
+        "kaskad",
+        "ynifed",
+        "memento"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "Deterministic procedural sample generation and offline DSP",
+      "ownership": "VentuSample is the sole owner of audio generation, audio processing, sample-pack and DSP implementation modules in this mesh.",
+      "exports": [
+        {
+          "id": "ventu.pack-v2",
+          "description": "Versioned offline sample-pack manifests and bounded WAV assets",
+          "reference": "schemas/ventusample.pack.v2.schema.json"
+        },
+        {
+          "id": "ventu.render-evidence",
+          "description": "Seed/config-bound render metrics and reproducibility metadata",
+          "reference": "docs/VENTUSAMPLE_CREATIVE_SESSION_V1.md"
+        },
+        {
+          "id": "ventu.offline-dsp",
+          "description": "Offline deterministic DSP-chain outputs; not a real-time host",
+          "reference": "docs/ARCHITECTURE.md"
+        }
+      ],
+      "consumes": [
+        "dak",
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "kaskad",
+        "ynifed",
+        "memento"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "Mathematical theories, claim registry, proofs and computational evidence",
+      "ownership": "Kaskad remains authoritative for mathematical definitions, axioms, proof bodies, claim IDs and evidence classifications.",
+      "exports": [
+        {
+          "id": "kaskad.claim-registry",
+          "description": "Stable claim identifiers, assumptions, dependencies and evidence status",
+          "reference": "docs/K3_CLAIM_REGISTRY.json"
+        },
+        {
+          "id": "kaskad.formula-passports",
+          "description": "Formula definitions, applicability conditions and provenance",
+          "reference": "docs/ECOSYSTEM_FORMULA_CATALOGUE.v1.json"
+        },
+        {
+          "id": "kaskad.computational-evidence",
+          "description": "Finite computational evidence with explicit scope; never promoted automatically to proof",
+          "reference": "schemas/computational-evidence-envelope.v1.schema.json"
+        }
+      ],
+      "consumes": [
+        "dak",
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "ynifed",
+        "memento"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    },
+    {
+      "id": "ynifed",
+      "repository": "Ivan-VHS/Ynifed",
+      "role": "Decision context archive, temporal graph, source bindings and audit trail",
+      "ownership": "Ynifed owns decision snapshots, alternatives, lifecycle transitions, temporal relationships, archive records and audit verification.",
+      "exports": [
+        {
+          "id": "ynifed.decision-snapshot",
+          "description": "Versioned decision context, alternatives and lifecycle state",
+          "reference": "docs/contract_architecture.md"
+        },
+        {
+          "id": "ynifed.temporal-graph",
+          "description": "Typed temporal relationships and source-context navigation",
+          "reference": "docs/architecture.md"
+        },
+        {
+          "id": "ynifed.audit-chain",
+          "description": "Append-only integrity chain and audit verification",
+          "reference": "README.md"
+        }
+      ],
+      "consumes": [
+        "dak",
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "kaskad",
+        "memento"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    },
+    {
+      "id": "memento",
+      "repository": "Ivan-VHS/MEMENTO",
+      "role": "RIFT local-first attention workspace, typed stickers, reminders and recovery",
+      "ownership": "MEMENTO owns sticker state, history, deterministic reminder projections, Capsule recovery and its idempotent outbox.",
+      "exports": [
+        {
+          "id": "memento.rift-state-v2",
+          "description": "Typed sticker/workspace state, bounded history and recovery state",
+          "reference": "docs/RIFT_V2.md"
+        },
+        {
+          "id": "memento.reminder-projection",
+          "description": "Pure time-injected upcoming/overdue projections",
+          "reference": "docs/RIFT_V2.md"
+        },
+        {
+          "id": "memento.recovery-outbox",
+          "description": "Stale-safe undo/redo, Capsule snapshots and idempotent outbox receipts",
+          "reference": "docs/RIFT_V2.md"
+        }
+      ],
+      "consumes": [
+        "dak",
+        "reaper",
+        "pytyliki",
+        "oplague",
+        "ventusample",
+        "kaskad",
+        "ynifed"
+      ],
+      "integration_boundary": "versioned evidence or explicit local handoff; no implicit peer execution"
+    }
+  ],
+  "peer_links": [
+    {
+      "from": "dak",
+      "to": "reaper",
+      "from_to": "Host target/profile and user-space capability boundary",
+      "to_from": "Language semantic contracts, diagnostics and explicitly invoked developer tools",
+      "channel": "Pinned source + local user-space handoff",
+      "guardrail": "No peer code is loaded into the Duck kernel; reference/runtime capability is checked per exact revision.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "dak",
+      "to": "pytyliki",
+      "from_to": "Host/OS context and user-selected measurement requests",
+      "to_from": "Processor/topology observations and bounded benchmark reports",
+      "channel": "C ABI or versioned local report",
+      "guardrail": "Read-only inspection; no clock, voltage, firmware or device writes.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "dak",
+      "to": "oplague",
+      "from_to": "OS/device context and user-selected inspection scope",
+      "to_from": "Read-only device/package snapshots and candidate graphs",
+      "channel": "Versioned local evidence report",
+      "guardrail": "No driver install, load, removal, payload execution or compatibility certification.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "dak",
+      "to": "ventusample",
+      "from_to": "Local file/workspace context and supported target metadata",
+      "to_from": "Offline WAV/sample packs and render manifests",
+      "channel": "User-selected local file handoff",
+      "guardrail": "No real-time audio host, background capture or automatic library loading.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "dak",
+      "to": "kaskad",
+      "from_to": "Commit/build/test provenance and explicit research questions",
+      "to_from": "Claim IDs, formula passports and computational-evidence references",
+      "channel": "Read-only research workbench / evidence envelope",
+      "guardrail": "No automatic rewriting of axioms, proofs or claim status.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "dak",
+      "to": "ynifed",
+      "from_to": "User-selected repository, commit, PR and test references",
+      "to_from": "Decision snapshot IDs, alternatives, timelines and audit receipts",
+      "channel": "Local context handoff",
+      "guardrail": "No silent snapshot creation, Git ref mutation or remote sync.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "dak",
+      "to": "memento",
+      "from_to": "User-selected work-item references and explicit time input",
+      "to_from": "Sticker/task projections, reminder views and recovery status",
+      "channel": "Mora panel / local artifact exchange",
+      "guardrail": "No hidden clock, polling, push or state mutation without a user gesture.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "reaper",
+      "to": "pytyliki",
+      "from_to": "Semantic/diagnostic contract references for supported source slices",
+      "to_from": "Processor-target profiles and native ABI evidence",
+      "channel": "Versioned contracts + C ABI",
+      "guardrail": "No assumption that unverified backends or inspected code are executable.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "reaper",
+      "to": "oplague",
+      "from_to": "Typed read-only inspection policies and parser/diagnostic references",
+      "to_from": "Device/package evidence records for policy review",
+      "channel": "Reaper source contract + versioned report",
+      "guardrail": "No package payload execution or privilege escalation.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "reaper",
+      "to": "ventusample",
+      "from_to": "Typed metadata/contract references for supported audio-script slices",
+      "to_from": "Deterministic render fixtures and pack-manifest examples",
+      "channel": "Versioned artifact exchange",
+      "guardrail": "No claim of .vas execution or compiler parity beyond verified conformance.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "reaper",
+      "to": "kaskad",
+      "from_to": "Semantic definitions, IR models and explicit proof obligations",
+      "to_from": "Claim references, mathematical preconditions and reference vectors",
+      "channel": "Typed research/evidence references",
+      "guardrail": "A test or compiler check is not elevated to a mathematical proof.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "reaper",
+      "to": "ynifed",
+      "from_to": "Source spans, diagnostic IDs and change-context references",
+      "to_from": "Decision snapshots, alternatives and accepted rationale",
+      "channel": "Local source binding",
+      "guardrail": "Ynifed remains authoritative for decision lifecycle.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "reaper",
+      "to": "memento",
+      "from_to": "Source-linked task references and validation outcomes",
+      "to_from": "User-created reminder/task projections and status references",
+      "channel": "Local artifact/panel handoff",
+      "guardrail": "No automatic execution of tasks or hidden source mutation.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "pytyliki",
+      "to": "oplague",
+      "from_to": "Processor/topology context and bounded measurement reports",
+      "to_from": "Read-only inventory, package metadata and telemetry provenance",
+      "channel": "Versioned reports",
+      "guardrail": "Device identifiers remain candidates/evidence, not compatibility approval.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "pytyliki",
+      "to": "ventusample",
+      "from_to": "CPU/memory workload profile and bounded performance evidence",
+      "to_from": "Offline render benchmark metadata and output metrics",
+      "channel": "Versioned measurement/render reports",
+      "guardrail": "No audio implementation or real-time audio dependency is introduced into Pytyliki.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "pytyliki",
+      "to": "kaskad",
+      "from_to": "Exact numeric observations with units, inputs and uncertainty",
+      "to_from": "Reference vectors, formula assumptions and model invariants",
+      "channel": "Computational-evidence envelope",
+      "guardrail": "Finite implementation results remain distinct from proof.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "pytyliki",
+      "to": "ynifed",
+      "from_to": "Benchmark-run IDs, configuration and result provenance",
+      "to_from": "Decision context and snapshot references",
+      "channel": "Local context handoff",
+      "guardrail": "Measurements are immutable observations; decisions remain user-owned.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "pytyliki",
+      "to": "memento",
+      "from_to": "Measurement result references and optional follow-up context",
+      "to_from": "User-managed reminder and task state",
+      "channel": "Local artifact/panel handoff",
+      "guardrail": "No background monitoring or automatic benchmark scheduling.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "oplague",
+      "to": "ventusample",
+      "from_to": "Read-only host-device metadata for user documentation only",
+      "to_from": "Pack-file hashes, sizes and declared media metadata",
+      "channel": "Metadata-only local handoff",
+      "guardrail": "VentuSample remains offline; no device driver or live audio path.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "oplague",
+      "to": "kaskad",
+      "from_to": "Normalized identifiers, candidate-graph records and provenance",
+      "to_from": "Typed normalization/reference vectors and model constraints",
+      "channel": "Research/evidence references",
+      "guardrail": "Candidate graph edges do not certify compatibility or trust.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "oplague",
+      "to": "ynifed",
+      "from_to": "Inspection case IDs, package snapshots and evidence digests",
+      "to_from": "Decision snapshots and lifecycle rationale",
+      "channel": "Local context handoff",
+      "guardrail": "No install/repair action is exposed through the archive.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "oplague",
+      "to": "memento",
+      "from_to": "User-selected inspection findings as attention items",
+      "to_from": "Task/sticker references and reminder projections",
+      "channel": "Local artifact/panel handoff",
+      "guardrail": "MEMENTO does not trigger scans or modify device state.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "ventusample",
+      "to": "kaskad",
+      "from_to": "Seeded render vectors, DSP parameters, units and measured output metadata",
+      "to_from": "Mathematical models, assumptions and finite reference vectors",
+      "channel": "Versioned offline render/evidence artifacts",
+      "guardrail": "Mathematical review does not automatically certify perceptual quality.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "ventusample",
+      "to": "ynifed",
+      "from_to": "Creative-session decisions, preset/seed references and render provenance",
+      "to_from": "Decision snapshots and alternative references",
+      "channel": "Local context handoff",
+      "guardrail": "Creative state is not silently rewritten by decision-history tooling.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "ventusample",
+      "to": "memento",
+      "from_to": "Pack/render task references and completion receipts",
+      "to_from": "User-managed task, reminder and recovery projections",
+      "channel": "Local artifact/panel handoff",
+      "guardrail": "MEMENTO may track work; it does not launch rendering.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "kaskad",
+      "to": "ynifed",
+      "from_to": "Claim IDs, proof status and source provenance as read-only context",
+      "to_from": "Decision trail and rationale references",
+      "channel": "Stable IDs + local context reference",
+      "guardrail": "Decision lifecycle cannot alter axioms, theorem statements or evidence status.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "kaskad",
+      "to": "memento",
+      "from_to": "Research follow-up references and explicit review dates",
+      "to_from": "Reminder/task projections linked to claim IDs",
+      "channel": "Local reference handoff",
+      "guardrail": "No change to claim registry or proof body from a reminder action.",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "from": "ynifed",
+      "to": "memento",
+      "from_to": "Decision snapshot IDs and typed temporal relationships",
+      "to_from": "Task/sticker links and user-managed reminder references",
+      "channel": "Local artifact/panel handoff",
+      "guardrail": "No implicit transition of either system's lifecycle.",
+      "status": "specified_not_runtime_certified"
+    }
+  ],
+  "shared_contracts": [
+    {
+      "id": "mora.workbench.v1",
+      "owner": "dak",
+      "authority": "DAK schema; each peer owns its workbench data",
+      "purpose": "Panel-only workspace discovery and local handoff",
+      "reference": "schemas/mora-workbench.v1.schema.json"
+    },
+    {
+      "id": "reaper.semantic-core",
+      "owner": "reaper",
+      "authority": "Reaper semantic core and conformance corpus",
+      "purpose": "Source language semantics, diagnostics and verified backend scope",
+      "reference": "docs/REAPER_SEMANTIC_CORE_V1.md"
+    },
+    {
+      "id": "pytyliki.native-report-and-abi",
+      "owner": "pytyliki",
+      "authority": "Pytyliki report schemas and C ABI",
+      "purpose": "Bounded processor/measurement evidence",
+      "reference": "docs/BACKEND_RUNTIME_V1.md"
+    },
+    {
+      "id": "oplague.device-and-package-evidence",
+      "owner": "oplague",
+      "authority": "OPlague schemas and inspection implementation",
+      "purpose": "Read-only device/package evidence and provenance",
+      "reference": "docs/OPLAGUE_EVIDENCE_CASE_V1.md"
+    },
+    {
+      "id": "ventusample.pack.v2",
+      "owner": "ventusample",
+      "authority": "VentuSample schema and offline engine",
+      "purpose": "Portable audio assets and deterministic render metadata",
+      "reference": "schemas/ventusample.pack.v2.schema.json"
+    },
+    {
+      "id": "kaskad.computational-evidence-envelope",
+      "owner": "kaskad",
+      "authority": "Kaskad claim registry, scientific rules and evidence schema",
+      "purpose": "Scoped mathematical/computational claims",
+      "reference": "schemas/computational-evidence-envelope.v1.schema.json"
+    },
+    {
+      "id": "ynifed.decision-context",
+      "owner": "ynifed",
+      "authority": "Ynifed snapshot lifecycle, graph and audit model",
+      "purpose": "Decision history and source-bound rationale",
+      "reference": "docs/contract_architecture.md"
+    },
+    {
+      "id": "memento.rift.state.v2",
+      "owner": "memento",
+      "authority": "MEMENTO RIFT v2 domain and persistence contract",
+      "purpose": "Typed stickers, deterministic reminders and recovery",
+      "reference": "docs/RIFT_V2.md"
+    }
+  ],
+  "end_to_end_flows": [
+    {
+      "id": "system-qualification",
+      "steps": [
+        "Pytyliki exports bounded processor/host evidence",
+        "OPlague contributes read-only device/package provenance",
+        "Reaper supplies only verified policy/semantic checks",
+        "Duck records the user-selected integration result",
+        "Ynifed stores the decision context; MEMENTO may expose a follow-up reminder"
+      ],
+      "result": "Traceable system assessment; no driver or firmware mutation."
+    },
+    {
+      "id": "implementation-review",
+      "steps": [
+        "A product exports its exact commit, changed contract IDs and test evidence",
+        "Kaskad receives mathematical claims only with assumptions and source provenance",
+        "Ynifed records accepted/rejected alternatives and rationale",
+        "MEMENTO links a user-managed follow-up to the decision or PR",
+        "Duck aggregates source pins and release evidence after review"
+      ],
+      "result": "A review trail without conflating CI, implementation tests and formal proof."
+    },
+    {
+      "id": "offline-creative-delivery",
+      "steps": [
+        "VentuSample generates from explicit seed/profile/parameters",
+        "VentuSample exports bounded WAV assets and a versioned pack manifest",
+        "Pytyliki may contribute general host performance observations",
+        "Kaskad may review numeric/DSP models within explicit assumptions",
+        "Ynifed and MEMENTO may track decisions and delivery tasks"
+      ],
+      "result": "Portable offline creative artifacts; audio implementation remains exclusively in VentuSample."
+    },
+    {
+      "id": "research-to-implementation",
+      "steps": [
+        "Kaskad publishes stable claim IDs, assumptions and evidence class",
+        "Reaper/Pytyliki/OPlague/VentuSample link the exact implementation revision and relevant tests",
+        "Ynifed preserves the design decision and alternatives",
+        "MEMENTO may create a user-directed review reminder",
+        "Duck/Mora presents read-only research context"
+      ],
+      "result": "A typed bridge between theory, code, measurements and decisions; no automatic promotion of claims."
+    }
+  ],
+  "implementation_gates": [
+    "Validate this registry against the DAK-owned schema before treating it as machine-consumable.",
+    "For every peer link, implement an owner-side adapter and consumer-side conformance test before changing status from specified_not_runtime_certified.",
+    "Record exact source commit, schema version, units, null/unknown semantics and provenance for every exchanged artifact.",
+    "Run the producer tests, consumer tests and negative/boundary tests on the exact pair of revisions.",
+    "Use compensating recovery or an explicit recovery receipt for multi-step state changes.",
+    "Keep every release, security-sensitive action, scientific claim transition and privileged operation behind its owning repository's gate."
+  ],
+  "non_goals": [
+    "Combining the eight Git repositories into one repository or copying implementation source between them.",
+    "Giving every product every other product's privileges or internal state.",
+    "Moving audio modules outside VentuSample.",
+    "Turning Kaskad into an editable UI monolith or changing its mathematical source of truth.",
+    "Treating a contract, adapter manifest, panel or workflow definition as evidence that a runtime integration ships."
+  ]
+}
