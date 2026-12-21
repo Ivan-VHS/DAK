@@ -1,27 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
-<title id="title">DUCK OS — MORA DESKTOP · NATIVE SYSTEM</title>
-<desc id="desc">A focused shell for a native operating-system foundation. Part of the Ivan-VHS repository ecosystem.</desc>
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050505"/><stop offset=".55" stop-color="#111315"/><stop offset="1" stop-color="#1F1F1F"/></linearGradient>
-  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity=".055" stroke-width="1"/></pattern>
-  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE600" stop-opacity=".9"/><stop offset="1" stop-color="#FFE600" stop-opacity="0"/></linearGradient>
-</defs>
-<rect width="1200" height="320" fill="url(#bg)"/>
-<rect width="1200" height="320" fill="url(#grid)"/>
-<path d="M0 0 H1200 V8 H0Z" fill="#FFE600"/>
-<path d="M0 312 H1200 V320 H0Z" fill="#FFE600"/>
-<path d="M0 0 L210 0 L0 210Z" fill="#FFE600" opacity=".055"/>
-<path d="M720 0 H770 L570 320 H520Z M790 0 H820 L620 320 H590Z" fill="#FFE600" opacity=".06"/>
-<rect x="42" y="40" width="7" height="240" fill="#FFE600"/>
-<text x="78" y="68" fill="#FFE600" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">UTKA / DUCK</text>
-<text x="78" y="163" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="900" letter-spacing="-2">DUCK OS</text>
-<text x="82" y="207" fill="#FFE600" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="800" letter-spacing="1.8">MORA DESKTOP · NATIVE SYSTEM</text>
-<text x="82" y="249" fill="#D4D4D4" font-family="Inter,Arial,sans-serif" font-size="18">A focused shell for a native operating-system foundation</text>
-<path d="M82 272 H760" stroke="url(#edge)" stroke-width="3"/>
-<text x="82" y="297" fill="#737373" font-family="IBM Plex Mono,Consolas,monospace" font-size="12" letter-spacing="2">UNIFIED UI/UX 2026 · 50 PRODUCT PATTERNS · ACCESSIBLE BY DESIGN</text>
-<rect x="865" y="35" width="290" height="250" rx="18" fill="#050505" stroke="#FFE600" stroke-opacity=".7" stroke-width="2"/>
-<rect x="880" y="50" width="260" height="220" rx="12" fill="url(#grid)" stroke="#FFFFFF" stroke-opacity=".12"/>
-<circle cx="1010" cy="154" r="83" fill="none" stroke="#FFE600" stroke-width="2" opacity=".45"/><path d="M950 170 C948 114 1003 83 1055 110 C1080 124 1090 151 1080 175 L1124 191 L1071 208 C1048 236 998 237 971 215 C958 203 951 188 950 170Z" fill="#FFE600"/><circle cx="1037" cy="135" r="7" fill="#050505"/><path d="M1080 172 L1152 190 L1070 204Z" fill="#F5F5F5"/><path d="M960 244 H1155" stroke="#FFE600" stroke-width="5"/>
-<circle cx="892" cy="63" r="3" fill="#FFE600"/><circle cx="907" cy="63" r="3" fill="#FFFFFF" opacity=".6"/><circle cx="922" cy="63" r="3" fill="#FFFFFF" opacity=".3"/>
-<text x="1140" y="295" fill="#737373" font-family="IBM Plex Mono,Consolas,monospace" font-size="11" text-anchor="end">IVHS / DAK</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+<title id="t">DUCK / MORA — MONUMENTAL COMPUTING</title><desc id="d">An architectural operating-system deck showing distinct experimental boot, native platform contract and host desktop layers.</desc>
+<rect width="1200" height="320" fill="#090A0B"/><path d="M0 0H1200V6H0Z M0 314H1200V320H0Z" fill="#FFD800"/>
+<path d="M0 280H615L680 215V320H0Z" fill="#30343B" opacity=".65"/>
+<text x="55" y="58" fill="#FFD800" font-family="IBM Plex Mono,monospace" font-size="13" letter-spacing="3">DUCK / MORA · MONUMENTAL COMPUTING</text>
+<text x="50" y="151" fill="#F2F0E8" font-family="Inter,Arial,sans-serif" font-size="88" font-weight="900" letter-spacing="-5">DUCK</text>
+<text x="58" y="192" fill="#FFD800" font-family="IBM Plex Mono,monospace" font-size="17">OPERATING SYSTEM FOUNDATION</text>
+<text x="58" y="233" fill="#B9B9B2" font-family="Inter,Arial,sans-serif" font-size="15">Architectural layers. Explicit boundaries. Calm, precise control.</text>
+<path d="M58 257H610" stroke="#7C7D76" stroke-width="2"/><path d="M58 257H295" stroke="#FFD800" stroke-width="4"/>
+<text x="58" y="283" fill="#7C7D76" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="2">BOOT / CONTRACTS / MORA HOST SURFACES</text>
+<g transform="translate(690 30)">
+  <path d="M0 10H420L460 50V112H0Z" fill="#30343B" stroke="#7C7D76" stroke-width="2"/>
+  <path d="M0 126H420L460 166V228H0Z" fill="#F2F0E8"/>
+  <path d="M0 242H420L460 282H0Z" fill="#30343B" stroke="#7C7D76" stroke-width="2"/>
+  <path d="M22 31H138V91H22Z" fill="#090A0B" stroke="#FFD800" stroke-width="3"/><text x="80" y="68" text-anchor="middle" fill="#FFD800" font-family="IBM Plex Mono,monospace" font-size="16">BOOT</text>
+  <text x="163" y="51" fill="#F2F0E8" font-family="IBM Plex Mono,monospace" font-size="11">LIMINE HANDOFF</text><text x="163" y="75" fill="#B9B9B2" font-family="IBM Plex Mono,monospace" font-size="9">EXPERIMENTAL KERNEL PATH</text>
+  <path d="M22 148H138V208H22Z" fill="#FFD800"/><text x="80" y="184" text-anchor="middle" fill="#090A0B" font-family="IBM Plex Mono,monospace" font-size="15">ABI / MM</text>
+  <text x="163" y="169" fill="#090A0B" font-family="IBM Plex Mono,monospace" font-size="11">NATIVE CONTRACTS</text><text x="163" y="193" fill="#52534F" font-family="IBM Plex Mono,monospace" font-size="9">BOUNDED PLATFORM INTERFACES</text>
+  <text x="22" y="268" fill="#F2F0E8" font-family="IBM Plex Mono,monospace" font-size="11">MORA / BROWSER / MOBILE — HOST SURFACES</text>
+  <g stroke="#FFD800" stroke-width="4"><path d="M-12 60H0M-12 176H0M-12 260H0"/></g>
+  <path d="M485 10V282" stroke="#7C7D76" stroke-width="2" stroke-dasharray="4 5"/>
+  <text x="500" y="52" fill="#FFD800" font-family="IBM Plex Mono,monospace" font-size="9">01</text><text x="500" y="168" fill="#F2F0E8" font-family="IBM Plex Mono,monospace" font-size="9">02</text><text x="500" y="268" fill="#B9B9B2" font-family="IBM Plex Mono,monospace" font-size="9">03</text>
+</g>
 </svg>

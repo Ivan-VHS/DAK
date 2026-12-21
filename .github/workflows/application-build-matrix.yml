@@ -1,4 +1,4 @@
-name: DuckOS dual-track application builds
+name: DAK dual-track application builds
 
 on:
   pull_request:
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: duckos-application-builds-${{ github.event.pull_request.number || github.ref }}
+  group: dak-application-builds-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:

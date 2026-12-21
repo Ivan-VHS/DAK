@@ -12,12 +12,17 @@ on:
       - ".github/auto-merge-omega*"
       - ".github/AUTO_MERGE_OMEGA.md"
       - ".github/dependabot.yml"
-      - ".github/scripts/validate_automation_contract.py"
+      - ".github/scripts/validate_automation_contract.sh"
+      - ".github/workflows/automation-contract.yml"
       - ".github/workflows/**"
+
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
   workflow_run:
     workflows:
-      - "DuckOS CI"
+      - "Dak CI"
       - "Repository completeness gate"
       - "Repository automation contract"
       - "Workflow Static Analysis"

@@ -14,6 +14,19 @@ def run_git(root, *args, input_text=None):
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result.stdout
 
+def run_git_bytes(root, *args):
+    """Run Git without newline decoding or text-mode translation."""
+    result = subprocess.run(
+        ["git", "-C", str(root), *args],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if result.returncode:
+        message = result.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(message or f"git {' '.join(args)} failed")
+    return result.stdout
+
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -52,7 +65,7 @@ def create_proposal(root, base, head, output):
     paths = changed_paths(patch)
     files = []
     for path in paths:
-        try: original = run_git(root, "show", f"{base}:{path}").encode()
+        try: original = run_git_bytes(root, "cat-file", "--filters", f"{base}:{path}")
         except RuntimeError: original = b""
         files.append({"path": path, "base_sha256": sha256(original)})
     manifest = {"schema": SCHEMA, "base": base, "head": head,

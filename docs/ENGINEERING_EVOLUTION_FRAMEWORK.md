@@ -3,14 +3,13 @@
 **Version:** 1.0  
 **Machine-readable contract:** [engineering-evolution.v1.json](../engineering-evolution.v1.json)  
 **Schema:** [engineering-evolution.v1.schema.json](../schemas/engineering-evolution.v1.schema.json)  
-**Validator:** [validate_engineering_evolution.py](../tools/validate_engineering_evolution.py)  
-**DuckOS documentation and roadmap lifecycle:** [Markdown and Roadmap Execution Plan](MARKDOWN_AND_ROADMAP_EXECUTION_PLAN.md)
+**Validator:** [validate_engineering_evolution.py](../tools/validate_engineering_evolution.py)
 
 ## Purpose and operating model
 
 This framework turns the 20 supplied concept-triples and 20 coordinated implementation directives into an engineering system: **20 domains, 40 practices, 20 execution directives and measurable acceptance checks**. It complements project-contract.json, each repository's existing architecture and resilience policies, quality gates and federation contracts. It does not replace them or create a second source of truth for product capabilities.
 
-The names are conceptual labels, not a requirement to introduce a particular technology. Apply a practice only when it solves a verified problem in the repository. `not_applicable` is a valid result and must include a short scope-based reason. A practice may be called implemented only when code, tests or operational evidence in that repository support the claim.
+The names are conceptual labels, not a requirement to introduce a particular technology. Apply a practice only when it solves a verified problem in the repository. not_applicable is a valid result. A practice may be called implemented only when code, tests or operational evidence in that repository support the claim.
 
 The adoption loop is:
 
@@ -52,7 +51,7 @@ The canonical Russian terms and their order are preserved in the JSON manifest. 
 
 | Repository | Primary application | Non-negotiable boundary |
 |---|---|---|
-| Dak | Mora desktop shell, application catalog, shell policy and native-service contracts | Browser UI preferences are not kernel, boot, driver, updater or hardware enforcement services |
+| DAK | Mora desktop shell, application catalog, shell policy and native-service contracts | Browser UI preferences are not kernel, boot, driver, updater or hardware enforcement services |
 | Pytyliki | C11 processor, memory, DSP, metrics, benchmarks and native ABI | Hardware inspection remains read-only; numeric optimizations retain reference parity and explicit bounds |
 | Reaper | Language frontend, runtime, IR/VM, modules, resource ledger and native integration | Execution limits and explicit host effects remain in force; native loading is never implicit |
 | OPlague | Windows device/package inspection, evidence graph, snapshots and compatibility analysis | Package inspection remains read-only; no driver install/load, registry write or device mutation |
@@ -83,12 +82,6 @@ These are applicability guides, not assertions that every listed practice is alr
 - Telemetry is local by default, minimizes sensitive data and does not transmit externally without explicit opt-in.
 - Performance and scaling claims cite workload, environment, hardware, units, sample window and measurement method.
 - Record capability status as not_assessed, planned, implemented or not_applicable. implemented requires code/test/operational evidence; forecasts and plans are not proof.
-
-## Alignment with the DuckOS roadmap lifecycle
-
-For DuckOS documentation and plans, apply the [Markdown and Roadmap Execution Plan](MARKDOWN_AND_ROADMAP_EXECUTION_PLAN.md). The six-stage adoption loop in this framework is compatible with that plan's inventory, model, design, implementation, verification, integration and measurement gates.
-
-Do not equate a practice's design description with a capability's implementation maturity. Use the canonical maturity vocabulary, keep runtime and verification states separate, and update the source-backed [Implementation Status](IMPLEMENTATION_STATUS.md) only when code and relevant evidence change.
 
 ## Verification
 
@@ -154,18 +147,6 @@ A catalogue entry, mock screen, placeholder, generated example, design document 
 For repositories whose project-contract v1 schema accepts a narrower status set, keep planned and not_applicable items in the roadmap or implementation-status ledger. Do not force those states into the contract or widen an existing enum without an explicit schema migration.
  Never use “complete”, “absolute”, “all”, “maximum” or equivalent wording to imply capabilities beyond the explicitly declared scope. A product can be complete for its defined scope while clearly documenting future or excluded capabilities.
 
-### Repository completeness inventory states (RCS)
-
-Use these item-inventory labels independently of the capability lifecycle above:
-
-- **DONE** — the item meets every declared, evidence-backed acceptance criterion at the reviewed revision.
-- **PARTIAL** — a verified subset exists and the remaining criteria are named.
-- **STUB** — the artifact is a placeholder, scaffold, mock, reserved ID or design-only shell with no qualifying operational behavior.
-- **MISSING** — no qualifying artifact was found within the recorded repository/revision/search scope.
-- **DEPRECATED** — the item is retained for compatibility or replaced; state the successor and migration/removal policy.
-
-Every inventory entry carries a stable ID, owner, scope, state, acceptance criteria, evidence references, reviewer/date and next action. Report exclusions and unassessed areas explicitly. Do not map RCS labels onto `planned`, `partial`, `implemented` or `not_applicable`: those maturity values answer a different question. In particular, documentation or schema can be DONE while the described product capability remains specified or partial.
-
 ### Measurable acceptance gate
 
 A capability may be promoted to **implemented** only when its record points to:
@@ -194,7 +175,7 @@ The standard is universal; its implementation is deliberately product-specific:
 
 | Project | Apply completeness to | Preserve this boundary |
 |---|---|---|
-| Dak | Mora shell, catalogues, native user-space tools and native-service contracts | Browser features are not proof of a bootable OS, kernel enforcement, compositor, driver stack or system service |
+| DAK | Mora shell, catalogues, native user-space tools and native-service contracts | Browser features are not proof of a bootable OS, kernel enforcement, compositor, driver stack or system service |
 | Pytyliki | C11 processor discovery, bounded analysis, memory, metrics and native ABI | Hardware inspection remains read-only; capabilities absent from the source tree remain incomplete |
 | Reaper | language frontend, reference runtime, IR/VM, tooling and integrations | Native compiler/self-hosting and hardware workbench stages remain partial until code and tests prove otherwise; native loading is explicit |
 | OPlague | device/package inspection, compatibility analysis, reports and optional bridges | Inspection and dry-run planning do not install, enable, unload or modify drivers |
