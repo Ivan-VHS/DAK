@@ -1033,7 +1033,7 @@ select:focus-visible, textarea:focus-visible {
 @media (min-width: 1201px) {
   .app-shell {
     width: min(96vw, 2560px, calc((100dvh - 48px) * 16 / 9));
-    height: min(calc(100dvh - 48px), 1440px);
+    height: min(calc(100dvh - 48px), 1440px, calc(96vw * 9 / 16));
     min-height: 0;
     aspect-ratio: 16 / 9;
     grid-template-columns: clamp(236px, 12.2vw, 300px) minmax(0, 1fr);
