@@ -4,9 +4,10 @@ on:
   pull_request:
     paths:
       - '.gitmodules'
+      - 'ecosystem/**'
       - 'projects/**'
       - 'federation/**'
-      - 'schemas/repository-federation.v1.schema.json'
+      - 'schemas/repository-federation.v2.schema.json'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
       - '.github/workflows/repository-federation.yml'
@@ -14,9 +15,10 @@ on:
     branches: [main]
     paths:
       - '.gitmodules'
+      - 'ecosystem/**'
       - 'projects/**'
       - 'federation/**'
-      - 'schemas/repository-federation.v1.schema.json'
+      - 'schemas/repository-federation.v2.schema.json'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
       - '.github/workflows/repository-federation.yml'

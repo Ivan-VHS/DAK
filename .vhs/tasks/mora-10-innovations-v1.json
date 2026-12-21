@@ -1,0 +1,30 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "mora-10-innovations-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "native-desktop-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "cpp20",
+    "c",
+    "json",
+    "markdown"
+  ],
+  "rationale": "The integrated user experience belongs to the existing Qt 6 native desktop target (C++20). A bounded C11 policy core provides real, portable behavior and regression coverage as required by DAK's implementation-anchor rule. JSON is limited to local, metadata-only checkpoint and handoff manifests; Markdown records feature maturity and verification. No kernel ABI or new general Reaper policy is introduced.",
+  "status": "implemented-awaiting-native-ci",
+  "deliverables": [
+    "desktop-native Mora Lab dock entry and Ctrl+Shift+M shortcut",
+    "Mora Innovation Hub native Qt grid for all ten concepts",
+    "C11 bounded policy core and contract tests",
+    "local Chrono Vault service with atomic snapshot/manifest storage, SHA-256 validation, explicit restore, recovery checkpoint and deletion",
+    "QtCore Chrono Vault regression suite",
+    "local-only privacy and capability maturity documentation"
+  ],
+  "verification": {
+    "c11_local": "PASS under cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror before repository wiring",
+    "chrono_vault_qt": "Added CTest coverage; requires Qt 6 native CI",
+    "desktop_qt": "Not built in this container because Qt 6 development packages are not installed",
+    "github_ci": "Pending pull request workflow execution"
+  }
+}
