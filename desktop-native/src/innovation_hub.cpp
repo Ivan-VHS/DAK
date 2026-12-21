@@ -6,6 +6,7 @@
 #include <dak/ventusample_adapter.h>
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
 #include <QDateTime>
@@ -21,16 +22,21 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLineEdit>
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
+#include <QStandardPaths>
 #include <QScreen>
 #include <QScroller>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
 #include <QSpinBox>
+#include <QTimer>
 #include <QStringList>
 #include <QVBoxLayout>
 
@@ -39,6 +45,7 @@
 #include <cmath>
 #include <vector>
 #include <cstdint>
+#include <new>
 
 namespace {
 QString hubStyle()
@@ -286,25 +293,58 @@ void MoraInnovationHub::buildUi()
     grid->addWidget(spatial, 2, 0);
 
     // 06 — quota validation only; process isolation remains a kernel/service integration gate.
-    auto *sandbox = makeCard(QStringLiteral("06 · Atomic Sandbox Containers"), QStringLiteral("POLICY DRY-RUN"),
-        QStringLiteral("Checks a proposed CPU/RAM/storage/process envelope. It does not create an isolated process, namespace, container or capability grant."));
+    auto *sandbox = makeCard(QStringLiteral("06 · Atomic Sandbox Containers"), QStringLiteral("BUBBLEWRAP · LINUX"),
+        QStringLiteral("Runs a selected executable in Linux user/mount/PID/IPC/network/UTS namespaces with CPU-time, RAM, file-size and process ceilings. Workspace is read-only by default; no unsandboxed fallback."));
     auto *quotaForm = new QFormLayout;
-    cpuQuota_ = new QSpinBox(sandbox); cpuQuota_->setRange(1, 400); cpuQuota_->setValue(100); cpuQuota_->setSuffix(QStringLiteral(" %"));
-    memoryQuota_ = new QSpinBox(sandbox); memoryQuota_->setRange(0, 16384); memoryQuota_->setValue(512); memoryQuota_->setSuffix(QStringLiteral(" MiB"));
-    storageQuota_ = new QSpinBox(sandbox); storageQuota_->setRange(0, 65536); storageQuota_->setValue(2048); storageQuota_->setSuffix(QStringLiteral(" MiB"));
-    processQuota_ = new QSpinBox(sandbox); processQuota_->setRange(0, 16); processQuota_->setValue(4);
-    quotaForm->addRow(QStringLiteral("CPU"), cpuQuota_);
-    quotaForm->addRow(QStringLiteral("RAM"), memoryQuota_);
-    quotaForm->addRow(QStringLiteral("Storage"), storageQuota_);
-    quotaForm->addRow(QStringLiteral("Processes"), processQuota_);
+    cpuQuota_ = new QSpinBox(sandbox); cpuQuota_->setRange(1, 400); cpuQuota_->setValue(100); cpuQuota_->setSuffix(QStringLiteral(" % policy"));
+    memoryQuota_ = new QSpinBox(sandbox); memoryQuota_->setRange(64, 16384); memoryQuota_->setValue(512); memoryQuota_->setSuffix(QStringLiteral(" MiB"));
+    storageQuota_ = new QSpinBox(sandbox); storageQuota_->setRange(64, 4096); storageQuota_->setValue(256); storageQuota_->setSuffix(QStringLiteral(" MiB file cap"));
+    processQuota_ = new QSpinBox(sandbox); processQuota_->setRange(1, 256); processQuota_->setValue(32);
+    quotaForm->addRow(QStringLiteral("CPU policy"), cpuQuota_);
+    quotaForm->addRow(QStringLiteral("RAM ceiling"), memoryQuota_);
+    quotaForm->addRow(QStringLiteral("File ceiling"), storageQuota_);
+    quotaForm->addRow(QStringLiteral("Process ceiling"), processQuota_);
     qobject_cast<QVBoxLayout *>(sandbox->layout())->addLayout(quotaForm);
-    auto *sandboxButton = new QPushButton(QStringLiteral("Проверить квоты"), sandbox);
-    sandboxButton->setObjectName(QStringLiteral("primary"));
+
+    auto *workspaceRow = new QHBoxLayout;
+    sandboxWorkspace_ = new QLineEdit(sandbox);
+    sandboxWorkspace_->setPlaceholderText(QStringLiteral("Рабочая папка (будет bind-mount внутрь sandbox)"));
+    auto *workspaceBrowse = new QPushButton(QStringLiteral("Папка…"), sandbox);
+    workspaceRow->addWidget(sandboxWorkspace_, 1);
+    workspaceRow->addWidget(workspaceBrowse);
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addLayout(workspaceRow);
+
+    auto *programRow = new QHBoxLayout;
+    sandboxProgram_ = new QLineEdit(QStringLiteral("python3"), sandbox);
+    sandboxProgram_->setPlaceholderText(QStringLiteral("python3 или /workspace/tool"));
+    sandboxArguments_ = new QLineEdit(sandbox);
+    sandboxArguments_->setPlaceholderText(QStringLiteral("Аргументы процесса (без shell)"));
+    programRow->addWidget(sandboxProgram_, 1);
+    programRow->addWidget(sandboxArguments_, 2);
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addLayout(programRow);
+
+    sandboxReadOnly_ = new QCheckBox(QStringLiteral("Workspace read-only"), sandbox);
+    sandboxReadOnly_->setChecked(true);
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addWidget(sandboxReadOnly_);
+    auto *sandboxButtons = new QHBoxLayout;
+    sandboxRunButton_ = new QPushButton(QStringLiteral("Запустить изолированно"), sandbox);
+    sandboxRunButton_->setObjectName(QStringLiteral("primary"));
+    auto *sandboxStop = new QPushButton(QStringLiteral("Остановить"), sandbox);
+    sandboxButtons->addWidget(sandboxRunButton_);
+    sandboxButtons->addWidget(sandboxStop);
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addLayout(sandboxButtons);
+    sandboxOutput_ = new QPlainTextEdit(sandbox);
+    sandboxOutput_->setReadOnly(true);
+    sandboxOutput_->setMaximumBlockCount(400);
+    sandboxOutput_->setMaximumHeight(90);
+    sandboxOutput_->setPlaceholderText(QStringLiteral("Вывод изолированного процесса…"));
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addWidget(sandboxOutput_);
     sandboxStatus_ = new QLabel(sandbox);
     sandboxStatus_->setObjectName(QStringLiteral("muted"));
-    qobject_cast<QVBoxLayout *>(sandbox->layout())->addWidget(sandboxButton);
     qobject_cast<QVBoxLayout *>(sandbox->layout())->addWidget(sandboxStatus_);
-    connect(sandboxButton, &QPushButton::clicked, this, &MoraInnovationHub::validateSandboxEnvelope);
+    connect(workspaceBrowse, &QPushButton::clicked, this, &MoraInnovationHub::chooseSandboxWorkspace);
+    connect(sandboxRunButton_, &QPushButton::clicked, this, &MoraInnovationHub::runSandboxProcess);
+    connect(sandboxStop, &QPushButton::clicked, this, &MoraInnovationHub::stopSandboxProcess);
     grid->addWidget(sandbox, 2, 1);
 
     // 07 — actual Qt kinetic scrolling plus a bounded fixed-point motion sample.
@@ -639,6 +679,140 @@ void MoraInnovationHub::validateSandboxEnvelope()
         ? QStringLiteral("Valid envelope · %1% CPU · %2 MiB RAM · %3 MiB disk · %4 processes. Dry-run only.")
             .arg(request.cpu_quota_percent).arg(request.memory_mib).arg(request.storage_mib).arg(request.process_limit)
         : QStringLiteral("Rejected: %1. No process was created.").arg(resultName(result)));
+}
+
+
+void MoraInnovationHub::chooseSandboxWorkspace()
+{
+    const QString selected = QFileDialog::getExistingDirectory(this,
+        QStringLiteral("Выбери рабочую папку для sandbox"), sandboxWorkspace_->text());
+    if (!selected.isEmpty()) sandboxWorkspace_->setText(selected);
+}
+
+void MoraInnovationHub::chooseSandboxProgram()
+{
+    const QString selected = QFileDialog::getOpenFileName(this,
+        QStringLiteral("Выбери исполняемый файл внутри workspace"), sandboxWorkspace_->text());
+    if (selected.isEmpty()) return;
+    const QDir workspace(sandboxWorkspace_->text());
+    const QString relative = workspace.relativeFilePath(selected);
+    if (relative == QStringLiteral("..") || relative.startsWith(QStringLiteral("../"))) {
+        setStatus(sandboxStatus_, QStringLiteral("Выбранный файл должен находиться внутри workspace или быть системной командой из /usr/bin."));
+        return;
+    }
+    sandboxProgram_->setText(QStringLiteral("/workspace/") + relative);
+}
+
+void MoraInnovationHub::runSandboxProcess()
+{
+#ifndef Q_OS_LINUX
+    setStatus(sandboxStatus_, QStringLiteral("Bubblewrap sandbox is currently implemented for Linux hosts only; this platform refuses an unsandboxed fallback."));
+    return;
+#else
+    if (sandboxProcess_ && sandboxProcess_->state() != QProcess::NotRunning) {
+        setStatus(sandboxStatus_, QStringLiteral("A sandbox process is already running."));
+        return;
+    }
+    const QString script = QDir(dakRoot_).filePath(QStringLiteral("native/security/duck-sandbox.py"));
+    if (dakRoot_.isEmpty() || !QFileInfo(script).isFile()) {
+        setStatus(sandboxStatus_, QStringLiteral("DAK sandbox runner was not found at native/security/duck-sandbox.py."));
+        return;
+    }
+    const QString python = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    const QString bwrap = QStandardPaths::findExecutable(QStringLiteral("bwrap"));
+    if (python.isEmpty() || bwrap.isEmpty()) {
+        setStatus(sandboxStatus_, QStringLiteral("python3 or bubblewrap (bwrap) is missing. No unsandboxed fallback is permitted."));
+        return;
+    }
+    const QString workspace = QFileInfo(sandboxWorkspace_->text().trimmed()).canonicalFilePath();
+    if (workspace.isEmpty() || !QFileInfo(workspace).isDir()) {
+        setStatus(sandboxStatus_, QStringLiteral("Choose an existing workspace directory first."));
+        return;
+    }
+
+    const QString program = sandboxProgram_->text().trimmed();
+    const bool simpleCommand = !program.isEmpty() &&
+        std::all_of(program.cbegin(), program.cend(), [](QChar ch) {
+            return ch.isLetterOrNumber() || ch == QLatin1Char('_') ||
+                ch == QLatin1Char('-') || ch == QLatin1Char('.') || ch == QLatin1Char('+');
+        });
+    const bool workspaceCommand = program.startsWith(QStringLiteral("/workspace/")) &&
+        !program.contains(QStringLiteral("/../")) && !program.endsWith(QStringLiteral("/.."));
+    const bool systemCommand = (program.startsWith(QStringLiteral("/usr/bin/")) ||
+        program.startsWith(QStringLiteral("/bin/"))) &&
+        !program.contains(QStringLiteral("/../")) && !program.endsWith(QStringLiteral("/.."));
+    if (!simpleCommand && !workspaceCommand && !systemCommand) {
+        setStatus(sandboxStatus_, QStringLiteral("Program must be a command name, /usr/bin/... or /bin/... binary, or a /workspace/... file. No shell syntax is accepted."));
+        return;
+    }
+    const QStringList userArguments = QProcess::splitCommand(sandboxArguments_->text());
+    if (userArguments.size() > 128 || sandboxArguments_->text().size() > 8192) {
+        setStatus(sandboxStatus_, QStringLiteral("Too many or oversized process arguments."));
+        return;
+    }
+    for (const QString &argument : userArguments) {
+        if (argument.size() > 1024 || argument.contains(QChar::Null)) {
+            setStatus(sandboxStatus_, QStringLiteral("A process argument exceeded the safe bound."));
+            return;
+        }
+    }
+
+    QStringList arguments{
+        script,
+        QStringLiteral("--workspace"), workspace,
+        QStringLiteral("--wall-seconds"), QStringLiteral("300"),
+        QStringLiteral("--cpu-seconds"), QStringLiteral("60"),
+        QStringLiteral("--memory-mib"), QString::number(memoryQuota_->value()),
+        QStringLiteral("--file-size-mib"), QString::number(storageQuota_->value()),
+        QStringLiteral("--process-count"), QString::number(processQuota_->value()),
+        QStringLiteral("--bwrap"), bwrap
+    };
+    if (sandboxReadOnly_->isChecked()) arguments.push_back(QStringLiteral("--read-only"));
+    arguments.push_back(QStringLiteral("--"));
+    arguments.push_back(program);
+    arguments.append(userArguments);
+
+    sandboxOutput_->clear();
+    sandboxProcess_ = new QProcess(this);
+    sandboxProcess_->setProgram(python);
+    sandboxProcess_->setArguments(arguments);
+    sandboxProcess_->setWorkingDirectory(workspace);
+    sandboxProcess_->setProcessChannelMode(QProcess::SeparateChannels);
+    connect(sandboxProcess_, &QProcess::readyReadStandardOutput, this, [this] {
+        sandboxOutput_->appendPlainText(QString::fromLocal8Bit(sandboxProcess_->readAllStandardOutput()));
+    });
+    connect(sandboxProcess_, &QProcess::readyReadStandardError, this, [this] {
+        sandboxOutput_->appendPlainText(QString::fromLocal8Bit(sandboxProcess_->readAllStandardError()));
+    });
+    connect(sandboxProcess_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+        sandboxRunButton_->setEnabled(true);
+        setStatus(sandboxStatus_, QStringLiteral("Sandbox finished · exit %1 · %2.")
+            .arg(code).arg(status == QProcess::NormalExit ? QStringLiteral("normal") : QStringLiteral("crashed")));
+    });
+    connect(sandboxProcess_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            sandboxRunButton_->setEnabled(true);
+            setStatus(sandboxStatus_, QStringLiteral("Sandbox runner failed to start; process was not run outside isolation."));
+        }
+    });
+    sandboxRunButton_->setEnabled(false);
+    setStatus(sandboxStatus_, QStringLiteral("Starting Bubblewrap: network namespace is isolated; RAM %1 MiB · file %2 MiB · process limit %3 · CPU time 60 s.")
+        .arg(memoryQuota_->value()).arg(storageQuota_->value()).arg(processQuota_->value()));
+    sandboxProcess_->start();
+    if (!sandboxProcess_->waitForStarted(3000)) {
+        sandboxRunButton_->setEnabled(true);
+        setStatus(sandboxStatus_, QStringLiteral("Bubblewrap process did not start; unsandboxed execution was not attempted."));
+    }
+#endif
+}
+
+void MoraInnovationHub::stopSandboxProcess()
+{
+    if (!sandboxProcess_ || sandboxProcess_->state() == QProcess::NotRunning) return;
+    sandboxProcess_->terminate();
+    if (!sandboxProcess_->waitForFinished(1200)) sandboxProcess_->kill();
+    sandboxRunButton_->setEnabled(true);
+    setStatus(sandboxStatus_, QStringLiteral("Sandbox process termination requested."));
 }
 
 void MoraInnovationHub::previewKineticGesture()
