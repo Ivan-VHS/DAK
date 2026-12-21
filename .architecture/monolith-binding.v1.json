@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/monolith-binding.v1.schema.json",
+  "schema": "ivhs.monolith-binding.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "standard": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
+    "version": "1.0.0"
+  },
+  "architecture_style": "modular-monolith",
+  "portfolio_role": "Canonical operating system and integration platform: kernel, native ABI, system services, capability policy, Mora session and application manifests.",
+  "canonical_capabilities": [
+    "OS-kernel-and-boot",
+    "DABI64",
+    "system-services-and-IPC",
+    "capability-policy",
+    "Mora-session",
+    "application-manifests"
+  ],
+  "forbidden_duplicate_capabilities": [
+    "general-language-compiler-semantics",
+    "audio-DSP",
+    "processor-measurement",
+    "domain-product-state"
+  ],
+  "module_model": {
+    "composition_root": "DAK boot-to-kernel and system-service composition roots; Mora remains a separate user-facing session host.",
+    "layers": [
+      "boot-and-platform",
+      "kernel-and-privileged-mechanisms",
+      "native-ABI-and-capability-contracts",
+      "user-space-services",
+      "application-frameworks",
+      "Mora-and-project-apps",
+      "tests-and-QEMU-evidence"
+    ],
+    "dependency_rule": "acyclic; dependencies point inward; adapters and hosts depend on domain contracts"
+  },
+  "runtime_boundaries": [
+    "Kernel, user-space services, applications and desktop presentation remain separate authority and execution layers.",
+    "Applications use versioned ABI, IPC and capability contracts; no application receives ambient kernel privilege.",
+    "Host previews and mobile PWA scaffolds are not bootable OS or native-kernel capabilities unless target evidence proves them."
+  ],
+  "integration_contracts": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "purpose": "Consume Reaper-produced DABI64-targeted objects and language toolchain contracts.",
+      "boundary": "DAK owns ABI and kernel enforcement; Reaper owns compiler semantics and code generation."
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "purpose": "Use repository governance and release evidence for platform changes.",
+      "boundary": "SAM owns merge and queue policy; DAK owns OS release acceptance."
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "purpose": "Consume hardware characterization and native diagnostics through explicit contracts.",
+      "boundary": "Pytyliki supplies evidence; DAK owns kernel mechanisms and policy."
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "purpose": "Exchange device inventory and controlled lifecycle requests when native device APIs exist.",
+      "boundary": "DAK owns platform authority; OPlague owns operator workflow."
+    }
+  ],
+  "migration_gates": [
+    "inventory-files-targets-modules-and-consumers",
+    "assign-one-canonical-owner-per-capability",
+    "publish-versioned-contracts-for-cross-repository-exchange",
+    "validate-acyclic-module-dependency-graph",
+    "run-focused-tests-and-old-new-parity-checks",
+    "verify-clean-build-and-runtime-security-boundaries",
+    "retire-duplicates-only-after-consumer-migration-evidence"
+  ],
+  "status": "governance-binding-added; implementation-inventory-required"
+}

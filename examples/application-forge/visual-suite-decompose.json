@@ -1,0 +1,11 @@
+{
+  "task": "decompose",
+  "project": {
+    "id": "dak-visual-suite",
+    "name": "DAK Offline Visual Suite",
+    "domain": "visual",
+    "version": "0.1.0",
+    "language": "reaper",
+    "targets": ["windows-x86_64", "linux-x86_64"]
+  }
+}
