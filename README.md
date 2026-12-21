@@ -34,8 +34,62 @@ The current boot image is a kernel foundation plus an offline source-and-tools p
 
 From the DAK repository root, start the local host:
 
-~~~sh
-python mora_host.py
+## Run the desktop shell
+
+## Ownership boundary
+
+DAK owns the operating system. Reaper is the programming language and toolchain, not the OS repository or OS product owner. DAK's Reaper-language source files remain DAK-owned OS code. See [OS source ownership v1](docs/OS_SOURCE_OWNERSHIP_V1.md) for the repository boundary.
+
+## Mission & scope
+
+DAK is the operating-system project and owns all OS-specific architecture, source code, policy, tests, integrations and release evidence. Reaper is a programming language and toolchain used to write and validate selected DAK policy modules; its separate repository owns language and compiler development only. DAK's native kernel, hardware and privileged enforcement remain DAK responsibilities, with bounded native mechanisms supplied through the approved Pytyliki boundary.
+
+## Capabilities
+
+- The x86_64 Stage 1 path validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB frame, emits DAK_BOOT_OK stage=1 and halts. QEMU BIOS and UEFI checks pass.
+- DAK maintains its system-policy and Core Subsystem MVP contracts in this repository, with Reaper used as the source language and reference/VM execution tool. Native kernel enforcement remains separately gated.
+- DAK now has a partial C17 Game Engine Core in host/user-space: bounded generation-safe 2D world state, fixed-point fixed-step simulation, sequenced input/events, render snapshots and audio intent. It is not yet a full graphics/audio/physics/network engine or a kernel game runtime; see [Game Engine Core v1](docs/DAK_GAME_ENGINE_CORE_V1.md).
+- DAK now has a native C11 Capability Ledger v1: generation-bound resource grants, attenuating delegation, escrowed quotas, replay-safe reservations, subtree revocation and epoch invalidation. It has its own strict CMake/CTest and sanitizer workflow; process/syscall/driver integration remains pending.
+- DAK has a Qt 6 Widgets host-native desktop application with host-managed windows and a local app catalogue. It is not launched by the Stage 1 kernel.
+- The native `desktop-native/` target adds Windows DXGI/PDH GPU telemetry, bounded SetupAPI device controls, XInput/DirectInput controllers, WASAPI audio routing and optional ONNX CPU/DirectML/vendor-provider inference. These adapters execute in the host application, not in the Stage 1 kernel.
+- desktop/index.html remains available as a browser reference preview. It is not a native compositor or the kernel desktop.
+
+## DAK Desktop
+
+### Mora System Control Center — interface preview
+
+<p align="center"><img src="assets/readme/screenshots/dak-mora-workbench.jpg" alt="DAK Mora System Control Center workbench preview; a visual interface concept, not kernel execution evidence" width="100%"></p>
+
+- The Qt 6 host-native shell opens separate top-level windows managed by the host OS; it is not the DAK kernel compositor.
+- DAK-owned desktop policies, written in Reaper, validate window actions, geometry, density profiles and versioned session snapshots.
+- The [interactive HTML demo](desktop/demo/index.html) runs locally; resource and device values are illustrative demo data.
+- Architecture and engineering direction: **Ivan-VHS**. See [DAK Desktop](docs/DAK_DESKTOP.md) · [Host hardware services](docs/DAK_HOST_HARDWARE_V1.md) · [DABI64 desktop contract](docs/DABI64_DESKTOP_HOST_V1.md).
+
+## Contents
+
+- [System map](#system-map)
+- [Capabilities](#capabilities)
+- [Source federation and integrity](#source-federation-and-integrity)
+- [Build native DAK](#build-native-dak)
+- [Browser reference preview](#browser-reference-preview)
+- [Build the release image](#build-the-release-image)
+- [Kernel status and next layers](#kernel-status-and-next-layers)
+- [Architecture targets](#architecture-targets)
+- [Source federation and integrity](#source-federation-and-integrity)
+- [Licensing and attribution](#licensing-and-attribution)
+- [Engineering rule](#engineering-rule)
+
+## System map
+
+~~~mermaid
+flowchart TB
+  subgraph BOOT["DAK native boot path — QEMU verified"]
+    L["Limine firmware handoff"] --> B["x86_64 Stage 1 entry"]
+    B --> V["Boot Info v1 validation"]
+    V --> F["Early 4 KiB frame allocation"]
+    F --> M["DAK_BOOT_OK stage=1"]
+    M --> H["Kernel halts"]
+  end
 ~~~
 
 The host binds to loopback and serves the MORA desktop with its local application-discovery and allowlisted launch interface. Native project launches depend on the corresponding repository and its documented entry point or built executable being present.
