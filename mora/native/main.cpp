@@ -2,6 +2,8 @@
 #include <QGuiApplication>
 #include <QScreen>
 #include <QFile>
+#include <QListWidgetItem>
+#include <QFont>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -10,6 +12,8 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QFileInfo>
+#include <QProcess>
 #include <QVBoxLayout>
 #include <QWidget>
 #include <algorithm>
@@ -18,7 +22,16 @@
 #define DAK_MORA_CATALOG_PATH "mora/apps.json"
 #endif
 
+#ifndef DAK_POTREBY_EXECUTABLE_PATH
+#define DAK_POTREBY_EXECUTABLE_PATH ""
+#endif
+
 namespace {
+
+QString cssColor(uint32_t color)
+{
+    return QStringLiteral("#%1").arg(static_cast<qulonglong>(color), 6, 16, QLatin1Char('0')).toUpper();
+}
 
 QJsonArray loadApplications(QString *error)
 {
@@ -57,6 +70,9 @@ QJsonArray loadApplications(QString *error)
 int main(int argc, char *argv[])
 {
     QApplication application(argc, argv);
+    QFont interfaceFont = application.font();
+    if (interfaceFont.pointSizeF() < 10.5) interfaceFont.setPointSizeF(10.5);
+    application.setFont(interfaceFont);
     QString error;
     const QJsonArray apps = loadApplications(&error);
     if (!error.isEmpty()) {
@@ -114,6 +130,32 @@ int main(int argc, char *argv[])
         for (int index = 0; index < list->count(); ++index) {
             QListWidgetItem *item = list->item(index);
             item->setHidden(!item->text().contains(query, Qt::CaseInsensitive));
+        }
+    });
+
+    QObject::connect(list, &QListWidget::itemDoubleClicked, &window,
+                     [&window](QListWidgetItem *item) {
+        if (item == nullptr
+            || item->data(Qt::UserRole).toString() != QStringLiteral("potreby")) {
+            return;
+        }
+
+        const QString executable = QString::fromUtf8(DAK_POTREBY_EXECUTABLE_PATH);
+        const QFileInfo binary(executable);
+        if (executable.isEmpty() || !binary.exists() || !binary.isFile()) {
+            QMessageBox::warning(&window, QStringLiteral("Potreby"),
+                                 QStringLiteral("Potreby is not built in this DAK build."));
+            return;
+        }
+        if (QMessageBox::question(&window, QStringLiteral("Launch Potreby"),
+                                  QStringLiteral("Start Ivan versus Mora?"),
+                                  QMessageBox::Yes | QMessageBox::No,
+                                  QMessageBox::No) != QMessageBox::Yes) {
+            return;
+        }
+        if (!QProcess::startDetached(executable, {}, binary.absolutePath())) {
+            QMessageBox::critical(&window, QStringLiteral("Potreby"),
+                                  QStringLiteral("The game process could not be started."));
         }
     });
 
