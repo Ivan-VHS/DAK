@@ -1,6 +1,12 @@
 # DAK — Reaper 优先的操作系统架构
 
-**机器权限逐层建立。每个边界都明确。每项能力都必须由证据证明。**
+![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目采用统一的作品集视觉外壳，同时保留 DAK 内核、启动流程、原生系统与 MORA 的工程边界。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
+
+**具有独立桌面与移动界面的实验性 x86_64 操作系统基础。**
+
+**从第一性原理构建新操作系统——逐层推进，每一层都可验证。**
 
 DAK 是一个面向 x86-64 的实验性操作系统项目。它明确区分四个不能混为一谈的部分：原生启动与内核基础、Reaper 策略契约、宿主操作系统上的原生应用，以及可重复构建的生态系统载荷。当前镜像证明的是经过验证的 Stage 1 启动路径，而不是完整的桌面操作系统。
 
@@ -128,4 +134,10 @@ Reaper 中 installer、package manager、updates 和 driver runtime 契约目前
 
 **许可证状态：** DAK 仓库根目录没有 `LICENSE` 文件，也没有项目级统一许可证。公开可见不等于允许再分发。联邦项目保留各自许可证；不得改变其条款，也不得超出授权范围分发其材料。详见[许可证状态](docs/LICENSING_STATUS.md)。
 
-**先建立基础，再追求表现。策略与执行分离。宿主桌面与内核分离。**
+## 新手资源
+
+- [入门指南](GETTING_STARTED.zh-CN.md)
+- [常见问题](FAQ.zh-CN.md)
+
+## 仓库工程完整性
+项目 0→100 验收地图见[工程完整性配置](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md)。路径与工作流机器契约见[repository-completeness.v1.json](repository-completeness.v1.json)。运行 `python tools/verify_repository_completeness.py` 进行检查。

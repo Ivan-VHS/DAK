@@ -1,6 +1,6 @@
-# DAK engineering agreement
+# Duck engineering agreement
 
-DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+Duck is built in small, verifiable layers in the DAK repository. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
@@ -41,28 +41,27 @@ DAK is built in small, verifiable layers. Keep the implementation understandable
 
 The goal is not maximum code volume. The goal is a boot path and system whose behavior can be explained, reproduced and checked.
 
-## Architectural naming
+## Ivan-VHS naming
 
-Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
-
+Apply the [Ivan-VHS Naming Standard v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_NAMING_STANDARD_V1.md) to code and repository structure. For each candidate rename, record A/B/C alternatives, the selected name, rationale, semantic invariant, compatibility impact, affected callers and verification. Preserve established language idioms, domain terminology, public contracts and repository-specific boundaries; do not rename for decoration.
 ## VHS Language Fabric v1
 
 The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.
 
-- DAK owns the operating system as a product and repository: all DAK-specific OS architecture, source code, policy contracts, tests, documentation, integrations and release evidence belong here, regardless of implementation language.
-- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move DAK OS subsystems into the Reaper repository.
-- Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. DAK owns their operating-system integration and policy.
-- DAK routing is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; DAK owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or DAK capability enforcement.
+- Duck is the operating-system product. The DAK repository owns its OS-specific architecture, source code, policy contracts, tests, documentation, integrations and release evidence, regardless of implementation language.
+- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move Duck operating-system subsystems into the Reaper repository.
+- Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. The DAK repository owns their Duck operating-system integration and policy.
+- Duck engineering ownership is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; Duck owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or Duck capability enforcement.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
-- Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
-- A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
+- Inspection and ingestion never auto-run imported source. An operator may separately launch user-mode foreign-language code as a child process through an explicitly selected, locally installed matching toolchain and a qualified supervisor with resource limits; this external-process path does not require a Reaper language adapter. A versioned adapter, semantic/source-map bridge and conformance evidence remain required for semantic import, IR lowering, cross-language calls or in-process execution.
+- A language catalogue entry, syntax parser, installed compiler or metadata validation does not by itself establish DAK-native or integrated execution support. External-process execution, semantic integration and native DAK execution are separate capabilities with separate evidence.
 - Preserve public interfaces, ABI, file formats, numeric semantics, resource bounds, provenance and existing evidence. Any migration must be incremental and independently verifiable.
 
 ## Ivan-VHS Engineering Operating Profile (2026-12-04)
 
 This section translates the owner's durable engineering preferences into repository behavior. It supplements—not replaces—this repository's architecture, safety policy, language profile, contribution guide, and release gates. Local contracts take precedence whenever a general ecosystem ambition conflicts with verified repository reality.
 
-### Design intent
+Choose one primary source language by actual artifact ownership, this repository's profile and the [VHS Language Work Router](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md). Reaper owns OS policy, service contracts and orchestration; Pytyliki owns qualified bounded native mechanisms; Duck owns all OS-specific integration and product behavior. Add other languages only when required by concrete changed source files, tests, adapters or build integration.
 
 - Think in systems and interfaces: optimize the whole ecosystem while keeping each repository a bounded, independently testable component.
 - Favor depth, precision, craftsmanship, useful originality and durable capability over superficial feature count, code volume, branding changes or inflated claims.
@@ -95,4 +94,18 @@ The ecosystem roadmap (DAK, Pytyliki, Kaskad, OPlague/Oplag, Reaper and Ventu/Ve
 
 ### Required completion note
 
-Report: outcome and design choice; changed files/repositories; exact checks and results; contract/integration effects; Git/PR/CI/release state; remaining risks or external blockers. Keep it concise, factual and evidence-linked.
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; Duck remains the owner of all OS-specific architecture and enforcement.
+
+- Use lifecycle, checked-arithmetic and transactional-state rules for kernel resources, boot data, IPC, capabilities, storage, packages and drivers.
+- Keep freestanding kernel, host tooling and user-space services separate. Host artifacts, browser previews and policy declarations are not kernel evidence.
+- Keep device and privileged operations capability-gated, bounded, auditable and read-only in ordinary tests. Require recovery plans for writes.
+- Extend existing boot, ABI, kernel and target workflows rather than adding a duplicate generic quality workflow.
+- State the exact firmware, architecture, image and test path behind every boot or hardware claim.
+
+## Portfolio alignment v1
+
+This repository participates in the Ivan-VHS portfolio under the [Reaper Ecosystem Repository Integration v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/ECOSYSTEM_REPOSITORY_INTEGRATION_V1.md) and the [machine-readable repository registry](https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/ecosystem-repository-registry.v1.json).
+
+Apply the shared [Ivan-VHS Code Style v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md) together with this repository's existing language, domain, ABI, security and documentation standards. Local rules may refine the baseline but must not weaken it.
+
+Preserve native languages, product ownership, public APIs, ABIs, serialized formats, deterministic behavior, resource limits and existing safety boundaries. Reaper source files, a binding manifest or a layout-only CI gate are not proof of runtime integration; use the repository's recorded maturity and promote it only with executed adapter-level evidence. Keep changes focused: no mass renaming, blanket formatting or third-language runtime/tooling introduced solely for uniformity.

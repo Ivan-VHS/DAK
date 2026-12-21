@@ -268,6 +268,7 @@ import * as ExperienceShell from "./experience-shell.js";
   }
 
   const appDetails = {
+    'Duck Everyday': 'Десять локальных приложений для расходов, чеков, поездок, смен, осмотров, еды, подписок, заметок, питомцев и событий.',
     'Обзор': 'Сводка рабочего пространства DAK.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
@@ -276,19 +277,19 @@ import * as ExperienceShell from "./experience-shell.js";
     'Настройки': 'Внешний вид, доступность и поведение оболочки.',
     'Pytyliki': 'Процессорная рабочая станция: CPU, память и ограниченные измерения.',
     'Reaper': 'Язык программирования, reference runtime и локальная Studio.',
-    'OPlague': 'Read-only инвентаризация устройств и проверка метаданных драйверов.',
+    'OPlague': 'Инвентаризация устройств, проверка пакетов и подготовка контролируемых планов изменений.',
     'VentuSample': 'Генерация сэмплов и офлайн-обработка аудио.',
     'Kaskad': 'Точная математическая среда K3: вычисления, конечные эксперименты и воспроизводимые результаты.',
     'Ynifed': 'Локальная система решений и доказательств: альтернативы, источники и пересмотр решений.',
     'MEMENTO': 'Локальная рабочая станция задач, заметок, напоминаний и восстановления.',
     'SAM': 'Gatehouse: проверка политик pull request, планирование очередей и подтверждённые действия.',
     'Kungen': 'Цифровой учебник Kungen: kihon, kata, bunkai, kumite и аттестация.',
-    'Kavun': 'Планировщик тайловых, сеточных и плавающих геометрий окон.',
-    'Ka-bon': 'Контекстные сочетания клавиш и маршрутизация разрешённых действий.',
-    'Gloverty': 'Семантические палитры и аудит контрастности интерфейса.',
-    'Po': 'Поиск зарегистрированных системных команд без выполнения произвольной shell-строки.',
-    'Illidia': 'Контрольные точки настроек и рабочего пространства с проверкой целостности.',
-    'Unify': 'Профили, общая конфигурация и событийная шина пользовательских служб.',
+    'Kavun': 'Фотогалерея и библиотека воспоминаний: альбомы, визуальный поиск и недеструктивная обработка.',
+    'Ka-bon': 'Локальный учёт доходов и расходов, категории, квитанции и планирование бюджета; финансовые действия не выполняются.',
+    'Gloverty': 'Автоматизация и жесты: правила if/then, триггеры, макросы и явные границы разрешений.',
+    'Po': 'Браузер и рабочее пространство веб-навигации: вертикальные вкладки, чтение и контроль разрешений сайтов.',
+    'Illidia': 'Игровая библиотека и DuckBridge: запуск совместимых игр зависит от установленных провайдеров и слоёв совместимости.',
+    'Unify': 'Связь устройств: аутентифицированное сопряжение, передача файлов и выборочная синхронизация.',
     'Профиль': 'Локальная учётная запись и настройки пользовательской сессии.',
     'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
   };
@@ -306,6 +307,70 @@ import * as ExperienceShell from "./experience-shell.js";
   };
 
   const coreServiceApps = new Set(['Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
+  const productThemes = {
+    Duck: 'mora',
+    Reaper: 'reaper',
+    Pytyliki: 'pytyliki',
+    OPlague: 'security',
+    VentuSample: 'ventusample',
+    Kaskad: 'kaskad',
+    Ynifed: 'ledger',
+    MEMENTO: 'memento',
+    SAM: 'sam',
+    Kungen: 'kungen',
+    Potreby: 'potreby',
+    Kavun: 'kavun',
+    'Ka-bon': 'finance',
+    Gloverty: 'automation',
+    Po: 'browser',
+    Illidia: 'gaming',
+    Unify: 'connectivity',
+    Sestem: 'mora',
+    SetupUP: 'mora',
+    ORGze: 'finance',
+    Abriganza: 'ledger',
+    Olaab: 'ventusample',
+    'Seu-Beu': 'security',
+    'Love-IL': 'kungen',
+    Poi: 'browser',
+    'Poi-2': 'kungen',
+    'Po-2': 'browser',
+    GameCharager: 'gaming',
+    EXEdotEXE: 'security',
+    'Red Sparrow / 赤雀': 'ventusample',
+    'Mora AI': 'automation',
+    Sentinel: 'security',
+    Restore: 'security',
+    Bridge: 'connectivity',
+    Control: 'mora',
+    Proof: 'ledger',
+    Continuity: 'security',
+    'Mora Boost': 'gaming',
+    'DAK Desktop': 'mora',
+    'Mora Commons': 'mora',
+    Jora: 'reaper',
+    'Beelzebub AV': 'security',
+    Klipot: 'security',
+    Cockos: 'ventusample',
+    CineForge: 'ventusample',
+    SAMBU: 'reaper',
+    ToolNG: 'mora',
+    ReaperCripple: 'reaper',
+    Kloz: 'mora',
+    CO: 'mora',
+    SaintSI: 'reaper',
+    NUN: 'mora',
+    NUNLauncher: 'mora',
+    'Fragile-Baby': 'kungen',
+    Luci: 'automation',
+    Hellduck: 'gaming',
+    BlopScore: 'gaming',
+    '9circ': 'mora',
+    'Jungelist-Massive': 'ventusample',
+    Weelzevul: 'security',
+    Potreby: 'potreby'
+  };
+
 
   function showToast(message) {
     toast.textContent = message;
@@ -323,24 +388,40 @@ import * as ExperienceShell from "./experience-shell.js";
     }
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
+    const productTheme = productThemes[name] || 'mora';
+    appDialog.dataset.productTheme = productTheme;
     const isNewsroom = name === 'Новости';
-    const isPomni = name === 'Pomni';
+    const isFileManager = name === 'Файлы';
+    const isDuckEveryday = name === 'Duck Everyday';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    const pomniFrame = document.getElementById('pomniFrame');
-    genericBody.hidden = isNewsroom || isPomni;
+    const duckEverydayFrame = document.getElementById('duckEverydayFrame');
+    genericBody.hidden = isNewsroom || isFileManager || isDuckEveryday;
     newsroomFrame.hidden = !isNewsroom;
-    pomniFrame.hidden = !isPomni;
-    appDialog.classList.toggle('newsroom-open', isNewsroom || isPomni);
-
+    duckEverydayFrame.hidden = !isDuckEveryday;
+    fileWorkbench.hidden = !isFileManager;
+    appDialog.classList.toggle('newsroom-open', isNewsroom);
+    appDialog.classList.toggle('file-workbench-open', isFileManager);
+    appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
+    if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
+      duckEverydayFrame.src = duckEverydayFrame.dataset.src;
+      duckEverydayFrame.dataset.loaded = 'true';
+    } else if (!isDuckEveryday && duckEverydayFrame.dataset.loaded === 'true') {
+      duckEverydayFrame.src = 'about:blank';
+      duckEverydayFrame.dataset.loaded = 'false';
+    }
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : name;
+      : isFileManager ? 'DAK Files' : isDuckEveryday ? 'Duck Everyday' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
-      : (coreServiceApps.has(name)
-        ? 'DAK Core Services · пользовательский прототип'
-        : 'Приложение DAK');
+      : isFileManager
+        ? 'Файловый менеджер · локальный просмотр'
+        : isDuckEveryday
+          ? '10 локальных приложений · пользовательский PWA'
+          : (coreServiceApps.has(name)
+            ? 'DAK Core Services · пользовательский прототип'
+            : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -451,29 +532,58 @@ import * as ExperienceShell from "./experience-shell.js";
       empty.append(icon, title, note, button);
       fileList.append(empty);
     } else {
+      const folders = new Map();
       files.forEach((file) => {
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'fm-file-row';
-        row.setAttribute('role', 'option');
-        row.setAttribute('aria-selected', String(file === selectedLocalFile));
-        row.classList.toggle('selected', file === selectedLocalFile);
-        const name = document.createElement('span');
-        name.className = 'fm-file-name';
-        name.textContent = relativeFilePath(file);
-        const type = document.createElement('span');
-        type.textContent = file.type || (file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'Файл');
-        const size = document.createElement('span');
-        size.textContent = formatFileSize(file.size);
-        const modified = document.createElement('span');
-        modified.textContent = new Date(file.lastModified).toLocaleDateString('ru-RU');
-        row.append(name, type, size, modified);
-        row.addEventListener('click', () => {
-          selectedLocalFile = file;
-          renderLocalFiles();
-          renderFileInspector(file);
+        const relativePath = relativeFilePath(file);
+        const separator = relativePath.indexOf('/');
+        const folderName = separator >= 0 ? relativePath.slice(0, separator) : 'Основная папка';
+        if (!folders.has(folderName)) folders.set(folderName, []);
+        folders.get(folderName).push(file);
+      });
+
+      folders.forEach((folderFiles, folderName) => {
+        const folder = document.createElement('details');
+        folder.className = 'cv-accordion cv-fold fm-folder-accordion';
+        folder.open = true;
+
+        const summary = document.createElement('summary');
+        const folderTitle = document.createElement('span');
+        folderTitle.textContent = folderName;
+        const folderCount = document.createElement('small');
+        folderCount.className = 'fm-folder-count';
+        folderCount.textContent = folderFiles.length + ' элементов';
+        summary.append(folderTitle, folderCount);
+
+        const contents = document.createElement('div');
+        contents.className = 'cv-accordion__body fm-folder-contents';
+
+        folderFiles.forEach((file) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'fm-file-row';
+          row.setAttribute('role', 'option');
+          row.setAttribute('aria-selected', String(file === selectedLocalFile));
+          row.classList.toggle('selected', file === selectedLocalFile);
+          const name = document.createElement('span');
+          name.className = 'fm-file-name';
+          name.textContent = relativeFilePath(file);
+          const type = document.createElement('span');
+          type.textContent = file.type || (file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'Файл');
+          const size = document.createElement('span');
+          size.textContent = formatFileSize(file.size);
+          const modified = document.createElement('span');
+          modified.textContent = new Date(file.lastModified).toLocaleDateString('ru-RU');
+          row.append(name, type, size, modified);
+          row.addEventListener('click', () => {
+            selectedLocalFile = file;
+            renderLocalFiles();
+            renderFileInspector(file);
+          });
+          contents.append(row);
         });
-        fileList.append(row);
+
+        folder.append(summary, contents);
+        fileList.append(folder);
       });
     }
 
@@ -633,7 +743,11 @@ import * as ExperienceShell from "./experience-shell.js";
   });
 
   function setTheme(theme) {
-    shell.dataset.theme = theme;
+    if (window.DAKShellUX && typeof window.DAKShellUX.setTheme === 'function') {
+      window.DAKShellUX.setTheme(theme);
+    } else {
+      shell.dataset.theme = theme;
+    }
     const darkEnabled = theme === 'dark';
     document.querySelectorAll('[data-toggle="dark"]').forEach((button) => {
       button.classList.toggle('selected', darkEnabled);
@@ -641,6 +755,8 @@ import * as ExperienceShell from "./experience-shell.js";
       const note = button.querySelector('small');
       if (note) note.textContent = darkEnabled ? 'Midnight blue' : 'Светлая тема';
     });
+    // Keep the persisted shell-UX preference in sync with this legacy toggle.
+    shell.dispatchEvent(new CustomEvent('dak:themechange', { detail: { theme } }));
   }
 
   document.getElementById("undoAction").addEventListener("click", () => {
@@ -686,18 +802,26 @@ import * as ExperienceShell from "./experience-shell.js";
     button.addEventListener('click', () => {
       const setting = button.dataset.toggle;
       const enabled = button.getAttribute('aria-pressed') !== 'true';
-      recordViewChange("Настройка " + setting, () => {
-        if (setting === 'dark') {
-          setTheme(enabled ? 'dark' : 'light');
-        } else if (setting === 'motion') {
-          shell.dataset.reducedMotion = String(enabled);
-          button.classList.toggle('selected', enabled);
-          button.setAttribute('aria-pressed', String(enabled));
+
+      if (setting === 'dark') {
+        setTheme(enabled ? 'dark' : 'light');
+      } else if (setting === 'motion') {
+        if (window.DAKShellUX && typeof window.DAKShellUX.setReducedMotion === 'function') {
+          window.DAKShellUX.setReducedMotion(enabled);
         } else {
-          button.classList.toggle('selected', enabled);
-          button.setAttribute('aria-pressed', String(enabled));
-          const note = button.querySelector('small');
-          if (note) note.textContent = enabled ? 'Включён' : 'Выключен';
+          shell.dataset.reducedMotion = String(enabled);
+        }
+        button.classList.toggle('selected', enabled);
+        button.setAttribute('aria-pressed', String(enabled));
+        showToast(enabled ? 'Уменьшение анимации включено.' : 'Обычная анимация включена.');
+      } else {
+        button.classList.toggle('selected', enabled);
+        button.setAttribute('aria-pressed', String(enabled));
+        const note = button.querySelector('small');
+        if (note) {
+          const label = setting === 'wifi' ? 'Wi-Fi' : 'Bluetooth';
+          note.textContent = enabled ? 'Включён' : 'Выключен';
+          showToast(label + ': ' + (enabled ? 'включён' : 'выключен') + ' в демонстрации.');
         }
       });
       if (setting === "motion") {
@@ -729,6 +853,13 @@ import * as ExperienceShell from "./experience-shell.js";
   });
 
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
+  appDialog.addEventListener('close', () => {
+    const frame = document.getElementById('duckEverydayFrame');
+    if (frame.dataset.loaded === 'true') {
+      frame.src = 'about:blank';
+      frame.dataset.loaded = 'false';
+    }
+  });
   document.getElementById('dialogOk').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', () => {
     appDialog.classList.remove('newsroom-open', 'file-workbench-open');
@@ -780,6 +911,23 @@ import * as ExperienceShell from "./experience-shell.js";
 
   updateClock();
   window.setInterval(updateClock, 15000);
-  filterCommands("");
-  refreshJournalControls();
+  filterCommands('');
+  installFileWorkbench();
+
+  // Local-only wallpaper preference. The accepted IDs come from this shell's catalogue.
+  const wallpaperPicker=document.getElementById('wallpaperSelect');
+  if(wallpaperPicker&&shell){
+    const wallpaperKey='dak.mora.wallpaper.v1';
+    const allowedWallpapers=new Set(Array.from(wallpaperPicker.options,option=>option.value));
+    const applyWallpaper=(value,persist)=>{
+      if(!allowedWallpapers.has(value))return;
+      shell.dataset.wallpaper=value;wallpaperPicker.value=value;
+      if(persist){try{localStorage.setItem(wallpaperKey,value)}catch(_){showToast('Обои применены только на эту сессию.')}}
+    };
+    let savedWallpaper='quiet-orbit';
+    try{const stored=localStorage.getItem(wallpaperKey);if(stored&&allowedWallpapers.has(stored))savedWallpaper=stored}catch(_){}
+    applyWallpaper(savedWallpaper,false);
+    wallpaperPicker.addEventListener('change',()=>applyWallpaper(wallpaperPicker.value,true));
+  }
+
 })();

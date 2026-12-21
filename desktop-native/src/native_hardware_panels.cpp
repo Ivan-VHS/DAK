@@ -57,7 +57,7 @@ QWidget* headingWidget(const QString& title, const QString& description)
     layout->setSpacing(4);
     auto* title_label = new QLabel(title);
     QFont font = title_label->font();
-    font.setPointSize(85);
+    font.setPointSize(20);
     font.setWeight(QFont::DemiBold);
     title_label->setFont(font);
     layout->addWidget(title_label);
@@ -71,7 +71,7 @@ QWidget* headingWidget(const QString& title, const QString& description)
 QPushButton* action(const QString& caption)
 {
     auto* button = new QPushButton(caption);
-    button->setMinimumHeight(38);
+    button->setMinimumHeight(44);
     button->setCursor(Qt::PointingHandCursor);
     return button;
 }
@@ -88,6 +88,8 @@ QTableWidget* makeTable(const QStringList& columns)
     table->horizontalHeader()->setStretchLastSection(true);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     table->setAlternatingRowColors(true);
+    table->verticalHeader()->setDefaultSectionSize(36);
+    table->setStyleSheet(QStringLiteral("QTableWidget { font-size: 13px; } QHeaderView::section { min-height: 32px; padding: 5px; font-size: 13px; font-weight: 700; }"));
     return table;
 }
 

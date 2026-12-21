@@ -1,0 +1,85 @@
+{
+  "schema": "ivhs.application-consolidation.v1",
+  "project": "DAK",
+  "status": "contract-added; implementation remains gated by source and test evidence",
+  "product_boundary": "DAK is an experimental x86_64 operating-system foundation. The product must present boot, kernel contracts, host-native desktop, browser shell and mobile PWA as related but separately qualified surfaces.",
+  "application_shape": [
+    {
+      "owner": "Boot and firmware boundary",
+      "responsibility": "Limine handoff, Boot Info validation and freestanding early boot remain isolated from hosted tooling."
+    },
+    {
+      "owner": "Native foundation",
+      "responsibility": "C11 platform contracts own the tested low-level mechanisms; freestanding kernel targets cannot import hosted libraries."
+    },
+    {
+      "owner": "Policy and orchestration",
+      "responsibility": "Reaper owns portable system policy and deterministic startup decisions; policy execution is not native kernel enforcement."
+    },
+    {
+      "owner": "Host surfaces",
+      "responsibility": "MORA Qt desktop, browser desktop and mobile PWA share product navigation and design contracts but have independent host lifecycles."
+    },
+    {
+      "owner": "Services and integrations",
+      "responsibility": "Native services, initramfs, driver descriptors, capability and telemetry adapters are registered by explicit manifests and maturity."
+    },
+    {
+      "owner": "Evidence",
+      "responsibility": "Boot logs, test results, QEMU profiles and capability matrices qualify each specific target."
+    }
+  ],
+  "canonical_workflows": [
+    "Build and validate the selected boot profile before composing a boot image.",
+    "Execute the experimental stage-0 path and retain boot/audit evidence.",
+    "Expose only verified native contracts to host services through explicit ABI adapters.",
+    "Launch MORA host desktop, browser shell or mobile PWA as separate application targets.",
+    "Promote a kernel capability only after native implementation, target-specific tests and recovery behavior exist."
+  ],
+  "shared_contracts": [
+    "Keep firmware handoff, freestanding kernel, native service and host UI contracts separate.",
+    "Use versioned Boot Info, ABI, manifest and capability records; reject unknown versions and malformed ranges.",
+    "Reaper policy must not be presented as kernel enforcement until native code consumes and verifies it.",
+    "All app surfaces read the same app catalogue metadata but cannot imply the kernel is booted or privileged.",
+    "Use explicit capability grants, scope, generation, revocation and audit records for privileged boundaries."
+  ],
+  "entrypoints": [
+    "`make -C native kernel initramfs test` — native kernel/test path.",
+    "Root CMake build and CTest — native contract libraries.",
+    "`npm test` — browser shell tests.",
+    "`python -m http.server 4173 --bind 127.0.0.1` — browser shell host.",
+    "`python -m http.server 8000` — mobile PWA host."
+  ],
+  "state_and_lifecycle": "Boot state is volatile and phase-ordered. Build artifacts and release manifests are immutable and digest-bound. Desktop/browser/mobile preferences remain user-space state. Never share mutable state between kernel and host application layers without a versioned IPC contract.",
+  "diagnostics": "Use stage-qualified boot diagnostics with source subsystem, phase, address/range context, error code and recovery disposition. Distinguish unsupported hardware, invalid handoff, resource exhaustion, policy rejection and host UI failure.",
+  "security_boundary": "Fail closed on boot metadata, ranges, archives, manifests and IPC. No tests may install drivers, modify firmware, weaken host security or execute arbitrary package payloads. Privileged actions require an explicit native capability and recovery contract.",
+  "verification_baseline": [
+    "`make -C native kernel initramfs test`",
+    "`cmake -S . -B build -DCMAKE_BUILD_TYPE=Release`",
+    "`cmake --build build --parallel`",
+    "`ctest --test-dir build --output-on-failure`",
+    "`npm test`",
+    "Targeted QEMU boot smoke tests on the exact documented machine profile."
+  ],
+  "unqualified_capabilities": [
+    "A complete general-purpose kernel or user-space session.",
+    "A fully integrated process scheduler, syscall ABI, VFS or device/driver stack unless native implementation and tests say so.",
+    "Equating the Qt/browser/mobile shell with the kernel compositor.",
+    "Native enforcement inferred from Reaper reference policy."
+  ],
+  "implementation_sequence": [
+    "Create one versioned system application catalogue for boot tools, services and host surfaces with owner, target and maturity metadata.",
+    "Wire the existing launcher surfaces to this catalogue without sharing privileged execution paths.",
+    "Unify diagnostics and evidence IDs across boot, native services and host UI while preserving target-specific detail.",
+    "Add lifecycle tests for startup ordering, failed stage recovery, service dependencies and shell launch.",
+    "Promote one capability slice at a time only after native implementation, QEMU evidence and recovery tests pass."
+  ],
+  "acceptance": {
+    "single_owner_per_operation": true,
+    "versioned_request_result_contract": true,
+    "deterministic_errors": true,
+    "explicit_state_and_effects": true,
+    "module_and_end_to_end_tests": true,
+    "no_unverified_backend_parity": true
+  }
+}

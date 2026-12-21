@@ -1,17 +1,7 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-const categoryShellModule = await import("./category-shell.js").catch(() => null);
-const joraModule = await import("./jora.js").catch(() => null);
-const initializeMoraCategories =
-  typeof categoryShellModule?.initializeMoraCategories === "function"
-    ? categoryShellModule.initializeMoraCategories
-    : () => {};
-const JORA_COMPONENTS = joraModule?.COMPONENTS ?? Object.freeze({});
-const composeJoraRequest =
-  typeof joraModule?.composeJoraRequest === "function"
-    ? joraModule.composeJoraRequest
-    : () => { throw new Error("Jora composition module is not installed in this Mora build."); };
-import { advanceTick, createLedger, exportCapsule, fulfillLedgerPact, forgePact, importCapsule, ledgerScore, nextPactId, pactState, registerPact, sealLedgerPact, validateLedger } from "./seamvault.js";
+import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -30,7 +20,7 @@ const DAK_ACCENT = "#FFD700";
 const appDefinitions = {
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
   kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴", embedded: true },
   gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
   po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
   illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
@@ -38,7 +28,6 @@ const appDefinitions = {
   sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
   orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
-  seamvault: { name: "Seamvault", subtitle: "Запечатанные обязательства", color: DAK_ACCENT, glyph: "⟐" },
   abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
   olaab: { name: "Olaab", subtitle: "Медиатека", color: DAK_ACCENT, glyph: "◈" },
   "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DAK_ACCENT, glyph: "♫" },
@@ -57,15 +46,134 @@ const appDefinitions = {
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
-  desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
+  desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
   "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DAK_ACCENT, glyph: "雀" },
   "mora-commons": { name: "DAK Commons", subtitle: "Единый центр приложений", color: DAK_ACCENT, glyph: "✣" },
   "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" },
+  ...MORA_V3_APP_DEFINITIONS
 };
+
+const EMBEDDED_PAGE_DEFINITIONS = Object.freeze({
+  workspace: {
+    title: "Mora — рабочее пространство",
+    label: "Главное рабочее пространство",
+    path: "../../index.html",
+    description: "Единая домашняя страница Mora и подключённые рабочие проекты."
+  },
+  "desktop-preview": {
+    title: "DAK · Mora Desktop",
+    label: "DAK Desktop preview",
+    path: "../../desktop/index.html",
+    description: "Предпросмотр оболочки DAK Desktop. Демонстрационные показатели не являются телеметрией компьютера."
+  },
+  "newsroom-page": {
+    title: "Вечерний курьер · Duck",
+    label: "Вечерний курьер",
+    path: "../../desktop/newsroom/index.html",
+    description: "Встроенная новостная лента Duck на основе настроенных RSS/Atom-источников."
+  },
+  "desktop-demo": {
+    title: "DAK Desktop — preview",
+    label: "DAK Desktop concept",
+    path: "../desktop-demo/index.html",
+    description: "Отдельная концепция рабочего стола DAK."
+  },
+  "mora-home": {
+    title: "Mora OS — рабочий стол и приложения",
+    label: "Mora Home concept",
+    path: "../desktop-demo/mora-home.html",
+    description: "Крупноформатный концепт домашнего экрана Mora."
+  },
+  "ecosystem-portal": {
+    title: "Ivan-VHS — Systems Ecosystem",
+    label: "Systems Ecosystem",
+    path: "../portal/site/index.html",
+    description: "Обзор архитектуры и семейства проектов Ivan-VHS."
+  },
+  "project-portal": {
+    title: "Ivan-VHS Portal — Unified Flow",
+    label: "Unified Flow portal",
+    path: "../../portal/index.html",
+    description: "Портал владения проектами, интеграционных контрактов и релизов."
+  },
+  "mobile-companion": {
+    title: "DAK ANTHEM",
+    label: "DAK Mobile",
+    path: "../../mobile-dak/index.html",
+    description: "Сенсорная мобильная оболочка-компаньон DAK."
+  },
+  anthem: {
+    title: "IVAN-VHS / DAK ANTHEM",
+    label: "DAK Anthem",
+    path: "../../mobile-dak/blackline.html",
+    description: "Отдельный экран DAK Anthem с локальным хост-адаптером."
+  },
+  "hardware-suite": {
+    title: "DAK Hardware Performance Suite",
+    label: "Hardware Performance Suite",
+    path: "../../mora/hardware/index.html",
+    description: "Панель аппаратной производительности; доступность реальных датчиков зависит от native host."
+  },
+  "budget-planner": {
+    title: "500 UAH — бюджетный симулятор",
+    label: "Ka-bon · бюджет 500 грн",
+    path: "../../projects/pytyliki/docs/resource-allocation-500-uah.html",
+    description: "Интерактивный калькулятор распределения тестового бюджета. Это локальная модель, а не подключение к банку."
+  },
+  "control-center": {
+    title: "DAK · System Control Center",
+    label: "System Control Center",
+    path: "../../control-center/index.html",
+    description: "Каталог системных компонентов и инженерных слоёв DAK."
+  }
+});
+
+function embeddedPageMarkup(pageId, includePicker = false) {
+  const page = EMBEDDED_PAGE_DEFINITIONS[pageId] || EMBEDDED_PAGE_DEFINITIONS["desktop-preview"];
+  const options = Object.entries(EMBEDDED_PAGE_DEFINITIONS).map(([id, entry]) =>
+    '<option value="' + id + '"' + (id === pageId ? " selected" : "") + '>' + entry.label + '</option>'
+  ).join("");
+  return '<section class="embedded-page-panel">' +
+    (includePicker
+      ? '<div class="embedded-page-toolbar"><label class="embedded-page-picker">Встроенный экран<select data-embedded-page-select>' + options + '</select></label><span class="embedded-page-hint">Локальные страницы DAK · без отдельного окна браузера</span></div>'
+      : '<div class="embedded-page-toolbar"><span class="embedded-page-current">' + page.label + '</span><span class="embedded-page-hint">Встроенное приложение Mora</span></div>') +
+    '<iframe class="embedded-page-frame" data-embedded-page-frame src="' + page.path + '" title="' + page.title + '" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>' +
+    '<p class="embedded-page-status" data-embedded-page-status>' + page.description + '</p>' +
+    '</section>';
+}
+
+function initializeEmbeddedPagePanel(appWindow) {
+  const frame = appWindow.querySelector("[data-embedded-page-frame]");
+  const selector = appWindow.querySelector("[data-embedded-page-select]");
+  const status = appWindow.querySelector("[data-embedded-page-status]");
+  if (!frame) return;
+
+  const loadPage = (pageId) => {
+    const page = EMBEDDED_PAGE_DEFINITIONS[pageId];
+    if (!page) return;
+    frame.title = page.title;
+    if (frame.getAttribute("src") !== page.path) frame.setAttribute("src", page.path);
+    if (status) status.textContent = page.description;
+  };
+
+  if (selector) {
+    selector.addEventListener("change", () => loadPage(selector.value));
+    loadPage(selector.value);
+  } else {
+    const pageId = Object.keys(EMBEDDED_PAGE_DEFINITIONS).find((id) =>
+      EMBEDDED_PAGE_DEFINITIONS[id].path === frame.getAttribute("src")
+    );
+    if (pageId) loadPage(pageId);
+  }
+
+  frame.addEventListener("load", () => {
+    if (status) status.textContent += " · Экран загружен внутри Mora.";
+  }, { once: true });
+}
 
 const concreteThumpSessions = new WeakMap();
 
@@ -88,11 +196,11 @@ const BLADE_CHANNELS = Object.freeze({
     appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "seamvault", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
-  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
-  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
+  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "vhs-planet"] },
+  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "expedition", "seu-beu", "po-2", "exedotexe", "dak-store"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "system-monitor", "setupup", "dak-settings", "reaper-terminal", "workspaces", "dak-cloud", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "dak-store", "expedition"]
   }
 });
 
@@ -1149,7 +1257,16 @@ function federatedProjectPanel(projectId) {
 }
 
 function panelMarkup(appId) {
+  const moraV3Markup = moraV3PanelMarkup(appId);
+  if (moraV3Markup) return moraV3Markup;
   switch (appId) {
+    case "news":
+      return '<p class="window-kicker">ВЕЧЕРНИЙ КУРЬЕР · RSS / ATOM</p>' +
+        '<h2 class="window-heading">Новости Украины и мира</h2>' +
+        '<p class="window-copy">Локальная служба агрегирует только настроенные публичные HTTPS RSS/Atom-источники. Прочитанное и избранное хранятся в профиле браузера; полные материалы остаются у издателей.</p>' +
+        '<div class="newsroom-embed" style="min-height:680px;overflow:hidden;border:1px solid var(--mora-border);border-radius:12px;background:#2e1c10">' +
+        '<iframe title="Вечерний курьер — новостная лента" src="../../desktop/newsroom/index.html" loading="lazy" style="display:block;width:100%;height:680px;border:0"></iframe></div>' +
+        '<p class="window-copy">Служба ленты работает отдельно на 127.0.0.1:8765. Если она не запущена, окно покажет инструкцию подключения и не подставит вымышленные новости. См. docs/NEWSROOM.md.</p>';
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
         '<h2 class="window-heading">Звук под контролем</h2>' +
@@ -1164,13 +1281,10 @@ function panelMarkup(appId) {
         '<button class="photo-tile" data-photo="Тихий залив">Тихий залив</button><button class="photo-tile" data-photo="Старый город">Старый город</button><button class="photo-tile" data-photo="Вечерний свет">Вечерний свет</button></div>' +
         '<p class="window-copy" data-photo-status>Выберите плитку, чтобы отметить фотографию.</p>';
     case "kabon":
-      return '<p class="window-kicker">ЛИЧНЫЙ БЮДЖЕТ · ДЕМО</p><h2 class="window-heading">Расходы за сегодня</h2>' +
-        '<div class="expense-total"><strong>₴ 1 840</strong><span>из ₴ 2 500 · 73,6%</span></div>' +
-        '<div class="expense-row"><span>Продукты</span><div class="expense-track"><i style="width:82%"></i></div><strong>₴ 740</strong></div>' +
-        '<div class="expense-row"><span>Транспорт</span><div class="expense-track"><i style="width:44%"></i></div><strong>₴ 260</strong></div>' +
-        '<div class="expense-row"><span>Кафе</span><div class="expense-track"><i style="width:68%"></i></div><strong>₴ 390</strong></div>' +
-        '<div class="expense-row"><span>Покупки</span><div class="expense-track"><i style="width:53%"></i></div><strong>₴ 450</strong></div>' +
-        '<p class="window-copy">Все суммы придуманы для демонстрации интерфейса. Банковские счета и платёжные сервисы не подключены.</p>';
+      return '<p class="window-kicker">KA-BON · ЛИЧНЫЙ БЮДЖЕТ</p>' +
+        '<h2 class="window-heading">Распределение и планирование расходов</h2>' +
+        embeddedPageMarkup("budget-planner") +
+        '<p class="window-copy">Симулятор встроен в Ka-bon. Вводимые значения остаются в локальной странице; банковские счета и платёжные сервисы не подключены.</p>';
     case "gloverty":
       return '<p class="window-kicker">АВТОМАТИЗАЦИЯ · ДЕМО</p><h2 class="window-heading">Сценарии дня</h2>' +
         '<div class="scene-list">' +
@@ -1299,6 +1413,17 @@ function panelMarkup(appId) {
         '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
     case "red-sparrow":
       return redSparrowPanelMarkup();
+    case "html-library":
+      return '<p class="window-kicker">MORA · ВСТРОЕННЫЕ ПРИЛОЖЕНИЯ</p>' +
+        '<h2 class="window-heading">Все HTML-экраны DAK — внутри рабочего стола</h2>' +
+        embeddedPageMarkup("desktop-preview", true) +
+        '<p class="window-copy">Выберите рабочее приложение, страницу или концепт. Внешние ссылки остаются внешними; неизвестные адреса не принимаются.</p>';
+    case "newsroom":
+      return embeddedPageMarkup("newsroom-page");
+    case "hardware-suite":
+      return embeddedPageMarkup("hardware-suite");
+    case "mobile-companion":
+      return embeddedPageMarkup("mobile-companion");
     case "continuity":
       return continuityPanelMarkup();
     case "provenance":
@@ -1411,6 +1536,7 @@ function focusWindow(appWindow) {
 }
 
 function openApp(appId) {
+  if (!Object.prototype.hasOwnProperty.call(appDefinitions, appId)) return;
   const definition = appDefinitions[appId];
   if (!definition) return;
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
@@ -1434,7 +1560,7 @@ function openApp(appId) {
   const launchTarget = document.activeElement;
   appWindow = document.createElement("section");
   appWindow._launchTarget = launchTarget;
-  appWindow.className = "app-window";
+  appWindow.className = definition.embedded ? "app-window app-window-embedded" : "app-window";
   appWindow.dataset.window = appId;
   appWindow.setAttribute("role", "dialog");
   appWindow.setAttribute("aria-modal", "false");
@@ -1446,7 +1572,10 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
+  initializeMoraV3Panel(appWindow, appId);
+  if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
+  if (definition.embedded) initializeEmbeddedPagePanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
   if (appId === "continuity") initializeContinuityPanel(appWindow);
   if (appId === "seamvault") initializeSeamvaultPanel(appWindow);
@@ -1460,6 +1589,13 @@ function openApp(appId) {
   appWindow.querySelector(".window-close").focus();
   showToast(definition.name + " открыто");
 }
+
+windowLayer.addEventListener("mora-v3-open-app", (event) => {
+  const appId = event.detail && event.detail.appId;
+  if (typeof appId === "string" && Object.prototype.hasOwnProperty.call(appDefinitions, appId)) {
+    openApp(appId);
+  }
+});
 
 function initializeConcreteThumpPanel(owner) {
   sampleSession(owner);
@@ -1655,6 +1791,7 @@ function closeWindow(appWindow) {
   appWindow.setAttribute("aria-hidden", "true");
   restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
     updateActiveApp();
     return;
@@ -1664,6 +1801,7 @@ function closeWindow(appWindow) {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
     appWindow.removeEventListener("animationcancel", cancelClose);
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
     updateActiveApp();
   };
@@ -2685,7 +2823,7 @@ updateActiveApp();
 if ("serviceWorker" in navigator &&
     (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {
+    navigator.serviceWorker.register("./service-worker.js", { type: "module" }).catch(() => {
       // The desktop remains usable when offline installation is unavailable.
     });
   });
