@@ -1,6 +1,7 @@
 name: Dak CI
 
 on:
+  workflow_call:
   pull_request:
     branches: [main, native-mora-desktop]
   push:
