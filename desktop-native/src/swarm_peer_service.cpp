@@ -89,10 +89,13 @@ bool loadIdentity(const QString &certificatePath, const QString &privateKeyPath,
 
 #ifdef Q_OS_UNIX
     const QFileInfo keyInfo(privateKeyPath);
-    if ((keyInfo.permission(QFileDevice::ReadOwner | QFileDevice::WriteOwner) & QFileDevice::ReadOwner) == 0 ||
-        keyInfo.permission(QFileDevice::ReadGroup | QFileDevice::WriteGroup |
-            QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOwner |
-            QFileDevice::ExeGroup | QFileDevice::ExeOther) != QFileDevice::Permissions{}) {
+    const QFileDevice::Permissions keyPermissions = keyInfo.permissions();
+    const QFileDevice::Permissions forbiddenPermissions =
+        QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup |
+        QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther |
+        QFileDevice::ExeOwner;
+    if ((keyPermissions & QFileDevice::ReadOwner) == 0 ||
+        (keyPermissions & forbiddenPermissions) != QFileDevice::Permissions{}) {
         if (error) *error = QStringLiteral("Private key file must be owner-readable only (mode 0600 or stricter).");
         return false;
     }
