@@ -1,43 +1,49 @@
 # DAK documentation
 
-## Executable implementation
+The root [README](../README.md) is the system entry point. It separates the kernel boot foundation, Reaper policy contracts, host-native applications and the federated source payload. The [visual gallery](../README.md#mora-and-ecosystem-ui-gallery) distinguishes legacy browser-preview images from peer workbench screenshots; it explicitly does not present those images as captures of the newer native Mora shell.
 
-- [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
+## Current state and evidence
+
+- [DAK Game Engine — Next-Level Subsystem Map v1](DAK_GAME_ENGINE_NEXT_LEVEL_V1.md)
+- [DAK Game Runtime Services v1](DAK_GAME_RUNTIME_SERVICES_V1.md) — bounded C17 ECS, 2D scene and skeletal animation, input/network/replay, asset lifecycle, render graph and UI-neutral editor model. — ownership, implementation maturity and acceptance gates for ECS, scene graph, physics, rendering, assets, animation, audio, input, networking, replay, scripting and editor.
 
 - [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
 
+## Boot and kernel
 
+- [Bootable Stage 1 image](BOOTABLE_IMAGE.md) — firmware paths, image build, QEMU BIOS/UEFI checks and present kernel limits.
+- [Boot tooling](../boot/README.md) — build/test scripts and pinned bootloader toolchain.
+- [Native kernel contracts](NATIVE_KERNEL_CORE_V1.md) — current native contract scope and enforcement gaps.
+- [x86-64 exception handling](X86_64_EXCEPTION_HANDLING.md) — IDT and exception-entry progress.
+- [Mathematical invariants](../math/README.md) — selected kernel and computational invariants.
 
-## 🧸 Kids’ Corner
+## Desktop and host services
 
-**What is this?** This page is a map of Duck/DAK technical documents. It points to system parts, services, boot evidence and project rules.
+- [DAK Desktop](DAK_DESKTOP.md) — host-native Qt shell, application catalogue and browser-reference distinction.
+- [Native Mora integration](MORA_INTEGRATION.md) — Qt application, top-level host windows and native-service boundary.
+- [Host hardware services v1](DAK_HOST_HARDWARE_V1.md) — host-side GPU, device, controller, audio and inference adapters.
+- [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md) — versioned host/desktop ABI boundary.
+- [Interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) — accessibility, focus, input, privacy and usability evidence.
 
-**How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
+## Reaper policy and native system services
 
-**Remember:** A design or roadmap describes a plan; it does not prove that the feature is already working on a real computer.
+- [System services v1](DAK_SYSTEM_SERVICES_V1.md) — installer, driver runtime, package manager, updates and audit contracts; current decisions remain plan-only until privileged providers exist.
+- [Reaper integration](REAPER_INTEGRATION.md) — pinned toolchain and host workbench integration.
+- [Reaper/Pytyliki migration program](REAPER_PYTYLIKI_ONLY_MIGRATION_PROGRAM.md) — source ownership and native migration gates.
+- [BAV Security Bundle](BAV_SECURITY_BUNDLE_V1.md) — declarative format and planned service boundary; schema validation is not malware scanning or signature verification.
 
-**Little dictionary:** architecture = the system’s plan; boot = the computer starting; evidence = a record of what was actually tested.
+## Ecosystem and release
 
-
-> **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
-
-Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
-
-- [Duck brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
-- [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
-
-## Life Continuity Observatory (LCO)
-
-- [Digital Necropolis service and MORA board v2](DIGITAL_NECROPOLIS_SERVICE_V2.md) — archive registry, digital directives, storage ledger, disclosed persona sandbox, infrastructure and robotics observability.
-- [Digital Necropolis archive schema](../schemas/digital-necropolis-archive.v1.schema.json) — digital-estate, asset-provenance, directive and preservation manifest.
-- [Digital Necropolis agent schema](../schemas/digital-necropolis-agent.v1.schema.json) — disclosed derivative-agent model with least-privilege capabilities and mandatory sandbox constraints.
-
-- [Crystalline Pact Alpha-Genesis service integration](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md#crystalline-pact-alpha-genesis-integration) — MORA research panels and ethical/backend boundaries.
-- [SASV v1 schema](../schemas/crystalline-pact-sasv.v1.schema.json) — machine-readable sample chain, synchronized assays, calibrated evidence and scoped PASS/FAIL/INDETERMINATE verdict.
-- [Crystalline Pact concept ontology](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md) — canonical conceptual and research specification.
+- [Repository federation](REPOSITORY_FEDERATION.md) — pinned peer repositories, licenses and synchronization boundaries.
+- [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — inter-project interfaces and maturity.
+- [Release edition](RELEASE_EDITION.md) — packaged source, host tools, reproducible build evidence and preview limits.
+- [Licensing status](LICENSING_STATUS.md) — no root-level DAK license grant; peer projects retain independent licenses.
+- [Dependencies](../DEPENDENCIES.md) — host toolchain and pinned inputs.
 
 - [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
 - [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
+- [Continuity Archive v1](../schemas/dak.continuity-archive.v1.schema.json) and [archive lifecycle](CONTINUITY_ARCHIVE_SYSTEM_V1.md) — storage metadata, independent replicas, fixity, audit, restore and format migration; does not replace the LCO observation payload.
+- [LCO scientific continuity NEXT-10](engineering/next10/lco-scientific-continuity-v1.md) — ten evidence-gated repository-specific stages, dependencies, risks and Known/Inferred/Unknown status.
 
 ## Engineering system
 
@@ -57,9 +63,17 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [Duck Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
 
+## Reaper OS dependency graphs
+
+- [Desktop ↔ Mobile and package-repository dependency graphs v1](REAPER_OS_DEPENDENCY_GRAPHS_V1.md) — runtime peer flows, package DAG, repository-source roles, WAL-before-publication, offline replay, power-aware offload and extension isolation.
+
 ## Repository OS and distribution lifecycle
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
+
+## Local interaction and motion resonance
+
+- [CHRONO-SYNAPSE platform integration v1](../mobile-dak/CHRONO_SYNAPSE_PLATFORM_V1.md) — explicit foreground Android accelerometer/gyroscope capture, bounded in-memory retention and desktop/peer integration gates.
 
 ## System services
 
@@ -71,6 +85,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Gaming and frame-time architecture
 
 - [DAK Game Engine Core v1](DAK_GAME_ENGINE_CORE_V1.md) — executable C17 bounded 2D world/ECS substrate, fixed-step simulation, event/input queues, render/audio intent and Reaper command contract; partial user-space implementation, not the complete Game Runtime.
+- [DAK → HopeYouRise Render Snapshot Bridge v1](DAK_HOPE_YOU_RISE_BRIDGE_V1.md) — generation-safe, deterministic Q16.16 SoA projection from the authoritative DAK world into Reaper/HopeYouRise render data; C17 bridge only, no GPU effects.
 - [DAK Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
 - [DAK Game-First Backend Architecture v1](DAK_GAME_FIRST_BACKEND_V1.md) — Hyper-Game P/E scheduling policy, frame/VRAM admission, SignalVault, VWE attestation, versioned contracts and native enforcement gates.
 - [Gaming Performance Policy — 66 rules](GAMING_POLICY_66.md) — canonical detection, CPU, memory, graphics, I/O and power/reliability catalogue.
@@ -78,18 +93,14 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Federated source projects
 
 [Repository federation](REPOSITORY_FEDERATION.md) documents the four pinned project checkouts, their commit and licence registry, synchronization tool and service boundaries. The machine-readable source registry is [repositories.v1.json](../federation/repositories.v1.json).
-- [Reaper OS source ownership audit v1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md) — initial inventory of historical DAK-specific OS artifacts in Reaper and the staged migration boundary.
-
 ## Desktop and application interfaces
 
-- [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
-- [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
-- [DAK Desktop](DAK_DESKTOP.md) — native host shell, DAK-owned Reaper-language session policies and interactive HTML demo.
-- [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
+- [DAK Desktop](DAK_DESKTOP.md) — native host shell, Reaper session policies and interactive HTML demo.
 - [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
-- [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
-- [Browser reference preview](../desktop/index.html) — retained browser prototype, not a native compositor.
+- [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.
+- [Visual asset and screenshot audit (2026-12)](VISUAL_ASSET_AUDIT_2026-12.md) — asset inventory, runtime blockers and the evidence-gated capture plan.
+- [Browser reference preview](../mora/index.html) — retained browser prototype, not a native compositor.
 
 ## Learning and family experience
 
@@ -175,3 +186,7 @@ This index is a documentation entry point. It does not itself assert that any pa
 - [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
 - [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
+
+## Human continuity research infrastructure
+
+- [HC-CRG Federation and Workbench v1](HC_CRG_FEDERATION_AND_WORKBENCH_V1.md) — six-repository ownership map, evidence maturity, human-governance invariants and specification-only local workbench boundary.
