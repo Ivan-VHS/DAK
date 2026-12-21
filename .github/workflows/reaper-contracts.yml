@@ -13,10 +13,10 @@ jobs:
   contracts:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out Dak and pinned specialist projects
+      - name: Check out DAK and pinned specialist projects
         uses: actions/checkout@v4
         with:
-          path: Dak
+          path: DAK
           submodules: recursive
 
       - name: Set up Python
@@ -24,16 +24,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check every first-party Reaper source file
+      - name: Check every Reaper source file
         shell: bash
         run: |
           set -euo pipefail
-          source_count=0
           while IFS= read -r -d '' source; do
             PYTHONPATH="$GITHUB_WORKSPACE/Dak/ecosystem/Reaper" python -m reaper --check "$source"
           done < <(find "$GITHUB_WORKSPACE/Dak/dak" "$GITHUB_WORKSPACE/Dak/policy" "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage" "$GITHUB_WORKSPACE/Dak/kernel/processor" -type f -name '*.rpr' -print0)
 
-      - name: Execute DABI64, capability and bounded IPC contracts
+      - name: Execute DABI64, capability, neural admission and bounded IPC contracts
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/ecosystem/Reaper"

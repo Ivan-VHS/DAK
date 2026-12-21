@@ -149,6 +149,7 @@
         "docs/MORA_INTEGRATION.md"
       ],
       "verification": [
+        "tests/test_capability_ledger.c",
         "tests/test_desktop.py"
       ],
       "limitations": [
