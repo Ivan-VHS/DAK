@@ -15,8 +15,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
-      - run: node --test mobile-dak/bridge/*.test.mjs
-      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json','mobile-dak/contracts/ecosystem-catalog.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - name: Verify unified application and repository catalogue
+        run: npm run catalog:verify
+      - name: Run repository Node contract tests
+        run: npm test
+      - name: Check PWA and catalogue verifier syntax
+        run: |
+          node --check mobile-dak/app.js
+          node --check mobile-dak/scripts/verify-mobile-catalog.mjs
+      - run: node --test mobile-dak/bridge/anthem-host.test.mjs
+      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
 
   native-core:

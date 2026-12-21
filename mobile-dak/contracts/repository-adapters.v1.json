@@ -108,69 +108,81 @@
     {
       "id": "memento.rift",
       "repository": "Ivan-VHS/MEMENTO",
-      "status": "native-local-rift-capsule-adapter-implemented",
-      "implementation": [
-        "mobile-dak/native/third_party/memento-rift/src/rift.c",
-        "mobile-dak/native/third_party/memento-rift/src/capsule.c",
-        "mobile-dak/android/app/src/main/cpp/memento_pocket_jni.cpp",
-        "mobile-dak/android/app/src/main/java/org/ivanvhs/dakanthem/MementoPocket.kt"
-      ],
-      "api": "RIFT C11 workspace API + Capsule v1 persistence",
-      "source_revision": "ce6f4eac4855f04ec2aea53fbaa806858837c113fbb79c1d02c549b0987c630c",
+      "capability": "memento.rift.workspace",
+      "status": "native-rift-capsule-adapter-implemented",
+      "implementation": "mobile-dak/native/third_party/memento-rift + mobile-dak/android/app/src/main/cpp/continuum_state_jni.cpp",
       "scope": [
-        "create and list task, memo and alert records",
-        "priority and optional relative deadline",
-        "active, archived and crystallized lifecycle transitions",
-        "private app-local Capsule persistence with checksum validation",
-        "fail-closed load for corrupt or unsupported workspace data"
+        "vendored upstream MEMENTO RIFT C11 validation, typed task/memo/alert records and lifecycle transitions",
+        "native Android JNI adapter with strict UTF-16 to UTF-8 conversion and bounded record/query payloads",
+        "private app-files Capsule persistence with CRC32, transactional load and atomic replace",
+        "copy-validate-save-publish mutation path so failed writes do not publish partial in-memory state",
+        "bounded title/body substring search (ASCII case-folding)",
+        "explicit-time deterministic due/overdue notification projection over a caller-supplied horizon"
+      ],
+      "planned_mobile_scope": [
+        "touch-first RIFT task, memo and alert workspace",
+        "local-first lifecycle and explicit persistence",
+        "deterministic due-record projection"
       ],
       "not_provided": [
+        "Android notification delivery or background polling",
         "cloud synchronization or multi-device conflict resolution",
-        "Android notification scheduling or push delivery",
-        "thread graph and advanced MEMENTO visualization",
-        "cross-process or cross-device shared storage"
+        "full Reaper RIFT reference-runtime value model, graph/history/outbox and advanced layout parity",
+        "application-level encryption beyond Android private app storage sandbox and device encryption",
+        "import/export and Capsule migration UI"
       ]
     },
     {
-      "id": "ynifed.reference",
-      "repository": "Ivan-VHS/Ynifed",
-      "status": "canonical-repository-link-only",
-      "implementation": "mobile-dak/contracts/ecosystem-catalog.v1.json",
-      "scope": [
-        "open the authoritative Ynifed repository from the DAK app catalogue"
-      ],
-      "not_provided": [
-        "native decision database",
-        "Ynifed Workbench mobile UI",
-        "decision writes, sync or proof execution"
-      ]
-    },
-    {
-      "id": "sam.gatehouse",
+      "id": "sam.merge-queue",
       "repository": "Ivan-VHS/SAM",
-      "status": "policy-reference-only",
-      "implementation": "mobile-dak/contracts/ecosystem-catalog.v1.json",
-      "scope": [
-        "open the canonical SAM/Gatehouse repository as a reference"
+      "capability": "sam.merge_queue.plan",
+      "status": "mobile-read-only-catalog-surface-only",
+      "implementation": null,
+      "scope": [],
+      "planned_mobile_scope": [
+        "read-only merge queue and policy decision review",
+        "dry-run eligibility and queue-plan inspection",
+        "audit event viewing"
       ],
       "not_provided": [
-        "authenticated GitHub checks or review evidence",
-        "merge queue mutation or auto-merge request",
-        "pull request merge or branch protection changes"
+        "GitHub token handling in the mobile UI",
+        "pull-request writes, approvals or immediate merges",
+        "background queue execution"
       ]
     },
     {
-      "id": "kungen.handbook",
-      "repository": "Ivan-VHS/Kungen",
-      "status": "published-handbook-link-only",
-      "implementation": "mobile-dak/contracts/ecosystem-catalog.v1.json",
-      "scope": [
-        "open the published Kungen Handbook in a browser"
+      "id": "ynifed.archive",
+      "repository": "Ivan-VHS/Ynifed",
+      "capability": "ynifed.archive.inspect",
+      "status": "mobile-read-only-catalog-surface-only",
+      "implementation": null,
+      "scope": [],
+      "planned_mobile_scope": [
+        "decision archive and record lookup",
+        "read-only inspection of supported Ynifed records",
+        "bounded search and provenance display"
       ],
       "not_provided": [
-        "offline curriculum mirror",
-        "training progress synchronization",
-        "native curriculum editor or authoritative curriculum writes"
+        "archive import or migration",
+        "federation writes or peer synchronization",
+        "general .ynq execution"
+      ]
+    },
+    {
+      "id": "kungen.curriculum",
+      "repository": "Ivan-VHS/Kungen",
+      "capability": "kungen.curriculum.read",
+      "status": "mobile-reader-catalog-surface-only",
+      "implementation": null,
+      "scope": [],
+      "planned_mobile_scope": [
+        "touch-first curriculum and technique reference reader",
+        "offline reading package and local bookmarks"
+      ],
+      "not_provided": [
+        "downloaded/offline curriculum bundle",
+        "student assessment or instructor workflows",
+        "claims that educational content is a system service"
       ]
     }
   ],
@@ -179,6 +191,9 @@
     "An implemented status is limited to the exact scope and evidence declared by that adapter.",
     "Bind only public repository APIs and prove behavior with tests.",
     "Host enforces authorization, quotas, provenance and revocation.",
-    "The current GlobalState store is process-local; kernel-backed cross-process IPC is not implemented."
+    "The current GlobalState store is process-local; kernel-backed cross-process IPC is not implemented.",
+    "Catalog-only mobile entries are discovery metadata, not executable adapters.",
+    "The PWA never launches arbitrary host processes or performs privileged operations.",
+    "VentuSample is the only audio/DSP owner integrated into DAK ANTHEM."
   ]
 }
