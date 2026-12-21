@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-identity-migration-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/duck-ring3-dabi64-first-process-20261219",
+  "pull_request": 681,
+  "goal": "Make DAK the sole canonical operating-system identity across boot, kernel-facing interfaces, package/service/tool entry points, documentation, schemas and CI, while preserving explicitly versioned compatibility for existing external ABI consumers.",
+  "naming_decisions": [
+    {
+      "existing": "DuckOS / Duck OS / Dak",
+      "a_minimalist": "DAK",
+      "b_infernal": "DAK Core",
+      "c_domain": "DAK Operating System",
+      "selected": "DAK",
+      "rationale": "A single uppercase product mark matches the repository and current public product identity.",
+      "compatibility": "Display-only names are migrated directly; serialized fields and ABI identifiers require versioned aliases."
+    },
+    {
+      "existing": "DuckBoot / duckboot / DUCKBOOT",
+      "a_minimalist": "DAKBoot",
+      "b_infernal": "DAK Forge",
+      "c_domain": "DAK Boot Manager",
+      "selected": "DAKBoot",
+      "rationale": "A concise canonical name retaining the loader's distinct subsystem role.",
+      "compatibility": "The code and source path can migrate together; configuration paths, markers and external references must be updated atomically."
+    },
+    {
+      "existing": "duckos_services / duckos_tools / duckos CLI",
+      "a_minimalist": "dak_services / dak_tools / dak",
+      "b_infernal": "DAK Service Pact / DAK Tool Forge",
+      "c_domain": "DAK user-space services / DAK system tools",
+      "selected": "dak_services / dak_tools / dak",
+      "rationale": "Python import packages and command entry points should use the product's canonical lowercase identifier.",
+      "compatibility": "Legacy import paths and command aliases remain available until all dependants migrate."
+    }
+  ],
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Migrate the first-party bootloader's names and keep its regression tests aligned.",
+      "rationale": "The first-party loader and core tests are freestanding/host-testable C11."
+    },
+    {
+      "language": "Assembly",
+      "role": "Keep UEFI transition symbol names aligned with DAKBoot.",
+      "rationale": "The loader has an x86-64 transition entry assembled as a separate source file."
+    },
+    {
+      "language": "Python",
+      "role": "Provide canonical DAK package and service/tool entry points with compatibility shims.",
+      "rationale": "Existing user-space service and system-tool modules are Python."
+    },
+    {
+      "language": "CMake",
+      "role": "Update source/include paths and native regression-test wiring.",
+      "rationale": "Root CMake owns the host contract build."
+    },
+    {
+      "language": "Bash",
+      "role": "Update boot image build and QEMU test paths and diagnostics.",
+      "rationale": "The active BIOS/UEFI image workflow is orchestrated by shell scripts."
+    },
+    {
+      "language": "YAML",
+      "role": "Update CI path filters and public workflow names.",
+      "rationale": "GitHub Actions owns exact-head build and firmware test execution."
+    },
+    {
+      "language": "Markdown",
+      "role": "Record naming decisions, migration boundaries and readiness truth.",
+      "rationale": "Required naming and NEXT-10 evidence."
+    },
+    {
+      "language": "JSON",
+      "role": "Task manifest and machine-readable naming contract.",
+      "rationale": "Required task traceability and schema validation."
+    }
+  ],
+  "changed_artifacts": [
+    ".vhs/tasks/dak-identity-migration-v1.json",
+    "docs/engineering/next10/dak-identity-migration.md",
+    "docs/DAK_NAMING_MIGRATION_V1.md",
+    "dakboot/",
+    "boot/dakboot.cfg",
+    "boot/build-iso.sh",
+    "boot/test-qemu.sh",
+    "tests/test_dakboot_core.c",
+    "native/services/dak_services/",
+    "tools/src/dak_tools/",
+    "tools/pyproject.toml",
+    "README.md",
+    "docs/ARCHITECTURE.md",
+    ".github/workflows/boot-image.yml"
+  ],
+  "verification": {
+    "task_manifest": "created before implementation",
+    "source_migration": "pending",
+    "legacy_compatibility": "pending",
+    "host_tests": "pending",
+    "CMake_and_build": "pending exact-head CI",
+    "BIOS_UEFI_QEMU": "pending exact-head CI",
+    "repository_wide_stale_name_audit": "pending; only report complete after all tracked paths and content are scanned"
+  },
+  "compatibility_policy": {
+    "canonical_product_name": "DAK",
+    "canonical_bootloader_name": "DAKBoot",
+    "preserve_other_product_names": ["Mora", "Potreby", "Reaper", "Pytyliki", "DuckStory"],
+    "legacy_names": "May remain only where required for backward-compatible public ABI, serialized v1 contracts or migration shims; each occurrence must be classified and documented."
+  }
+}

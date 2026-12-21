@@ -13,4 +13,4 @@ gradle -p mobile-dak/android :app:testDebugUnitTest
 gradle -p mobile-dak/android :app:assembleDebug
 ```
 
-A checked-in Gradle wrapper and dependency verification/lockfiles are still required for fully reproducible local builds. The CI workflow assembles a debug APK; it does not create a production-signed release. No network, location, microphone or device-admin permission is requested by the current shell.
+A checked-in Gradle wrapper and dependency verification/lockfiles are still required for fully reproducible local builds. The CI workflow assembles a debug APK; it does not create a production-signed release. The manifest declares HIGH_SAMPLING_RATE_SENSORS for the opt-in CHRONO-SYNAPSE sampling mode. No network, location, microphone, contacts, accessibility-service or device-admin permission is requested.

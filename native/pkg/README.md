@@ -1,6 +1,6 @@
-# duckpkg
+# DAK Package Manager (`dakpkg`)
 
-`duckpkg.py` is a dependency-free first package-store implementation for DuckOS. It stores immutable package versions below `/opt/duckos/packages` and records installed files in `/var/lib/duckpkg/installed.json`.
+`dakpkg.py` is the dependency-free package-store entry point for DAK. New immutable package versions are stored below `/opt/dak/packages`; the canonical installed-file registry is `/var/lib/dakpkg/installed.json`. Existing `/opt/duckos` payloads and `/var/lib/duckpkg` registries remain readable during migration and are not deleted when the registry is copied.
 
 ## Archive format
 
@@ -27,11 +27,13 @@ The installer rejects absolute paths, traversal, duplicate entries, links, devic
 ## Commands
 
 ```sh
-python3 native/pkg/duckpkg.py --root ./rootfs list
+python3 native/pkg/dakpkg.py --root ./rootfs list
 python3 native/pkg/duckpkg.py --root ./rootfs install hello.tar.gz
 python3 native/pkg/duckpkg.py --root ./rootfs verify hello
 python3 native/pkg/duckpkg.py --root ./rootfs remove hello 1.0.0
 ```
+
+The original `duckpkg.py` remains a compatibility implementation entry point. The canonical command is `dakpkg.py`; `DAK_ROOT` selects the root filesystem. `DUCKOS_ROOT` is accepted only as a transitional environment-variable alias.
 
 ## Release limitation
 

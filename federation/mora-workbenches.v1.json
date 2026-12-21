@@ -55,6 +55,21 @@
       "build": "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
       "test": "ctest --test-dir build/ventusample --output-on-failure",
       "documentation": "projects/ventusample/README.md"
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "project": "potreby",
+      "path": "projects/potreby",
+      "entrypoint": "release/bin/potreby",
+      "license": "NOASSERTION",
+      "runtime_boundary": "Native C++20/X11 tactical fighting-game prototype. Complete text-source bundle is committed at projects/potreby/source-package-v0.3.0.tar.xz. Reaper 60 Hz combat source is included but its runtime tests are not yet executed and the simulation is not connected to native renderer/input.",
+      "build": "tar -xJf projects/potreby/source-package-v0.3.0.tar.xz -C projects/potreby && cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
+      "test": "ctest --test-dir build/potreby --output-on-failure",
+      "documentation": "projects/potreby/README.md",
+      "domain": "fighting-game",
+      "category": "Games",
+      "source_bundle": "projects/potreby/source-package-v0.3.0.tar.xz"
     }
   ]
 }
