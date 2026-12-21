@@ -1,0 +1,20 @@
+DAKBOOT/1
+TARGET x86_64
+FIRMWARE LIMINE
+PROFILE stage1-preview
+
+STAGE 00 reset       STATUS specified  PROVIDES cpu-reset
+STAGE 10 firmware    STATUS partial    REQUIRES cpu-reset       PROVIDES boot-info
+STAGE 20 memory      STATUS partial    REQUIRES boot-info       RESERVE 64KiB ALIGN 4096 PROVIDES frames
+STAGE 30 interrupts  STATUS partial    REQUIRES frames          INSTALL vectors[0..31] MASK external
+STAGE 40 scheduler   STATUS specified  REQUIRES interrupts      PROVIDES dispatch-contract
+STAGE 50 ipc         STATUS specified  REQUIRES dispatch-contract PROVIDES message-contract
+STAGE 60 drivers     STATUS specified  REQUIRES message-contract PROVIDES device-contract
+STAGE 70 services    STATUS specified  REQUIRES device-contract PROVIDES service-contract
+STAGE 80 desktop     STATUS specified  REQUIRES service-contract PROVIDES shell-contract
+
+ORDER 00 < 10 < 20 < 30 < 40 < 50 < 60 < 70 < 80
+BUDGET bootstrap_stack 16KiB
+BUDGET early_heap 64KiB
+HANDOFF kernel.entry FROM firmware WITH boot-info
+SEAL stage1-preview

@@ -5,7 +5,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define DUCKOS_PROCESSOR_MAX_CPUS 64U
+/* Matches the v1 hardware-topology record bound; CPU IDs remain sparse. */
+#define DUCKOS_PROCESSOR_MAX_CPUS 1024U
+#define DUCKOS_PROCESSOR_MAX_LOGICAL_ID 65535U
+#define DUCKOS_SCHEDULER_AFFINITY_WORD_BITS 64U
+#define DUCKOS_SCHEDULER_AFFINITY_WORDS \
+    ((DUCKOS_PROCESSOR_MAX_CPUS + DUCKOS_SCHEDULER_AFFINITY_WORD_BITS - 1U) / \
+     DUCKOS_SCHEDULER_AFFINITY_WORD_BITS)
 #define DUCKOS_SCHEDULER_MAX_THREADS 256U
 
 typedef enum {
@@ -25,6 +31,15 @@ typedef enum {
     DUCKOS_THREAD_SLEEPING,
     DUCKOS_THREAD_ZOMBIE
 } duckos_thread_state;
+
+typedef enum {
+    DUCKOS_SCHED_WORKLOAD_COMPUTE = DAKOS_SCHED_WORKLOAD_COMPUTE,
+    DUCKOS_SCHED_WORKLOAD_INTERACTIVE = DAKOS_SCHED_WORKLOAD_INTERACTIVE,
+    DUCKOS_SCHED_WORKLOAD_REALTIME = DAKOS_SCHED_WORKLOAD_REALTIME,
+    DUCKOS_SCHED_WORKLOAD_STORAGE = DAKOS_SCHED_WORKLOAD_STORAGE,
+    DUCKOS_SCHED_WORKLOAD_BACKGROUND = DAKOS_SCHED_WORKLOAD_BACKGROUND,
+    DUCKOS_SCHED_WORKLOAD_COUNT = DAKOS_SCHED_WORKLOAD_COUNT
+} duckos_sched_workload;
 
 typedef enum {
     DUCKOS_SCHED_OK = 0,
@@ -67,13 +82,23 @@ typedef struct {
     uint64_t tid;
     uint64_t pid;
     uint64_t deadline_ns;
-    uint64_t affinity_mask;
+    /*
+     * Bit positions are dense scheduler topology slots, not raw logical IDs.
+     * Use duckos_scheduler_affinity_add_cpu() to map a logical ID to a slot.
+     */
+    uint64_t affinity_mask[DUCKOS_SCHEDULER_AFFINITY_WORDS];
     uint32_t stack_bytes;
     uint32_t quantum_ticks;
     int32_t priority;
     uint32_t cpu_id;
     uintptr_t saved_stack_pointer;
     duckos_thread_state state;
+    /* Scheduler-owned trailing policy/accounting state. */
+    uint64_t virtual_runtime_units;
+    uint64_t ready_since_tick;
+    uint64_t last_start_tick;
+    int32_t nice_value;
+    uint8_t workload_class;
 } duckos_sched_thread;
 
 typedef uint64_t (*duckos_irq_save_fn)(void *context);
@@ -91,19 +116,41 @@ typedef struct {
 } duckos_sched_platform;
 
 typedef struct {
+    uint32_t logical_id;
+    uint16_t slot;
+} duckos_cpu_slot_map_entry;
+
+typedef struct {
     atomic_flag lock;
     duckos_sched_platform platform;
     duckos_cpu_local cpus[DUCKOS_PROCESSOR_MAX_CPUS];
+    duckos_cpu_slot_map_entry cpu_slot_map[DUCKOS_PROCESSOR_MAX_CPUS];
     duckos_sched_thread threads[DUCKOS_SCHEDULER_MAX_THREADS];
     uint64_t last_selected_tid[DUCKOS_PROCESSOR_MAX_CPUS];
     uint32_t cpu_count;
     uint32_t generation;
     size_t thread_count;
+    dakos_perf_policy perf_policy;
+    uint64_t scheduler_ticks;
+    uint64_t min_vruntime_units;
 } duckos_scheduler;
 
 duckos_sched_status duckos_scheduler_init(
     duckos_scheduler *scheduler, uint32_t cpu_count,
     uint32_t generation, const duckos_sched_platform *platform
+);
+
+/* Initialize with sparse provider logical IDs in stable slot order. */
+duckos_sched_status duckos_scheduler_init_topology(
+    duckos_scheduler *scheduler, const uint32_t *logical_ids,
+    uint32_t cpu_count, uint32_t generation,
+    const duckos_sched_platform *platform
+);
+
+/* Add a raw logical CPU ID to a thread's scheduler-slot affinity set. */
+duckos_sched_status duckos_scheduler_affinity_add_cpu(
+    const duckos_scheduler *scheduler, duckos_sched_thread *thread,
+    uint32_t logical_id
 );
 
 duckos_sched_status duckos_scheduler_bootstrap_cpu(
