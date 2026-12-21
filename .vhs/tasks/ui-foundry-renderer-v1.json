@@ -13,22 +13,35 @@
     {
       "name": "C11",
       "role": "Primary implementation anchor for deterministic bounded layout geometry.",
-      "files": ["desktop-native/ui-foundry/src/ui_foundry_layout.c", "desktop-native/ui-foundry/include/dak/ui_foundry_layout.h", "desktop-native/ui-foundry/tests/test_layout.c"]
+      "files": [
+        "desktop-native/ui-foundry/src/ui_foundry_layout.c",
+        "desktop-native/ui-foundry/include/dak/ui_foundry_layout.h",
+        "desktop-native/ui-foundry/tests/test_layout.c"
+      ]
     },
     {
       "name": "C++20",
       "role": "Qt host adapter and standalone native scene application entry point.",
-      "files": ["desktop-native/ui-foundry/src/foundry_layout_engine.cpp", "desktop-native/ui-foundry/src/foundry_layout_engine.hpp", "desktop-native/ui-foundry/src/main.cpp"]
+      "files": [
+        "desktop-native/ui-foundry/src/foundry_layout_engine.cpp",
+        "desktop-native/ui-foundry/src/foundry_layout_engine.hpp",
+        "desktop-native/ui-foundry/src/main.cpp"
+      ]
     },
     {
       "name": "QML / Qt Quick",
       "role": "Declarative material primitives, interaction components and a separate host-side scene studio.",
-      "files": ["desktop-native/ui-foundry/qml/Main.qml", "desktop-native/ui-foundry/qml/components/"]
+      "files": [
+        "desktop-native/ui-foundry/qml/Main.qml",
+        "desktop-native/ui-foundry/qml/components/"
+      ]
     },
     {
       "name": "JavaScript / Node.js",
       "role": "Repository-level static integration and architecture regression checks only.",
-      "files": ["tests/ui-foundry.test.mjs"]
+      "files": [
+        "tests/ui-foundry.test.mjs"
+      ]
     }
   ],
   "routing_rationale": "C11 is the real implementation anchor for the DAK layout behavior. C++20 is used only at the existing Qt host boundary. QML is the optional scene description layer allowed for separate declarative scenes. Reaper system policy and Pytyliki hardware functions are not changed.",
@@ -41,10 +54,14 @@
     "primary_mora_widget_runtime_replaced": false
   },
   "verification": {
-    "c11_unit_tests": "passed locally",
-    "cmake_ctest": "passed locally",
-    "node_static_tests": "passed locally",
-    "qt_quick_build": "NOT RUN; Qt SDK unavailable",
-    "remote_commit": "pending"
+    "c11_unit_tests": "passed locally: UI Foundry layout tests passed",
+    "cmake_ctest": "passed locally: 1/1 tests",
+    "node_static_tests": "passed locally: 3/3 tests",
+    "sanitizer": "passed locally: AddressSanitizer + UndefinedBehaviorSanitizer",
+    "qt_quick_build": "NOT RUN locally; Qt Quick SDK unavailable; CI dependency set extended",
+    "implementation_commit": "bda0a7398b4fd171e71ed7003f0ba519a92b125b",
+    "delivery_branch": "feat/ui-foundry-renderer-v1",
+    "branch_update_commit": "fac680c048cf30976ee0b1ec92698c27f0e2aa4a",
+    "ci_status": "queued or not yet observed; do not treat as passed"
   }
 }
