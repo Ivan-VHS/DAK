@@ -204,6 +204,25 @@ if(BUILD_TESTING)
     target_link_libraries(dak-mora-swarm-tests PRIVATE dak-mora-swarm Qt6::Core Qt6::Network)
     add_test(NAME mora-swarm-message-policy COMMAND dak-mora-swarm-tests)
 
+    add_executable(dak-mora-ai-core-tests
+        ../native/desktop/compositor/mora_ai.c
+        ../native/desktop/compositor/mora_ai_tests.c
+    )
+    target_include_directories(dak-mora-ai-core-tests PRIVATE ../native/desktop/compositor)
+    if(UNIX)
+        target_link_libraries(dak-mora-ai-core-tests PRIVATE m)
+    endif()
+    if(MSVC)
+        target_compile_options(dak-mora-ai-core-tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak-mora-ai-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME mora-local-ai-model COMMAND dak-mora-ai-core-tests)
+
+    add_executable(dak-mora-spatial-dsp-tests ../projects/ventusample/tests/test_spatial_audio.c)
+    target_link_libraries(dak-mora-spatial-dsp-tests PRIVATE ventusample_spatial_audio)
+    add_test(NAME mora-spatial-binaural-dsp COMMAND dak-mora-spatial-dsp-tests)
+
     add_executable(dak-ventusample-spatial-adapter-tests
         ../mobile-dak/native/tests/test_ventusample_adapter.cpp
     )
