@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "reaper-application-shell-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": ["c", "reaper"],
+  "rationale": "Reaper owns the desktop interaction policy while DAK C11 computes display-scaled accessible geometry for the native Mora host."
+}

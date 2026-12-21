@@ -25,6 +25,11 @@ assert(core["node_signal"](degraded) == "warning-advisory", "high entropy raises
 assert(core["node_signal"](critical) == "critical-advisory", "critical sample raises an advisory")
 assert(core["trend_signal"](stable, degraded) == "degrading", "paired samples identify a degrading trend")
 assert(core["trend_signal"](degraded, stable) == "invalid-or-stale-history", "non-monotonic history is rejected")
-assert(core["graph_summary"]([stable, degraded, critical], 4) == ["ok", 1, 1, 1], "graph summary counts each risk band")
+make risk_summary := core["graph_summary"]([stable, degraded, critical], 4)
+emit risk_summary
+assert(risk_summary[0] == "ok", "graph summary validates the graph")
+assert(risk_summary[1] == 1, "graph summary counts critical nodes")
+assert(risk_summary[2] == 1, "graph summary counts warning nodes")
+assert(risk_summary[3] == 1, "graph summary counts nominal nodes")
 
 emit "DAK_TIER13_OMNISCIENT_CORE:PASS"
