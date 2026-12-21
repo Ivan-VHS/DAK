@@ -3,11 +3,12 @@
 #include <stdint.h>
 #include <stdnoreturn.h>
 
-#include <limine.h>
+#include "../../../include/duck/limine_abi.h"
 
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "desktop_services.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -48,28 +49,28 @@ static volatile struct limine_module_request module_request = {
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
+/* Static registry: provider slots remain empty until trusted kernel services
+ * register their native implementations. Empty means fail-closed, not emulated. */
+static DakDesktopRegistry desktop_services;
+
 static noreturn void halt_forever(void)
 {
     __asm__ volatile ("cli");
-
-    for (;;) {
-        __asm__ volatile ("hlt");
-    }
+    for (;;) __asm__ volatile ("hlt");
 }
 
 static void draw_boot_screen(void)
 {
     if (framebuffer_request.response == NULL ||
-        framebuffer_request.response->framebuffer_count == 0) {
+        framebuffer_request.response->framebuffer_count == 0U) {
         serial_write("[video] no framebuffer supplied\n");
         return;
     }
 
     struct limine_framebuffer *fb =
         framebuffer_request.response->framebuffers[0];
-
     if (fb == NULL || fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
-        fb->bpp != 32 || fb->address == NULL ||
+        fb->bpp != 32U || fb->address == NULL ||
         fb->pitch < fb->width * sizeof(uint32_t)) {
         serial_write("[video] unsupported framebuffer layout\n");
         return;
@@ -77,28 +78,49 @@ static void draw_boot_screen(void)
 
     volatile uint32_t *pixels = fb->address;
     const uint64_t stride = fb->pitch / sizeof(uint32_t);
-
-    for (uint64_t y = 0; y < fb->height; ++y) {
-        for (uint64_t x = 0; x < fb->width; ++x) {
-            const uint8_t red = (uint8_t)(7 + (x * 7 / (fb->width + 1)));
-            const uint8_t green = (uint8_t)(18 + (y * 11 / (fb->height + 1)));
-            const uint8_t blue = (uint8_t)(31 + ((x + y) * 17 /
-                (fb->width + fb->height + 1)));
-
-            const uint32_t rmax = (1u << fb->red_mask_size) - 1u;
-            const uint32_t gmax = (1u << fb->green_mask_size) - 1u;
-            const uint32_t bmax = (1u << fb->blue_mask_size) - 1u;
-
+    for (uint64_t y = 0U; y < fb->height; ++y) {
+        for (uint64_t x = 0U; x < fb->width; ++x) {
+            const uint8_t red = (uint8_t)(7U + (x * 7U / (fb->width + 1U)));
+            const uint8_t green = (uint8_t)(18U + (y * 11U / (fb->height + 1U)));
+            const uint8_t blue = (uint8_t)(31U + ((x + y) * 17U /
+                (fb->width + fb->height + 1U)));
+            const uint32_t rmax = (1U << fb->red_mask_size) - 1U;
+            const uint32_t gmax = (1U << fb->green_mask_size) - 1U;
+            const uint32_t bmax = (1U << fb->blue_mask_size) - 1U;
             const uint32_t pixel =
-                (((uint32_t)red * rmax / 255u) << fb->red_mask_shift) |
-                (((uint32_t)green * gmax / 255u) << fb->green_mask_shift) |
-                (((uint32_t)blue * bmax / 255u) << fb->blue_mask_shift);
-
+                (((uint32_t)red * rmax / 255U) << fb->red_mask_shift) |
+                (((uint32_t)green * gmax / 255U) << fb->green_mask_shift) |
+                (((uint32_t)blue * bmax / 255U) << fb->blue_mask_shift);
             pixels[y * stride + x] = pixel;
         }
     }
-
     serial_write("[video] boot framebuffer painted\n");
+}
+
+static void initialize_desktop_state(void)
+{
+    DakDesktopBounds bounds = {0, 0, 1024U, 768U};
+
+    if (framebuffer_request.response != NULL &&
+        framebuffer_request.response->framebuffer_count > 0U &&
+        framebuffer_request.response->framebuffers != NULL) {
+        const struct limine_framebuffer *fb =
+            framebuffer_request.response->framebuffers[0];
+        if (fb != NULL && fb->width >= 320U && fb->width <= 16384U &&
+            fb->height >= 200U && fb->height <= 16384U) {
+            bounds.width = (uint32_t)fb->width;
+            bounds.height = (uint32_t)fb->height;
+        }
+    }
+
+    if (dak_desktop_core_init(&desktop_core, 1U, 1U, 4U, &bounds) !=
+        DAK_DESKTOP_OK) {
+        serial_write("[desktop-core] state initialization failed\\n");
+        return;
+    }
+
+    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\\n");
+    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
 }
 
 static void report_memory_map(void)
@@ -106,44 +128,152 @@ static void report_memory_map(void)
     if (memmap_request.response == NULL ||
         memmap_request.response->entries == NULL) {
         serial_write("[memory] memory map unavailable\n");
-        return;
+        return 0U;
     }
 
     const struct limine_memmap_response *map = memmap_request.response;
-    uint64_t usable_bytes = 0;
-
+    uint64_t usable_bytes = 0U;
     serial_write("[memory] entries: ");
     serial_write_dec(map->entry_count);
     serial_write("\n");
 
-    for (uint64_t i = 0; i < map->entry_count; ++i) {
+    for (uint64_t i = 0U; i < map->entry_count; ++i) {
         const struct limine_memmap_entry *entry = map->entries[i];
-
         if (entry != NULL && entry->type == LIMINE_MEMMAP_USABLE &&
-            UINT64_MAX - usable_bytes >= entry->length) {
+            UINT64_MAX - usable_bytes >= entry->length)
             usable_bytes += entry->length;
-        }
     }
 
     serial_write("[memory] usable bytes: ");
     serial_write_dec(usable_bytes);
     serial_write("\n");
+    return usable_bytes;
+}
+
+static void initialize_resource_governor(uint64_t usable_memory_bytes)
+{
+    static DakResourceGovernor governor;
+    DakResourceSample sample;
+    DakResourceDecision decision;
+
+    /* Initialize every field explicitly: this image has no hosted C runtime. */
+    sample.observed_at_ns = 0U;
+    sample.metrics_present = 0U;
+    sample.known_subsystems = 0U;
+    sample.present_subsystems = 0U;
+    sample.memory_total_bytes = 0U;
+    sample.memory_available_bytes = 0U;
+    sample.memory_psi_some_bps = 0U;
+    sample.memory_psi_full_bps = 0U;
+    sample.cpu_utilization_bps = 0U;
+    sample.cpu_psi_some_bps = 0U;
+    sample.io_psi_some_bps = 0U;
+    sample.io_psi_full_bps = 0U;
+    sample.online_cpu_count = 0U;
+    sample.runnable_threads = 0U;
+    sample.temperature_millicelsius = 0;
+    sample.thermal_limit_millicelsius = 0;
+    sample.battery_percent = 0U;
+
+    const DakResourceStatus init_status = dak_resource_governor_init(&governor, NULL);
+    if (init_status != DAK_RESOURCE_OK) {
+        serial_write("[resource] policy initialization failed: ");
+        serial_write(dak_resource_status_name(init_status));
+        serial_write("\n");
+        return;
+    }
+
+    if (usable_memory_bytes != 0U) {
+        sample.metrics_present = DAK_METRIC_MEMORY_CAPACITY;
+        sample.memory_total_bytes = usable_memory_bytes;
+    }
+
+    /* These providers are not implemented by the current Stage 1 kernel. */
+    sample.known_subsystems =
+        DAK_SUBSYSTEM_STORAGE | DAK_SUBSYSTEM_NETWORK | DAK_SUBSYSTEM_GPU |
+        DAK_SUBSYSTEM_SWAP | DAK_SUBSYSTEM_RTC | DAK_SUBSYSTEM_MONOTONIC_CLOCK |
+        DAK_SUBSYSTEM_SERVICE_SUPERVISOR;
+    /* Leave virtualization unknown until CPUID and a qualified adapter probe it. */
+
+    sample.known_subsystems |= DAK_SUBSYSTEM_DISPLAY;
+    if (framebuffer_request.response != NULL) {
+        if (framebuffer_request.response->framebuffer_count != 0U &&
+            framebuffer_request.response->framebuffers != NULL &&
+            framebuffer_request.response->framebuffers[0] != NULL)
+            sample.present_subsystems |= DAK_SUBSYSTEM_DISPLAY;
+    }
+
+    const DakResourceStatus status =
+        dak_resource_governor_evaluate(&governor, &sample, &decision);
+    if (status != DAK_RESOURCE_OK) {
+        serial_write("[resource] boot sample rejected: ");
+        serial_write(dak_resource_status_name(status));
+        serial_write("\n");
+        return;
+    }
+
+    serial_write("[resource] adaptive policy core initialized; device enforcement pending\n");
+    if (usable_memory_bytes != 0U) {
+        serial_write("[resource] RAM watermarks min/low/high: ");
+        serial_write_dec(decision.memory_min_bytes);
+        serial_write("/");
+        serial_write_dec(decision.memory_low_bytes);
+        serial_write("/");
+        serial_write_dec(decision.memory_high_bytes);
+        serial_write(" bytes (bootloader usable-memory capacity)\n");
+    }
+
+    if ((decision.actions & DAK_ACTION_BOUNDED_RAM_LOGS) != 0U)
+        serial_write("[resource] policy: bounded RAM logs; persistent storage unavailable\n");
+    if ((decision.actions & DAK_ACTION_NO_SWAP_PAGEOUT) != 0U)
+        serial_write("[resource] policy: no swap page-out; reclaim/compression/containment path\n");
+    if ((decision.actions & DAK_ACTION_LOCAL_IPC_ONLY) != 0U)
+        serial_write("[resource] policy: local IPC and bounded store-and-forward queues\n");
+    if ((decision.actions & DAK_ACTION_DEFER_WALLCLOCK_TASKS) != 0U)
+        serial_write("[resource] policy: defer wall-clock tasks until a trusted clock exists\n");
+    if ((decision.actions & DAK_ACTION_ON_DEMAND_SERVICES) != 0U)
+        serial_write("[resource] policy: services must be activated on demand\n");
+    if ((decision.actions & DAK_ACTION_SOFTWARE_RENDER) != 0U)
+        serial_write("[resource] policy: software rendering fallback selected\n");
+    if ((decision.actions & DAK_ACTION_SOFTWARE_ISOLATION) != 0U)
+        serial_write("[resource] policy: software isolation fallback selected\n");
 }
 
 _Noreturn void kmain(void)
 {
+    uint64_t trace_time = 1u;
     serial_init();
+    duck_boot_trace_init(&boot_trace);
+    duck_device_registry_init(&device_registry);
+    record_boot("kernel", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "early kernel entry reached");
+
     duckos_kernel_security_init();
-    serial_write("\nDuckOS kernel bring-up\n");
+    serial_write("\nDAK kernel bring-up\n");
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
-    if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
-        serial_write("[boot] unsupported Limine base revision\n");
+    if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
+        serial_write("[desktop] Reaper service router initialisation failed\n");
         halt_forever();
     }
+    serial_write("[desktop] Reaper kernel router v1 ready; feature IDs: ");
+    serial_write_dec(dak_desktop_feature_count());
+    serial_write("; registered native providers: ");
+    serial_write_dec(dak_desktop_registry_provider_count(&desktop_services));
+    serial_write("\n");
 
+    if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
+        serial_write("[boot] unsupported Limine base revision\n");
+        record_boot("limine", DUCK_BOOT_FAILED, DUCK_BOOT_FATAL, trace_time++,
+                    "unsupported base revision");
+        record_boot("kernel", DUCK_BOOT_FAILED, DUCK_BOOT_FATAL, trace_time++,
+                    "boot halted before platform initialization");
+        halt_forever();
+    }
     serial_write("[boot] Limine protocol revision accepted\n");
+    record_boot("limine", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "protocol revision accepted");
 
     if (bootloader_request.response != NULL) {
         serial_write("[boot] loader: ");
@@ -157,38 +287,72 @@ _Noreturn void kmain(void)
         serial_write("[memory] HHDM offset: ");
         serial_write_hex(hhdm_request.response->offset);
         serial_write("\n");
+        record_boot("hhdm", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                    "higher-half direct map supplied");
+        record_boot("hhdm", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                    "HHDM offset captured");
+    } else {
+        record_boot("hhdm", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING, trace_time++,
+                    "bootloader did not supply an HHDM response");
     }
 
+    record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "reading physical memory map");
     report_memory_map();
+    if (memmap_request.response != NULL &&
+        memmap_request.response->entries != NULL) {
+        record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                    "memory map inspected");
+    } else {
+        record_boot("memory-map", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR, trace_time++,
+                    "memory map unavailable");
+    }
 
+    record_boot("initramfs", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "checking boot archive presence");
     if (module_request.response != NULL) {
         const struct limine_module_response *modules = module_request.response;
         serial_write("[initramfs] boot modules: ");
         serial_write_dec(modules->module_count);
         serial_write("\n");
 
-        if (modules->module_count > 0 && modules->modules != NULL &&
+        if (modules->module_count > 0U && modules->modules != NULL &&
             modules->modules[0] != NULL) {
             const struct limine_file *archive = modules->modules[0];
-            uint64_t entry_count = 0;
-
+            uint64_t entry_count = 0u;
             if (archive->address != NULL &&
                 initramfs_validate(archive->address, archive->size, &entry_count)) {
                 serial_write("[initramfs] newc archive validated; entries: ");
                 serial_write_dec(entry_count);
                 serial_write("\n");
+                record_boot("initramfs", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
+                            trace_time++, "newc archive validated");
             } else {
                 serial_write("[initramfs] first module is not a valid newc archive\n");
+                record_boot("initramfs", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR,
+                            trace_time++, "first boot module failed archive validation");
             }
         } else {
             serial_write("[initramfs] module list is empty\n");
+            record_boot("initramfs", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
+                        trace_time++, "module response contains no modules");
         }
     } else {
         serial_write("[initramfs] no boot modules supplied\n");
+        record_boot("initramfs", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
+                    trace_time++, "no initramfs module supplied");
     }
 
     draw_boot_screen();
+    initialize_desktop_state();
 
+    record_boot("device-registry", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "fixed-capacity device registry initialized");
+    record_boot("device-registry", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "device registry ready for platform enumeration");
+
+    record_boot("early-kernel", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "early kernel stage complete");
     serial_write("[boot] early kernel stage complete; scheduler and userspace are not implemented yet\n");
     halt_forever();
 }
