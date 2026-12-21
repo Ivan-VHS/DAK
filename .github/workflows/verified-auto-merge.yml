@@ -12,12 +12,17 @@ on:
       - ".github/auto-merge-omega*"
       - ".github/AUTO_MERGE_OMEGA.md"
       - ".github/dependabot.yml"
-      - ".github/scripts/validate_automation_contract.py"
+      - ".github/scripts/validate_automation_contract.sh"
+      - ".github/workflows/automation-contract.yml"
       - ".github/workflows/**"
+
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
   workflow_run:
     workflows:
-      - "DuckOS CI"
+      - "Dak CI"
       - "Repository completeness gate"
       - "Repository automation contract"
       - "Workflow Static Analysis"
@@ -70,14 +75,13 @@ jobs:
     timeout-minutes: 25
     permissions:
       actions: read
-      checks: write
       contents: write
       pull-requests: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-      REQUIRED_WORKFLOWS: '["Dak CI","Dak bootstrap validation","CodeQL","Repository completeness gate","Reaper contract tests","Reaper system platform contracts","System capability profile","Prose quality"]'
+      REQUIRED_WORKFLOWS: '["Repository completeness gate","Repository automation contract","Workflow Static Analysis","Automatic Copilot code review","Reaper contract tests","Native kernel contract and boot ISO evidence","DAK Native Static Analysis"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

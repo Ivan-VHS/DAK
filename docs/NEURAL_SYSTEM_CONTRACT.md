@@ -15,11 +15,11 @@
 
 ## Роль репозитория
 
-**Роль:** Ecosystem neural-architecture coordinator and Duck OS integration authority.
+**Роль:** Ecosystem neural-architecture coordinator and DAK integration authority.
 
-**Предметная область:** Duck OS user-space services, process isolation, event orchestration, system capability contracts and cross-repository integration.
+**Предметная область:** DAK user-space services, process isolation, event orchestration, system capability contracts and cross-repository integration.
 
-**Технологическая граница:** Reaper-native system integration for Duck OS; versioned JSON contracts; isolated user-space execution only.
+**Технологическая граница:** Reaper-native system integration for DAK; versioned JSON contracts; isolated user-space execution only.
 
 ### Запланированные основные профили
 
@@ -61,15 +61,15 @@
 ## Обязанности и границы
 
 - Own the canonical twenty-profile catalogue and shared neural-contract vocabulary for the Ivan-VHS ecosystem.
-- Define Duck OS service boundaries, process isolation, permission checks and explicit resource budgets for any future model runtime.
+- Define DAK service boundaries, process isolation, permission checks and explicit resource budgets for any future model runtime.
 - Coordinate versioned adapters between Reaper, Pytyliki, OPlague and VentuSample without introducing a mandatory central inference dependency.
-- Keep future inference in isolated user space; neural execution must never be placed inside the Duck kernel.
+- Keep future inference in isolated user space; neural execution must never be placed inside the DAK kernel.
 
 ### Явные ограничения
 
 - No neural execution, training, model download or network telemetry is enabled by this contract.
 - No kernel, driver, firmware or system configuration is modified by a model result.
-- Duck OS native system code is not moved to Python, and no hidden external runtime is introduced.
+- DAK native system code is not moved to Python, and no hidden external runtime is introduced.
 
 ## Общий нейроконтракт
 
@@ -104,7 +104,7 @@
 ## Предлагаемые межрепозиторные интерфейсы
 
 - `dak.neural-catalog.v1` — предоставляет (план): Canonical ecosystem profile catalogue and contract vocabulary.
-- `duck.neural-service-boundary.v1` — предоставляет (план): Proposed isolated user-space service envelope with explicit permissions and budgets.
+- `DAK.neural-service-boundary.v1` — предоставляет (план): Proposed isolated user-space service envelope with explicit permissions and budgets.
 - `federation.neural-result.v1` — предоставляет (план): Proposed versioned result envelope for peer adapters.
 - `reaper.neural-typed-ir.v1` — потребляет (план): Future typed request and result representation owned by Reaper.
 - `pytyliki.neural-validation.v1` — потребляет (план): Future deterministic contract and numerical validation adapter.
@@ -121,7 +121,7 @@
 - Обучение и инференс отключены до утверждения задачи, датасета, прав, runtime и бюджетов.
 - Результат модели не исполняет системные действия напрямую.
 - Изменение модели, датасета, контракта или runtime требует feature-ветки, проверок, человеческого review и плана отката.
-- Для DAK/Duck OS любое будущее исполнение модели должно находиться в изолированном пользовательском процессе, не в ядре.
+- Для DAK/DAK любое будущее исполнение модели должно находиться в изолированном пользовательском процессе, не в ядре.
 
 ## Обязательные ворота качества
 
