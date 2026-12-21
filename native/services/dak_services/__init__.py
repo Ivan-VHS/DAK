@@ -1,3 +1,5 @@
-"""DAK user-space services."""
+"""DAK canonical import namespace for native user-space services."""
 
-__version__ = "0.2.0"
+from duckos_services import __version__
+
+__all__ = ["__version__"]

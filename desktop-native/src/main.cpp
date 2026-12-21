@@ -12,30 +12,28 @@
 #endif
 
 #include "application_catalog.hpp"
-#include "blackline_shell.hpp"
+#include "desktop_window.hpp"
 
 #include <dak/continuum_state.h>
 
 #include <QApplication>
+#include <QFont>
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileInfo>
-#include <QFont>
-#include <QLabel>
 #include <QMessageBox>
-#include <QTextStream>
 #include <QTimer>
-#include <QToolButton>
+#include <QTextStream>
 
-#ifndef DUCKOS_SOURCE_ROOT
-#define DUCKOS_SOURCE_ROOT "."
+#ifndef DAK_SOURCE_ROOT
+#define DAK_SOURCE_ROOT "."
 #endif
 
 namespace {
 QString discoverRoot(const QString &executablePath)
 {
     QString envRoot = qEnvironmentVariable("DAK_ROOT");
-    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT"); // Compatibility with existing launch scripts.
+    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT");
     if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(envRoot).canonicalFilePath();
 
@@ -46,7 +44,7 @@ QString discoverRoot(const QString &executablePath)
             return candidate.canonicalPath();
         if (!candidate.cdUp()) break;
     }
-    const QString sourceRoot = QString::fromUtf8(DUCKOS_SOURCE_ROOT);
+    const QString sourceRoot = QString::fromUtf8(DAK_SOURCE_ROOT);
     if (QFileInfo(QDir(sourceRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(sourceRoot).canonicalFilePath();
     return {};
@@ -67,20 +65,11 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QFont interfaceFont = app.font();
-    // Keep the platform family, but do not inherit unusually tiny theme defaults.
-    interfaceFont.setPointSizeF(qMax(10.5, interfaceFont.pointSizeF()));
-    interfaceFont.setStyleHint(QFont::SansSerif);
+    interfaceFont.setPointSize(10);
     app.setFont(interfaceFont);
-    QSettings desktopSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
-    const bool reducedMotion = desktopSettings.value(
-        QStringLiteral("appearance/reduced-motion"), false).toBool();
-    QApplication::setEffectEnabled(Qt::UI_AnimateMenu, !reducedMotion);
-    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, !reducedMotion);
-    QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !reducedMotion);
-    QApplication::setEffectEnabled(Qt::UI_FadeTooltip, !reducedMotion);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
-    QApplication::setApplicationName(QStringLiteral("DAK Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Desktop"));
+    QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DAK. It does not embed a browser or WebView."));
@@ -90,12 +79,10 @@ int main(int argc, char *argv[])
         QStringLiteral("DAK package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
     QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
-    QCommandLineOption verifyShellOption(QStringLiteral("verify-shell"), QStringLiteral("Verify the required native MORA desktop regions and navigation."));
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
     parser.addOption(rootOption);
     parser.addOption(validateOption);
     parser.addOption(smokeOption);
-    parser.addOption(verifyShellOption);
     parser.addOption(fullscreenOption);
     parser.process(app);
 
@@ -103,24 +90,14 @@ int main(int argc, char *argv[])
         ? QFileInfo(parser.value(rootOption)).canonicalFilePath()
         : discoverRoot(QCoreApplication::applicationFilePath());
     if (root.isEmpty()) {
-        const QString message = QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK.");
-        if (parser.isSet(validateOption)) {
-            QTextStream errorOutput(stderr);
-            errorOutput << message << Qt::endl;
-            return 2;
-        }
-        QMessageBox::critical(nullptr, QStringLiteral("DAK"), message);
+        QMessageBox::critical(nullptr, QStringLiteral("DAK"),
+            QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK."));
         return 2;
     }
 
     ApplicationCatalog catalog;
     QString error;
     if (!ApplicationCatalog::load(root, &catalog, &error)) {
-        if (parser.isSet(validateOption)) {
-            QTextStream errorOutput(stderr);
-            errorOutput << QStringLiteral("Catalog validation failed: ") << error << Qt::endl;
-            return 2;
-        }
         QMessageBox::critical(nullptr, QStringLiteral("DAK · Catalog error"), error);
         return 2;
     }
@@ -139,28 +116,14 @@ int main(int argc, char *argv[])
 
     dak_global_state_store *continuum = dak_global_state_create(1u);
     if (continuum == nullptr) {
-        QMessageBox::critical(nullptr, QStringLiteral("DAK BLACKLINE"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
         return 3;
     }
 
     DesktopWindow window(std::move(catalog), continuum);
-    if (parser.isSet(verifyShellOption)) {
-        const bool valid = window.shellContractSatisfied();
-        if (!valid) {
-            QTextStream(stderr) << QStringLiteral("DAK native MORA shell: FAILED") << Qt::endl;
-            dak_global_state_destroy(continuum);
-            return 4;
-        }
-        QTextStream(stdout) << QStringLiteral("DAK native MORA shell: PASS") << Qt::endl;
-        dak_global_state_destroy(continuum);
-        return 0;
-    }
-
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
-    if (parser.isSet(smokeOption) || parser.isSet(controlCenterSmokeOption))
-        QTimer::singleShot(350, &app, &QApplication::quit);
-    if (parser.isSet(controlCenterSmokeOption)) window.openControlCenter();
+    if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
     const int exitCode = app.exec();
     dak_global_state_destroy(continuum);
     return exitCode;

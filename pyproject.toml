@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dak-build-tools"
 version = "0.2.0"
-description = "DAK image, driver ABI and Windows-compatibility inspection tools."
+description = "Dak image, driver ABI and Windows-compatibility inspection tools."
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
@@ -18,15 +18,15 @@ macos-native = ["pyobjc-framework-Cocoa>=10; platform_system == 'Darwin'"]
 native-ffi = ["cffi>=1.16"]
 
 [project.scripts]
-dak = "dakos.cli:main"
-dak-vm = "dak.vm:main"
+dak = "dak.cli:main"
+# Transitional CLI alias for existing scripts.
+dakos = "dakos.cli:main"
 dak-digital-necropolis = "dak.digital_necropolis.cli:main"
 dak-lco = "dak.life_continuity.cli:main"
 dak-evidence-submit = "dak.ecosystem.client:main"
-dak-app = "dak.packages.app_install:main"
 
 [tool.setuptools.packages.find]
-include = ["dak*", "tools", "tools.compat", "tools.compat.dak*"]
+include = ["dak*", "dakos*"]
 
 [tool.setuptools.package-data]
-"tools.compat.dak.gaming" = ["game-performance-rules.v1.json"]
+"dakos.gaming" = ["game-performance-rules.v1.json"]

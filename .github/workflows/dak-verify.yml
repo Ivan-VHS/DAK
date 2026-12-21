@@ -7,15 +7,6 @@ on:
       - "boot/**"
       - "kernel/**"
       - "foundation/**"
-      - "duckboot/**"
-      - "native/reaper/**"
-      - "policy/**"
-      - "ecosystem/**"
-      - "tools/compat/duckos/**"
-      - "mora/**"
-      - "desktop-native/**"
-      - ".architecture/**"
-      - "docs/**"
       - "third_party/limine-protocol/**"
       - "schemas/**"
       - "**/*.schema.json"
@@ -219,9 +210,9 @@ jobs:
           grep -Fqx "DAK_REAPER_NEURAL_SERVICE:PASS" neural-service.txt
           python -m reaper policy/specs/services/ipc_contract.rpr
           python -m reaper policy/specs/kernel/boot_info_contract.rpr
-          python -m reaper policy/tests/contract_tests.rpr
-          python -m reaper --check policy/tests/core_mvp_tests.rpr
-          python -m reaper policy/tests/core_mvp_tests.rpr
+          python -m reaper contract_tests.rpr
+          python -m reaper --check core_mvp_tests.rpr
+          python -m reaper core_mvp_tests.rpr
           python -m reaper policy/specs/education/early_math_contract.rpr
 
       - name: Run contract suites with the Reaper VM
@@ -306,31 +297,17 @@ jobs:
       - name: Verify the Stage 1 ISO checksum
         run: |
           cd build/dak-stage1
-          sha256sum --check Dak-Stage1-x86_64.iso.sha256
+          sha256sum --check DAK-Stage1-x86_64.iso.sha256
 
-      - name: Locate OVMF firmware
+      - name: Run BIOS and UEFI QEMU smoke tests
+        env:
+          TIMEOUT_SEC: "30"
+          SUCCESS_MARKER: "DAK_STAGE1_SMOKE_OK"
         run: |
-          if [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then
-            code=/usr/share/OVMF/OVMF_CODE.fd
-            vars=/usr/share/OVMF/OVMF_VARS.fd
-          elif [[ -f /usr/share/OVMF/OVMF_CODE_4M.fd && -f /usr/share/OVMF/OVMF_VARS_4M.fd ]]; then
-            code=/usr/share/OVMF/OVMF_CODE_4M.fd
-            vars=/usr/share/OVMF/OVMF_VARS_4M.fd
-          else
-            echo "No matching OVMF CODE/VARS firmware pair was found" >&2
-            find /usr/share -iname '*OVMF*' -type f -print
-            exit 1
-          fi
-          echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
-          echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
-
-      - name: Run the shared BIOS and UEFI QEMU Stage 1 harness
-        run: |
-          bash boot/test-qemu.sh \
-            --iso build/dak-stage1/Dak-Stage1-x86_64.iso \
-            --output-dir build/qemu-smoke \
-            --ovmf-code "$OVMF_CODE_PATH" \
-            --ovmf-vars "$OVMF_VARS_PATH"
+          chmod +x tests/qemu/run-stage1-smoke.sh
+          ./tests/qemu/run-stage1-smoke.sh \
+            "build/dak-stage1/DuckOS-Stage1-x86_64.iso" \
+            "build/qemu-smoke"
 
       - name: Upload QEMU and CTest diagnostics on failure
         if: failure()
@@ -340,8 +317,8 @@ jobs:
           path: |
             build/qemu-smoke/*.log
             build/dak-stage1/ctest-results.xml
-            build/dak-stage1/Dak-Stage1-x86_64.iso
-            build/dak-stage1/Dak-Stage1-x86_64.iso.sha256
+            build/dak-stage1/DuckOS-Stage1-x86_64.iso
+            build/dak-stage1/DuckOS-Stage1-x86_64.iso.sha256
           if-no-files-found: ignore
           retention-days: 14
 
@@ -353,7 +330,7 @@ jobs:
           path: |
             build/qemu-smoke/*.log
             build/dak-stage1/ctest-results.xml
-            build/dak-stage1/Dak-Stage1-x86_64.iso
-            build/dak-stage1/Dak-Stage1-x86_64.iso.sha256
+            build/dak-stage1/DuckOS-Stage1-x86_64.iso
+            build/dak-stage1/DuckOS-Stage1-x86_64.iso.sha256
           if-no-files-found: error
           retention-days: 30

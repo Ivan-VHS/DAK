@@ -1,6 +1,6 @@
 # DAK
 
-> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
 **Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
 
@@ -30,37 +30,21 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a DAK kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
 
 
-## IVHS application installation
+## System surfaces
 
-DAK includes a user-space application broker for verified IVHS releases. It is separate from the AUR A/B system-image updater. The broker requires the C11 native admission library, a GitHub artifact attestation for the exact publishing repository, and explicit user approval before installing an immutable version.
-
-- [DAK IVHS application broker](docs/IVHS_APP_INSTALLER_V1.md)
-- Build policy: `cmake -S native/pkg -B build/app-policy -DBUILD_TESTING=ON`
-- CLI: `dak-app install`, `list`, `verify`, `rollback`, `launch`
-- MORA discovers verified installed packages and asks before launching them.
-
-Only applications with a matching build, smoke test and provenance attestation are supported on a platform. macOS CI attestation is not Apple Developer ID signing or notarization.
-
-## IVHS application installation
-
-DAK includes a user-space application broker for verified IVHS releases. It is separate from the AUR A/B system-image updater. The broker requires the C11 native admission library, a GitHub artifact attestation for the exact publishing repository, and explicit user approval before installing an immutable version.
-
-- [DAK IVHS application broker](docs/IVHS_APP_INSTALLER_V1.md)
-- Build policy: `cmake -S native/pkg -B build/app-policy -DBUILD_TESTING=ON`
-- CLI: `dak-app install`, `list`, `verify`, `rollback`, `launch`
-- MORA discovers verified installed packages and asks before launching them.
-
-Only applications with a matching build, smoke test and provenance attestation are supported on a platform. macOS CI attestation is not Apple Developer ID signing or notarization.
-
-## System surfaces| Layer | Current scope | Boundary |
+| Layer | Current scope | Boundary |
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| DuckID identity platform | Independent local Duck profile and loopback OIDC authority, per-app SSO/PKCE, Ed25519/JWKS signing, rotating sessions, GitHub App/OAuth and generic external OIDC federation | Host-side identity service; does not replace OS account authentication or create a public identity service |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
-| Reaper system manager | Generation-aware process registry, DABI64 spawn/wait/signal requests, signed static-ELF launch admission, service supervision and kernel/CPU gates | Policy and request composition are implemented; privileged process loading, DABI64 dispatch and Ring 3 return still require native adapters — [details](docs/SYSTEM_MANAGER_V1.md) |
+
+## Canonical product identity
+
+The operating system's only product name is **DAK**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
 
 ## Architecture
 
@@ -145,6 +129,8 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 
 | Path | Responsibility |
 |---|---|
+| projects/duckid/ | Separate DuckID identity authority, app registry, OIDC federation, OS-backed credential vault and Git helper |
+| native/services/ | DAK user-space services, including the separate DuckID integration bridge |
 | kernel/ | Early kernel source and boot path |
 | foundation/ | Boot metadata and low-level contracts |
 | native/ | Native kernel, initramfs, platform services and utilities |

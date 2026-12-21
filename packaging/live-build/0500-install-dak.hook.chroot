@@ -2,6 +2,10 @@
 set -eu
 
 SOURCE=/usr/share/dak/source
+if [ ! -d "$SOURCE" ]; then
+    # Read-only compatibility fallback for older source overlays.
+    SOURCE=/usr/share/duckos/source
+fi
 BUILD=/tmp/dak-native-build
 
 if [ ! -d "$SOURCE/dak" ] || [ ! -d "$SOURCE/mora" ]; then
@@ -17,6 +21,11 @@ python3 -m pip install --break-system-packages --no-deps "$SOURCE"
 install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
 cp -a "$SOURCE/docs/." /usr/share/dak/docs/
+
+# Preserve existing local service policy/credentials when upgrading an old image.
+if [ -d /etc/duckos ] && [ ! -e /etc/dak/host-policy.json ]; then
+    cp -an /etc/duckos/. /etc/dak/
+fi
 
 install -D -m 0755 "$SOURCE/packaging/live-build/dak-session" /usr/bin/dak-session
 install -D -m 0644 "$SOURCE/packaging/live-build/dak.desktop" /usr/share/xsessions/dak.desktop
