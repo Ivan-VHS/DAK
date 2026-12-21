@@ -172,16 +172,8 @@ The peer projects remain separate repositories with independent ownership, licen
 - [Mobile shell](mobile-dak/README.md)
 - [Release edition](docs/RELEASE_EDITION.md)
 
-The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
+DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
-## License and legal status
+## Sovereign repository operations
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
-
-## Ecosystem mesh
-
-This repository participates in the reciprocal [Ivan-VHS eight-repository mesh](docs/IVAN_VHS_EIGHT_REPOSITORY_MESH_V1.md). The local peer profile defines its exports, imports and boundaries; runtime integration is claimed only after pair-level verification.
-
-## Connection FG
-
-[Connection FG Framework v1](docs/CONNECTION_FG_FRAMEWORK_V1.md) adds a pure typed-port connection planner with version, capability and payload validation. It complements `federation/integration-graph.v1.json`; it does not execute services or grant kernel capabilities.
+See [Sovereign repository operations](.ivhs/README.md) for origin auditing, verified offline Git bundles, guarded internal mirroring, and Forgejo migration procedures.
