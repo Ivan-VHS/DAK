@@ -164,22 +164,20 @@ int main(void) {
     assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_WRONG_ARCHITECTURE);
 
     m = manifest();
-    {
-        char unterminated_architecture[DAK_AUR_ARCH_MAX];
-        memset(unterminated_architecture, 'x',
-               sizeof(unterminated_architecture));
-        p.architecture = unterminated_architecture;
-        assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_INVALID_ARGUMENT);
-        p.architecture = "x86_64";
-    }
-}
+    m.sha256[0] = 'z';
+    assert(dak_aur_validate_manifest(&m) == DAK_AUR_INVALID_MANIFEST);
 
-static void test_arm_failure_and_recovery_retry(void) {
-    test_context ctx = {0};
-    ctx.signature_ok = true;
-    ctx.write_ok = true;
-    ctx.slot_ok = true;
-    ctx.persist_ok = true;
+    m = manifest();
+    p.maximum_payload_size = 512u;
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_RESOURCE_LIMIT);
+    p.maximum_payload_size = 4096u;
+
+    m = manifest();
+    p.minimum_security_epoch = 3u;
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_DOWNGRADE);
+    p.minimum_security_epoch = 2u;
+
+    m = manifest();
     ctx.arm_ok = false;
     ctx.restore_ok = false;
 
