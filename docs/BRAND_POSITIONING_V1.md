@@ -51,6 +51,14 @@ Use **Duck** as the public product name. In category-sensitive contexts, pair it
 
 Use the established Duck/Mora identity: near-black and white structural surfaces with Duck yellow as the primary accent. Preserve the canonical local design tokens in the DAK design system; do not introduce a competing palette or remote-loaded brand assets. The voice is calm, technically confident and explicit about what is implemented versus planned.
 
+## Imperial Noir & Glass visual extension
+
+The supplied portrait media-detail reference strengthens the existing Duck/Mora visual identity through material treatment and information hierarchy; it does not establish a second product palette. Keep the canonical near-black workspace, white information and Duck yellow (#FFD700) for primary action, focus and selection. Add only restrained graphite/acrylic planes, fine neutral metal edges and a local gold glint on the active surface. Parent-brand colours, Duck mark and naming remain unchanged.
+
+Use the reference's structure where it fits a real task: persistent context bar, one dominant workspace, compact metadata, labelled actions beside the selected object and a related-items list. A media preview and transport strip are allowed only for a real media task with a real provider of playback/time/progress state. Desktop shell navigation remains the existing rail/dock; portrait layouts may use a bottom bar where it improves touch navigation.
+
+Glass is limited to transient shell chrome, a context bar and compact non-critical cards. Keep kernel logs, boot evidence, policy tables, hardware information and precision controls opaque. Use no more than two translucent planes; provide a solid fallback for hosts without native backdrop material. Gold progress or status indicators must reflect real task state, never decoration or fabricated boot/device telemetry. Keep the shell's fixed black/white/yellow identity and the kernel/host/browser-preview boundary explicit.
+
 ## Promotion sequence
 
 - Publish an annotated QEMU BIOS/UEFI Stage 1 boot walkthrough with exact build inputs.

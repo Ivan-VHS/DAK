@@ -24,13 +24,13 @@
       "const": "Ivan-VHS"
     },
     "integration_host": {
-      "const": "Dak"
+      "const": "DAKOS"
     },
     "checkout_strategy": {
       "const": "git-submodules"
     },
     "projects_root": {
-      "const": "projects"
+      "const": "ecosystem"
     },
     "repositories": {
       "type": "array",
@@ -56,7 +56,9 @@
           "optional_dependencies",
           "integration_status",
           "auto_build",
-          "auto_execute"
+          "auto_execute",
+          "mirror_path",
+          "mirror_pinned_commit"
         ],
         "properties": {
           "id": {
@@ -73,7 +75,7 @@
           },
           "path": {
             "type": "string",
-            "pattern": "^projects/[a-z][a-z0-9-]*$"
+            "pattern": "^ecosystem/[A-Z][A-Za-z0-9-]*$"
           },
           "default_branch": {
             "const": "main"
@@ -126,7 +128,8 @@
           "integration_status": {
             "enum": [
               "source-pinned-only",
-              "native-workbench"
+              "native-workbench",
+              "host-tool-package"
             ]
           },
           "auto_build": {
@@ -134,6 +137,14 @@
           },
           "auto_execute": {
             "const": false
+          },
+          "mirror_path": {
+            "type": "string",
+            "pattern": "^federation/[A-Z][A-Za-z0-9-]*$"
+          },
+          "mirror_pinned_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
           }
         },
         "additionalProperties": false
