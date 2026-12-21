@@ -388,8 +388,11 @@ endif()
 
 include(CTest)
 
-# Potreby deterministic round director and bounded RNG contracts.
-add_subdirectory(projects/potreby)
+# Gaming placement and energy measurement primitives (C11).
+add_subdirectory(native/gaming)
+
+# Kernel scheduler with topology-sized CPU sets and sparse logical-ID mapping.
+add_subdirectory(kernel/processor)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)

@@ -231,7 +231,7 @@ class Lexer:
     def _operator_or_punctuation(self) -> None:
         start_line, start_column = self.line, self.column
         triplet = self.source[self.index:self.index + 3]
-        # Keep a catalogue lexeme from swallowing a closing delimiter (e.g. []]).
+        # Do not let catalogue tokens swallow a list/call/block terminator.
         if token_is_reserved(triplet) and self._triplet_is_balanced_delimiters(triplet):
             for _ in range(3):
                 self._advance()
