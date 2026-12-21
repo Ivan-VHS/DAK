@@ -80,6 +80,14 @@ def validate_manifest(data: Any) -> list[str]:
             parsed = PurePosixPath(path)
             if parsed.is_absolute() or ".." in parsed.parts or "\\" in path:
                 errors.append(f"{project_id}: submodule path is not safe relative text")
+        expected_mirror = f"federation/{repository_name}"
+        mirror_path = item.get("mirror_path")
+        if mirror_path != expected_mirror or mirror_path in seen_paths:
+            errors.append(f"{project_id}: mirror_path must be {expected_mirror}")
+        else:
+            seen_paths.add(mirror_path)
+        if not isinstance(item.get("mirror_pinned_commit"), str) or not PIN.fullmatch(item["mirror_pinned_commit"]):
+            errors.append(f"{project_id}: mirror_pinned_commit must be a 40-character lowercase Git SHA")
 
         expected_overlay = expected[3] if expected else ""
         overlay_path = item.get("overlay_path")
@@ -213,9 +221,12 @@ def validate_gitmodules(root: Path, projects: Sequence[Mapping[str, Any]]) -> li
     except FederationError as error:
         return [str(error)]
     errors = []
-    expected = {item["path"]: item for item in projects}
+    expected: dict[str, Mapping[str, Any]] = {}
+    for project in projects:
+        expected[project["path"]] = project
+        expected[project["mirror_path"]] = project
     if set(found) != set(expected):
-        errors.append(".gitmodules entries do not exactly match the pinned repository registry")
+        errors.append(".gitmodules entries do not exactly match the primary and mirror repository registry")
     for project_path, project in expected.items():
         entry = found.get(project_path)
         if entry is None:

@@ -1,7 +1,23 @@
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef WINVER
+#define WINVER 0x0A00
+#endif
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
+#include <windows.h>
+#endif
+
 #include "application_catalog.hpp"
 #include "desktop_window.hpp"
 
+#include <dak/continuum_state.h>
+
 #include <QApplication>
+#include <QFont>
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileInfo>
@@ -36,17 +52,30 @@ QString discoverRoot(const QString &executablePath)
 
 int main(int argc, char *argv[])
 {
+#ifdef _WIN32
+    // Establish Per-Monitor-V2 awareness before Qt creates QApplication or
+    // any native HWND. Access denied can mean an executable manifest already
+    // selected the process context; the live-window test verifies the result.
+    if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
+        && GetLastError() != ERROR_ACCESS_DENIED) {
+        return 10;
+    }
+#endif
+
     QApplication app(argc, argv);
+    QFont interfaceFont = app.font();
+    interfaceFont.setPointSize(10);
+    app.setFont(interfaceFont);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
-    QApplication::setApplicationName(QStringLiteral("DuckOS Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("DuckOS · Native Desktop"));
+    QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DuckOS. It does not embed a browser or WebView."));
+    parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DAK. It does not embed a browser or WebView."));
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption rootOption({QStringLiteral("r"), QStringLiteral("root")},
-        QStringLiteral("DuckOS package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
+        QStringLiteral("DAK package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
     QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
@@ -60,20 +89,20 @@ int main(int argc, char *argv[])
         ? QFileInfo(parser.value(rootOption)).canonicalFilePath()
         : discoverRoot(QCoreApplication::applicationFilePath());
     if (root.isEmpty()) {
-        QMessageBox::critical(nullptr, QStringLiteral("DuckOS"),
-            QStringLiteral("Не найден каталог DuckOS. Укажи --root PATH или установи приложение рядом с пакетом DuckOS."));
+        QMessageBox::critical(nullptr, QStringLiteral("DAK"),
+            QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK."));
         return 2;
     }
 
     ApplicationCatalog catalog;
     QString error;
     if (!ApplicationCatalog::load(root, &catalog, &error)) {
-        QMessageBox::critical(nullptr, QStringLiteral("DuckOS · Catalog error"), error);
+        QMessageBox::critical(nullptr, QStringLiteral("DAK · Catalog error"), error);
         return 2;
     }
     if (parser.isSet(validateOption)) {
         QTextStream output(stdout);
-        output << QStringLiteral("DuckOS native catalog: %1 apps, %2 built-in modules, %3 external launchers.")
+        output << QStringLiteral("DAK native catalog: %1 apps, %2 built-in modules, %3 external launchers.")
             .arg(catalog.applications().size()).arg(catalog.nativeCount()).arg(catalog.launchableCount()) << Qt::endl;
         for (const ApplicationInfo &entry : catalog.applications()) {
             if (entry.launchKind == QStringLiteral("process") || entry.launchKind == QStringLiteral("python-script")) {
@@ -84,9 +113,17 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    DesktopWindow window(std::move(catalog));
+    dak_global_state_store *continuum = dak_global_state_create(1u);
+    if (continuum == nullptr) {
+        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        return 3;
+    }
+
+    DesktopWindow window(std::move(catalog), continuum);
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
     if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
-    return app.exec();
+    const int exitCode = app.exec();
+    dak_global_state_destroy(continuum);
+    return exitCode;
 }

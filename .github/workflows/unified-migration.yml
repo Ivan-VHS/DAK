@@ -83,6 +83,7 @@ jobs:
           PACKAGE_REPOSITORY: ${{ steps.source.outputs.repository }}
           PACKAGE_COMMIT: ${{ steps.source.outputs.commit }}
           PACKAGE_PATH: ${{ steps.source.outputs.path }}
+          IVAN_VHS_SYNC_TOKEN: ${{ secrets.IVAN_VHS_SYNC_TOKEN }}
         run: |
           set -euo pipefail
           package="source/$PACKAGE_PATH"

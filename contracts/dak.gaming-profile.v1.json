@@ -1,0 +1,13 @@
+{
+  "schema_version": "dak.gaming-profile.v1",
+  "profile_id": "desktop-balanced",
+  "mode": "balanced",
+  "fps_cap_hz": 120,
+  "display_refresh_hz": 144,
+  "render_scale_permille": 1000,
+  "background_budget_permille": 250,
+  "overlay_enabled": false,
+  "telemetry_opt_in": false,
+  "restore_preferences_on_exit": true,
+  "provider_effects_enabled": false
+}
