@@ -4,10 +4,10 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 source "$ROOT/boot/limine-toolchain.lock"
 
-WORK_DIR="/tmp/dakos-boot-build"
+WORK_DIR="/tmp/dak-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
-if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dakos-boot-build"; fi
-OUTPUT="$ROOT/dist/Dak-Stage1-x86_64.iso"
+if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dak-boot-build"; fi
+OUTPUT="$ROOT/dist/DAK-Stage1-x86_64.iso"
 PAYLOAD_DIR=""
 VOLUME_ID="DAK_STAGE1"
 
@@ -43,7 +43,7 @@ for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require
 target="$(gcc -dumpmachine)"
 case "$target" in
     x86_64-*|amd64-*) ;;
-    *) echo "Dak stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
+    *) echo "DAK stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
 esac
 
 [[ "$VOLUME_ID" =~ ^[A-Z0-9_]{1,32}$ ]] || { echo "volume id must use 1-32 uppercase letters, digits or underscores" >&2; exit 2; }
@@ -116,7 +116,7 @@ compile_kernel_c() {
 
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
-compile_kernel_c kernel/boot/entry.c dakos-entry.o
+compile_kernel_c kernel/boot/entry.c dak-entry.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
@@ -137,7 +137,7 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/dakos-entry.o" \
+    "$WORK_DIR/objects/dak-entry.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
@@ -152,17 +152,17 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
-    -o "$WORK_DIR/dakos.elf"
+    -o "$WORK_DIR/dak.elf"
 
-readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/dakos.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/dakos.elf" | grep -q 'LOAD'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/dak.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/dak.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
 mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
-cp "$WORK_DIR/dakos.elf" "$iso_root/boot/dakos.elf"
+cp "$WORK_DIR/dak.elf" "$iso_root/boot/dak.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
 if ((${#LOADER_MENU_ARGS[@]} > 0)); then
     bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
@@ -173,21 +173,21 @@ curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
 if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/dakos"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/dakos/"
+    mkdir -p "$iso_root/dak"
+    cp -a "$PAYLOAD_DIR"/. "$iso_root/dak/"
 fi
 
 rm -f "$OUTPUT"
-echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DuckBoot UEFI ESP"
+echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DAKBoot UEFI ESP"
 xorriso -as mkisofs \
     -R -r -J -V "$VOLUME_ID" \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
-    --efi-boot boot/duckboot-esp.img \
+    --efi-boot boot/dakboot-esp.img \
     -efi-boot-part --efi-boot-image --protective-msdos-label \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "Dak ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $WORK_DIR/dakos.elf"
+echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
+echo "Kernel ELF: $WORK_DIR/dak.elf"
 cat "$OUTPUT.sha256"

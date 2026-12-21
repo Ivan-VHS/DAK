@@ -20,11 +20,7 @@ require_dir() {
   fi
 }
 
-for path in README.md CONTRIBUTING.md SECURITY.md; do require_file "$path"; done
-if [[ ! -f LICENSE && ! -s docs/LICENSING_STATUS.md ]]; then
-  printf '::error::Publish LICENSE or document the repository licensing status in docs/LICENSING_STATUS.md\n'
-  failures=1
-fi
+for path in README.md LICENSE CONTRIBUTING.md SECURITY.md; do require_file "$path"; done
 for path in .github/workflows docs tests schemas scripts assets; do require_dir "$path"; done
 require_file docs/REPOSITORY_STRUCTURE_PROFILE.md
 require_file scripts/verify_repository_structure.sh
@@ -54,7 +50,7 @@ case "$repo" in
     for path in CMakeLists.txt project-contract.json; do require_file "$path"; done
     ;;
   DAK)
-    for path in duckos kernel desktop foundation boot policy; do require_dir "$path"; done
+    for path in dak kernel desktop foundation boot policy; do require_dir "$path"; done
     for path in CMakeLists.txt CMakePresets.json package.json engineering-evolution.v1.json; do require_file "$path"; done
     for path in policy/README.md policy/POLICY_STATUS.md docs/REPOSITORY_ZONING.md docs/LICENSE_DECISION_REQUIRED.md; do require_file "$path"; done
     ;;
