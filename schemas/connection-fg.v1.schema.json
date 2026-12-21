@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/connection-fg.v1.schema.json",
+  "title": "Connection FG graph input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "components", "connections"],
+  "properties": {
+    "schema": { "const": "dak.connection-fg.input.v1" },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "capabilities", "ports"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "direction", "data_type", "version", "max_payload_bytes", "required_capabilities"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+                "direction": { "enum": ["in", "out"] },
+                "data_type": { "type": "string", "minLength": 1, "maxLength": 160 },
+                "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+                "max_payload_bytes": { "type": "integer", "minimum": 1 },
+                "required_capabilities": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_component", "source_port", "target_component", "target_port"],
+        "properties": {
+          "source_component": { "type": "string", "minLength": 1 },
+          "source_port": { "type": "string", "minLength": 1 },
+          "target_component": { "type": "string", "minLength": 1 },
+          "target_port": { "type": "string", "minLength": 1 },
+          "max_payload_bytes": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}
