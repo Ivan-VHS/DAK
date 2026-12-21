@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 /* Installs one bootstrap CPU's owned GDT and TSS with dedicated IST stacks. */
-int dakos_x86_gdt_init(void);
+int DAK_x86_gdt_init(void);
 
 /* Update the kernel stack selected by the TSS for the next Ring 3 entry. */
 int dakos_x86_gdt_set_rsp0(uintptr_t stack_top);

@@ -9,7 +9,11 @@ extern "C" {
 
 #define DUCKOS_PAGE_TABLE_PAGE_SIZE 4096u
 #define DUCKOS_PAGE_TABLE_ENTRIES 512u
-#define DUCKOS_PAGE_TABLE_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_DEFAULT_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_MIN_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_MAX_LEVELS 5u
+/* Source-compatibility alias: legacy callers create four-level tables. */
+#define DUCKOS_PAGE_TABLE_LEVELS DUCKOS_PAGE_TABLE_DEFAULT_LEVELS
 
 #define DUCKOS_PAGE_PRESENT  (UINT64_C(1) << 0)
 #define DUCKOS_PAGE_WRITABLE (UINT64_C(1) << 1)
@@ -64,11 +68,23 @@ typedef struct duckos_page_table_space {
  * DAK's 128-level logical address descriptor is defined in
  * dak_address_fabric.h and is not a CPU hardware page-table depth. */
 int duckos_page_table_is_canonical(uint64_t virtual_address);
+int duckos_page_table_is_canonical_for_levels(
+    uint64_t virtual_address,
+    uint8_t paging_levels
+);
 
-/* Create an empty PML4 or clone the currently active hierarchy into owned pages. */
+/* Create an empty PML4/PML5 root or clone the currently active hierarchy into owned pages. */
 duckos_page_table_status duckos_page_table_create(
     duckos_page_table_space *space,
     uint8_t physical_address_bits,
+    int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+duckos_page_table_status duckos_page_table_create_with_levels(
+    duckos_page_table_space *space,
+    uint8_t physical_address_bits,
+    uint8_t paging_levels,
     int supports_nx,
     const duckos_page_table_ops *ops
 );
@@ -103,6 +119,14 @@ int duckos_page_table_root_slot_available(
 void duckos_page_table_destroy(duckos_page_table_space *space);
 
 duckos_page_table_status duckos_page_table_map(
+    duckos_page_table_space *space,
+    uint64_t virtual_address,
+    uint64_t physical_address,
+    uint64_t flags
+);
+
+/* Map one aligned 2 MiB leaf without allocating a 4 KiB page-table page. */
+duckos_page_table_status duckos_page_table_map_2m(
     duckos_page_table_space *space,
     uint64_t virtual_address,
     uint64_t physical_address,

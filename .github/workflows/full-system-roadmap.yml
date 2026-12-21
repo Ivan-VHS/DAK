@@ -20,6 +20,10 @@ on:
       - "desktop-native/**"
       - "mora/**"
       - "tests/**"
+      - "!mora/apps.json"
+      - "!tests/test_game_*.c"
+      - "!tests/test_potreby_*.c"
+      - "!tests/test_arcade_bridge.c"
   push:
     branches: [main]
     paths:

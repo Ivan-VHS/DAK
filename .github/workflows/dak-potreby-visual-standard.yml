@@ -1,0 +1,79 @@
+name: Potreby visual standard v1
+
+on:
+  pull_request:
+    paths:
+      - "apps/potreby/**"
+      - "policy/specs/gaming/potreby_visual_standard.rpr"
+      - "policy/tests/potreby_visual_standard_v1.rpr"
+      - "schemas/dak.potreby-visual-profile.v1.schema.json"
+      - "src/game_visual_contract.c"
+      - "include/dak/game/visual_contract.h"
+      - "tests/test_game_visual_contract.c"
+      - "tests/test_potreby_visual_profile.py"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-potreby-visual-standard.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "apps/potreby/**"
+      - "policy/specs/gaming/potreby_visual_standard.rpr"
+      - "policy/tests/potreby_visual_standard_v1.rpr"
+      - "schemas/dak.potreby-visual-profile.v1.schema.json"
+      - "src/game_visual_contract.c"
+      - "include/dak/game/visual_contract.h"
+      - "tests/test_game_visual_contract.c"
+      - "tests/test_potreby_visual_profile.py"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-potreby-visual-standard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-and-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out DAK and Reaper
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate Potreby profile and roster
+        run: python -m unittest tests.test_potreby_visual_profile -v
+      - name: Check Reaper source and tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check policy/specs/gaming/potreby_visual_standard.rpr
+          python -m reaper --check policy/tests/potreby_visual_standard_v1.rpr
+      - name: Run Reaper reference runtime and VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper policy/tests/potreby_visual_standard_v1.rpr | tee potreby-policy.txt
+          grep -qx "POTREBY_VISUAL_STANDARD_V1:PASS" potreby-policy.txt
+          python -m reaper --engine vm policy/tests/potreby_visual_standard_v1.rpr | tee potreby-policy-vm.txt
+          grep -qx "POTREBY_VISUAL_STANDARD_V1:PASS" potreby-policy-vm.txt
+
+  native-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out DAK source
+        uses: actions/checkout@v4
+      - name: Configure C17 validator with sanitizers
+        run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build visual contract tests
+        run: cmake --build build --target dak_game_visual_contract_tests --parallel
+      - name: Run visual contract tests
+        run: ctest --test-dir build --output-on-failure -R dak-game-visual-contract

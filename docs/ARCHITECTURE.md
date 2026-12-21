@@ -22,9 +22,8 @@ See [x86-64 GDT/TSS/IST bootstrap v1](X86_64_GDT_TSS_IST_V1.md) for the owned bo
 | Memory contract | range validation, 64-byte arenas, frame reset and SoA sizing | Reaper policy plus C Boot Info v1 validation and a native early frame allocator; page tables and reclaim remain pending |
 | Kernel invariant helpers | monotonic-step checks, exact page conservation, bounded wait-graph cycle detection, queue/range limits, capability subset, watchdog decisions, idempotent transitions and CRC-32 | freestanding C11 helpers are linked into the boot image and covered by native CTest; only frame-accounting validation is currently called by the bootstrap allocator |
 | Scheduler policy | stable priority/deadline choice and least-loaded worker selection | implemented as Reaper contract; no context switch or work stealing |
-| Graphics and compositor | validated 32-bpp scanout, bounded ARGB surfaces, alpha blending, clipping and stable z-order | software compositor linked into Stage 1 boot path; application-window lifecycle and GPU backend remain pending |
-| IPC and UDB bus | bounded queues, byte accounting and explicit backpressure | Reaper policy plus a tested C11 duplex endpoint queue with DABI64 frame validation; scheduler/syscall delivery and shared-page mapping remain pending |
-| Capability and trust layer | explicit grants, attenuation, validation and quarantine | Reaper policy plus a native C11 token broker with object scope, attenuation, generation checks and revocation; syscall-path enforcement still pending |
+| IPC and UDB bus | bounded queues, byte accounting and explicit backpressure | implemented as Reaper contract; no shared-page mapping |
+| Capability and trust layer | explicit grants, attenuation, validation and quarantine | implemented as Reaper contract; kernel enforcement pending |
 | BAV Security | signed declarative detection bundles, isolated scan worker, policy broker and reversible quarantine | bundle v1 format/schema specified; scanner, verifier, quarantine and enforcement not implemented |
 | DAKDriver boundary | driver ABI, package metadata and resource-conflict policy | descriptor policy implemented; signature verifier and device discovery pending |
 | Service supervisor | finite restart budget | policy implemented; process manager pending |
@@ -40,18 +39,6 @@ The required sequence is:
 `reset → firmware → memory → interrupts → scheduler → ipc → drivers → services → desktop`
 
 An out-of-order transition is rejected by the Reaper reference contract. The experimental native boot path validates firmware data, creates the owned bootstrap GDT/TSS and loads exception gates 0..31. Dedicated IST1/2/3 stacks are assigned to double fault, NMI and page fault. It still does not run the full phase sequence, enable external interrupts, create user address spaces, schedule tasks or start services.
-
-## Primary kernel integrity contracts
-
-[Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md) adds a Reaper policy gate for the primary native kernel, immutable verification snapshots, advisory condition predictors, exact-set installation completion and a unified application code/byte/memory/sector layout.
-
-The verification record is `[model_id, version, revision, digest, state, epoch]`. It transitions from draft to frozen to installing to installed. Updates create a new monotonic draft; they do not mutate a frozen or installing snapshot. A failed installation can return to draft only after a matching snapshot and externally verified rollback are supplied.
-
-Predictors carry the ruleset revision, installation epoch and expiry tick. They are hints only: a fresh native check must still run at the commit boundary. Install completion is an exact set match, with duplicate, missing or failed operations rejected.
-
-The sectorization contract binds application manifests, `u8le-v1` executable bytes, page-aligned non-W+X memory regions and bounded 512/4096-byte storage extents to the same ruleset revision and digest.
-
-These modules run as Reaper reference contracts. The manifest continues to mark hardware execution false and freestanding Reaper code generation unqualified. No kernel lock, cryptographic digest, page mapping, block write, installer or process runtime is claimed until a native backend implements and verifies those boundaries.
 
 ## Memory habitats and SoA
 
@@ -77,7 +64,7 @@ A capability is an explicit string token in the current reference contract. Chil
 
 DAKDriver device descriptors record a device identity, bus, resource range, IRQ and IRQ sharing policy. The orchestrator rejects overlapping resource ranges and conflicting exclusive IRQ assignments. Driver packages are approved only when metadata matches the device bus, target architecture, ABI and granted capabilities.
 
-**Signature boundary:** the current package record contains a boolean supplied by the caller to represent a signature-verification result. Dak does not yet perform cryptographic verification, scan PCI/USB/ACPI, parse platform driver packages, load modules or modify the host driver store.
+**Signature boundary:** the current package record contains a boolean supplied by the caller to represent a signature-verification result. DAK does not yet perform cryptographic verification, scan PCI/USB/ACPI, parse platform driver packages, load modules or modify the host driver store.
 
 ## BAV Security boundary
 
@@ -99,13 +86,6 @@ A graph node is represented as `[content_hash, payload_kind, dependencies]`. The
 
 The CRDT module currently implements one narrowly defined operation: a last-writer-wins register ordered by Lamport clock, actor ID and deterministic textual tie-break. It is not a complete CRDT hypergraph, and it does not provide durable storage, structural sharing, BLAKE3 hashing or general multi-user synchronization.
 
-
-## Tier 13 — Infernal Core on Reaper
-
-The Tier 13 proposal is integrated as DAK-owned Reaper policy modules, not as a second kernel or a new privileged ABI. The bounded observation model, code-tier admission policy, capsule checkpoint/restore policy and federation peer-admission policy live in `policy/specs/{kernel,runtime,applications,network}/`; `policy/specs/system/tier13.rpr` combines their readiness evidence. The normative mapping and limitations are in [DAK Tier 13 Reaper Implementation v1](DAK_TIER_13_REAPER_IMPLEMENTATION_V1.md).
-
-These policies execute on the Reaper reference runtime and VM. They do not establish omniscient hardware monitoring, a JIT compiler, biological consciousness transfer, a blockchain or live P2P execution. DAK's native providers remain separately qualified; remote execution is still disabled in the current Reaper backend binding.
-
 ## Three execution media and telemetry
 
 - **Land / CPU:** predictable scalar and branch-heavy work.
@@ -116,7 +96,7 @@ The selector is policy only. It does not submit GPU work, serialize a graph, ope
 
 ## Mora visual and interaction contract
 
-The shared Dak/Mora shell uses the black/white/yellow product identity and semantic status colors defined by the current Mora design tokens. Reduced Motion suppresses non-essential transitions. UI policy and a frame-time classifier are design/reference behavior, not evidence of native rendering performance.
+The shared DAK/Mora shell uses the black/white/yellow product identity and semantic status colors defined by the current Mora design tokens. Reduced Motion suppresses non-essential transitions. UI policy and a frame-time classifier are design/reference behavior, not evidence of native rendering performance.
 
 The [interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) is normative for browser and native surfaces. It covers keyboard-first operation, focus, pointer/touch targets, window and workspace behavior, density, text scaling, accessible semantics, asynchronous feedback, drafts, Undo, error recovery, privacy and measurable usability. The native implementation must be verified separately for each supported platform.
 
@@ -124,7 +104,7 @@ The [interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md
 
 Mora now has a separate host-native application built with Qt 6 Widgets. It uses the host operating system's normal top-level window, focus, input and decoration path; no browser engine or HTML surface is embedded. The launcher reads the versioned local application catalogue, stores Poi drafts in local application settings, and opens read-only folder metadata in Abriganza only after the user selects a folder. VentuSample's waveform is explicitly a visual sample; no audio engine or device routing is implied.
 
-This is a native host application, not yet the native Dak desktop session. It is not launched by the Stage 1 kernel and does not create Dak processes, map framebuffer pages, manage host devices or enforce kernel capabilities. The browser shell remains a reference preview. Kernel-owned window management, compositor, input routing, font shaping, accessibility services and a freestanding Reaper UI runtime remain pending.
+This is a native host application, not yet the native DAK desktop session. It is not launched by the Stage 1 kernel and does not create DAK processes, map framebuffer pages, manage host devices or enforce kernel capabilities. The browser shell remains a reference preview. Kernel-owned window management, compositor, input routing, font shaping, accessibility services and a freestanding Reaper UI runtime remain pending.
 
 ## Native bring-up gates
 
@@ -164,3 +144,8 @@ Reaper policy contracts
 ```
 
 The Reaper policy modules are policy-only. The `verified` trust state must come from an authenticated cryptographic provider; policy code cannot turn an untrusted string or digest into publisher trust. Native providers must re-check identity, capabilities and state at the privilege boundary. No disk or device mutation is implied by these contracts. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
+
+
+## Approval Workflow v1 — host-side polyglot boundary
+
+The approval workflow is a user-space Reaper reference policy. Reaper owns rule selection, request state transitions, stages, quorum, delegation/SLA decisions and audit event generation. A separate C11 host library provides fixed-point money validation and operations through `dak.approval-money.v1`. C++17 and .NET 8 are scoped host adapters over that ABI; they do not duplicate the workflow policy. The feature does not execute payments or other external side effects, and it does not add a kernel service. See [Approval Workflow Polyglot v1](APPROVAL_WORKFLOW_POLYGLOT_V1.md) for the exact maturity and host integration boundaries.

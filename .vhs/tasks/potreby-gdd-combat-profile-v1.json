@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "potreby-gdd-combat-profile-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/potreby-canonical-game",
+  "existing_pull_request": 659,
+  "goal": "Implement a deterministic C17 compatibility combat profile for the P/K/G rules in Potreby_Full_GDD_66_Sheets-v2.xlsx, while preserving the existing Potreby 0.6.0 host rules, approved fighter roster, arenas and rendering boundaries.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C17",
+      "role": "Bounded deterministic combat profile, validation, damage, action-pattern and match adjudication.",
+      "rationale": "A namespaced native profile provides executable, allocation-free rules and regression evidence without coupling or replacing the current C++20/X11 host."
+    },
+    {
+      "language": "CMake",
+      "role": "Standalone library/test target and sanitizer build.",
+      "rationale": "Keeps the profile independently buildable and easy to add to the existing Potreby workflow."
+    },
+    {
+      "language": "JSON",
+      "role": "Versioned machine-readable GDD profile values and compatibility mapping.",
+      "rationale": "Separates source-derived combat values from C ABI implementation and records assumptions explicitly."
+    },
+    {
+      "language": "Markdown",
+      "role": "Build instructions, source traceability, compatibility boundary and NEXT-10 execution plan.",
+      "rationale": "Documents provenance and unverified gates without claiming incomplete visual/runtime work is complete."
+    }
+  ],
+  "excluded_implementation_languages": ["Python", "JavaScript", "TypeScript", "C++", "C#", "Rust", "Go", "Java"],
+  "source_workbook": {
+    "filename": "Potreby_Full_GDD_66_Sheets-v2.xlsx",
+    "worksheet_count": 66,
+    "implemented_rule_sheets": [5, 7, 8, 10, 11, 12, 13, 14, 15, 61, 64, 65]
+  },
+  "changed_artifacts": [
+    "projects/potreby/gdd-core/CMakeLists.txt",
+    "projects/potreby/gdd-core/include/potreby/gdd_combat.h",
+    "projects/potreby/gdd-core/src/gdd_combat.c",
+    "projects/potreby/gdd-core/tests/test_gdd_combat.c",
+    "projects/potreby/gdd-core/data/combat-profile.v1.json",
+    "projects/potreby/gdd-core/README.md",
+    "projects/potreby/docs/gdd-source-map.md",
+    ".github/workflows/potreby-check.yml",
+    "docs/engineering/next10/potreby-gdd-combat-profile-v1.md",
+    ".vhs/tasks/potreby-gdd-combat-profile-v1.json"
+  ],
+  "verification": {
+    "gcc_14_2_debug_asan_ubsan": "passed: configure, build, CTest",
+    "clang_17_debug_asan_ubsan": "passed: configure, build, CTest",
+    "profile_json_syntax": "passed",
+    "repository_github_actions": "pending exact updated PR head; do not infer PASS from local runs",
+    "target_hardware_60_fps": "not measured",
+    "online_pvp_and_rollback_transport": "not implemented in this increment"
+  },
+  "compatibility_boundary": "P/K/G is isolated as a versioned GDD profile. The active 0.6.0 host remains Attack/Maneuver/Mobile Guard; P/K/G mapping is documented, not claimed as an already connected authoritative simulation."
+}

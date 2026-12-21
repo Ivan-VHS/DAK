@@ -1,5 +1,5 @@
 {
-  "schema": "dak.project-maturity.v1",
+  "schema": "ivan-vhs.project-ladder.v1",
   "version": 1,
   "project": "Duck",
   "repository": "Ivan-VHS/DAK",
@@ -9,17 +9,9 @@
   "assessment_basis": "Repository source, build entry points and workflow definitions were reviewed on 2026-12-19. The Limine Stage 1 source includes boot handoff validation, early frame allocation, owned GDT/TSS/IST and exception IDT, page-table takeover and live map/protect/unmap checks. This update does not certify a fresh QEMU run and does not claim a Ring 3 process, DABI64 kernel dispatcher, Mora kernel session or native system-app launch.",
   "stages": [
     {
-      "number": 1,
-      "name": "Genesis",
-      "status": "met",
-      "evidence": [
-        {
-          "kind": "scope",
-          "path": "README.md",
-          "claim": "Defines the DAK product purpose, supported x86-64 boot target, project boundaries and current non-goals.",
-          "verification": "documentation_only"
-        }
-      ]
+      "path": "docs/IMPLEMENTATION_STATUS.md",
+      "claim": "Experimental x86_64 Stage 1 boot and Reaper policy contracts are distinguished from missing process, syscall, driver, storage and compositor services.",
+      "verification": "documentation_only"
     },
     {
       "number": 2,
@@ -132,13 +124,6 @@
       "evidence": []
     }
   ],
-  "next_stage": 4,
-  "next_gate": [
-    "Implement and test additional native kernel/runtime primitives beyond the Stage 1 boot slice.",
-    "Define and exercise a versioned native boundary between Reaper and the DAK kernel.",
-    "Attach exact source, regression-test and target-CI evidence to each promoted gate."
-  ],
-  "semver_independent": true,
   "limitations": [
     "The experimental x86-64 Stage 1 kernel validates boot state, initializes early memory, GDT/TSS/IST, exception IDT and owned page-table mappings, then halts; it is not a usable process/service OS session.",
     "The kernel/src cooperative scheduler and int 0x80 prototype are separate from the Limine Stage 1 image and do not establish Ring 3 isolation or a native DABI64 syscall dispatcher.",

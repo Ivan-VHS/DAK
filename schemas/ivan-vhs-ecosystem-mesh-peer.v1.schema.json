@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+  "title": "Ivan-VHS ecosystem mesh peer profile v1",
+  "type": "object",
+  "required": ["schema", "version", "project", "canonical_mesh", "exports", "imports_from_peers", "peer_links", "excluded_direct_peers", "local_federation_boundary", "global_guardrails", "verification"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema": {"const": "ivan-vhs.ecosystem-mesh-peer.v1"},
+    "version": {"const": 1},
+    "project": {
+      "type": "object",
+      "required": ["id", "repository", "role", "ownership"],
+      "properties": {
+        "id": {"const": "ynifed"},
+        "repository": {"const": "Ivan-VHS/Ynifed"},
+        "role": {"type": "string"},
+        "ownership": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "canonical_mesh": {
+      "type": "object",
+      "required": ["repository", "path", "url", "operator", "runtime_status"],
+      "properties": {
+        "repository": {"const": "Ivan-VHS/DAK"},
+        "path": {"const": "federation/ivan-vhs-ecosystem-mesh.v1.json"},
+        "url": {"type": "string", "format": "uri"},
+        "operator": {"const": "A^4"},
+        "runtime_status": {"const": "architecture-analysis-only"}
+      },
+      "additionalProperties": false
+    },
+    "exports": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "reference"],
+        "properties": {
+          "id": {"type": "string"},
+          "description": {"type": "string"},
+          "reference": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "imports_from_peers": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["peer", "capability", "channel", "status"],
+        "properties": {
+          "peer": {"enum": ["dak", "reaper", "pytyliki", "oplague", "ventusample", "memento"]},
+          "capability": {"type": "string"},
+          "channel": {"type": "string"},
+          "status": {"const": "specified_not_runtime_certified"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "peer_links": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["peer", "this_to_peer", "peer_to_this", "channel", "status", "guardrails"],
+        "properties": {
+          "peer": {"enum": ["dak", "reaper", "pytyliki", "oplague", "ventusample", "memento"]},
+          "this_to_peer": {"type": "string"},
+          "peer_to_this": {"type": "string"},
+          "channel": {"type": "string"},
+          "status": {"const": "specified_not_runtime_certified"},
+          "guardrails": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "excluded_direct_peers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["peer", "reason"],
+        "properties": {
+          "peer": {"const": "kaskad"},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "local_federation_boundary": {
+      "type": "object",
+      "required": ["source", "node_count", "directed_non_self_pair_count", "read_only_path_semantics", "changed_by_system_mesh_profile"],
+      "properties": {
+        "source": {"type": "string"},
+        "node_count": {"const": 6},
+        "directed_non_self_pair_count": {"const": 30},
+        "read_only_path_semantics": {"const": true},
+        "changed_by_system_mesh_profile": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "global_guardrails": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "verification": {
+      "type": "object",
+      "required": ["contract_status", "runtime_status", "required_before_runtime_claim"],
+      "properties": {
+        "contract_status": {"const": "specified"},
+        "runtime_status": {"const": "not_verified"},
+        "required_before_runtime_claim": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

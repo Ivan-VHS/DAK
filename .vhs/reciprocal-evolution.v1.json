@@ -1,0 +1,39 @@
+{
+  "schema": "vhs.reciprocal-evolution.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "canonical_policy": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "local_policy": "docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "language_owner": "reaper+pytyliki",
+  "language_maturity": "implemented+partial",
+  "reciprocal_directions": [
+    "repository_to_language",
+    "language_to_repository"
+  ],
+  "task_policy": "mandatory_assess_and_distill",
+  "evolution_policy": "when_a_missing_language_capability_blocks_sound_native_implementation_evolve_the_owning_language_in_the_same_task_where_feasible",
+  "repository_to_language": [
+    "OS services, session state, package policy, capability broker and application contracts enrich Reaper modules, types and diagnostics.",
+    "Kernel, scheduler, memory, driver and target invariants enrich Pytyliki native types, ABI rules and resource contracts."
+  ],
+  "language_to_repository": [
+    "Reaper application and service modules become native OS workflows, shell behavior, policy and system tooling.",
+    "Pytyliki primitives become verified low-level system services only through explicit ABI and capability boundaries."
+  ],
+  "preservation": [
+    "Never merge application policy into kernel/native modules or move hardware authority into Reaper.",
+    "Keep device/driver operations capability-gated, read-only by default, and separately verified.",
+    "No language completion, bootability or hardware-support claim without target build and runtime evidence."
+  ],
+  "transfer_gates": [
+    "single_owner",
+    "purpose_fit",
+    "maturity_evidence",
+    "compatibility",
+    "versioned_peer_contract_when_cross_repository",
+    "bounded_effects",
+    "positive_negative_boundary_tests",
+    "migration_parity"
+  ],
+  "no_transfer_policy": "record_reason; do_not_duplicate_ownership"
+}

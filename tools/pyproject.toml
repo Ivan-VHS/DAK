@@ -16,7 +16,7 @@ dak-tools = "dak_tools.cli:main"
 duckos = "duckos_tools.cli:main"
 
 [tool.setuptools]
-package-dir = {"" = "src"}
+package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
