@@ -25,6 +25,9 @@ REPOSITORIES = {
     "dak": "Ivan-VHS/DAK",
     "oplague": "Ivan-VHS/OPlague",
     "ventusample": "Ivan-VHS/VentuSample",
+    "ynifed": "Ivan-VHS/Ynifed",
+    "memento": "Ivan-VHS/MEMENTO",
+    "sam": "Ivan-VHS/SAM",
 }
 ARTIFACT_KINDS = {
     "mathematical-evidence",
@@ -39,7 +42,7 @@ ARTIFACT_KINDS = {
 IDENTIFIER = re.compile(r"^[a-z][a-z0-9-]{2,63}$")
 CONTRACT = re.compile(r"^[a-z][a-z0-9.-]{2,127}$")
 SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-COMMIT = re.compile(r"^[0-9a-f]{40}$")
+COMMIT = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 
 
 class MigrationFlowError(ValueError):
@@ -143,7 +146,7 @@ def validate_graph(graph: Any) -> list[str]:
             errors.append(f"{repo_id}: cross-repository runtime dependency is forbidden")
 
     if set(repo_by_id) != set(REPOSITORIES):
-        errors.append("graph must contain exactly the six canonical Ivan-VHS repositories")
+        errors.append("graph must contain exactly the nine canonical Ivan-VHS repositories")
 
     components = graph.get("components")
     component_ids: set[str] = set()

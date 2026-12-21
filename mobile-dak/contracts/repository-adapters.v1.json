@@ -44,7 +44,9 @@
       "id": "oplague.evidence",
       "repository": "Ivan-VHS/OPlague",
       "capability": "oplague.evidence.inspect",
-      "status": "read-only-adapter-required"
+      "status": "typed-read-only-summary-adapter-implemented-platform-importer-pending",
+      "implementation": "mobile-dak/native/src/repository_adapters.c",
+      "api": "dak_continuum_publish_oplage_snapshot"
     },
     {
       "id": "ventusample.assets",
