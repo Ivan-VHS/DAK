@@ -1,1 +1,20 @@
-{"id":"./","name":"DAK ANTHEM — Sapphire White","short_name":"ANTHEM","description":"DAK ANTHEM responsive personal workspace in sapphire and white.","start_url":"./index.html","scope":"./","display":"standalone","orientation":"any","background_color":"#07182B","theme_color":"#07182B","icons":[{"src":"./assets/dak-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "DAK ANTHEM",
+  "short_name": "ANTHEM",
+  "description": "DAK ANTHEM touch-first shell · Mora 2027 graphite and signal gold.",
+  "start_url": "./blackline.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "icons": [
+    {
+      "src": "./assets/dak-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

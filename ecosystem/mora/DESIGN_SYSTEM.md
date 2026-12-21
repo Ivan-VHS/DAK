@@ -58,10 +58,16 @@ Every mode defines: `canvas`, `page`, `surface`, `elevated`, `text`, `secondary`
 
 ## Completion gates
 
-1. Both MORA themes load from the canonical schema and preserve semantic color meanings.
-2. No missing shell asset imports; the local host resolves every referenced asset.
-3. Keyboard navigation, visible focus, accessible names, 44 px targets and Escape behavior are verified.
-4. Content and dialogs work at 320, 390, 768, 1024 and 1440 CSS px without clipped content or accidental horizontal scrolling.
-5. Reduced Motion and Reduced Transparency preferences work.
-6. No fictitious live telemetry or unsupported completion states are shown.
-7. Automated unit, contract and browser smoke checks pass; unrun real-device checks are explicitly reported as unverified.
+
+
+## Mora 2027 visual refresh
+
+**Current implementation profile:** `Mora 2027 · Graphite and Signal Gold`, defined by `design-system/dak-mora-2027.json` and `design-system/dak-mora-2027.css`. This versioned supplement supersedes the older Imperial Noir & Glass material and neon-acrylic treatments for new and migrated Mora shell surfaces; those descriptions remain historical context only.
+
+- Structural chrome is matte graphite and near-black. Information surfaces use white and warm ivory; muted gold marks selection, focus and primary action only. Semantic status colours remain distinct, labelled and low-frequency.
+- The desktop composition keeps the upper system/status strip, left launcher/navigation rail, open central workspace, contextual widget column and bottom dock/taskbar. Launcher categories disclose progressively; app identities and registry IDs remain unchanged.
+- Native Qt host adapters consume the same C semantic palette as the browser/mobile layer. This keeps semantic colour roles aligned without pretending that CSS styles are a kernel compositor.
+- Browser and mobile presentation use local/system typography fallbacks and local style assets. Mobile remains touch-first and offline-capable.
+- Twelve original abstract 1920×1080 SVG backgrounds are published in `desktop/wallpapers/wallpapers.v1.json`; none contains a person, character likeness, franchise mark, remote asset or copied fictional glyph system.
+- The normal-text contrast floor remains 4.5:1, control contrast 3:1, minimum target 44 px, visible keyboard focus and reduced-motion behavior. Do not communicate status through hue alone.
+- Preview, mobile PWA and host-native Qt shell maturity remain distinct from a DAK kernel-owned compositor, display/input service or provider-backed hardware telemetry.

@@ -403,10 +403,15 @@ The following existing DAK sources are consolidated by this specification:
 
 **Final rule:** MORA is the user-facing desktop shell; DAK owns the OS; Reaper owns the language/toolchain. A consistent visual shell is necessary, but only verified native services make it a real DAK desktop session.
 
-## Window interaction profile — SDL2 reference adaptation
 
-The user-supplied SDL2 prototype (2026-12-07) is treated as a behavior reference for window focus, title-bar dragging, close controls, floating context surfaces and a bottom dock. It is not copied as a second shell or accepted as production code: the sample has an undefined `update_logic`, placeholder text rendering and incomplete focus/z-order handling.
+## 3A. Mora 2027 visual system — graphite, ivory and signal gold
 
-The canonical adaptation is defined by [Mora Window Interaction Profile v1](MORA_WINDOW_INTERACTION_PROFILE_V1.md), its [JSON Schema](../schemas/mora-window-profile.v1.schema.json) and the [DAK shell profile](../mora/window-profile.v1.json). DAK maps the behavior to its native host/window-session ownership, while each external project describes only its own app or embedded panel. Native Qt/host chrome owns top-level application windows; Mora owns the global app rail, Orbit rail and taskbar/dock. Embedded Kaskad, Ynifed and MEMENTO panels do not create detached windows or duplicate shell controls.
+**Current design profile:** `Mora 2027`, defined by `design-system/dak-mora-2027.json` and `design-system/dak-mora-2027.css`. This section supersedes section 3's earlier warm-editorial direction for current/new Mora shell surfaces. The earlier text remains a record of a previous design iteration and must not be blended into the current default.
 
-The profile remains declarative until a renderer consumes it and the native UI passes build, responsive-layout, keyboard/focus, reduced-motion and lifecycle checks. Do not promote `specified` to `implemented` based on profile presence or JSON parsing alone.
+- **Structure:** compact top status strip, left application rail, open central workspace, right contextual widgets where the viewport supports them, and grouped bottom dock/taskbar. App-launch categories progressively disclose subcategories rather than covering the canvas with one oversized menu.
+- **Material:** matte graphite, charcoal and neutral hairlines. White/ivory is reserved for content and raised surfaces. Blur is progressive enhancement only; the default is solid and opaque. No neon outlines, pervasive glow or glass-heavy stacks.
+- **Accent:** muted gold marks active selection, focus and primary action. Success, warning, danger and information remain semantic and labelled; they are not decorative brand colours.
+- **Wallpapers:** twelve original 1920×1080 SVG scenes are listed in `desktop/wallpapers/wallpapers.v1.json`: orbital geometry, star-field survey, asteroid silhouettes, topographic contours, geometric monolith studies and navigation meshes. The new set contains no people, character art, third-party imagery or copied fictional glyph systems.
+- **Cross-surface tokens:** browser desktop, DAK ANTHEM and native Qt host adapters use the shared token contract. The browser wallpaper picker accepts only catalogue IDs and stores the choice locally; the mobile PWA precaches its theme adapter and shared tokens.
+- **Accessibility:** normal-text contrast at least 4.5:1, controls at least 3:1, interactive targets at least 44 px, visible keyboard focus, explicit state labels, reduced-motion and high-contrast enhancement.
+- **Maturity:** this is a presentation update. It does not make the browser preview the native shell, does not grant host privileges, and does not claim the kernel-owned DAK compositor or system telemetry provider is complete.

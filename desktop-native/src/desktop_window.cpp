@@ -1,6 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
-#include "dak_desktop_motion.h"
+#include "mora_theme_contract.h"
 
 #include "desktop_scene.h"
 
@@ -60,57 +60,25 @@
 #include <functional>
 
 namespace {
-class MoraOrbitGraphic final : public QWidget {
-public:
-    explicit MoraOrbitGraphic(QWidget *parent = nullptr) : QWidget(parent)
-    {
-        setFixedHeight(88);
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        setAccessibleName(QStringLiteral("Mora abstract orbital desktop graphic"));
-        setAccessibleDescription(QStringLiteral("Decorative monochrome orbital geometry with a yellow focus point."));
-    }
-
-protected:
-    void paintEvent(QPaintEvent *) override
-    {
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-        painter.fillRect(rect(), QColor("#101010"));
-
-        const QPointF center(width() * 0.82, height() * 0.5);
-        painter.setPen(QPen(QColor("#343434"), 1.0));
-        for (int index = 0; index < 4; ++index) {
-            const qreal radius = 24.0 + index * 17.0;
-            painter.drawEllipse(center, radius * 1.55, radius * 0.58);
-        }
-        painter.setPen(QPen(QColor("#777777"), 1.0, Qt::DashLine));
-        painter.drawLine(QPointF(width() * 0.62, center.y()), QPointF(width() * 0.98, center.y()));
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(QColor("#FFE600"));
-        painter.drawEllipse(center, 4.5, 4.5);
-
-        painter.setPen(QColor("#FFE600"));
-        painter.setFont(QFont("Segoe UI", 9, QFont::DemiBold));
-        painter.drawText(QRect(22, 12, width() / 2, 20), Qt::AlignLeft | Qt::AlignVCenter,
-                         QStringLiteral("MORA  /  SPATIAL WORKSPACE"));
-        painter.setPen(QColor("#D4D4D4"));
-        painter.setFont(QFont("Segoe UI", 9));
-        painter.drawText(QRect(22, 35, width() / 2, 24), Qt::AlignLeft | Qt::AlignVCenter,
-                         QStringLiteral("A calm, focused surface for the Duck desktop."));
-        painter.setPen(QColor("#4A4A4A"));
-        painter.drawLine(22, height() - 10, width() - 22, height() - 10);
-    }
-};
+QString cssColor(uint32_t color)
+{
+    return QStringLiteral("#%1").arg(static_cast<qulonglong>(color), 6, 16, QLatin1Char('0')).toUpper();
+}
 
 QString cardStyle()
 {
-    const dak_desktop_palette *palette = dak_desktop_default_palette();
+    const dak_mora_theme_palette *theme = dak_mora_theme_2027_dark_palette();
     return QStringLiteral(
-        "QFrame#appCard { background:#FFFFFF; border:1px solid #D4D4D4; border-radius:12px; }"
-        "QFrame#appCard:hover { border:2px solid #A66A00; background:#FFF9B0; }"
-        "QLabel#appName { color:#0A0A0A; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#4A4A4A; font-size:11px; }"
-        "QPushButton#launchButton { min-height:44px; background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:%1; border:1px solid #4A4A4A; border-radius:12px; }"
+        "QFrame#appCard:hover { border:1px solid %2; background:#1F1F1F; }"
+        "QLabel#appName { color:%3; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:%4; font-size:11px; }"
+        "QPushButton#launchButton { background:%2; color:%5; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }")
+        .arg(cssColor(theme->surface))
+        .arg(cssColor(theme->brand))
+        .arg(cssColor(theme->text))
+        .arg(cssColor(theme->secondary))
+        .arg(cssColor(theme->on_brand));
 }
 }
 
@@ -234,14 +202,18 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     setWindowTitle(QStringLiteral("Mora · DAK Desktop"));
     resize(1440, 900);
     setMinimumSize(960, 640);
+    const dak_mora_theme_palette *theme = dak_mora_theme_2027_dark_palette();
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#FCFBF7; color:#0A0A0A; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#FFFFFF; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:8px; min-height:28px; selection-background-color:#FFE600; selection-color:#0A0A0A; }"
-        "QPushButton { background:#F2F2F0; color:#0A0A0A; border:1px solid #D4D4D4; border-radius:8px; padding:9px 14px; min-height:26px; }"
-        "QPushButton:hover { border-color:#A66A00; background:#FFF9B0; }"
-        "QPushButton:focus { border:2px solid #0A0A0A; }"
-        "QPushButton:pressed { background:#FFE600; color:#0A0A0A; }"
-        "QScrollArea { border:0; background:#FCFBF7; }"));
+        "QMainWindow,QWidget { background:#0A0A0A; color:%1; }"
+        "QLineEdit,QComboBox,QPlainTextEdit { background:%2; color:%1; border:1px solid #4A4A4A; border-radius:9px; padding:9px; }"
+        "QPushButton { background:#1F1F1F; color:%1; border:1px solid #4A4A4A; border-radius:9px; padding:9px 13px; }"
+        "QPushButton:hover { border-color:%3; }"
+        "QPushButton:focus,QLineEdit:focus,QComboBox:focus { border:2px solid %4; }"
+        "QScrollArea { border:0; background:transparent; }")
+        .arg(cssColor(theme->text))
+        .arg(cssColor(theme->surface))
+        .arg(cssColor(theme->brand))
+        .arg(cssColor(theme->focus)));
     buildUi();
     QSettings settings;
     const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
@@ -267,12 +239,12 @@ void DesktopWindow::buildUi()
 
     auto *top = new QHBoxLayout;
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#0A0A0A;"));
+    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#CCA000;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
     continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#4A4A4A;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#0A0A0A;"));
+    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#D4D4D4;"));
     top->addWidget(brand);
     top->addSpacing(12);
     top->addWidget(publisher);
@@ -298,7 +270,7 @@ void DesktopWindow::buildUi()
     layout->addWidget(topBar_);
 
     auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#0A0A0A;"));
+    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#D4D4D4;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
     subtitle->setStyleSheet(QStringLiteral("color:#4A4A4A;"));
     layout->addWidget(headline);
@@ -319,7 +291,7 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#0A0A0A;"));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#CCA000;"));
     status_ = new QLabel(root);
     status_->setStyleSheet(QStringLiteral("color:#4A4A4A;"));
     catalogHeading->addWidget(catalogLabel);
