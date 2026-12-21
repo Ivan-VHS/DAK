@@ -1,9 +1,9 @@
 # DAK Native System Services v1
 
-**Status:** Reaper reference-runtime contracts implemented; native privileged providers pending.  
+**Status:** Reaper reference-runtime contracts implemented, including capsule migration and system restore-point policy; native privileged providers pending.  
 **Language:** Reaper (`.rpr`) for all four system services and their shared audit policy.  
 **Primary platform:** Intel/AMD x86-64. Elbrus remains a preserved compatibility track.  
-**Scope:** Installer, driver runtime, package manager, update system and shared audit journal.
+**Scope:** Installer, driver runtime, package manager, update system, system restore-point/capsule migration policy and shared audit journal.
 
 ## 1. Architecture
 
@@ -119,13 +119,23 @@ Transaction path: `idle → verified → staged → armed → boot_pending → c
 - `transition_valid(current, next) -> bool`
 - `boot_result_policy(health, attempts, max_attempts) -> decision`
 
-## 8. Verification matrix
+## 8. Capsule migration and system restore points
+
+The dedicated policy contracts are documented in [DAK_RESTORE_POINTS_V1.md](DAK_RESTORE_POINTS_V1.md):
+
+- `dak/system/capsule_migration.rpr` validates a signed capsule, target OS/architecture and source generation, then requires a linked system restore point before stage/commit.
+- `dak/system/restore_points.rpr` validates a durable read-back descriptor, preflights space/consent/capabilities and controls exact-generation restore.
+- The mandatory order is capsule verification → restore-point creation and read-back verification → staging → atomic commit gate → boot-health confirmation; failed boot requires the linked restore point.
+- These are Reaper policy decisions only. The native Pytyliki/kernel storage provider, actual snapshot writes, flush/read-back, boot control and recovery execution remain pending.
+- Illidia's existing session snapshots do not satisfy the system restore-point requirement.
+
+## 9. Verification matrix
 
 The DAK Reaper contract workflow must validate every `.rpr` file under `dak/`, then execute `contract_tests.rpr` under both the tree-walk engine and VM.
 
 Audit coverage includes malformed request identities, non-consecutive sequences, broken prior-digest links and append-capacity exhaustion. Package-path coverage includes embedded POSIX and Windows separators inside components. Required negative coverage includes: missing consent, unverified/revoked provenance, missing recovery, malformed and overlapping partitions, driver bus/architecture/ABI/capability/resource mismatch, active DMA/IRQ during unload, missing dependencies, path traversal, protected package removal, version and sequence rollback, invalid A/B slot, skipped state transitions and unhealthy boot confirmation.
 
-## 9. Native implementation gates
+## 10. Native implementation gates
 
 These Reaper contracts are not a disk installer, package extractor, driver loader or updater. A privileged implementation must not be marked delivered until the following independent gates exist and pass:
 
