@@ -469,8 +469,8 @@ endif()
 
 include(CTest)
 
-# The platform-gated ISO target and compatibility alias are declared below.
-
+# Potreby fighter combat rules built on the DAK C17 game engine.
+add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
