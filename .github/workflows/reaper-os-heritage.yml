@@ -69,3 +69,8 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/extended_kernel_core_tests.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/network/noo_lan.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/noo_lan_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/noo_lan_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/noo_lan_tests.rpr
+          python -m jsonschema -i contracts/noo-lan-profile.v1.json schemas/noo-lan-profile.v1.schema.json
