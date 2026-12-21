@@ -778,6 +778,39 @@ int dak_layout_expands_k3_depth(const dak_layout_policy_v1 *policy, uint32_t dep
         policy->form_factor != (uint32_t)DAK_FORM_FACTOR_UNKNOWN;
 }
 
+
+uint32_t dak_layout_grid_columns_for_width(
+    const dak_layout_policy_v1 *policy,
+    uint32_t available_width_dp,
+    uint32_t min_card_width_dp,
+    uint32_t gap_dp)
+{
+    uint64_t stride;
+    uint64_t extent;
+    uint64_t columns;
+
+    if (policy == NULL || available_width_dp == 0u ||
+        min_card_width_dp == 0u || policy->grid_columns == 0u) {
+        return 0u;
+    }
+
+    /*
+     * QWidget dimensions are logical pixels in Qt's high-DPI model. The
+     * caller supplies the matching logical width and a policy ceiling.
+     */
+    stride = (uint64_t)min_card_width_dp + (uint64_t)gap_dp;
+    extent = (uint64_t)available_width_dp + (uint64_t)gap_dp;
+    columns = extent / stride;
+    if (columns == 0u) {
+        columns = 1u;
+    }
+    if (columns > (uint64_t)policy->grid_columns) {
+        columns = (uint64_t)policy->grid_columns;
+    }
+
+    return (uint32_t)columns;
+}
+
 size_t dak_global_state_size(void)
 {
     return sizeof(dak_global_state_v1);
