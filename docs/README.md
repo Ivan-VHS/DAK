@@ -68,6 +68,12 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Continuity Archive v1](../schemas/dak.continuity-archive.v1.schema.json) and [archive lifecycle](CONTINUITY_ARCHIVE_SYSTEM_V1.md) — storage metadata, independent replicas, fixity, audit, restore and format migration; does not replace the LCO observation payload.
 - [LCO scientific continuity NEXT-10](engineering/next10/lco-scientific-continuity-v1.md) — ten evidence-gated repository-specific stages, dependencies, risks and Known/Inferred/Unknown status.
 
+## Legacy work recovery
+
+- [Legacy work recovery and integration map v1](LEGACY_WORK_RECOVERY_AND_INTEGRATION_V1.md) — recovered concepts and specifications from prior conversation history, canonical owners across all ten repositories, duplicate-prevention rules, unresolved items and staged implementation waves.
+- [Machine-readable legacy work register](../ecosystem/legacy-work-register.v1.json) — 39 recovered work items with ownership, state and migration notes.
+- [Neutral source recovery intake](../workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md) — unclassified source bundles remain quarantined until original source, requirements, license and provenance are recovered.
+
 ## Engineering system
 
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
@@ -145,6 +151,12 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Core subsystem MVP](CORE_MVP_V1.md) — Reaper reference contracts and native-enforcement boundary.
 - [Duck Atomic Core v1](DAK_ATOMIC_CORE_V1.md) — уплотнённый Reaper-контур правил, паспортов, моделей, предикторов, пяти секторов и обязательного цикла.
 - [x86_64 exception handling](X86_64_EXCEPTION_HANDLING.md) — current exception/interrupt progress and remaining work.
+
+
+## SAMBU Experimental Lab
+
+- [SAMBU Experimental Lab](../workbench/experimental-lab/README.md) — restored internal workbench home, canonical owner map, source-recovery boundaries and machine-readable manifest.
+- [SAMBU-era NEXT-10 recovery forecast](engineering/next10/sambu-era-recovery.md) — rolling source, ownership, implementation and verification stages.
 
 ## Ecosystem and security
 

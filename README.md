@@ -103,6 +103,10 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance st
 
 Duck includes a bounded C11 host-adapter contract for running HopeYouRise as an unprivileged user-space game. The adapter validates session authority, ordered input, fixed-step budgets and presentation surfaces; concrete input, process and compositor providers are still required. See [HYR User-Space Integration v1](docs/HYR_USER_SPACE_INTEGRATION_V1.md).
 
+## SAMBU Experimental Lab
+
+The SAMBU-era recovery workbench is now rooted at [workbench/experimental-lab](workbench/experimental-lab/README.md), with its canonical work register in [ecosystem/legacy-work-register.v1.json](ecosystem/legacy-work-register.v1.json). Unclassified source bundles are isolated in the [neutral recovery intake](workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md).
+
 ## Engineering documentation
 
 - [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
