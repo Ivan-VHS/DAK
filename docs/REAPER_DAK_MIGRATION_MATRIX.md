@@ -3,7 +3,7 @@
 **Version:** 0.1.0  
 **Date:** 24 November 2026  
 **Status:** supporting implementation breakdown; planned work, not implementation evidence  
-**Canonical architecture:** [Full 60,000-character migration blueprint](REAPER_DUCKOS_FULL_MIGRATION.md)
+**Canonical architecture:** [Full 60,000-character migration blueprint](REAPER_DAK_FULL_MIGRATION.md)
 
 This companion turns the architecture blueprint into repository-level work packages. The cards identify existing ownership, intended target, contract surface and test gates. They deliberately distinguish a policy module from a native platform mechanism. Completing a card requires source, tests, CI, status metadata and documentation to move together.
 
@@ -548,7 +548,7 @@ craft submit_dma(buffer: DmaBuffer, queue: DmaQueue)
 Ниже — ориентир для будущей source organization. Это не требование переименовать всё дерево немедленно; миграция сопровождается module map и сохранением истории.
 
 ~~~text
-duckos/
+dak/
   boot/
     protocol/
     stages/

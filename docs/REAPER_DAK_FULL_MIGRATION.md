@@ -7,7 +7,7 @@
 **Канонический владелец системных контрактов:** DAK  
 **Канонический владелец языка, компилятора и исполнения:** Reaper  
 **Статус:** архитектурный план; не является заявлением о завершённом переносе  
-**Связанный проектный документ Reaper:** docs/DUCKOS_NATIVE_TARGET_PROFILE.md
+**Связанный проектный документ Reaper:** docs/DAK_NATIVE_TARGET_PROFILE.md
 
 ---
 
@@ -316,7 +316,7 @@ DAK не копирует Reaper compiler code в собственное дер�
 
 Два репозитория версионируются независимо. Интеграция не должна зависеть от mutable main или недокументированных relative imports. DAK pins reviewed Reaper commit в Git submodule и federation registry. Reaper publishes target profile capability contract. DAK проверяет, что minimum required Reaper version и language edition поддерживаются выбранным pin.
 
-Required compatibility fields: reaper_language_edition; reaper_ir_version; reaper_native_abi; duckos_target_profile; duckos_kernel_abi; duckos_driver_abi; object_format; architecture; capability_registry_version; syscall_table_version; module_manifest_schema; build_toolchain_lock_digest.
+Required compatibility fields: reaper_language_edition; reaper_ir_version; reaper_native_abi; dak_target_profile; dak_kernel_abi; dak_driver_abi; object_format; architecture; capability_registry_version; syscall_table_version; module_manifest_schema; build_toolchain_lock_digest.
 
 При mismatch compilation или loading завершается actionable machine-readable diagnostic. Система не делает silent downgrade ABI и не переинтерпретирует unknown fields. Minor backward-compatible additions допустимы только там, где schemas явно допускают extension fields. Breaking changes требуют major version и migration tooling.
 

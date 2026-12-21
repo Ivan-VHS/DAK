@@ -6,9 +6,9 @@ not fork the language or reinterpret its operators.
 
 ## Source and contract
 
-- Adapter: `duckos/runtime/rfs01.rpr`
-- Contract: `federation/rfs-01.duckos.v1.json`
-- Reaper smoke source: `rfs01-duckos-smoke.rpr`
+- Adapter: `dak/runtime/rfs01.rpr`
+- Contract: `federation/rfs-01.dak.v1.json`
+- Reaper smoke source: `rfs01-dak-smoke.rpr`
 - Canonical specification: [Reaper RFS-01](https://github.com/Ivan-VHS/Reaper/blob/main/docs/RFS_01.md)
 
 ## Record layouts
@@ -53,7 +53,7 @@ its own contracts, threat model, audit log, and tests.
 With the Reaper reference runtime installed in the workspace:
 
 ```sh
-python -m reaper rfs01-duckos-smoke.rpr
+python -m reaper rfs01-dak-smoke.rpr
 ```
 
 The smoke file imports the adapter using an explicit repository-relative
