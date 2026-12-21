@@ -38,5 +38,5 @@ The framework uses explicit local contracts; it does not infer trust from a repo
 ## Verification
 
 ```sh
-python -m unittest tests.test_connection_fg -v
+python -m unittest discover -s tests -p test_connection_fg.py -v
 ```
