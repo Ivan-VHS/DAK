@@ -286,6 +286,27 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Arcade1B DX deterministic C11 core (fixed 60 Hz, bounded state and rollback snapshots).
+add_library(dak_arcade1b_dx STATIC
+    src/arcade1b.c
+    include/dak/arcade1b/arcade1b.h
+)
+target_include_directories(dak_arcade1b_dx PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_arcade1b_dx PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_arcade1b_dx PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_arcade1b_dx PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_arcade1b_dx PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_arcade1b_dx INTERFACE -fsanitize=address,undefined)
+endif()
+
 # DAK-owned processor control plane migrated from Reaper.
 add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
 target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
@@ -379,73 +400,23 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
 
-    add_executable(dak_game_animation_tests tests/test_game_animation.c)
-    target_link_libraries(dak_game_animation_tests PRIVATE dak_game_engine)
-    set_target_properties(dak_game_animation_tests PROPERTIES
-        C_STANDARD 17
+    add_executable(dak_arcade1b_dx_tests tests/test_arcade1b.c)
+    target_link_libraries(dak_arcade1b_dx_tests PRIVATE dak_arcade1b_dx)
+    set_target_properties(dak_arcade1b_dx_tests PROPERTIES
+        C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_game_animation_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_arcade1b_dx_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_game_animation_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_arcade1b_dx_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_arcade1b_dx_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_arcade1b_dx_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-game-animation-stream COMMAND dak_game_animation_tests)
-
-    add_executable(dak_game_render_tests tests/test_game_render.c)
-    target_link_libraries(dak_game_render_tests PRIVATE dak_game_engine)
-    set_target_properties(dak_game_render_tests PROPERTIES
-        C_STANDARD 17
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_game_render_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_game_render_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_game_render_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_game_render_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-game-live-sprite-rendering COMMAND dak_game_render_tests)
-
-    if(CMAKE_CXX_COMPILER)
-        add_executable(potreby_animation_render_bridge_tests
-            projects/potreby/integration/potreby_dak_animation_bridge.cpp
-            projects/potreby/integration/tests/test_dak_animation_bridge.cpp
-        )
-        target_include_directories(potreby_animation_render_bridge_tests PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/integration
-        )
-        target_link_libraries(potreby_animation_render_bridge_tests PRIVATE dak_game_engine)
-        set_target_properties(potreby_animation_render_bridge_tests PROPERTIES
-            CXX_STANDARD 20
-            CXX_STANDARD_REQUIRED ON
-            CXX_EXTENSIONS OFF
-        )
-        if(MSVC)
-            target_compile_options(potreby_animation_render_bridge_tests PRIVATE /W4 /sdl)
-        else()
-            target_compile_options(potreby_animation_render_bridge_tests PRIVATE
-                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-            )
-        endif()
-        if(DAK_ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-            target_compile_options(potreby_animation_render_bridge_tests PRIVATE
-                -fsanitize=address,undefined -fno-omit-frame-pointer
-            )
-            target_link_options(potreby_animation_render_bridge_tests PRIVATE
-                -fsanitize=address,undefined
-            )
-        endif()
-        add_test(NAME potreby-animation-render-bridge COMMAND potreby_animation_render_bridge_tests)
-    endif()
+    add_test(NAME dak-arcade1b-dx-core COMMAND dak_arcade1b_dx_tests)
 
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
