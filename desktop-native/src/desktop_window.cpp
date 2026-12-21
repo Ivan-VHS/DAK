@@ -1,5 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
+#include "innovation_hub.hpp"
 
 #include <QApplication>
 #include <QComboBox>
@@ -131,6 +132,7 @@ void DesktopWindow::buildUi()
     addDockButton(QStringLiteral("Gamepad"), QStringLiteral("gamepad-hardware"));
     addDockButton(QStringLiteral("Audio"), QStringLiteral("audio-routing"));
     addDockButton(QStringLiteral("Local AI"), QStringLiteral("ai-inference"));
+    addDockButton(QStringLiteral("Mora Lab"), QStringLiteral("mora-innovation-hub"));
     dock->addStretch();
     layout->addLayout(dock);
 
@@ -150,6 +152,8 @@ void DesktopWindow::buildUi()
     };
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
     connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    auto *innovationHub = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M), this);
+    connect(innovationHub, &QShortcut::activated, this, &DesktopWindow::openInnovationHub);
     auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
     connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
     auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
@@ -331,6 +335,10 @@ QString DesktopWindow::statusText(const ApplicationInfo &application) const
 
 void DesktopWindow::openApplication(const QString &id)
 {
+    if (id == QStringLiteral("mora-innovation-hub")) {
+        openInnovationHub();
+        return;
+    }
     const ApplicationInfo *application = catalog_.find(id);
     if (!application) return;
     if (!application->nativeAction.isEmpty()) {
@@ -342,6 +350,14 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     showApplicationInfo(*application);
+}
+
+void DesktopWindow::openInnovationHub()
+{
+    if (!innovationHub_) innovationHub_ = new MoraInnovationHub(this);
+    innovationHub_->showNormal();
+    innovationHub_->raise();
+    innovationHub_->activateWindow();
 }
 
 void DesktopWindow::launchProcess(const ApplicationInfo &application)
