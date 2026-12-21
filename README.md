@@ -62,41 +62,22 @@ The PWA includes touch-sized navigation, app search, local appearance preference
 
 ## Build and test
 
-### Linux
+The unified local check runs the repository's supported native, kernel, Python and browser test contours through one entry point. On Linux, install Python 3.10+, Node.js 18+, CMake 3.21+, a C11 compiler, Clang, LLD and Make, then run:
 
 ~~~sh
-cmake -S . -B build/mora-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --target dak_mora_native --parallel
-./build/mora-native/dak_mora_native
+make check
 ~~~
 
-### Windows PowerShell
+This configures/builds the root native contract libraries and runs CTest, builds the experimental freestanding kernel and initramfs before the native kernel tests, runs the Python suite and repository validators, and executes the Mora browser-shell tests. It is a consolidated verification command, not a claim that DAK already provides a complete installable operating system.
 
-~~~powershell
-cmake -S . -B build/mora-native -A x64 -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build/mora-native --config Release --target dak_mora_native
-.\build\mora-native\Release\dak_mora_native.exe
-~~~
-
-## Build the preview release image
-
-The reproducible release pipeline targets Linux x86_64 and requires the pinned source repositories, a C/C++ toolchain, CMake, Python 3, Node.js, Qt 6 Widgets, QEMU, OVMF, xorriso and the packaging utilities documented in the [release guide](docs/RELEASE_EDITION.md).
+Build only the kernel and initramfs artifacts with:
 
 ~~~sh
-git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
-cd DAK
-bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
+make build-image
 ~~~
 
-The image includes the DAK source, MORA shell, documentation, manifests, notices, federated projects and tested host tools. Host executables are not kernel modules and are not launched by the current Stage 1 kernel.
-
-## MORA identity
-
-MORA is the common visual language for Ivan-VHS desktop, mobile and tablet surfaces. Its canonical theme names are **MORA Light** and **MORA Dark**. Product-specific information density and interaction patterns may differ, but the shared identity should remain recognizable and accessible.
-
-The MORA shell uses a local host boundary. Application launch is restricted to registered IDs and fixed host-side entry points; browser input is not treated as an arbitrary shell command. See the [MORA desktop guide](docs/MORA_DESKTOP.md) and [design-system source](ecosystem/mora/DESIGN_SYSTEM.md).
-
-## Documentation and source ownership
+The Qt desktop remains an optional host application and is built separately from the kernel. Consult the current desktop build guide for Qt modules and platform-specific setup.
+## Kernel status
 
 [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Release edition](docs/RELEASE_EDITION.md) · [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md) · [System services](docs/DAK_SYSTEM_SERVICES_V1.md) · [Documentation index](docs/README.md)
 
