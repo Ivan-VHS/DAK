@@ -8,7 +8,9 @@
   <title>DAK · Desktop</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="shell-ux.css">
-  <link rel="stylesheet" href="../design-system/ivhs-color-system-v1.css">
+  <link rel="stylesheet" href="uiux-v2.css">
+  <link rel="stylesheet" href="ivhs-identity.css">
+  <link rel="stylesheet" href="mora-2027.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -416,25 +418,10 @@
     </div>
   </dialog>
 
-  <dialog class="intent-dialog" id="intentDialog" aria-labelledby="intentTitle">
-    <div class="intent-header"><span class="dialog-mark">✧</span><div><strong id="intentTitle">План намерения</strong><small>Сначала просмотр · затем явное подтверждение</small></div><button class="dialog-close" id="intentClose" aria-label="Закрыть">×</button></div>
-    <label class="intent-label" for="intentInput">Что нужно изменить?</label>
-    <input id="intentInput" type="text" maxlength="160" autocomplete="off" placeholder="Например: включи экономичный режим">
-    <div class="intent-preview" id="intentPreview" aria-live="polite"><strong>Ничего не выполняется</strong><p>Введите поддерживаемое намерение, чтобы получить план и увидеть последствия.</p></div>
-    <div class="intent-actions"><button class="secondary-button" id="intentCancel">Отмена</button><button class="primary-button" id="intentApprove" disabled>Подтвердить действие <b>✓</b></button></div>
-  </dialog>
-
-  <dialog class="privacy-dialog" id="privacyDialog" aria-labelledby="privacyTitle">
-    <div class="intent-header"><span class="dialog-mark">◎</span><div><strong id="privacyTitle">Потоки данных и приватность</strong><small>Декларация текущей оболочки</small></div><button class="dialog-close" id="privacyClose" aria-label="Закрыть">×</button></div>
-    <div class="privacy-flow"><span>Оболочка DAK</span><b>→</b><span>Локальное состояние интерфейса</span><em>LOCAL</em></div>
-    <p>Этот preview показывает только явно объявленные потоки. Он не имеет доступа к системному аудиту датчиков, сетевых пакетов или другим окнам.</p>
-    <ul><li>Облачная передача снимков: отключена</li><li>Буфер обмена и микрофон: не читаются этим модулем</li><li>Камера, взгляд и AR/MR: адаптер не подключён</li><li>Привилегированные действия: не доступны из браузерного preview</li></ul>
-    <button class="primary-button dialog-ok" id="privacyCloseButton">Закрыть <b>✓</b></button>
-  </dialog>
-
+  <div class="mora-window-strip" id="moraWindowStrip" aria-label="Свёрнутые окна" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>
   <script src="shell-ux.js" defer></script>
-  <script src="mora-catalog.js" defer></script>
+  <script src="mora-2027.js" defer></script>
 </body>
 </html>
