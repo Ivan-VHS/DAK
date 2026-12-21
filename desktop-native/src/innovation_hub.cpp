@@ -3,6 +3,7 @@
 #include "chrono_vault.hpp"
 #include "innovation_core.h"
 #include "native_hardware.hpp"
+#include "swarm_peer_service.hpp"
 #include <dak/ventusample_adapter.h>
 
 #include <QApplication>
@@ -153,6 +154,19 @@ MoraInnovationHub::MoraInnovationHub(QWidget *parent, dak_global_state_store *co
     setStyleSheet(hubStyle());
     focusTick_.setInterval(250);
     connect(&focusTick_, &QTimer::timeout, this, &MoraInnovationHub::updateFocusClock);
+    swarmService_ = new SwarmPeerService(this);
+    connect(swarmService_, &SwarmPeerService::statusChanged, this,
+        [this](const QString &status) { setStatus(peerStatus_, status); });
+    connect(swarmService_, &SwarmPeerService::handoffReceived, this, [this](const QJsonObject &message) {
+        const QJsonObject profile = message.value(QStringLiteral("profile")).toObject();
+        QMessageBox::information(this, QStringLiteral("Mora Swarm · Получен пакет"),
+            QStringLiteral("Аутентифицированный узел передал только метаданные профиля:\n\n"
+                "Sleep: %1\nInterface: %2\nFocus remaining: %3 sec\n\n"
+                "Никакие файлы, пути или команды не передавались. Настройки не применены автоматически.")
+                .arg(profile.value(QStringLiteral("sleep_profile")).toString(),
+                     profile.value(QStringLiteral("chameleon_profile")).toString())
+                .arg(profile.value(QStringLiteral("focus_remaining_seconds")).toInt()));
+    });
     buildUi();
     refreshChronoList();
     refreshSpatialEndpoints();
@@ -162,6 +176,7 @@ MoraInnovationHub::MoraInnovationHub(QWidget *parent, dak_global_state_store *co
 MoraInnovationHub::~MoraInnovationHub()
 {
     stopSandboxProcess();
+    if (swarmService_) swarmService_->stopListening();
 }
 
 void MoraInnovationHub::buildUi()
@@ -413,16 +428,53 @@ void MoraInnovationHub::buildUi()
     grid->addWidget(chameleon, 4, 0);
 
     // 10 — manual metadata export only. No discovery, pairing or network transport.
-    auto *swarm = makeCard(QStringLiteral("10 · Swarm OS / Network Symbiosis"), QStringLiteral("OFFLINE HANDOFF"),
-        QStringLiteral("Exports a small local handoff JSON. Peer discovery, device pairing, authentication and mesh transport are unavailable."));
-    auto *handoffButton = new QPushButton(QStringLiteral("Экспорт offline-пакета…"), swarm);
-    handoffButton->setObjectName(QStringLiteral("primary"));
-    peerStatus_ = new QLabel(swarm);
+    auto *swarm = makeCard(QStringLiteral("10 · Swarm OS / Network Symbiosis"), QStringLiteral("MUTUAL TLS · MANUAL"),
+        QStringLiteral("Manual TCP connect/listen only. TLS 1.2+, mutual certificate verification and exact SHA-256 peer pinning. One bounded metadata-only JSON handoff; no discovery, files, paths, commands or automatic sync."));
+    const auto makeSwarmPathRow = [swarm](const QString &placeholder, QLineEdit **field,
+        const QString &buttonText, std::function<void()> browseAction) {
+        auto *row = new QHBoxLayout;
+        *field = new QLineEdit(swarm);
+        (*field)->setPlaceholderText(placeholder);
+        auto *button = new QPushButton(buttonText, swarm);
+        row->addWidget(*field, 1);
+        row->addWidget(button);
+        QObject::connect(button, &QPushButton::clicked, swarm, browseAction);
+        qobject_cast<QVBoxLayout *>(swarm->layout())->addLayout(row);
+    };
+    makeSwarmPathRow(QStringLiteral("Локальный PEM-сертификат"), &swarmCertificatePath_,
+        QStringLiteral("Сертификат…"), [this] { browseSwarmCertificate(); });
+    makeSwarmPathRow(QStringLiteral("Локальный PEM private key · mode 0600"), &swarmPrivateKeyPath_,
+        QStringLiteral("Ключ…"), [this] { browseSwarmPrivateKey(); });
+    makeSwarmPathRow(QStringLiteral("Сертификат доверенного peer (pin)"), &swarmPeerCertificatePath_,
+        QStringLiteral("Peer cert…"), [this] { browseSwarmPeerCertificate(); });
+
+    auto *peerAddress = new QHBoxLayout;
+    swarmHost_ = new QLineEdit(swarm);
+    swarmHost_->setPlaceholderText(QStringLiteral("Адрес узла · DNS или IP из SAN сертификата"));
+    swarmPort_ = new QSpinBox(swarm);
+    swarmPort_->setRange(1, 65535);
+    swarmPort_->setValue(47831);
+    peerAddress->addWidget(swarmHost_, 1);
+    peerAddress->addWidget(swarmPort_);
+    qobject_cast<QVBoxLayout *>(swarm->layout())->addLayout(peerAddress);
+
+    auto *swarmActions = new QHBoxLayout;
+    swarmListenButton_ = new QPushButton(QStringLiteral("Открыть порт (mTLS)"), swarm);
+    swarmListenButton_->setObjectName(QStringLiteral("primary"));
+    auto *sendHandoff = new QPushButton(QStringLiteral("Отправить профиль"), swarm);
+    auto *offlineHandoff = new QPushButton(QStringLiteral("Экспорт JSON…"), swarm);
+    swarmActions->addWidget(swarmListenButton_);
+    swarmActions->addWidget(sendHandoff);
+    swarmActions->addWidget(offlineHandoff);
+    qobject_cast<QVBoxLayout *>(swarm->layout())->addLayout(swarmActions);
+    peerStatus_ = new QLabel(QStringLiteral("Сертификаты и fingerprint peer обмениваются вручную вне этого канала."), swarm);
     peerStatus_->setObjectName(QStringLiteral("muted"));
-    qobject_cast<QVBoxLayout *>(swarm->layout())->addWidget(handoffButton);
+    peerStatus_->setWordWrap(true);
     qobject_cast<QVBoxLayout *>(swarm->layout())->addWidget(peerStatus_);
-    connect(handoffButton, &QPushButton::clicked, this, &MoraInnovationHub::exportOfflineHandoff);
-    grid->addWidget(swarm, 4, 1);
+    connect(swarmListenButton_, &QPushButton::clicked, this, &MoraInnovationHub::toggleSwarmListener);
+    connect(sendHandoff, &QPushButton::clicked, this, &MoraInnovationHub::sendSwarmHandoff);
+    connect(offlineHandoff, &QPushButton::clicked, this, &MoraInnovationHub::exportOfflineHandoff);
+
 
     grid->setColumnStretch(0, 1);
     grid->setColumnStretch(1, 1);
@@ -943,6 +995,96 @@ void MoraInnovationHub::copyContextEnvelope()
     root.insert(QStringLiteral("absolute_paths_included"), false);
     QGuiApplication::clipboard()->setText(QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Indented)));
     setStatus(contextStatus_, QStringLiteral("Metadata-only context copied to local clipboard. AI inference is not connected."));
+}
+
+
+void MoraInnovationHub::browseSwarmCertificate()
+{
+    const QString path = QFileDialog::getOpenFileName(this,
+        QStringLiteral("Локальный TLS сертификат"), {}, QStringLiteral("PEM certificates (*.pem *.crt *.cer);;All files (*)"));
+    if (!path.isEmpty()) swarmCertificatePath_->setText(path);
+}
+
+void MoraInnovationHub::browseSwarmPrivateKey()
+{
+    const QString path = QFileDialog::getOpenFileName(this,
+        QStringLiteral("Локальный приватный TLS ключ"), {}, QStringLiteral("PEM private keys (*.pem *.key);;All files (*)"));
+    if (!path.isEmpty()) swarmPrivateKeyPath_->setText(path);
+}
+
+void MoraInnovationHub::browseSwarmPeerCertificate()
+{
+    const QString path = QFileDialog::getOpenFileName(this,
+        QStringLiteral("Сертификат закреплённого peer"), {}, QStringLiteral("PEM certificates (*.pem *.crt *.cer);;All files (*)"));
+    if (!path.isEmpty()) swarmPeerCertificatePath_->setText(path);
+}
+
+void MoraInnovationHub::toggleSwarmListener()
+{
+    if (!swarmService_) return;
+    if (swarmService_->isListening()) {
+        swarmService_->stopListening();
+        swarmListenButton_->setText(QStringLiteral("Открыть порт (mTLS)"));
+        return;
+    }
+    if (QMessageBox::question(this, QStringLiteral("Запустить Swarm listener"),
+        QStringLiteral("Открыть TCP-порт %1 на сетевых интерфейсах? Входящие соединения принимаются только с peer-сертификатом, совпадающим с закреплённым fingerprint.")
+            .arg(swarmPort_->value()),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+
+    QString error;
+    if (!swarmService_->startListening(swarmCertificatePath_->text().trimmed(),
+        swarmPrivateKeyPath_->text().trimmed(), swarmPeerCertificatePath_->text().trimmed(),
+        static_cast<quint16>(swarmPort_->value()), &error)) {
+        setStatus(peerStatus_, QStringLiteral("Swarm listener не запущен: %1").arg(error));
+        return;
+    }
+    swarmListenButton_->setText(QStringLiteral("Остановить listener"));
+}
+
+void MoraInnovationHub::sendSwarmHandoff()
+{
+    if (!swarmService_) return;
+    const QString host = swarmHost_->text().trimmed();
+    const quint16 port = static_cast<quint16>(swarmPort_->value());
+    if (host.isEmpty()) {
+        setStatus(peerStatus_, QStringLiteral("Укажи адрес peer вручную; автоматический поиск устройств отключён."));
+        return;
+    }
+
+    QJsonObject profile;
+    profile.insert(QStringLiteral("sleep_profile"), sleepProfile_->currentText());
+    profile.insert(QStringLiteral("chameleon_profile"), chameleonProfile_->currentText());
+    const qint64 focusLeft = std::max<qint64>(0,
+        focusRunning_ ? focusStartedWithMs_ - focusClock_.elapsed() : focusRemainingMs_);
+    profile.insert(QStringLiteral("focus_remaining_seconds"), static_cast<double>(focusLeft / 1000));
+
+    QJsonObject message;
+    message.insert(QStringLiteral("schema"), QStringLiteral("dak.mora.swarm.handoff.v1"));
+    message.insert(QStringLiteral("message_id"), QUuid::createUuid().toString(QUuid::WithoutBraces));
+    message.insert(QStringLiteral("created_at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
+    message.insert(QStringLiteral("transport"), QStringLiteral("mutual-tls-one-shot"));
+    message.insert(QStringLiteral("profile"), profile);
+
+    if (!MoraSwarmPeerService::validateHandoff(message)) {
+        setStatus(peerStatus_, QStringLiteral("Local handoff metadata failed its schema policy."));
+        return;
+    }
+    if (QMessageBox::question(this, QStringLiteral("Передать Mora-профиль"),
+        QStringLiteral("Отправить только UI-профиль и оставшееся время focus на %1:%2 по mutual TLS? Файлы и пути не включаются.")
+            .arg(host).arg(port),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+
+    QString error;
+    if (!swarmService_->sendHandoff(host, port,
+        swarmCertificatePath_->text().trimmed(),
+        swarmPrivateKeyPath_->text().trimmed(),
+        swarmPeerCertificatePath_->text().trimmed(),
+        message, &error)) {
+        setStatus(peerStatus_, QStringLiteral("Swarm handoff не доставлен: %1").arg(error));
+        return;
+    }
+    setStatus(peerStatus_, QStringLiteral("Peer подтвердил приём metadata-only handoff."));
 }
 
 void MoraInnovationHub::exportOfflineHandoff()
