@@ -27,7 +27,7 @@ static void test_scheduler_order_and_round_robin(void) {
     DakProcessorThread threads[] = {
         {11U, 50U, UINT64_C(0x3), 10U, 10, 0U, REAPER_THREAD_READY},
         {12U, 20U, UINT64_C(0x1), 10U, 20, 0U, REAPER_THREAD_READY},
-        {13U, 0U, UINT64_C(0x1), 10U, 20, 0U, REAPER_THREAD_READY},
+        {13U, 20U, UINT64_C(0x1), 10U, 20, 0U, REAPER_THREAD_READY},
         {14U, 5U, UINT64_C(0x2), 10U, 20, 0U, REAPER_THREAD_READY}
     };
     size_t selected = SIZE_MAX;
