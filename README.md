@@ -194,3 +194,7 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 ## Governance: approvals, amounts and language choice
 
 See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md) and [its machine-readable profile](governance/approval-policy.v1.json). C, C++ and C# are accepted by module ownership and target constraints; no blanket migration is required. Non-zero spending remains blocked until currency, budget and approval bands are configured. Policy files do not replace verified GitHub Rulesets or CI enforcement.
+
+## Connection FG
+
+[Connection FG Framework v1](docs/CONNECTION_FG_FRAMEWORK_V1.md) adds a pure typed-port connection planner with version, capability and payload validation. It complements `federation/integration-graph.v1.json`; it does not execute services or grant kernel capabilities.
