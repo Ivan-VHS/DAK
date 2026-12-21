@@ -1,15 +1,16 @@
-# DuckOS initramfs
+# Duck early-userspace image
 
-The initramfs is a deterministic `newc` CPIO archive. The generator uses only the Python standard library and refuses special files and unsafe archive paths.
+The primary BIOS/UEFI image pipeline uses this directory as the source for a deterministic `newc` CPIO initramfs.
 
-The current early userspace expects a **static** BusyBox binary. Build or obtain it from a trusted distribution package, then stage it as:
+`mkinitramfs.py` uses only the Python standard library. It sorts archive entries, normalizes timestamps through `SOURCE_DATE_EPOCH`, writes the output atomically, and rejects special files, path traversal and unsafe symlinks.
 
-- `root/bin/busybox` (executable)
-- `root/bin/sh -> busybox` (relative symlink)
+The ISO builder creates the standard mount-point directories (`/dev`, `/proc`, `/sys`, `/run`) and the base layout (`/bin`, `/sbin`, `/etc`, `/home`, `/root`, `/tmp`, `/usr`, `/var`). The tracked `/etc/os-release` identifies the experimental Duck image. Directory modes are normalized; `/tmp` is mode 1777 and `/init` is executable.
 
-The `root/init` script is the kernel's first userspace process once a future kernel `exec` path is implemented. At this bring-up milestone the kernel reports the Limine module list but does not yet unpack CPIO or launch PID 1. The ISO therefore boots the kernel and carries the initramfs as a module; it does not claim to reach a functioning desktop.
+The root tree includes `/init`, but no shell or PID 1 is bundled by default. To include a trusted static x86_64 BusyBox, set `BUSYBOX_STATIC` to its path when running `boot/build-iso.sh`; the builder checks that it is ELF64 x86_64 and has no dynamic interpreter, installs it as `/bin/busybox`, and creates `/bin/sh -> busybox`.
 
-Generate an archive:
+The Limine configuration passes the archive as the `duck-initramfs` module. The Stage 1 kernel validates its CPIO structure, entry count and a 64 MiB size ceiling before declaring boot success. It does **not** yet unpack the archive, mount a VFS, execute `/init`, or start services. Those require the next kernel milestones: allocator-backed heap, archive extraction, VFS, executable loader, process/address-space support, syscalls and a scheduler.
+
+Build directly:
 
 ```sh
 python3 native/initramfs/mkinitramfs.py \
@@ -17,4 +18,8 @@ python3 native/initramfs/mkinitramfs.py \
   --output build/initramfs.cpio
 ```
 
-`SOURCE_DATE_EPOCH` controls timestamps for reproducible output.
+The main image builder assembles the normalized tree automatically:
+
+```sh
+boot/build-iso.sh --work-dir build/duck-boot --output build/Duck-Stage1-x86_64.iso
+```

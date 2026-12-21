@@ -1,23 +1,23 @@
 name: Update Behind Pull Request Branches
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  push:
     branches: [main]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 # This workflow updates only same-repository, non-draft PR branches.
 # It never checks out or executes code from a pull request.
 permissions:
-  actions: write
   contents: write
   pull-requests: write
 
 concurrency:
-  group: update-behind-pr-branches-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: false
+  group: update-behind-pr-branches-${{ github.repository }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   update:
@@ -69,10 +69,9 @@ jobs:
           update_pr() {
             local number="$1"
             local expected_sha="$2"
-            local head_branch="$3"
-            local head_repo="$4"
-            local base_ref="$5"
-            local draft="$6"
+            local head_repo="$3"
+            local base_ref="$4"
+            local draft="$5"
 
             if [[ "$head_repo" != "$GITHUB_REPOSITORY" || "$base_ref" != "main" || "$draft" != "false" ]]; then
               echo "SKIP PR #$number: not an eligible same-repository, non-draft main PR."
@@ -112,7 +111,6 @@ jobs:
               if update_output="$(gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$number/update-branch" \
                 -f "expected_head_sha=$current_sha" 2>&1)"; then
                 echo "UPDATED PR #$number: branch update accepted by GitHub."
-                dispatch_required_workflows "$number" "$head_branch"
                 return 0
               else
                 local update_status=$?
@@ -136,7 +134,7 @@ jobs:
           }
 
           if [[ "$EVENT_NAME" == "pull_request_target" ]]; then
-            update_pr "$PR_NUMBER" "$PR_HEAD_SHA" "$PR_HEAD_REF" "$PR_HEAD_REPO" "$PR_BASE_REF" "$PR_DRAFT"
+            update_pr "$PR_NUMBER" "$PR_HEAD_SHA" "$PR_HEAD_REPO" "$PR_BASE_REF" "$PR_DRAFT"
             exit 0
           fi
 

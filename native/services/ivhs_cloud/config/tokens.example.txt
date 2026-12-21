@@ -1,0 +1,3 @@
+# Replace this placeholder. Format: TOKEN TENANT SCOPE[,SCOPE...]
+# Keep config/tokens.txt owner-readable only (chmod 600).
+REPLACE_WITH_A_RANDOM_SECRET tenant_demo read,write,storage,functions
