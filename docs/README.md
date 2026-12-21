@@ -1,6 +1,14 @@
 # Duck documentation
 
-## Shared ecosystem architecture
+## Controlled architecture
+
+- [Controlled Implosion Standard v1 — Duck](CONTROLLED_IMPLOSION_V1.md) — minimum kernel nucleus, privilege boundaries and recoverable boot evolution.
+
+## Documentation governance
+
+- [Unified documentation and semantics standard](UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, status, evidence and consolidation rules.
+- [Documentation application matrix](DOCUMENTATION_APPLICATION_MATRIX_V1.md) — repository-specific source-of-truth boundaries for all ten projects.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — DAK-specific publication and review gates.
 
 - [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
 
