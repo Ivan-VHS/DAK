@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "name": "DAK",
+    "url": "https://github.com/Ivan-VHS/DAK"
+  },
+  "packages": [
+    {
+      "id": "mora-native",
+      "name": "Mora Native Desktop",
+      "type": "application",
+      "description": "Native Mora shell. Requires a C/C++ toolchain and Qt 6 Widgets; target is skipped when Qt 6 is unavailable.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "dak_mora_native",
+        "configure_args": [
+          "-DBUILD_TESTING=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "dak-browser-desktop",
+      "name": "DAK Browser Desktop",
+      "type": "application",
+      "description": "Static desktop/browser shell bundle including its built-in application surfaces.",
+      "sources": [
+        "desktop"
+      ],
+      "entrypoint": "desktop/index.html"
+    },
+    {
+      "id": "kavun-photo-search",
+      "name": "Kavun Photo Search",
+      "type": "component",
+      "description": "Separately buildable photo-search engine library.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "dak_kavun_photo_search",
+        "jobs": 2
+      }
+    },
+    {
+      "id": "kavun-vision-search",
+      "name": "Kavun Vision Search",
+      "type": "component",
+      "description": "Separately buildable vision-search engine library.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "dak_kavun_vision_search",
+        "jobs": 2
+      }
+    },
+    {
+      "id": "illidia-game-engine",
+      "name": "Illidia Game Engine",
+      "type": "component",
+      "description": "Game engine library; not a game launcher or executable.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "dak_game_engine",
+        "jobs": 2
+      }
+    },
+    {
+      "id": "illidia-runtime",
+      "name": "Illidia Runtime Services",
+      "type": "component",
+      "description": "Separately buildable game runtime services.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "dak_game_runtime_services",
+        "jobs": 2
+      }
+    },
+    {
+      "id": "mora-kernel-shell",
+      "name": "Mora Kernel Shell",
+      "type": "component",
+      "description": "Kernel-facing Mora shell library.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "dak_mora_kernel_shell",
+        "jobs": 2
+      }
+    },
+    {
+      "id": "pomni",
+      "name": "Pomni",
+      "type": "component",
+      "description": "Local tasks and notes app embedded in the DAK browser desktop.",
+      "installable": false,
+      "reason": "Currently delivered inside the DAK browser shell; no separate package artifact exists yet."
+    },
+    {
+      "id": "evening-courier",
+      "name": "Вечерний курьер",
+      "type": "component",
+      "description": "Newsroom app embedded in the DAK browser desktop.",
+      "installable": false,
+      "reason": "Currently delivered inside the DAK browser shell; no separate package artifact exists yet."
+    }
+  ]
+}

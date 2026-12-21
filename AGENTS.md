@@ -1,6 +1,6 @@
-# DAK engineering agreement
+# Duck engineering agreement
 
-DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+Duck is built in small, verifiable layers in the DAK repository. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
@@ -49,41 +49,69 @@ Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code
 
 The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.
 
-- DAK owns the operating system as a product and repository: all DAK-specific OS architecture, source code, policy contracts, tests, documentation, integrations and release evidence belong here, regardless of implementation language.
-- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move DAK OS subsystems into the Reaper repository.
-- Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. DAK owns their operating-system integration and policy.
-- DAK routing is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; DAK owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or DAK capability enforcement.
+- Duck is the operating-system product. The DAK repository owns its OS-specific architecture, source code, policy contracts, tests, documentation, integrations and release evidence, regardless of implementation language.
+- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move Duck operating-system subsystems into the Reaper repository.
+- Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. The DAK repository owns their Duck operating-system integration and policy.
+- Duck engineering ownership is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; Duck owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or Duck capability enforcement.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
-- Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
-- A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
+- Inspection and ingestion never auto-run imported source. An operator may separately launch user-mode foreign-language code as a child process through an explicitly selected, locally installed matching toolchain and a qualified supervisor with resource limits; this external-process path does not require a Reaper language adapter. A versioned adapter, semantic/source-map bridge and conformance evidence remain required for semantic import, IR lowering, cross-language calls or in-process execution.
+- A language catalogue entry, syntax parser, installed compiler or metadata validation does not by itself establish DAK-native or integrated execution support. External-process execution, semantic integration and native DAK execution are separate capabilities with separate evidence.
 - Preserve public interfaces, ABI, file formats, numeric semantics, resource bounds, provenance and existing evidence. Any migration must be incremental and independently verifiable.
 
-## C + GitHub Languages implementation rule
+## Ivan-VHS Engineering Operating Profile (2026-12-04)
 
-For every programming task that changes executable source code, include a meaningful C implementation anchor in a changed `.c` file and regression tests. Preserve the C standard declared by the target and keep freestanding kernel code separate from hosted utilities. The C component must implement real behavior or a real native boundary; empty stubs and duplicated domain logic are not acceptable.
+This section translates the owner's durable engineering preferences into repository behavior. It supplements—not replaces—this repository's architecture, safety policy, language profile, contribution guide, and release gates. Local contracts take precedence whenever a general ecosystem ambition conflicts with verified repository reality.
 
-Choose one primary source language by actual artifact ownership, this repository's profile and the [VHS Language Work Router](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md). Reaper owns OS policy, service contracts and orchestration; Pytyliki owns qualified bounded native mechanisms; DAK owns all OS-specific integration and product behavior. Add other languages only when required by concrete changed source files, tests, adapters or build integration.
+Choose one primary source language by actual artifact ownership, this repository's profile and the [VHS Language Work Router](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md). Reaper owns OS policy, service contracts and orchestration; Pytyliki owns qualified bounded native mechanisms; Duck owns all OS-specific integration and product behavior. Add other languages only when required by concrete changed source files, tests, adapters or build integration.
 
-Consult GitHub's repository Languages API at `https://api.github.com/repos/Ivan-VHS/DAK/languages` as a current Linguist inventory. Byte counts are not module ownership or proof of toolchain/runtime support. Record the selected languages and rationale in `.vhs/tasks/<task-id>.json` for code changes. Documentation, schemas, configuration and static-data-only tasks are exempt and must not receive dummy C files.
+- Think in systems and interfaces: optimize the whole ecosystem while keeping each repository a bounded, independently testable component.
+- Favor depth, precision, craftsmanship, useful originality and durable capability over superficial feature count, code volume, branding changes or inflated claims.
+- Treat ambitious goals as a sequence of small, complete vertical slices. Every slice must have a concrete user/developer outcome, an owner, explicit inputs/outputs, a contract and an executable acceptance check.
+- Preserve context without bloating it: maintain concise architecture maps, decision records, current-state/evidence ledgers and next-action notes. Read the smallest authoritative sources needed for the task; do not reconstruct architecture from stale chat or assumptions.
+- Prefer automation, reproducible tooling, strong diagnostics, tests and documentation that reduce future cognitive load and make progress inspectable.
 
-## NEXT-10 Development Forecast (mandatory)
+### Execution and prioritization
 
-For every non-trivial coding, architecture, debugging, migration, research-tooling or release task, follow [NEXT-10 Development Forecast](NEXT10_DEVELOPMENT_FORECAST.md). Before writing, forecast ten evidence-backed, project-specific next stages; execute only ready work; refresh the rolling horizon after discoveries and milestones. Track dependencies, acceptance gates, confidence, risks and Known/Inferred/Unknown. Never present predictions as completed work or fabricate verification. Preserve this repository's existing domain, language, architecture and safety rules.
+1. Inspect the real repository, working state, ownership map, dependency graph, contracts, tests and CI before editing.
+2. Rank work by user value, risk reduction, dependency leverage, maintainability and evidence—not by novelty or apparent size.
+3. Make the smallest semantically complete change that advances the larger roadmap. Avoid unrelated refactors, speculative frameworks and parallel edits to shared contracts.
+4. Complete a vertical slice end-to-end where feasible: implementation, negative/boundary tests, integration, docs and automated verification.
+5. When a broader capability is not yet supportable, implement and verify the strongest bounded slice; document the precise gap and next dependency rather than simulating completion.
+6. Use parallel contributors only for genuinely independent work with frozen interfaces, separate file ownership and an integration test. The coordinator owns contract reconciliation and final verification.
+7. Repair failures by root cause. After repeated attempts reveal an external or architectural blocker, stop looping, preserve logs and report the reproducible blocker and recovery path.
 
-## NEXT-10 is an execution loop, not a prediction-only plan
+### Quality and completion invariants
 
-For every requested substantial task, immediately execute the first ready forecast stage, verify it, inspect the resulting repository state, regenerate the next ten stages, and execute the newly ready work. Repeat this cycle in the same task until the requested outcome is delivered or a genuine blocker / safety boundary / execution limit is reached. Do not stop after writing a forecast or after one stage merely because the horizon was refreshed. Implement predicted work, run checks, repair failures and reforecast from evidence. Report implementation and verification truthfully. Ordinary reversible repo edits are within the user's requested work; destructive, release, deployment, publishing, credential-sensitive or risky hardware actions still require appropriate approval.
+- Every change must preserve or improve architectural clarity, reliability, security, reproducibility, modularity or developer efficiency; explain the trade-off when it cannot.
+- Keep public API/ABI, syscall, file-format, numerical, timing and hardware contracts versioned and regression-tested.
+- Distinguish implemented, tested, experimental, simulated, host-dependent and planned capabilities. Never infer production readiness from a manifest, mock, UI preview or successful metadata check.
+- No fake tests, empty handlers, unverified success claims, silent error swallowing, needless mass renames or generated-file edits without updating their source of truth.
+- Keep user data and existing repository changes safe; review the full diff and verify the resulting branch/PR/CI state before reporting.
+- A task is complete only when its stated acceptance criteria pass or the remaining blocker is precisely documented with evidence, impact and a concrete next step.
 
-## Quality, clarity and system integrity
+### Ecosystem coherence
 
-Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) across boot, kernel, memory, IPC, drivers, system images, services and MORA UI. Preserve ABI and boot contracts, validate hostile boundaries and resource limits, and test visual clarity against named display profiles. Keep host-side checks read-only by default. Treat the proposed diagnostic operation names as candidates until supported by a real subsystem contract and regression tests.
+The ecosystem roadmap (DAK, Pytyliki, Kaskad, OPlague/Oplag, Reaper and Ventu/VentuSample) is a strategic direction, not proof that every proposed subsystem or product name is already implemented. Follow the checked-in federation, language profile, ADRs and repository-specific ownership as the current source of truth. Cross-repository changes require explicit versioned contracts, compatibility evidence and coordinated tests; do not force a migration merely to make repositories look uniform.
 
-## AutoForge OS and kernel hardening
+### Required completion note
 
-Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; DAK remains the owner of all OS-specific architecture and enforcement.
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; Duck remains the owner of all OS-specific architecture and enforcement.
 
 - Use lifecycle, checked-arithmetic and transactional-state rules for kernel resources, boot data, IPC, capabilities, storage, packages and drivers.
 - Keep freestanding kernel, host tooling and user-space services separate. Host artifacts, browser previews and policy declarations are not kernel evidence.
 - Keep device and privileged operations capability-gated, bounded, auditable and read-only in ordinary tests. Require recovery plans for writes.
 - Extend existing boot, ABI, kernel and target workflows rather than adding a duplicate generic quality workflow.
 - State the exact firmware, architecture, image and test path behind every boot or hardware claim.
+
+## ADP domain ownership and boundary enforcement (mandatory)
+
+Treat `docs/REPOSITORY_BOUNDARIES_ADP_V1.md` as this repository's local ownership manifest and the [Adaptive Distillation and Domain Ownership Standard v1](https://github.com/Ivan-VHS/Reaper/blob/adp/domain-boundaries-20261213/docs/ADAPTIVE_DISTILLATION_AND_DOMAIN_OWNERSHIP_V1.md) as the cross-project authority.
+
+- This repository owns only the artifacts listed under **Owns** in its local boundary document.
+- Route every non-trivial task to exactly one primary repository. Add a secondary repository only for a named, versioned producer/consumer contract.
+- The default relationship between repositories is `none`; no all-to-all dependency graph is implied.
+- Do not copy peer source trees, create shadow schemas/runtimes, mutate peer databases or introduce undocumented runtime dependencies.
+- Do not create generic mirrored directories or retain duplicate domain modules merely because a neighbor has them.
+- When a feature belongs to another owner, route it there; implement only a thin local adapter when the contract explicitly permits it.
+- Ownership transfers require the canonical policy/registry, producer-consumer contracts and affected local boundary documents to change together in a reviewed operation.
+- Never claim a planned/specification-only edge is implemented. Record source revision, interface version and verification evidence for accepted cross-repository artifacts.
