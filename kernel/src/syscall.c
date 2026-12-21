@@ -1,5 +1,6 @@
 #include "duckos/kernel.h"
 #include "duckos/arch_x86_64.h"
+#include "../core/syscall_policy.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -12,30 +13,24 @@
 
 #define USER_LIMIT UINT64_C(0x40000000)
 
-static int valid_user_range(uint64_t address, uint64_t length) {
-    if (length == 0u) return 1;
-    return address != 0u && address < USER_LIMIT &&
-           length <= USER_LIMIT - address;
-}
-
 int64_t duckos_syscall_dispatch(uint64_t number,
                                 uint64_t arg0, uint64_t arg1, uint64_t arg2,
                                 uint64_t arg3, uint64_t arg4, uint64_t arg5) {
     (void)arg3; (void)arg4; (void)arg5;
+    const dak_syscall_policy_status policy_status =
+        dak_syscall_validate_arguments(number, arg0, arg1, arg2,
+            USER_LIMIT, DUCKOS_MAX_SYSCALL_TRANSFER, DUCKOS_MAX_PATH_LENGTH);
+    if (policy_status == DAK_SYSCALL_POLICY_INVALID_ARGUMENT) return -1;
+    if (policy_status == DAK_SYSCALL_POLICY_UNKNOWN_SYSCALL ||
+        policy_status == DAK_SYSCALL_POLICY_NOT_IMPLEMENTED) return -38;
     if (number == SYS_WRITE) {
-        if (arg2 > DUCKOS_MAX_SYSCALL_TRANSFER ||
-            !valid_user_range(arg1, arg2)) return -1;
         return duckos_vfs_write((int64_t)arg0,
                                 (const void *)(uintptr_t)arg1, arg2);
     }
     if (number == SYS_READ) {
-        if (arg2 > DUCKOS_MAX_SYSCALL_TRANSFER ||
-            !valid_user_range(arg1, arg2)) return -1;
         return duckos_vfs_read((int64_t)arg0, (void *)(uintptr_t)arg1, arg2);
     }
     if (number == SYS_OPEN) {
-        if (arg1 == 0u || arg1 > DUCKOS_MAX_PATH_LENGTH ||
-            !valid_user_range(arg0, arg1)) return -1;
         char path[DUCKOS_MAX_PATH_LENGTH + 1u];
         memcpy(path, (const void *)(uintptr_t)arg0, (size_t)arg1);
         if (memchr(path, '\0', (size_t)arg1) != NULL) return -1;

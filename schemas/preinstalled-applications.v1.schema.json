@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Ivan-VHS/DAKOS/blob/main/schemas/preinstalled-applications.v1.schema.json",
-  "title": "DAKOS preinstalled applications catalog v1",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/preinstalled-applications.v1.schema.json",
+  "title": "DAK preinstalled applications catalog v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,18 +12,18 @@
     "distribution_intent",
     "applications",
     "workflows",
-    "native_shell",
+    "prototype",
     "interfaces"
   ],
   "properties": {
     "schema": {
-      "const": "dakos.preinstalled-applications.v1"
+      "const": "DAK.preinstalled-applications.v1"
     },
     "version": {
       "const": 1
     },
     "operating_system": {
-      "const": "DAKOS"
+      "const": "DAK"
     },
     "maturity_status": {
       "enum": [
@@ -47,10 +47,6 @@
     },
     "note": {
       "type": "string"
-    },
-    "prototype": {
-      "type": "object",
-      "description": "Scope and evidence boundary for the separately versioned Mora browser prototype."
     },
     "applications": {
       "type": "array",
@@ -119,6 +115,25 @@
               "not_assessed",
               "cleared"
             ]
+          },
+          "prototype_status": {
+            "enum": [
+              "not_assessed",
+              "specified",
+              "planned",
+              "partial",
+              "implemented",
+              "verified",
+              "deprecated",
+              "unsupported",
+              "not_applicable"
+            ]
+          },
+          "prototype_evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -183,6 +198,51 @@
         "type": "string"
       }
     },
+    "prototype": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "maturity_status",
+        "runtime",
+        "storage",
+        "scope",
+        "app_boundaries"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "maturity_status": {
+          "enum": [
+            "not_assessed",
+            "specified",
+            "planned",
+            "partial",
+            "implemented",
+            "verified",
+            "deprecated",
+            "unsupported",
+            "not_applicable"
+          ]
+        },
+        "runtime": {
+          "const": "browser"
+        },
+        "storage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "app_boundaries": {
+          "type": "object"
+        }
+      }
+    },
     "interfaces": {
       "type": "array",
       "items": {
@@ -231,53 +291,6 @@
           "scope": {
             "type": "string"
           }
-        }
-      }
-    },
-    "native_shell": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "path",
-        "maturity_status",
-        "runtime",
-        "storage",
-        "scope",
-        "app_boundaries"
-      ],
-      "properties": {
-        "path": {
-          "type": "string",
-          "minLength": 1
-        },
-        "maturity_status": {
-          "enum": [
-            "not_assessed",
-            "specified",
-            "planned",
-            "partial",
-            "implemented",
-            "verified",
-            "deprecated",
-            "unsupported",
-            "not_applicable"
-          ]
-        },
-        "runtime": {
-          "const": "pyside6"
-        },
-        "storage": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "scope": {
-          "type": "string",
-          "minLength": 1
-        },
-        "app_boundaries": {
-          "type": "object"
         }
       }
     }

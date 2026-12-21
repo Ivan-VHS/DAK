@@ -1,0 +1,29 @@
+{
+  "schema": "ivan-vhs.game-engine-subsystems.v1",
+  "runtime": "DAK",
+  "maturity": "partial_vertical_slices",
+  "limits": {
+    "physics2d_max_bodies": 256,
+    "spatial_audio_max_voices": 128
+  },
+  "safety": {
+    "read_only_manifest_audit": true,
+    "no_device_mutation": true,
+    "offline_audio_only": true,
+    "no_unverified_hardware_backend": true
+  },
+  "subsystems": {
+    "ecs": "dak-ecs-registry-archetype-query-v1-standalone",
+    "scene_graph": "dak-scene-2d-hierarchy-transform-camera-v1",
+    "physics": "pytyliki-physics2d-aabb-broadphase-v1",
+    "rendering": "dak-render-graph-plan-only",
+    "assets": "dak-generation-safe-asset-lifecycle-v1",
+    "animation": "dak-2d-skeletal-keyframe-state-graph-crossfade-v1",
+    "audio": "ventusample-spatial-audio-offline-v1",
+    "input": "dak-controller-profile-hotplug-routing-v1",
+    "networking": "dak-lockstep-peer-input-and-rollback-ring-v1",
+    "replay": "dak-append-only-memory-journal-v1",
+    "scripting": "reaper-policy-only-no-sandbox-runtime",
+    "editor": "dak-editor-selection-inspection-undo-redo-v1"
+  }
+}

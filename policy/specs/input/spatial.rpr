@@ -15,6 +15,12 @@ export craft input_source_allowed(source) {
     when source == "voice" {
         yield true
     }
+    when source == "gaze" {
+        yield true
+    }
+    when source == "pinch" {
+        yield true
+    }
     yield false
 }
 
@@ -53,6 +59,12 @@ export craft input_event_valid(event) {
         yield false
     }
     when event[0] == "voice" and event[9] != true {
+        yield false
+    }
+    when event[0] == "gaze" and event[9] != true {
+        yield false
+    }
+    when event[0] == "pinch" and event[9] != true {
         yield false
     }
     yield true
@@ -101,6 +113,16 @@ export craft resolve_spatial_intent(event, command, focused_target) {
     vary target := event[2]
     when target == "" {
         change target := focused_target
+    }
+    # Gaze can focus only; activation needs a separate, explicit pinch/click event.
+    when event[0] == "gaze" {
+        when event[6] < 0.85 {
+            yield ["reject", "low-gaze-confidence"]
+        }
+        when target == "" {
+            yield ["reject", "missing-spatial-target"]
+        }
+        yield ["focus-only", target]
     }
     when command == "optimize this node" {
         when target == "" {
