@@ -414,26 +414,36 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 
-# Native C11 validation boundary shared by the DAK host VM manager and system tooling.
-add_library(dak_vm_config STATIC
-    native/vm/config.c
-    include/dak/vm/config.h
+# Reaper owns deterministic image-layout policy; this C11 library is the
+# checked native arithmetic boundary used for independent ABI qualification.
+add_library(dak_image_layout_contract STATIC
+    native/image_layout/layout.c
+    include/dak/image_layout/layout.h
 )
-target_include_directories(dak_vm_config PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-set_target_properties(dak_vm_config PROPERTIES
+target_include_directories(dak_image_layout_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_image_layout_contract PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_vm_config PRIVATE /W4 /sdl)
+    target_compile_options(dak_image_layout_contract PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_vm_config PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_image_layout_contract PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_vm_config PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_vm_config INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_image_layout_contract PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_image_layout_contract INTERFACE
+        -fsanitize=address,undefined
+    )
 endif()
+
 
 include(CTest)
 
@@ -904,7 +914,24 @@ if(BUILD_TESTING)
     else()
         target_compile_options(dak_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dak-x86-64-gdt-tss COMMAND dak_gdt_tests)
+
+    add_executable(dak_image_layout_contract_tests tests/test_layout.c)
+    target_link_libraries(dak_image_layout_contract_tests PRIVATE dak_image_layout_contract)
+    set_target_properties(dak_image_layout_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_image_layout_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_image_layout_contract_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-image-layout-native-contracts COMMAND dak_image_layout_contract_tests)
+
+    add_test(NAME dakos-x86-64-gdt-tss COMMAND dakos_gdt_tests)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
