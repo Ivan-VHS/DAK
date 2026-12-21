@@ -121,3 +121,12 @@ All 13 product names are independent working brands and intentionally do not inc
 - [Mora Design System](../MORA_DESIGN_SYSTEM.md)
 - [Versioned Mora application registry](../mora/apps.json)
 - [Preinstalled application specification](PREINSTALLED_APPLICATIONS.md)
+
+
+## 10. Kontexa — standalone document workspace
+
+Kontexa is a separately installed host-side application in `mora/apps/kontexa/`. It owns document translation, Markdown structural protection, glossary rules, provider configuration, quality reports and the cognitive editorial workspace. It is distinct from the Mora Commons browser-local panels.
+
+The machine-readable Mora registry records it under `standalone_host_apps`, not `built_in_apps`. The entry is catalogue metadata only: the current Mora launcher does not auto-start it, and the DAK kernel does not manage its process. The user installs and runs it explicitly through the `kontexa` command. See [Kontexa application contract](KONTEXA_APPLICATION.md) for setup, data handling and verification.
+
+Kontexa sends document segments only to the user-configured provider. Remote endpoints require HTTPS; local HTTP is limited to loopback. Local API keys are memory-only unless the user explicitly enables persistence. Model-produced cognitive branches are suggestions and require explicit editorial selection.

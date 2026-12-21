@@ -1,0 +1,55 @@
+name: DAK recovery-point policy contracts
+
+on:
+  pull_request:
+    paths:
+      - "policy/specs/storage/recovery_point.rpr"
+      - "policy/tests/recovery_point_tests.rpr"
+      - "policy/POLICY_STATUS.md"
+      - "docs/DAK_RECOVERY_POINT_V1.md"
+      - ".github/workflows/recovery-point-contracts.yml"
+      - ".gitmodules"
+  push:
+    branches: [main]
+    paths:
+      - "policy/specs/storage/recovery_point.rpr"
+      - "policy/tests/recovery_point_tests.rpr"
+      - "policy/POLICY_STATUS.md"
+      - "docs/DAK_RECOVERY_POINT_V1.md"
+      - ".github/workflows/recovery-point-contracts.yml"
+      - ".gitmodules"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recovery-point-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK and pinned Reaper toolchain
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check recovery-point source and test contracts
+        env:
+          PYTHONPATH: ${{ github.workspace }}/ecosystem/Reaper
+        run: |
+          python -m reaper --check policy/specs/storage/recovery_point.rpr
+          python -m reaper --check policy/tests/recovery_point_tests.rpr
+
+      - name: Run recovery-point assertions with tree-walk engine
+        env:
+          PYTHONPATH: ${{ github.workspace }}/ecosystem/Reaper
+        run: python -m reaper policy/tests/recovery_point_tests.rpr
+
+      - name: Run recovery-point assertions with VM engine
+        env:
+          PYTHONPATH: ${{ github.workspace }}/ecosystem/Reaper
+        run: python -m reaper --engine vm policy/tests/recovery_point_tests.rpr
