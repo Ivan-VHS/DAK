@@ -28,7 +28,7 @@ int main(void)
     mora_ai_features_v1 input = {{0}};
 
     assert(mora_ai_model_init(&model));
-    assert(model.training_samples == 512u);
+    assert(model.training_samples == 2048u);
     for (uint32_t layout = 0u; layout < MORA_AI_LAYOUTS; ++layout) {
         feature(&input, examples[layout]);
         assert(mora_ai_predict(&model, &input, &prediction));
@@ -37,6 +37,7 @@ int main(void)
     }
 
     feature(&input, examples[MORA_AI_LAYOUT_GRID]);
+    assert(mora_ai_predict(&model, &input, &prediction));
     const float before = prediction.probabilities[MORA_AI_LAYOUT_STACK];
     assert(mora_ai_train(&model, &input, MORA_AI_LAYOUT_STACK, 128u, 0.05f));
     assert(mora_ai_predict(&model, &input, &prediction));
