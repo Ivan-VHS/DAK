@@ -35,6 +35,19 @@ target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
+add_library(dak_page_table STATIC
+    foundation/page_table.c
+    foundation/page_table.h
+)
+target_include_directories(dak_page_table PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_page_table PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -85,8 +98,6 @@ target_link_libraries(dak_interrupt_tables INTERFACE
 )
 
 add_library(dak_boot_contract INTERFACE)
-add_library(duckos_boot_contract ALIAS dak_boot_contract)
-add_library(dakos_boot_contract ALIAS dak_boot_contract)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
@@ -94,6 +105,7 @@ target_include_directories(dak_boot_contract INTERFACE
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
+    dak_page_table
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -104,6 +116,7 @@ foreach(target
     dak_boot_info
     dak_kernel_invariants
     dak_frame_allocator
+    dak_page_table
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -115,25 +128,25 @@ foreach(target
     endif()
 endforeach()
 
-add_library(duckos_desktop_ipc STATIC
+add_library(dak_desktop_ipc STATIC
     foundation/desktop_ipc.c
     foundation/desktop_ipc.h
     projects/reaper/src/system.c
     projects/reaper/src/dabi64_desktop.c
 )
-target_include_directories(duckos_desktop_ipc PUBLIC
+target_include_directories(dak_desktop_ipc PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/include
 )
-set_target_properties(duckos_desktop_ipc PROPERTIES
+set_target_properties(dak_desktop_ipc PROPERTIES
     C_STANDARD 17
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(duckos_desktop_ipc PRIVATE /W4 /sdl)
+    target_compile_options(dak_desktop_ipc PRIVATE /W4 /sdl)
 else()
-    target_compile_options(duckos_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 if(DAK_ENABLE_SANITIZERS)
@@ -142,6 +155,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_boot_info
             dak_kernel_invariants
             dak_frame_allocator
+            dak_page_table
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -168,6 +182,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/dabi64_process.c
 )
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_reaper_system_abi PRIVATE /W4 /sdl)
@@ -180,6 +195,7 @@ target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_system_runtime PRIVATE /W4 /sdl)
+    target_compile_options(dak_system_runtime PUBLIC /experimental:c11atomics)
 else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
@@ -401,23 +417,52 @@ if(BUILD_TESTING)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
 
-    add_executable(dakos_boot_info_tests tests/test_boot_info.c)
-    target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
+    add_executable(dak_boot_info_tests tests/test_boot_info.c)
+    target_link_libraries(dak_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
-        target_compile_options(dakos_boot_info_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_boot_info_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dakos_boot_info_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_boot_info_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dakos-boot-info-contract COMMAND dakos_boot_info_tests)
+    add_test(NAME dak-boot-info-contract COMMAND dak_boot_info_tests)
 
-    add_executable(dakos_frame_allocator_tests tests/test_frame_allocator.c)
-    target_link_libraries(dakos_frame_allocator_tests PRIVATE dak_frame_allocator)
+    add_executable(dak_frame_allocator_tests tests/test_frame_allocator.c)
+    target_link_libraries(dak_frame_allocator_tests PRIVATE dak_frame_allocator)
     if(MSVC)
-        target_compile_options(dakos_frame_allocator_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_frame_allocator_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dakos_frame_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_frame_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
+    add_test(NAME dak-frame-allocator COMMAND dak_frame_allocator_tests)
+
+    add_executable(dakos_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dakos_page_table_tests PRIVATE dak_page_table)
+    set_target_properties(dakos_page_table_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dakos_page_table_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_page_table_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dakos_page_table_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dakos_page_table_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dakos-page-table-contract COMMAND dakos_page_table_tests)
+
+    add_executable(dakos_kernel_heap_math_tests tests/test_kernel_heap_math.c)
+    target_include_directories(dakos_kernel_heap_math_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    )
+    if(MSVC)
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_kernel_heap_math_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dakos-kernel-heap-math COMMAND dakos_kernel_heap_math_tests)
 
     add_executable(dakos_idt_tests tests/test_idt.c)
     target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
@@ -425,55 +470,49 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
     )
     if(MSVC)
-        target_compile_options(dakos_idt_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_idt_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dakos_idt_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_idt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dakos-idt-contract COMMAND dakos_idt_tests)
+    add_test(NAME dak-idt-contract COMMAND dak_idt_tests)
 
-    add_executable(dakos_gdt_tests tests/test_gdt.c)
-    target_link_libraries(dakos_gdt_tests PRIVATE dak_gdt_descriptor)
+    add_executable(dak_gdt_tests tests/test_gdt.c)
+    target_link_libraries(dak_gdt_tests PRIVATE dak_gdt_descriptor)
     if(MSVC)
-        target_compile_options(dakos_gdt_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_gdt_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dakos_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dakos-x86-64-gdt-tss COMMAND dakos_gdt_tests)
+    add_test(NAME dak-x86-64-gdt-tss COMMAND dak_gdt_tests)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-boot-iso
+    add_custom_target(dak-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
-            --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the Dak x86_64 BIOS/UEFI Stage 2 VM ISO"
     )
-    # Preserve historic target names while the canonical owner is dakos-boot-iso.
-    add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
-    add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
 endif()
 
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-release-iso
+    add_custom_target(dak-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
-            --output "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
+        COMMENT "Building the DAK ecosystem release ISO and testing federated projects"
     )
-    # Compatibility aliases; the canonical owner is dakos-release-iso.
-    add_custom_target(dak-release-iso DEPENDS dakos-release-iso)
-    add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)

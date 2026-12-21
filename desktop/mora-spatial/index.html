@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0c">
+  <meta name="description" content="DAK MORA Spatial Studio — десять экспериментальных форм-факторов рабочего пространства.">
+  <title>DAK · MORA Spatial Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div><div class="ambient ambient-b" aria-hidden="true"></div>
+  <div class="studio-shell">
+    <header class="studio-topbar">
+      <a class="brand" href="../index.html" aria-label="Вернуться в оболочку DAK">
+        <span class="brand-mark" aria-hidden="true">D</span><span class="brand-name">DAK</span><span class="brand-divider"></span><span class="brand-product">MORA / SPATIAL STUDIO</span>
+      </a>
+      <div class="top-context"><span class="context-dot"></span><span>ЛАБОРАТОРИЯ ФОРМ-ФАКТОРОВ</span><span class="context-divider">/</span><strong>v4.0</strong></div>
+      <div class="top-actions"><span class="experiment-chip"><i></i> EXPERIMENTAL BUILD</span><button class="random-button" id="randomProfile" type="button" title="Выбрать случайный профиль"><span aria-hidden="true">✧</span> Сюрприз</button><a class="back-link" href="../index.html">← DAK home</a></div>
+    </header>
+    <main>
+      <section class="intro-band" aria-labelledby="pageTitle">
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> MORA / MATERIAL &amp; SPATIAL RESEARCH</p>
+          <h1 id="pageTitle">Десять форм<br><span>нового пространства.</span></h1>
+          <p class="intro-lead">Исследовательская коллекция пространственных и физических метафор оболочки. Каждый режим — самостоятельная сцена, материал, композиция и набор взаимодействий в единой системе MORA.</p>
+        </div>
+        <div class="intro-metrics" aria-label="Краткая сводка">
+          <div class="metric"><strong>10</strong><span>ФОРМ-ФАКТОРОВ</span></div><div class="metric-divider"></div>
+          <div class="metric"><strong>01</strong><span>ЕДИНЫЙ ДВИЖОК</span></div><div class="metric-divider"></div>
+          <div class="metric"><strong>∞</strong><span>СЦЕНАРИЕВ РАЗВИТИЯ</span></div>
+        </div>
+      </section>
+      <section class="studio-layout" aria-label="Каталог и визуальный предпросмотр">
+        <aside class="explorer-panel" aria-labelledby="catalogTitle">
+          <div class="panel-heading"><div><span class="panel-kicker">01 / COLLECTION</span><h2 id="catalogTitle">Каталог форм</h2></div><span class="catalog-count" id="profileCount">10 / 10</span></div>
+          <label class="search-field" for="profileSearch"><span aria-hidden="true">⌕</span><input id="profileSearch" type="search" placeholder="Найти профиль…" autocomplete="off"><kbd>/</kbd></label>
+          <div class="profile-grid" id="profileGrid" role="list" aria-label="Десять форм-факторов"><p class="loading-note">Подготовка коллекции…</p></div>
+          <div class="explorer-note"><span class="note-icon" aria-hidden="true">ⓘ</span><p>Это библиотека визуальных концептов. Выберите карточку, чтобы исследовать форму, материал и композицию.</p></div>
+        </aside>
+        <section class="preview-panel" aria-labelledby="activeTitle">
+          <div class="preview-heading"><div class="preview-sequence"><span id="sceneNumber">01</span><i></i><span>10</span></div><div class="preview-state"><span class="signal-dot"></span> CONCEPT PREVIEW</div></div>
+          <div class="scene-viewport" id="sceneViewport" data-scene="fluid-glass" role="img" aria-label="Визуальный предпросмотр выбранной формы">
+            <div class="scene-atmosphere atmosphere-one" aria-hidden="true"></div><div class="scene-atmosphere atmosphere-two" aria-hidden="true"></div><div class="scene-grid" aria-hidden="true"></div>
+            <div class="scene-canvas" id="sceneCanvas" aria-hidden="true"></div>
+            <div class="scene-corner scene-corner-top"><span>FORM STUDY</span><span id="sceneCode">M-01 / FLUID GLASS</span></div>
+            <div class="scene-corner scene-corner-bottom"><span>LOCAL VISUAL SIMULATION</span><span id="sceneMaterial">LIQUID / REFRACTION</span></div>
+          </div>
+          <div class="detail-panel">
+            <div class="detail-copy">
+              <div class="detail-overline"><span id="activeIndex">01</span><span class="detail-overline-rule"></span><span id="activeCategory">FLUID INTERFACE</span></div>
+              <h2 id="activeTitle">Архитектура жидкого стекла</h2>
+              <p class="detail-summary" id="activeSummary">Прозрачные рабочие слои будто парят над стеклянной мембраной.</p>
+              <div class="feature-list" id="featureList" aria-label="Ключевые особенности"></div>
+            </div>
+            <div class="detail-controls">
+              <div class="control-caption"><span>PROFILE STATE</span><strong>LOCAL VISUAL PRESET</strong></div>
+              <button class="apply-button" id="applyProfile" type="button"><span>Применить профиль</span><b aria-hidden="true">↗</b></button>
+              <button class="reset-button" id="resetProfile" type="button">Сбросить локальный выбор</button>
+              <p class="profile-status" id="profileStatus" aria-live="polite">Выбран предпросмотр. Нажмите «Применить профиль», чтобы сохранить выбор.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section class="principles-strip" aria-label="Принципы MORA Spatial Studio">
+        <div><span class="principle-symbol">01</span><span><strong>Одна система</strong><small>Общие правила навигации и состояния</small></span></div>
+        <div><span class="principle-symbol">02</span><span><strong>Разные материалы</strong><small>Десять визуальных языков</small></span></div>
+        <div><span class="principle-symbol">03</span><span><strong>Реальный контроль</strong><small>Прозрачные границы возможностей</small></span></div>
+      </section>
+    </main>
+    <footer class="studio-footer"><span>DAK / MORA SPATIAL STUDIO</span><span><i></i> ПРЕДПРОСМОТР НЕ МЕНЯЕТ СОСТОЯНИЕ ЯДРА</span><span><a href="../index.html">Вернуться в DAK ↗</a></span></footer>
+  </div>
+</body>
+</html>

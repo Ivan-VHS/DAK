@@ -1,0 +1,13 @@
+"""Public exceptions for DuckID."""
+
+
+class DuckIDError(RuntimeError):
+    """A safe-to-display operational error."""
+
+
+class VaultUnavailable(DuckIDError):
+    """No supported operating-system credential store is available."""
+
+
+class ProviderError(DuckIDError):
+    """A provider rejected or could not complete an authorization request."""

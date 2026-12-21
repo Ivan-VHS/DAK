@@ -1,0 +1,256 @@
+{
+  "schema": "ivan-vhs.module-weight-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "dak",
+    "repository": "Ivan-VHS/DAK",
+    "domain": "Experimental x86_64 OS foundation, boot, kernel, native ABI, user-space services and Mora desktop."
+  },
+  "objective": "Strengthen the full OS stack without confusing host-side prototypes with kernel capabilities. Every privileged path must be capability-gated and evidence-backed.",
+  "weighting": {
+    "scale": "1-5; 5 is highest architectural criticality and engineering priority, not a claim about current implementation quality",
+    "dimensions": [
+      {
+        "id": "functional_depth",
+        "weight": 25
+      },
+      {
+        "id": "contract_integrity",
+        "weight": 20
+      },
+      {
+        "id": "tests_and_conformance",
+        "weight": 20
+      },
+      {
+        "id": "reliability_and_safety",
+        "weight": 15
+      },
+      {
+        "id": "operations_and_observability",
+        "weight": 10
+      },
+      {
+        "id": "documentation_and_examples",
+        "weight": 10
+      }
+    ],
+    "maturity_states": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "release_verified"
+    ],
+    "evidence_rule": "A module advances to a maturity state only when the corresponding implementation, automated checks and reproducible evidence exist. Documentation alone never proves implementation."
+  },
+  "module_completion_contract": [
+    "One stable owner and a narrow responsibility; no duplicate domain engine in another repository.",
+    "A versioned public contract for inputs, outputs, errors, state transitions and compatibility.",
+    "Bounded resource use, explicit cancellation and deterministic behavior wherever the domain permits it.",
+    "Positive, negative, boundary, malformed-input and regression tests.",
+    "Failure recovery and migration behavior documented and tested where persistent state exists.",
+    "Structured diagnostics and traceable evidence for operationally significant actions.",
+    "A runnable example and user-facing documentation tied to the actual implementation.",
+    "CI verifies the module's build, tests, contracts and package boundaries."
+  ],
+  "scoring_rule": "Priority weight and implementation maturity are separate fields. Do not invent a current percentage or mark a module release_verified until CI and release evidence prove it.",
+  "baseline_status": "not_scored",
+  "modules": [
+    {
+      "id": "boot-chain",
+      "name": "Boot chain and early platform handoff",
+      "path": "boot",
+      "weight": 5,
+      "purpose": "Validate boot protocol metadata, memory maps and transition into kernel-owned initialization.",
+      "uplift": [
+        "Validate every boot structure and pointer range before use.",
+        "Record boot phase transitions and stable failure codes.",
+        "Separate loader-provided facts from kernel-discovered hardware.",
+        "Test malformed maps, missing fields and unsupported handoff versions.",
+        "Make the kernel image and boot configuration reproducible."
+      ],
+      "exit_gate": "The kernel either reaches a declared safe initialization state or stops with a diagnosable boot failure.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "arch-x86",
+      "name": "x86_64 architecture support",
+      "path": "kernel/arch/x86_64",
+      "weight": 5,
+      "purpose": "Own CPU setup, descriptor tables, interrupts, context handling and paging.",
+      "uplift": [
+        "Document interrupt and exception ownership and stack rules.",
+        "Add descriptor and page-table invariant checks.",
+        "Test context transitions and fault paths in an emulator.",
+        "Keep architecture-specific code behind stable kernel interfaces.",
+        "Add build-time checks for ABI and structure layout."
+      ],
+      "exit_gate": "Architecture code has documented invariants and repeatable emulator tests for supported paths.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "memory-manager",
+      "name": "Physical and virtual memory managers",
+      "path": "kernel/arch/x86_64/virtual_memory.c",
+      "weight": 5,
+      "purpose": "Allocate, map and protect memory with explicit ownership and bounds.",
+      "uplift": [
+        "Separate physical-frame allocation from virtual mapping.",
+        "Validate alignment, overflow and canonical address ranges.",
+        "Define page permissions and W^X policy.",
+        "Add fragmentation, exhaustion and rollback tests.",
+        "Track memory statistics and allocation failures."
+      ],
+      "exit_gate": "Every mapping operation checks authority, alignment, ownership and rollback behavior.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "scheduler-process",
+      "name": "Scheduler and process model",
+      "path": "kernel/processor/scheduler.c",
+      "weight": 5,
+      "purpose": "Manage execution contexts, scheduling and lifecycle transitions.",
+      "uplift": [
+        "Specify scheduler states and legal transitions.",
+        "Add bounded queues and well-defined starvation behavior.",
+        "Separate process metadata from architecture context.",
+        "Test preemption, wakeup, exit and resource cleanup.",
+        "Expose stable trace points for scheduling diagnostics."
+      ],
+      "exit_gate": "Process and scheduler transitions are tested under contention and failure.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "syscall-vfs",
+      "name": "Syscall dispatcher and VFS",
+      "path": "kernel/src/syscall.c",
+      "weight": 5,
+      "purpose": "Expose a validated user/kernel boundary and filesystem operations.",
+      "uplift": [
+        "Define stable syscall numbers, argument validation and error codes.",
+        "Validate user pointers and buffer lengths before access.",
+        "Add VFS mount and path normalization invariants.",
+        "Test malformed requests, permission failures and partial I/O.",
+        "Keep privileged operation authority explicit."
+      ],
+      "exit_gate": "No user-provided pointer or path crosses into kernel code without validation.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "dabi64",
+      "name": "DABI64 and native ABI",
+      "path": "include/duckos/abi/dabi64.h",
+      "weight": 5,
+      "purpose": "Define stable application, syscall, object and service calling contracts.",
+      "uplift": [
+        "Version ABI structures and capability handles.",
+        "Document layout, alignment, ownership and error conventions.",
+        "Add ELF and foreign-binary boundary fixtures.",
+        "Provide compatibility tests for version negotiation.",
+        "Separate ABI headers from implementation internals."
+      ],
+      "exit_gate": "A consumer can validate ABI compatibility before invoking a native service.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "capability-security",
+      "name": "Capability Ledger and security boundary",
+      "path": "kernel/core/capability_ledger.c",
+      "weight": 5,
+      "purpose": "Grant, validate, attenuate and revoke authority explicitly.",
+      "uplift": [
+        "Bind capabilities to resource identity and operation scope.",
+        "Reject stale, revoked and cross-domain handles.",
+        "Add audit evidence for grants, denials and revocations.",
+        "Test privilege escalation and confused-deputy cases.",
+        "Keep policy decisions independent from UI presentation."
+      ],
+      "exit_gate": "Every privileged operation validates caller, capability, resource and parameters at the point of use.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "device-fabric",
+      "name": "Device Fabric and driver interfaces",
+      "path": "native/abi",
+      "weight": 4,
+      "purpose": "Define device discovery, driver contracts and bounded hardware interaction.",
+      "uplift": [
+        "Version device and driver ABI contracts.",
+        "Separate discovery from binding and activation.",
+        "Validate DMA and resource ownership boundaries.",
+        "Add fake-device and malformed-descriptor tests.",
+        "Keep host driver actions in OPlague, not in DAK kernel prototypes."
+      ],
+      "exit_gate": "Device access is capability-scoped and cannot be activated from discovery alone.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "service-yard",
+      "name": "Service Yard, IPC and user-space runtime",
+      "path": "projects",
+      "weight": 4,
+      "purpose": "Provide lifecycle, IPC, package and system-service contracts to applications.",
+      "uplift": [
+        "Define service manifests and lifecycle transitions.",
+        "Add bounded IPC queues, caller identity and timeouts.",
+        "Make package installation transactional and verifiable.",
+        "Add service restart and crash containment tests.",
+        "Consume cross-repository applications through versioned manifests."
+      ],
+      "exit_gate": "Services can be started, stopped, queried and recovered through a documented contract.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "mora-desktop",
+      "name": "Mora desktop, compositor and native applications",
+      "path": "native/desktop",
+      "weight": 4,
+      "purpose": "Provide the shell and native application surfaces over actual available OS services.",
+      "uplift": [
+        "Separate host preview from native-session capability flags.",
+        "Define compositor, window and input contracts.",
+        "Make application manifests declare runtime and capability requirements.",
+        "Add accessibility, focus, display-scale and failure-state coverage.",
+        "Keep audio production outside DAK; integrate VentuSample only through application contracts."
+      ],
+      "exit_gate": "The UI never advertises a native OS capability that the kernel and service stack do not provide.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "potreby-project",
+      "name": "Potreby — first-party game project",
+      "path": "projects",
+      "weight": 3,
+      "purpose": "Keep game logic, fighter data, frame rules, rendering and integration bounded as a DAK project module.",
+      "uplift": [
+        "Separate fighter data and move definitions from engine code.",
+        "Add deterministic simulation and frame-data tests.",
+        "Validate asset manifests and animation timing.",
+        "Integrate through DAK application contracts rather than private kernel imports.",
+        "Keep the playable roster and project status evidence-driven."
+      ],
+      "exit_gate": "Potreby builds and runs as a project module without coupling game rules into the kernel.",
+      "maturity": "not_scored",
+      "target_path": "projects/potreby",
+      "path_status": "pending_on_main",
+      "integration_dependency": {
+        "pull_request": "https://github.com/Ivan-VHS/DAK/pull/659",
+        "branch": "feat/potreby-canonical-game",
+        "note": "The canonical project folder exists on this open integration branch but is not yet present on main."
+      }
+    }
+  ],
+  "cross_cutting_requirements": [
+    "A module's priority weight is not a measured maturity score.",
+    "No module is considered complete solely because a directory, manifest, mockup or roadmap exists.",
+    "Cross-repository dependencies use versioned contracts and explicit producer/consumer ownership.",
+    "Build and test commands must be taken from the repository's actual toolchain; do not assume a universal build command."
+  ],
+  "exclusions": [
+    "Host-side desktop previews are not proof of a booted native session.",
+    "Audio/DSP engine ownership belongs to VentuSample; DAK may expose generic multimedia device contracts only when backed by a real kernel/device implementation."
+  ],
+  "cleanup_targets": [],
+  "review_note": "This profile records a concrete uplift target. Existing implementation maturity must be assessed from code, CI and release evidence before it is upgraded."
+}
