@@ -1,17 +1,17 @@
 # Dak core subsystem MVP contracts.
 # All assertions run on the Reaper reference runtime; no privileged hardware is touched.
 
-import "dakos/kernel/process.rpr" as process
-import "dakos/kernel/vm.rpr" as vm
-import "dakos/storage/vfs.rpr" as vfs
-import "dakos/network/stack.rpr" as network
-import "dakos/graphics/compositor.rpr" as graphics
-import "dakos/audio/pipeline.rpr" as audio
-import "dakos/security/mac.rpr" as mac
-import "dakos/platform/targets.rpr" as targets
-import "dakos/services/init.rpr" as init
-import "dakos/ui/accessibility.rpr" as accessibility
-import "dakos/nexus/services.rpr" as nexus
+import "policy/specs/kernel/process.rpr" as process
+import "policy/specs/kernel/vm.rpr" as vm
+import "policy/specs/storage/vfs.rpr" as vfs
+import "policy/specs/network/stack.rpr" as network
+import "policy/specs/graphics/compositor.rpr" as graphics
+import "policy/specs/audio/pipeline.rpr" as audio
+import "policy/specs/security/mac.rpr" as mac
+import "policy/specs/platform/targets.rpr" as targets
+import "policy/specs/services/init.rpr" as init
+import "policy/specs/ui/accessibility.rpr" as accessibility
+import "policy/specs/nexus/services.rpr" as nexus
 
 # Process lifecycle, spawn attenuation, accounting and graceful stop.
 make parent_process := [1, 0, 100, 1048576, 80, "running", ["fs.read", "process.spawn"]]

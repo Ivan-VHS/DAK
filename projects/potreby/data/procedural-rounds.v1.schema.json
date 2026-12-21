@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:potreby:procedural-rounds:v1",
+  "title": "Potreby Procedural Rounds v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema", "version", "simulation", "phrase", "rhythms", "actions", "moods", "transition_tags", "safety", "integration"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema": {"const": "potreby.procedural-rounds.v1"},
+    "version": {"const": 1},
+    "simulation": {
+      "type": "object", "additionalProperties": false, "required": ["tick_rate_hz", "randomness"],
+      "properties": {
+        "tick_rate_hz": {"const": 60},
+        "randomness": {
+          "type": "object", "additionalProperties": false,
+          "required": ["algorithm", "multiplier", "modulus", "seed_tuple", "forbidden_inputs"],
+          "properties": {
+            "algorithm": {"const": "park_miller_48271"},
+            "multiplier": {"const": 48271},
+            "modulus": {"const": 2147483647},
+            "seed_tuple": {"const": ["match_seed", "round_index", "arena_id", "actor_id", "opponent_id"]},
+            "forbidden_inputs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}, "minItems": 5}
+          }
+        }
+      }
+    },
+    "phrase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["slot_count", "minimum_beats", "maximum_beats", "strong_slots_zero_based", "weak_slots_zero_based", "blend_window_percent", "anti_repeat_completed_motifs", "candidate_pool_maximum", "candidate_weight_maximum"],
+      "properties": {
+        "slot_count": {"const": 8}, "minimum_beats": {"const": 3}, "maximum_beats": {"const": 8},
+        "strong_slots_zero_based": {"const": [0, 2, 4, 6]}, "weak_slots_zero_based": {"const": [1, 3, 5, 7]},
+        "blend_window_percent": {"const": 20}, "anti_repeat_completed_motifs": {"const": 2},
+        "candidate_pool_maximum": {"const": 32}, "candidate_weight_maximum": {"const": 1000000}
+      }
+    },
+    "rhythms": {
+      "type": "object", "additionalProperties": false,
+      "required": ["STANDARD", "SYNCOPATED", "RUBATO"],
+      "properties": {
+        "STANDARD": {"const": [15, 15, 15, 15, 15, 15, 15, 15]},
+        "SYNCOPATED": {"const": [11, 19, 11, 19, 7, 12, 8, 13]},
+        "RUBATO": {"const": [20, 18, 16, 14, 12, 10, 8, 6]}
+      }
+    },
+    "actions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["HAND", "LEG", "GUARD", "FOOTWORK", "BREATH"],
+      "properties": {
+        "HAND": {"$ref": "#/$defs/attack"}, "LEG": {"$ref": "#/$defs/attack"},
+        "GUARD": {"$ref": "#/$defs/nonAttack"}, "FOOTWORK": {"$ref": "#/$defs/nonAttack"}, "BREATH": {"$ref": "#/$defs/nonAttack"}
+      }
+    },
+    "moods": {"const": ["BURST", "DANCE", "GRIND", "FLURRY", "CLIMAX", "STALL", "DESPERATION", "MASTERY"]},
+    "transition_tags": {"const": ["FLOW", "COUNTER", "COMBO_FOLLOW", "RECENTER"]},
+    "safety": {
+      "type": "object", "additionalProperties": false,
+      "required": ["player_input_override", "director_controls_only_ai", "random_damage", "random_hitboxes", "random_frame_data", "random_recovery_cancellation", "collision_authority", "render_and_audio_are_simulation_inputs", "revalidate_candidate_before_dispatch", "stale_or_illegal_beat_policy", "empty_legal_pool_policy"],
+      "properties": {
+        "player_input_override": {"const": false}, "director_controls_only_ai": {"const": true},
+        "random_damage": {"const": false}, "random_hitboxes": {"const": false}, "random_frame_data": {"const": false},
+        "random_recovery_cancellation": {"const": false}, "collision_authority": {"const": "combat_simulation_only"},
+        "render_and_audio_are_simulation_inputs": {"const": false}, "revalidate_candidate_before_dispatch": {"const": true},
+        "stale_or_illegal_beat_policy": {"const": "skip_without_forcing_action"}, "empty_legal_pool_policy": {"const": "end_phrase"}
+      }
+    },
+    "integration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["native_abi", "native_language", "playback_hook", "replay_plan_digest"],
+      "properties": {"native_abi": {"const": "PotrebyDirectorABI/1.0"}, "native_language": {"const": "C17"},
+        "playback_hook": {"const": "before_each_60hz_simulation_tick"},
+        "replay_plan_digest": {"const": "exposed_for_host_replay_extension_not_added_to_rpl_v1"}}
+    }
+  },
+  "$defs": {
+    "attack": {"type": "object", "additionalProperties": false, "required": ["input", "requires_readable_telegraph", "requires_counterplay"],
+      "properties": {"input": {"const": "one_attack_button"}, "requires_readable_telegraph": {"const": true}, "requires_counterplay": {"const": true}}},
+    "nonAttack": {"type": "object", "additionalProperties": false, "required": ["input", "requires_readable_telegraph", "requires_counterplay"],
+      "properties": {"input": {"type": "string"}, "requires_readable_telegraph": {"const": false}, "requires_counterplay": {"const": false}}}
+  }
+}

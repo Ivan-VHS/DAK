@@ -14,7 +14,8 @@ extern "C" {
 #define DAK_DABI64_USER_DATA_SELECTOR UINT16_C(0x1b)
 
 /*
- * Kernel-owned snapshot of the DABI64 x86-64 SYSCALL register state.
+ * Canonical kernel-owned snapshot of DABI64 process return/trap state.
+ * Hardware interrupt frames must be converted to this field order before use.
  * It is not a user-provided pointer-bearing request structure.
  */
 typedef struct DakDabi64ProcessFrameV1 {

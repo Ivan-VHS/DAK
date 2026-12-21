@@ -1,6 +1,6 @@
 # Dual-track application builds
 
-DuckOS application delivery has two deliberately separate target tracks.
+DAK application delivery has two deliberately separate target tracks.
 
 ## Track A — host-native workbench builds
 
@@ -12,9 +12,9 @@ The GitHub Actions workflow `.github/workflows/application-build-matrix.yml` bui
 - OPlague: read-only user-space workbench validation and source payload.
 - Mora: catalogue and shell contract tests on Linux.
 
-Each workbench receives a separate host/architecture-labelled archive (Reaper, Pytyliki, VentuSample and the OPlague source snapshot). These are reproducible CI build bundles, not end-user installers and not Duck-native executables. The existing `release-iso.yml` remains the Linux x86_64 source-pinned ecosystem ISO build and QEMU BIOS/UEFI boot-validation pipeline.
+Each workbench receives a separate host/architecture-labelled archive (Reaper, Pytyliki, VentuSample and the OPlague source snapshot). These are reproducible CI build bundles, not end-user installers and not DAK-native executables. The existing `release-iso.yml` remains the Linux x86_64 source-pinned ecosystem ISO build and QEMU BIOS/UEFI boot-validation pipeline.
 
-## Track B — Duck-native application builds
+## Track B — DAK-native application builds
 
 This track is intentionally not advertised as producing binaries yet. The current Stage 1 kernel validates boot information, establishes early CPU tables and allocates an initial physical frame, then halts. It does not yet provide the user-mode execution foundation required by applications.
 
@@ -28,11 +28,11 @@ The native track can be enabled only after the following contracts are implement
 6. Native windowing, input, compositor and application runtime APIs.
 7. Cross-target toolchain, linker, SDK, reproducible packaging and ABI conformance tests.
 
-Until then, native-target readiness is reported as blocked in CI. No host executable may be renamed or presented as a Duck-native binary.
+Until then, native-target readiness is reported as blocked in CI. No host executable may be renamed or presented as a DAK-native binary.
 
 ## Repository and safety boundaries
 
-Upstream projects remain independent Git repositories pinned to exact commits in the DuckOS superproject. Builds consume those pins; they do not advance submodules. OPlague and Pytyliki hardware inspection stays read-only. VentuSample processing remains offline by default. Reaper extensions remain user-space and capability-bounded. The pipeline does not install drivers, write firmware, or execute imported application manifests.
+Upstream projects remain independent Git repositories pinned to exact commits in the DAK superproject. Builds consume those pins; they do not advance submodules. OPlague and Pytyliki hardware inspection stays read-only. VentuSample processing remains offline by default. Reaper extensions remain user-space and capability-bounded. The pipeline does not install drivers, write firmware, or execute imported application manifests.
 
 ## Current scope
 
