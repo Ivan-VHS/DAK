@@ -7,6 +7,19 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DAK_CONTINUUM_BUILD_TESTS "Build the native continuum state tests" ON)
 
+# Bounded, fixed-storage session authorization shared by mobile native hosts.
+add_library(dak_mobile_capability STATIC
+    src/capability.c
+    include/dak/mobile/capability.h
+)
+target_include_directories(dak_mobile_capability PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set_target_properties(dak_mobile_capability PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_mobile_capability PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_mobile_capability PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 set(REAPER_BUILD_TESTS OFF)
 set(VENTU_BUILD_DESKTOP OFF)
 set(VENTU_BUILD_TESTS OFF)
@@ -129,6 +142,15 @@ if(DAK_CONTINUUM_BUILD_TESTS AND NOT ANDROID)
         )
     endif()
     add_test(NAME dak-continuum-state COMMAND dak_continuum_state_tests)
+
+    add_executable(dak_mobile_capability_tests tests/test_capability.c)
+    target_link_libraries(dak_mobile_capability_tests PRIVATE dak_mobile_capability)
+    if(MSVC)
+        target_compile_options(dak_mobile_capability_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mobile_capability_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mobile-capability-policy COMMAND dak_mobile_capability_tests)
 
     add_executable(dak_ventusample_adapter_tests
         tests/test_ventusample_adapter.cpp
