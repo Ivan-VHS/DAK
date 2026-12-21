@@ -9,8 +9,20 @@ X11_MODULES := x11 xcomposite xdamage xrender xfixes xext
 X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
 X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
-.PHONY: all kernel initramfs compositor shell x11-compositor session session-test iso test security-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test clean cloud-core cloud-core-test
 all: kernel initramfs
+
+# First-party Reaper-governed cloud service host (C11 + SQLite).
+CLOUD_SOURCE := $(ROOT)/services/ivhs_cloud
+CLOUD_BUILD := $(ROOT)/../build/ivhs-cloud-core
+
+cloud-core:
+	cmake -S $(CLOUD_SOURCE) -B $(CLOUD_BUILD) -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(CLOUD_BUILD) --parallel
+
+cloud-core-test: cloud-core
+	ctest --test-dir $(CLOUD_BUILD) --output-on-failure
+
 
 kernel:
 	$(MAKE) -C kernel CC=$(CC) LD=$(LD)
