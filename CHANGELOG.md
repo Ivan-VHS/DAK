@@ -6,6 +6,8 @@ The format follows Keep a Changelog. Versions follow Semantic Versioning when a 
 
 ## [Unreleased]
 
+- Added the local knowledge graph, project-specific learning paths, glossary and offline knowledge CLI; the repository-completeness workflow now validates these contracts.
+
 ### Added
 - Added an explicit, retryable AUR rollback-recovery operation for interrupted boot-control recovery.
 - Added regression coverage for unterminated architecture policies, corrupt recovery records, failed journal writes, and rollback retries.

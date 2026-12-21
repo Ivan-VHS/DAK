@@ -127,8 +127,6 @@ See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_PO
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
 
+## Repository engineering completeness
 
-## Application consolidation
-
-- [Application consolidation contract](docs/APP_CONSOLIDATION_V1.md)
-- [Machine-readable application manifest](docs/application-consolidation.v1.json)
+The project-specific 0→100 acceptance map is maintained in [REPOSITORY_ENGINEERING_COMPLETENESS_V1.md](docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md). Its machine-readable path and workflow contract is [repository-completeness.v1.json](repository-completeness.v1.json), checked by `python tools/verify_repository_completeness.py`.
