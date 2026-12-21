@@ -1,0 +1,97 @@
+{
+  "schema": "dak.mora.visual-system.v1",
+  "version": 1,
+  "name": "MORA 2027 · Graphite, Ivory and Signal Gold",
+  "defaults": {
+    "theme": "dark",
+    "wallpaper": "mora-expedition"
+  },
+  "palettes": {
+    "dark": {
+      "canvas": "#090A0D",
+      "page": "#111317",
+      "surface": "#191C21",
+      "elevated": "#242830",
+      "raised": "#303640",
+      "text": "#F6F2E8",
+      "secondary": "#D4D0C5",
+      "muted": "#AAA79F",
+      "border": "#4A4D52",
+      "accent": "#E3B72F",
+      "accentStrong": "#FFE36C",
+      "accentHover": "#F1C94C",
+      "selection": "#3B382C",
+      "focus": "#FFFFFF",
+      "success": "#8CC9A6",
+      "warning": "#E4B36B",
+      "danger": "#D27A72",
+      "info": "#8FB3CF"
+    },
+    "light": {
+      "canvas": "#E8E6DF",
+      "page": "#F6F4EE",
+      "surface": "#FFFFFF",
+      "elevated": "#F1EFE8",
+      "raised": "#E7E4DB",
+      "text": "#171815",
+      "secondary": "#4D4E49",
+      "muted": "#6E706B",
+      "border": "#CBC9C1",
+      "accent": "#B78B13",
+      "accentStrong": "#DDB72A",
+      "accentHover": "#9A7410",
+      "selection": "#FFF4BF",
+      "focus": "#161711",
+      "success": "#376247",
+      "warning": "#805500",
+      "danger": "#803F49",
+      "info": "#355E70"
+    }
+  },
+  "geometry": {
+    "spacingPx": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      28,
+      36
+    ],
+    "minimumTargetPx": 44,
+    "topBarHeightPx": 58,
+    "dockHeightPx": 66,
+    "sidebarExpandedPx": 260,
+    "widgetRailPx": 316,
+    "panelRadiusPx": 18,
+    "windowRadiusPx": 22,
+    "controlRadiusPx": 12
+  },
+  "materials": {
+    "defaultSurface": "matte-graphite",
+    "glassLayers": 1,
+    "blur": "progressive-enhancement",
+    "glow": "signal-gold-only",
+    "shadows": "soft-layered"
+  },
+  "accessibility": {
+    "normalTextContrastMinimum": 4.5,
+    "controlContrastMinimum": 3,
+    "keyboardFocusVisible": true,
+    "reducedMotionSupported": true,
+    "noColorOnlyStatus": true
+  },
+  "motion": {
+    "fastMs": 120,
+    "standardMs": 170,
+    "spatialMs": 240,
+    "reducedMotionMs": 0
+  },
+  "ownership": {
+    "product": "DAK",
+    "desktopShell": "Mora",
+    "browserReference": "desktop/",
+    "nativeHost": "desktop-native/",
+    "kernelCompositor": "separate; not implied by a host preview"
+  }
+}
