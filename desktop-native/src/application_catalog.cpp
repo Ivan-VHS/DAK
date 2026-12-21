@@ -44,8 +44,8 @@ bool isInsideRoot(const QString &root, const QString &candidate)
 QString nativeActionFor(const QString &id)
 {
     static const QMap<QString, QString> actions{
-        {QStringLiteral("sestem"), QStringLiteral("system-overview")},
-        {QStringLiteral("kavun"), QStringLiteral("local-collection")},
+        {QStringLiteral("sestem"), QStringLiteral("system-monitor")},
+        {QStringLiteral("kavun"), QStringLiteral("gallery")},
         {QStringLiteral("kabon"), QStringLiteral("local-collection")},
         {QStringLiteral("gloverty"), QStringLiteral("local-collection")},
         {QStringLiteral("illidia"), QStringLiteral("local-collection")},
@@ -61,13 +61,13 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("poi-2"), QStringLiteral("local-collection")},
         {QStringLiteral("po-2"), QStringLiteral("local-collection")},
         {QStringLiteral("gamecharager"), QStringLiteral("local-collection")},
-        {QStringLiteral("workspace"), QStringLiteral("system-overview")},
-        {QStringLiteral("setupup"), QStringLiteral("settings")},
+        {QStringLiteral("workspace"), QStringLiteral("control-center")},
+        {QStringLiteral("setupup"), QStringLiteral("settings-v2")},
         {QStringLiteral("desktop"), QStringLiteral("file-manager")},
         {QStringLiteral("abriganza"), QStringLiteral("archive-inspector")},
         {QStringLiteral("provenance"), QStringLiteral("file-verifier")},
         {QStringLiteral("concrete-thump"), QStringLiteral("rhythm-profile")},
-        {QStringLiteral("mora-commons"), QStringLiteral("app-catalog")},
+        {QStringLiteral("mora-commons"), QStringLiteral("app-catalog-v2")},
         {QStringLiteral("security"), QStringLiteral("security-status")},
         {QStringLiteral("updates"), QStringLiteral("release-status")},
         {QStringLiteral("mora-boost"), QStringLiteral("gaming-center")},
