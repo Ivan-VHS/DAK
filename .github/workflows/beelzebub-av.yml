@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "security/beelzebub-av-source.parts/**"
+      - "apps/beelzebub-av/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
       - "duckos/cli.py"
@@ -15,6 +16,7 @@ on:
     branches: [main, "feat/**", "integration/**", "feature/**"]
     paths:
       - "security/beelzebub-av-source.parts/**"
+      - "apps/beelzebub-av/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
       - "duckos/cli.py"
@@ -83,3 +85,20 @@ jobs:
           path: duckos/security/beelzebub.py
           if-no-files-found: error
           retention-days: 3
+
+  endpoint-app:
+    name: User-space endpoint AV (JDK 17)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build scanner and run endpoint security self-tests
+        run: sh apps/beelzebub-av/test.sh
