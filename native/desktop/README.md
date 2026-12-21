@@ -1,4 +1,4 @@
-# DuckOS native desktop
+# DAK native desktop
 
 The native desktop contains a wlroots Wayland compositor and a separate EGL/GLES shell preview client. The live-build image currently uses the existing native X11 compositor/window manager with the Mora web shell, because the bring-up kernel does not yet own DRM/KMS, seat input or a GPU driver.
 
@@ -20,7 +20,7 @@ Build and test the native session boundary:
 
 ## Wayland compositor preview
 
-The compositor uses wlroots 0.19 to create a Wayland server, initialize output rendering and manage xdg-shell surfaces. It delegates DRM/KMS and input backends to wlroots on the host.
+The compositor uses wlroots 0.19 to create a Wayland server, initialize output rendering and manage xdg-shell surfaces. It delegates DRM/KMS and input backends to wlroots on the Linux host.
 
     meson setup native/desktop/compositor/build native/desktop/compositor
     meson compile -C native/desktop/compositor/build
@@ -28,9 +28,11 @@ The compositor uses wlroots 0.19 to create a Wayland server, initialize output r
 
 The shell preview is a native Wayland xdg-toplevel client in shell/. It creates a wl_egl_window, initializes EGL, binds an OpenGL ES 2 context and draws the workspace panels through GLES. It reports GL_VENDOR, GL_RENDERER and GL_VERSION so a software renderer is not mistaken for hardware acceleration.
 
-    meson setup native/desktop/shell/build native/desktop/shell
-    meson compile -C native/desktop/shell/build
-    native/desktop/shell/build/duckos-shell
+```sh
+meson setup native/desktop/shell/build native/desktop/shell
+meson compile -C native/desktop/shell/build
+native/desktop/shell/build/duckos-shell
+```
 
 ## Platform boundary
 
