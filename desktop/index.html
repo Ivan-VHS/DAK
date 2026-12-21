@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="uiux-v2.css">
   <link rel="stylesheet" href="ivhs-identity.css">
   <link rel="stylesheet" href="../design-system/ui-resolution-layout-v2.css">
+  <link rel="stylesheet" href="system-apps.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -74,6 +75,19 @@
         <button class="nav-item" data-app="Настройки" data-description="Внешний вид, доступность и поведение оболочки">
           <span class="nav-icon">⚙</span><span>Настройки</span>
         </button>
+      </nav>
+
+      <div class="sidebar-heading sidebar-heading-spaced">ПРИЛОЖЕНИЯ MORA</div>
+      <nav class="main-nav mora-system-nav" aria-label="Системные приложения Mora">
+        <button class="nav-item" data-app="DAK Store" data-description="Каталог приложений и очередь запросов"><span class="nav-icon">▦</span><span>DAK Store</span></button>
+        <button class="nav-item" data-app="Reaper Terminal" data-description="Безопасная командная палитра"><span class="nav-icon">›_</span><span>Reaper Terminal</span></button>
+        <button class="nav-item" data-app="Рабочие пространства" data-description="Локальные рабочие профили"><span class="nav-icon">▤</span><span>Workspaces</span></button>
+        <button class="nav-item" data-app="Control Center" data-description="Состояние пользовательской оболочки"><span class="nav-icon">◈</span><span>Control Center</span></button>
+        <button class="nav-item" data-app="Экспедиция" data-description="Локальный файловый инспектор"><span class="nav-icon">▣</span><span>Экспедиция</span></button>
+        <button class="nav-item" data-app="Mora Monitor" data-description="Доступные браузеру метрики"><span class="nav-icon">⌁</span><span>Mora Monitor</span></button>
+        <button class="nav-item" data-app="Kavun" data-description="Локальная галерея изображений"><span class="nav-icon">▧</span><span>Kavun</span></button>
+        <button class="nav-item" data-app="VHS Visual Studio" data-description="Визуальная доска изображений и видео"><span class="nav-icon">▨</span><span>VHS Visual Studio</span></button>
+        <button class="nav-item" data-app="DAK Cloud" data-description="Локальные резервные снимки"><span class="nav-icon">☁</span><span>DAK Cloud</span></button>
       </nav>
 
       <div class="sidebar-heading sidebar-heading-spaced">ФЕДЕРАЦИЯ</div>
@@ -339,5 +353,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>
   <script src="shell-ux.js" defer></script>
+  <script type="module" src="system-apps.js"></script>
 </body>
 </html>

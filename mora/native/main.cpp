@@ -1,4 +1,7 @@
+#include "mora_app_catalog.h"
+
 #include <QApplication>
+#include <QByteArray>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -8,6 +11,7 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMessageBox>
+#include <QSet>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -38,13 +42,28 @@ QJsonArray loadApplications(QString *error)
         return {};
     }
 
+    QSet<QString> seenIds;
     for (qsizetype index = 0; index < applications.size(); ++index) {
         const QJsonObject app = applications.at(index).toObject();
-        if (app.value(QStringLiteral("id")).toString().isEmpty()
-            || app.value(QStringLiteral("name")).toString().isEmpty()) {
-            if (error) *error = QStringLiteral("Mora catalogue entry %1 is missing an id or name.").arg(index);
+        const QString id = app.value(QStringLiteral("id")).toString();
+        const QString name = app.value(QStringLiteral("name")).toString();
+        const QString panel = app.value(QStringLiteral("panel")).toString();
+        const QByteArray idBytes = id.toUtf8();
+        const QByteArray panelBytes = panel.toUtf8();
+
+        if (id.isEmpty() || name.isEmpty() || panel.isEmpty()) {
+            if (error) *error = QStringLiteral("Mora catalogue entry %1 is missing an id, name or panel.").arg(index);
             return {};
         }
+        if (seenIds.contains(id)) {
+            if (error) *error = QStringLiteral("Mora catalogue contains duplicate app id: %1").arg(id);
+            return {};
+        }
+        if (mora_app_catalog_validate_entry(idBytes.constData(), panelBytes.constData()) != MORA_APP_CATALOG_OK) {
+            if (error) *error = QStringLiteral("Mora catalogue entry %1 has an unsafe or mismatched panel route.").arg(index);
+            return {};
+        }
+        seenIds.insert(id);
     }
     return applications;
 }

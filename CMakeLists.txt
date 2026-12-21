@@ -88,6 +88,25 @@ if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
 endif()
 
+# C11 admission boundary for Mora application identities and relative panel routes.
+add_library(dak_mora_app_catalog STATIC
+    native/services/mora_app_catalog.c
+    native/services/mora_app_catalog.h
+)
+target_include_directories(dak_mora_app_catalog PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/services
+)
+set_target_properties(dak_mora_app_catalog PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_mora_app_catalog PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_mora_app_catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 # Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
 target_include_directories(dak_interrupt_tables INTERFACE
@@ -316,6 +335,20 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
+    add_executable(dak_mora_app_catalog_tests native/services/tests/test_mora_app_catalog.c)
+    target_link_libraries(dak_mora_app_catalog_tests PRIVATE dak_mora_app_catalog)
+    set_target_properties(dak_mora_app_catalog_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_mora_app_catalog_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_app_catalog_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mora-app-catalog COMMAND dak_mora_app_catalog_tests)
+
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
     set_target_properties(dak_mora_theme_contract_tests PROPERTIES
@@ -526,7 +559,7 @@ if(DAK_BUILD_NATIVE_MORA)
             add_executable(dak_mora_native
                 mora/native/main.cpp
             )
-            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
+            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_mora_app_catalog)
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
