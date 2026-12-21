@@ -126,6 +126,8 @@ else()
 endif()
 
 add_executable(duckos-desktop WIN32
+    ../foundation/desktop_preferences.c
+    ../foundation/desktop_preferences.h
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -134,15 +136,11 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets Qt6::Concurrent)
-
-# Mora is a native user-space launcher, separate from the DuckOS kernel and compositor.
-add_executable(mora-native ../mora/native/main.cpp)
-target_link_libraries(mora-native PRIVATE Qt6::Widgets)
-target_compile_definitions(mora-native PRIVATE
-    DAK_MORA_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../mora/apps.json"
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_include_directories(duckos-desktop PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
-target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
     DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
@@ -170,6 +168,15 @@ if(BUILD_TESTING)
         DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND duckos-desktop-catalog-tests)
+
+    add_executable(duckos-desktop-preferences-tests
+        tests/test_desktop_preferences.c
+        ../foundation/desktop_preferences.c
+    )
+    target_include_directories(duckos-desktop-preferences-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+    )
+    add_test(NAME native-desktop-preferences-contract COMMAND duckos-desktop-preferences-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
