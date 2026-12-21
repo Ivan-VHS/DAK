@@ -14,6 +14,10 @@ on:
       - "tests/test_game_hope_you_rise_bridge.c"
       - "src/game_render_graph.c"
       - "src/game_assets.c"
+      - "src/game_sprite_import.c"
+      - "include/dak/game/sprite_import.h"
+      - "tests/test_game_sprite_import.c"
+      - "docs/DAK_GAME_SPRITE_IMPORT_V1.md"
       - "src/game_replay.c"
       - "src/game_ecs.c"
       - "src/game_scene.c"
@@ -83,6 +87,10 @@ on:
       - "tests/test_game_hope_you_rise_bridge.c"
       - "src/game_render_graph.c"
       - "src/game_assets.c"
+      - "src/game_sprite_import.c"
+      - "include/dak/game/sprite_import.h"
+      - "tests/test_game_sprite_import.c"
+      - "docs/DAK_GAME_SPRITE_IMPORT_V1.md"
       - "src/game_replay.c"
       - "src/game_ecs.c"
       - "src/game_scene.c"
@@ -188,7 +196,7 @@ jobs:
           grep -qx "DAK_GAME_ENGINE_COMMANDS_V1:PASS" game-engine-policy-vm.txt
 
   native-runtime:
-    name: C17 game engine core with ASan and UBSan
+    name: C17 game engine and sprite import with ASan and UBSan
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -196,9 +204,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: Install optional PNG and WebP codecs
+        run: sudo apt-get update && sudo apt-get install --yes libpng-dev libwebp-dev
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests potreby-package --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_game_sprite_import_tests dak_potreby_combat_tests potreby-package --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat"
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-sprite-import|dak-potreby-combat"
