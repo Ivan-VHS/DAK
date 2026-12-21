@@ -1,0 +1,46 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "moi-ai-virtual-fitting-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "MORA local-first user application",
+  "primary_language": "javascript",
+  "selected_languages": [
+    "javascript",
+    "python",
+    "c11",
+    "html",
+    "css",
+    "json",
+    "markdown",
+    "cmake"
+  ],
+  "rationale": "JavaScript preserves the existing browser fitting workflow and bridges built-in SVG catalogue garments into explicit AI references; Python hosts the optional local-only FASHN inference API; C11 validates bounded image metadata and garment-source provenance; CMake integrates the contract test into the DAK build. No kernel privilege or remote photo inference is introduced.",
+  "changed_artifacts": [
+    "projects/vertical-wardrobe/app.js",
+    "projects/vertical-wardrobe/index.html",
+    "projects/vertical-wardrobe/ai.js",
+    "projects/vertical-wardrobe/ai/server.py",
+    "projects/vertical-wardrobe/ai/tests/test_server.py",
+    "projects/vertical-wardrobe/native/photo_asset_contract.h",
+    "projects/vertical-wardrobe/native/photo_asset_contract.c",
+    "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c",
+    "projects/vertical-wardrobe/native/CMakeLists.txt",
+    "projects/vertical-wardrobe/catalog.v1.json",
+    "projects/vertical-wardrobe/README.md",
+    "projects/vertical-wardrobe/ai/README.md",
+    "CMakeLists.txt",
+    "mora/apps.json",
+    "docs/engineering/next10/vertical-wardrobe-studio.md",
+    ".vhs/tasks/vertical-wardrobe-studio-v1.json",
+    "projects/vertical-wardrobe/style.css"
+  ],
+  "verification": {
+    "python_contract_tests": "source-provenance and runtime-state regressions added; execution pending",
+    "strict_c11_contract": "photograph/catalogue-reference source enum and invalid-source regression added; execution pending",
+    "javascript_syntax": "final-branch syntax check pending",
+    "root_cmake_ctest": "Moi photo-asset C11 library and test are registered; configure/build/CTest execution pending",
+    "live_model_inference": "not run; user-installed weights and hardware-specific runtime are not bundled",
+    "commercial_license": "not qualified; bundled FASHN Human Parser remains research/evaluation only"
+  }
+}
