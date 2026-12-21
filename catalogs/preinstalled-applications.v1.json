@@ -300,12 +300,7 @@
         "Stores text references and labels only",
         "Does not duplicate source media or provide cloud media sync"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "concrete-thump",
@@ -321,12 +316,87 @@
         "Saves rhythm metadata in Mora browser storage",
         "Does not synthesize, record or route audio"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "po-2",
+      "name": "Po-2",
+      "domain": "manual_route_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "manual_stop_list",
+        "ordered_waypoints",
+        "local_route_notes"
+      ],
+      "boundaries": [
+        "User enters stop names manually",
+        "No GPS, live maps, navigation or location tracking"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "poi",
+      "name": "Poi",
+      "domain": "quick_capture",
+      "maturity_status": "specified",
+      "capabilities": [
+        "quick_text_capture",
+        "local_saved_items",
+        "manual_item_removal"
+      ],
+      "boundaries": [
+        "Stores short text entries locally",
+        "No system-wide search or global capture shortcut"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "poi-2",
+      "name": "Poi-2",
+      "domain": "knowledge_cards",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_reference_cards",
+        "card_capture",
+        "manual_card_removal"
+      ],
+      "boundaries": [
+        "Stores text cards in the Mora Mora user-space data",
+        "No semantic index, external knowledge source or cloud collaboration"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "sestem",
+      "name": "Sestem",
+      "domain": "system_overview",
+      "maturity_status": "specified",
+      "capabilities": [
+        "shell_health_summary",
+        "subsystem_maturity_view",
+        "shortcuts_to_system_tools"
+      ],
+      "boundaries": [
+        "Reports documented shell and project states only",
+        "Does not read native hardware sensors or claim kernel health"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "setupup",
+      "name": "SetupUP",
+      "domain": "first_run_setup",
+      "maturity_status": "specified",
+      "capabilities": [
+        "theme_selection",
+        "workspace_preferences",
+        "setup_completion_marker"
+      ],
+      "boundaries": [
+        "Changes Mora browser-profile preferences only",
+        "Not an OS installer, disk partitioner or bootloader configurator"
+      ],
+      "naming_review": "not_assessed"
     },
     {
       "id": "seu-beu",
