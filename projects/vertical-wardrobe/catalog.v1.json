@@ -1,0 +1,192 @@
+{
+  "schema": "dak.vertical-wardrobe-studio.v1",
+  "version": 1,
+  "application": {
+    "id": "vertical-wardrobe",
+    "name": "Moi",
+    "desktop": "MORA",
+    "entry": "projects/vertical-wardrobe/index.html",
+    "maturity_status": "partial_manual_plus_optional_local_ai"
+  },
+  "data_policy": {
+    "photo_processing": "local_browser_tab_only",
+    "network_upload": false,
+    "persistent_photo_storage": false,
+    "session_build_storage": "memory_only",
+    "export": "user_initiated_png"
+  },
+  "photo_contract": {
+    "formats": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
+    "max_bytes": 20971520,
+    "min_width": 480,
+    "min_height": 600,
+    "max_dimension": 8192,
+    "subject_policy": "adult_self_or_consented_subject"
+  },
+  "garment_contract": {
+    "formats": [
+      "image/png",
+      "image/webp",
+      "image/jpeg"
+    ],
+    "max_bytes": 12582912,
+    "transparent_background_recommended": true
+  },
+  "capabilities": [
+    "photo_based_fitting_canvas",
+    "ten_original_garments",
+    "custom_garment_import",
+    "draggable_2d_layers",
+    "layer_scale_and_rotation",
+    "layer_order_controls",
+    "100_rule_wear_code",
+    "live_compatibility_review",
+    "session_builds",
+    "local_png_export",
+    "local_pose_keypoint_analysis",
+    "18_class_body_clothing_segmentation_preview",
+    "local_ai_virtual_try_on_tops_bottoms_one_pieces",
+    "catalog_svg_garment_reference_for_experimental_ai",
+    "provider_runtime_and_license_status"
+  ],
+  "non_claims": [
+    "physics_grade_cloth_simulation",
+    "certified_body_measurements",
+    "exact_garment_sizing_or_fit_guarantee",
+    "commercial_use_of_fashn_human_parser",
+    "photorealistic_fidelity_guarantee",
+    "factory_ready_patterns",
+    "native_package",
+    "kernel_service"
+  ],
+  "garments": [
+    {
+      "id": "flamingo",
+      "code": "01",
+      "name": "Flamingo Shvedka",
+      "kind": "Верх",
+      "layer": "mid",
+      "print": "micro-flamingo",
+      "bulk": "light"
+    },
+    {
+      "id": "vector-tee",
+      "code": "02",
+      "name": "Vector Tee",
+      "kind": "Верх",
+      "layer": "base",
+      "print": "none",
+      "bulk": "light"
+    },
+    {
+      "id": "dualzip",
+      "code": "03",
+      "name": "DualZip Hoodie",
+      "kind": "Верх",
+      "layer": "mid",
+      "print": "none",
+      "bulk": "medium"
+    },
+    {
+      "id": "aeroshell",
+      "code": "04",
+      "name": "AeroShell Jacket",
+      "kind": "Верх",
+      "layer": "shell",
+      "print": "none",
+      "bulk": "light"
+    },
+    {
+      "id": "modular-vest",
+      "code": "05",
+      "name": "Modular Vest",
+      "kind": "Слой",
+      "layer": "mid",
+      "print": "none",
+      "bulk": "medium"
+    },
+    {
+      "id": "core-compress",
+      "code": "06",
+      "name": "CoreCompress",
+      "kind": "База",
+      "layer": "base",
+      "print": "none",
+      "bulk": "thin"
+    },
+    {
+      "id": "dual-rail-cargo",
+      "code": "07",
+      "name": "Dual Rail Cargo",
+      "kind": "Низ",
+      "layer": "bottom",
+      "print": "dual-stripe",
+      "bulk": "medium"
+    },
+    {
+      "id": "snap-track",
+      "code": "08",
+      "name": "SnapTrack Pant",
+      "kind": "Низ",
+      "layer": "bottom",
+      "print": "dual-stripe",
+      "bulk": "light"
+    },
+    {
+      "id": "flex-cargo-short",
+      "code": "09",
+      "name": "FlexCargo Short",
+      "kind": "Низ",
+      "layer": "bottom",
+      "print": "none",
+      "bulk": "medium"
+    },
+    {
+      "id": "ark-parka",
+      "code": "10",
+      "name": "Ark Parka",
+      "kind": "Верх",
+      "layer": "shell",
+      "print": "none",
+      "bulk": "heavy"
+    }
+  ],
+  "ai_contract": {
+    "runtime": "optional_loopback_only",
+    "api": "http://127.0.0.1:8765/v1",
+    "provider": "FASHN VTON 1.5",
+    "provider_profile": "experimental-research-evaluation",
+    "license_scope": "non-commercial research/evaluation only",
+    "model_weights": "explicit_user_install; never bundled",
+    "person_photo_max_bytes": 20971520,
+    "garment_photo_max_bytes": 12582912,
+    "max_image_pixels": 33554432,
+    "pose": "DWPose",
+    "segmentation": {
+      "classes": 18,
+      "purpose": "semantic body and clothing preview"
+    },
+    "try_on_categories": [
+      "tops",
+      "bottoms",
+      "one-pieces"
+    ],
+    "garment_sources": [
+      "photograph",
+      "catalog_svg_reference"
+    ],
+    "consent": [
+      "local_processing",
+      "adult_subject",
+      "photo_rights"
+    ],
+    "photo_persistence": false,
+    "remote_inference": false,
+    "cloth_physics": false,
+    "manual_fitting_fallback": true
+  }
+}
