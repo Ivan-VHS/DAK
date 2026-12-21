@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(DAKFoundation VERSION 0.1.0 LANGUAGES C)
 
+include(CheckLanguage)
+check_language(CXX)
+if(CMAKE_CXX_COMPILER)
+    enable_language(CXX)
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -258,7 +264,11 @@ endif()
 # DAK-owned deterministic game engine core (host/user-space library; no device privileges).
 add_library(dak_game_engine STATIC
     src/game_engine.c
+    src/game_animation.c
+    src/game_render.c
     include/dak/game/engine.h
+    include/dak/game/animation.h
+    include/dak/game/render.h
 )
 target_include_directories(dak_game_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set_target_properties(dak_game_engine PROPERTIES
@@ -331,6 +341,9 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 include(CTest)
+
+# Potreby deterministic round director and bounded RNG contracts.
+add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)

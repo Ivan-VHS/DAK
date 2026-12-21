@@ -8,9 +8,16 @@
 extern "C" {
 #endif
 
-#define DAK_DABI_PROGRAM_NO_SLOT DAK_DABI64_NO_SLOT
+#define DAK_DABI_PROGRAM_NO_SLOT UINT64_MAX
 #define DAK_DABI_PROGRAM_MAX_SLOTS 65536u
 
+/*
+ * DAK's verified integer IR execution slice.
+ *
+ * This is deliberately not a second DABI64 module ABI. Host resources and
+ * cross-module calls use DakDabi64HostV1 / DakDabi64ModuleV1 from dabi64.h.
+ * The program slice below lowers the currently supported pure i64 Reaper IR.
+ */
 typedef enum {
     DAK_DABI_OP_INVALID = 0,
     DAK_DABI_OP_CONST_I64,
@@ -18,24 +25,15 @@ typedef enum {
     DAK_DABI_OP_SUB_I64,
     DAK_DABI_OP_MUL_I64,
     DAK_DABI_OP_DIV_I64,
-    DAK_DABI_OP_CONST_STRING,
-    DAK_DABI_OP_CALL,
-    DAK_DABI_OP_JUMP,
-    DAK_DABI_OP_JUMP_IF_FALSE,
     DAK_DABI_OP_RETURN
 } DakDabiProgramOpcode;
 
 typedef struct {
     DakDabiProgramOpcode opcode;
-    uint32_t call_id;
     uint64_t dst;
-    uint64_t auxiliary_dst;
     uint64_t lhs;
     uint64_t rhs;
-    uint64_t target;
     int64_t immediate;
-    const uint8_t *bytes;
-    uint64_t byte_length;
 } DakDabiInstruction;
 
 typedef struct {
@@ -47,11 +45,11 @@ typedef struct {
 
 typedef struct {
     uint64_t instruction_index;
-    DakDabiStatus status;
+    DakDabi64Status status;
     char message[160];
 } DakDabiProgramError;
 
-DakDabiStatus dak_dabi_lower_ir(
+DakDabi64Status dak_dabi_lower_ir(
     const ReaperIrModule *module,
     DakDabiInstruction *output,
     uint64_t output_capacity,
@@ -60,20 +58,19 @@ DakDabiStatus dak_dabi_lower_ir(
     DakDabiProgramError *error
 );
 
-DakDabiStatus dak_dabi_program_verify(
+DakDabi64Status dak_dabi_program_verify(
     const DakDabiProgram *program, DakDabiProgramError *error
 );
 
 /*
- * Executes a verified DABI64 runtime-call program. Strings and collections
- * use the runtime-call table. Iteration is lowered to iterator.begin,
- * iterator.next and verified conditional/unconditional branches. All slots
- * are owned by one cleanup frame and are dropped on every exit path.
+ * Execute the verified, pure i64 slice with caller-supplied DABI64 host
+ * allocation. The result is a DakDabi64Value of kind I64. All scratch
+ * storage is released through the same versioned host on every exit path.
  */
-DakDabiStatus dak_dabi_program_execute(
-    DakDabiRuntime *runtime,
+DakDabi64Status dak_dabi_program_execute(
+    const DakDabi64HostV1 *host,
     const DakDabiProgram *program,
-    DakDabiValue *result,
+    DakDabi64Value *result,
     DakDabiProgramError *error
 );
 
