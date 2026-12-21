@@ -72,7 +72,7 @@ def category(path: str) -> str:
         return "tests-and-conformance"
     if re.search(r"(^|/)(docs?|documentation|research|book|site)(/|$)", p) or p.endswith(".md"):
         return "documentation"
-    if re.search(r"(^|/)(schemas?|contracts?|manifests?|\.architecture|\.ecosystem)(/|$)") or p.endswith(".schema.json"):
+    if re.search(r"(^|/)(schemas?|contracts?|manifests?|\.architecture|\.ecosystem)(/|$)", p) or p.endswith(".schema.json"):
         return "contracts-and-schemas"
     if re.search(r"(^|/)(third_party|vendor|vendored|external|upstream)(/|$)"):
         return "vendored"
@@ -289,7 +289,8 @@ def scan_repo(repo: Path) -> dict[str, Any]:
         if len(unique_files) > 1 and symbol not in COMMON_SYMBOLS:
             duplicate_symbols.append({"language": language, "symbol": symbol, "occurrences": occurrences})
     return {
-        "repository": name,
+        "repository": f"Ivan-VHS/{name}",
+        "directory_name": name,
         "tracked_file_count": len(files),
         "total_bytes": sum(x["size_bytes"] for x in files),
         "source_file_count": source_count,
@@ -398,7 +399,7 @@ def main() -> int:
         "repositories": [{k: v for k, v in r.items() if k not in {"files", "function_symbols", "dependency_references", "declared_external_dependencies", "exact_duplicate_files", "duplicate_function_name_candidates", "module_graph", "module_cycles", "root"}} for r in results],
         "cross_repository_exact_duplicates": cross_file_duplicates,
         "cross_repository_function_name_candidates_detail": cross_symbol_candidates,
-        "repository_reports": [f"{r['repository']}.inventory.v1.json" for r in results],
+        "repository_reports": [f"{r['directory_name']}.inventory.v1.json" for r in results],
         "disclaimer": "Static inventory only. Name collisions and identical files are candidates, not proof of equivalent behavior or safe deletion. Function extraction is heuristic and must be corroborated with language-native parsers and tests.",
     }
     (output / "portfolio-audit.v1.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
