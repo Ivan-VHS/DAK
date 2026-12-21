@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#050505">
-  <meta name="description" content="DAK — Mora desktop shell for the native operating-system foundation">
-  <title>DAK · Mora Desktop</title>
+  <meta name="theme-color" content="#071321">
+  <meta name="description" content="DAK — агентная, пространственная и адаптивная системная оболочка Ivan-VHS">
+  <title>DAK · Experience Shell</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="technical-atlas.css">
 </head>
@@ -23,7 +23,7 @@
 </svg>
         </span>
         <span>DAK</span>
-        <span class="brand-channel">MORA</span>
+        <span class="brand-channel">STUDIO</span>
       </a>
 
       <div class="top-context">
@@ -37,6 +37,12 @@
         <button class="icon-button search-trigger" id="searchTrigger" aria-label="Открыть поиск" title="Поиск · Ctrl K">
           <span>⌕</span><kbd>Ctrl K</kbd>
         </button>
+        <button class="icon-button history-button" id="undoAction" aria-label="Отменить действие" title="Отменить · Ctrl+Z" disabled>↶</button>
+        <button class="icon-button history-button" id="redoAction" aria-label="Повторить действие" title="Повторить · Ctrl+Shift+Z" disabled>↷</button>
+        <button class="icon-button shell-utility" id="intentTrigger" aria-label="Сформировать план действий" title="План намерения">✧</button>
+        <button class="icon-button shell-utility" id="snapshotTrigger" aria-label="Сохранить снимок рабочего состояния" title="Снимок состояния">◫</button>
+        <button class="icon-button shell-utility" id="restoreSnapshotTrigger" aria-label="Восстановить снимок рабочего состояния" title="Восстановить снимок" disabled>⤺</button>
+        <button class="icon-button shell-utility" id="privacyTrigger" aria-label="Проверить декларации потоков данных" title="Приватность">◎</button>
         <button class="icon-button" id="themeToggle" aria-label="Переключить тему" title="Тема">◐</button>
         <button class="icon-button" id="notificationsTrigger" aria-label="Показать уведомления" title="Уведомления">
           ♧<span class="notification-dot"></span>
@@ -111,7 +117,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <div class="system-avatar"><span>DAK</span></div>
+        <div class="system-avatar"><span>🦆</span></div>
         <div><strong>DAK 0.1.0</strong><small>Release candidate</small></div>
         <span class="online-indicator" title="Демо-сессия"></span>
       </div>
@@ -253,10 +259,11 @@
   </div>
 
   <dialog class="app-dialog" id="appDialog" aria-labelledby="dialogTitle">
-    <div class="dialog-top"><span class="dialog-mark">🦆</span><div><strong id="dialogTitle">DuckOS</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
-    <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Эта сборка показывает оболочку и точки интеграции. Запуск нативного приложения выполняется установленной системой, а не браузерным preview.</div><button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
-    <div class="newsroom-frame" id="newsroomFrame" hidden><iframe src="newsroom/index.html" title="Вечерний курьер — новостная лента DuckOS" loading="lazy"></iframe></div>
-    <div class="newsroom-frame" id="pomniFrame" hidden><iframe src="pomni/index.html" title="Pomni — локальные задачи и заметки" loading="lazy"></iframe></div>
+    <div class="dialog-top"><span class="dialog-mark">🦆</span><div><strong id="dialogTitle">DAK</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
+    <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Оболочка открывает локальное представление приложения. Привилегированные операции выполняются только нативными службами и после отдельного подтверждения.</div>
+      <div class="ephemeral-surface" id="contextSurface" aria-label="Контекстные действия" hidden></div>
+      <button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
+    <div class="newsroom-frame" id="newsroomFrame" hidden><iframe src="newsroom/index.html" title="Вечерний курьер — новостная лента DAK" loading="lazy"></iframe></div>
   </dialog>
 
   <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
@@ -282,8 +289,23 @@
     </div>
   </dialog>
 
+  <dialog class="intent-dialog" id="intentDialog" aria-labelledby="intentTitle">
+    <div class="intent-header"><span class="dialog-mark">✧</span><div><strong id="intentTitle">План намерения</strong><small>Сначала просмотр · затем явное подтверждение</small></div><button class="dialog-close" id="intentClose" aria-label="Закрыть">×</button></div>
+    <label class="intent-label" for="intentInput">Что нужно изменить?</label>
+    <input id="intentInput" type="text" maxlength="160" autocomplete="off" placeholder="Например: включи экономичный режим">
+    <div class="intent-preview" id="intentPreview" aria-live="polite"><strong>Ничего не выполняется</strong><p>Введите поддерживаемое намерение, чтобы получить план и увидеть последствия.</p></div>
+    <div class="intent-actions"><button class="secondary-button" id="intentCancel">Отмена</button><button class="primary-button" id="intentApprove" disabled>Подтвердить действие <b>✓</b></button></div>
+  </dialog>
+
+  <dialog class="privacy-dialog" id="privacyDialog" aria-labelledby="privacyTitle">
+    <div class="intent-header"><span class="dialog-mark">◎</span><div><strong id="privacyTitle">Потоки данных и приватность</strong><small>Декларация текущей оболочки</small></div><button class="dialog-close" id="privacyClose" aria-label="Закрыть">×</button></div>
+    <div class="privacy-flow"><span>Оболочка DAK</span><b>→</b><span>Локальное состояние интерфейса</span><em>LOCAL</em></div>
+    <p>Этот preview показывает только явно объявленные потоки. Он не имеет доступа к системному аудиту датчиков, сетевых пакетов или другим окнам.</p>
+    <ul><li>Облачная передача снимков: отключена</li><li>Буфер обмена и микрофон: не читаются этим модулем</li><li>Камера, взгляд и AR/MR: адаптер не подключён</li><li>Привилегированные действия: не доступны из браузерного preview</li></ul>
+    <button class="primary-button dialog-ok" id="privacyCloseButton">Закрыть <b>✓</b></button>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js" defer></script>
-  <script src="shell-ux.js" defer></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
