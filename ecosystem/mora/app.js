@@ -86,7 +86,7 @@ const BLADE_CHANNELS = Object.freeze({
   tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "expedition", "seu-beu", "po-2", "exedotexe", "dak-store"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "system-monitor", "setupup", "reaper-terminal", "workspaces", "dak-cloud", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "dak-store", "expedition"]
+    appIds: ["sestem", "system-monitor", "setupup", "dak-settings", "reaper-terminal", "workspaces", "dak-cloud", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "dak-store", "expedition"]
   }
 });
 
