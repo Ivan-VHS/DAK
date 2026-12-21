@@ -495,8 +495,8 @@ endif()
 
 include(CTest)
 
-# Bounded user-space foreign-source intake; never linked into the freestanding kernel.
-add_subdirectory(native/polyglot)
+# Potreby fighter combat rules built on the DAK C17 game engine.
+add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
