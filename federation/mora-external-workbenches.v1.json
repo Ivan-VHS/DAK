@@ -18,7 +18,13 @@
       "contract_path": "integrations/mora/manifest.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified"
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
     },
     {
       "id": "reaper",
@@ -28,7 +34,13 @@
       "contract_path": "integrations/mora/manifest.json",
       "documentation_path": "docs/MORA_DESKTOP_INTEGRATION.md",
       "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified"
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
     },
     {
       "id": "oplague",
@@ -38,7 +50,13 @@
       "contract_path": "integrations/mora/manifest.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified"
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
     },
     {
       "id": "ventusample",
@@ -48,7 +66,13 @@
       "contract_path": "integrations/mora/manifest.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified"
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
     },
     {
       "id": "kaskad",
@@ -58,7 +82,13 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated"
+      "maturity": "specified_not_activated",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
     },
     {
       "id": "ynifed",
@@ -68,7 +98,13 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated"
+      "maturity": "specified_not_activated",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
     },
     {
       "id": "memento",
@@ -78,7 +114,13 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated"
+      "maturity": "specified_not_activated",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
     }
   ],
   "distinction": {
