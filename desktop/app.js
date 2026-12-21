@@ -532,29 +532,58 @@ import * as ExperienceShell from "./experience-shell.js";
       empty.append(icon, title, note, button);
       fileList.append(empty);
     } else {
+      const folders = new Map();
       files.forEach((file) => {
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'fm-file-row';
-        row.setAttribute('role', 'option');
-        row.setAttribute('aria-selected', String(file === selectedLocalFile));
-        row.classList.toggle('selected', file === selectedLocalFile);
-        const name = document.createElement('span');
-        name.className = 'fm-file-name';
-        name.textContent = relativeFilePath(file);
-        const type = document.createElement('span');
-        type.textContent = file.type || (file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'Файл');
-        const size = document.createElement('span');
-        size.textContent = formatFileSize(file.size);
-        const modified = document.createElement('span');
-        modified.textContent = new Date(file.lastModified).toLocaleDateString('ru-RU');
-        row.append(name, type, size, modified);
-        row.addEventListener('click', () => {
-          selectedLocalFile = file;
-          renderLocalFiles();
-          renderFileInspector(file);
+        const relativePath = relativeFilePath(file);
+        const separator = relativePath.indexOf('/');
+        const folderName = separator >= 0 ? relativePath.slice(0, separator) : 'Основная папка';
+        if (!folders.has(folderName)) folders.set(folderName, []);
+        folders.get(folderName).push(file);
+      });
+
+      folders.forEach((folderFiles, folderName) => {
+        const folder = document.createElement('details');
+        folder.className = 'cv-accordion cv-fold fm-folder-accordion';
+        folder.open = true;
+
+        const summary = document.createElement('summary');
+        const folderTitle = document.createElement('span');
+        folderTitle.textContent = folderName;
+        const folderCount = document.createElement('small');
+        folderCount.className = 'fm-folder-count';
+        folderCount.textContent = folderFiles.length + ' элементов';
+        summary.append(folderTitle, folderCount);
+
+        const contents = document.createElement('div');
+        contents.className = 'cv-accordion__body fm-folder-contents';
+
+        folderFiles.forEach((file) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'fm-file-row';
+          row.setAttribute('role', 'option');
+          row.setAttribute('aria-selected', String(file === selectedLocalFile));
+          row.classList.toggle('selected', file === selectedLocalFile);
+          const name = document.createElement('span');
+          name.className = 'fm-file-name';
+          name.textContent = relativeFilePath(file);
+          const type = document.createElement('span');
+          type.textContent = file.type || (file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'Файл');
+          const size = document.createElement('span');
+          size.textContent = formatFileSize(file.size);
+          const modified = document.createElement('span');
+          modified.textContent = new Date(file.lastModified).toLocaleDateString('ru-RU');
+          row.append(name, type, size, modified);
+          row.addEventListener('click', () => {
+            selectedLocalFile = file;
+            renderLocalFiles();
+            renderFileInspector(file);
+          });
+          contents.append(row);
         });
-        fileList.append(row);
+
+        folder.append(summary, contents);
+        fileList.append(folder);
       });
     }
 
