@@ -497,30 +497,8 @@ endif()
 
 include(CTest)
 
-# The same bounded scheduler/context code is linked into the x86_64 boot ELF
-# and available as a host-testable library. The timer is deliberately separate.
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
-   CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND
-   CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    enable_language(ASM)
-    add_library(dak_kernel_scheduler STATIC
-        kernel/processor/scheduler.c
-        kernel/arch/x86_64/context.c
-        kernel/arch/x86_64/context.S
-    )
-    target_include_directories(dak_kernel_scheduler PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/processor
-        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
-    )
-    set_target_properties(dak_kernel_scheduler PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    target_compile_options(dak_kernel_scheduler PRIVATE
-        -Wall -Wextra -Wpedantic
-    )
-endif()
+# Bounded user-space foreign-source intake; never linked into the freestanding kernel.
+add_subdirectory(native/polyglot)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
