@@ -32,6 +32,7 @@ private:
     void restoreChronoCheckpoint();
     void removeChronoCheckpoint();
     void previewWindowLayout();
+    void requestCompositorAi(bool learnFromSelection);
     void updateFocusClock();
     void startFocusClock();
     void pauseFocusClock();
@@ -51,6 +52,8 @@ private:
     QListWidget *chronoList_ = nullptr;
     QLabel *chronoStatus_ = nullptr;
     QLabel *layoutStatus_ = nullptr;
+    QComboBox *aiLayout_ = nullptr;
+    QLabel *aiStatus_ = nullptr;
     QLabel *focusClockLabel_ = nullptr;
     QLabel *attentionStatus_ = nullptr;
     QLabel *spatialStatus_ = nullptr;
