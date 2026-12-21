@@ -227,14 +227,18 @@ static bool ensure_owned_directory(const char *path)
 static bool initialize_model_path(struct duckos_server *server)
 {
     char directory[PATH_MAX];
+    char state_directory[PATH_MAX];
     const char *state_home = getenv("XDG_STATE_HOME");
     const char *home = getenv("HOME");
     int written;
 
     if (state_home != NULL && state_home[0] == '/') {
+        if (!ensure_owned_directory(state_home)) return false;
         written = snprintf(directory, sizeof(directory), "%s/dak", state_home);
     } else if (home != NULL && home[0] == '/') {
-        char state_directory[PATH_MAX];
+        written = snprintf(state_directory, sizeof(state_directory), "%s/.local", home);
+        if (written < 0 || (size_t)written >= sizeof(state_directory) ||
+            !ensure_owned_directory(state_directory)) return false;
         written = snprintf(state_directory, sizeof(state_directory), "%s/.local/state", home);
         if (written < 0 || (size_t)written >= sizeof(state_directory) ||
             !ensure_owned_directory(state_directory)) return false;
@@ -268,11 +272,16 @@ static bool save_mora_ai_model(struct duckos_server *server)
     const size_t size = mora_ai_serialize(&server->mora_ai, wire, sizeof(wire));
     if (size != sizeof(wire)) return false;
     const int path_written = snprintf(temporary_path, sizeof(temporary_path),
-        "%s.tmp.%ld.%ld", server->mora_ai_model_path, (long)getpid(), (long)time(NULL));
+        "%s.tmp.XXXXXX", server->mora_ai_model_path);
     if (path_written < 0 || (size_t)path_written >= sizeof(temporary_path)) return false;
 
-    const int fd = open(temporary_path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+    const int fd = mkstemp(temporary_path);
     if (fd < 0) return false;
+    if (fchmod(fd, 0600) != 0) {
+        (void)close(fd);
+        (void)unlink(temporary_path);
+        return false;
+    }
     const bool written = write_all(fd, wire, size) && fsync(fd) == 0;
     const int close_result = close(fd);
     if (!written || close_result != 0 || rename(temporary_path, server->mora_ai_model_path) != 0) {
@@ -368,8 +377,8 @@ static bool current_features(struct duckos_server *server,
     for (size_t i = 0u; i < count; ++i) {
         const int raw_width = windows[i]->surface->current.geometry.width;
         const int raw_height = windows[i]->surface->current.geometry.height;
-        const uint32_t width = raw_width > 0 ? (uint32_t)raw_width : 640u;
-        const uint32_t height = raw_height > 0 ? (uint32_t)raw_height : 480u;
+        const uint32_t width = raw_width > 0 ? (uint32_t)(raw_width > 16384 ? 16384 : raw_width) : 640u;
+        const uint32_t height = raw_height > 0 ? (uint32_t)(raw_height > 16384 ? 16384 : raw_height) : 480u;
         const uint64_t area = (uint64_t)width * (uint64_t)height;
         total_area += area;
         if (area > maximum_area) maximum_area = area;
@@ -414,10 +423,10 @@ static void position_window(struct duckos_window *window,
 }
 
 static bool apply_layout(struct duckos_server *server, mora_ai_layout layout,
-    uint32_t screen_width, uint32_t screen_height, size_t count)
+    uint32_t screen_width, uint32_t screen_height)
 {
     struct duckos_window *windows[DAK_MORA_MAX_WINDOWS];
-    count = collect_mapped_windows(server, windows);
+    const size_t count = collect_mapped_windows(server, windows);
     if (count == 0u || count > DAK_MORA_MAX_WINDOWS ||
         screen_width < 320u || screen_height < 240u) return false;
 
@@ -492,7 +501,15 @@ static int read_control_line(int fd, char *buffer, size_t capacity)
 
 static void send_control_reply(int fd, const char *message)
 {
-    (void)send(fd, message, strlen(message), MSG_NOSIGNAL);
+    const char *cursor = message;
+    size_t remaining = strlen(message);
+    while (remaining > 0u) {
+        const ssize_t sent = send(fd, cursor, remaining, MSG_NOSIGNAL);
+        if (sent < 0 && errno == EINTR) continue;
+        if (sent <= 0) return;
+        cursor += sent;
+        remaining -= (size_t)sent;
+    }
 }
 
 static void handle_control_request(struct duckos_server *server, int client_fd,
@@ -523,7 +540,7 @@ static void handle_control_request(struct duckos_server *server, int client_fd,
             return;
         }
         chosen = prediction.confidence >= 0.35f ? prediction.layout : MORA_AI_LAYOUT_GRID;
-        if (!apply_layout(server, chosen, width, height, count)) {
+        if (!apply_layout(server, chosen, width, height)) {
             send_control_reply(client_fd, "ERR compositor-layout-apply-failed\n");
             return;
         }
@@ -609,7 +626,12 @@ static bool start_mora_control_socket(struct duckos_server *server)
     memset(&address, 0, sizeof(address));
     address.sun_family = AF_UNIX;
     (void)snprintf(address.sun_path, sizeof(address.sun_path), "%s", server->mora_control_path);
-    (void)unlink(server->mora_control_path);
+    struct stat existing_socket;
+    if (lstat(server->mora_control_path, &existing_socket) == 0 || errno != ENOENT) {
+        (void)close(server->mora_control_fd);
+        server->mora_control_fd = -1;
+        return false;
+    }
     if (bind(server->mora_control_fd, (struct sockaddr *)&address, sizeof(address)) != 0 ||
         chmod(server->mora_control_path, 0600) != 0 ||
         listen(server->mora_control_fd, 4) != 0) {
