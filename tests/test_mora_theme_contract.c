@@ -40,7 +40,19 @@ static const dak_mora_theme_palette warm_dark = {
 
 int main(void)
 {
+    const dak_mora_theme_palette *mora_dark = dak_mora_theme_2027_dark_palette();
+    const dak_mora_theme_palette *mora_light = dak_mora_theme_2027_light_palette();
     dak_mora_theme_palette invalid = warm_light;
+    uint16_t target_extent = 0U;
+
+    assert(mora_dark != NULL);
+    assert(mora_light != NULL);
+    assert(dak_mora_theme_validate_palette(mora_dark) == DAK_MORA_THEME_ISSUE_NONE);
+    assert(dak_mora_theme_validate_palette(mora_light) == DAK_MORA_THEME_ISSUE_NONE);
+    assert(mora_dark->brand == UINT32_C(0xCCA000));
+    assert(mora_light->brand == UINT32_C(0xCCA000));
+    assert(mora_dark->minimum_target_px == 44U);
+    assert(mora_light->minimum_target_px == 44U);
 
     assert(fabs(dak_mora_theme_contrast_ratio(
         UINT32_C(0x000000), UINT32_C(0xFFFFFF)) - 21.0) < 0.001);
@@ -48,6 +60,19 @@ int main(void)
         UINT32_C(0xFF000000), UINT32_C(0xFFFFFF)) == 0.0);
 
     assert(dak_mora_theme_validate_palette(&warm_light) == DAK_MORA_THEME_ISSUE_NONE);
+    assert(dak_mora_theme_resolve_target_extent(&warm_light, 32U, 1000U, &target_extent));
+    assert(target_extent == 44U);
+    assert(dak_mora_theme_resolve_target_extent(&warm_light, 32U, 2000U, &target_extent));
+    assert(target_extent == 32U);
+    assert(dak_mora_theme_resolve_target_extent(&warm_light, 32U, 500U, &target_extent));
+    assert(target_extent == 88U);
+    target_extent = 7U;
+    assert(!dak_mora_theme_resolve_target_extent(&warm_light, 32U, 0U, &target_extent));
+    assert(target_extent == 7U);
+    assert(!dak_mora_theme_resolve_target_extent(&warm_light, 0U, 1000U, &target_extent));
+    assert(target_extent == 7U);
+    assert(!dak_mora_theme_resolve_target_extent(NULL, 32U, 1000U, &target_extent));
+    assert(target_extent == 7U);
     assert(dak_mora_theme_validate_palette(&warm_dark) == DAK_MORA_THEME_ISSUE_NONE);
     assert(dak_mora_theme_validate_palette(NULL) == DAK_MORA_THEME_ISSUE_NULL_PALETTE);
 
@@ -69,6 +94,24 @@ int main(void)
     invalid.focus = UINT32_C(0x3B2C24);
     assert((dak_mora_theme_validate_palette(&invalid)
         & DAK_MORA_THEME_ISSUE_FOCUS_CONTRAST) != 0U);
+
+
+    assert(dak_mora_theme_validate_control("Save", 44.0, 44.0, 1, 1)
+        == DAK_MORA_CONTROL_ISSUE_NONE);
+    assert((dak_mora_theme_validate_control("", 44.0, 44.0, 1, 1)
+        & DAK_MORA_CONTROL_ISSUE_ACCESSIBLE_NAME) != 0U);
+    assert((dak_mora_theme_validate_control("Open", 32.0, 44.0, 1, 1)
+        & DAK_MORA_CONTROL_ISSUE_TARGET_SIZE) != 0U);
+    assert((dak_mora_theme_validate_control("Open", 44.0, 44.0, 1, 0)
+        & DAK_MORA_CONTROL_ISSUE_VISIBLE_FOCUS) != 0U);
+    assert(dak_mora_theme_validate_control(NULL, 20.0, 20.0, 0, 0)
+        == DAK_MORA_CONTROL_ISSUE_NONE);
+    assert((dak_mora_theme_validate_control(NULL, 20.0, 20.0, 0, 1)
+        & DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT) != 0U);
+    assert((dak_mora_theme_validate_control("Bad", NAN, 44.0, 1, 1)
+        & DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT) != 0U);
+    assert((dak_mora_theme_validate_control("Bad", 44.0, 44.0, 2, 1)
+        & DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT) != 0U);
 
     return 0;
 }

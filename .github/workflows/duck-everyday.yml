@@ -1,0 +1,53 @@
+name: Duck Everyday
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "projects/duck-everyday/**"
+      - ".github/workflows/duck-everyday.yml"
+  pull_request:
+    paths:
+      - "projects/duck-everyday/**"
+      - ".github/workflows/duck-everyday.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-everyday-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-core:
+    name: Web core contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax-check browser modules
+        run: |
+          node --check projects/duck-everyday/app.js
+          node --check projects/duck-everyday/core.mjs
+          node --check projects/duck-everyday/storage.mjs
+      - name: Test domain contracts
+        run: node --test projects/duck-everyday/tests/*.test.mjs
+      - name: Validate product manifest
+        run: node -e "const m=require('./projects/duck-everyday/manifest.json'); if(m.applications.length!==10 || new Set(m.applications.map(x=>x.id)).size!==10) process.exit(1); console.log('Validated',m.applications.length,'unique app contracts')"
+
+  native-c11:
+    name: Native C11 money contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native contract
+        run: cmake -S projects/duck-everyday/native -B build/duck-everyday -DCMAKE_BUILD_TYPE=Release
+      - name: Build native contract
+        run: cmake --build build/duck-everyday --parallel 2
+      - name: Run native regression tests
+        run: ctest --test-dir build/duck-everyday --output-on-failure

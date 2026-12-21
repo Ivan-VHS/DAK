@@ -29,6 +29,9 @@ $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation
 $(BUILD_DIR)/security-api.o: src/security.c include/security_api.h ../../foundation/security.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -fno-builtin $(INCLUDES) -c $< -o $@
 
+$(BUILD_DIR)/desktop-core.o: ../../kernel/core/desktop_core.c ../../kernel/core/desktop_core.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
 $(BUILD_DIR)/kernel.elf: $(OBJECTS) linker.ld
 	$(LD) $(LDFLAGS) $(OBJECTS) -o $@
 
