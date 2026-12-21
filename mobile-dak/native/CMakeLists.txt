@@ -46,6 +46,7 @@ unset(VENTU_BUILD_TESTS)
 
 foreach(_ventu_target IN ITEMS
     ventusample_core
+    ventusample_spatial_audio
     ventusample_pytyliki_dsp
     ventusample_occasion_planner
     ventusample_atomic_quantum
@@ -88,9 +89,10 @@ add_library(dak_ventusample_adapter STATIC
 target_include_directories(dak_ventusample_adapter
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
     PRIVATE "${DAK_REPOSITORY_ROOT}/projects/ventusample/src"
+            "${DAK_REPOSITORY_ROOT}/projects/ventusample/src/native_dsp"
 )
 target_link_libraries(dak_ventusample_adapter
-    PUBLIC dak_continuum_state ventusample_core
+    PUBLIC dak_continuum_state ventusample_core ventusample_spatial_audio
 )
 target_compile_features(dak_ventusample_adapter PUBLIC cxx_std_20)
 set_target_properties(dak_ventusample_adapter PROPERTIES POSITION_INDEPENDENT_CODE ON)
