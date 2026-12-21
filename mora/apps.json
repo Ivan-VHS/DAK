@@ -279,36 +279,13 @@
       "name": "Mora Commons",
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
-      "maturity": "implemented_local_catalog",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "maturity": "implemented_local_catalog"
     },
     {
-      "id": "jora",
-      "name": "Jora",
-      "category": "development",
-      "panel": "mora/app.js#jora",
-      "domain": "application-synthesis",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
-      "id": "beelzebub-av",
-      "name": "Beelzebub AV",
-      "category": "security",
-      "panel": "mora/app.js#beelzebub-av",
-      "domain": "file-security",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
-    },
-    {
-      "id": "klipot",
-      "name": "Klipot",
-      "category": "security",
-      "panel": "mora/app.js#klipot",
-      "maturity": "partial_local_security_orchestrator",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "id": "seamvault",
+      "name": "Seamvault",
+      "category": "productivity",
+      "panel": "mora/app.js#seamvault"
     }
   ],
   "widgets": [
