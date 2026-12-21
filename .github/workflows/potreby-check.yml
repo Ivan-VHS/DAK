@@ -90,5 +90,27 @@ jobs:
         run: ctest --test-dir build/potreby --output-on-failure
       - name: Self-test
         run: projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test
+      - name: Configure GDD combat profile with sanitizers
+        run: cmake -S projects/potreby/gdd-core -B build/potreby-gdd -DCMAKE_BUILD_TYPE=Debug -DPOTREBY_GDD_ENABLE_SANITIZERS=ON -DBUILD_TESTING=ON
+      - name: Build GDD combat profile
+        run: cmake --build build/potreby-gdd --parallel 2
+      - name: Test GDD combat profile
+        run: ctest --test-dir build/potreby-gdd --output-on-failure
+      - name: Validate workbook combat profile
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          profile = json.loads(Path("projects/potreby/gdd-core/data/combat-profile.v1.json").read_text(encoding="utf-8"))
+          assert profile["schema"] == "potreby.gdd-combat-profile.v1"
+          assert profile["queue"]["standard_cells"] == 8
+          assert profile["queue"]["extended_cells"] == 10
+          assert profile["queue"]["maximum_rounds"] == 10
+          assert profile["actions"]["P"]["base_damage"] == 45
+          assert profile["actions"]["K"]["base_damage"] == 75
+          assert profile["actions"]["G"]["blocks_all_attacks"] is True
+          assert profile["implementation_scope"]["not_claimed"]
+          print("Potreby GDD profile: PASS")
+          PY
       - name: Whitespace check
         run: git diff --check
