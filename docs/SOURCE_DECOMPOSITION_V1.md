@@ -11,7 +11,7 @@ DAK must keep three implementation lifecycles distinct:
 - Reaper owns OS policy, services, orchestration, desktop/session behavior and application logic.
 - Versioned schemas and ABI records own the shared boundary; neither side may infer authority from the other implementation.
 
-The current tree deliberately keeps native foundation sources separate from the Reaper `.rpr` policy modules and the Python compatibility tools. Do not move the mixed `duckos/` tree wholesale: it contains both Reaper source and legacy host tooling, and a directory move would not establish executable-language parity.
+The current tree deliberately keeps native foundation sources separate from the Reaper `.rpr` policy modules and the Python compatibility tools. Do not move the mixed `DAK/` tree wholesale: it contains both Reaper source and legacy host tooling, and a directory move would not establish executable-language parity.
 
 ## 2. Native CMake modules
 
@@ -25,7 +25,7 @@ The bootstrap build now exposes these independently buildable native libraries:
 | `dak_idt` | `foundation/idt.c` | none |
 | `dak_gdt_descriptor` | `foundation/gdt_descriptor.c` | none |
 
-`dak_interrupt_tables` remains an INTERFACE compatibility aggregate for IDT and GDT consumers. `duckos_boot_contract` remains the broader compatibility umbrella for existing bootstrap consumers. The IDT and GDT tests now link directly to their owning targets; the frame allocator test links to its own target and declared dependencies.
+`dak_interrupt_tables` remains an INTERFACE compatibility aggregate for IDT and GDT consumers. `DAK_boot_contract` remains the broader compatibility umbrella for existing bootstrap consumers. The IDT and GDT tests now link directly to their owning targets; the frame allocator test links to its own target and declared dependencies.
 
 These are native C11 bootstrap modules. Their existence does not mean that every corresponding privileged kernel capability is active in the boot path.
 
@@ -48,11 +48,11 @@ Forbidden dependencies include desktop/UI to kernel implementation, Reaper polic
 
 ### Reaper policy tree
 
-The Reaper-authored `.rpr` modules under `duckos/kernel/`, `drivers/`, `security/`, `services/`, `storage/`, `network/`, `system/` and `ui/` must be migrated as domain-owned modules with explicit imports and versioned service contracts. Each extraction must preserve the public module path until all callers and conformance fixtures move.
+The Reaper-authored `.rpr` modules under `DAK/kernel/`, `drivers/`, `security/`, `services/`, `storage/`, `network/`, `system/` and `ui/` must be migrated as domain-owned modules with explicit imports and versioned service contracts. Each extraction must preserve the public module path until all callers and conformance fixtures move.
 
 ### Compatibility and host tooling
 
-Python sources under `duckos/` remain bootstrap/compatibility or host-inspection code. Keep them read-only where they inspect the host. Retire each module only after a Reaper/Pytyliki replacement reproduces its output, errors, limits and provenance. Do not create new Python product logic.
+Python sources under `DAK/` remain bootstrap/compatibility or host-inspection code. Keep them read-only where they inspect the host. Retire each module only after a Reaper/Pytyliki replacement reproduces its output, errors, limits and provenance. Do not create new Python product logic.
 
 ### Kernel and boot
 

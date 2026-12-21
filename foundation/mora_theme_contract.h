@@ -46,6 +46,10 @@ enum dak_mora_theme_issue {
     DAK_MORA_THEME_ISSUE_STATUS_COLLISION = 1U << 13
 };
 
+/* Immutable, process-lifetime Mora 2027 semantic palettes shared by native adapters. */
+const dak_mora_theme_palette *dak_mora_theme_2027_dark_palette(void);
+const dak_mora_theme_palette *dak_mora_theme_2027_light_palette(void);
+
 /* Colors use 0xRRGGBB. Invalid values return zero contrast. */
 double dak_mora_theme_contrast_ratio(uint32_t foreground, uint32_t background);
 
