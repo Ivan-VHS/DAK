@@ -1,4 +1,4 @@
-"""Run DuckOS user-space services as a Python module."""
+"""Module entry point for the DAK native user-space service CLI."""
 
 from .cli import main
 

@@ -1,0 +1,4 @@
+# Generated font binaries are distributed through the Foundry build artifact.
+generated/*.woff2
+generated/*.ttf
+__pycache__/

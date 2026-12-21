@@ -1,7 +1,7 @@
 # Mora desktop — unified web and native workspace
 
-**Canonical desktop:** mora/index.html  
-**Application controller:** mora/app.js  
+**Canonical desktop:** ecosystem/mora/index.html (served at `/mora/`)  
+**Application controller:** ecosystem/mora/app.js  
 **Shared design tokens:** mora/theme.json  
 **Native launcher:** mora_host.py  
 **Local endpoint:** http://127.0.0.1:43860/mora/
@@ -10,7 +10,7 @@ Mora is one desktop, not separate web and native launchers. Its 17-entry catalog
 
 ## 1. Canonical shell and window model
 
-The canonical PWA shell uses mora/index.html, mora/styles.css, mora/app.js and mora/core.js. It provides the background, status bar, clock, application areas, dock, draggable windows, local preferences and shared dark/light appearance.
+The canonical browser shell uses ecosystem/mora/index.html, ecosystem/mora/styles.css, ecosystem/mora/app.js and ecosystem/mora/core.js; mora_host.py maps these files to the stable /mora/ URL. It provides the background, status bar, clock, application areas, dock, draggable windows, local preferences and shared dark/light appearance.
 
 The seven first-party web workspaces are opened in Mora's native window surface using the maintained local browser module runtime at prototype/mora-home.html. The shell sends the selected app ID in a fixed app query value, enables only the browser APIs needed by that module and synchronizes the Mora light/dark theme with same-origin messages. Each module retains its browser-local storage and existing prototype behavior.
 
@@ -89,7 +89,7 @@ If projects are stored in other directories, configure repositories in the local
 
 ## 6. Visual and theme integration
 
-MORA_DESIGN_SYSTEM.md and mora/theme.json define the canonical surfaces, palette, typography, spacing, radii, interaction targets, motion and reduced-motion values. The seven embedded web modules receive the current theme from the parent shell. The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes.
+ecosystem/mora/DESIGN_SYSTEM.md and mora/theme.json define the canonical MORA Light/Dark palettes, semantic surfaces, typography, spacing, radii, interaction targets, motion and reduced-motion values. The seven embedded web modules receive the current theme from the parent shell. The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes.
 
 Already running native processes are not remotely repainted. Restart the process to apply a newly selected startup theme. Native adapters remain implemented in their own repositories and do not share a browser CSS runtime.
 
