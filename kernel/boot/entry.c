@@ -524,6 +524,34 @@ void _start(void) {
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
+    serial_write("DAK_STAGE_OK stage=1 handoff=v1 frame_allocator=initialized\n");
+    if (!initialize_kernel_integrity_core()) {
+        boot_failure("native kernel-integrity core initialization failed");
+    }
+
+    if (!duckos_x86_paging_takeover(
+            &kernel_page_tables,
+            &early_frame_allocator,
+            hhdm_request.response->offset
+        )) {
+        boot_failure("could not clone and activate owned x86_64 page tables");
+    }
+    if (!protect_kernel_sections()) {
+        boot_failure("could not establish kernel section page permissions");
+    }
+    if (!verify_kernel_page_permissions()) {
+        boot_failure("kernel text, rodata or data page permissions are invalid");
+    }
+    if (!verify_live_page_mapping()) {
+        boot_failure("live page-table map/protect/unmap smoke test failed");
+    }
+
+    serial_write("DAK_STAGE_OK stage=2 paging=owned-cr3 section_permissions=verified vm=map-protect-unmap\n");
+    serial_write("paging=owned-cr3 root=");
+    serial_hex(kernel_page_tables.root_physical);
+    serial_write(" nx=");
+    serial_write(duckos_x86_paging_nx_enabled() ? "enabled" : "unavailable");
+    serial_write(" write_protect=enabled vm=map-protect-unmap-verified\n");
 
     serial_write("firmware=");
     serial_decimal(info.flags);
@@ -562,6 +590,6 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
-    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 memory_accounting=verified reaper_policy=reference-only\n");
+    serial_write("DAK_BOOT_OK stage=2 handoff=v1 memory=bootstrap paging=owned-cr3 frames=verified reaper_policy=reference-only\n");
     halt_forever();
 }

@@ -58,16 +58,17 @@ A policy model, browser preference, catalogue entry, manifest, generated archive
 
 ### D2 — Physical memory and virtual address spaces
 
-**Status: Partial — early monotonic physical-frame allocator.**
+**Status: Partial — reusable single-core frame allocator and owned four-level page-table bootstrap are implemented; demand paging and process address spaces remain pending.**
 
 - Implement a physical page-frame allocator from the validated firmware memory map.
 - **Delivered in Stage 1:** freestanding 4 KiB monotonic allocation from validated USABLE regions, with a 1 MiB low-memory floor and HHDM zeroing of the first allocated frame. There is no free/reclaim path, page-table construction or heap yet.
 - Reserve firmware, kernel, initramfs, framebuffer, ACPI and boot-service regions before allocating.
-- Add page-table construction, mapping permissions, guard regions, canonical-address checks and safe unmap/free behavior.
-- Specify ownership, alignment, overflow, fragmentation and allocation-failure semantics.
-- Keep DMA/IOMMU memory separate from ordinary pageable allocations.
+- **Delivered in this increment:** four-level page-table create/clone/map/translate/protect/unmap; 2 MiB and 1 GiB splitting; canonical-address and physical-width validation; active-page invalidation callback; reclamation of empty intermediate tables; CR3 takeover and kernel section permissions.
+- **Host conformance:** the exact `foundation/page_table.c` source is registered as a strict C11 CMake/CTest library with negative, huge-page, clone-ownership and allocation-failure cleanup tests.
+- **Remaining:** guard-region allocation, demand paging, recoverable page faults, per-process address spaces, COW, SMP-safe allocation and TLB shootdown, and IOMMU-aware DMA mapping.
+- Specify ownership, alignment, overflow, fragmentation and allocation-failure semantics for the remaining virtual-memory providers.
 
-**Exit evidence:** allocator invariants under randomized allocation/free sequences; page-table tests in emulator; permission-fault tests; sanitizer/UB checks for host-testable helpers; memory-map fuzzing; no reservation overlap.
+**Current D2 evidence gate:** host page-table CTest plus BIOS/UEFI QEMU markers for owned CR3, kernel section permissions and live map/protect/unmap. D2 remains partial until permission-fault, demand-paging, per-process isolation, SMP TLB and IOMMU/DMA acceptance gates pass.
 
 ### D3 — Interrupts, clocks and execution scheduler
 
