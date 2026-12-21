@@ -28,7 +28,11 @@
 | Browser reference preview | A way to inspect the shell in a browser | No native process bridge; native launch controls are unavailable |
 | DAK Stage 1 kernel | Verified firmware handoff and early physical-frame allocation | Stops after the Stage 1 boot marker; no user session or general process model |
 
-The current boot image is a kernel foundation plus an offline source-and-tools payload. It is **not yet a complete installable desktop operating system**. The kernel does not currently provide the full process model, filesystem, service supervisor, installer, native compositor, production driver stack or a normal user session. No physical-hardware qualification or Secure Boot support is claimed.
+## Applications and shell command decks
+
+The current product/application surfaces and their evidence boundaries are indexed in [apps/README.md](apps/README.md). Each app/shell folder has a three-region Folder Command Deck specification; these contracts distinguish native capabilities, browser previews, design-only concepts and host adapters that remain pending.
+
+## Architecture
 
 ## Run MORA locally
 
