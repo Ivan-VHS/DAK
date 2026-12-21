@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+<title id="title">Mora · Экспедиция за горизонтом</title>
+<desc id="desc">Кинематографичная долина с монументальными каменными арками, гигантской планетой, морем облаков и золотым светом.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111629"/><stop offset=".38" stop-color="#41455f"/><stop offset=".72" stop-color="#bdb0aa"/><stop offset="1" stop-color="#eac58d"/></linearGradient>
+ <radialGradient id="nebula"><stop stop-color="#d2bce8" stop-opacity=".72"/><stop offset=".45" stop-color="#8c83b7" stop-opacity=".25"/><stop offset="1" stop-color="#8c83b7" stop-opacity="0"/></radialGradient>
+ <radialGradient id="planet"><stop stop-color="#eee5dd"/><stop offset=".52" stop-color="#b8aec0"/><stop offset=".82" stop-color="#777891"/><stop offset="1" stop-color="#34394f"/></radialGradient>
+ <linearGradient id="planetShade" x2="1" y2="1"><stop stop-color="#fff0dc" stop-opacity=".7"/><stop offset=".5" stop-color="#e4c9b3" stop-opacity=".12"/><stop offset="1" stop-color="#1b2035" stop-opacity=".8"/></linearGradient>
+ <linearGradient id="stone" x2="1" y2="1"><stop stop-color="#e4c9ab"/><stop offset=".45" stop-color="#96887f"/><stop offset="1" stop-color="#343947"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff39a"/><stop offset=".5" stop-color="#e9ba37"/><stop offset="1" stop-color="#95620e"/></linearGradient>
+ <linearGradient id="ledge" x2="0" y2="1"><stop stop-color="#5a554e"/><stop offset=".48" stop-color="#2d2e32"/><stop offset="1" stop-color="#101318"/></linearGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#fff3e3"/><stop offset=".55" stop-color="#c7c3ca"/><stop offset="1" stop-color="#667087"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="25"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <pattern id="grain" width="160" height="160" patternUnits="userSpaceOnUse"><circle cx="18" cy="24" r="1" fill="#fff" opacity=".16"/><circle cx="104" cy="73" r=".8" fill="#fff" opacity=".12"/><circle cx="61" cy="137" r=".9" fill="#fff" opacity=".10"/></pattern>
+ <clipPath id="planetClip"><circle cx="1510" cy="246" r="266"/></clipPath>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="1040" cy="250" rx="570" ry="250" fill="url(#nebula)" filter="url(#blur)"/>
+<g fill="#fff7ec"><circle cx="190" cy="122" r="2"/><circle cx="302" cy="66" r="1.3"/><circle cx="462" cy="178" r="1.5"/><circle cx="601" cy="76" r="1.4"/><circle cx="770" cy="135" r="1.8"/><circle cx="874" cy="61" r="1.1"/><circle cx="1006" cy="114" r="1.5"/><circle cx="1136" cy="60" r="1.8"/><circle cx="1254" cy="148" r="1.2"/><circle cx="1370" cy="84" r="1.5"/><circle cx="1740" cy="100" r="1.4"/><circle cx="1820" cy="205" r="1.1"/></g>
+<g stroke="#fff2e5" stroke-opacity=".34" stroke-width="2"><path d="M760 112v38m-19-19h38M1129 42v30m-15-15h30M294 32v24m-12-12h24"/></g>
+<circle cx="1510" cy="246" r="266" fill="url(#planet)"/>
+<g clip-path="url(#planetClip)" fill="none" stroke="#5c617e" stroke-opacity=".35"><path d="M1240 142q150-90 310 12t240-6" stroke-width="34"/><path d="M1231 214q180-70 320 32t260 5" stroke-width="22"/><path d="M1260 330q110-90 230-12t240 18" stroke-width="30"/><path d="M1320 56q120 110 40 220t80 250" stroke-width="18"/><path d="M1284 196q120-55 193-3t206 5M1301 272q99-48 183-9t181 2M1371 387q88-52 160-4t145-2" stroke="#f2d6c0" stroke-opacity=".2" stroke-width="5"/></g>
+<circle cx="1510" cy="246" r="266" fill="url(#planetShade)"/>
+<path d="M0 648q180-85 332-25t310-17q180-64 326-6t310-6q188-66 330 4t312-8v190H0z" fill="#f7e6d8" opacity=".54" filter="url(#blur)"/>
+<g fill="url(#cloud)" opacity=".8"><path d="M0 660q125-92 240-39t250-17q127-47 250 10t250-18q132-58 261 8t245-20q170-68 424 34v165H0z"/><path d="M0 740q150-62 265-8t270-7q154-63 282-1t267-9q145-55 287 9t296-11q145-40 253 11v142H0z" opacity=".67"/></g>
+<g fill="#515667" opacity=".85"><path d="M0 684l150-85 76 49 121-94 83 58 116-115 79 63 132-81 88 56 111-58 93 62 108-38 116 62 116-48 130 64 109-30v200H0z"/></g>
+<g fill="#373b49"><path d="M0 775l172-101 88 48 124-91 84 64 133-106 82 68 146-77 76 49 144-56 104 70 130-39 120 65 132-59 176 69v178H0z"/></g>
+<!-- distant citadel -->
+<g fill="#55525b"><path d="M767 641v-68h27v-44h18v44h31v68zM830 641v-97h36v-37h17v37h35v97zM916 641v-72h27v-46h15v46h31v72z"/></g>
+<g fill="#e4c9b0"><path d="M785 478h35l-18-18zM883 438h46l-23-22zM972 507h32l-16-16z"/></g>
+<!-- monumental left ring -->
+<g fill="none" stroke-linecap="round"><path d="M111 1015C-7 850 45 552 243 417c155-105 362-57 457 76" stroke="#1b1f2a" stroke-width="105"/><path d="M111 1015C-7 850 45 552 243 417c155-105 362-57 457 76" stroke="url(#stone)" stroke-width="82"/><path d="M111 1008C13 845 68 574 250 463c121-75 291-51 389 50" stroke="#fff0da" stroke-opacity=".34" stroke-width="7"/></g>
+<g fill="url(#stone)" stroke="#4d4a4e" stroke-width="7"><path d="M101 999l-40-32 38-37 43 32zM156 906l-48-22 19-44 51 24zM138 799l-47-12 12-48 46 13zM165 684l-42-22 24-43 45 21zM230 581l-34-38 37-34 35 37zM338 503l-17-49 47-18 20 50zM466 472l-5-52 50-2 5 53zM580 499l18-48 49 20-18 49z"/></g>
+<path d="M114 1015l-8-43m51-65-11-47m43-87-1-50m33-108 19-46m86-103 38-20m106-59 49 1" fill="none" stroke="#fff0d8" stroke-opacity=".4" stroke-width="5"/>
+<!-- right ring -->
+<g fill="none" stroke-linecap="round"><path d="M1440 952c-62-128-15-320 117-398 130-76 282-26 355 77" stroke="#242632" stroke-width="94"/><path d="M1440 952c-62-128-15-320 117-398 130-76 282-26 355 77" stroke="url(#stone)" stroke-width="72"/><path d="M1442 929c-49-117-3-290 121-359 114-63 244-24 319 72" stroke="#f2d9c0" stroke-opacity=".36" stroke-width="7"/></g>
+<g fill="url(#stone)" stroke="#4c4850" stroke-width="6"><path d="M1449 955l-40-33 31-36 41 32zM1443 845l-49-8 9-47 48 9zM1485 747l-40-23 22-44 43 21zM1559 679l-21-46 46-19 21 48zM1672 658l-2-50 49-1 3 50zM1791 697l20-48 48 20-20 49zM1887 780l37-32 33 38-36 33z"/></g>
+<!-- golden wayfinder -->
+<g transform="translate(400 184) rotate(-5)">
+ <path d="M0 0h252l-14 304-111-31-115 44z" fill="#151922" opacity=".72" transform="translate(10 12)"/>
+ <path d="M0 0h252l-14 304-111-31-115 44z" fill="url(#gold)" stroke="#49351a" stroke-width="11"/>
+ <path d="M21 22h210l-11 246-92-26-91 27z" fill="none" stroke="#fff1aa" stroke-opacity=".48" stroke-width="3"/>
+ <path d="M126 73l37 66-37 55-37-55z" fill="#282018"/><path d="M126 91l22 48-22 34-22-34z" fill="#eac956"/>
+ <path d="M70 215h112" stroke="#3a2a12" stroke-width="5" opacity=".7"/>
+</g>
+<!-- pillars -->
+<g fill="url(#stone)" stroke="#514b4d" stroke-width="8"><path d="M285 780l20-300h72l22 300zM271 480h122l-13-28H282zM275 782h128l-8 28H269z"/><path d="M1312 760l24-245h65l23 245zM1296 519h126l-12-28h-102zM1302 762h119l-8 26h-119z"/></g>
+<g fill="none" stroke="#e8caaa" stroke-opacity=".42" stroke-width="5"><path d="M303 516l54 3M299 565l68 3M293 644l80 5M289 716l93 4M1342 548l56 2M1338 603l69 3M1332 674l83 4"/></g>
+<!-- amber canopy -->
+<g fill="#d89a25"><path d="M0 150q73 67 91 188q-42-71-89-80q67 78 73 157q-36-53-74-60q67 80 50 158q-41-99-102-136q60 7 88 51q-6-113-94-194q56 20 85 68q-8-79-41-152z"/><path d="M1664 0q-65 99-37 224q20-78 73-99q-64 90-44 176q42-75 92-83q-72 83-49 154q49-107 124-137q-77 4-103 52q26-120 140-199q-69 7-111 57q19-89 69-145z"/><path d="M1800 92q-42 70-23 154q16-47 54-65q-39 66-20 122q31-56 66-62q-48 66-25 119q40-78 95-100q-60 5-78 43q12-81 85-139z" opacity=".64"/></g>
+<!-- foreground rock shelf -->
+<path d="M0 922l122 12 78-34 91 42 94-25 132 50 105-43 93 31 111-27 95 50 122-40 85 26 116-46 96 35 112-36 125 48 117-30v185H0z" fill="url(#ledge)"/>
+<path d="M0 922l122 12 78-34 91 42 94-25 132 50 105-43 93 31 111-27 95 50 122-40 85 26 116-46 96 35 112-36 125 48 117-30" fill="none" stroke="#d5ae6a" stroke-opacity=".34" stroke-width="5"/>
+<g fill="#e7bd56" opacity=".82"><path d="M90 944l14-31 10 30 12-19 3 38zM222 990l11-24 12 26 7-18 6 31zM580 1030l18-39 13 35 11-23 7 43zM1118 1008l15-34 12 31 11-16 8 36zM1644 1007l17-35 12 34 9-18 8 38zM1836 964l16-26 7 25 9-14 8 29z"/></g>
+<path d="M0 1050q250-38 445 0t420-8q263-31 480 3t575-1v36H0z" fill="#0e1014" opacity=".84"/>
+<rect width="1920" height="1080" fill="url(#grain)" opacity=".5"/>
+</svg>
