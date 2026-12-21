@@ -8,6 +8,7 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "resource_governor.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -51,25 +52,21 @@ static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 static noreturn void halt_forever(void)
 {
     __asm__ volatile ("cli");
-
-    for (;;) {
-        __asm__ volatile ("hlt");
-    }
+    for (;;) __asm__ volatile ("hlt");
 }
 
 static void draw_boot_screen(void)
 {
     if (framebuffer_request.response == NULL ||
-        framebuffer_request.response->framebuffer_count == 0) {
+        framebuffer_request.response->framebuffer_count == 0U) {
         serial_write("[video] no framebuffer supplied\n");
         return;
     }
 
     struct limine_framebuffer *fb =
         framebuffer_request.response->framebuffers[0];
-
     if (fb == NULL || fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
-        fb->bpp != 32 || fb->address == NULL ||
+        fb->bpp != 32U || fb->address == NULL ||
         fb->pitch < fb->width * sizeof(uint32_t)) {
         serial_write("[video] unsupported framebuffer layout\n");
         return;
@@ -77,72 +74,153 @@ static void draw_boot_screen(void)
 
     volatile uint32_t *pixels = fb->address;
     const uint64_t stride = fb->pitch / sizeof(uint32_t);
-
-    for (uint64_t y = 0; y < fb->height; ++y) {
-        for (uint64_t x = 0; x < fb->width; ++x) {
-            const uint8_t red = (uint8_t)(7 + (x * 7 / (fb->width + 1)));
-            const uint8_t green = (uint8_t)(18 + (y * 11 / (fb->height + 1)));
-            const uint8_t blue = (uint8_t)(31 + ((x + y) * 17 /
-                (fb->width + fb->height + 1)));
-
-            const uint32_t rmax = (1u << fb->red_mask_size) - 1u;
-            const uint32_t gmax = (1u << fb->green_mask_size) - 1u;
-            const uint32_t bmax = (1u << fb->blue_mask_size) - 1u;
-
+    for (uint64_t y = 0U; y < fb->height; ++y) {
+        for (uint64_t x = 0U; x < fb->width; ++x) {
+            const uint8_t red = (uint8_t)(7U + (x * 7U / (fb->width + 1U)));
+            const uint8_t green = (uint8_t)(18U + (y * 11U / (fb->height + 1U)));
+            const uint8_t blue = (uint8_t)(31U + ((x + y) * 17U /
+                (fb->width + fb->height + 1U)));
+            const uint32_t rmax = (1U << fb->red_mask_size) - 1U;
+            const uint32_t gmax = (1U << fb->green_mask_size) - 1U;
+            const uint32_t bmax = (1U << fb->blue_mask_size) - 1U;
             const uint32_t pixel =
-                (((uint32_t)red * rmax / 255u) << fb->red_mask_shift) |
-                (((uint32_t)green * gmax / 255u) << fb->green_mask_shift) |
-                (((uint32_t)blue * bmax / 255u) << fb->blue_mask_shift);
-
+                (((uint32_t)red * rmax / 255U) << fb->red_mask_shift) |
+                (((uint32_t)green * gmax / 255U) << fb->green_mask_shift) |
+                (((uint32_t)blue * bmax / 255U) << fb->blue_mask_shift);
             pixels[y * stride + x] = pixel;
         }
     }
-
     serial_write("[video] boot framebuffer painted\n");
 }
 
-static void report_memory_map(void)
+static uint64_t report_memory_map(void)
 {
     if (memmap_request.response == NULL ||
         memmap_request.response->entries == NULL) {
         serial_write("[memory] memory map unavailable\n");
-        return;
+        return 0U;
     }
 
     const struct limine_memmap_response *map = memmap_request.response;
-    uint64_t usable_bytes = 0;
-
+    uint64_t usable_bytes = 0U;
     serial_write("[memory] entries: ");
     serial_write_dec(map->entry_count);
     serial_write("\n");
 
-    for (uint64_t i = 0; i < map->entry_count; ++i) {
+    for (uint64_t i = 0U; i < map->entry_count; ++i) {
         const struct limine_memmap_entry *entry = map->entries[i];
-
         if (entry != NULL && entry->type == LIMINE_MEMMAP_USABLE &&
-            UINT64_MAX - usable_bytes >= entry->length) {
+            UINT64_MAX - usable_bytes >= entry->length)
             usable_bytes += entry->length;
-        }
     }
 
     serial_write("[memory] usable bytes: ");
     serial_write_dec(usable_bytes);
     serial_write("\n");
+    return usable_bytes;
+}
+
+static void initialize_resource_governor(uint64_t usable_memory_bytes)
+{
+    static DakResourceGovernor governor;
+    DakResourceSample sample;
+    DakResourceDecision decision;
+
+    /* Initialize every field explicitly: this image has no hosted C runtime. */
+    sample.observed_at_ns = 0U;
+    sample.metrics_present = 0U;
+    sample.known_subsystems = 0U;
+    sample.present_subsystems = 0U;
+    sample.memory_total_bytes = 0U;
+    sample.memory_available_bytes = 0U;
+    sample.memory_psi_some_bps = 0U;
+    sample.memory_psi_full_bps = 0U;
+    sample.cpu_utilization_bps = 0U;
+    sample.cpu_psi_some_bps = 0U;
+    sample.io_psi_some_bps = 0U;
+    sample.io_psi_full_bps = 0U;
+    sample.online_cpu_count = 0U;
+    sample.runnable_threads = 0U;
+    sample.temperature_millicelsius = 0;
+    sample.thermal_limit_millicelsius = 0;
+    sample.battery_percent = 0U;
+
+    const DakResourceStatus init_status = dak_resource_governor_init(&governor, NULL);
+    if (init_status != DAK_RESOURCE_OK) {
+        serial_write("[resource] policy initialization failed: ");
+        serial_write(dak_resource_status_name(init_status));
+        serial_write("\n");
+        return;
+    }
+
+    if (usable_memory_bytes != 0U) {
+        sample.metrics_present = DAK_METRIC_MEMORY_CAPACITY;
+        sample.memory_total_bytes = usable_memory_bytes;
+    }
+
+    /* These providers are not implemented by the current Stage 1 kernel. */
+    sample.known_subsystems =
+        DAK_SUBSYSTEM_STORAGE | DAK_SUBSYSTEM_NETWORK | DAK_SUBSYSTEM_GPU |
+        DAK_SUBSYSTEM_SWAP | DAK_SUBSYSTEM_RTC | DAK_SUBSYSTEM_MONOTONIC_CLOCK |
+        DAK_SUBSYSTEM_SERVICE_SUPERVISOR;
+    /* Leave virtualization unknown until CPUID and a qualified adapter probe it. */
+
+    sample.known_subsystems |= DAK_SUBSYSTEM_DISPLAY;
+    if (framebuffer_request.response != NULL) {
+        if (framebuffer_request.response->framebuffer_count != 0U &&
+            framebuffer_request.response->framebuffers != NULL &&
+            framebuffer_request.response->framebuffers[0] != NULL)
+            sample.present_subsystems |= DAK_SUBSYSTEM_DISPLAY;
+    }
+
+    const DakResourceStatus status =
+        dak_resource_governor_evaluate(&governor, &sample, &decision);
+    if (status != DAK_RESOURCE_OK) {
+        serial_write("[resource] boot sample rejected: ");
+        serial_write(dak_resource_status_name(status));
+        serial_write("\n");
+        return;
+    }
+
+    serial_write("[resource] adaptive policy core initialized; device enforcement pending\n");
+    if (usable_memory_bytes != 0U) {
+        serial_write("[resource] RAM watermarks min/low/high: ");
+        serial_write_dec(decision.memory_min_bytes);
+        serial_write("/");
+        serial_write_dec(decision.memory_low_bytes);
+        serial_write("/");
+        serial_write_dec(decision.memory_high_bytes);
+        serial_write(" bytes (bootloader usable-memory capacity)\n");
+    }
+
+    if ((decision.actions & DAK_ACTION_BOUNDED_RAM_LOGS) != 0U)
+        serial_write("[resource] policy: bounded RAM logs; persistent storage unavailable\n");
+    if ((decision.actions & DAK_ACTION_NO_SWAP_PAGEOUT) != 0U)
+        serial_write("[resource] policy: no swap page-out; reclaim/compression/containment path\n");
+    if ((decision.actions & DAK_ACTION_LOCAL_IPC_ONLY) != 0U)
+        serial_write("[resource] policy: local IPC and bounded store-and-forward queues\n");
+    if ((decision.actions & DAK_ACTION_DEFER_WALLCLOCK_TASKS) != 0U)
+        serial_write("[resource] policy: defer wall-clock tasks until a trusted clock exists\n");
+    if ((decision.actions & DAK_ACTION_ON_DEMAND_SERVICES) != 0U)
+        serial_write("[resource] policy: services must be activated on demand\n");
+    if ((decision.actions & DAK_ACTION_SOFTWARE_RENDER) != 0U)
+        serial_write("[resource] policy: software rendering fallback selected\n");
+    if ((decision.actions & DAK_ACTION_SOFTWARE_ISOLATION) != 0U)
+        serial_write("[resource] policy: software isolation fallback selected\n");
 }
 
 _Noreturn void kmain(void)
 {
     serial_init();
     duckos_kernel_security_init();
-    serial_write("\nDuckOS kernel bring-up\n");
-    serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
+    serial_write("\nDAK x86-64 kernel bring-up\n");
+    serial_write("[security] native BAV event/risk core initialized; sensor hooks pending\n");
     serial_write("----------------------\n");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
         serial_write("[boot] unsupported Limine base revision\n");
         halt_forever();
     }
-
     serial_write("[boot] Limine protocol revision accepted\n");
 
     if (bootloader_request.response != NULL) {
@@ -159,7 +237,8 @@ _Noreturn void kmain(void)
         serial_write("\n");
     }
 
-    report_memory_map();
+    const uint64_t usable_memory_bytes = report_memory_map();
+    initialize_resource_governor(usable_memory_bytes);
 
     if (module_request.response != NULL) {
         const struct limine_module_response *modules = module_request.response;
@@ -167,11 +246,10 @@ _Noreturn void kmain(void)
         serial_write_dec(modules->module_count);
         serial_write("\n");
 
-        if (modules->module_count > 0 && modules->modules != NULL &&
+        if (modules->module_count > 0U && modules->modules != NULL &&
             modules->modules[0] != NULL) {
             const struct limine_file *archive = modules->modules[0];
-            uint64_t entry_count = 0;
-
+            uint64_t entry_count = 0U;
             if (archive->address != NULL &&
                 initramfs_validate(archive->address, archive->size, &entry_count)) {
                 serial_write("[initramfs] newc archive validated; entries: ");
@@ -188,7 +266,6 @@ _Noreturn void kmain(void)
     }
 
     draw_boot_screen();
-
     serial_write("[boot] early kernel stage complete; scheduler and userspace are not implemented yet\n");
     halt_forever();
 }
