@@ -1,6 +1,6 @@
 {
   "schema": "potreby.project.v1",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "id": "potreby",
   "name": "Potreby",
   "product": "Duck",
@@ -33,7 +33,22 @@
     "nika",
     "boris",
     "max",
-    "shcherbaty"
+    "shcherbaty",
+    "kairo",
+    "suri",
+    "riff",
+    "brakka",
+    "masterro",
+    "vesper",
+    "riot",
+    "quill",
+    "renji",
+    "titan",
+    "zuri",
+    "voss",
+    "pip",
+    "sefu",
+    "raze"
   ],
   "stage_count": 9,
   "canonical_runtime": {
@@ -45,7 +60,7 @@
   "host_prototype": {
     "language": "C++20",
     "backend": "X11",
-    "mode": "legacy-tactical-presentation",
+    "mode": "30-fighter eight-cell real-time tactical combat host with indexed full-body sprites",
     "entrypoint": "source/main.cpp",
     "build_target": "potreby",
     "dependencies": [
@@ -75,16 +90,29 @@
     "procedural_fighter_portraits": [
       "shcherbaty"
     ],
-    "playable_fighters": 15
+    "playable_fighters": 30,
+    "full_body_atlases": [
+      "assets/fighters/fighter-sprite-atlas-1.png",
+      "assets/fighters/fighter-sprite-atlas-2.png"
+    ],
+    "full_body_sprite_count": 30,
+    "full_body_sprite_cell": [
+      256,
+      288
+    ],
+    "full_body_index": "assets/fighters/fighter-sprite-index.v1.json"
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
     "art_sources": 8,
-    "named_fighters": 15,
+    "named_fighters": 30,
     "arenas": 9,
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
-    "original_additions": 1
+    "original_additions": 1,
+    "playable_fighters": 30,
+    "full_body_sprites": 30,
+    "sprite_atlases": 2
   }
 }
