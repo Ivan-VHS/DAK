@@ -37,24 +37,58 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("kaskad-research-workbench"), QStringLiteral("files"),
                               QStringLiteral("notes"), QStringLiteral("calculator")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
             return 3;
         }
     }
+    const ApplicationInfo *kaskad = catalog.find(QStringLiteral("kaskad-research-workbench"));
+    if (!kaskad || !kaskad->launchable
+        || kaskad->launchKind != QStringLiteral("static-document")
+        || kaskad->target != QStringLiteral("projects/kaskad/site/index.html")) {
+        std::cerr << "Kaskad must be available as a package-contained read-only research portal.\\n";
+        return 12;
+    }
+
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
     }
+    const ApplicationInfo *reaperStudio = catalog.find(QStringLiteral("reaper-workbench"));
+    if (!reaperStudio
+        || reaperStudio->launchKind != QStringLiteral("python-script")
+        || reaperStudio->target != QStringLiteral("projects/reaper/reaper_desktop.py")
+        || reaperStudio->workingDirectory != QStringLiteral("projects/reaper")
+        || !reaperStudio->pythonArguments.isEmpty()) {
+        std::cerr << "Reaper must resolve to the Studio entry point, not the C17 capability CLI.\\n";
+        return 12;
+    }
+    if (reaperStudio->launchable) {
+        ApplicationLauncher reaperLauncher(root);
+        if (reaperLauncher.resolveTarget(*reaperStudio, &error).isEmpty()) {
+            std::cerr << "Reaper Studio entry point failed package-boundary validation: "
+                      << error.toStdString() << '\n';
+            return 13;
+        }
+    }
+
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
                               QStringLiteral("audio-routing"),
-                              QStringLiteral("ai-inference")}) {
+                              QStringLiteral("ai-inference"),
+                              QStringLiteral("virtualization-lab")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
+    }
+
+    const ApplicationInfo *vmCenter = catalog.find(QStringLiteral("vm-center"));
+    if (!vmCenter || !vmCenter->launchable
+        || vmCenter->nativeAction != QStringLiteral("virtual-machine-center")) {
+        std::cerr << "Virtual Machine Center is not registered as a native host app.\n";
+        return 12;
     }
     for (const QString &id : {QStringLiteral("kavun"), QStringLiteral("kabon"),
                               QStringLiteral("gloverty"), QStringLiteral("illidia"),

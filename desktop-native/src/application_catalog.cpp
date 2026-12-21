@@ -157,7 +157,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("mora-commons"), QStringLiteral("app-catalog")},
         {QStringLiteral("security"), QStringLiteral("security-status")},
         {QStringLiteral("updates"), QStringLiteral("release-status")},
-        {QStringLiteral("mora-boost"), QStringLiteral("gaming-center")},
+        {QStringLiteral("mora-boost"), QStringLiteral("performance-status")},
         {QStringLiteral("files"), QStringLiteral("file-manager")},
         {QStringLiteral("notes"), QStringLiteral("notes")},
         {QStringLiteral("calculator"), QStringLiteral("calculator")},
@@ -166,7 +166,8 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("driver-manager"), QStringLiteral("driver-manager")},
         {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
-        {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")}
+        {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")},
+        {QStringLiteral("vm-center"), QStringLiteral("virtual-machine-center")}
     };
     return actions.value(id);
 }
@@ -263,6 +264,27 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
         applications_.push_back(std::move(app));
     }
 
+    // Preserve every declared app identity even before its native port exists.
+    // Catalog presence is descriptive only; unported entries remain non-launchable.
+    for (auto it = specs.cbegin(); it != specs.cend(); ++it) {
+        if (seen.contains(it.key())) continue;
+        const QJsonObject &spec = it.value();
+        ApplicationInfo app;
+        app.id = it.key();
+        app.name = spec.value(QStringLiteral("name")).toString().trimmed();
+        if (app.id.isEmpty() || app.name.isEmpty()) continue;
+        app.category = categoryFor(spec.value(QStringLiteral("domain")).toString());
+        const QJsonArray boundaries = spec.value(QStringLiteral("boundaries")).toArray();
+        if (!boundaries.isEmpty()) app.description = boundaries.first().toString();
+        if (app.description.isEmpty())
+            app.description = QStringLiteral("Product identity only; native feature port is not available.");
+        app.nativeAction = nativeActionFor(app.id);
+        app.state = app.nativeAction.isEmpty() ? QStringLiteral("not-ported") : QStringLiteral("native");
+        app.launchable = !app.nativeAction.isEmpty();
+        seen.insert(app.id);
+        applications_.push_back(std::move(app));
+    }
+
     // Keep host hardware panels separate from Mora's browser/PWA registry.
     const QJsonArray nativeHostApps = mora.value(QStringLiteral("native_host_apps")).toArray();
     for (const QJsonValue &value : nativeHostApps) {
@@ -349,7 +371,7 @@ bool ApplicationCatalog::addWorkbenches(const QJsonObject &workbenches, const QJ
         app.workingDirectory = platform.value(QStringLiteral("working_directory")).toString();
         app.launchKind = launcher.value(QStringLiteral("kind")).toString(QStringLiteral("process"));
         app.target = relativeTarget;
-        if (app.launchKind != QStringLiteral("process") && app.launchKind != QStringLiteral("python-script")) {
+        if (app.launchKind != QStringLiteral("process") && app.launchKind != QStringLiteral("python-script") && app.launchKind != QStringLiteral("static-document")) {
             if (error) *error = QStringLiteral("Unsupported native launcher kind for %1.").arg(app.id);
             return false;
         }

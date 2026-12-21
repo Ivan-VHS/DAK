@@ -2,22 +2,22 @@ from __future__ import annotations
 
 import unittest
 
-from dakos.module_abi import ModuleABIError, SCHEMA, resolve_load_order, validate_module
+from DAK.module_abi import ModuleABIError, SCHEMA, resolve_load_order, validate_module
 
 
 class ModuleABITests(unittest.TestCase):
     def test_validates_target_abi_and_capabilities(self):
         manifest = {
             "schema": SCHEMA, "name": "nvme", "version": "0.1.0",
-            "architecture": "x86_64", "kernel_abi": "dakos-kernel-abi-1",
-            "entry_symbol": "dakos_nvme_init", "dependencies": ["pci"],
+            "architecture": "x86_64", "kernel_abi": "DAK-kernel-abi-1",
+            "entry_symbol": "DAK_nvme_init", "dependencies": ["pci"],
             "capabilities": ["bus.pci", "storage.block"],
         }
-        report = validate_module(manifest, architecture="x86_64", kernel_abi="dakos-kernel-abi-1")
+        report = validate_module(manifest, architecture="x86_64", kernel_abi="DAK-kernel-abi-1")
         self.assertTrue(report["valid"])
         self.assertFalse(report["module_loaded"])
         with self.assertRaises(ModuleABIError):
-            validate_module(manifest, architecture="aarch64", kernel_abi="dakos-kernel-abi-1")
+            validate_module(manifest, architecture="aarch64", kernel_abi="DAK-kernel-abi-1")
 
     def test_resolves_dependencies_and_detects_cycles(self):
         modules = [
@@ -49,6 +49,29 @@ class ModuleABITests(unittest.TestCase):
         self.assertEqual(len(result), 1024)
         self.assertEqual(result[0], "m0000")
         self.assertEqual(result[-1], "m1023")
+
+    def test_module_version_must_be_semver(self):
+        manifest = {
+            "schema": SCHEMA, "name": "usb", "version": "latest",
+            "architecture": "x86_64", "kernel_abi": "abi-1",
+            "entry_symbol": "usb_init", "dependencies": [], "capabilities": [],
+        }
+        with self.assertRaisesRegex(ModuleABIError, "semantic version"):
+            validate_module(manifest, architecture="x86_64", kernel_abi="abi-1")
+        manifest["version"] = "01.2.3"
+        with self.assertRaisesRegex(ModuleABIError, "semantic version"):
+            validate_module(manifest, architecture="x86_64", kernel_abi="abi-1")
+        manifest["version"] = "1.2.3-rc.1+build.5"
+        self.assertTrue(validate_module(manifest, architecture="x86_64", kernel_abi="abi-1")["valid"])
+
+    def test_kernel_abi_identifiers_must_be_valid_and_match(self):
+        manifest = {
+            "schema": SCHEMA, "name": "usb", "version": "1.0.0",
+            "architecture": "x86_64", "kernel_abi": "../abi",
+            "entry_symbol": "usb_init", "dependencies": [], "capabilities": [],
+        }
+        with self.assertRaisesRegex(ModuleABIError, "valid target ABI"):
+            validate_module(manifest, architecture="x86_64", kernel_abi="../abi")
 
     def test_duplicate_capabilities_are_rejected(self):
         manifest = {

@@ -71,7 +71,7 @@ ownership, the implementation module and the corresponding tests.
 | VEN-07 | Sample Pack Similarity Atlas | Compare pack fingerprints to find near-duplicates and complementary content. | Planned |
 | VEN-08 | Modulation Dependency Map | Visualize parameter and modulation influence paths before rendering. | Planned |
 
-## DAK — Duck OS policy and system foundation
+## DAK — DAK policy and system foundation
 
 | ID | Capability | Purpose | Status |
 |---|---|---|---|

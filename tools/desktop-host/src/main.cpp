@@ -8,6 +8,7 @@
 #include <QCheckBox>
 #include <QDateTime>
 #include <QFileInfo>
+#include <QFont>
 #include <QMessageBox>
 #include <QProcess>
 #include <QStandardPaths>
@@ -672,7 +673,7 @@ public:
             QFrame#panel { background: #101010; border: 1px solid #343434; border-radius: 16px; }
             QLabel[role="muted"] { color: #A6A6A6; }
             QLabel[role="warning"] { color: #D69E36; font-weight: 700; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+            QLabel[role="eyebrow"] { color: #FFD700; font-size: 9pt; font-weight: 700; letter-spacing: 1px; }
             QPushButton { color: #FFFFFF; background: #171717; border: 1px solid #343434; border-radius: 10px; padding: 9px 14px; }
             QPushButton:hover { border-color: #FFD700; background: #2B281A; }
             QPushButton:focus { border: 2px solid #FFE6A3; }
@@ -1904,7 +1905,7 @@ private:
             QWidget { color: #FFFFFF; font-family: "Segoe UI"; font-size: 10pt; background: transparent; }
             QLabel[role="muted"] { color: #A6A6A6; }
             QLabel[role="warning"] { color: #D69E36; font-weight: 700; }
-            QLabel[role="eyebrow"] { color: #FFD700; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+            QLabel[role="eyebrow"] { color: #FFD700; font-size: 9pt; font-weight: 700; letter-spacing: 1px; }
             QLabel[role="title"] { color: #FFFFFF; font-size: 25pt; font-weight: 650; }
             QLabel[role="subtitle"] { color: #E5E5E5; }
             QFrame#panel { background: rgba(21,21,21,238); border: 1px solid #343434; border-radius: 16px; }
@@ -2575,6 +2576,9 @@ private:
 int main(int argc, char* argv[])
 {
     QApplication application(argc, argv);
+    QFont interfaceFont = application.font();
+    if (interfaceFont.pointSizeF() < 10.5) interfaceFont.setPointSizeF(10.5);
+    application.setFont(interfaceFont);
     loadThemeTokens();
     QApplication::setApplicationName("Mora");
     QApplication::setOrganizationName("DAK");
