@@ -1,0 +1,12 @@
+{
+  "schema": "dak.project-platform-grant/v1",
+  "project": "VentuSample",
+  "repository": "Ivan-VHS/VentuSample",
+  "role": "bounded-audio-workload-submission",
+  "default_policy": "deny",
+  "allowed_operations": ["filesystem.open", "filesystem.read", "filesystem.write", "filesystem.close", "audio.stream_open", "audio.submit", "audio.stream_close", "runtime.telemetry_emit", "runtime.profile_mark"],
+  "required_resources": ["storage", "audio", "telemetry"],
+  "forbidden_operations": ["driver.bind", "device.mmio_write", "device.dma_map", "power.request", "kernel.register_write"],
+  "authority": "user-space-audio-service-only",
+  "notes": "VentuSample submits bounded PCM/graph jobs to an audio provider. It does not own physical audio devices, DMA or kernel scheduling."
+}
