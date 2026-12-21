@@ -11,7 +11,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from dakos.cli import main
+from tools.compat.dak.cli import main
 
 
 class ReaperCliTests(unittest.TestCase):
@@ -34,7 +34,7 @@ class ReaperCliTests(unittest.TestCase):
         )
         (package / "desktop.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "typecheck.py").write_text("def main():\n    pass\n", encoding="utf-8")
-        target = self.root / "targets" / "duckos"
+        target = self.root / "targets" / "dak"
         target.mkdir(parents=True)
         (target / "boot_contract_v1.rpr").write_text("emit 0\n", encoding="utf-8")
         self.source = self.root / "app.rpr"
@@ -60,7 +60,7 @@ class ReaperCliTests(unittest.TestCase):
             args=[], returncode=1,
             stdout=json.dumps(payload), stderr="",
         )
-        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed):
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", return_value=completed):
             code, output = self.invoke("reaper", "--root", str(self.root), "check", str(self.source))
         self.assertEqual(code, 1)
         self.assertEqual(json.loads(output)["result"], payload)
@@ -70,7 +70,7 @@ class ReaperCliTests(unittest.TestCase):
         completed = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
         with tempfile.TemporaryDirectory() as folder:
             output_path = str(Path(folder) / "app")
-            with patch("duckos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            with patch("tools.compat.dak.desktop.reaper.subprocess.run", return_value=completed) as run:
                 code, output = self.invoke(
                     "reaper", "--root", str(self.root), "build",
                     str(self.source), "--output", output_path, "--optimization", "1",
@@ -98,7 +98,7 @@ class ReaperCliTests(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0, expected, "")
 
         import sys
-        with patch("duckos.desktop.reaper.subprocess.run", side_effect=fake_run):
+        with patch("tools.compat.dak.desktop.reaper.subprocess.run", side_effect=fake_run):
             code, output = self.invoke("reaper", "--root", str(self.root), "target-check")
         payload = json.loads(output)
         self.assertEqual(code, 0)
@@ -109,7 +109,7 @@ class ReaperCliTests(unittest.TestCase):
 
     def test_reaper_studio_command_starts_the_native_app(self):
         process = type("Process", (), {"pid": 4812})()
-        with patch("dakos.desktop.reaper.subprocess.Popen", return_value=process):
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process):
             code, output = self.invoke("reaper", "--root", str(self.root), "studio")
         payload = json.loads(output)
         self.assertEqual(code, 0)
@@ -128,7 +128,7 @@ class ReaperCliTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             code, output = self.invoke(
                 "reaper", "--root", str(self.root), "run", str(self.source),
                 "--steps", "700", "--heap-bytes", "4096",
@@ -154,7 +154,7 @@ class ReaperCliTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             code, output = self.invoke(
                 "reaper", "--root", str(self.root), "native",
                 str(self.source), "--output", str(destination),
@@ -178,7 +178,7 @@ class ReaperCliTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             code, output = self.invoke("reaper", "--root", str(self.root), "toolchain")
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(output)["result"]["schema"], "reaper.toolchain-inventory.v1")
@@ -192,7 +192,7 @@ class ReaperCliTests(unittest.TestCase):
             stdout=completed.stdout or "",
             stderr=completed.stderr or "",
         )
-        with patch("duckos.desktop.reaper.subprocess.Popen", return_value=process) as run:
+        with patch("tools.compat.dak.desktop.reaper.subprocess.Popen", return_value=process) as run:
             code, output = self.invoke("reaper", "--root", str(self.root), "lsp")
         self.assertEqual(code, 0)
         self.assertEqual(output, "")

@@ -1,0 +1,44 @@
+/* Future Luminous Functionalism — shared material and motion tokens.
+   These tokens describe depth, geometry and motion only. Product palettes,
+   status colors, data visualization colors and semantic meanings stay local. */
+:root {
+  --fl-surface-rim: rgba(255, 255, 255, .15);
+  --fl-surface-rim-soft: rgba(255, 255, 255, .08);
+  --fl-surface-highlight: rgba(255, 255, 255, .11);
+  --fl-surface-shadow: 0 14px 34px rgba(0, 0, 0, .22),
+                       inset 0 1px 0 rgba(255, 255, 255, .07);
+  --fl-surface-shadow-raised: 0 20px 48px rgba(0, 0, 0, .28),
+                              inset 0 1px 0 rgba(255, 255, 255, .10);
+  --fl-shell-shadow: 0 28px 82px rgba(0, 0, 0, .34),
+                     0 6px 18px rgba(0, 0, 0, .16),
+                     inset 0 1px 0 rgba(255, 255, 255, .08);
+  --fl-panel-wash: linear-gradient(145deg,
+    rgba(255, 255, 255, .085) 0%,
+    rgba(255, 255, 255, .025) 42%,
+    rgba(0, 0, 0, .14) 100%);
+  --fl-glass-wash: linear-gradient(145deg,
+    rgba(255, 255, 255, .13) 0%,
+    rgba(255, 255, 255, .045) 38%,
+    rgba(0, 0, 0, .22) 100%);
+  --fl-material-blur: 18px;
+  --fl-radius-shell: 26px;
+  --fl-radius-panel: 20px;
+  --fl-radius-control: 14px;
+  --fl-radius-icon: 13px;
+  --fl-focus-width: 3px;
+  --fl-motion-feedback: 140ms;
+  --fl-motion-pane: 220ms;
+  --fl-motion-context: 340ms;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --fl-material-blur: 0px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fl-motion-feedback: 1ms;
+    --fl-motion-pane: 1ms;
+    --fl-motion-context: 1ms;
+  }
+}

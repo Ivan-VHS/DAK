@@ -26,13 +26,13 @@
   },
   "execution_policy": {
     "default_mode": "inspect",
-    "unknown_adapter": "deny_execution",
-    "foreign_code": "adapter_required"
+    "unknown_adapter": "external_process_only_with_qualified_supervisor",
+    "foreign_code": "adapter_required_for_integration"
   },
   "preservation": [
     "Reaper owns new application behavior, system policy, service contracts and orchestration; Pytyliki owns boot, kernel, memory, processor, device, driver and hardware-facing mechanisms.",
     "Retain bootstrap and compatibility implementations until verified Reaper/Pytyliki parity and an explicit retirement gate.",
-    "Do not turn language import into permission to execute a program or mutate the host.",
+    "Language import never auto-executes code or mutates the host; a separate explicit run may use an installed matching runtime through a qualified, isolated and resource-bounded supervisor.",
     "Preserve boot, storage, driver, syscall, ABI and on-disk contracts.",
     "Unknown language adapters remain inspect-only.",
     "C# is approved only as an explicitly versioned host interop adapter for Approval Workflow v1; it does not become a general DAK policy or kernel language."
