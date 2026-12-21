@@ -166,6 +166,14 @@ def main(argv: list[str] | None = None) -> int:
     reaper_check.add_argument("source", type=Path)
     reaper_typecheck = reaper_commands.add_parser("typecheck", help="run the focused Reaper type diagnostics")
     reaper_typecheck.add_argument("source", type=Path)
+    reaper_forge = reaper_commands.add_parser(
+        "forge", help="analyze application requirements and produce a repair plan or bounded scaffold"
+    )
+    reaper_forge.add_argument("--input", type=Path, required=True, help="Application Forge v1 JSON request")
+    reaper_forge.add_argument("--workspace-root", type=Path, help="scan a local project workspace and recompute evidence artifact hashes")
+    reaper_forge.add_argument("--write-to", type=Path, help="parent directory for an approved new scaffold workspace")
+    reaper_forge.add_argument("--workspace-name", help="output folder prefix (defaults to the project id)")
+    reaper_forge.add_argument("--approve-write", action="store_true", help="explicitly approve writing the returned scaffold into a new directory")
 
     bridge = commands.add_parser(
         "bridge", help="discover compatibility runtimes and prepare non-executing launch plans"
@@ -318,6 +326,62 @@ def main(argv: list[str] | None = None) -> int:
                 result = workbench.typecheck(args.source)
                 _print_result(result)
                 return 0 if result["ok"] else 1
+            elif args.reaper_command == "forge":
+                request_path = args.input.expanduser()
+                if request_path.is_symlink():
+                    raise ValueError("Application Forge request must not be a symbolic link")
+                request_path = request_path.resolve(strict=True)
+                if not request_path.is_file() or request_path.stat().st_size > 4 * 1024 * 1024:
+                    raise ValueError("Application Forge request must be a regular JSON file no larger than 4 MiB")
+                request = _load(request_path)
+                if not isinstance(request, dict):
+                    raise ValueError("Application Forge request must be a JSON object")
+                write_options_used = args.write_to is not None or args.workspace_name is not None or args.approve_write
+                if write_options_used and not args.approve_write:
+                    raise ValueError("scaffold writing requires the explicit --approve-write flag")
+                if args.approve_write and args.write_to is None:
+                    raise ValueError("--approve-write requires --write-to")
+
+                workspace_scan = None
+                if args.workspace_root is not None:
+                    task = request.get("task", "analyze")
+                    if task not in {"analyze", "plan", "scaffold"}:
+                        raise ValueError("--workspace-root can only be used with analyze, plan or scaffold")
+                    from .desktop.application_forge import scan_workspace
+
+                    workspace_scan = scan_workspace(args.workspace_root)
+                    # Local scanner results are authoritative over any caller-
+                    # supplied inventory: file hashes are recomputed from disk.
+                    request["inventory"] = workspace_scan["inventory"]
+
+                application_result = workbench.run_application_forge(request)
+                if args.write_to is not None:
+                    if not isinstance(application_result, dict) or not isinstance(application_result.get("result"), dict):
+                        raise ValueError("Reaper did not return a valid Application Forge result")
+                    from .desktop.application_forge import materialize_scaffold
+
+                    project = request.get("project", {})
+                    workspace_name = args.workspace_name or (project.get("id") if isinstance(project, dict) else None) or "application"
+                    materialization = materialize_scaffold(
+                        application_result["result"],
+                        args.write_to,
+                        workspace_name=workspace_name,
+                        approved=args.approve_write,
+                    )
+                    result = {
+                        "schema": "dakos.application-forge.execution.v1",
+                        "application_result": application_result,
+                        "workspace_scan": workspace_scan,
+                        "materialization": materialization,
+                    }
+                elif workspace_scan is not None:
+                    result = {
+                        "schema": "dakos.application-forge.workspace-analysis.v1",
+                        "application_result": application_result,
+                        "workspace_scan": workspace_scan,
+                    }
+                else:
+                    result = application_result
             else:
                 raise ValueError("unknown Reaper workbench command")
         else:
