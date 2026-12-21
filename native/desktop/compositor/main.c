@@ -67,6 +67,7 @@ struct duckos_server {
     bool mora_ai_ready;
     char mora_ai_model_path[PATH_MAX];
     int mora_control_fd;
+    bool mora_control_path_owned;
     struct wl_event_source *mora_control_source;
     char mora_control_path[sizeof(((struct sockaddr_un *)0)->sun_path)];
 };
@@ -640,6 +641,7 @@ static bool start_mora_control_socket(struct duckos_server *server)
         (void)unlink(server->mora_control_path);
         return false;
     }
+    server->mora_control_path_owned = true;
     server->mora_control_source = wl_event_loop_add_fd(
         wl_display_get_event_loop(server->display), server->mora_control_fd,
         WL_EVENT_READABLE, mora_control_ready, server);
@@ -647,6 +649,7 @@ static bool start_mora_control_socket(struct duckos_server *server)
         (void)close(server->mora_control_fd);
         server->mora_control_fd = -1;
         (void)unlink(server->mora_control_path);
+        server->mora_control_path_owned = false;
         return false;
     }
     return true;
@@ -717,7 +720,10 @@ static void destroy_server(struct duckos_server *server)
         (void)close(server->mora_control_fd);
         server->mora_control_fd = -1;
     }
-    if (server->mora_control_path[0] != '\0') (void)unlink(server->mora_control_path);
+    if (server->mora_control_path_owned && server->mora_control_path[0] != '\0') {
+        (void)unlink(server->mora_control_path);
+        server->mora_control_path_owned = false;
+    }
     if (server->display != NULL) {
         wl_display_destroy_clients(server->display);
     }
