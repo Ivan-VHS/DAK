@@ -125,9 +125,12 @@ static DakGameSpriteImportStatus decode_bmp(
     DakGameSpriteImportStatus status;
     uint32_t y;
 
-    if (byte_count < 54u || bytes[0] != (uint8_t)'B' ||
+    if (byte_count < 2u || bytes[0] != (uint8_t)'B' ||
         bytes[1] != (uint8_t)'M') {
         return DAK_GAME_SPRITE_IMPORT_UNSUPPORTED_FORMAT;
+    }
+    if (byte_count < 54u) {
+        return DAK_GAME_SPRITE_IMPORT_DECODE_FAILED;
     }
 
     pixel_offset = read_u32_le(bytes + 10u);
@@ -499,7 +502,7 @@ static uint64_t hash_pixels(const uint8_t *pixels, uint32_t width,
             hash *= DAK_GAME_SPRITE_IMPORT_FNV_PRIME;
         }
     }
-    return hash;
+    return hash == 0u ? 1u : hash;
 }
 
 static void premultiply_rgba(uint8_t *pixels, uint32_t width,
@@ -685,6 +688,8 @@ DakGameSpriteImportStatus dak_game_sprite_import_batch_rgba8(
         result_capacity < source_count) {
         return DAK_GAME_SPRITE_IMPORT_INVALID_ARGUMENT;
     }
+
+    memset(results_out, 0, source_count * sizeof(*results_out));
 
     if (source_count > importer->frame_capacity - importer->frame_count ||
         source_count > importer->page_capacity - importer->page_count ||
@@ -942,6 +947,7 @@ rollback:
     if (rollback_registry(importer, uploads, source_count) == 0) {
         result = DAK_GAME_SPRITE_IMPORT_ROLLBACK_FAILED;
     }
+    memset(results_out, 0, source_count * sizeof(*results_out));
 
 cleanup:
     free(candidate_frames);
