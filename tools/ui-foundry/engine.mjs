@@ -17,7 +17,7 @@ export function resolveTokens(source) {
   }
   function resolve(value, stack) {
     if (typeof value === "string") {
-      const match = value.match(/^\\{([^{}]+)\\}$/);
+      const match = value.match(/^\{([^{}]+)\}$/);
       if (!match) return value;
       const reference = match[1];
       if (stack.includes(reference)) {
