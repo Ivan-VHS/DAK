@@ -19,6 +19,7 @@ int duckos_x86_paging_takeover(
 
 uint64_t duckos_x86_paging_read_cr3(void);
 int duckos_x86_paging_nx_enabled(void);
+uint8_t duckos_x86_paging_levels(void);
 
 /* Activate an already-built four-level address space on the current CPU.
  * All address spaces must share the same supervisor-only kernel mappings. */

@@ -15,6 +15,19 @@ add_library(dak_boot_info STATIC
 )
 target_include_directories(dak_boot_info PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
+add_library(dak_page_table STATIC
+    foundation/page_table.c
+    foundation/page_table.h
+)
+target_include_directories(dak_page_table PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_page_table PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
@@ -164,6 +177,7 @@ target_include_directories(dak_boot_contract INTERFACE
 )
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
+    dak_page_table
     dak_frame_allocator
     dak_buddy_allocator
     dak_kernel_invariants
@@ -175,6 +189,7 @@ target_link_libraries(dak_boot_contract INTERFACE
 
 foreach(target
     dak_boot_info
+    dak_page_table
     dak_kernel_invariants
     dak_kernel_ipc_ring
     dak_frame_allocator
@@ -217,6 +232,7 @@ if(DAK_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         foreach(target
             dak_boot_info
+            dak_page_table
             dak_kernel_invariants
             dak_kernel_ipc_ring
             dak_frame_allocator
@@ -914,8 +930,30 @@ if(BUILD_TESTING)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
 
-    add_executable(dak_boot_info_tests tests/test_boot_info.c)
-    target_link_libraries(dak_boot_info_tests PRIVATE dak_boot_info)
+    add_executable(dak_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dak_page_table_tests PRIVATE dak_page_table)
+    set_target_properties(dak_page_table_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_page_table_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_page_table_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_page_table_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_page_table_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-page-table COMMAND dak_page_table_tests)
+
+    add_executable(dak_event_journal_tests tests/test_event_journal.c)
+    target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
     if(MSVC)
         target_compile_options(dak_boot_info_tests PRIVATE /W4 /sdl)
     else()
