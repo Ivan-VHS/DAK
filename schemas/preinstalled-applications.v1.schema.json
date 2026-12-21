@@ -116,17 +116,15 @@
               "cleared"
             ]
           },
+          "entry": {
+            "type": "string",
+            "minLength": 1
+          },
           "prototype_status": {
             "enum": [
-              "not_assessed",
-              "specified",
-              "planned",
               "partial",
               "implemented",
-              "verified",
-              "deprecated",
-              "unsupported",
-              "not_applicable"
+              "verified"
             ]
           },
           "prototype_evidence": {

@@ -26,12 +26,11 @@ Duck is developed in the Ivan-VHS/DAK repository as a bootable kernel foundation
 
 The native Qt host desktop runs under an existing host operating system; it is not a Duck kernel desktop session. The `native-desktop.yml` workflow builds and tests the native desktop and publishes `DAK-Native-Desktop-Windows-x64.zip` to a GitHub Release only for `v*` tags. The currently published Releases contain a source preview and a separate 4 GiB bootable ISO preview; no Windows native-desktop bundle is listed as of 2026-12-09.
 
-- **MORA desktop shell.** A local desktop environment with an application catalogue, browser workspaces and system panels. The catalogue distinguishes browser modules, MORA tools and external native applications; listing an app does not mean every underlying service is complete.
-- **Native host application.** The optional Qt 6 Widgets target opens real top-level host-OS windows. It runs as a normal host application, not as a desktop launched by the DAK kernel.
-- **x86-64 boot foundation.** The Stage 1 image validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB physical frame, reports the boot marker and halts. BIOS and UEFI boot checks have passed in QEMU.
-- **Reaper policy integration.** Reaper supplies reference policy contracts for system and application behavior. Reference-runtime success does not establish native kernel enforcement.
-- **Native capability ledger.** DAK includes a C11 kernel/core capability-ledger implementation with its own tests and sanitizer workflow. Integration with active process, syscall, scheduler and device paths remains incomplete.
-- **Federated workbenches.** Reaper, Pytyliki, OPlague and VentuSample are pinned as separate source projects with their own code, tests and license notices.
+## Moi — virtual fitting and wardrobe rules
+
+[**Moi**](projects/vertical-wardrobe/README.md) — the DAK/Mora virtual fitting application. The existing ten original apparel modules, custom garment import, 100-rule wear code, manual 2D layers, session builds and PNG export remain available. The optional local AI mode adds pose keypoints, 18-class body/clothing segmentation and generative try-on behind a loopback-only service. It is an experimental image-generation estimate, not physical fabric simulation or exact sizing. Read the [AI licence and setup notes](projects/vertical-wardrobe/ai/README.md) before installing optional models. Open Moi from Mora or use `http://127.0.0.1:4173/projects/vertical-wardrobe/`.
+
+## Desktop application downloads
 
 ## Two separate experiences: MORA and the kernel
 

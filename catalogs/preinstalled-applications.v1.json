@@ -437,6 +437,47 @@
         "mora/index.html",
         "mora/app.js"
       ]
+    },
+    {
+      "id": "moi",
+      "name": "Moi",
+      "domain": "style_and_virtual_fitting",
+      "maturity_status": "partial",
+      "entry": "projects/vertical-wardrobe/index.html",
+      "capabilities": [
+        "photo_based_fitting_canvas",
+        "garment_catalog",
+        "custom_garment_import",
+        "draggable_2d_layers",
+        "vertical_wear_code",
+        "compatibility_review",
+        "local_png_export",
+        "automatic_pose_keypoints",
+        "18_class_body_and_clothing_segmentation",
+        "local_ai_virtual_try_on",
+        "loopback_only_inference",
+        "manual_2d_fallback"
+      ],
+      "boundaries": [
+        "The manual 2D fitting canvas remains available without AI packages or model weights.",
+        "The optional AI service binds only to 127.0.0.1 and accepts explicit local DAK/Mora browser origins.",
+        "Every AI request requires local-processing consent, an adult-subject confirmation and photo-use rights confirmation.",
+        "Person and garment photos are decoded in memory, bounded by byte and pixel limits, stripped of EXIF metadata and not persisted by the service.",
+        "FASHN Human Parser inherits NVIDIA SegFormer licence terms restricted to permitted non-commercial research/evaluation use; the bundled parser must not be used commercially.",
+        "Model weights are downloaded separately and are not bundled or committed.",
+        "Generated try-on is an image-generation estimate, not physical cloth simulation, exact sizing, certified garment patterns or guaranteed seam/logo preservation.",
+        "AI inference, model-weight downloads, GPU performance and commercial replacement-parser readiness must be verified separately."
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "projects/vertical-wardrobe/index.html",
+        "projects/vertical-wardrobe/app.js",
+        "projects/vertical-wardrobe/ai.js",
+        "projects/vertical-wardrobe/ai/server.py",
+        "projects/vertical-wardrobe/ai/tests/test_server.py",
+        "projects/vertical-wardrobe/native/photo_asset_contract.c",
+        "projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c"
+      ]
     }
   ],
   "workflows": [

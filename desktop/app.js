@@ -270,6 +270,8 @@ import * as ExperienceShell from "./experience-shell.js";
   const appDetails = {
     'Duck Everyday': 'Десять локальных приложений для расходов, чеков, поездок, смен, осмотров, еды, подписок, заметок, питомцев и событий.',
     'Обзор': 'Сводка рабочего пространства DAK.',
+    'Примерочная': 'Moi — локальная виртуальная примерочная, каталог одежды и кодекс вертикальной сборки.',
+    'Moi': 'AI-примерочная DAK: ручной резервный режим и дополнительный локальный AI-контур.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
     'Приложения': 'Каталог приложений федерации Ivan-VHS.',
@@ -388,18 +390,19 @@ import * as ExperienceShell from "./experience-shell.js";
     }
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
-    const productTheme = productThemes[name] || 'mora';
-    appDialog.dataset.productTheme = productTheme;
+    const isWardrobe = name === 'Примерочная' || name === 'Moi';
+    const wardrobeFrame = document.getElementById('wardrobeFrame');
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const isDuckEveryday = name === 'Duck Everyday';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    const duckEverydayFrame = document.getElementById('duckEverydayFrame');
-    genericBody.hidden = isNewsroom || isFileManager || isDuckEveryday;
+    genericBody.hidden = isNewsroom || isFileManager || isWardrobe;
+    if (wardrobeFrame) wardrobeFrame.hidden = !isWardrobe;
     newsroomFrame.hidden = !isNewsroom;
     duckEverydayFrame.hidden = !isDuckEveryday;
     fileWorkbench.hidden = !isFileManager;
+    appDialog.classList.toggle('wardrobe-open', isWardrobe);
     appDialog.classList.toggle('newsroom-open', isNewsroom);
     appDialog.classList.toggle('file-workbench-open', isFileManager);
     appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
@@ -412,10 +415,13 @@ import * as ExperienceShell from "./experience-shell.js";
     }
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : isDuckEveryday ? 'Duck Everyday' : name;
+      : isWardrobe ? 'Moi'
+      : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
-      : isFileManager
+      : isWardrobe
+        ? 'Moi · ручная 2D-примерка и optional local AI'
+        : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
         : isDuckEveryday
           ? '10 локальных приложений · пользовательский PWA'
@@ -862,7 +868,9 @@ import * as ExperienceShell from "./experience-shell.js";
   });
   document.getElementById('dialogOk').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', () => {
-    appDialog.classList.remove('newsroom-open', 'file-workbench-open');
+    appDialog.classList.remove('newsroom-open', 'file-workbench-open', 'wardrobe-open');
+    const wardrobeFrame = document.getElementById('wardrobeFrame');
+    if (wardrobeFrame) wardrobeFrame.hidden = true;
     document.getElementById('newsroomFrame').hidden = true;
     document.getElementById('pomniFrame').hidden = true;
     document.querySelector('#appDialog .dialog-body').hidden = false;

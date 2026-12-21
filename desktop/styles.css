@@ -1686,55 +1686,9 @@ button,
 }
 
 
-/* IVHS UI Resolution & Layout v2 — scalable desktop composition. */
-@media (min-width: 1201px) {
-  .app-shell {
-    width: min(96vw, 2560px, calc((100dvh - 48px) * 16 / 9));
-    height: min(calc(100dvh - 48px), 1440px, calc(96vw * 9 / 16));
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    grid-template-columns: clamp(236px, 12.2vw, 300px) minmax(0, 1fr);
-    grid-template-rows: clamp(70px, 4vw, 88px) minmax(0, 1fr);
-  }
-  .workspace {
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: clamp(28px, 1.6vw, 52px) clamp(28px, 2vw, 58px) clamp(34px, 2.2vw, 64px);
-  }
-}
-@media (min-width: 1920px) {
-  .topbar { gap: clamp(20px, 1.2vw, 32px); padding-inline: clamp(24px, 1.5vw, 48px); }
-  .brand { min-width: clamp(208px, 12vw, 280px); font-size: clamp(18px, .9vw, 24px); }
-  .brand-mark { width: clamp(33px, 1.8vw, 44px); height: clamp(33px, 1.8vw, 44px); }
-  .nav-item { min-height: clamp(42px, 2.3vw, 54px); padding-inline: clamp(11px, .6vw, 18px); font-size: clamp(12px, .68vw, 16px); }
-  .welcome-row { grid-template-columns: minmax(0, 1fr) minmax(360px, 42%); min-height: clamp(244px, 13.5vw, 360px); }
-  h1 { font-size: clamp(42px, 2.4vw, 64px); letter-spacing: -.055em; }
-  .welcome-copy p { font-size: clamp(13px, .72vw, 17px); }
-  .hero-orb { min-height: clamp(242px, 13vw, 340px); }
-  .orb-ring { width: clamp(205px, 10.7vw, 280px); height: clamp(205px, 10.7vw, 280px); }
-  .ring-back { width: clamp(235px, 12.2vw, 320px); height: clamp(235px, 12.2vw, 320px); }
-  .orb-core { width: clamp(168px, 8.8vw, 230px); height: clamp(168px, 8.8vw, 230px); }
-  .hero-duck { width: clamp(129px, 6.8vw, 178px); height: clamp(129px, 6.8vw, 178px); }
-  .metric-grid { gap: clamp(12px, .7vw, 22px); }
-  .metric-card { min-height: clamp(130px, 7vw, 180px); padding: clamp(16px, .9vw, 24px); }
-  .metric-number { font-size: clamp(24px, 1.6vw, 40px); }
-  .metric-top { font-size: clamp(10px, .56vw, 14px); }
-  .metric-bottom small { font-size: clamp(10px, .58vw, 14px); }
-  .content-grid, .bottom-grid { gap: clamp(14px, .8vw, 24px); }
-  .surface { padding: clamp(16px, .9vw, 26px); }
-  .panel-heading h3 { font-size: clamp(12px, .68vw, 17px); }
-  .file-meta strong { font-size: clamp(10px, .65vw, 16px); }
-  .file-meta small { font-size: clamp(10px, .58vw, 14px); }
-}
-@media (max-width: 1200px) {
-  .app-shell { width: calc(100vw - 20px); height: auto; min-height: calc(100dvh - 20px); margin: 10px auto; aspect-ratio: auto; }
-  .workspace { overflow: auto; }
-}
-@media (max-width: 900px) {
-  .app-shell { width: 100%; min-height: 100dvh; margin: 0; border-radius: 0; }
-}
-
-/* Experimental MORA spatial research entry. */
-.mora-spatial-link { text-decoration: none; }
+/* Vertical Wardrobe Studio embedded workspace. */
+.app-dialog.wardrobe-open { width:min(1640px,calc(100vw - 24px));max-width:none;height:min(94vh,1120px);max-height:94vh;overflow:hidden;padding-bottom:0; }
+.wardrobe-frame { height:calc(94vh - 60px);min-height:520px;overflow:auto;background:#08090a; }
+.wardrobe-frame[hidden] { display:none; }
+.wardrobe-frame iframe { display:block;width:100%;height:100%;min-height:520px;border:0;background:#08090a; }
+@media(max-width:700px){.app-dialog.wardrobe-open{width:calc(100vw - 12px);height:96vh;max-height:96vh}.wardrobe-frame{height:calc(96vh - 58px);min-height:440px}}
