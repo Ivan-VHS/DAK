@@ -288,6 +288,9 @@ protected:
             socket->flush();
             socket->disconnectFromHost();
         });
+        QTimer::singleShot(10000, socket, [this, socket] {
+            if (sockets_.contains(socket) && verified_.contains(socket)) socket->abort();
+        });
         connect(socket, &QSslSocket::disconnected, this, [this, socket] {
             sockets_.remove(socket);
             verified_.remove(socket);
