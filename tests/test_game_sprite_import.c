@@ -13,7 +13,7 @@ typedef struct TestTextureProvider {
     uint32_t uploads;
     uint32_t destroys;
     uint32_t fail_on_upload;
-    uint8_t last_pixel[4];
+    uint8_t uploaded_pixels[8][4];
 } TestTextureProvider;
 
 typedef struct TestImporter {
@@ -48,7 +48,7 @@ static DakGameSpriteImportStatus test_upload_rgba8(
     }
 
     ++provider->uploads;
-    memcpy(provider->last_pixel, premultiplied_rgba, sizeof(provider->last_pixel));
+    memcpy(provider->uploaded_pixels[provider->uploads - 1u], premultiplied_rgba, 4u);
     *texture_set_id_out = 1u;
     *texture_layer_out = provider->uploads - 1u;
     *mip_levels_out = 1u;
@@ -182,10 +182,10 @@ static void test_import_registers_sorted_assets_and_premultiplies_alpha(void) {
     assert(fixture.importer.fallback_asset_id == 100u);
     assert(fixture.textures.uploads == 2u);
     assert(fixture.textures.destroys == 0u);
-    assert(fixture.textures.last_pixel[0] == 100u);
-    assert(fixture.textures.last_pixel[1] == 50u);
-    assert(fixture.textures.last_pixel[2] == 25u);
-    assert(fixture.textures.last_pixel[3] == 128u);
+    assert(fixture.textures.uploaded_pixels[0][0] == 100u);
+    assert(fixture.textures.uploaded_pixels[0][1] == 50u);
+    assert(fixture.textures.uploaded_pixels[0][2] == 25u);
+    assert(fixture.textures.uploaded_pixels[0][3] == 128u);
 
     assert(dak_game_sprite_importer_catalog(
         &fixture.importer, &catalog) == DAK_GAME_SPRITE_IMPORT_OK);
