@@ -244,6 +244,8 @@ A peripheral driver fault must not bring down the game process or unrelated serv
 | 6 | VWE runtime and signed attestation provider | Sandbox escape tests, signature-chain and vendor compatibility evidence | Not implemented |
 | 7 | Overlay hardware plane, dual shell and A/B slot service | Overlay on/off p99 comparison, focus transition and rollback tests | Not implemented |
 
+An initial DAK-owned host/user-space C17 Game Engine Core now exists as a separate bounded 2D simulation slice. It does not change the unimplemented status of the Pytyliki topology/scheduler, Vulkan/GPU, interrupt/audio-DMA, VWE or overlay gates below.
+
 Performance acceptance uses the same hardware, firmware, game build, scene, driver, display mode, refresh/VRR state, power profile and thermal envelope. Publish p50/p95/p99 frametime, 1%/0.1% lows, input-to-submit, input-to-photon only when directly measured, audio underruns, VRAM pressure and driver restarts. Estimated photon timing must be clearly labelled as an estimate and include the estimator identity.
 
 ## 12. New policy modules

@@ -1,0 +1,5 @@
+/* IVHS Foundry 133 — Qt role adapter; install TTF cuts first. */
+QWidget { font-family: "Mora UI"; }
+QLabel, QPushButton, QCheckBox, QRadioButton, QComboBox, QLineEdit { font-family: "Mora UI"; }
+QPlainTextEdit, QTextEdit, QTableView, QTreeView { font-family: "Vetra Mono"; }
+QGroupBox::title { font-family: "Luma Display"; }

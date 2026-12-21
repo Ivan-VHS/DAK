@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#FFD400">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#050505">
   <meta name="description" content="Mora — единый рабочий стол DAK">
   <title>Mora — DAK</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="aether-win03.css">
   <link rel="stylesheet" href="news-feed.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -72,7 +73,7 @@
       <div class="brand"><span class="brand-mark">m</span><span>DAK</span></div>
       <div class="active-app" id="active-app" data-i18n="desktop">Рабочий стол</div>
       <div class="system-status" aria-label="Состояние системы" data-i18n-aria="systemStatus">
-        <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
+        <button class="status-control noo-lan-control" id="noo-lan-toggle" type="button" aria-pressed="false" aria-label="Переключить режим NOO LAN" data-noo-lan-state="inactive"><span class="noo-lan-mark" aria-hidden="true"></span><span>NOO LAN</span><span id="noo-lan-state" role="status" aria-live="polite">ВЫКЛ</span></button>\n        <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
         <span class="status-item battery"><span class="battery-shape"><i></i></span> 86%</span>
         <button class="status-control" data-app="workspace" aria-label="Открыть параметры системы" data-i18n="system">Система</button>
         <span class="status-control theme-control" role="img" aria-label="Единая палитра DAK: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">DAK</span>
@@ -94,7 +95,7 @@
       <section class="app-area" id="applications" aria-label="Приложения">
         <div class="section-heading">
           <div><span class="eyebrow" data-i18n="yourSpace">ВАШЕ ПРОСТРАНСТВО</span><h1 data-i18n="applications">Приложения</h1></div>
-          <span class="tiny-counter" data-i18n="appsCount">35 ПРИЛОЖЕНИЙ И ИНСТРУМЕНТОВ</span>
+          <span class="tiny-counter" data-i18n="appsCount">36 ПРИЛОЖЕНИЙ И ИНСТРУМЕНТОВ</span>
         </div>
         <div class="app-grid" id="app-grid">
           <button class="app-tile" data-app="cockos" style="--accent:#ffd400">
@@ -128,12 +129,13 @@
         </div>
         <div class="system-section-heading extension-section-heading">
           <div><span class="eyebrow">РАСШИРЕННЫЙ НАБОР</span><h2>Новые приложения DAK</h2></div>
-          <span class="system-section-note">14 дополнительных инструментов Mora</span>
+          <span class="system-section-note">15 дополнительных инструментов Mora</span>
         </div>
         <div class="extension-app-grid" id="extension-app-grid">
           <button class="app-tile" data-app="sestem" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">♟</span></span><span class="app-name">Sestem</span><span class="app-subtitle">Статус системы</span></button>
           <button class="app-tile" data-app="setupup" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">✳</span></span><span class="app-name">SetupUP</span><span class="app-subtitle">Первичная настройка</span></button>
           <button class="app-tile" data-app="orriganize" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">Orriganize</span><span class="app-subtitle">Задачи и проекты</span></button>
+          <button class="app-tile" data-app="seamvault" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⟐</span></span><span class="app-name">Seamvault</span><span class="app-subtitle">Запечатанные обязательства</span></button>
           <button class="app-tile" data-app="abriganza" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">▤</span></span><span class="app-name">Abriganza</span><span class="app-subtitle">Архивы и файлы</span></button>
           <button class="app-tile" data-app="olaab" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">◈</span></span><span class="app-name">Olaab</span><span class="app-subtitle">Медиатека</span></button>
           <button class="app-tile" data-app="concrete-thump" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">♫</span></span><span class="app-name">Concrete Thump</span><span class="app-subtitle">Ритм и темп</span></button>
@@ -144,6 +146,10 @@
           <button class="app-tile" data-app="po-2" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">➤</span></span><span class="app-name">Po-2</span><span class="app-subtitle">Маршруты и точки</span></button>
           <button class="app-tile" data-app="gamecharager" style="--accent:#ffd400"><span class="app-icon"><span class="system-glyph">▣</span></span><span class="app-name">GameCharager</span><span class="app-subtitle">Игровая библиотека</span></button>
           <button class="app-tile" data-app="exedotexe" style="--accent:#a6a6a6"><span class="app-icon"><span class="system-glyph"><></span></span><span class="app-name">EXEdotEXE</span><span class="app-subtitle">EXE-инспектор</span></button>
+          <a class="app-tile aether-launch-tile" href="aether-win03.html" aria-label="Открыть AETHER-WIN03 — трекер задач и маршрутов">
+            <span class="app-icon"><span class="system-glyph">◈</span></span>
+            <span class="app-name">AETHER-WIN03</span><span class="app-subtitle">Трекер задач и маршрутов</span>
+          </a>
         </div>
         <div class="system-section-heading">
           <div><span class="eyebrow">СИСТЕМА MORA</span><h2>Инструменты рабочего пространства</h2></div>
@@ -156,6 +162,7 @@
           <button class="app-tile" data-app="runtime" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⇄</span></span><span class="app-name">Bridge</span><span class="app-subtitle">PE и ELF инспектор</span></button>
           <button class="app-tile" data-app="workspace" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⌘</span></span><span class="app-name">Control</span><span class="app-subtitle">Среда и питание</span></button>
           <button class="app-tile" data-app="provenance" style="--accent:#2B2200"><span class="app-icon"><span class="system-glyph">⌁</span></span><span class="app-name">Proof</span><span class="app-subtitle">Файлы и SHA-256</span></button>
+          <button class="app-tile" data-app="continuity" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">◉</span></span><span class="app-name">Continuity</span><span class="app-subtitle">LCO · Архив · Evidence</span></button>
           <button class="app-tile" data-app="mora-boost" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⚡</span></span><span class="app-name">DAK Boost</span><span class="app-subtitle">Игровая производительность</span></button>
           <button class="app-tile" data-app="desktop" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">DAK Desktop</span><span class="app-subtitle">Оптимизация рабочего пространства</span></button>
           <button class="app-tile" data-app="mora-commons" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">✣</span></span><span class="app-name">DAK Commons</span><span class="app-subtitle">Единый каталог приложений</span></button>
@@ -223,7 +230,7 @@
       </nav>
     </footer>
 
-    <div class="window-layer" id="window-layer" aria-live="polite"></div>
+    <div class="window-layer" id="window-layer"></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 </body>
