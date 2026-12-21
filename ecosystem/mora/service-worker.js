@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v12-seamvault";
+const CACHE = "mora-shell-v13-future-luminous";
 const ASSETS = [
   "./",
   "./index.html",
