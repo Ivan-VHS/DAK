@@ -390,87 +390,25 @@ else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-# Freestanding-compatible AETHER-2X power policy core. Hardware writes are
-# unavailable until a qualified, capability-bearing platform adapter is registered.
-add_library(dak_kernel_power STATIC
-    kernel/power/power_manager.c
-    kernel/include/duckos/power.h
+# DAK classic installer safety core (host-side validation; no raw-device I/O).
+add_library(dak_installer_safety STATIC
+    src/installer_safety.c
+    include/dak/installer/safety.h
 )
-if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND
-   CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    target_sources(dak_kernel_power PRIVATE
-        kernel/arch/x86_64/power_idle.c
-        kernel/arch/x86_64/power_idle.h
-    )
-endif()
-target_include_directories(dak_kernel_power PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
-)
-set_target_properties(dak_kernel_power PROPERTIES
+target_include_directories(dak_installer_safety PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_installer_safety PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_kernel_power PRIVATE /W4 /sdl)
+    target_compile_options(dak_installer_safety PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_kernel_power PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_installer_safety PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_kernel_power PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_kernel_power INTERFACE -fsanitize=address,undefined)
-endif()
-
-# Bounded resource-pressure and missing-subsystem policy. This target only
-# evaluates telemetry and emits decisions; adapters are separately qualified.
-add_library(dak_kernel_resources STATIC
-    kernel/resource/resource_manager.c
-    kernel/include/duckos/resources.h
-)
-target_include_directories(dak_kernel_resources PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
-)
-set_target_properties(dak_kernel_resources PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_kernel_resources PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_kernel_resources PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_kernel_resources PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_kernel_resources INTERFACE -fsanitize=address,undefined)
-endif()
-
-# Read-only ACPI/SMBIOS firmware inventory and x86_64 CPUID capability probe.
-add_library(dak_kernel_firmware STATIC
-    kernel/firmware/firmware_inventory.c
-    kernel/arch/x86_64/cpu.c
-    kernel/include/duckos/firmware.h
-    kernel/arch/x86_64/cpu.h
-)
-target_include_directories(dak_kernel_firmware PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
-)
-set_target_properties(dak_kernel_firmware PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_kernel_firmware PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_kernel_firmware PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_kernel_firmware PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_kernel_firmware INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_installer_safety PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_installer_safety INTERFACE -fsanitize=address,undefined)
 endif()
 
 # Kavun similar-image search policy and remote-candidate validation core.
@@ -882,6 +820,24 @@ if(BUILD_TESTING)
         endif()
 
     add_test(NAME dak-kernel-firmware-inventory COMMAND dak_kernel_firmware_tests)
+
+    add_executable(dak_installer_safety_tests tests/test_installer_safety.c)
+    target_link_libraries(dak_installer_safety_tests PRIVATE dak_installer_safety)
+    set_target_properties(dak_installer_safety_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_installer_safety_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_installer_safety_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_installer_safety_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_installer_safety_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-installer-safety-contracts COMMAND dak_installer_safety_tests)
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
     target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
