@@ -268,6 +268,7 @@ import * as ExperienceShell from "./experience-shell.js";
   }
 
   const appDetails = {
+    'Duck Everyday': 'Десять локальных приложений для расходов, чеков, поездок, смен, осмотров, еды, подписок, заметок, питомцев и событий.',
     'Обзор': 'Сводка рабочего пространства DAK.',
     'Новости': 'Вечерний курьер — актуальные новости из открытых RSS/Atom-источников с автообновлением, поиском и избранным.',
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
@@ -318,23 +319,37 @@ import * as ExperienceShell from "./experience-shell.js";
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
     const isNewsroom = name === 'Новости';
-    const isPomni = name === 'Pomni';
+    const isFileManager = name === 'Файлы';
+    const isDuckEveryday = name === 'Duck Everyday';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    const pomniFrame = document.getElementById('pomniFrame');
-    genericBody.hidden = isNewsroom || isPomni;
+    const duckEverydayFrame = document.getElementById('duckEverydayFrame');
+    genericBody.hidden = isNewsroom || isFileManager || isDuckEveryday;
     newsroomFrame.hidden = !isNewsroom;
-    pomniFrame.hidden = !isPomni;
-    appDialog.classList.toggle('newsroom-open', isNewsroom || isPomni);
-
+    duckEverydayFrame.hidden = !isDuckEveryday;
+    fileWorkbench.hidden = !isFileManager;
+    appDialog.classList.toggle('newsroom-open', isNewsroom);
+    appDialog.classList.toggle('file-workbench-open', isFileManager);
+    appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
+    if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
+      duckEverydayFrame.src = duckEverydayFrame.dataset.src;
+      duckEverydayFrame.dataset.loaded = 'true';
+    } else if (!isDuckEveryday && duckEverydayFrame.dataset.loaded === 'true') {
+      duckEverydayFrame.src = 'about:blank';
+      duckEverydayFrame.dataset.loaded = 'false';
+    }
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : name;
+      : isFileManager ? 'DAK Files' : isDuckEveryday ? 'Duck Everyday' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
-      : (coreServiceApps.has(name)
-        ? 'DAK Core Services · пользовательский прототип'
-        : 'Приложение DAK');
+      : isFileManager
+        ? 'Файловый менеджер · локальный просмотр'
+        : isDuckEveryday
+          ? '10 локальных приложений · пользовательский PWA'
+          : (coreServiceApps.has(name)
+            ? 'DAK Core Services · пользовательский прототип'
+            : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -735,6 +750,13 @@ import * as ExperienceShell from "./experience-shell.js";
   });
 
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
+  appDialog.addEventListener('close', () => {
+    const frame = document.getElementById('duckEverydayFrame');
+    if (frame.dataset.loaded === 'true') {
+      frame.src = 'about:blank';
+      frame.dataset.loaded = 'false';
+    }
+  });
   document.getElementById('dialogOk').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', () => {
     appDialog.classList.remove('newsroom-open', 'file-workbench-open');
