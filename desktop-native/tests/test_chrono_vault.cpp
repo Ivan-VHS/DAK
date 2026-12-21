@@ -35,8 +35,6 @@ int main(int argc, char **argv)
     QStandardPaths::setTestModeEnabled(true);
 
     QString error;
-    const QString dataRoot = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
-    QDir(dataRoot).removeRecursively();
 
     QTemporaryDir temporary;
     assert(temporary.isValid());
