@@ -1,0 +1,121 @@
+{
+  "task_id": "universal-native-driver-core",
+  "title": "DAK universal native driver core",
+  "primary_language": "C11",
+  "implementation_anchor": [
+    "kernel/drivers/device.c",
+    "kernel/drivers/pci.c",
+    "kernel/drivers/pci_x86_64.c",
+    "kernel/drivers/acpi_mcfg.c",
+    "kernel/drivers/acpi_madt.c",
+    "kernel/drivers/firmware_inventory.c",
+    "kernel/drivers/hw_resources.c",
+    "kernel/drivers/device_classes.c",
+    "kernel/drivers/platform_arch.c",
+    "kernel/drivers/driver_package.c"
+  ],
+  "tests": [
+    "tests/test_driver_core.c",
+    "tests/test_pci_core.c",
+    "tests/test_acpi_mcfg.c",
+    "tests/test_acpi_madt.c",
+    "tests/test_firmware_inventory.c",
+    "tests/test_hw_resources.c",
+    "tests/test_device_classes.c",
+    "tests/test_platform_arch.c",
+    "tests/test_driver_package.c"
+  ],
+  "integration": [
+    "CMakeLists.txt",
+    "boot/build-iso.sh",
+    "kernel/boot/entry.c",
+    "tests/qemu/run-stage1-smoke.sh"
+  ],
+  "status": "implemented_pending_ci",
+  "scope": "Native PCI/PCIe and firmware inventory, generic resource ownership, device-class parsing, architecture profiles, and signed package compatibility/rollback policy.",
+  "non_goals": [
+    "Operational xHCI command/event/transfer rings and USB 3.x host-controller startup",
+    "NVMe/AHCI/SATA block I/O drivers",
+    "Intel/AMD NIC and GPU hardware drivers",
+    "HDA/USB Audio streaming and HID transport/event delivery",
+    "Native APIC/IOAPIC/GIC and IOMMU/VT-d/AMD-Vi backends",
+    "ARM64 and Elbrus E2K native boot/resource/interrupt backends",
+    "Dynamic ELF driver loading, package downloads and persistent rollback storage"
+  ],
+  "architecture_targets": [
+    "x86_64: partial native PCI/PCIe discovery and x86 page-table path",
+    "ARM64: shared contracts and firmware inventory only",
+    "Elbrus E2K: shared architecture contract only"
+  ],
+  "verification": [
+    "GitHub Actions pending for current branch head",
+    "Host CTest and freestanding -Werror build pending",
+    "QEMU BIOS/UEFI PCI and firmware inventory gate pending",
+    "No physical hardware qualification"
+  ],
+  "pci_discovery": {
+    "source_files": [
+      "kernel/drivers/pci.c",
+      "kernel/drivers/pci.h",
+      "kernel/drivers/pci_x86_64.c",
+      "kernel/drivers/acpi_mcfg.c",
+      "kernel/drivers/acpi_mcfg.h"
+    ],
+    "boot_integration": [
+      "kernel/boot/entry.c",
+      "boot/build-iso.sh"
+    ],
+    "tests": [
+      "tests/test_pci_core.c",
+      "tests/test_acpi_mcfg.c",
+      "dak-pci-native-enumeration",
+      "dak-acpi-mcfg-parser"
+    ],
+    "qemu_gate": "tests/qemu/run-stage1-smoke.sh requires non-empty PCI inventory on BIOS and UEFI q35",
+    "implemented": [
+      "256-bus BDF scan",
+      "multifunction detection",
+      "vendor/device/class/subsystem/interrupt metadata",
+      "BAR base/type decode without writes",
+      "PCIe standard capability parsing",
+      "PCIe 4KiB Extended Capability parsing over ECAM",
+      "ACPI RSDP/XSDT/RSDT/MCFG parser with checksum and overlap validation",
+      "segment-0 ECAM per-bus uncached mapping with HHDM reuse and legacy fallback",
+      "built-in PCI-to-PCI bridge auto-probe"
+    ],
+    "not_implemented": [
+      "Dynamic ELF module loading",
+      "Nonzero ECAM segments",
+      "BAR size probing and endpoint MMIO resources",
+      "IRQ/DMA resource activation",
+      "vendor-specific endpoint drivers"
+    ]
+  },
+  "capability_matrix": {
+    "implemented": [
+      "PCI/PCIe discovery and segment-0 ECAM",
+      "ACPI MCFG and MADT parsing",
+      "SMBIOS 2.x/3.x inventory",
+      "Flattened Device Tree compatible/reg inventory",
+      "MMIO lease ownership API",
+      "DMA allocation/IOMMU callback policy",
+      "IRQ route/mask/dispatch/EOI callback lifecycle",
+      "PCI class catalogue for NVMe/AHCI/network/display/HDA/xHCI",
+      "USB interface-class parsing and xHCI capability validation",
+      "HID report descriptor parsing",
+      "x86_64/ARM64/E2K architecture profiles",
+      "signed driver package compatibility/stage/activate/self-test/commit/rollback policy"
+    ],
+    "pending_native_backends": [
+      "MMIO page mapper for arbitrary BARs",
+      "DMA/IOMMU hardware backend",
+      "APIC/IOAPIC and MSI/MSI-X routing",
+      "xHCI controller runtime",
+      "NVMe/AHCI/SATA drivers",
+      "Intel/AMD GPU and NIC drivers",
+      "HDA/USB Audio/HID endpoint drivers",
+      "ARM64 and Elbrus E2K hardware backends",
+      "Ed25519 trust store, package retrieval, ELF module loader and persistent recovery"
+    ]
+  }
+}

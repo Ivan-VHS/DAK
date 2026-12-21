@@ -1,0 +1,101 @@
+{
+  "schema": "potreby.project.v1",
+  "version": "0.5.0",
+  "id": "potreby",
+  "name": "Potreby",
+  "product": "Duck",
+  "category": "Games",
+  "kind": "2d-fighting-game",
+  "project_root": "projects/potreby",
+  "source_of_truth": {
+    "fighter_roster": "data/fighters.v1.json",
+    "arenas": "data/arenas.v1.json",
+    "reaper_public_api": "reaper/source/potreby.rpr",
+    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
+    "reaper_game_data": "reaper/source/potreby_data.rpr",
+    "reaper_cpu": "reaper/source/potreby_ai.rpr",
+    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
+    "visual_standard": "docs/visual-standard.md",
+    "implementation_status": "docs/status.md"
+  },
+  "roster": [
+    "ivan",
+    "mora",
+    "kurt",
+    "vita",
+    "r01",
+    "blop",
+    "shadow",
+    "skech",
+    "vera",
+    "leya",
+    "marta",
+    "nika",
+    "boris",
+    "max",
+    "shcherbaty"
+  ],
+  "stage_count": 9,
+  "canonical_runtime": {
+    "language": "Reaper",
+    "source_extension": ".rpr",
+    "simulation_rate_hz": 60,
+    "network_authority": "deterministic-local-simulation"
+  },
+  "host_prototype": {
+    "language": "C++20",
+    "backend": "X11",
+    "mode": "legacy-tactical-presentation",
+    "entrypoint": "source/main.cpp",
+    "build_target": "potreby",
+    "dependencies": [
+      "X11",
+      "libpng"
+    ]
+  },
+  "content_policy": {
+    "allow_unapproved_roster_entries": false,
+    "allow_workbook_placeholders_as_game_content": false,
+    "allow_audio_production_modules": false,
+    "online_pvp_claimed": false,
+    "final_sprite_assets_claimed": false
+  },
+  "artwork": {
+    "portrait_atlas": "assets/fighters/fighters_atlas.png",
+    "portrait_index": "assets/fighters/fighter-art-index.json",
+    "portrait_count": 14,
+    "tile_size": [
+      64,
+      64
+    ],
+    "animation_references": [
+      "ChatGPT Library:/Potreby/Character Art/Animation References/vera-select-sequence.png"
+    ],
+    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops",
+    "procedural_fighter_portraits": [
+      "shcherbaty"
+    ],
+    "playable_fighters": 15
+  },
+  "release": {
+    "source_archive": "source-package-v0.5.0.tar.xz",
+    "art_sources": 8,
+    "named_fighters": 15,
+    "arenas": 9,
+    "legacy_art_sources": 1,
+    "derived_portrait_crops": 14,
+    "library_artwork_fighters": 14,
+    "original_additions": 1
+  },
+  "animation_runtime": {
+    "contract": "dak.game-animation-runtime/v1",
+    "owner": "DAK",
+    "api_header": "include/dak/game/animation.h",
+    "native_library": "dak_game_engine",
+    "host_adapter": "integration/potreby_dak_animation_bridge.hpp",
+    "authoritative_tick_source": "Reaper/Potreby 60 Hz simulation",
+    "asset_catalog_owner": "Potreby host",
+    "streaming_policy": "bounded host cache; deterministic prefetch hints",
+    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
+  }
+}

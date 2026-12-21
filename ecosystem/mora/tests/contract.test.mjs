@@ -9,7 +9,7 @@ const jora = await readFile(new URL("../mora/jora.js", import.meta.url), "utf8")
 const registry = JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"));
 const policy = JSON.parse(await readFile(new URL("../mora/system-policy.json", import.meta.url), "utf8"));
 
-const coreAppIds = ["cockos", "kavun", "kabon", "gloverty", "po", "news", "illidia", "unify"];
+const coreAppIds = ["cockos", "kavun", "kabon", "gloverty", "po", "news", "illidia", "potreby", "unify"];
 const extensionAppIds = [
   "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
   "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe", "red-sparrow"
@@ -23,7 +23,7 @@ const nativeShellAppIds = [
 ];
 const appIds = [...coreAppIds, ...extensionAppIds, ...systemAppIds];
 
-test("desktop exposes 29 applications and nine system tools through the app registry", () => {
+test("desktop exposes 30 applications and nine system tools through the app registry", () => {
   for (const id of appIds) {
     const matches = html.match(new RegExp('data-app="' + id + '"', "g")) || [];
     const appKey = id.includes("-") ? '"' + id + '"' : id;

@@ -1,0 +1,103 @@
+{
+  "schema": "ivhs.repository-systems.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "baseline_branch": "main",
+  "system_count": 6,
+  "portfolio_policy": {
+    "minimum_systems_per_repository": 6,
+    "maximum_systems_per_repository": 66,
+    "initial_wave": 6,
+    "systems_are_bounded_capabilities_not_separate_products": true
+  },
+  "maturity_legend": {
+    "implemented": "Source and focused test evidence are present in the checked paths; this does not imply production completeness.",
+    "partial": "Some source, contracts or test surfaces exist; the full system contract or cross-surface parity remains incomplete.",
+    "specification_only": "The concept is documented but executable implementation evidence is not mapped."
+  },
+  "systems": [
+    {
+      "id": "DAK-01",
+      "name": "Boot & Platform",
+      "responsibility": "Bootloader handoff, validated boot metadata, architecture setup and early boot journal.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "boot/",
+        "kernel/arch/x86_64/",
+        "dak_kernel_tests.rpr",
+        "ARCHITECTURE.md"
+      ],
+      "acceptance_gate": "Malformed boot information is rejected before memory or capability state is initialized."
+    },
+    {
+      "id": "DAK-02",
+      "name": "Kernel Core",
+      "responsibility": "Freestanding x86_64 core, CPU setup, interrupt boundary and kernel invariants.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "kernel/",
+        "include/duckos/abi.h",
+        "dak_kernel_tests.rpr"
+      ],
+      "acceptance_gate": "Kernel targets remain freestanding and never acquire host-only dependencies."
+    },
+    {
+      "id": "DAK-03",
+      "name": "Memory & Execution",
+      "responsibility": "Physical/virtual memory, context switching, scheduling and process execution foundations.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "kernel/arch/x86_64/context.c",
+        "kernel/arch/x86_64/cpu.c",
+        "include/duckos/runtime.h",
+        "dak_kernel_tests.rpr"
+      ],
+      "acceptance_gate": "Bounds, overflow and ownership are checked; unsupported process/scheduler behavior remains explicitly unimplemented."
+    },
+    {
+      "id": "DAK-04",
+      "name": "DABI64 & Capability Authority",
+      "responsibility": "Versioned native ABI, syscall contracts and capability-scoped authority.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "include/duckos/abi/dabi64.h",
+        "contracts/targets/dak-kernel.v1.json",
+        "contracts/system-services/dak-host-call-contracts.v1.json"
+      ],
+      "acceptance_gate": "No handle grants ambient privilege; ABI changes require versioned conformance evidence."
+    },
+    {
+      "id": "DAK-05",
+      "name": "Device Fabric & Service Yard",
+      "responsibility": "Device discovery/binding contracts, IPC and user-space service lifecycle boundaries.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "include/duckos/",
+        "contracts/",
+        "dak/",
+        "docs/"
+      ],
+      "acceptance_gate": "Host-side adapters cannot claim kernel-enforced device authority; service failures are isolated."
+    },
+    {
+      "id": "DAK-06",
+      "name": "Mora Session & Application Bridge",
+      "responsibility": "Desktop session, app manifests, launch policy and compatibility boundary for external applications.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "mora/",
+        "desktop-native/",
+        "desktop/",
+        "contracts/",
+        "desktop_shell_tests.rpr"
+      ],
+      "acceptance_gate": "Host previews are labelled host-side; native launch requires a validated manifest, runtime and capability grant."
+    }
+  ],
+  "invariants": [
+    "Keep one canonical owner for each domain capability.",
+    "Preserve local safety, privacy, language, ABI and content-provenance constraints.",
+    "No system is production-ready merely because a catalog entry or architecture document exists.",
+    "Each system must acquire executable contract and failure-path tests before its maturity is raised."
+  ]
+}

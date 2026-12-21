@@ -1,0 +1,48 @@
+{
+  "schema": "vhs.task-manifest.v1",
+  "task_id": "mora-system-app-suite-v1",
+  "repository": "Ivan-VHS/DAK",
+  "objective": "Implement an additive ten-screen browser-hosted Mora system-app suite and validate native catalogue route metadata.",
+  "branch": "feat/mora-system-app-suite-v1",
+  "language_selection": {
+    "primary": "javascript-es-modules",
+    "rationale": "The visible panels extend the existing browser desktop and require no new privileged policy runtime.",
+    "supporting": [
+      "c11",
+      "cpp17",
+      "json",
+      "markdown"
+    ],
+    "c_anchor": {
+      "path": "native/services/mora_app_catalog.c",
+      "purpose": "Bounded native validation of app IDs and same-ID relative panel routes; linked into native Mora and regression-tested.",
+      "standard": "C11"
+    },
+    "cpp": "Existing Qt 6 host-shell adapter only; no native process-launch behavior added.",
+    "reaper": "No Reaper evaluator or broker is connected to this browser host shell; terminal commands are a non-privileged UI allow-list, not OS policy execution.",
+    "pytyliki": "No hardware mechanism is added; monitor panels display browser-exposed signals only."
+  },
+  "changed_paths": [
+    "desktop/system-app-contract.js",
+    "desktop/system-apps.json",
+    "native/services/mora_app_catalog.h",
+    "native/services/mora_app_catalog.c",
+    "native/services/tests/test_mora_app_catalog.c",
+    "tests/mora-system-app-suite.test.mjs",
+    "docs/MORA_SYSTEM_APP_SUITE_V1.md",
+    "docs/engineering/next10/mora-system-app-suite-v1.md",
+    ".vhs/tasks/mora-system-app-suite-v1.json",
+    "desktop/system-apps.js",
+    "desktop/system-apps.css",
+    "desktop/index.html",
+    "mora/native/main.cpp",
+    "CMakeLists.txt"
+  ],
+  "verification": {
+    "expected": [
+      "node --test tests/mora-system-app-suite.test.mjs",
+      "cmake configure/build of dak_mora_app_catalog_tests and ctest -R dak-mora-app-catalog"
+    ],
+    "status": "committed; native extension integration added; GitHub Actions pending"
+  }
+}
