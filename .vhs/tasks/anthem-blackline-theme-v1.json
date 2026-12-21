@@ -1,0 +1,15 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "anthem-blackline-theme-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "mobile-visual-integration",
+  "primary_language": "css",
+  "selected_languages": [
+    "c",
+    "css",
+    "html",
+    "javascript"
+  ],
+  "rationale": "CSS and HTML own BLACKLINE presentation; JavaScript owns the existing mobile preview navigation and local module surfaces; C11 adds a real, tested native palette and accessibility validator for BLACKLINE dark/light profiles, contrast ratios and minimum touch-target sizing. No continuum-state ABI or kernel contract is changed."
+}

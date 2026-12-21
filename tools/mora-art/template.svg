@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+<title id="title">Название сцены MORA</title>
+<desc id="desc">Короткое описание композиции для доступного просмотра.</desc>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111722"/><stop offset="1" stop-color="#8c8176"/></linearGradient>
+  <radialGradient id="signal"><stop stop-color="#E3B72F" stop-opacity=".3"/><stop offset="1" stop-color="#E3B72F" stop-opacity="0"/></radialGradient>
+  <filter id="soft-light"><feGaussianBlur stdDeviation="24"/></filter>
+</defs>
+<!-- 01 / SKY: atmospheric base -->
+<g id="sky"><rect width="1920" height="1080" fill="url(#sky)"/></g>
+<!-- 02 / DISTANCE: stars, distant silhouettes and horizon -->
+<g id="distance"></g>
+<!-- 03 / LANDMARKS: primary architectural or planetary forms -->
+<g id="landmarks"></g>
+<!-- 04 / LIGHT: signal-gold highlights, always restrained -->
+<g id="light"></g>
+<!-- 05 / FOREGROUND: keep lower 12% calm for the dock -->
+<g id="foreground"></g>
+<!-- 06 / GRAIN: subtle texture, never a compression substitute -->
+<g id="grain"></g>
+</svg>

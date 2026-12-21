@@ -384,8 +384,30 @@ static void test_reaper_i64_expression_adapter(void)
     dak_global_state_destroy(store);
 }
 
+
+static void test_adaptive_grid_columns(void)
+{
+    dak_layout_policy_v1 policy = {0};
+
+    policy.grid_columns = 4u;
+    assert(dak_layout_grid_columns_for_width(NULL, 1200u, 248u, 16u) == 0u);
+    assert(dak_layout_grid_columns_for_width(&policy, 1200u, 248u, 16u) == 0u);
+    assert(dak_layout_grid_columns_for_width(&policy, 0u, 248u, 16u) == 0u);
+    assert(dak_layout_grid_columns_for_width(&policy, 1200u, 0u, 16u) == 0u);
+
+    assert(dak_layout_grid_columns_for_width(&policy, 1200u, 248u, 16u) == 4u);
+    assert(dak_layout_grid_columns_for_width(&policy, 800u, 248u, 16u) == 3u);
+    assert(dak_layout_grid_columns_for_width(&policy, 512u, 248u, 16u) == 2u);
+    assert(dak_layout_grid_columns_for_width(&policy, 248u, 248u, 16u) == 1u);
+    assert(dak_layout_grid_columns_for_width(&policy, 160u, 248u, 16u) == 1u);
+
+    policy.grid_columns = 2u;
+    assert(dak_layout_grid_columns_for_width(&policy, 1200u, 248u, 16u) == 2u);
+}
+
 int main(void)
 {
+    test_adaptive_grid_columns();
     test_initial_state_and_layout();
     test_processor_and_render_budget();
     test_k3_depth_and_math_adapter();

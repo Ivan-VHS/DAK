@@ -66,6 +66,25 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
           python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
 
+      - name: Check Potreby Reaper director contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/projects/potreby/simulation/round_director.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/projects/potreby/tests/round_director_tests.rpr"
+
+      - name: Execute Potreby director contracts on reference runtime and VM
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          source="$GITHUB_WORKSPACE/Dak/projects/potreby/tests/round_director_tests.rpr"
+          python -m reaper "$source" | tee potreby-director-reference.txt
+          grep -qx "Potreby Reaper round director contracts passed." potreby-director-reference.txt
+          python -m reaper --engine vm "$source" | tee potreby-director-vm.txt
+          grep -qx "Potreby Reaper round director contracts passed." potreby-director-vm.txt
+
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/Dak/contract_tests.rpr"
 

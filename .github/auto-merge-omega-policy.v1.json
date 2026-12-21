@@ -12,12 +12,15 @@
   "allow_fork_prs": false,
   "required_workflows": [
     "Repository completeness gate",
-    "Repository automation contract",
+    "Dak bootstrap validation",
     "Workflow Static Analysis",
     "Automatic Copilot code review",
     "Reaper contract tests",
     "Native kernel contract and boot ISO evidence",
-    "DAK Native Static Analysis"
+    "DAK Native Static Analysis",
+    "Orchestration Contract"
   ],
-  "require_copilot_review": false
+  "require_copilot_review": false,
+  "require_branch_protection": false,
+  "allow_branch_protection_bypass": false
 }

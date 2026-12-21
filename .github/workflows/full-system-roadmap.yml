@@ -1,4 +1,4 @@
-name: DuckOS Full System roadmap
+name: Duck Full System roadmap
 
 on:
   pull_request:
@@ -9,9 +9,21 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "duckos/**"
+      - "boot/**"
+      - "duckboot/**"
+      - "native/**"
+      - "policy/specs/**"
+      - "policy/tests/**"
+      - "tools/compat/duckos/**"
+      - "ecosystem/mora/**"
+      - "ecosystem/neural/**"
+      - "desktop-native/**"
       - "mora/**"
       - "tests/**"
+      - "!mora/apps.json"
+      - "!tests/test_game_*.c"
+      - "!tests/test_potreby_*.c"
+      - "!tests/test_arcade_bridge.c"
   push:
     branches: [main]
     paths:
@@ -21,7 +33,15 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "duckos/**"
+      - "boot/**"
+      - "duckboot/**"
+      - "native/**"
+      - "policy/specs/**"
+      - "policy/tests/**"
+      - "tools/compat/duckos/**"
+      - "ecosystem/mora/**"
+      - "ecosystem/neural/**"
+      - "desktop-native/**"
       - "mora/**"
       - "tests/**"
   workflow_dispatch:

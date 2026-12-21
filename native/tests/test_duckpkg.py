@@ -44,6 +44,8 @@ class PackageManagerTests(unittest.TestCase):
             make_package(archive)
 
             installed = duckpkg.install_package(archive, root)
+            self.assertEqual(installed.relative_to(root).as_posix(),
+                             "opt/dak/packages/hello/1.0.0")
             self.assertEqual((installed / "usr/bin/hello").read_bytes(), b"hello\n")
             self.assertEqual(duckpkg.verify_package(root, "hello"), [])
             self.assertEqual(len(duckpkg.list_packages(root)), 1)
@@ -73,6 +75,50 @@ class PackageManagerTests(unittest.TestCase):
 
             with self.assertRaises(duckpkg.PackageError):
                 duckpkg.install_package(archive, root)
+
+    def test_imports_legacy_registry_without_moving_legacy_payload(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "root"
+            old_package = root / "opt" / "duckos" / "packages" / "hello" / "1.0.0"
+            old_payload = old_package / "usr" / "bin" / "hello"
+            old_payload.parent.mkdir(parents=True)
+            old_payload.write_bytes(b"hello\n")
+            digest = hashlib.sha256(b"hello\n").hexdigest()
+            old_registry = root / "var" / "lib" / "duckpkg" / "installed.json"
+            old_registry.parent.mkdir(parents=True)
+            old_registry.write_text(json.dumps({"packages": [{
+                "name": "hello",
+                "version": "1.0.0",
+                "path": "opt/duckos/packages/hello/1.0.0",
+                "files": {"usr/bin/hello": digest},
+            }]}), encoding="utf-8")
+
+            self.assertEqual(len(duckpkg.list_packages(root)), 1)
+            canonical = root / "var" / "lib" / "dakpkg" / "installed.json"
+            self.assertTrue(canonical.is_file())
+            self.assertTrue(old_registry.is_file())
+            self.assertEqual(duckpkg.verify_package(root, "hello"), [])
+            self.assertTrue(old_payload.is_file())
+
+            duckpkg.remove_package(root, "hello", "1.0.0")
+            self.assertFalse(old_package.exists())
+            self.assertTrue(old_registry.is_file())
+            self.assertEqual(duckpkg.list_packages(root), [])
+            self.assertEqual(duckpkg.list_packages(root), [])
+            marker = root / "var" / "lib" / "dakpkg" / "legacy-import.v1.json"
+            self.assertTrue(marker.is_file())
+
+    def test_rejects_package_record_outside_either_store(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "root"
+            registry = root / "var" / "lib" / "dakpkg" / "installed.json"
+            registry.parent.mkdir(parents=True)
+            registry.write_text(json.dumps({"packages": [{
+                "name": "hello", "version": "1.0.0",
+                "path": "../../outside", "files": {},
+            }]}), encoding="utf-8")
+            with self.assertRaises(duckpkg.PackageError):
+                duckpkg.remove_package(root, "hello", "1.0.0")
 
     def test_rejects_path_traversal(self) -> None:
         with self.assertRaises(duckpkg.PackageError):

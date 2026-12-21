@@ -1,0 +1,84 @@
+name: BAV Windows portable package
+
+on:
+  push:
+    branches: [feat/bav-unified-defender, main]
+    paths:
+      - "apps/beelzebub-av/**"
+      - "security/beelzebub-av-source.parts/**"
+      - "scripts/unpack-beelzebub-av-source.sh"
+      - ".github/workflows/bav-windows-package.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/beelzebub-av/**"
+      - "security/beelzebub-av-source.parts/**"
+      - "scripts/unpack-beelzebub-av-source.sh"
+      - ".github/workflows/bav-windows-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bav-windows-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-portable:
+    name: Build and test Windows x64 GUI and CLI executables
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Verify pinned advanced Java core
+        shell: bash
+        run: ./scripts/unpack-beelzebub-av-source.sh
+      - name: Compile and run complete BAV regression suite
+        shell: bash
+        run: BAV_SKIP_POSIX_ONLY_SECURITY_SELFTEST=1 ./apps/beelzebub-av/test.sh
+      - name: Build portable Windows application image
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "dist/input" | Out-Null
+          Copy-Item "apps/beelzebub-av/build/beelzebub-av.jar" "dist/input/beelzebub-av.jar"
+          Set-Content -Path "dist/BAVCLI.properties" -Value "win-console=true" -Encoding ascii
+          jpackage --type app-image --name BeelzebubAV --app-version 0.2.0 --input dist/input --main-jar beelzebub-av.jar --main-class ai.duckos.beelzebub.Main --dest dist --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --add-launcher "BAVCLI=dist/BAVCLI.properties"
+          if (-not (Test-Path "dist/BeelzebubAV/BeelzebubAV.exe")) { throw "GUI launcher was not produced." }
+          if (-not (Test-Path "dist/BeelzebubAV/BAVCLI.exe")) { throw "CLI launcher was not produced." }
+          $env:BAV_DATA_DIR = Join-Path $env:RUNNER_TEMP "bav-windows-cli-test"
+          & "dist/BeelzebubAV/BAVCLI.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "CLI version command failed." }
+          & "dist/BeelzebubAV/BAVCLI.exe" --help
+          if ($LASTEXITCODE -ne 0) { throw "CLI help command failed." }
+          & "dist/BeelzebubAV/BAVCLI.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Packaged CLI self-test failed." }
+          @(
+            "Beelzebub AV 0.2.0-preview.1 — Duck OS security workbench"
+            "GUI: BeelzebubAV.exe"
+            "CLI: BAVCLI.exe"
+            "This portable app-image includes its bundled Java runtime."
+            "Use the GUI for desktop scanning; use BAVCLI.exe --help for command-line usage."
+            "The scanner is user-space and does not provide kernel-level enforcement."
+          ) | Set-Content -Path "dist/BeelzebubAV/README.txt" -Encoding utf8
+          Copy-Item "apps/beelzebub-av/build/beelzebub-av.jar" "dist/BeelzebubAV-Core.jar"
+          Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
+      - name: Publish tested Java engine core
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Core-JAR
+          path: dist/BeelzebubAV-Core.jar
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish verified Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Windows-x64
+          path: dist/BeelzebubAV-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30

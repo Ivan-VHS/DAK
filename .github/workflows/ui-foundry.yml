@@ -1,0 +1,39 @@
+name: UI Foundry contract tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/ui-foundry/**"
+      - "tests/ui-foundry.test.mjs"
+      - "package.json"
+      - ".github/workflows/ui-foundry.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/ui-foundry/**"
+      - "tests/ui-foundry.test.mjs"
+      - "package.json"
+      - ".github/workflows/ui-foundry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  foundry-contract:
+    name: Token engine, spring solver and design contracts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript module syntax
+        run: |
+          node --check tools/ui-foundry/engine.mjs
+          node --check tools/ui-foundry/app.mjs
+      - name: Validate token preset JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('tools/ui-foundry/dak.tokens.json', 'utf8'))"
+      - name: Run focused Foundry tests
+        run: npm run test:foundry

@@ -1,0 +1,21 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "duck-polyglot-systems-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "Reaper",
+  "selected_languages": [
+    "Reaper",
+    "C"
+  ],
+  "rationale": "Reaper owns source policy, semantic admission and OS integration contracts; bounded C11 intake is the host-native parsing boundary. HTML, SQL, JSON and Malbolge remain source adapters rather than replacing Duck's canonical language or IR.",
+  "acceptance": [
+    "Bound source bytes and resource usage.",
+    "Reject unsafe or unsupported source constructs.",
+    "Keep foreign-source execution disabled by default and always denied in this intake layer.",
+    "Use canonical VHS-IR v2 without claiming a producer or verified module.",
+    "Register the host-side library and focused tests in CMake/CTest.",
+    "Run Reaper policy contracts on the reference and VM engines in CI."
+  ]
+}
