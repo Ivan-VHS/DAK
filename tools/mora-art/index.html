@@ -71,22 +71,168 @@ aside h2{margin:3px 4px 12px;color:var(--muted);font:8px var(--mono);letter-spac
 </section>
 </main>
 <script type="module">
-const list=document.getElementById("wallpaperList"),preview=document.getElementById("preview");
-const manifestUrl=new URL("../../desktop/wallpapers/wallpapers.v1.json",location.href);
-const manifest=await fetch(manifestUrl).then(r=>{if(!r.ok)throw new Error("Wallpaper manifest unavailable");return r.json();});
-let selected=manifest.wallpapers.find(x=>x.id===manifest.default)||manifest.wallpapers[0];
-function asset(item){return new URL("../../desktop/"+item.file.replace(/^\.\//,""),location.href).href;}
-function choose(item){selected=item;preview.style.backgroundImage='url("'+asset(item)+'")';document.getElementById("sceneTitle").textContent=item.name;document.getElementById("sceneDescription").textContent=item.description||item.role||"Original MORA wallpaper";document.getElementById("fileLabel").textContent=item.file.split("/").at(-1);list.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===item.id)));}
-for(const item of manifest.wallpapers){const button=document.createElement("button");button.className="wallpaper-item";button.type="button";button.dataset.id=item.id;button.setAttribute("aria-pressed","false");const thumb=document.createElement("span");thumb.className="thumb";thumb.style.backgroundImage='url("'+asset(item)+'")';const name=document.createElement("span");name.textContent=item.name;button.append(thumb,name);button.addEventListener("click",()=>choose(item));list.append(button);}
-choose(selected);
-const aspect=document.getElementById("aspect");aspect.addEventListener("change",()=>preview.style.setProperty("--aspect",aspect.value));
-document.getElementById("shade").addEventListener("input",e=>{const value=Number(e.target.value);document.getElementById("overlay").style.opacity=String(value/100);document.getElementById("shadeValue").textContent=value+"%";});
-document.getElementById("safe").addEventListener("change",e=>preview.classList.toggle("show-safe",e.target.checked));
-document.getElementById("grid").addEventListener("change",e=>preview.classList.toggle("show-grid",e.target.checked));
-document.getElementById("theme").addEventListener("change",e=>document.body.dataset.theme=e.target.value);
-document.getElementById("reset").addEventListener("click",()=>{aspect.value="16/9";aspect.dispatchEvent(new Event("change"));document.getElementById("shade").value="22";document.getElementById("shade").dispatchEvent(new Event("input"));for(const id of ["safe","grid"])document.getElementById(id).checked=false;preview.classList.remove("show-safe","show-grid");});
-document.getElementById("print").addEventListener("click",()=>window.print());
-const updateTime=()=>document.getElementById("time").textContent=new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit"}).format(new Date());
-updateTime();setInterval(updateTime,15000);
+
+const list = document.getElementById("wallpaperList");
+const preview = document.getElementById("preview");
+const manifestUrl = new URL("../../desktop/wallpapers/wallpapers.v1.json", location.href);
+const manifestResponse = await fetch(manifestUrl);
+if (!manifestResponse.ok) throw new Error("Wallpaper manifest unavailable");
+const manifest = await manifestResponse.json();
+const defaultWallpaper = manifest.wallpapers.find(item => item.id === manifest.default) || manifest.wallpapers[0];
+let selected = defaultWallpaper;
+let customObjectUrl = null;
+
+function asset(item) {
+  return new URL("../../desktop/" + item.file.replace(/^\.\//, ""), location.href).href;
+}
+function releaseCustomUrl() {
+  if (customObjectUrl) {
+    URL.revokeObjectURL(customObjectUrl);
+    customObjectUrl = null;
+  }
+}
+function setSceneLabels(name, description, filename) {
+  document.getElementById("sceneTitle").textContent = name;
+  document.getElementById("sceneDescription").textContent = description;
+  document.getElementById("fileLabel").textContent = filename;
+}
+function choose(item) {
+  releaseCustomUrl();
+  selected = item;
+  preview.style.backgroundImage = 'url("' + asset(item) + '")';
+  setSceneLabels(item.name, item.description || item.role || "Original MORA wallpaper", item.file.split("/").at(-1));
+  list.querySelectorAll("button").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.id === item.id));
+  });
+}
+function importSvg(file) {
+  if (!file) return;
+  if (file.size > 512 * 1024) {
+    window.alert("SVG превышает лимит 512 КиБ.");
+    return;
+  }
+  if (!/\.svg$/i.test(file.name)) {
+    window.alert("Выберите файл SVG.");
+    return;
+  }
+
+  file.text().then(source => {
+    const unsafeContent = /<!DOCTYPE|<!ENTITY|<\s*(?:script|foreignObject|image)\b|\bon[a-z]+\s*=|@import|(?:href|xlink:href)\s*=\s*["']https?:|url\(\s*["']?https?:/i;
+    if (unsafeContent.test(source)) {
+      throw new Error("SVG содержит активное содержимое, встроенный HTML или внешний ресурс.");
+    }
+
+    const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+    const root = parsed.documentElement;
+    const viewBox = root.getAttribute("viewBox");
+    const box = viewBox ? viewBox.trim().split(/\s+/).map(Number) : [];
+    if (root.localName !== "svg" ||
+        root.namespaceURI !== "http://www.w3.org/2000/svg" ||
+        parsed.querySelector("parsererror") ||
+        box.length !== 4 ||
+        !box.every(Number.isFinite) ||
+        box[2] <= 0 ||
+        box[3] <= 0) {
+      throw new Error("Некорректный SVG: требуется корневой элемент svg и корректный viewBox.");
+    }
+
+    releaseCustomUrl();
+    customObjectUrl = URL.createObjectURL(new Blob([source], { type: "image/svg+xml" }));
+    selected = {
+      id: "local-upload",
+      name: file.name,
+      file: { local: true },
+      description: "Локальный SVG · безопасный предпросмотр"
+    };
+    preview.style.backgroundImage = 'url("' + customObjectUrl + '")';
+    setSceneLabels(
+      file.name,
+      "Локальный SVG · активное содержимое и внешние ресурсы заблокированы.",
+      file.name
+    );
+    list.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", "false"));
+  }).catch(error => {
+    window.alert(error.message || "Не удалось открыть SVG.");
+  });
+}
+
+for (const item of manifest.wallpapers) {
+  const button = document.createElement("button");
+  button.className = "wallpaper-item";
+  button.type = "button";
+  button.dataset.id = item.id;
+  button.setAttribute("aria-pressed", "false");
+
+  const thumb = document.createElement("span");
+  thumb.className = "thumb";
+  thumb.style.backgroundImage = 'url("' + asset(item) + '")';
+
+  const name = document.createElement("span");
+  name.textContent = item.name;
+  button.append(thumb, name);
+  button.addEventListener("click", () => choose(item));
+  list.append(button);
+}
+choose(defaultWallpaper);
+
+const aspect = document.getElementById("aspect");
+aspect.addEventListener("change", () => preview.style.setProperty("--aspect", aspect.value));
+document.getElementById("shade").addEventListener("input", event => {
+  const value = Number(event.target.value);
+  document.getElementById("overlay").style.opacity = String(value / 100);
+  document.getElementById("shadeValue").textContent = value + "%";
+});
+document.getElementById("safe").addEventListener("change", event => {
+  preview.classList.toggle("show-safe", event.target.checked);
+});
+document.getElementById("grid").addEventListener("change", event => {
+  preview.classList.toggle("show-grid", event.target.checked);
+});
+for (const [id, className] of [
+  ["showShortcuts", "hide-shortcuts"],
+  ["showWidgets", "hide-widgets"],
+  ["showDock", "hide-dock"]
+]) {
+  document.getElementById(id).addEventListener("change", event => {
+    preview.classList.toggle(className, !event.target.checked);
+  });
+}
+document.getElementById("theme").addEventListener("change", event => {
+  document.body.dataset.theme = event.target.value;
+});
+document.getElementById("uploadSvg").addEventListener("click", () => {
+  document.getElementById("svgInput").click();
+});
+document.getElementById("svgInput").addEventListener("change", event => {
+  importSvg(event.target.files && event.target.files[0]);
+});
+document.getElementById("reset").addEventListener("click", () => {
+  choose(defaultWallpaper);
+  aspect.value = "16/9";
+  aspect.dispatchEvent(new Event("change"));
+  document.getElementById("shade").value = "22";
+  document.getElementById("shade").dispatchEvent(new Event("input"));
+  for (const id of ["safe", "grid"]) document.getElementById(id).checked = false;
+  for (const id of ["showShortcuts", "showWidgets", "showDock"]) {
+    document.getElementById(id).checked = true;
+  }
+  preview.classList.remove("show-safe", "show-grid", "hide-shortcuts", "hide-widgets", "hide-dock");
+  document.getElementById("svgInput").value = "";
+  document.getElementById("theme").value = "dark";
+  document.body.dataset.theme = "dark";
+});
+document.getElementById("print").addEventListener("click", () => window.print());
+window.addEventListener("beforeunload", releaseCustomUrl);
+
+const updateTime = () => {
+  document.getElementById("time").textContent = new Intl.DateTimeFormat("ru-RU", {
+    timeZone: "Europe/Kyiv",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date());
+};
+updateTime();
+setInterval(updateTime, 15000);
+
 </script>
 </body></html>
