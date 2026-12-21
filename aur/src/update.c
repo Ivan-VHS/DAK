@@ -4,7 +4,7 @@
 
 static bool bounded_string(const char *value, size_t capacity) {
     return value != NULL && capacity > 0u &&
-           memchr(value, '\\0', capacity) != NULL && value[0] != '\\0';
+           memchr(value, '\0', capacity) != NULL && value[0] != '\0';
 }
 
 static bool valid_digest(const char *digest) {
@@ -28,12 +28,26 @@ static bool valid_version(const dak_aur_version *version) {
     return version != NULL;
 }
 
+static bool valid_slot(dak_aur_slot slot) {
+    return slot == DAK_AUR_SLOT_A || slot == DAK_AUR_SLOT_B;
+}
+
 static bool valid_ops(const dak_aur_ops *ops) {
     return ops != NULL && ops->verify_manifest != NULL &&
            ops->write_inactive_slot != NULL &&
            ops->verify_inactive_slot != NULL &&
            ops->persist_record != NULL && ops->arm_boot_slot != NULL &&
            ops->restore_boot_slot != NULL && ops->mark_slot_good != NULL;
+}
+
+static bool valid_recovery_record(const dak_aur_record *record) {
+    return record != NULL && record->transaction_id != 0u &&
+           record->release_sequence != 0u &&
+           valid_slot(record->previous_slot) &&
+           valid_slot(record->candidate_slot) &&
+           record->previous_slot != record->candidate_slot &&
+           record->attempt_limit != 0u &&
+           record->boot_attempts <= record->attempt_limit;
 }
 
 dak_aur_status dak_aur_validate_manifest(const dak_aur_manifest *manifest) {
@@ -83,9 +97,7 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
                              const dak_aur_ops *ops) {
     dak_aur_status status;
     if (policy == NULL || !valid_ops(ops) ||
-        policy->architecture == NULL ||
-        policy->architecture[0] == '\\0' ||
-        strlen(policy->architecture) >= DAK_AUR_ARCH_MAX) {
+        !bounded_string(policy->architecture, DAK_AUR_ARCH_MAX)) {
         return DAK_AUR_INVALID_ARGUMENT;
     }
     status = dak_aur_validate_manifest(manifest);
@@ -110,7 +122,7 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
         manifest->payload_size > policy->available_inactive_bytes) {
         return DAK_AUR_RESOURCE_LIMIT;
     }
-    if (dak_aur_inactive_slot(policy->active_slot) == DAK_AUR_SLOT_INVALID) {
+    if (!valid_slot(policy->active_slot)) {
         return DAK_AUR_SLOT_UNAVAILABLE;
     }
     return DAK_AUR_OK;
@@ -118,8 +130,13 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
 
 static bool persist_phase(const dak_aur_ops *ops, dak_aur_record *record,
                           dak_aur_phase phase) {
+    const dak_aur_phase previous_phase = record->phase;
     record->phase = phase;
-    return ops->persist_record(record, ops->context);
+    if (!ops->persist_record(record, ops->context)) {
+        record->phase = previous_phase;
+        return false;
+    }
+    return true;
 }
 
 dak_aur_status dak_aur_stage_and_arm(const dak_aur_manifest *manifest,
@@ -154,7 +171,7 @@ dak_aur_status dak_aur_stage_and_arm(const dak_aur_manifest *manifest,
     if (!persist_phase(ops, record, DAK_AUR_PHASE_PREPARED)) {
         return DAK_AUR_PERSIST_FAILED;
     }
-    /* Write-ahead intent: durable PENDING precedes boot-control publication. */
+    /* Durable PENDING intent must precede boot-control publication. */
     if (!persist_phase(ops, record, DAK_AUR_PHASE_BOOT_PENDING)) {
         (void)persist_phase(ops, record, DAK_AUR_PHASE_ABORTED);
         return DAK_AUR_PERSIST_FAILED;
@@ -162,11 +179,13 @@ dak_aur_status dak_aur_stage_and_arm(const dak_aur_manifest *manifest,
     if (!ops->arm_boot_slot(candidate, ops->context)) {
         const bool restored = ops->restore_boot_slot(policy->active_slot,
                                                        ops->context);
-        const bool journaled = persist_phase(
-            ops, record, restored ? DAK_AUR_PHASE_ABORTED
-                                  : DAK_AUR_PHASE_ROLLBACK_PENDING);
-        return restored && journaled ? DAK_AUR_BOOT_CONTROL_FAILED
-                                     : DAK_AUR_PERSIST_FAILED;
+        const dak_aur_phase recovery_phase = restored
+            ? DAK_AUR_PHASE_ABORTED
+            : DAK_AUR_PHASE_ROLLBACK_PENDING;
+        if (!persist_phase(ops, record, recovery_phase)) {
+            return DAK_AUR_PERSIST_FAILED;
+        }
+        return DAK_AUR_BOOT_CONTROL_FAILED;
     }
     return DAK_AUR_OK;
 }
@@ -174,7 +193,7 @@ dak_aur_status dak_aur_stage_and_arm(const dak_aur_manifest *manifest,
 dak_aur_status dak_aur_confirm_boot(const dak_aur_ops *ops,
                                     dak_aur_record *record,
                                     dak_aur_slot running_slot) {
-    if (!valid_ops(ops) || record == NULL ||
+    if (!valid_ops(ops) || !valid_recovery_record(record) ||
         record->phase != DAK_AUR_PHASE_BOOT_PENDING ||
         running_slot != record->candidate_slot) {
         return DAK_AUR_INVALID_STATE;
@@ -188,19 +207,51 @@ dak_aur_status dak_aur_confirm_boot(const dak_aur_ops *ops,
     return DAK_AUR_OK;
 }
 
+dak_aur_status dak_aur_retry_rollback(const dak_aur_ops *ops,
+                                      dak_aur_record *record,
+                                      dak_aur_slot running_slot) {
+    if (!valid_ops(ops) || !valid_recovery_record(record) ||
+        (running_slot != record->candidate_slot &&
+         running_slot != record->previous_slot)) {
+        return DAK_AUR_INVALID_STATE;
+    }
+    if (record->phase == DAK_AUR_PHASE_BOOT_PENDING) {
+        /* A pending candidate may be abandoned only after the old slot is live. */
+        if (running_slot != record->previous_slot) {
+            return DAK_AUR_INVALID_STATE;
+        }
+        if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
+            return DAK_AUR_PERSIST_FAILED;
+        }
+    } else if (record->phase != DAK_AUR_PHASE_ROLLBACK_PENDING) {
+        return DAK_AUR_INVALID_STATE;
+    }
+    /* The platform callback must be idempotent across a crash/retry boundary. */
+    if (!ops->restore_boot_slot(record->previous_slot, ops->context)) {
+        return DAK_AUR_BOOT_CONTROL_FAILED;
+    }
+    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLED_BACK)) {
+        return DAK_AUR_PERSIST_FAILED;
+    }
+    return DAK_AUR_OK;
+}
+
 dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
                                            dak_aur_record *record,
                                            dak_aur_slot running_slot) {
-    if (!valid_ops(ops) || record == NULL ||
+    uint32_t previous_attempts;
+    if (!valid_ops(ops) || !valid_recovery_record(record) ||
         record->phase != DAK_AUR_PHASE_BOOT_PENDING ||
-        running_slot != record->candidate_slot ||
-        record->attempt_limit == 0u) {
+        running_slot != record->candidate_slot) {
         return DAK_AUR_INVALID_STATE;
     }
-    if (record->boot_attempts < UINT32_MAX) {
+
+    previous_attempts = record->boot_attempts;
+    if (record->boot_attempts < record->attempt_limit) {
         ++record->boot_attempts;
     }
     if (!ops->persist_record(record, ops->context)) {
+        record->boot_attempts = previous_attempts;
         return DAK_AUR_PERSIST_FAILED;
     }
     if (record->boot_attempts < record->attempt_limit) {
@@ -209,11 +260,5 @@ dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
     if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
         return DAK_AUR_PERSIST_FAILED;
     }
-    if (!ops->restore_boot_slot(record->previous_slot, ops->context)) {
-        return DAK_AUR_BOOT_CONTROL_FAILED;
-    }
-    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLED_BACK)) {
-        return DAK_AUR_PERSIST_FAILED;
-    }
-    return DAK_AUR_OK;
+    return dak_aur_retry_rollback(ops, record, running_slot);
 }
