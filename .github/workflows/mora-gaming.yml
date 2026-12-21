@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - "mora/**"
-      - "dakos/gaming/**"
-      - "dakos/cli.py"
+      - "DAK/gaming/**"
+      - "DAK/cli.py"
       - "catalogs/game-performance-rules.v1.json"
       - "tests/test_gaming_policy.py"
       - "tests/test_gaming_detection.py"
@@ -21,8 +21,8 @@ on:
       - main
     paths:
       - "mora/**"
-      - "dakos/gaming/**"
-      - "dakos/cli.py"
+      - "DAK/gaming/**"
+      - "DAK/cli.py"
       - "catalogs/game-performance-rules.v1.json"
       - "tests/test_gaming_policy.py"
       - "docs/GAMING_POLICY_66.md"
@@ -39,11 +39,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Validate native Mora package data
-        run: |
-          python -m compileall -q duckos/mora
-          python -m json.tool mora/apps.json > /dev/null
-          python -m json.tool mora/commons-catalog.json > /dev/null
+      - name: Check Mora JavaScript syntax
+        run: node --check mora/app.js
       - name: Parse the IPC schema
         run: python -m json.tool mora/contracts/oplague-gaming.v1.schema.json > /dev/null
       - name: Validate the gaming capability contract
@@ -53,8 +50,8 @@ jobs:
       - name: Test read-only game process detection
         run: python -m unittest tests.test_gaming_detection -v
       - name: Smoke-test read-only game-process discovery
-        run: python -m dakos gaming-detect --profiles examples/game-profiles.example.json
+        run: python -m DAK gaming-detect --profiles examples/game-profiles.example.json
       - name: Smoke-test the gaming assessment CLI
-        run: python -m dakos gaming-assess
+        run: python -m DAK gaming-assess
       - name: Smoke-test the gaming lifecycle CLI
-        run: python -m dakos gaming-transition idle game_detected --profile-id smoke-test --process-identity smoke.exe
+        run: python -m DAK gaming-transition idle game_detected --profile-id smoke-test --process-identity smoke.exe

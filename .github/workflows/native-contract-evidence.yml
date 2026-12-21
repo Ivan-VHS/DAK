@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   native-contracts:
-    name: C11 kernel contracts and stage-1 ISO
+    name: C11 kernel contracts and Stage 2 VM ISO
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
@@ -31,9 +31,9 @@ jobs:
         run: cmake -S . -B build-native -G Ninja -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_DESKTOP=OFF -DCMAKE_BUILD_TYPE=Release
       - name: Compile kernel contract targets
         run: cmake --build build-native --parallel 2
-      - name: Execute boot, allocator, GDT and IDT tests
+      - name: Execute boot, allocator, page-table, GDT and IDT tests
         run: ctest --test-dir build-native --output-on-failure --output-junit build-native/ctest-results.xml
-      - name: Build BIOS/UEFI stage-1 ISO
+      - name: Build BIOS/UEFI Stage 2 VM ISO
         run: cmake --build build-native --target dak-boot-iso --parallel 2
       - name: Verify ISO checksum
         run: |
@@ -43,7 +43,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: dak-stage1-x86_64-evidence
+          name: dak-stage2-x86_64-evidence
           if-no-files-found: warn
           path: |
             build-native/ctest-results.xml
