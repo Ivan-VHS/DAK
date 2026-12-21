@@ -31,6 +31,7 @@
 #include <QAction>
 #include <QClipboard>
 #include <QMenu>
+#include <QKeySequence>
 #include <QMenuBar>
 #include <QUuid>
 #include <QMap>

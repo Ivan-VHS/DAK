@@ -1,4 +1,4 @@
-name: DuckOS DABI64 ABI
+name: DAK DABI64 ABI
 
 on:
   push:
