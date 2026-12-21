@@ -73,25 +73,25 @@
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
     const isNewsroom = name === 'Новости';
-    const isFileManager = name === 'Файлы';
+    const isPomni = name === 'Pomni';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    genericBody.hidden = isNewsroom || isFileManager;
+    const pomniFrame = document.getElementById('pomniFrame');
+    genericBody.hidden = isNewsroom || isPomni;
     newsroomFrame.hidden = !isNewsroom;
-    fileWorkbench.hidden = !isFileManager;
-    appDialog.classList.toggle('newsroom-open', isNewsroom);
-    appDialog.classList.toggle('file-workbench-open', isFileManager);
+    pomniFrame.hidden = !isPomni;
+    appDialog.classList.toggle('newsroom-open', isNewsroom || isPomni);
 
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
       : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
-      ? 'DAK Newsroom · live RSS/Atom'
-      : isFileManager
-        ? 'Файловый менеджер · локальный просмотр'
+      ? 'DuckOS Newsroom · live RSS/Atom'
+      : (isPomni
+        ? 'Pomni · local notes and tasks'
         : (coreServiceApps.has(name)
-          ? 'DAK Core Services · пользовательский прототип'
-          : 'Приложение DAK');
+          ? 'DuckOS Core Services · пользовательский прототип'
+          : 'Приложение DuckOS'));
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -422,7 +422,7 @@
   appDialog.addEventListener('close', () => {
     appDialog.classList.remove('newsroom-open', 'file-workbench-open');
     document.getElementById('newsroomFrame').hidden = true;
-    fileWorkbench.hidden = true;
+    document.getElementById('pomniFrame').hidden = true;
     document.querySelector('#appDialog .dialog-body').hidden = false;
   });
   appDialog.addEventListener('click', (event) => {
