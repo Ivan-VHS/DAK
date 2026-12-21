@@ -1,0 +1,55 @@
+{
+  "schema": "vhs.task-plan.v1",
+  "task_id": "mora-responsive-native-shell",
+  "title": "MORA responsive native shell",
+  "repository": "Ivan-VHS/DAK",
+  "base_branch": "main",
+  "work_branch": "feat/mora-responsive-native-shell",
+  "date": "2026-12-21",
+  "primary_workstream": "Domain & Integration Engineering",
+  "languages": [
+    {
+      "name": "C11",
+      "role": "bounded reusable Continuum layout policy helper and regression tests",
+      "owner": "DAK"
+    },
+    {
+      "name": "C++20",
+      "role": "Qt 6 host presentation and viewport integration",
+      "owner": "DAK"
+    }
+  ],
+  "changed_source_files": [
+    "mobile-dak/native/include/dak/continuum_state.h",
+    "mobile-dak/native/src/continuum_state.c",
+    "mobile-dak/native/tests/test_continuum_state.c",
+    "desktop-native/src/desktop_window.hpp",
+    "desktop-native/src/desktop_window.cpp"
+  ],
+  "acceptance_criteria": [
+    "Responsive column count never exceeds the current Continuum layout policy ceiling.",
+    "Invalid layout-helper inputs return zero and do not mutate state.",
+    "Viewport resize recalculates card columns without changing catalog or launcher behavior.",
+    "No-results state remains visible and search/category filters remain functional.",
+    "MORA host-shell UI does not claim kernel compositor or privileged hardware capabilities."
+  ],
+  "verification": {
+    "required_ci": [
+      "dak-continuum-state",
+      "native-desktop-catalog",
+      "native-desktop-smoke"
+    ],
+    "target_qualification": [
+      "Windows visible HWND",
+      "Per-Monitor-V2 DPI",
+      "100/150/200 percent scaling"
+    ],
+    "local_execution": "Not run in this session; CI and Windows visible-window qualification remain required."
+  },
+  "constraints": [
+    "No ABI structure layout change.",
+    "No new UI framework or runtime.",
+    "Preserve existing app catalog, native actions, launcher safety and explicit capability states.",
+    "Do not report CI or visual qualification as passing until evidence exists."
+  ]
+}
