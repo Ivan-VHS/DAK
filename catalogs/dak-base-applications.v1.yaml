@@ -11,39 +11,48 @@ suite:
   minimum_platform_api: 1
 
 services:
-  - dak.identity.v1
-  - dak.policy.v1
-  - dak.settings.v1
-  - dak.vfs.v1
-  - dak.search.v1
-  - dak.notifications.v1
+  - dak.app-synthesis.v1
+  - dak.archive-inspection.v1
+  - dak.audio.v1
+  - dak.capture-policy.v1
   - dak.clock.v1
+  - dak.console-navigation.v1
+  - dak.content-integrity.v1
+  - dak.content-provenance.v1
+  - dak.controller-input.v1
+  - dak.display.v1
+  - dak.documents.v1
+  - dak.executable-inspection.v1
+  - dak.game-library.v1
+  - dak.identity.v1
+  - dak.journal.v1
+  - dak.knowledge-cards.v1
+  - dak.media-library.v1
+  - dak.media.v1
   - dak.network.v1
   - dak.news-feed.v1
-  - dak.power.v1
-  - dak.display.v1
-  - dak.audio.v1
-  - dak.media.v1
-  - dak.documents.v1
-  - dak.sync.v1
-  - dak.secrets.v1
+  - dak.notifications.v1
   - dak.packages.v1
+  - dak.policy.v1
+  - dak.power.v1
   - dak.processes.v1
-  - dak.system-status.v1
-  - dak.setup.v1
-  - dak.workspace.v1
-  - dak.archive-inspection.v1
-  - dak.media-library.v1
-  - dak.rhythm-profiles.v1
-  - dak.sharing-review.v1
-  - dak.journal.v1
+  - dak.publisher-trust.v1
   - dak.quick-capture.v1
-  - dak.knowledge-cards.v1
+  - dak.rhythm-profiles.v1
+  - dak.rights-audit.v1
+  - dak.rights-transfer.v1
+  - dak.rights.v1
   - dak.route-planner.v1
-  - dak.game-library.v1
-  - dak.executable-inspection.v1
-  - dak.app-synthesis.v1
-
+  - dak.search.v1
+  - dak.secrets.v1
+  - dak.settings.v1
+  - dak.setup.v1
+  - dak.sharing-review.v1
+  - dak.sync.v1
+  - dak.system-status.v1
+  - dak.user-content.v1
+  - dak.vfs.v1
+  - dak.workspace.v1
 applications:
   - id: dak.settings
     name: Settings
@@ -241,6 +250,13 @@ applications:
     permissions: [games.library.read, games.library.write, files.read.selected, games.licenses.read, games.saves.read, games.saves.write, content.provenance.read, content.integrity.verify, capture.policy.read, controller.input.read]
     services: [dak.game-library.v1, dak.executable-inspection.v1, dak.rights.v1, dak.publisher-trust.v1, dak.content-integrity.v1, dak.content-provenance.v1, dak.rights-audit.v1, dak.capture-policy.v1, dak.user-content.v1, dak.controller-input.v1, dak.console-navigation.v1]
 
+  - id: dak.beelzebub-av
+    name: Beelzebub AV
+    entry: app://dak.beelzebub-av/main
+    category: security
+    permissions: [files.read.selected, security.scan.request, security.quarantine.request, rights.audit.read, content.integrity.verify]
+    services: [dak.archive-inspection.v1, dak.content-integrity.v1, dak.rights-audit.v1, dak.policy.v1]
+
   - id: dak.jora
     name: Jora
     entry: app://dak.jora/main
@@ -254,10 +270,3 @@ applications:
     category: development
     permissions: [files.read.selected, executable.inspect]
     services: [dak.executable-inspection.v1]
-
-  - id: dak.jora
-    name: Jora
-    entry: app://dak.jora/main
-    category: development
-    permissions: [packages.read, packages.create.request, files.write.selected, network.access.request]
-    services: [dak.app-synthesis.v1, dak.packages.v1, dak.policy.v1, dak.search.v1, dak.vfs.v1]

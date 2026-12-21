@@ -1,37 +1,34 @@
-# DuckOS Desktop Shell
+# DAK browser reference desktop
 
 The browser shell contains built-in application windows for **«Вечерний курьер»** and **Pomni**.
 The newspaper interface is bundled at newsroom/ and reads only from the local
 DuckOS Newsroom API; it never calls publisher domains directly from the browser.
 
-## Start the desktop
+The browser preview contains a demonstration application window for **«Вечерний курьер»**. The bundled newspaper UI under `newsroom/` reads from the local DAK Newsroom API; the browser does not call publisher domains directly.
+
+## Run the reference preview
 
 From the repository root:
 
-    python -m http.server 4173 --directory desktop
+~~~sh
+python -m http.server 4173 --directory desktop
+~~~
 
-Open http://127.0.0.1:4173. Select «Новости» in the sidebar or dock, or press
-Ctrl+K and search for «Вечерний курьер».
+Open `http://127.0.0.1:4173`.
 
-## Start live news
+## Optional local newsroom service
 
-In a second terminal, from the repository root:
+The historical service module retains the `duckos_services` Python package name for compatibility. It is a host-side service, not a kernel subsystem.
 
-    PYTHONPATH=native/services python -m duckos_services news serve
+From the repository root:
 
-The service listens on 127.0.0.1:8765, fetches free public RSS/Atom sources on
-startup and refreshes every five minutes. It keeps the last successful cache
-under ~/.local/state/duckos/news-cache.json. It is safe to start the UI without
-the service; the newsroom explains how to connect instead of showing invented
-headlines.
+~~~sh
+PYTHONPATH=native/services python -m duckos_services news serve
+~~~
 
-## Shell actions
+The service listens on `127.0.0.1:8765`, reads public RSS/Atom sources and refreshes its local cache. It is safe to start the browser UI without the service; the newsroom reports an unavailable source instead of inventing headlines.
 
-- Ctrl+K — app and command search.
-- Sidebar, dock, and search all launch «Вечерний курьер».
-- Theme and Reduce Motion remain shell settings.
-- News search, category tabs, unread filter, saved articles, manual refresh,
-  and original-publisher links are available inside the app.
+## Reference-preview interactions
 
 The CPU/GPU/RAM/SSD cards on the home screen remain demonstration values. The
 Newsroom is separate: its source status and publication times come from real

@@ -121,3 +121,19 @@ Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-
 The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
 
 Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+
+## Reference-derived media and detail composition
+
+The supplied mobile media screen contributes a useful hierarchy to Mora, not a literal player template. Apply the pattern only when the open task contains a real media or preview object:
+
+1. **Context bar:** back/navigation, current item or workspace title, and only the actions that are actually available.
+2. **Dominant preview/work surface:** media frame, game preview, desktop workspace or selected application content. The surface must represent a real selected object; do not use cinematic imagery as a decorative substitute for task content.
+3. **Transport/progress strip:** show play/pause, seek, elapsed/total time and quality only when the underlying media subsystem exposes those states. For non-media tools, replace this area with task-specific controls or omit it.
+4. **Metadata and actions:** title, source/version/state and a small row of labelled actions close to the object they affect.
+5. **Related items:** compact rows with thumbnail, title, supporting metadata and a real progress value where available. On narrow screens this list may become the primary scroll column.
+6. **Persistent navigation:** a bottom bar is appropriate on touch-first, task-oriented surfaces when it does not duplicate the main navigation. Desktop uses the established rail/dock hierarchy.
+
+Progress is always state-bearing: it must be backed by a real time, byte, task or lifecycle value. A static yellow line is not a loading state. Ratings, view counts, downloads, online state and account details are excluded unless a real provider supplies them.
+
+The material balance follows the reference: black canvas, two restrained charcoal/acrylic levels, a fine neutral border, one gold active-plane glint and crisp white information. Use at most two translucent layers. Keep text, tables, system telemetry and precision controls opaque; backdrop glass is progressive enhancement with a solid fallback. The gold glint is local to the active surface, not a bright outline on every card.
+
