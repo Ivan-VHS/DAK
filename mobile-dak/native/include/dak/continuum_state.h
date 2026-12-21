@@ -327,6 +327,12 @@ dak_continuum_result dak_global_state_read_events(
 uint32_t dak_k3_depth_u64(uint64_t magnitude);
 uint32_t dak_k3_depth_i64(int64_t value);
 int dak_layout_expands_k3_depth(const dak_layout_policy_v1 *policy, uint32_t depth);
+/* Compute a readable card-grid column count within the platform policy. */
+uint32_t dak_layout_grid_columns_for_width(
+    const dak_layout_policy_v1 *policy,
+    uint32_t available_width_dp,
+    uint32_t min_card_width_dp,
+    uint32_t gap_dp);
 size_t dak_global_state_size(void);
 size_t dak_global_state_layout_offset_count(void);
 dak_continuum_result dak_global_state_layout_offsets(
