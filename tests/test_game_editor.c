@@ -104,8 +104,9 @@ static void test_editor_transform_undo_redo_and_branching_history(void) {
 
     assert(dak_game_editor_set_local_transform(&editor, node, &first) ==
            DAK_GAME_EDITOR_OK);
+    /* The third retained edit fills the fixed history buffer. */
     assert(dak_game_editor_set_local_transform(&editor, node, &second) ==
-           DAK_GAME_EDITOR_OK);
+           DAK_GAME_EDITOR_BACKPRESSURE);
     assert(dak_game_editor_undo(&editor) == DAK_GAME_EDITOR_OK);
     assert(dak_game_editor_set_local_transform(&editor, node, &branch) ==
            DAK_GAME_EDITOR_OK);
