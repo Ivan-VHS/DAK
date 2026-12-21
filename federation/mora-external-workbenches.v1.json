@@ -1,0 +1,88 @@
+{
+  "schema": "mora.external-workbenches.v1",
+  "version": 1,
+  "policy": {
+    "source_of_truth": "upstream_repository",
+    "remote_content_loading": false,
+    "browser_surface": "panel_only",
+    "external_process_launch": false,
+    "auto_execute": false,
+    "local_checkout_required_for_future_native_adapter": true
+  },
+  "workbenches": [
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki",
+      "project": "Ivan-VHS/Pytyliki",
+      "repository": "https://github.com/Ivan-VHS/Pytyliki",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified"
+    },
+    {
+      "id": "reaper",
+      "name": "Reaper Studio",
+      "project": "Ivan-VHS/Reaper",
+      "repository": "https://github.com/Ivan-VHS/Reaper",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "docs/MORA_DESKTOP_INTEGRATION.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified"
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague",
+      "project": "Ivan-VHS/OPlague",
+      "repository": "https://github.com/Ivan-VHS/OPlague",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified"
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample",
+      "project": "Ivan-VHS/VentuSample",
+      "repository": "https://github.com/Ivan-VHS/VentuSample",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified"
+    },
+    {
+      "id": "kaskad",
+      "name": "Kaskad Research Atlas",
+      "project": "Ivan-VHS/Kaskad",
+      "repository": "https://github.com/Ivan-VHS/Kaskad",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
+    },
+    {
+      "id": "ynifed",
+      "name": "Ynifed Decision Archive",
+      "project": "Ivan-VHS/Ynifed",
+      "repository": "https://github.com/Ivan-VHS/Ynifed",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
+    },
+    {
+      "id": "memento",
+      "name": "MEMENTO RIFT",
+      "project": "Ivan-VHS/MEMENTO",
+      "repository": "https://github.com/Ivan-VHS/MEMENTO",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
+    }
+  ],
+  "distinction": {
+    "kaskad_research_atlas": "The Kaskad repository integration is distinct from the Kaskad K3 bounded calculator panel currently described inside the Pytyliki workbench.",
+    "native_launch": "No new external launcher is enabled by this registry. Native launch remains a separate allowlisted, user-confirmed host capability."
+  }
+}

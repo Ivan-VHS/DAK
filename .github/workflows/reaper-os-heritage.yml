@@ -63,3 +63,9 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/processor-reliability.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/processor-control.rpr
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/processor-reliability.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/kernel/elf64_exec.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/kernel/user_exec.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/kernel/extended_core.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/extended_kernel_core_tests.rpr
