@@ -615,32 +615,28 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
-
-# Bounded adaptive resource policy shared by the freestanding kernel and host tests.
-add_library(dak_resource_governor STATIC
-    foundation/resource_governor.c
-    foundation/resource_governor.h
+# DAK-owned regenerative capacitor-energy recovery supervisor.
+# This host-testable core returns bounded current setpoints; it does not drive hardware.
+add_library(dak_energy_recovery STATIC
+    native/energy_recovery/energy_recovery.c
+    native/energy_recovery/include/dak/energy_recovery.h
 )
-target_include_directories(dak_resource_governor PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+target_include_directories(dak_energy_recovery PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/energy_recovery/include
 )
-set_target_properties(dak_resource_governor PROPERTIES
+set_target_properties(dak_energy_recovery PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_resource_governor PRIVATE /W4 /sdl)
+    target_compile_options(dak_energy_recovery PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_resource_governor PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
+    target_compile_options(dak_energy_recovery PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_resource_governor PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_resource_governor INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_energy_recovery PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_energy_recovery INTERFACE -fsanitize=address,undefined)
 endif()
 
 include(CTest)
@@ -650,23 +646,26 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_desktop_input_tests tests/test_desktop_input.c)
-    target_link_libraries(dak_desktop_input_tests PRIVATE dak_desktop_input)
-    set_target_properties(dak_desktop_input_tests PROPERTIES
+    add_executable(dak_energy_recovery_tests native/energy_recovery/tests/test_energy_recovery.c)
+    target_link_libraries(dak_energy_recovery_tests PRIVATE dak_energy_recovery)
+    set_target_properties(dak_energy_recovery_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_desktop_input_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_energy_recovery_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_desktop_input_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_energy_recovery_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(UNIX)
+        target_link_libraries(dak_energy_recovery_tests PRIVATE m)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_desktop_input_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_desktop_input_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_energy_recovery_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_energy_recovery_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-desktop-input-queue COMMAND dak_desktop_input_tests)
+    add_test(NAME dak-energy-recovery-contracts COMMAND dak_energy_recovery_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
