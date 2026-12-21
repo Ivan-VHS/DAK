@@ -43,15 +43,43 @@ int main(int argc, char *argv[])
             return 3;
         }
     }
+    const ApplicationInfo *everyday = catalog.find(QStringLiteral("duck-everyday"));
+    if (!everyday || !everyday->launchable
+        || everyday->launchKind != QStringLiteral("browser-pwa")
+        || everyday->target != QStringLiteral("projects/duck-everyday/index.html")
+        || !everyday->nativeAction.isEmpty()
+        || !QFileInfo(QDir(root).filePath(everyday->target)).isFile()) {
+        std::cerr << "Duck Everyday must resolve as a package-contained, user-launched browser PWA.\n";
+        return 12;
+    }
+    if (catalog.browserPwaCount() != 1 || catalog.launchableCount() != 4) {
+        std::cerr << "Browser PWA count must stay separate from the four process launchers.\n";
+        return 13;
+    }
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
+    }
+
+    for (const QString &id : {QStringLiteral("external-kaskad"),
+                              QStringLiteral("external-ynifed"),
+                              QStringLiteral("external-memento"),
+                              QStringLiteral("external-sam"),
+                              QStringLiteral("external-kungen")}) {
+        const ApplicationInfo *entry = catalog.find(id);
+        if (!entry || entry->state != QStringLiteral("panel-only")
+            || entry->launchable || !entry->nativeAction.isEmpty()
+            || !entry->sourceRepository.startsWith(QStringLiteral("https://github.com/Ivan-VHS/"))) {
+            std::cerr << "External workbench must remain catalogued, offline and non-launchable: "
+                      << id.toStdString() << '\n';
+            return 12;
+        }
     }
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
                               QStringLiteral("audio-routing"),
-                              QStringLiteral("ai-inference")}) {
+                              QStringLiteral("ai-inference"), QStringLiteral("application-forge")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
     }

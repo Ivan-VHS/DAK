@@ -1,6 +1,6 @@
 [Unit]
-Description=DuckOS privileged native host broker
-Documentation=https://github.com/Ivan-VHS/DuckOS/blob/main/docs/NATIVE_RUNTIME.md
+Description=DAK privileged native host broker
+Documentation=https://github.com/Ivan-VHS/DAK/blob/main/docs/NATIVE_RUNTIME.md
 After=local-fs.target
 ConditionPathExists=/etc/duckos/host-policy.json
 ConditionPathExists=/etc/duckos/bridge-tokens.json
