@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "owner": "Ivan-VHS",
   "catalogue_size": 1000,
-  "integration_host": "Dak",
+  "integration_host": "DAKOS",
   "projects": [
     {
       "id": "pytyliki",

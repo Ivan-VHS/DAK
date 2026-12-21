@@ -19,7 +19,7 @@ Use [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) for documentatio
 
 ## Architecture decisions
 
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link only non-trivial algorithms and invariants to selective records in `math/`; tests do not replace mathematical proof.
+Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index only when a mathematical contract exists. Do not add theorem references to glue code; tests support implementation claims but do not prove universal mathematical statements.
 
 ## Local checks
 
@@ -39,10 +39,6 @@ npm test
 
 These checks do not qualify physical hardware, a native process model, a kernel service, or a production desktop. BIOS/UEFI and ISO claims require the repository's QEMU boot and release workflows.
 
-## Architecture decisions
-
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index; do not add theorem references to glue code or claim that tests prove universal mathematical statements.
-
 ## Pull request expectations
 
 1. Keep each PR focused on one subsystem or contract.
@@ -57,3 +53,7 @@ Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/comp
 ## Independent approval
 
 All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. DAK changes affecting boot, kernel, memory/process, interrupts, MMIO/DMA, ABI/IPC or security use the high-assurance path. Hosted, emulated and physical-device evidence are distinguished.
+
+## Documentation changes
+
+Update technical documentation with every change to code, schemas, commands or public contracts. Follow [the compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md); preserve proof obligations, interface details, limitations, recovery and evidence status.

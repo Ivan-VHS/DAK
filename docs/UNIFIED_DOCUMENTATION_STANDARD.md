@@ -1,7 +1,7 @@
 # Ivan-VHS Unified Documentation and Semantics Standard
 
 **Document ID:** `IVAN-VHS-DOCS-STD-001`  
-**Version:** 1.1  
+**Version:** 1.2  
 **Scope:** all Ivan-VHS repositories, their documentation, machine-readable project contracts and cross-project integrations  
 **Normative language:** MUST, SHOULD and MAY are used in their ordinary standards-writing sense.
 
@@ -285,3 +285,82 @@ A long or multi-subsystem README SHOULD include a table of contents. The informa
 ### 12.7 Release readiness
 
 Before publication, maintainers MUST check each command in a clean environment or provide an explicit reason it cannot be exercised. They MUST verify all changed local links, release/version claims, license references, third-party notices, platform claims and locale parity. Do not claim a security review, CI pass, benchmark, production deployment or feature completion without its corresponding current evidence.
+
+
+## 13. Compression, monolithization and unification
+
+All Ivan-VHS repositories MUST apply these three complementary practices. They govern how information is maintained; they do not require identical product architectures, terminology, folder layouts or document counts.
+
+### 13.1 Compression — higher information density without loss
+
+Compression removes repetition, filler, stale summaries and ambiguous wording while preserving every unique fact needed to implement, operate, verify, maintain, recover or safely use the project.
+
+- State each normative rule once. Other pages link to the owner instead of paraphrasing it.
+- Prefer exact verbs, explicit subjects, measurable constraints and tables for comparable facts.
+- Keep exceptions, negative findings, units, versions, risks, prerequisites, failure behavior and evidence qualifiers.
+- Move detail only to a discoverable owner page; never make it disappear into an unlinked appendix.
+- Keep one canonical example and document only meaningful variations.
+- Do not shorten mathematical proofs, safety instructions, ABI contracts, recovery procedures, legal notices or research caveats by deleting necessary reasoning.
+
+### 13.2 Monolithization — complete topic modules, not giant files
+
+Monolithization consolidates fragmented information into complete, bounded modules. It does NOT mean merging an entire repository into one file or flattening distinct technical domains.
+
+A canonical topic module SHOULD contain the applicable elements: purpose and scope; terms and invariants; current behavior or governing rule; inputs/outputs and constraints; dependencies and ownership; failure modes and exceptions; verification/evidence; migration and compatibility; related links.
+
+- Select one canonical owner for every recurring subject: architecture, API/ABI, schema, workflow, feature status, release process, security boundary or terminology.
+- Merge duplicate fragments into that owner only after comparing them for unique constraints and provenance.
+- Keep distinct interfaces, languages, evidence classes, product surfaces and safety regimes separate when their semantics differ.
+- Preserve a short legacy notice or compatibility link when a file is superseded; do not leave two competing normative copies.
+- Create a topic hub where a subject needs multiple reference pages; the hub summarizes and routes, not duplicates their specifications.
+
+### 13.3 Unification — one editorial and semantic contract
+
+Use the canonical vocabulary in this standard for repository, project, component, capability, contract, evidence and status. Each project MUST also maintain its own approved domain glossary for terms that are not shared across the fleet.
+
+- Exact project names, API names, symbols, file extensions, schema IDs, enum values, units, error codes and version identifiers MUST be stable.
+- A concept has one canonical name and definition. Aliases are documented explicitly and are not treated as separate features.
+- Distinguish historical facts, current implementation, normative contracts, proposals, simulations and editorial interpretation.
+- A shared document template is a scaffold, not a form-filling obligation. Omit irrelevant headings rather than inventing content.
+- Localized documentation MUST preserve the same scope, caveats, commands, constraints and evidence strength.
+- Repository-native navigation may use docs/README.md, docs/INDEX.md, a MkDocs navigation tree or another maintained index. Use the native map that already serves the project; do not add competing indexes for appearance.
+
+### 13.4 Canonical document lifecycle
+
+Classify maintained documentation by role:
+
+| Role | Authority and maintenance rule |
+|---|---|
+| Normative contract | One canonical owner; changes require compatibility and dependent-reference review. |
+| Architecture / design decision | Records ownership, boundaries and rationale; implementation status remains separate. |
+| Operator / user guide | Describes a tested workflow, prerequisites, expected result and recovery. |
+| Feature or research catalogue | Indexes atomic items and evidence; does not replace contracts or proofs. |
+| Roadmap / proposal | Future intent only; cannot override current source or maturity. |
+| Audit / verification record | Revision- and environment-specific evidence; never presented as a timeless guarantee. |
+| Historical / superseded note | Retained only when provenance or migration history has value; clearly labelled and linked to its replacement. |
+
+When consolidating files, first inventory the candidate pages and their incoming links. Compare their unique statements, choose the owner, merge and verify meaning, update the topic hub and root README, then mark or remove the superseded material only after references are repaired. Record the reason and the affected subject in the commit message or change record.
+
+### 13.5 Consolidation workflow
+
+1. Inventory files, links, symbols, schemas, examples and evidence for the selected topic.
+2. Group material by subject and classify each item by document role and maturity.
+3. Identify the authoritative code, contract, proof, data or decision owner.
+4. Compare duplicate passages; preserve unique facts, counterexamples, caveats and provenance.
+5. Consolidate into a complete topic module and replace repeated copies with contextual links.
+6. Normalize naming, headings, metadata and status vocabulary without renaming public interfaces for decoration.
+7. Update the native documentation index, root README and affected locale pages in the same change.
+8. Verify paths, anchors, examples, commands, schemas and affected tests; inspect the complete diff.
+
+### 13.6 Acceptance criteria
+
+- [ ] Every repeated normative subject has one named owner.
+- [ ] Each important topic is a complete, bounded module rather than a disconnected fragment.
+- [ ] Duplicate pages are either merged, linked as summaries, or labelled historical/superseded with a replacement.
+- [ ] No unique behavior, proof, exception, safety restriction, attribution or evidence has been lost.
+- [ ] Project-specific terms remain precise and are not forced into another repository's vocabulary.
+- [ ] Root navigation and the repository-native documentation map resolve to the canonical owner.
+- [ ] Status and evidence claims are consistent across code, schemas, tests, docs and translations.
+- [ ] The consolidation can be reviewed through a focused diff and a clear commit record.
+
+This standard requires progressive, evidence-led consolidation. It does not authorize a blind repository-wide rewrite, automatic deletion of documents, mass renaming or a claim that an unaudited corpus is complete.

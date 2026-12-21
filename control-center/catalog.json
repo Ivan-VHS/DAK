@@ -1,0 +1,222 @@
+{
+  "schema": "ivhs.control-center.v1",
+  "repo": "Ivan-VHS/DAK",
+  "product": "DAK",
+  "center": "Mora System Control Center",
+  "tagline": "Единая точка входа в системный фундамент, native services и desktop shell.",
+  "description": "Центр показывает границы между boot path, kernel, DABI64, сервисами, desktop shell и host-side поверхностями. Host desktop и browser shell не выдаются за завершённую native OS session.",
+  "mainApplication": {
+    "name": "Mora Desktop Shell",
+    "path": "desktop/index.html",
+    "role": "Главная host-side оболочка и навигация приложений; не доказывает готовность native kernel desktop session.",
+    "status": "partial"
+  },
+  "groups": [
+    {
+      "id": "apps",
+      "title": "Системные приложения",
+      "items": [
+        {
+          "name": "Native Desktop Shell",
+          "path": "native/desktop/shell/main.c",
+          "detail": "Native shell entrypoint.",
+          "status": "partial"
+        },
+        {
+          "name": "Native Compositor",
+          "path": "native/desktop/compositor/main.c",
+          "detail": "Экспериментальная compositor-поверхность.",
+          "status": "partial"
+        },
+        {
+          "name": "Package Manager",
+          "path": "native/pkg/duckpkg.py",
+          "detail": "Локальные пакеты и пакетные операции.",
+          "status": "partial"
+        },
+        {
+          "name": "Digital Necropolis",
+          "path": "apps/digital-necropolis/manifest.v1.json",
+          "detail": "Изолированная application manifest.",
+          "status": "docs"
+        },
+        {
+          "name": "Mora Hardware Panel",
+          "path": "mora/hardware/index.html",
+          "detail": "Host-side панель аппаратной информации.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "title": "Вспомогательные приложения",
+      "items": [
+        {
+          "name": "Live Image Builder",
+          "path": "tools/build-live-image.sh",
+          "detail": "Сборка системного образа.",
+          "status": "tool"
+        },
+        {
+          "name": "Desktop Runner PowerShell",
+          "path": "scripts/run-duck-desktop.ps1",
+          "detail": "Host-side запуск разработки.",
+          "status": "tool"
+        },
+        {
+          "name": "Desktop Runner Shell",
+          "path": "scripts/run-duck-desktop.sh",
+          "detail": "Host-side сценарий запуска.",
+          "status": "tool"
+        },
+        {
+          "name": "Structure Check",
+          "path": "scripts/verify_repository_structure.sh",
+          "detail": "Проверка дерева репозитория.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Системы и подсистемы",
+      "items": [
+        {
+          "name": "Boot Configuration",
+          "path": "native/boot/limine.conf",
+          "detail": "Конфигурация boot handoff.",
+          "status": "partial"
+        },
+        {
+          "name": "Kernel Source",
+          "path": "native/kernel/src",
+          "detail": "Экспериментальная x86_64 основа ядра.",
+          "status": "partial"
+        },
+        {
+          "name": "DABI64",
+          "path": "src/abi/dabi64.c",
+          "detail": "Нативный ABI-контракт.",
+          "status": "partial"
+        },
+        {
+          "name": "Compatibility Layer",
+          "path": "native/compat",
+          "detail": "Ограниченная compatibility-среда.",
+          "status": "partial"
+        },
+        {
+          "name": "Security Sandbox",
+          "path": "native/security/duck-sandbox.py",
+          "detail": "Host-side sandbox foundation.",
+          "status": "partial"
+        },
+        {
+          "name": "User Services",
+          "path": "native/services",
+          "detail": "Системные сервисы и контракты.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "Фреймворки и системные контракты",
+      "items": [
+        {
+          "name": "Native Build",
+          "path": "native/CMakeLists.txt",
+          "detail": "Нативная сборка компонентов.",
+          "status": "primary"
+        },
+        {
+          "name": "Full System Roadmap",
+          "path": ".architecture/full-system-roadmap.v1.json",
+          "detail": "Машиночитаемая карта развития.",
+          "status": "docs"
+        },
+        {
+          "name": "Repository Layout",
+          "path": ".architecture/repository-layout.v1.json",
+          "detail": "Каноническая структура слоёв.",
+          "status": "docs"
+        },
+        {
+          "name": "Compatibility Build",
+          "path": "native/compat/CMakeLists.txt",
+          "detail": "Сборка compatibility-компонента.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Графика и дизайн",
+      "items": [
+        {
+          "name": "Mora Theme",
+          "path": "desktop/styles.css",
+          "detail": "Визуальная тема desktop shell.",
+          "status": "primary"
+        },
+        {
+          "name": "Mora UI / UX",
+          "path": "desktop/uiux-v2.css",
+          "detail": "Компонентный интерфейсный слой.",
+          "status": "partial"
+        },
+        {
+          "name": "IVHS Color System",
+          "path": "design-system/ivhs-color-system-v1.css",
+          "detail": "Общие визуальные токены.",
+          "status": "primary"
+        },
+        {
+          "name": "DAK Brand",
+          "path": "assets/ivan-vhs-brand.svg",
+          "detail": "Общий брендовый знак.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "Остальные программные слои",
+      "items": [
+        {
+          "name": "System Contracts",
+          "path": "contracts",
+          "detail": "Версионированные системные интерфейсы.",
+          "status": "partial"
+        },
+        {
+          "name": "Ecosystem Layer",
+          "path": "ecosystem",
+          "detail": "Межрепозиторные интерфейсы.",
+          "status": "partial"
+        },
+        {
+          "name": "Native Tests",
+          "path": "native/tests",
+          "detail": "Тесты системного фундамента.",
+          "status": "partial"
+        },
+        {
+          "name": "CI Workflows",
+          "path": ".github/workflows",
+          "detail": "Сборка, аудит и conformance.",
+          "status": "tool"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/Ivan-VHS/DAK",
+    "readme": "https://github.com/Ivan-VHS/DAK/blob/main/README.md",
+    "architecture": "https://github.com/Ivan-VHS/DAK/blob/main/ARCHITECTURE.md",
+    "actions": "https://github.com/Ivan-VHS/DAK/actions",
+    "releases": "https://github.com/Ivan-VHS/DAK/releases",
+    "security": "https://github.com/Ivan-VHS/DAK/security"
+  }
+}
