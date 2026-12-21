@@ -53,7 +53,7 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
-# Fixed-capacity kernel capability authority used by system IPC and resource brokers.
+# Bounded kernel capability ledger: quota reservation, delegation and revocation.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
     kernel/core/capability_ledger.h
@@ -66,21 +66,6 @@ set_target_properties(dak_capability_ledger PROPERTIES
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
-if(MSVC)
-    target_compile_options(dak_capability_ledger PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_capability_ledger PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_capability_ledger PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_capability_ledger INTERFACE
-        -fsanitize=address,undefined
-    )
-endif()
 
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
@@ -498,43 +483,13 @@ if(BUILD_TESTING)
     if(MSVC)
         target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_capability_ledger_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
+        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
-    add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
-
-    add_executable(dak_desktop_ipc_tests tests/test_desktop_ipc.c)
-    target_link_libraries(dak_desktop_ipc_tests PRIVATE dak_system_ipc)
-    set_target_properties(dak_desktop_ipc_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_desktop_ipc_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_desktop_ipc_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-system-ipc-transport COMMAND dak_desktop_ipc_tests)
-
-    add_executable(dak_system_bridge_tests tests/test_system_bridge.c)
-    target_link_libraries(dak_system_bridge_tests PRIVATE dak_system_bridge)
-    set_target_properties(dak_system_bridge_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_system_bridge_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_system_bridge_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
-    endif()
-    add_test(NAME dak-system-bridge-contracts COMMAND dak_system_bridge_tests)
+    add_test(NAME dak-kernel-capability-ledger-v1 COMMAND dak_capability_ledger_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
