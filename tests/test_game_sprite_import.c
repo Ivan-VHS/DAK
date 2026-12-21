@@ -211,7 +211,7 @@ static void test_decoder_rejects_truncated_and_unknown_data(void) {
 
     assert(dak_game_sprite_decode_memory(
         broken_bmp, sizeof(broken_bmp), &image) ==
-        DAK_GAME_SPRITE_IMPORT_UNSUPPORTED_FORMAT);
+        DAK_GAME_SPRITE_IMPORT_DECODE_FAILED);
     assert(dak_game_sprite_decode_memory(
         unknown, sizeof(unknown), &image) ==
         DAK_GAME_SPRITE_IMPORT_UNSUPPORTED_FORMAT);
@@ -258,6 +258,26 @@ static void test_import_registers_sorted_assets_and_premultiplies_alpha(void) {
     assert(info.asset_id == 200u);
     assert(info.state == DAK_GAME_ASSET_READY);
     assert(info.content_hash == results[0].content_hash);
+}
+
+static void test_import_memory_decodes_and_registers_in_one_call(void) {
+    TestImporter fixture;
+    const uint8_t tga[] = {
+        0u, 0u, 2u, 0u, 0u, 0u, 0u, 0u,
+        0u, 0u, 0u, 0u, 1u, 0u, 1u, 0u,
+        32u, 0x28u,
+        30u, 60u, 120u, 255u
+    };
+    DakGameSpriteImportResult result;
+
+    importer_init(&fixture);
+    assert(dak_game_sprite_import_memory(
+        &fixture.importer, 88u, 3u, tga, sizeof(tga), &result) ==
+        DAK_GAME_SPRITE_IMPORT_OK);
+    assert(result.asset_id == 88u && result.version == 3u);
+    assert(result.width == 1u && result.height == 1u);
+    assert(fixture.importer.frame_count == 1u);
+    assert(fixture.textures.uploads == 1u);
 }
 
 static void test_import_remove_respects_live_asset_references(void) {
@@ -342,6 +362,7 @@ int main(void) {
     test_webp_codec_when_available();
 #endif
     test_import_registers_sorted_assets_and_premultiplies_alpha();
+    test_import_memory_decodes_and_registers_in_one_call();
     test_import_remove_respects_live_asset_references();
     test_batch_failure_rolls_back_uploaded_textures_and_registry();
     test_batch_validation_prevents_partial_mutation();
