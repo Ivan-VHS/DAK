@@ -6,6 +6,9 @@
 
 DAK ANTHEM is the canonical mobile product in DAK. Its consolidated source map, architecture boundaries, install/build tracks, integration milestones and truthful implementation status are maintained in the [DAK ANTHEM Mobile Integration Master](mobile-dak/DAK_ANTHEM_INTEGRATION_MASTER.md). The [mobile shell](mobile-dak/README.md) is a PWA/native scaffold—not a bootable mobile firmware. The mobile-specific [visual system](mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md) and assets remain separate from the Mora desktop profile.
 
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
+
+**A new operating system, built from first principles—and one verifiable layer at a time.**
 
 [Open Mora](desktop/index.html) · [MORA shell specification](docs/DAK_MORA_SHELL_CONSOLIDATED_V1.md) · [Gaming Experience 133](docs/DAK_GAMING_EXPERIENCE_133.md) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
