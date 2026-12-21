@@ -5,6 +5,10 @@ on:
     paths:
       - "boot/**"
       - "kernel/**"
+      - "native/initramfs/**"
+      - "native/kernel/src/initramfs.*"
+      - "native/tests/test_initramfs_validator.c"
+      - "tests/qemu/run-stage1-smoke.sh"
       - "foundation/**"
       - "tools/boot/**"
       - "scripts/write_boot_manifest.py"
@@ -24,6 +28,10 @@ on:
     paths:
       - "boot/**"
       - "kernel/**"
+      - "native/initramfs/**"
+      - "native/kernel/src/initramfs.*"
+      - "native/tests/test_initramfs_validator.c"
+      - "tests/qemu/run-stage1-smoke.sh"
       - "foundation/**"
       - "tools/boot/**"
       - "scripts/write_boot_manifest.py"
