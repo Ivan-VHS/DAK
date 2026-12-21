@@ -33,11 +33,11 @@
 | 3 | Implement a local Chrono Vault | Explicit file picker, 8 MiB per-file cap, SHA-256 verification, atomic snapshot/manifest writes, max 64 entries | Corrupt metadata or changed target; validate manifest and require destination re-selection | High | Implemented; Qt CTest pending native CI |
 | 4 | Add a native Mora Innovation Hub to the existing dock | Button opens one reusable Qt dialog; no duplicate shell or web view | Dialog lifetime is bounded by the parent native window | High | Implemented |
 | 5 | Implement quiet profile, focus timer and attention-density readout | Manual state only; bounded local timer and window-count heuristic; no biometric inference | Could be mistaken for host sleep or mental-health measurement; label scope explicitly | High | Implemented |
-| 6 | Implement tiling, sandbox planner, spatial-map validation and kinetic preview | C policy checks and visible provider statuses; never launch a process or audio stream | Provider absence; keep AI/audio/kernel isolation clearly gated | High | Implemented as preview/policy only |
+| 6 | Implement tiling, sandbox planner, spatial-map validation and kinetic preview | C policy checks; Bubblewrap launch on Linux; one-shot VentuSample/WASAPI output; strict provider statuses | Kernel/cgroup and cross-platform isolation remain outside this tranche | High | Implemented with platform-qualified providers |
 | 7 | Add context and cross-device handoff bundle generation | Metadata-only JSON, bounded output, atomic save/copy; no network transmission | Sensitive path/content leakage; omit paths and file contents | High | Implemented |
 | 8 | Add native C regression suite and connect it to desktop CMake | CTest target runs on Linux and Windows; strict compiler warnings | Toolchain-specific warnings; keep C11 portable | High | Implemented; local C test passed; Qt suite pending CI |
 | 9 | Publish feature maturity, privacy, retention and recovery documentation | Every feature labelled Local / Preview / Provider required; exact test commands | Overstating concept art as production capability; explicit non-claims | High | Implemented |
-| 10 | Review complete diff and open a review PR | GitHub PR targets `main`; CI results observed and reported separately from local checks | CI or native environment unavailable; do not claim pass without results | Medium | In progress |
+| 10 | Review complete diff and open a review PR | GitHub PR targets the first Mora tranche; CI results observed and reported separately from local checks | Branch is stacked on PR #735; rebase/retarget after base merge | Medium | In progress |
 
 ## Scope and invariants
 
@@ -58,5 +58,10 @@
 - Added the bounded C11 policy library and contract tests; the local C11 suite passed with `-Werror`.
 - Added Chrono Vault with bounded file reads, SHA-256 checks, atomic snapshot/manifest writes and recovery checkpoint before restore.
 - Added Qt CTest coverage for Chrono Vault; this has not yet run because Qt 6 development packages are unavailable in the local container.
-- Added offline metadata-only context and handoff exports plus feature maturity/privacy documentation.
+- Added a mutual-TLS peer service with exact certificate pinning, a 16 KiB metadata-only protocol, timestamp bounds, replay cache and explicit UI receive confirmation.
+- Added a Bubblewrap QProcess launch path from Mora with no unsandboxed fallback and hard resource caps.
+- Added a trained local MLP in the live wlroots compositor and a private same-UID Unix socket for AUTO/APPLY/LEARN commands; model updates persist atomically.
+- Added VentuSample binaural DSP and connected it to DAK Continuum plus the existing selected-endpoint Windows WASAPI adapter.
+- Added native CTest coverage and CI workflow coverage for the MLP, spatial renderer, Continuum adapter, Swarm schema and sandbox policy.
+- Added runtime provider documentation and explicit platform/non-claims.
 - Native Qt build and Windows/Linux CI remain the final merge gate; no result is claimed before the workflow runs.
