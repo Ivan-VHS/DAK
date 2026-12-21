@@ -1,0 +1,58 @@
+name: DAK delivery channel control
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Promote a release or roll back a channel pointer
+        required: true
+        type: choice
+        options: [promote, rollback]
+      project:
+        required: true
+        type: choice
+        options: [dak, reaper, pytyliki, oplague, ventusample, kaskad]
+      channel:
+        required: true
+        type: choice
+        options: [nightly, beta, stable, research]
+      version:
+        description: Exact retained version to activate
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  channel-control:
+    runs-on: ubuntu-24.04
+    environment:
+      name: ${{ inputs.channel == 'stable' && 'release-production' || 'delivery-preview' }}
+    env:
+      DAK_S3_ENDPOINT_1: ${{ vars.DAK_S3_ENDPOINT_1 }}
+      DAK_S3_BUCKET_1: ${{ vars.DAK_S3_BUCKET_1 }}
+      DAK_S3_ENDPOINT_2: ${{ vars.DAK_S3_ENDPOINT_2 }}
+      DAK_S3_BUCKET_2: ${{ vars.DAK_S3_BUCKET_2 }}
+      DAK_S3_ENDPOINT_3: ${{ vars.DAK_S3_ENDPOINT_3 }}
+      DAK_S3_BUCKET_3: ${{ vars.DAK_S3_BUCKET_3 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: hashicorp/vault-action@v3
+        with:
+          url: ${{ vars.VAULT_ADDR }}
+          method: jwt
+          role: gha-delivery-dak-ops
+          jwtGithubAudience: vault
+          exportEnv: true
+          secrets: |
+            secret/data/delivery/dak s3_access_key_id | AWS_ACCESS_KEY_ID ;
+            secret/data/delivery/dak s3_secret_access_key | AWS_SECRET_ACCESS_KEY
+      - name: Promote or roll back immutable version
+        env:
+          OPERATION: ${{ inputs.operation }}
+          PROJECT: ${{ inputs.project }}
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+        run: bash ops/delivery/channel-control.sh "$OPERATION" "$PROJECT" "$CHANNEL" "$VERSION"

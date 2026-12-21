@@ -1,3 +1,6 @@
+import "../../../integrations/reaper/saas_common.rpr" as saas
+import "runtime.rpr" as app_runtime
+
 # DAK application-domain payload contracts.
 # These guards define bounded data shapes at application IPC boundaries.
 # They do not provide storage, codecs, device drivers, network transports or UI.
@@ -419,4 +422,50 @@ export craft payload_valid(app_id, payload) {
     when app == "desktop" { yield desktop_payload_valid(payload) }
     when app == "mora-commons" { yield catalogue_payload_valid(payload) }
     yield false
+}
+
+
+# SaaS Common v1 — shared, policy-only helpers for every registered DAK app.
+# App identity is resolved against the canonical 45-entry registry before any helper runs.
+export craft app_common_registered(app_id) {
+    yield size(app_runtime["find_app"](app_id)) == 6
+}
+
+export craft app_common_metadata_valid(app_id, payload, required_keys) {
+    when not app_common_registered(app_id) {
+        yield false
+    }
+    make validation := saas["validate_required_fields"](payload, required_keys)
+    yield result_is_ok(validation)
+}
+
+export craft app_common_display_text(app_id, raw_text) {
+    when not app_common_registered(app_id) {
+        yield ""
+    }
+    yield saas["sanitize_text"](raw_text)
+}
+
+export craft app_common_records_page(app_id, records, page, page_size) {
+    when not app_common_registered(app_id) {
+        yield saas["paginate_items"]([], 1, 1)
+    }
+    make active := saas["filter_active_records"](records)
+    yield saas["paginate_items"](active, page, page_size)
+}
+
+export craft app_common_public_projection(app_id, record, allowed_fields) {
+    when not app_common_registered(app_id) {
+        yield map_new()
+    }
+    yield saas["pick_public_fields"](record, allowed_fields)
+}
+
+# Local app workload guard only. This does not consult subscriptions or bill a user.
+export craft app_common_local_budget_allowed(app_id, used_units, budget_limit) {
+    when not app_common_registered(app_id) {
+        yield false
+    }
+    make decision := saas["check_quota_usage"](used_units, budget_limit)
+    yield decision.allowed and not (decision.invalid ?? false)
 }

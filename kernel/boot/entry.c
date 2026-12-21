@@ -5,12 +5,33 @@
 #include "idt.h"
 #include "frame_allocator.h"
 #include "invariants.h"
+#include "capability_ledger.h"
+#include "event_journal.h"
 #include "limine.h"
 #include "interrupts.h"
 #include "../graphics/framebuffer_compositor.h"
+#include "../arch/x86_64/gdt.h"
+#include "../arch/x86_64/paging.h"
+#include "../../foundation/rule_epoch.h"
+#include "../../foundation/predictive_guard.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
+#define DAK_BOOT_AUDIT_RECORDS 32u
+#define DAK_BOOT_AUDIT_SUBSYSTEM 1u
+
+enum {
+    DAK_BOOT_EVENT_JOURNAL_READY = 1u,
+    DAK_BOOT_EVENT_LEDGER_READY = 2u,
+    DAK_BOOT_EVENT_GDT_READY = 3u,
+    DAK_BOOT_EVENT_IDT_READY = 4u,
+    DAK_BOOT_EVENT_INFO_VALIDATED = 5u,
+    DAK_BOOT_EVENT_MEMORY_READY = 6u,
+    DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
+    DAK_BOOT_EVENT_PAGING_READY = 8u,
+    DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_FAILURE = 255u
+};
 
 extern unsigned char __kernel_start[];
 extern unsigned char __kernel_end[];
@@ -80,11 +101,19 @@ static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
+static dak_rule_registry active_rule_models;
+static dak_predictor install_predictor;
+
+/* Boot-only state: interrupts remain disabled and all storage is static. */
+static dak_event_journal boot_audit_journal;
+static dak_event_record boot_audit_storage[DAK_BOOT_AUDIT_RECORDS];
+static dak_capability_ledger boot_capabilities;
+static uint64_t boot_audit_tick;
+static int boot_audit_ready;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
 static uint32_t boot_surface_pixels[BOOT_SURFACE_MAX_WIDTH * BOOT_SURFACE_MAX_HEIGHT];
-static duckos_framebuffer_surface boot_surfaces[1];
 static duckos_framebuffer_compositor boot_compositor;
 static uint32_t boot_surface_width;
 static uint32_t boot_surface_height;
@@ -245,9 +274,6 @@ static int present_boot_surface(void) {
 
 static void draw_boot_screen(void) {
     struct limine_framebuffer *fb = active_framebuffer;
-    duckos_framebuffer_target target;
-    duckos_framebuffer_surface surface;
-
     draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
     draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
     draw_text(28u, 29u, "DAK OS", 4u, 7u, 7u, 7u);
@@ -506,15 +532,121 @@ static int verify_kernel_page_permissions(void) {
 }
 
 
-static int initialize_kernel_integrity_core(void) {
+static int verify_live_page_mapping(void) {
+    const uint64_t test_virtual = UINT64_C(0xFFFF900000000000);
+    uint64_t test_physical = 0u;
+    uint64_t translated = 0u;
+    uint64_t flags = 0u;
+    const uint64_t map_flags = DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE |
+        (duckos_x86_paging_nx_enabled() ? DUCKOS_PAGE_NX : 0u);
+
+    if (duckos_frame_allocator_allocate(&early_frame_allocator,
+                                        &test_physical) != DUCKOS_FRAME_ALLOCATOR_OK) {
+        return 0;
+    }
+    if (duckos_page_table_map(&kernel_page_tables, test_virtual,
+                              test_physical, map_flags) != DUCKOS_PAGE_TABLE_OK) {
+        (void)duckos_frame_allocator_release(&early_frame_allocator,
+                                              test_physical, 1u);
+        return 0;
+    }
+
+    const int mapped = duckos_page_table_translate(
+        &kernel_page_tables, test_virtual, &translated, &flags);
+    const int mapping_valid = mapped == DUCKOS_PAGE_TABLE_OK &&
+        translated == test_physical &&
+        (flags & (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE)) ==
+            (DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE);
+
+    const int unmapped = duckos_page_table_unmap(&kernel_page_tables, test_virtual);
+    const int absent = duckos_page_table_translate(
+        &kernel_page_tables, test_virtual, &translated, &flags) ==
+        DUCKOS_PAGE_TABLE_NOT_MAPPED;
+    const int released = duckos_frame_allocator_release(
+        &early_frame_allocator, test_physical, 1u) == DUCKOS_FRAME_ALLOCATOR_OK;
+    return mapping_valid && unmapped == DUCKOS_PAGE_TABLE_OK && absent && released;
+}
+
+static int append_boot_event(uint16_t code, uint8_t severity, const char *message) {
+    dak_event_input event = {0};
+    size_t length = 0u;
+
+    if (boot_audit_ready == 0 || message == NULL || boot_audit_tick == UINT64_MAX)
+        return 0;
+
+    /* Boot-local ordering only; no wall clock or calibrated timer is assumed. */
+    event.monotonic_ticks = boot_audit_tick;
+    event.subsystem = DAK_BOOT_AUDIT_SUBSYSTEM;
+    event.code = code;
+    event.severity = severity;
+
+    /* Reject truncation; the journal accepts only printable ASCII messages. */
+    while (length + 1u < sizeof(event.message) && message[length] != '\0') {
+        event.message[length] = message[length];
+        ++length;
+    }
+    if (message[length] != '\0') return 0;
+
+    if (dak_event_journal_append(&boot_audit_journal, &event, NULL) !=
+        DAK_EVENT_JOURNAL_OK) {
+        return 0;
+    }
+    ++boot_audit_tick;
+    return 1;
+}
+
+static int initialize_boot_security(void) {
+    const dak_capability_principal kernel_authority = {
+        UINT64_C(1), UINT64_C(1)
+    };
+
+    if (dak_event_journal_init(
+            &boot_audit_journal,
+            boot_audit_storage,
+            DAK_BOOT_AUDIT_RECORDS
+        ) != DAK_EVENT_JOURNAL_OK) {
+        return 0;
+    }
+    boot_audit_ready = 1;
+    if (!append_boot_event(
+            DAK_BOOT_EVENT_JOURNAL_READY,
+            DAK_EVENT_INFO,
+            "boot audit journal initialized")) {
+        return 0;
+    }
+
+    if (dak_capability_ledger_init(
+            &boot_capabilities,
+            UINT64_C(1),
+            kernel_authority,
+            NULL
+        ) != DAK_CAPABILITY_OK) {
+        (void)append_boot_event(
+            DAK_BOOT_EVENT_FAILURE,
+            DAK_EVENT_CRITICAL,
+            "capability ledger initialization failed");
+        return 0;
+    }
+    return append_boot_event(
+        DAK_BOOT_EVENT_LEDGER_READY,
+        DAK_EVENT_INFO,
+        "capability ledger initialized");
+}
+
+static void initialize_kernel_integrity_core(void) {
     /* No model is active at cold boot; install remains denied until verified publication. */
     dak_rule_registry_init(&active_rule_models);
     dak_predictor_init(&install_predictor);
-    return 1;
 }
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
+    if (boot_audit_ready != 0) {
+        (void)append_boot_event(
+            DAK_BOOT_EVENT_FAILURE,
+            DAK_EVENT_CRITICAL,
+            "boot halted; see serial diagnostic");
+    }
     serial_write("DAK_BOOT_ERROR ");
     serial_write(reason);
     serial_write("\n");
@@ -523,6 +655,11 @@ static void boot_failure(const char *reason) {
         (void)present_boot_surface();
     }
     halt_forever();
+}
+
+static void record_boot_milestone(uint16_t code, const char *message) {
+    if (!append_boot_event(code, DAK_EVENT_INFO, message))
+        boot_failure("boot audit journal rejected a milestone");
 }
 
 
@@ -581,14 +718,20 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
+    if (!initialize_boot_security()) {
+        boot_failure("could not initialize boot capability ledger and audit journal");
+    }
+    serial_write("security=capability-ledger-v1 audit=bounded-memory-journal\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
+    record_boot_milestone(DAK_BOOT_EVENT_GDT_READY, "bootstrap GDT and TSS ready");
     serial_write("gdt=owned tss=loaded rsp0=bootstrap ist=df,nmi,pf\n");
     if (!dakos_x86_interrupts_init()) {
         boot_failure("could not install CPU exception IDT");
     }
     serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
+    record_boot_milestone(DAK_BOOT_EVENT_IDT_READY, "CPU exception IDT ready");
     serial_write("exception_ist=double-fault:1 nmi:2 page-fault:3\n");
     serial_write("\nDAK_BOOT begin protocol=limine base_revision=6\n");
 
@@ -622,13 +765,18 @@ void _start(void) {
         serial_write("\n");
         boot_failure("boot handoff validation rejected firmware state");
     }
+    record_boot_milestone(
+        DAK_BOOT_EVENT_INFO_VALIDATED,
+        "firmware boot information validated");
 
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
-    if (!initialize_kernel_integrity_core()) {
-        boot_failure("native kernel-integrity core initialization failed");
-    }
+    record_boot_milestone(DAK_BOOT_EVENT_MEMORY_READY, "early frame allocator ready");
+    initialize_kernel_integrity_core();
+    record_boot_milestone(
+        DAK_BOOT_EVENT_INTEGRITY_READY,
+        "kernel integrity policy core initialized");
 
     if (!duckos_x86_paging_takeover(
             &kernel_page_tables,
@@ -652,6 +800,9 @@ void _start(void) {
     serial_write(" nx=");
     serial_write(duckos_x86_paging_nx_enabled() ? "enabled" : "unavailable");
     serial_write(" write_protect=enabled vm=map-protect-unmap-verified\n");
+    record_boot_milestone(
+        DAK_BOOT_EVENT_PAGING_READY,
+        "owned page tables and live mapping checks passed");
 
     serial_write("firmware=");
     serial_decimal(info.flags);
@@ -692,6 +843,10 @@ void _start(void) {
         serial_write("framebuffer=unavailable; serial console remains active\n");
     }
 
+    record_boot_milestone(
+        DAK_BOOT_EVENT_STAGE1_READY,
+        "Stage 1 boot handoff ready");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
+    serial_write("DAK_STAGE1_SMOKE_OK\n");
     halt_forever();
 }

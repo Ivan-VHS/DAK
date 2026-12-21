@@ -1,6 +1,6 @@
-# DAKOS engineering agreement
+# DAK engineering agreement
 
-DAKOS is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
+DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
@@ -49,10 +49,53 @@ Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code
 
 The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.
 
-- Reaper is the canonical language for new general product logic, domain policy, applications, workflow orchestration and canonical tests.
-- Pytyliki is the canonical language for bounded native mechanisms, target-specific operations, native host supervision and low-level execution services.
-- DAK routing is strict: Reaper owns application/service policy and user-space orchestration; Pytyliki owns boot, kernel, memory, processor, drivers, devices and other hardware-facing mechanisms. Reaper policy must not bypass Pytyliki or OS capability enforcement.
+- DAK owns the operating system as a product and repository: all DAK-specific OS architecture, source code, policy contracts, tests, documentation, integrations and release evidence belong here, regardless of implementation language.
+- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move DAK OS subsystems into the Reaper repository.
+- Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. DAK owns their operating-system integration and policy.
+- DAK routing is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; DAK owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or DAK capability enforcement.
 - Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
 - Imported or newly registered foreign-language code is inspect-only until a versioned adapter, compatible runtime, source-map/diagnostic bridge, conformance suite, sandbox and explicit capability policy are verified.
 - A language catalogue entry, syntax parser, installed compiler or successful metadata validation does not by itself establish executable support.
 - Preserve public interfaces, ABI, file formats, numeric semantics, resource bounds, provenance and existing evidence. Any migration must be incremental and independently verifiable.
+
+## C + GitHub Languages implementation rule
+
+For every programming task that changes executable source code, include a meaningful C implementation anchor in a changed `.c` file and regression tests. Preserve the C standard declared by the target and keep freestanding kernel code separate from hosted utilities. The C component must implement real behavior or a real native boundary; empty stubs and duplicated domain logic are not acceptable.
+
+Choose one primary source language by actual artifact ownership, this repository's profile and the [VHS Language Work Router](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md). Reaper owns OS policy, service contracts and orchestration; Pytyliki owns qualified bounded native mechanisms; DAK owns all OS-specific integration and product behavior. Add other languages only when required by concrete changed source files, tests, adapters or build integration.
+
+Consult GitHub's repository Languages API at `https://api.github.com/repos/Ivan-VHS/DAK/languages` as a current Linguist inventory. Byte counts are not module ownership or proof of toolchain/runtime support. Record the selected languages and rationale in `.vhs/tasks/<task-id>.json` for code changes. Documentation, schemas, configuration and static-data-only tasks are exempt and must not receive dummy C files.
+
+## NEXT-10 Development Forecast (mandatory)
+
+For every non-trivial coding, architecture, debugging, migration, research-tooling or release task, follow [NEXT-10 Development Forecast](NEXT10_DEVELOPMENT_FORECAST.md). Before writing, forecast ten evidence-backed, project-specific next stages; execute only ready work; refresh the rolling horizon after discoveries and milestones. Track dependencies, acceptance gates, confidence, risks and Known/Inferred/Unknown. Never present predictions as completed work or fabricate verification. Preserve this repository's existing domain, language, architecture and safety rules.
+
+## NEXT-10 is an execution loop, not a prediction-only plan
+
+For every requested substantial task, immediately execute the first ready forecast stage, verify it, inspect the resulting repository state, regenerate the next ten stages, and execute the newly ready work. Repeat this cycle in the same task until the requested outcome is delivered or a genuine blocker / safety boundary / execution limit is reached. Do not stop after writing a forecast or after one stage merely because the horizon was refreshed. Implement predicted work, run checks, repair failures and reforecast from evidence. Report implementation and verification truthfully. Ordinary reversible repo edits are within the user's requested work; destructive, release, deployment, publishing, credential-sensitive or risky hardware actions still require appropriate approval.
+
+## Quality, clarity and system integrity
+
+Apply [Quality and Clarity Assurance](docs/QUALITY_AND_CLARITY_ASSURANCE.md) across boot, kernel, memory, IPC, drivers, system images, services and MORA UI. Preserve ABI and boot contracts, validate hostile boundaries and resource limits, and test visual clarity against named display profiles. Keep host-side checks read-only by default. Treat the proposed diagnostic operation names as candidates until supported by a real subsystem contract and regression tests.
+
+## AutoForge OS and kernel hardening
+
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; DAK remains the owner of all OS-specific architecture and enforcement.
+
+- Use lifecycle, checked-arithmetic and transactional-state rules for kernel resources, boot data, IPC, capabilities, storage, packages and drivers.
+- Keep freestanding kernel, host tooling and user-space services separate. Host artifacts, browser previews and policy declarations are not kernel evidence.
+- Keep device and privileged operations capability-gated, bounded, auditable and read-only in ordinary tests. Require recovery plans for writes.
+- Extend existing boot, ABI, kernel and target workflows rather than adding a duplicate generic quality workflow.
+- State the exact firmware, architecture, image and test path behind every boot or hardware claim.
+
+
+## Continuity Doctrine — mandatory
+
+Before changing code, data, documentation, automation, CI or release behavior, read [Continuity Doctrine v1](docs/CONTINUITY_DOCTRINE_V1.md).
+
+- Treat its ten laws and all 100 controls (C001–C100) as normative repository rules.
+- Each control must have a stack-native executable tool, validator, test, CI gate, runtime guard or equivalent verifiable mechanism, with owner and evidence. No empty controls, waivers or inapplicable status.
+- Preserve existing repository-specific architecture, ownership, security, product and AutoForge rules. The doctrine supplements them; it does not authorize cross-repository ownership changes or generic rewrites.
+- Do not use names, characters, factions, places, slogans, symbols, distinctive iconography or copied text from another fictional setting. Keep all terminology original and neutral.
+- Do not claim implementation or production readiness from a policy, roadmap, mock, manifest, catalog or unrun check. Report exact evidence and remaining gaps.
+- For every change, preserve contracts, use bounded resources, test failure paths, keep rollback possible and update the evidence ledger.

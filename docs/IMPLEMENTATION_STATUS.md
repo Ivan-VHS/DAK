@@ -1,4 +1,44 @@
-# Dak implementation status
+# DAK implementation status
+
+## Kavun Visual Web Search v1 — 2026-12-07
+
+- [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
+- [x] Added a 4 MiB prepared-image limit, eight-result cap, HTTPS-only result validation, duplicate elimination and visual-match-first ordering.
+- [x] Added CTest coverage for consent, request encoding, capacity reporting, ABI and format rejection, result ordering, URL filtering, Unicode labels and malformed/no-result responses.
+- [x] Registered the C11 library and its tests in the root CMake build.
+- [ ] Obtain a passing DAK CMake/CTest and repository-quality run for this branch.
+- [ ] Implement Kavun's native photo viewer and the floating visual-match card.
+- [ ] Connect an asynchronous HTTPS adapter, DAK credential-vault access and a hardened remote-thumbnail loader.
+
+**Maturity:** partial host-side contract. No user-visible photo-search overlay, live network request or credential integration is shipped by this change.
+
+## DAK Gaming Experience 133 — 2026-12-05
+
+- [x] Added the exactly numbered 133-function gaming catalogue, architecture boundaries, maturity tags and phased acceptance plan in [DAK Gaming Experience 133](DAK_GAMING_EXPERIENCE_133.md).
+- [x] Added the DAK gaming-profile v1 JSON Schema and a safe default profile; telemetry and overlay are disabled and provider-driven system effects are schema-forbidden.
+- [x] Added pure Reaper contracts for profile bounds, FPS/frame-time, telemetry provenance, thermal recommendations, background-work admission, compatibility disclosure, controller/audio/capture profiles, update admission and bounded recovery.
+- [x] Added Reaper policy tests for the tree-walk and VM CI lanes plus a Python test for the 133-item catalogue and profile schema.
+- [x] Added a native MORA Gaming Center panel behind the Mora Boost entry. It saves current-user preferences only and explicitly reports that hardware/kernel effects are unavailable.
+- [ ] Confirm the new gaming policy/schema workflow and native Qt build/smoke tests pass on this branch before merge.
+- [ ] Implement the missing DAK process/session, graphics, input, audio, package, update, verified-boot and recovery providers before promoting their GATE items.
+
+**Maturity:** P0 contracts and a bounded host-native preference surface are submitted for validation. This is not a 133-function native gaming OS release; all system effects remain gated by their real providers.
+
+## Reaper Mesh Sync Protocol v1 — 2026-12-05
+
+- [x] Added the DAK-owned RMSP v1 specification for authenticated Desktop/Mobile session synchronization over QUIC/TLS.
+- [x] Added a strict decoded-frame JSON Schema for HELLO, STATE_DIGEST, DeltaBatch, ACK/NACK and snapshot/control payloads; deterministic CBOR remains the specified wire representation.
+- [x] Added a Reaper policy mirror for generation-bound vector-clock causality, frame/batch validation, operation-version checks, sequence repair, durable-ACK eligibility, concurrent scalar conflict selection, idempotent PN-Counter component merge, mobile outbox decisions and immutable snapshot seals.
+- [x] Added an RMSP federation adapter that composes Tier 13 `global_hive.rpr` peer admission rather than duplicating trust, freshness, consent, resource and capability policy; adapter tests cover those gates and authenticated replica binding.
+- [x] Added focused Reaper policy and JSON Schema conformance cases.
+- [ ] Execute and verify RMSP core, RMSP federation adapter and reused Global Hive policy cases with both Reaper tree-walk and VM engines in CI; source addition is not test evidence.
+- [ ] Select and qualify the production QUIC v1/TLS 1.3 provider and authenticated DAK device-identity/key provider.
+- [ ] Connect the service to the DAK network path, capability broker, authenticated IPC and service supervisor.
+- [ ] Implement crash-safe desktop/mobile operation journals, atomic state commits, BLAKE3/canonical-CBOR codecs and type-specific CRDTs.
+- [ ] Verify reconnect/path migration, packet loss, duplicate/replay, sequence gaps, malformed payloads, power loss, low-battery scheduling, quota/backpressure and multi-device conflict cases.
+
+**Maturity:** SPECIFIED ONLY. The DAK network stack and native service lifecycle are not complete; no running QUIC/mesh service or production Desktop ↔ Mobile replication is claimed.
+
 
 Updated: 2026-11-25
 

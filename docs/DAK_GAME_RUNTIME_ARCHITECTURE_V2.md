@@ -633,9 +633,9 @@ The acceptance criterion is not "the game launches once". It is repeatable sessi
 
 ## 18. Current implementation boundary
 
-This document adds an architecture target only. It does not add a scheduler backend, process manager, syscall implementation, GPU driver, Vulkan runtime, compositor, audio engine, network QoS mechanism, Windows execution runtime, anti-cheat integration, shader compiler, replay capture or A/B updater.
+This document remains the normative target architecture; a partial native user-space Game Engine Core has since been added in src/game_engine.c and include/dak/game/engine.h. That slice provides bounded entity/component state, fixed-point fixed-step simulation, input/event queues and render/audio intents. It is not a kernel game runtime and does not add GPU drivers, Vulkan queue/presentation, collision physics, an audio DSP/device engine, network QoS, process/session manager, Windows execution runtime, anti-cheat integration, shader compiler, replay capture or A/B updater.
 
-The repository's current Stage 1 kernel evidence remains the authority for boot status. Reaper gaming-session policy remains reference-policy execution until a native Pytyliki backend consumes and independently enforces its contracts. The host-native Mora application remains a host application until DAK can create and manage a real user session.
+The repository's current Stage 1 kernel evidence remains the authority for boot status. Reaper gaming-session policy remains reference-policy execution until a native Pytyliki backend consumes and independently enforces its contracts. The host-native Mora application remains a host application until DAK can create and manage a real user session. See DAK_GAME_ENGINE_CORE_V1.md for the new partial implementation and its explicit limits.
 
 ## References
 

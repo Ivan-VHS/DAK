@@ -7,6 +7,10 @@
 #include <QDialog>
 #include <QFrame>
 #include <QGridLayout>
+#include <QGuiApplication>
+#include <QInputDevice>
+#include <QScreen>
+#include <QStringList>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
@@ -25,25 +29,25 @@ namespace {
 QString cardStyle()
 {
     return QStringLiteral(
-        "QFrame#appCard { background:#111111; border:1px solid #383838; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #ffd400; background:#181818; }"
-        "QLabel#appName { color:#f3f3f3; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#b7b7b7; font-size:11px; }"
-        "QPushButton#launchButton { background:#ffd400; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:12px; }"
+        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
+        "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:#D4D4D4; font-size:11px; }"
+        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }");
 }
 }
 
-DesktopWindow::DesktopWindow(ApplicationCatalog catalog, QWidget *parent)
-    : QMainWindow(parent), catalog_(std::move(catalog)), launcher_(catalog_.rootPath(), this)
+DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store *continuumStore, QWidget *parent)
+    : QMainWindow(parent), catalog_(std::move(catalog)), launcher_(catalog_.rootPath(), this), continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("DuckOS · Native Desktop"));
+    setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
     setMinimumSize(960, 640);
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#070707; color:#f3f3f3; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#151515; color:#f3f3f3; border:1px solid #454545; border-radius:8px; padding:8px; }"
-        "QPushButton { background:#242424; color:#f3f3f3; border:1px solid #444444; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#ffd400; }"
+        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px 12px; }"
+        "QPushButton:hover { border-color:#FFE600; }"
         "QScrollArea { border:0; }"));
     buildUi();
 }
@@ -56,20 +60,24 @@ void DesktopWindow::buildUi()
     layout->setSpacing(14);
 
     auto *top = new QHBoxLayout;
-    auto *brand = new QLabel(QStringLiteral("DUCKOS  /  MORA NATIVE"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#ffd400;"));
+    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
+    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#FFE600;"));
+    continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#D4D4D4;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#dddddd;"));
+    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#F5EED6;"));
     top->addWidget(brand);
     top->addStretch();
+    top->addWidget(continuumStatus_);
+    top->addSpacing(18);
     top->addWidget(clock_);
     layout->addLayout(top);
 
-    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DuckOS"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:30px; font-weight:800; color:#f5f5f5;"));
+    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
+    headline->setStyleSheet(QStringLiteral("font-size:10px; font-weight:800; color:#F5EED6;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
-    subtitle->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+    subtitle->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
@@ -92,9 +100,9 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#ffd400;"));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#FFE600;"));
     status_ = new QLabel(root);
-    status_->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+    status_->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
@@ -152,14 +160,137 @@ void DesktopWindow::buildUi()
 
     auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
+    const auto focusSearch = [this] {
+        search_->setFocus(Qt::ShortcutFocusReason);
+        search_->selectAll();
+    };
+    auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
+    connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
+    auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
+    connect(commandPaletteMeta, &QShortcut::activated, this, focusSearch);
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
         clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
+        refreshContinuumContext();
     });
     timer->start(1000);
     clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
+    refreshContinuumContext();
     rebuildGrid();
+}
+
+
+void DesktopWindow::refreshContinuumContext()
+{
+    if (continuumStore_ == nullptr) {
+        continuumStatus_->setText(QStringLiteral("CONTINUUM / UNAVAILABLE"));
+        return;
+    }
+
+    QScreen *activeScreen = screen();
+    if (activeScreen == nullptr) activeScreen = QGuiApplication::primaryScreen();
+    if (activeScreen == nullptr) {
+        continuumStatus_->setText(QStringLiteral("DISPLAY / UNKNOWN"));
+        return;
+    }
+
+    const QRect geometry = activeScreen->availableGeometry();
+    const int dpi = qRound(activeScreen->logicalDotsPerInch());
+    if (geometry.width() <= 0 || geometry.height() <= 0 || dpi < 40 || dpi > 1000) {
+        continuumStatus_->setText(QStringLiteral("DISPLAY / INVALID MEASUREMENTS"));
+        return;
+    }
+
+    bool hardwareKeyboard = false;
+    bool pointingDevice = false;
+    const QList<const QInputDevice *> inputDevices = QInputDevice::devices();
+    for (const QInputDevice *device : inputDevices) {
+        if (device == nullptr) continue;
+        hardwareKeyboard = hardwareKeyboard || device->type() == QInputDevice::DeviceType::Keyboard;
+        pointingDevice = pointingDevice ||
+            device->type() == QInputDevice::DeviceType::Mouse ||
+            device->type() == QInputDevice::DeviceType::TouchPad;
+    }
+
+    const uint64_t sourceTimestampNs =
+        static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
+    // The desktop target has no Pytyliki-to-Continuum provider yet. Keep processor
+    // fields UNKNOWN rather than publishing fabricated CPU or memory measurements.
+    dak_device_context_v1 context{};
+    context.struct_size = static_cast<uint32_t>(sizeof(context));
+    context.status = static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE);
+    context.valid_fields =
+        DAK_DEVICE_FIELD_DISPLAY |
+        DAK_DEVICE_FIELD_DENSITY |
+        DAK_DEVICE_FIELD_KEYBOARD |
+        DAK_DEVICE_FIELD_POINTER |
+        DAK_DEVICE_FIELD_EXTERNAL_DISPLAY;
+    context.width_px = static_cast<uint32_t>(geometry.width());
+    context.height_px = static_cast<uint32_t>(geometry.height());
+    context.density_dpi = static_cast<uint32_t>(dpi);
+    context.hardware_keyboard = hardwareKeyboard ? 1u : 0u;
+    context.pointing_device = pointingDevice ? 1u : 0u;
+    context.external_display = QGuiApplication::screens().size() > 1 ? 1u : 0u;
+    context.source_timestamp_ns = sourceTimestampNs;
+
+    const dak_continuum_result published =
+        dak_global_state_publish_device(continuumStore_, &context);
+    if (published != DAK_CONTINUUM_OK) {
+        continuumStatus_->setText(QStringLiteral("CONTINUUM / PUBLISH ERROR %1").arg(static_cast<int>(published)));
+        return;
+    }
+
+    dak_global_state_view view{};
+    if (dak_global_state_acquire(continuumStore_, &view) != DAK_CONTINUUM_OK) {
+        continuumStatus_->setText(QStringLiteral("CONTINUUM / SNAPSHOT UNAVAILABLE"));
+        return;
+    }
+
+    const dak_global_state_v1 *snapshot = view.snapshot;
+    const uint32_t columns = snapshot->layout.grid_columns;
+    QString nextLayout = QStringLiteral("UNKNOWN");
+    switch (static_cast<dak_form_factor>(snapshot->layout.form_factor)) {
+    case DAK_FORM_FACTOR_PHONE:
+        nextLayout = QStringLiteral("PHONE");
+        break;
+    case DAK_FORM_FACTOR_TABLET:
+        nextLayout = QStringLiteral("TABLET");
+        break;
+    case DAK_FORM_FACTOR_DESKTOP:
+        nextLayout = QStringLiteral("DESKTOP");
+        break;
+    default:
+        break;
+    }
+
+    const bool gridChanged = columns != gridColumns_ || nextLayout != layoutLabel_;
+    gridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
+    layoutLabel_ = nextLayout;
+    QString processorSummary = QStringLiteral("CPU/MEMORY UNKNOWN");
+    if (snapshot->processor.status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE)) {
+        QStringList processorParts;
+        if ((snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_LOGICAL_CPUS) != 0u) {
+            processorParts.push_back(QStringLiteral("%1 logical CPUs").arg(snapshot->processor.logical_cpu_count));
+        }
+        if ((snapshot->processor.valid_fields & DAK_PROCESSOR_FIELD_MEMORY) != 0u) {
+            const uint64_t totalMiB = snapshot->processor.memory_total_bytes / UINT64_C(1048576);
+            const uint64_t availableMiB = snapshot->processor.memory_available_bytes / UINT64_C(1048576);
+            processorParts.push_back(QStringLiteral("RAM %1/%2 MiB available").arg(availableMiB).arg(totalMiB));
+        }
+        if (!processorParts.isEmpty()) processorSummary = processorParts.join(QStringLiteral(" · "));
+    }
+    continuumStatus_->setText(
+        QStringLiteral("CONTINUUM / %1 · K3 DEPTH %2 · %3 FPS POLICY · %4")
+            .arg(layoutLabel_)
+            .arg(snapshot->layout.max_expanded_k3_depth)
+            .arg(snapshot->render_budget.target_frame_rate_hz)
+            .arg(processorSummary));
+
+    (void)dak_global_state_release(&view);
+    if (gridChanged && grid_ != nullptr) rebuildGrid();
 }
 
 void DesktopWindow::rebuildGrid()
@@ -189,7 +320,7 @@ void DesktopWindow::rebuildGrid()
         state->setObjectName(QStringLiteral("appState"));
         state->setWordWrap(true);
         auto *description = new QLabel(application.description, card);
-        description->setStyleSheet(QStringLiteral("color:#a1a1a1;"));
+        description->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
         description->setWordWrap(true);
         description->setMaximumHeight(42);
         auto *button = new QPushButton(application.launchable ? QStringLiteral("Открыть") : QStringLiteral("Подробнее"), card);
@@ -199,12 +330,12 @@ void DesktopWindow::rebuildGrid()
         cardLayout->addWidget(description, 1);
         cardLayout->addWidget(button);
         connect(button, &QPushButton::clicked, this, [this, id = application.id] { openApplication(id); });
-        grid_->addWidget(card, index / 4, index % 4);
+        grid_->addWidget(card, index / static_cast<int>(gridColumns_), index % static_cast<int>(gridColumns_));
         ++index;
         ++visible;
     }
-    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов")
-        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()));
+    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов · %4 columns")
+        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(gridColumns_));
 }
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
@@ -234,7 +365,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (!process) {
-        QMessageBox::warning(this, QStringLiteral("DuckOS · %1").arg(application.name), error);
+        QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(application.name), error);
         return;
     }
 
@@ -250,7 +381,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         });
         connect(process, &QProcess::errorOccurred, this, [this, process, name = application.name](QProcess::ProcessError) {
             if (process->state() == QProcess::NotRunning)
-                QMessageBox::warning(this, QStringLiteral("DuckOS"), QStringLiteral("%1: %2").arg(name, process->errorString()));
+                QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("%1: %2").arg(name, process->errorString()));
         });
     } else {
         showProcessOutput(application, process);

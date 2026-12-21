@@ -4,15 +4,15 @@
   "owner": "Ivan-VHS",
   "integration_host": "DAKOS",
   "checkout_strategy": "git-submodules",
-  "projects_root": "projects",
+  "projects_root": "ecosystem",
   "repositories": [
     {
       "id": "pytyliki",
       "repository": "Ivan-VHS/Pytyliki",
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
-      "path": "projects/pytyliki",
+      "path": "ecosystem/Pytyliki",
       "default_branch": "main",
-      "pinned_commit": "fb7c0922da7aa29283940e8295ece40e95ce5033",
+      "pinned_commit": "5b96e2f17959eb8a6c739bbe4b072a01873c6a55",
       "license": "MIT",
       "license_file": "LICENSE",
       "domain": "processor-systems",
@@ -29,15 +29,17 @@
       "optional_dependencies": [],
       "integration_status": "host-tool-package",
       "auto_build": false,
-      "auto_execute": false
+      "auto_execute": false,
+      "mirror_path": "federation/Pytyliki",
+      "mirror_pinned_commit": "c1112de22c6283b552b0c2dff16613b9d0f3d179"
     },
     {
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
       "url": "https://github.com/Ivan-VHS/Reaper.git",
-      "path": "projects/reaper",
+      "path": "ecosystem/Reaper",
       "default_branch": "main",
-      "pinned_commit": "e83f55760be63c216300b03c4eacdb8aba195cf8",
+      "pinned_commit": "bc6363aabd588c6216140fe0a40c11fc623a9544",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
@@ -58,15 +60,17 @@
       ],
       "integration_status": "native-workbench",
       "auto_build": false,
-      "auto_execute": false
+      "auto_execute": false,
+      "mirror_path": "federation/Reaper",
+      "mirror_pinned_commit": "bc6363aabd588c6216140fe0a40c11fc623a9544"
     },
     {
       "id": "oplague",
       "repository": "Ivan-VHS/OPlague",
       "url": "https://github.com/Ivan-VHS/OPlague.git",
-      "path": "projects/oplague",
+      "path": "ecosystem/OPlague",
       "default_branch": "main",
-      "pinned_commit": "b04346240171b9bfe7e723ae08db040cc0174c64",
+      "pinned_commit": "83e6396fde04eef7224bcfe38dd872086ce4d39c",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "device-and-driver-evidence",
@@ -84,15 +88,17 @@
       ],
       "integration_status": "source-pinned-only",
       "auto_build": false,
-      "auto_execute": false
+      "auto_execute": false,
+      "mirror_path": "federation/OPlague",
+      "mirror_pinned_commit": "83e6396fde04eef7224bcfe38dd872086ce4d39c"
     },
     {
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
-      "path": "projects/ventusample",
+      "path": "ecosystem/VentuSample",
       "default_branch": "main",
-      "pinned_commit": "8363c33138027856ac6cac4821b471e990caeace",
+      "pinned_commit": "307cfd4ba2257c960ca8a5009cfb3b427b8d84ee",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "audio-and-dsp",
@@ -110,7 +116,9 @@
       ],
       "integration_status": "source-pinned-only",
       "auto_build": false,
-      "auto_execute": false
+      "auto_execute": false,
+      "mirror_path": "federation/VentuSample",
+      "mirror_pinned_commit": "192943a7968b06b2dda696fea8488d39d12f8b1f"
     }
   ],
   "shared_rules": [
