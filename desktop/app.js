@@ -284,6 +284,12 @@ import * as ExperienceShell from "./experience-shell.js";
     'MEMENTO': 'Локальная рабочая станция задач, заметок, напоминаний и восстановления.',
     'SAM': 'Gatehouse: проверка политик pull request, планирование очередей и подтверждённые действия.',
     'Kungen': 'Цифровой учебник Kungen: kihon, kata, bunkai, kumite и аттестация.',
+    'Kavun': 'Фотогалерея и библиотека воспоминаний: альбомы, визуальный поиск и недеструктивная обработка.',
+    'Ka-bon': 'Локальный учёт доходов и расходов, категории, квитанции и планирование бюджета; финансовые действия не выполняются.',
+    'Gloverty': 'Автоматизация и жесты: правила if/then, триггеры, макросы и явные границы разрешений.',
+    'Po': 'Браузер и рабочее пространство веб-навигации: вертикальные вкладки, чтение и контроль разрешений сайтов.',
+    'Illidia': 'Игровая библиотека и DuckBridge: запуск совместимых игр зависит от установленных провайдеров и слоёв совместимости.',
+    'Unify': 'Связь устройств: аутентифицированное сопряжение, передача файлов и выборочная синхронизация.',
     'Профиль': 'Локальная учётная запись и настройки пользовательской сессии.',
     'Проект DAK': 'Архитектура и пользовательская оболочка DAK.'
   };
@@ -300,7 +306,71 @@ import * as ExperienceShell from "./experience-shell.js";
     Kungen: 'https://github.com/Ivan-VHS/Kungen'
   };
 
-  const coreServiceApps = new Set();
+  const coreServiceApps = new Set(['Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
+  const productThemes = {
+    Duck: 'mora',
+    Reaper: 'reaper',
+    Pytyliki: 'pytyliki',
+    OPlague: 'security',
+    VentuSample: 'ventusample',
+    Kaskad: 'kaskad',
+    Ynifed: 'ledger',
+    MEMENTO: 'memento',
+    SAM: 'sam',
+    Kungen: 'kungen',
+    Potreby: 'potreby',
+    Kavun: 'kavun',
+    'Ka-bon': 'finance',
+    Gloverty: 'automation',
+    Po: 'browser',
+    Illidia: 'gaming',
+    Unify: 'connectivity',
+    Sestem: 'mora',
+    SetupUP: 'mora',
+    ORGze: 'finance',
+    Abriganza: 'ledger',
+    Olaab: 'ventusample',
+    'Seu-Beu': 'security',
+    'Love-IL': 'kungen',
+    Poi: 'browser',
+    'Poi-2': 'kungen',
+    'Po-2': 'browser',
+    GameCharager: 'gaming',
+    EXEdotEXE: 'security',
+    'Red Sparrow / 赤雀': 'ventusample',
+    'Mora AI': 'automation',
+    Sentinel: 'security',
+    Restore: 'security',
+    Bridge: 'connectivity',
+    Control: 'mora',
+    Proof: 'ledger',
+    Continuity: 'security',
+    'Mora Boost': 'gaming',
+    'DAK Desktop': 'mora',
+    'Mora Commons': 'mora',
+    Jora: 'reaper',
+    'Beelzebub AV': 'security',
+    Klipot: 'security',
+    Cockos: 'ventusample',
+    CineForge: 'ventusample',
+    SAMBU: 'reaper',
+    ToolNG: 'mora',
+    ReaperCripple: 'reaper',
+    Kloz: 'mora',
+    CO: 'mora',
+    SaintSI: 'reaper',
+    NUN: 'mora',
+    NUNLauncher: 'mora',
+    'Fragile-Baby': 'kungen',
+    Luci: 'automation',
+    Hellduck: 'gaming',
+    BlopScore: 'gaming',
+    '9circ': 'mora',
+    'Jungelist-Massive': 'ventusample',
+    Weelzevul: 'security',
+    Potreby: 'potreby'
+  };
+
 
   function showToast(message) {
     toast.textContent = message;
@@ -318,6 +388,8 @@ import * as ExperienceShell from "./experience-shell.js";
     }
 
     const details = description || appDetails[name] || 'Локальное приложение DAK.';
+    const productTheme = productThemes[name] || 'mora';
+    appDialog.dataset.productTheme = productTheme;
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const isDuckEveryday = name === 'Duck Everyday';
