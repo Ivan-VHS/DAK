@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
                               QStringLiteral("dak-store"), QStringLiteral("reaper-terminal"),
                               QStringLiteral("workspaces"), QStringLiteral("expedition"),
                               QStringLiteral("system-monitor"), QStringLiteral("vhs-planet"),
-                              QStringLiteral("dak-cloud")}) {
+                              QStringLiteral("dak-cloud"), QStringLiteral("dak-settings")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
             return 3;
@@ -72,6 +72,7 @@ int main(int argc, char *argv[])
 
     const QMap<QString, QString> expectedActions{
         {QStringLiteral("dak-store"), QStringLiteral("app-catalog-v2")},
+        {QStringLiteral("dak-settings"), QStringLiteral("settings-v2")},
         {QStringLiteral("mora-commons"), QStringLiteral("app-catalog-v2")},
         {QStringLiteral("reaper-terminal"), QStringLiteral("terminal")},
         {QStringLiteral("workspaces"), QStringLiteral("workspaces")},
