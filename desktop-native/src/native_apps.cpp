@@ -3,7 +3,7 @@
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
 #include "file_workbench.hpp"
-#include "game_catalog.hpp"
+#include "virtualization_lab.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -69,8 +69,9 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
                       const QString &repositoryRoot, QWidget *parent)
 {
-    if (MoraV3Panels::open(action, appId, appName, parent)) return;
-    if (action == QStringLiteral("gaming-center")) {
+    if (action == QStringLiteral("virtualization-lab")) {
+        showVirtualizationLab(parent);
+    } else if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(parent);
     } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
         || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")

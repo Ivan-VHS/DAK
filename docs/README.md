@@ -1,5 +1,9 @@
 # DAK documentation
 
+## Virtualization and guest testing
+
+- [Virtualization Lab v1](VIRTUALIZATION_LAB_V1.md) — QEMU PC/ARM64 system guests, Android AVD startup, test-mode storage and host prerequisites.
+
 ## Executable implementation
 
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
