@@ -266,6 +266,23 @@ static bool write_all(int fd, const uint8_t *bytes, size_t size)
     return true;
 }
 
+static bool sync_parent_directory(const char *file_path)
+{
+    char directory[PATH_MAX];
+    const size_t length = strlen(file_path);
+    if (length == 0u || length >= sizeof(directory)) return false;
+    memcpy(directory, file_path, length + 1u);
+    char *separator = strrchr(directory, '/');
+    if (separator == NULL) return false;
+    if (separator == directory) separator[1] = '\0';
+    else *separator = '\0';
+    const int directory_fd = open(directory, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (directory_fd < 0) return false;
+    const bool synced = fsync(directory_fd) == 0;
+    (void)close(directory_fd);
+    return synced;
+}
+
 static bool save_mora_ai_model(struct duckos_server *server)
 {
     uint8_t wire[MORA_AI_WIRE_BYTES];
@@ -289,7 +306,7 @@ static bool save_mora_ai_model(struct duckos_server *server)
         (void)unlink(temporary_path);
         return false;
     }
-    return true;
+    return sync_parent_directory(server->mora_ai_model_path);
 }
 
 static bool load_mora_ai_model(struct duckos_server *server)
@@ -490,7 +507,7 @@ static int read_control_line(int fd, char *buffer, size_t capacity)
         used += received;
         if (newline != NULL) {
             const size_t line_size = (size_t)(newline - buffer);
-            if (line_size + 1u < capacity) {
+            if (line_size + 1u < capacity && used == line_size + 1u) {
                 buffer[line_size] = '\0';
                 return 0;
             }
@@ -615,7 +632,7 @@ static bool start_mora_control_socket(struct duckos_server *server)
     int written;
 
     if (runtime_directory == NULL || runtime_directory[0] != '/' ||
-        stat(runtime_directory, &info) != 0 || !S_ISDIR(info.st_mode) ||
+        lstat(runtime_directory, &info) != 0 || !S_ISDIR(info.st_mode) ||
         info.st_uid != getuid() || (info.st_mode & 0077) != 0u) return false;
 
     written = snprintf(server->mora_control_path, sizeof(server->mora_control_path),
