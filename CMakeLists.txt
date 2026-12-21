@@ -400,23 +400,74 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
 
-    add_executable(dak_arcade_dx_bridge_tests tests/test_arcade_bridge.c)
-    target_link_libraries(dak_arcade_dx_bridge_tests PRIVATE dak_arcade_dx_bridge)
-    set_target_properties(dak_arcade_dx_bridge_tests PROPERTIES
+    add_executable(dak_game_animation_tests tests/test_game_animation.c)
+    target_link_libraries(dak_game_animation_tests PRIVATE dak_game_engine)
+    set_target_properties(dak_game_animation_tests PROPERTIES
         C_STANDARD 17
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_arcade_dx_bridge_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_game_animation_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_arcade_dx_bridge_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_game_animation_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_arcade_dx_bridge_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_arcade_dx_bridge_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-arcade-dx-bridge COMMAND dak_arcade_dx_bridge_tests)
+    add_test(NAME dak-game-animation-stream COMMAND dak_game_animation_tests)
+
+    add_executable(dak_game_render_tests tests/test_game_render.c)
+    target_link_libraries(dak_game_render_tests PRIVATE dak_game_engine)
+    set_target_properties(dak_game_render_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_render_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_render_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_render_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_render_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-live-sprite-rendering COMMAND dak_game_render_tests)
+
+    if(CMAKE_CXX_COMPILER)
+        add_executable(potreby_animation_render_bridge_tests
+            projects/potreby/integration/potreby_dak_animation_bridge.cpp
+            projects/potreby/integration/tests/test_dak_animation_bridge.cpp
+        )
+        target_include_directories(potreby_animation_render_bridge_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/projects/potreby/integration
+        )
+        target_link_libraries(potreby_animation_render_bridge_tests PRIVATE dak_game_engine)
+        set_target_properties(potreby_animation_render_bridge_tests PROPERTIES
+            CXX_STANDARD 20
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(potreby_animation_render_bridge_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(potreby_animation_render_bridge_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(potreby_animation_render_bridge_tests PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(potreby_animation_render_bridge_tests PRIVATE
+                -fsanitize=address,undefined
+            )
+        endif()
+        add_test(NAME potreby-animation-render-bridge COMMAND potreby_animation_render_bridge_tests)
+    endif()
+
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)

@@ -12,23 +12,6 @@ The renderer contract is a backend-neutral, allocation-free preparation stage be
 
 All runtime buffers are caller-owned. The hot path does not allocate or lock. On `DAK_GAME_BUFFER_TOO_SMALL`, the report supplies required capacity values; grow buffers outside the frame loop.
 
-## Time-based animation timeline
-
-The existing immutable `DakGameAnimationClip` data is flattened once into a GPU-uploadable timeline catalog:
-
-- A clip table stores stable clip IDs, loop mode, total duration, frame/part ranges and cycle duration.
-- A frame table stores asset IDs, durations, palette IDs, support anchors, visual offsets, layer and animation phase.
-- A part table stores composite image components contiguously.
-- A timeline-entry table stores cumulative start ticks and global frame indices. Loop clips use the forward sequence; ping-pong clips use `0..n-1,n-2..1`, without repeating the endpoints.
-
-Each visible actor/track supplies only a clip index, a Q16.16 monotonic simulation-time start, a local-time offset, direction (+1 forward / -1 reverse), playback rate and world-time scale. The selected entry is a pure function of those values and the immutable timeline tables. The CPU resolver uses binary search and is the reference/fallback implementation; a capable graphics backend can evaluate the same table lookup from instance data in a vertex/compute shader. The table is not a claim that a GPU shader has already been integrated.
-
-To pause a track without resetting it, rebase the track at the current absolute simulation time and preserve its accumulated `local_time_offset_q16`, then set world-time scale to zero. When resuming or changing speed, rebase again with the resolved local time and the new scale. All tracks use the same monotonic Q16.16 time domain; gameplay remains on fixed authoritative simulation ticks.
-
-Once clips clamp on the final frame when moving forward or the first frame in reverse and expose a completed flag. Loop clips wrap in either direction by their full cycle duration. Ping-pong clips reverse at the endpoints without displaying endpoint frames twice; the track direction can also traverse the same cycle backwards. This allows thousands of objects to share one immutable clip while each receives a different start time or phase offset.
-
-The timeline is presentation data only. CPU simulation continues to own hitbox/hurtbox state, collision, damage, animation events that affect gameplay, root-motion acceptance and deterministic replay. The GPU may choose which raster frame is visible; it must never decide when a hit connects or when a gameplay event fires.
-
 ## Artifact-free asset rules
 
 - Frame and page tables are sorted by strictly increasing stable IDs. Frame rectangles are integer pixel rectangles; pivots are Q16.16 pixel values.
@@ -40,9 +23,15 @@ The timeline is presentation data only. CPU simulation continues to own hitbox/h
 - Transparent atlases store premultiplied-alpha pixels. RGB must be premultiplied before filtering and mip generation. Transparent blend modes are rejected against straight-alpha or opaque page declarations.
 - Missing/nonresident assets resolve to a resident fallback frame. Requested and resolved IDs plus a placeholder flag remain available for telemetry.
 
+## Potreby frame adapter
+
+`DakAnimationBridge::advanceAndPrepareRenderFrame` is the C++20 composition entry point: it advances the presentation pose from authoritative simulation ticks, respects a zero world-time scale during hitstop, expands the pose, resolves the immutable render catalog and produces sorted instance/batch arrays. Catalog validation remains a load/refresh operation.
+
+If output capacity is too small, the animation player has already advanced and `pose_out` contains that exact pose. Resize the caller-owned buffers outside the frame loop and retry `prepareRenderFrame` with the returned pose; never replay the same simulation ticks.
+
 ## Ordering and instancing
 
-The packet builder produces opaque, regular premultiplied-translucency and additive passes. All passes preserve authored layer order before state sorting. Within an opaque/additive layer, records are grouped by texture array, blend mode and sampler. Translucent records preserve layer order and are sorted far-to-near within a layer. Distinct layers of one texture array do not split a batch. Stable authored order and original input index are deterministic tie-breakers.
+The packet builder produces opaque, regular premultiplied-translucency and additive passes. All passes preserve authored layer order before state sorting. Within an opaque/additive layer, records are grouped by texture array, blend mode and sampler. Translucent records preserve layer order, sort far-to-near within a layer, and retain stable authored/source order at equal depth. Texture-set IDs must never reorder equal-depth transparent sprites: doing so changes source-over composition and can create visible colour fringes. Distinct layers of one texture array do not split a batch. Stable authored order and original input index are deterministic tie-breakers.
 
 A backend consumes a canonical quad plus `DakGameSpriteInstance` attributes: array layer, UV rectangle, size, transform, pivot/support anchor, tint, palette, blend, sampler and flags. For INDEX8 sets, the backend binds the matching integer/index texture format and the palette table selected by `palette_id`; it must fetch the index discretely before colour lookup. The camera/view-projection matrix is supplied by the platform backend. For the depth-tested path, the backend maps layer/depth to monotonic clip-space depth, enables depth test/write for opaque, then depth test without writes for premultiplied transparency.
 
@@ -50,4 +39,4 @@ A backend consumes a canonical quad plus `DakGameSpriteInstance` attributes: arr
 
 This is the CPU packet-builder/API contract, not yet a complete platform renderer. A real backend still must create the context, upload atlas pages and instance buffers, compile shaders, configure blend/sampler state, issue instanced draws, handle device loss and record GPU timings. Potreby's X11 presentation adapter must call this API for end-to-end live rendering.
 
-The new C tests cover time-based once/loop/ping-pong and reverse timeline building/resolution, paused/rebased tracks, composite timeline-frame expansion, atlas catalog validation, texture-array batching, indexed-palette filtering, layer-order preservation across texture sets, a 4,096-sprite single-batch workload, pixel-art filtering, premultiplied alpha validation, transparent sort order, UV edge isolation, fallback streaming and capacity reporting. Before merge, qualify with the repository's ASan/UBSan workflow and a backend screenshot suite containing nearest/linear/mip sampling, alpha fringes, flips, rotations, large batches and streaming misses. Record p50/p95/p99 CPU packet-build time, GPU draw time, batch/instance counts and frame pacing on the target GPU tiers; do not claim performance targets until measured.
+The new C tests cover composite pose expansion, atlas catalog validation, texture-array batching, indexed-palette filtering, layer-order preservation across texture sets, a 4,096-sprite single-batch workload, pixel-art filtering, premultiplied alpha validation, transparent sort order, UV edge isolation, fallback streaming and capacity reporting. Before merge, qualify with the repository's ASan/UBSan workflow and a backend screenshot suite containing nearest/linear/mip sampling, alpha fringes, flips, rotations, large batches and streaming misses. Record p50/p95/p99 CPU packet-build time, GPU draw time, batch/instance counts and frame pacing on the target GPU tiers; do not claim performance targets until measured.
