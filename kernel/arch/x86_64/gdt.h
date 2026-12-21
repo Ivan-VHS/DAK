@@ -6,7 +6,7 @@ extern "C" {
 #endif
 
 /* Installs one bootstrap CPU's owned GDT and TSS with dedicated IST stacks. */
-int dakos_x86_gdt_init(void);
+int DAK_x86_gdt_init(void);
 
 #ifdef __cplusplus
 }

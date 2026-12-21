@@ -1,0 +1,19 @@
+[Unit]
+Description=DuckOS Mora local web shell
+PartOf=duckos-session.target
+After=graphical-session-pre.target
+StartLimitIntervalSec=30
+StartLimitBurst=3
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -m http.server 8760 --bind 127.0.0.1 --directory /usr/share/duckos/mora
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=/usr/share/duckos/mora
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077

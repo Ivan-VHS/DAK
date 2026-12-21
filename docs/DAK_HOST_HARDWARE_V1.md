@@ -1,11 +1,8 @@
-# DAK Native Hardware Services v1
+# DAK Native Hardware Services v1 — historical contract
 
-**Owner:** DAK host-native desktop  
-**Implementation:** `desktop-native/src/native_hardware.*` and `native_hardware_panels.*`  
-**Runtime boundary:** user-mode Qt desktop process on the current host OS  
-**Policy:** read-only telemetry by default; state changes require an explicit user action and a platform privilege check
+**Status:** superseded by [DAK host hardware management v2](DAK_HOST_HARDWARE_V2.md).
 
-## Service map
+This v1 document described an earlier host-desktop milestone. Its product-wide inventory-only and package-management exclusions are no longer the current contract. The present Windows capabilities, operator permissions, transaction journal, recovery semantics and remaining limitations are documented in v2.
 
 | Service | Native provider | Implemented behavior | Boundary |
 |---|---|---|---|

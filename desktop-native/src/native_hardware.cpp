@@ -1,4 +1,5 @@
 #include "native_hardware.hpp"
+#include "device_change_policy.h"
 
 #include <algorithm>
 #include <array>
@@ -6,6 +7,7 @@
 #include <cmath>
 #include <cstring>
 #include <cwctype>
+#include <cctype>
 #include <limits>
 #include <iterator>
 #include <cstdint>
@@ -24,6 +26,7 @@
 #include <shellapi.h>
 #include <dinput.h>
 #include <pdh.h>
+#include <pdhmsg.h>
 #include <dxgi1_4.h>
 #include <xinput.h>
 #include <mmdeviceapi.h>
@@ -293,11 +296,51 @@ bool controller_description(const std::wstring& description)
            value.find(L"dualsense") != std::wstring::npos;
 }
 
-bool safe_driver_class(const std::wstring& device_class, const std::wstring& description)
+bool starts_with(const std::wstring& value, const wchar_t* prefix)
 {
-    if (device_class == L"MEDIA" || device_class == L"Bluetooth" ||
-        device_class == L"Image") return true;
-    return device_class == L"HIDClass" && controller_description(description);
+    const std::wstring expected(prefix);
+    return value.size() >= expected.size() &&
+        std::equal(expected.begin(), expected.end(), value.begin());
+}
+
+bool safe_driver_class(const std::wstring& device_class,
+                       const std::wstring& description,
+                       const std::wstring& instance_id)
+{
+    std::wstring normalized_class = device_class;
+    std::wstring normalized_description = description;
+    std::wstring normalized_instance = instance_id;
+    const auto lowercase = [](std::wstring& value) {
+        std::transform(value.begin(), value.end(), value.begin(), ::towlower);
+    };
+    lowercase(normalized_class);
+    lowercase(normalized_description);
+    lowercase(normalized_instance);
+
+    if (normalized_class == L"hidclass") {
+        const bool critical_input =
+            normalized_description.find(L"keyboard") != std::wstring::npos ||
+            normalized_description.find(L"mouse") != std::wstring::npos ||
+            normalized_description.find(L"consumer control") != std::wstring::npos ||
+            normalized_description.find(L"system control") != std::wstring::npos;
+        return !critical_input && controller_description(description);
+    }
+    if (normalized_class == L"media")
+        return starts_with(normalized_instance, L"usb\\vid_") &&
+            normalized_description.find(L"usb audio") != std::wstring::npos;
+    if (normalized_class == L"image") {
+        const bool camera = normalized_description.find(L"camera") != std::wstring::npos ||
+            normalized_description.find(L"webcam") != std::wstring::npos;
+        return camera && starts_with(normalized_instance, L"usb\\vid_");
+    }
+    if (normalized_class == L"bluetooth") {
+        const bool controller = controller_description(description);
+        const bool external_controller =
+            starts_with(normalized_instance, L"bthenum\\") ||
+            starts_with(normalized_instance, L"bthledevice\\");
+        return controller && external_controller;
+    }
+    return false;
 }
 
 bool is_elevated_admin()
@@ -513,7 +556,7 @@ struct PdhCounter {
         if (query) PdhCloseQuery(query);
     }
 
-    double sample()
+    double sample(const std::wstring& required_instance_text = {})
     {
         if (!available || !initialized) return -1.0;
         if (PdhCollectQueryData(query) != ERROR_SUCCESS) return -1.0;
@@ -528,9 +571,16 @@ struct PdhCounter {
         status = PdhGetFormattedCounterArrayW(counter, PDH_FMT_DOUBLE,
             &bytes, &items, values);
         if (status != ERROR_SUCCESS || items == 0) return -1.0;
+        std::wstring filter = required_instance_text;
+        std::transform(filter.begin(), filter.end(), filter.begin(), ::towlower);
         double maximum = -1.0;
         for (DWORD i = 0; i < items; ++i) {
             if (values[i].FmtValue.CStatus != ERROR_SUCCESS) continue;
+            if (!filter.empty()) {
+                std::wstring instance = values[i].szName != nullptr ? values[i].szName : L"";
+                std::transform(instance.begin(), instance.end(), instance.begin(), ::towlower);
+                if (instance.find(filter) == std::wstring::npos) continue;
+            }
             if (std::isfinite(values[i].FmtValue.doubleValue))
                 maximum = std::max(maximum, values[i].FmtValue.doubleValue);
         }
@@ -838,7 +888,9 @@ ComputeSample sample_compute_devices()
     sample.supported = true;
     auto& counters = pdh_state();
     sample.gpu_engine_percent = counters.gpu.sample();
-    sample.npu_engine_percent = counters.npu.sample();
+    sample.npu_engine_percent = counters.gpu.sample(L"engtype_npu");
+    if (sample.npu_engine_percent < 0.0)
+        sample.npu_engine_percent = counters.npu.sample();
     sample.gpu_counter_available = sample.gpu_engine_percent >= 0.0;
     sample.npu_counter_available = sample.npu_engine_percent >= 0.0;
 
@@ -873,6 +925,7 @@ ComputeSample sample_compute_devices()
                 sample.shared_video_bytes = adapter_sample.shared_process_bytes;
             }
             sample.adapters.push_back(std::move(adapter_sample));
+            if (sample.adapters.size() >= 32u) break;
         }
     }
     auto& nvml = nvidia_nvml_state();
@@ -881,8 +934,14 @@ ComputeSample sample_compute_devices()
 
     if (!sample.gpu_counter_available && sample.dedicated_video_budget_bytes == 0)
         sample.detail = "Windows GPU engine counters and DXGI adapter telemetry are unavailable.";
-    else if (!sample.npu_counter_available)
-        sample.detail = "No NPU Engine performance counter is exposed by the current Windows build/driver. NPU utilization is unknown, not zero.";
+    if (!sample.npu_counter_available) {
+        if (!sample.detail.empty()) sample.detail += " ";
+        sample.detail += "No NPU engine counter is exposed by the current Windows build/driver; NPU utilization is unknown, not zero.";
+    }
+    if (!sample.nvml_available) {
+        if (!sample.detail.empty()) sample.detail += " ";
+        sample.detail += "Optional NVIDIA NVML telemetry is unavailable; DXGI/PDH readings remain active where supported.";
+    }
 #else
     sample.detail = "Live GPU/NPU monitoring is currently implemented through Windows DXGI/PDH adapters.";
 #endif
@@ -895,15 +954,17 @@ std::vector<DriverDevice> list_manageable_drivers()
 #ifdef _WIN32
     HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
     if (set == INVALID_HANDLE_VALUE) return result;
+    const bool elevated = is_elevated_admin();
     for (DWORD index = 0; index < 4096; ++index) {
         SP_DEVINFO_DATA device{};
         device.cbSize = sizeof(device);
         if (!SetupDiEnumDeviceInfo(set, index, &device)) break;
         const auto description = device_property(set, device, SPDRP_DEVICEDESC);
         const auto device_class = device_property(set, device, SPDRP_CLASS);
-        if (!safe_driver_class(device_class, description)) continue;
+        /* Class policy is evaluated after the instance ID is resolved by SetupAPI. */
         std::vector<wchar_t> id(2048, L'\0');
         if (!SetupDiGetDeviceInstanceIdW(set, &device, id.data(), static_cast<DWORD>(id.size()), nullptr)) continue;
+        if (!safe_driver_class(device_class, description, id.data())) continue;
         DriverDevice row;
         row.instance_id = utf8(id.data());
         row.description = utf8(description);
@@ -915,7 +976,8 @@ std::vector<DriverDevice> list_manageable_drivers()
             row.started = (status & DN_STARTED) != 0;
             row.has_problem = (status & DN_HAS_PROBLEM) != 0 || problem != 0;
         }
-        row.state_change_allowed = true;
+        row.state_change_allowed = dak_device_change_available(
+            1, row.instance_id.empty() ? 0 : 1, elevated ? 1 : 0) != 0;
         HKEY driver_key = SetupDiOpenDevRegKey(set, &device, DICS_FLAG_GLOBAL, 0, DIREG_DRV, KEY_READ);
         if (driver_key != INVALID_HANDLE_VALUE) {
             wchar_t version[128]{};
@@ -940,7 +1002,12 @@ OperationResult set_driver_device_enabled(const std::string& instance_id,
     if (instance_id.empty()) return {false, "A device instance ID is required."};
     if (!operator_confirmed) return {false, "The device state change was not confirmed."};
 #ifdef _WIN32
-    if (!is_elevated_admin()) return {false, "Changing device state requires an elevated administrator session."};
+    const dak_device_change_denial admission = dak_device_change_check(
+        1, 1, is_elevated_admin() ? 1 : 0, 1);
+    if (admission == DAK_DEVICE_CHANGE_DENY_NOT_ELEVATED)
+        return {false, "Changing device state requires an elevated administrator session."};
+    if (admission != DAK_DEVICE_CHANGE_ALLOW)
+        return {false, "The device change request was rejected by the admission policy."};
     auto wanted = wide(instance_id);
     HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
     if (set == INVALID_HANDLE_VALUE) return {false, "Windows Device Manager enumeration failed."};
@@ -954,7 +1021,7 @@ OperationResult set_driver_device_enabled(const std::string& instance_id,
         if (wanted != id.data()) continue;
         const auto description = device_property(set, device, SPDRP_DEVICEDESC);
         const auto device_class = device_property(set, device, SPDRP_CLASS);
-        if (!safe_driver_class(device_class, description)) break;
+        if (!safe_driver_class(device_class, description, id.data())) break;
         SP_PROPCHANGE_PARAMS parameters{};
         parameters.ClassInstallHeader.cbSize = sizeof(SP_CLASSINSTALL_HEADER);
         parameters.ClassInstallHeader.InstallFunction = DIF_PROPERTYCHANGE;

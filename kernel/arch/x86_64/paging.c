@@ -9,6 +9,7 @@ typedef struct duckos_x86_paging_context {
 } duckos_x86_paging_context;
 
 static duckos_x86_paging_context active_context;
+static duckos_page_table_space *active_page_tables;
 static int nx_enabled;
 
 static uint64_t allocate_frame(void *opaque) {
@@ -25,7 +26,7 @@ static uint64_t allocate_frame(void *opaque) {
 static void release_frame(void *opaque, uint64_t physical_address) {
     duckos_x86_paging_context *context = (duckos_x86_paging_context *)opaque;
     if (context == NULL || context->frames == NULL) return;
-    (void)duckos_frame_allocator_release(context->frames, physical_address);
+    (void)duckos_frame_allocator_release(context->frames, physical_address, 1u);
 }
 
 static uint64_t *map_physical_page(void *opaque, uint64_t physical_address) {
@@ -117,7 +118,6 @@ int duckos_x86_paging_takeover(
 ) {
     uint64_t cr4 = 0u;
     __asm__ volatile ("mov %%cr4, %0" : "=r"(cr4));
-    if ((cr4 & (UINT64_C(1) << 12u)) != 0u) return 0; /* Five-level paging is not enabled yet. */
     if (space == NULL || frames == NULL ||
         hhdm_offset > (uint64_t)UINTPTR_MAX) {
         return 0;
@@ -140,8 +140,10 @@ int duckos_x86_paging_takeover(
         ((UINT64_C(1) << physical_bits) - 1u) & ~UINT64_C(0xfff);
     const uint64_t source_root = duckos_x86_paging_read_cr3() & physical_mask;
 
-    if (duckos_page_table_clone(
-            space, source_root, physical_bits, nx_enabled, &ops
+    const uint8_t levels =
+        (cr4 & (UINT64_C(1) << 12u)) != 0u ? 5u : 4u;
+    if (duckos_page_table_clone_levels(
+            space, source_root, physical_bits, nx_enabled, levels, &ops
         ) != DUCKOS_PAGE_TABLE_OK) {
         return 0;
     }
@@ -151,10 +153,38 @@ int duckos_x86_paging_takeover(
     cr0 |= UINT64_C(1) << 16u; /* CR0.WP: supervisor writes honor read-only mappings. */
     __asm__ volatile ("mov %0, %%cr0" : : "r"(cr0) : "memory");
 
-    const uint64_t new_cr3 = space->root_physical;
-    __asm__ volatile ("mov %0, %%cr3" : : "r"(new_cr3) : "memory");
+    return duckos_x86_paging_activate_space(space);
+}
+
+int duckos_x86_paging_activate_space(duckos_page_table_space *space) {
+    uint64_t cr4;
+    uint64_t current_cr3;
+
+    if (space == NULL || space->root_physical == 0u ||
+        (space->root_physical & (DUCKOS_PAGE_TABLE_PAGE_SIZE - 1u)) != 0u) {
+        return 0;
+    }
+    __asm__ volatile ("mov %%cr4, %0" : "=r"(cr4));
+    if ((cr4 & (UINT64_C(1) << 12u)) != 0u) return 0;
+    if (space->active != 0u && active_page_tables != space) return 0;
+
+    current_cr3 = duckos_x86_paging_read_cr3() &
+        space->physical_address_mask;
+    if (active_page_tables == space && current_cr3 == space->root_physical)
+        return 1;
+
+    /*
+     * All cloned address spaces share only supervisor-only kernel PML4
+     * subtrees; user PML4 slots and all user mappings are private. Writing
+     * CR3 flushes non-global translations. Shared global kernel mappings are
+     * identical in every address space, so they remain valid.
+     */
+    __asm__ volatile ("mov %0, %%cr3" : : "r"(space->root_physical) : "memory");
+    if (active_page_tables != NULL) active_page_tables->active = 0u;
     space->active = 1u;
-    return duckos_x86_paging_read_cr3() == new_cr3;
+    active_page_tables = space;
+    return (duckos_x86_paging_read_cr3() & space->physical_address_mask) ==
+        space->root_physical;
 }
 
 int duckos_x86_paging_protect_range(

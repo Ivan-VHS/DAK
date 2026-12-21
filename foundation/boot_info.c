@@ -26,7 +26,7 @@ static int memory_type_valid(uint32_t type) {
 
 
 static int range_covered_by_type(
-    const dakos_memory_region *regions,
+    const DAK_memory_region *regions,
     size_t region_count,
     uint64_t begin,
     uint64_t end,
@@ -35,7 +35,7 @@ static int range_covered_by_type(
     uint64_t cursor = begin;
 
     for (size_t index = 0u; index < region_count; ++index) {
-        const dakos_memory_region *region = &regions[index];
+        const DAK_memory_region *region = &regions[index];
         uint64_t region_end;
 
         if (region->type != expected_type) continue;
@@ -49,7 +49,7 @@ static int range_covered_by_type(
     return 0;
 }
 
-static int validate_framebuffer(const dakos_boot_info_v1 *info) {
+static int validate_framebuffer(const DAK_boot_info_v1 *info) {
     const int any_field =
         info->framebuffer_phys_base != 0u ||
         info->framebuffer_size != 0u ||
@@ -90,9 +90,9 @@ static int validate_framebuffer(const dakos_boot_info_v1 *info) {
     );
 }
 
-dakos_boot_info_status dakos_boot_info_validate(
-    const dakos_boot_info_v1 *info,
-    const dakos_memory_region *regions,
+dak_boot_info_status dak_boot_info_validate(
+    const dak_boot_info_v1 *info,
+    const dak_memory_region *regions,
     size_t region_count
 ) {
     uint64_t kernel_end;
@@ -106,6 +106,9 @@ dakos_boot_info_status dakos_boot_info_validate(
     if (info->struct_size < (uint32_t)sizeof(*info) ||
         info->version != DAK_BOOT_INFO_VERSION) {
         return DAK_BOOT_INFO_UNSUPPORTED_VERSION;
+    }
+    if (info->reserved != 0u) {
+        return DAK_BOOT_INFO_INVALID_RESERVED_FIELDS;
     }
     if (info->memory_region_count != region_count ||
         region_count == 0u ||
@@ -128,7 +131,7 @@ dakos_boot_info_status dakos_boot_info_validate(
     }
 
     for (size_t index = 0u; index < region_count; ++index) {
-        const dakos_memory_region *region = &regions[index];
+        const DAK_memory_region *region = &regions[index];
         uint64_t current_end;
 
         if (region->length == 0u ||
@@ -181,7 +184,7 @@ dakos_boot_info_status dakos_boot_info_validate(
     return DAK_BOOT_INFO_OK;
 }
 
-const char *dakos_boot_info_status_name(dakos_boot_info_status status) {
+const char *dak_boot_info_status_name(dak_boot_info_status status) {
     switch (status) {
         case DAK_BOOT_INFO_OK: return "ok";
         case DAK_BOOT_INFO_INVALID_ARGUMENT: return "invalid argument";
@@ -194,18 +197,19 @@ const char *dakos_boot_info_status_name(dakos_boot_info_status status) {
         case DAK_BOOT_INFO_KERNEL_NOT_RESERVED: return "kernel range is not reserved";
         case DAK_BOOT_INFO_INITRAMFS_NOT_RESERVED: return "initramfs range is not reserved";
         case DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO: return "framebuffer range is not MMIO";
+        case DAK_BOOT_INFO_INVALID_RESERVED_FIELDS: return "reserved boot-info fields must be zero";
         default: return "unknown boot-info status";
     }
 }
 
-duckos_boot_info_status duckos_boot_info_validate(
-    const duckos_boot_info_v1 *info,
-    const duckos_memory_region *regions,
+DAK_boot_info_status DAK_boot_info_validate(
+    const DAK_boot_info_v1 *info,
+    const DAK_memory_region *regions,
     size_t region_count
 ) {
     return dak_boot_info_validate(info, regions, region_count);
 }
 
-const char *duckos_boot_info_status_name(duckos_boot_info_status status) {
+const char *DAK_boot_info_status_name(DAK_boot_info_status status) {
     return dak_boot_info_status_name(status);
 }
