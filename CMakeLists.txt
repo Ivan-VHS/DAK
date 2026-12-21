@@ -566,25 +566,22 @@ else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-# DAK-owned bounded Reaper neuro-hardware functions (pure user-space analysis).
-add_library(dak_neuro_hardware STATIC
-    src/neuro_hardware.c
-    include/dak/neuro/hardware.h
+# Host-testable system-wide hardware telemetry and resource policy (C11).
+add_library(dak_system_fabric STATIC
+    native/system_fabric/system_fabric.c
 )
-target_include_directories(dak_neuro_hardware PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-set_target_properties(dak_neuro_hardware PROPERTIES
-    C_STANDARD 17
+target_include_directories(dak_system_fabric PUBLIC
+    native/system_fabric/include
+)
+set_target_properties(dak_system_fabric PROPERTIES
+    C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_neuro_hardware PRIVATE /W4 /sdl)
+    target_compile_options(dak_system_fabric PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_neuro_hardware PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_neuro_hardware PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_neuro_hardware INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_system_fabric PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 # Kavun similar-image search policy and remote-candidate validation core.
@@ -871,6 +868,22 @@ if(BUILD_TESTING)
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+    add_executable(dak_system_fabric_tests
+        native/system_fabric/tests/test_system_fabric.c
+    )
+    target_link_libraries(dak_system_fabric_tests PRIVATE dak_system_fabric)
+    set_target_properties(dak_system_fabric_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_system_fabric_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-system-fabric-contracts COMMAND dak_system_fabric_tests)
+
 
     add_executable(dak_neuro_hardware_tests tests/test_neuro_hardware.c)
     target_link_libraries(dak_neuro_hardware_tests PRIVATE dak_neuro_hardware)
