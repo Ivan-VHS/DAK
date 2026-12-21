@@ -15,7 +15,12 @@ struct ApplicationInfo {
     QString launchKind;
     QString target;
     QString workingDirectory;
-    QString sourceRepository;
+    QString packageRoot;
+    QString packageVersion;
+    QString packageRepository;
+    QString packageTarget;
+    QString packageSha256;
+    bool installedPackage = false;
     QStringList arguments;
     QStringList pythonArguments;
     bool launchable = false;
@@ -36,5 +41,5 @@ private:
     QVector<ApplicationInfo> applications_;
     bool addBuiltIns(const QJsonObject &mora, const QJsonObject &preinstalled, QString *error);
     bool addWorkbenches(const QJsonObject &workbenches, const QJsonObject &launchers, QString *error);
-    bool addExternalWorkbenches(const QJsonObject &externalWorkbenches, QString *error);
+    bool addInstalledPackages(QString *error);
 };

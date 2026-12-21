@@ -212,34 +212,7 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-
-# Shared, bounded C11 policy core for Mora's experimental innovation panels.
-add_library(dak-mora-innovation-core STATIC
-    ../native/mora/innovation_core.c
-    ../native/mora/innovation_core.h
-)
-target_include_directories(dak-mora-innovation-core PUBLIC ../native/mora)
-set_target_properties(dak-mora-innovation-core PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak-mora-innovation-core PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak-mora-innovation-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-add_library(dak-mora-chrono-vault STATIC
-    src/chrono_vault.cpp
-    src/chrono_vault.hpp
-)
-target_include_directories(dak-mora-chrono-vault PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(dak-mora-chrono-vault PUBLIC dak-mora-innovation-core Qt6::Core)
-
-add_executable(duckos-desktop WIN32
-    ../foundation/desktop_preferences.c
-    ../foundation/desktop_preferences.h
+set(DAK_DESKTOP_SOURCES
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -255,7 +228,17 @@ add_executable(duckos-desktop WIN32
     src/virtualization_lab.cpp
     src/virtualization_lab.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-virtualization-core Qt6::Widgets Qt6::Concurrent)
+if(APPLE)
+    add_executable(duckos-desktop MACOSX_BUNDLE ${DAK_DESKTOP_SOURCES})
+    set_target_properties(duckos-desktop PROPERTIES
+        MACOSX_BUNDLE_BUNDLE_NAME "DAK Desktop"
+        MACOSX_BUNDLE_BUNDLE_IDENTIFIER "com.ivan-vhs.dak.desktop"
+        OUTPUT_NAME "duckos-desktop"
+    )
+else()
+    add_executable(duckos-desktop WIN32 ${DAK_DESKTOP_SOURCES})
+endif()
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"

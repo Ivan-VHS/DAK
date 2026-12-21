@@ -926,6 +926,60 @@ void DesktopWindow::refreshContinuumContext()
     }
     continuumStatus_->setText(summary);
     (void)dak_global_state_release(&view);
+    if (gridChanged && grid_ != nullptr) rebuildGrid();
+}
+
+void DesktopWindow::rebuildGrid()
+{
+    while (QLayoutItem *item = grid_->takeAt(0)) {
+        if (QWidget *widget = item->widget()) widget->deleteLater();
+        delete item;
+    }
+    const QString query = search_->text().trimmed().toCaseFolded();
+    const QString selectedCategory = category_->currentText();
+    int visible = 0;
+    int index = 0;
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        if (selectedCategory != QStringLiteral("Все приложения") && application.category != selectedCategory) continue;
+        if (!query.isEmpty() && !application.name.toCaseFolded().contains(query)
+            && !application.id.toCaseFolded().contains(query)
+            && !application.description.toCaseFolded().contains(query)) continue;
+
+        auto *card = new QFrame(gridHost_);
+        card->setObjectName(QStringLiteral("appCard"));
+        card->setStyleSheet(cardStyle());
+        auto *cardLayout = new QVBoxLayout(card);
+        cardLayout->setContentsMargins(14, 12, 14, 12);
+        auto *name = new QLabel(application.name, card);
+        name->setObjectName(QStringLiteral("appName"));
+        auto *state = new QLabel(statusText(application), card);
+        state->setObjectName(QStringLiteral("appState"));
+        state->setWordWrap(true);
+        auto *description = new QLabel(application.description, card);
+        description->setStyleSheet(QStringLiteral("color:#D4D4D4;"));
+        description->setWordWrap(true);
+        description->setMaximumHeight(42);
+        auto *button = new QPushButton(application.launchable ? QStringLiteral("Открыть") : QStringLiteral("Подробнее"), card);
+        button->setObjectName(QStringLiteral("launchButton"));
+        cardLayout->addWidget(name);
+        cardLayout->addWidget(state);
+        cardLayout->addWidget(description, 1);
+        cardLayout->addWidget(button);
+        connect(button, &QPushButton::clicked, this, [this, id = application.id] { openApplication(id); });
+        grid_->addWidget(card, index / static_cast<int>(gridColumns_), index % static_cast<int>(gridColumns_));
+        ++index;
+        ++visible;
+    }
+    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 подключаемых процессов · %4 columns")
+        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(gridColumns_));
+}
+
+QString DesktopWindow::statusText(const ApplicationInfo &application) const
+{
+    if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
+    if (application.installedPackage) return QStringLiteral("INSTALLED · VERIFIED · %1").arg(application.packageVersion);
+    if (application.launchable) return QStringLiteral("READY · подключённый процесс");
+    return QStringLiteral("NOT PORTED · спецификация / прототип");
 }
 
 void DesktopWindow::openApplication(const QString &id)
@@ -949,6 +1003,18 @@ void DesktopWindow::openApplication(const QString &id)
 
 void DesktopWindow::launchProcess(const ApplicationInfo &application)
 {
+    if (application.installedPackage) {
+        const QString details = QStringLiteral(
+            "Запустить %1 версии %2?\n\nИздатель: %3\nЦелевая платформа: %4\nSHA-256: %5\n\n"
+            "Программа будет запущена с правами текущего пользователя без shell и без повышения привилегий.")
+            .arg(application.name, application.packageVersion, application.packageRepository,
+                 application.packageTarget, application.packageSha256);
+        if (QMessageBox::question(this, QStringLiteral("DAK · Подтверждение запуска"),
+                                  details, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
+            != QMessageBox::Yes) {
+            return;
+        }
+    }
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (process == nullptr) {
@@ -957,9 +1023,9 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         return;
     }
 
-    bool guiProcess = application.id == QStringLiteral("ventusample-workbench")
-        || application.id == QStringLiteral("oplague-workbench")
-        || application.id == QStringLiteral("reaper-workbench");
+    bool guiProcess = application.installedPackage
+        || application.id == QStringLiteral("ventusample-workbench")
+        || application.id == QStringLiteral("oplague-workbench");
 #ifdef Q_OS_WIN
     guiProcess = guiProcess || application.id == QStringLiteral("pytyliki-workbench");
 #endif
