@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Adapt the ten supplied Mora v3 screens to the existing DAK desktop shell. The suite is an additive adapter over the existing `mora/apps.json` catalogue; it does not create a second identity for Kavun or Settings. `desktop/system-apps.json` contains the ten-screen presentation extension, while `canonical_id` points to the existing Mora identity where one already exists.
+Adapt the ten supplied Mora v3 screens to the existing DAK desktop shell. The suite is an additive adapter over the existing `mora/apps.json` catalogue; it does not create a second identity for Kavun or Settings. The native Qt launcher reads the extension, merges new entries and retargets the two canonical records to their browser presentation adapters. `desktop/system-apps.json` contains the ten-screen presentation extension, while `canonical_id` points to the existing Mora identity where one already exists.
 
 The visual treatment follows DAK's Imperial Noir / White / Gold palette (`#FFD700`), responsive geometry tokens and Industrial Glass interaction contract. Opaque fallbacks, readable text, visible focus, 44px controls and reduced motion take priority over blur or motion.
 

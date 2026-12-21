@@ -43,6 +43,6 @@
       "node --test tests/mora-system-app-suite.test.mjs",
       "cmake configure/build of dak_mora_app_catalog_tests and ctest -R dak-mora-app-catalog"
     ],
-    "status": "committed; CI pending"
+    "status": "committed; native extension integration added; GitHub Actions pending"
   }
 }
