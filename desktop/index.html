@@ -3,26 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071321">
-  <meta name="description" content="DAK — рабочая оболочка и системная среда Ivan-VHS">
-  <title>DAK · Desktop</title>
+  <meta name="theme-color" content="#0A0A0A">
+  <meta name="description" content="DAK — Mora desktop shell for the native operating-system foundation">
+  <title>DAK · Mora Desktop</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="shell-ux.css">
+  <link rel="stylesheet" href="uiux-v2.css">
+  <link rel="stylesheet" href="ivhs-identity.css">
+  <link rel="stylesheet" href="../design-system/ui-resolution-layout-v2.css">
+  <link rel="stylesheet" href="system-apps.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
 
-  <div class="app-shell" id="shell" data-theme="dark">
+  <div class="app-shell" id="shell" data-theme="light" data-concept-family="origami">
     <header class="topbar">
       <a class="brand" href="#" aria-label="DAK home">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" role="img">
-            <path d="M10 25c2-8 9-13 18-12 3 0 6 2 8 4l7 1-5 5c0 8-6 14-15 14-7 0-12-4-13-12Z" fill="currentColor"/>
-            <path d="m31 18 8 1-6 4" fill="#f4b85d"/>
-            <circle cx="28" cy="20" r="1.7" fill="#061322"/>
-            <path d="M16 31c4 3 9 3 13 0" fill="none" stroke="#061322" stroke-width="2" stroke-linecap="round"/>
-          </svg>
+          <svg viewBox="0 0 48 48" role="img" aria-label="DAK mark">
+  <path d="M8 8h15c11 0 18 6 18 16S34 40 23 40H8V8Z" fill="none" stroke="#FFE600" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M17 16h7c5 0 8 3 8 8s-3 8-8 8h-7" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="square"/>
+</svg>
         </span>
         <span>DAK</span>
         <span class="brand-channel">STUDIO</span>
@@ -39,7 +41,16 @@
         <button class="icon-button search-trigger" id="searchTrigger" aria-label="Открыть поиск" title="Поиск · Ctrl K">
           <span>⌕</span><kbd>Ctrl K</kbd>
         </button>
+        <button class="icon-button history-button" id="undoAction" aria-label="Отменить действие" title="Отменить · Ctrl+Z" disabled>↶</button>
+        <button class="icon-button history-button" id="redoAction" aria-label="Повторить действие" title="Повторить · Ctrl+Shift+Z" disabled>↷</button>
+        <button class="icon-button shell-utility" id="intentTrigger" aria-label="Сформировать план действий" title="План намерения">✧</button>
+        <button class="icon-button shell-utility" id="snapshotTrigger" aria-label="Сохранить снимок рабочего состояния" title="Снимок состояния">◫</button>
+        <button class="icon-button shell-utility" id="restoreSnapshotTrigger" aria-label="Восстановить снимок рабочего состояния" title="Восстановить снимок" disabled>⤺</button>
+        <button class="icon-button shell-utility" id="privacyTrigger" aria-label="Проверить декларации потоков данных" title="Приватность">◎</button>
         <button class="icon-button" id="themeToggle" aria-label="Переключить тему" title="Тема">◐</button>
+        <label class="wallpaper-picker" for="wallpaperSelect"><span>Обои</span><select id="wallpaperSelect" aria-label="Обои рабочего стола">
+<option value="quiet-orbit" selected>Тихая орбита</option><option value="soft-eclipse">Мягкое затмение</option><option value="asteroid-survey">Карта астероидов</option><option value="deep-field">Глубокое поле</option><option value="monolith-geometry">Геометрия монолита</option><option value="lunar-contours">Лунные контуры</option><option value="binary-horizon">Двойной горизонт</option><option value="navigation-mesh">Навигационная сетка</option><option value="signal-circuit">Тихая схема</option><option value="nebula-drift">Туманность</option><option value="solar-compass">Солнечный компас</option><option value="dark-matter">Тёмная материя</option>
+</select></label>
         <button class="icon-button" id="notificationsTrigger" aria-label="Показать уведомления" title="Уведомления">
           ♧<span class="notification-dot"></span>
         </button>
@@ -61,11 +72,12 @@
         <button class="nav-item" data-app="Файлы" data-description="Файловые пространства и последние документы">
           <span class="nav-icon">▤</span><span>Файлы</span>
         </button>
+        <button class="nav-item" data-app="Moi" data-description="Moi — виртуальная примерочная с ручным и локальным AI-режимом"><span class="nav-icon">◧</span><span>Moi</span><span class="nav-count">AI</span></button>
         <button class="nav-item" data-app="Новости" data-description="Вечерний курьер — актуальные публикации из открытых RSS/Atom-источников">
           <span class="nav-icon">▤</span><span>Новости</span><span class="nav-count">LIVE</span>
         </button>
         <button class="nav-item" data-app="Приложения" data-description="Каталог приложений федерации Ivan-VHS">
-          <span class="nav-icon">▦</span><span>Приложения</span><span class="nav-count">4</span>
+          <span class="nav-icon">▦</span><span>Приложения</span><span class="nav-count">9</span>
         </button>
         <button class="nav-item" data-app="Система" data-description="Состояние системы и диагностические инструменты">
           <span class="nav-icon">◈</span><span>Система</span>
@@ -73,6 +85,25 @@
         <button class="nav-item" data-app="Настройки" data-description="Внешний вид, доступность и поведение оболочки">
           <span class="nav-icon">⚙</span><span>Настройки</span>
         </button>
+        <a class="nav-item mora-spatial-link" href="mora-spatial/index.html" aria-label="Открыть лабораторию пространственных форм MORA">
+          <span class="nav-icon">✧</span><span>Пространственные формы</span><span class="nav-count">10</span>
+        </a>
+        <a class="nav-item foundry-nav-link" id="foundryLaunch" href="../tools/ui-foundry/" aria-label="Открыть UI Foundry">
+          <span class="nav-icon">✦</span><span>UI Foundry</span><span class="nav-count">LAB</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-heading sidebar-heading-spaced">ПРИЛОЖЕНИЯ MORA</div>
+      <nav class="main-nav mora-system-nav" aria-label="Системные приложения Mora">
+        <button class="nav-item" data-app="DAK Store" data-description="Каталог приложений и очередь запросов"><span class="nav-icon">▦</span><span>DAK Store</span></button>
+        <button class="nav-item" data-app="Reaper Terminal" data-description="Безопасная командная палитра"><span class="nav-icon">›_</span><span>Reaper Terminal</span></button>
+        <button class="nav-item" data-app="Рабочие пространства" data-description="Локальные рабочие профили"><span class="nav-icon">▤</span><span>Workspaces</span></button>
+        <button class="nav-item" data-app="Control Center" data-description="Состояние пользовательской оболочки"><span class="nav-icon">◈</span><span>Control Center</span></button>
+        <button class="nav-item" data-app="Экспедиция" data-description="Локальный файловый инспектор"><span class="nav-icon">▣</span><span>Экспедиция</span></button>
+        <button class="nav-item" data-app="Mora Monitor" data-description="Доступные браузеру метрики"><span class="nav-icon">⌁</span><span>Mora Monitor</span></button>
+        <button class="nav-item" data-app="Kavun" data-description="Локальная галерея изображений"><span class="nav-icon">▧</span><span>Kavun</span></button>
+        <button class="nav-item" data-app="VHS Visual Studio" data-description="Визуальная доска изображений и видео"><span class="nav-icon">▨</span><span>VHS Visual Studio</span></button>
+        <button class="nav-item" data-app="DAK Cloud" data-description="Локальные резервные снимки"><span class="nav-icon">☁</span><span>DAK Cloud</span></button>
       </nav>
 
       <div class="sidebar-heading sidebar-heading-spaced">ФЕДЕРАЦИЯ</div>
@@ -88,6 +119,24 @@
         </button>
         <button class="project-item" data-app="VentuSample" data-description="Локальная генерация сэмплов и офлайн-DSP">
           <span class="project-glyph ventu">V</span><span><strong>VentuSample</strong><small>Audio Workshop</small></span><span class="external-mark">↗</span>
+        </button> 
+        <button class="project-item" data-app="Kaskad" data-description="Точная математика K3, вычисления и исследовательские записи">
+          <span class="project-glyph kaskad">K</span><span><strong>Kaskad</strong><small>K3 Research</small></span><span class="external-mark">↗</span>
+        </button>
+        <button class="project-item" data-app="Ynifed" data-description="Локальный реестр решений, альтернатив и доказательной базы">
+          <span class="project-glyph ynifed">Y</span><span><strong>Ynifed</strong><small>Decision Ledger</small></span><span class="external-mark">↗</span>
+        </button>
+        <button class="project-item" data-app="MEMENTO" data-description="Локальные задачи, заметки, напоминания и архив">
+          <span class="project-glyph memento">M</span><span><strong>MEMENTO</strong><small>Context Workbench</small></span><span class="external-mark">↗</span>
+        </button>
+        <button class="project-item" data-app="SAM" data-description="Политика проверок, очереди pull request и безопасный auto-merge">
+          <span class="project-glyph sam">S</span><span><strong>SAM</strong><small>Gatehouse</small></span><span class="external-mark">↗</span>
+        </button>
+        <button class="project-item" data-app="Kungen" data-description="Цифровой учебник, учебная программа и практика Kungen">
+          <span class="project-glyph kungen">K</span><span><strong>Kungen</strong><small>Karate Handbook</small></span><span class="external-mark">↗</span>
+        </button>
+        <button class="project-item" data-app="Duck Everyday" data-description="Десять локальных приложений для повседневных задач">
+          <span class="project-glyph duck-everyday">D+</span><span><strong>Duck Everyday</strong><small>Everyday Suite · PWA</small></span><span class="external-mark">↗</span>
         </button>
       </nav>
 
@@ -117,25 +166,13 @@
           <div class="orb-ring ring-front"></div>
           <div class="orb-core">
             <div class="orb-glint"></div>
-            <svg class="hero-duck" viewBox="0 0 220 220" aria-hidden="true">
-              <defs>
-                <linearGradient id="duckMetal" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f1fbff"/>
-                  <stop offset=".27" stop-color="#6eb8de"/>
-                  <stop offset=".56" stop-color="#142d4b"/>
-                  <stop offset=".82" stop-color="#b8e9ff"/>
-                  <stop offset="1" stop-color="#315a83"/>
-                </linearGradient>
-              </defs>
-              <path d="M45 130c-6-27 5-51 25-67 11-9 25-15 40-16 26-2 50 11 64 33 10 16 12 36 8 55-5 22-20 39-40 48-10 5-21 8-33 8-20 0-38-8-51-22-6-7-10-16-13-25l-19-6 19-8Z" fill="url(#duckMetal)" stroke="#b9eeff" stroke-width="2"/>
-              <path d="M86 61c10-10 23-16 39-16 18 0 34 9 45 24-12-6-27-9-43-8-16 1-30 5-41 12Z" fill="#effbff" opacity=".65"/>
-              <path d="M112 101c-10-13-28-14-38-5-10 10-7 26 5 33 12 7 26 2 33-9 4 8 14 13 23 9 10-4 14-16 8-25-6-9-19-11-29-3" fill="#0a2039" opacity=".82"/>
-              <ellipse cx="99" cy="100" rx="5" ry="7" fill="#e3f8ff"/>
-              <path d="M145 119c18-5 32-2 43 5-13 13-30 17-49 10" fill="#efb56b" stroke="#ffe1a6" stroke-width="2"/>
-              <path d="M74 147c21 16 55 19 80 7" fill="none" stroke="#dff7ff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-              <path d="M61 127c-1 23 8 41 25 54" fill="none" stroke="#06182d" stroke-width="8" opacity=".26"/>
-            </svg>
-            <div class="orb-caption">DUCK ASSIST <span>LOCAL PREVIEW</span></div>
+            <svg class="hero-dak" viewBox="0 0 220 220" aria-hidden="true">
+  <path d="M31 42h158M31 178h158" stroke="#FFE600" stroke-width="4" stroke-linecap="square"/>
+  <path d="M55 42v136M165 42v136" stroke="#4A4A4A" stroke-width="2"/>
+  <text x="110" y="132" text-anchor="middle" fill="#FFFFFF" font-family="Manrope, Segoe UI, sans-serif" font-size="53" font-weight="800" letter-spacing="-4">DAK</text>
+  <path d="M73 151h74" stroke="#FFE600" stroke-width="6"/>
+</svg>
+            <div class="orb-caption">DAK ASSIST <span>LOCAL PREVIEW</span></div>
           </div>
           <div class="orb-label label-left"><span class="label-pulse"></span><span>СИСТЕМА ГОТОВА</span></div>
           <div class="orb-label label-right"><span>01 / 04</span><span>FEDERATION</span></div>
@@ -170,7 +207,57 @@
         </article>
       </section>
 
-      <section class="content-grid">
+      
+    <section class="mora-catalog-panel" id="moraCatalogPanel" aria-labelledby="moraCatalogTitle">
+      <div class="mora-catalog-head">
+        <div class="mora-catalog-copy">
+          <span class="mora-kicker">DAK / MORA / ECOSYSTEM</span>
+          <h2 id="moraCatalogTitle">Приложения и системные модули</h2>
+          <p>Каталог маршрутов из текущих контрактов Reaper и DAK. Встроенные панели, нативные службы и рабочие среды показаны отдельно.</p>
+        </div>
+        <div class="mora-catalog-counts" aria-label="Размер каталога">
+          <span><b>33</b> приложения</span><span><b>5</b> служб</span><span><b>5</b> workbench</span>
+        </div>
+      </div>
+      <div class="mora-shell-tools" aria-label="Инструменты рабочего стола Mora">
+        <button type="button" id="moraStartButton"><span>⌕</span> Пуск / поиск</button>
+        <button type="button" id="moraWindowsButton"><span>▣</span> Окна <small id="moraWindowCount">0</small></button>
+        <button type="button" id="moraSnapButton" aria-pressed="false"><span>▦</span> Snap preview</button>
+        <button type="button" id="moraAccessibilityButton" aria-pressed="false"><span>◉</span> Доступность</button>
+        <button type="button" id="moraTrayButton" aria-expanded="false"><span>⌁</span> Системный трей</button>
+        <div class="mora-workspaces" role="group" aria-label="Виртуальные рабочие столы">
+          <button type="button" class="is-active" data-mora-workspace="01" aria-pressed="true">01</button>
+          <button type="button" data-mora-workspace="02" aria-pressed="false">02</button>
+          <button type="button" data-mora-workspace="03" aria-pressed="false">03</button>
+        </div>
+      </div>
+      <div class="mora-tray-panel" id="moraTrayPanel" hidden>
+        <div><strong>Быстрые настройки</strong><small>Локальное состояние HTML-preview — без управления устройствами хоста.</small></div>
+        <div class="mora-tray-toggles">
+          <button type="button" data-mora-quick="wifi" aria-pressed="true"><span>⌁</span> Wi‑Fi <b>Вкл.</b></button>
+          <button type="button" data-mora-quick="bluetooth" aria-pressed="true"><span>ᛒ</span> Bluetooth <b>Вкл.</b></button>
+          <button type="button" data-mora-quick="audio" aria-pressed="true"><span>♫</span> Аудио <b>Вкл.</b></button>
+          <button type="button" data-mora-quick="focus" aria-pressed="false"><span>◌</span> Фокус <b>Выкл.</b></button>
+        </div>
+      </div>
+      <div class="mora-catalog-bar">
+        <div class="mora-filter-group" role="group" aria-label="Фильтр каталога">
+          <button type="button" data-mora-filter="all" class="is-active" aria-pressed="true">Все</button>
+          <button type="button" data-mora-filter="app" aria-pressed="false">Приложения</button>
+          <button type="button" data-mora-filter="service" aria-pressed="false">Службы</button>
+          <button type="button" data-mora-filter="workbench" aria-pressed="false">Workbench</button>
+        </div>
+        <label class="mora-catalog-search"><span>⌕</span><input type="search" id="moraCatalogSearch" placeholder="Найти приложение, службу или маршрут…" autocomplete="off"><kbd>⌘ K</kbd></label>
+        <span class="mora-results-count" id="moraResultsCount" aria-live="polite">43 маршрута</span>
+      </div>
+      <div class="mora-app-grid" id="moraCatalogGrid" aria-label="Каталог приложений DAK"></div>
+      <div class="mora-catalog-foot">
+        <span><i></i> HTML PREVIEW · 11 DEC 2026</span>
+        <span>Нативный запуск, драйверы и системные действия требуют DAK host adapter.</span>
+      </div>
+    </section>
+
+    <section class="content-grid">
         <article class="surface files-panel">
           <div class="panel-heading">
             <div><span class="panel-icon">▤</span><div><h3>Недавние пространства</h3><small>Ваши рабочие файлы</small></div></div>
@@ -211,7 +298,7 @@
           <div class="quick-controls">
             <button class="quick-control selected" data-toggle="wifi" aria-pressed="true"><span class="quick-symbol">⌁</span><span><strong>Wi-Fi</strong><small>Подключён</small></span><i></i></button>
             <button class="quick-control selected" data-toggle="bluetooth" aria-pressed="true"><span class="quick-symbol">ᛒ</span><span><strong>Bluetooth</strong><small>Включён</small></span><i></i></button>
-            <button class="quick-control selected" data-toggle="dark" aria-pressed="true"><span class="quick-symbol">◐</span><span><strong>Тёмная тема</strong><small>Midnight blue</small></span><i></i></button>
+            <button class="quick-control selected" data-toggle="dark" aria-pressed="true"><span class="quick-symbol">◐</span><span><strong>Тёмная тема</strong><small>DAK Noir · preview</small></span><i></i></button>
             <button class="quick-control" data-toggle="motion" aria-pressed="false"><span class="quick-symbol">◌</span><span><strong>Reduce Motion</strong><small>Уменьшить анимацию</small></span><i></i></button>
           </div>
           <div class="brightness-row"><span>☼</span><input id="brightness" type="range" min="20" max="100" value="82" aria-label="Декоративная яркость интерфейса"><output id="brightnessValue">82%</output></div>
@@ -221,7 +308,7 @@
           <div class="panel-heading"><div><span class="panel-icon">♧</span><div><h3>Уведомления</h3><small>События рабочей сессии</small></div></div><button class="quiet-button" id="clearNotifications">Очистить</button></div>
           <div class="notification-list">
             <div class="notification-row"><span class="notice-icon success">✓</span><div><strong>DAK Shell готова</strong><small>Оболочка открыта в режиме preview</small></div><time>сейчас</time></div>
-            <div class="notification-row"><span class="notice-icon blue">↗</span><div><strong>Федерация подключена</strong><small>4 проекта доступны как submodules</small></div><time>сегодня</time></div>
+            <div class="notification-row"><span class="notice-icon blue">↗</span><div><strong>Федерация подключена</strong><small>9 продуктовых репозиториев доступны в каталоге</small></div><time>сегодня</time></div>
             <div class="notification-row"><span class="notice-icon amber">!</span><div><strong>Телеметрия — demo</strong><small>Показания хоста не подключены</small></div><time>сегодня</time></div>
           </div>
         </article>
@@ -238,23 +325,110 @@
         <button class="dock-app" data-app="VentuSample" data-description="Аудио и DSP" aria-label="VentuSample">V</button>
         <span class="dock-separator"></span>
         <button class="dock-app" data-app="Новости" data-description="Вечерний курьер — живая новостная лента" aria-label="Новости">📰</button>
+        <button class="dock-app" data-app="Duck Everyday" data-description="Десять локальных приложений" aria-label="Duck Everyday">D+</button>
         <button class="dock-app" id="dockSearch" aria-label="Поиск">⌕</button>
       </div>
 
-      <footer class="workspace-footer"><span>DUCKOS <b>0.1.0-RC.1</b></span><span><i></i> ПРЕДПРОСМОТР ОБОЛОЧКИ</span><time id="clock">22:04</time></footer>
+      <footer class="workspace-footer"><span>DAK <b>0.1.0-RC.1</b></span><span><i></i> MORA HTML · HOST NOT CONNECTED</span><time id="clock">22:04</time></footer>
     </main>
   </div>
 
   <dialog class="app-dialog" id="appDialog" aria-labelledby="dialogTitle">
-    <div class="dialog-top"><span class="dialog-mark">🦆</span><div><strong id="dialogTitle">DAK</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
-    <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Эта сборка показывает оболочку и точки интеграции. Запуск нативного приложения выполняется установленной системой, а не браузерным preview.</div><button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
+    <div class="dialog-top"><span class="dialog-mark">DAK</span><div><strong id="dialogTitle">DAK</strong><small id="dialogSubtitle">Приложение</small></div><button class="dialog-close" id="dialogClose" aria-label="Закрыть">×</button></div>
+    <div class="dialog-body"><div class="dialog-illustration">◈</div><h2 id="dialogHeading">Рабочее пространство</h2><p id="dialogDescription">Локальный запуск приложения.</p><div class="dialog-note">Эта сборка показывает оболочку и точки интеграции. Запуск нативного приложения выполняется установленной системой, а не браузерным preview.</div><a class="primary-button dialog-ok" id="projectRepoLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть репозиторий ↗</a><button class="primary-button dialog-ok" id="dialogOk">Понятно <b>✓</b></button></div>
+    <section class="file-workbench" id="fileWorkbench" aria-label="Файловый менеджер DAK" hidden>
+      <nav class="fm-menu-bar" aria-label="Меню файлового менеджера">
+        <details class="fm-menu">
+          <summary>Файл</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="choose-folder">Открыть папку…</button>
+            <button type="button" data-fm-action="refresh">Обновить список</button>
+            <span class="fm-menu-separator"></span>
+            <button type="button" data-fm-action="close">Закрыть файловый менеджер</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Изменить</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="copy-name">Копировать имя</button>
+            <button type="button" data-fm-action="copy-path">Копировать путь</button>
+            <button type="button" data-fm-action="clear-selection">Снять выделение</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Вид и навигация</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="view-list">Табличный список</button>
+            <button type="button" data-fm-action="view-grid">Плитка</button>
+            <button type="button" data-fm-action="sort-name">Сортировать по имени</button>
+            <button type="button" data-fm-action="sort-size">Сортировать по размеру</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Диагностика и анализ</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="details">Сведения о выбранном файле</button>
+            <button type="button" data-fm-action="hash">Вычислить SHA-256</button>
+          </div>
+        </details>
+        <details class="fm-menu">
+          <summary>Справка и система</summary>
+          <div class="fm-menu-panel" role="menu">
+            <button type="button" data-fm-action="about">О файловом менеджере</button>
+          </div>
+        </details>
+      </nav>
+      <input id="fileFolderInput" class="fm-file-input" type="file" webkitdirectory multiple aria-label="Выбрать локальную папку">
+      <div class="fm-toolbar">
+        <div class="fm-location"><span class="fm-location-mark">▤</span><div><strong id="fileCurrentPath">Локальная папка не выбрана</strong><small id="fileStatus">Откройте папку для просмотра её содержимого</small></div></div>
+        <label class="fm-search"><span>⌕</span><input id="fileSearch" type="search" placeholder="Найти файл…" autocomplete="off" aria-label="Поиск файлов"></label>
+        <button type="button" class="fm-open-folder" data-fm-action="choose-folder">Открыть папку</button>
+      </div>
+      <div class="fm-content">
+        <div class="fm-browser">
+          <div class="fm-list-head"><span>Имя</span><span>Тип</span><span>Размер</span><span>Изменён</span></div>
+          <div class="fm-file-list" id="fileList" role="listbox" aria-label="Файлы выбранной папки">
+            <div class="fm-empty"><span>▤</span><strong>Папка не выбрана</strong><small>Файловый менеджер читает только те файлы, которые пользователь явно выбрал в этом окне.</small><button type="button" data-fm-action="choose-folder">Выбрать папку</button></div>
+          </div>
+        </div>
+        <aside class="fm-inspector" id="fileInspector" aria-live="polite"><span class="fm-inspector-icon">◈</span><strong>Сведения о файле</strong><p>Выберите элемент списка, чтобы увидеть его тип, размер и время изменения.</p></aside>
+      </div>
+      <footer class="fm-footer"><span>LOCAL PREVIEW · ТОЛЬКО ЧТЕНИЕ</span><span>Файлы не запускаются и не изменяются</span></footer>
+    </section>
+    <div class="wardrobe-frame" id="wardrobeFrame" hidden><iframe src="../projects/vertical-wardrobe/index.html" title="Vertical Wardrobe Studio — виртуальная примерочная" loading="lazy"></iframe></div>
     <div class="newsroom-frame" id="newsroomFrame" hidden><iframe src="newsroom/index.html" title="Вечерний курьер — новостная лента DAK" loading="lazy"></iframe></div>
+    <div class="duck-everyday-frame" id="duckEverydayFrame" data-src="../projects/duck-everyday/index.html" hidden>
+      <iframe title="Duck Everyday — локальные приложения" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </div>
   </dialog>
 
-  <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
+  
+    <dialog class="mora-detail-dialog" id="moraDetailDialog" aria-labelledby="moraDetailTitle">
+      <div class="mora-dialog-frame">
+        <header class="mora-dialog-head">
+          <div class="mora-dialog-mark" id="moraDetailIcon">◈</div>
+          <div class="mora-dialog-heading"><span id="moraDetailType">MORA PANEL</span><h2 id="moraDetailTitle">Приложение</h2></div>
+          <button type="button" class="mora-dialog-close" id="moraDetailClose" aria-label="Закрыть окно">×</button>
+        </header>
+        <div class="mora-detail-body" id="moraDetailBody"></div>
+      </div>
+    </dialog>
+    <dialog class="mora-detail-dialog mora-windows-dialog" id="moraWindowsDialog" aria-labelledby="moraWindowsTitle">
+      <div class="mora-dialog-frame">
+        <header class="mora-dialog-head">
+          <div class="mora-dialog-mark">▣</div>
+          <div class="mora-dialog-heading"><span>WINDOW SWITCHER</span><h2 id="moraWindowsTitle">Окна предпросмотра</h2></div>
+          <button type="button" class="mora-dialog-close" id="moraWindowsClose" aria-label="Закрыть окно">×</button>
+        </header>
+        <div class="mora-detail-body" id="moraWindowsList"></div>
+      </div>
+    </dialog>
+
+    <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
     <div class="command-head"><span>⌕</span><input id="commandInput" type="search" placeholder="Найти приложение или команду..." autocomplete="off" aria-label="Поиск приложений и команд"><kbd>ESC</kbd></div>
     <div class="command-label" id="commandTitle">БЫСТРЫЙ ПОИСК</div>
     <div class="command-results" id="commandResults">
+      <button data-app="Примерочная" data-description="Виртуальная примерочная и кодекс ношения"><span>◧</span><strong>Примерочная</strong><small>Vertical Wardrobe Studio</small><kbd>↵</kbd></button>
       <button data-app="Новости" data-description="Вечерний курьер — живая лента новостей"><span>📰</span><strong>Вечерний курьер</strong><small>Открытые RSS/Atom-источники</small><kbd>↵</kbd></button>
       <button data-app="Файлы" data-description="Файловое пространство"><span>▤</span><strong>Файлы</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
       <button data-app="Система" data-description="Диагностика системы"><span>◈</span><strong>Система</strong><small>Открыть приложение</small><kbd>↵</kbd></button>
@@ -270,11 +444,15 @@
       <button data-app="Po" data-description="Safe command registry"><span>›</span><strong>Po</strong><small>Поиск команд · user space</small><kbd>↵</kbd></button>
       <button data-app="Illidia" data-description="Session checkpoints"><span>I</span><strong>Illidia</strong><small>Состояния сессии · user space</small><kbd>↵</kbd></button>
       <button data-app="Unify" data-description="Profiles and event routing"><span>U</span><strong>Unify</strong><small>Интеграция служб · user space</small><kbd>↵</kbd></button>
+      <button data-app="Duck Everyday" data-description="Десять локальных повседневных приложений"><span>D</span><strong>Duck Everyday</strong><small>Local-first life suite · 10 apps</small><kbd>↵</kbd></button>
     </div>
   </dialog>
 
+  <div class="mora-window-strip" id="moraWindowStrip" aria-label="Свёрнутые окна" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js" defer></script>
+  <script src="shell-ux-a11y.js" defer></script>
   <script src="shell-ux.js" defer></script>
+  <script type="module" src="system-apps.js"></script>
 </body>
 </html>

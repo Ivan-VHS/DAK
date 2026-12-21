@@ -1,0 +1,601 @@
+{
+  "schema": "potreby.fighters.v1",
+  "version": 3,
+  "roster_policy": "14-named-fighters-from-approved-artwork-plus-shcherbaty-original-character",
+  "portrait_atlas": "assets/fighters/fighters_atlas.png",
+  "fighters": [
+    {
+      "id": "ivan",
+      "fighter_id": 1,
+      "name": "Иван",
+      "display_name_en": "Ivan",
+      "alias": "THE YELLOW STANDARD",
+      "archetype": "counter-boxer / rhythm pressure",
+      "identity_accent": "#FFE600",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 0,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 1000,
+        "punch": 68,
+        "kick": 82,
+        "speed_rating": 7,
+        "guard": 100,
+        "signature_input": "PKP",
+        "signature_name": "YELLOW LINE",
+        "signature_damage": 252,
+        "signature_priority": 8,
+        "desperation_input": "PGKPK",
+        "passive": "two-input rhythm routes gain priority; low-health five-beat comeback is unblockable"
+      },
+      "reaper_action": {
+        "archetype_id": "ivan",
+        "hp": 1000,
+        "stamina": 100,
+        "movement_speed": 8,
+        "power": 92,
+        "guard": 100,
+        "special_meter_cost": 42,
+        "special_name": "Yellow Line",
+        "special_input": 3,
+        "passive_id": "Ivan"
+      }
+    },
+    {
+      "id": "mora",
+      "fighter_id": 2,
+      "name": "Мора",
+      "display_name_en": "Mora",
+      "alias": "THE VIOLET SHIFT",
+      "archetype": "trickster / phase-shift control",
+      "identity_accent": "#B191FF",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 1,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 960,
+        "punch": 62,
+        "kick": 85,
+        "speed_rating": 8,
+        "guard": 98,
+        "signature_input": "KPGK",
+        "signature_name": "MORA SHIFT",
+        "signature_damage": 268,
+        "signature_priority": 9,
+        "desperation_input": "GPKKP",
+        "passive": "signature phase shift evades selected pressure; close-range guard reflects chip damage"
+      },
+      "reaper_action": {
+        "archetype_id": "mora",
+        "hp": 960,
+        "stamina": 110,
+        "movement_speed": 9,
+        "power": 86,
+        "guard": 98,
+        "special_meter_cost": 46,
+        "special_name": "Violet Shift",
+        "special_input": 3,
+        "passive_id": "Mora"
+      }
+    },
+    {
+      "id": "kurt",
+      "fighter_id": 3,
+      "name": "Курт",
+      "display_name_en": "Kurt",
+      "alias": "THE GLASS CANNON",
+      "archetype": "technical / feint specialist",
+      "identity_accent": "#5EA5E6",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 2,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 940,
+        "punch": 74,
+        "kick": 67,
+        "speed_rating": 7,
+        "guard": 92,
+        "signature_input": "PPKK",
+        "signature_name": "GLASS BREAK",
+        "signature_damage": 242,
+        "signature_priority": 8,
+        "desperation_input": "KPGPP",
+        "passive": "technical feints chain into a high-priority punish; low guard stability"
+      },
+      "reaper_action": {
+        "archetype_id": "kurt",
+        "hp": 940,
+        "stamina": 96,
+        "movement_speed": 8,
+        "power": 88,
+        "guard": 92,
+        "special_meter_cost": 48,
+        "special_name": "Glass Break",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "vita",
+      "fighter_id": 4,
+      "name": "Вита",
+      "display_name_en": "Vita",
+      "alias": "THE BLUE GUARD",
+      "archetype": "armored / counter defender",
+      "identity_accent": "#50AAFF",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 3,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 980,
+        "punch": 66,
+        "kick": 78,
+        "speed_rating": 8,
+        "guard": 95,
+        "signature_input": "KKPG",
+        "signature_name": "BLUE SENTINEL",
+        "signature_damage": 250,
+        "signature_priority": 8,
+        "desperation_input": "GPGKP",
+        "passive": "stable guard reduces incoming pressure; slower recovery after a heavy strike"
+      },
+      "reaper_action": {
+        "archetype_id": "vita",
+        "hp": 980,
+        "stamina": 108,
+        "movement_speed": 8,
+        "power": 89,
+        "guard": 95,
+        "special_meter_cost": 45,
+        "special_name": "Blue Sentinel",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "r01",
+      "fighter_id": 5,
+      "name": "Р-01",
+      "display_name_en": "R-01",
+      "alias": "THE IRON PROTOCOL",
+      "archetype": "heavy / mechanical zoner",
+      "identity_accent": "#FFE04A",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 4,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 1080,
+        "punch": 78,
+        "kick": 70,
+        "speed_rating": 4,
+        "guard": 110,
+        "signature_input": "PGGKP",
+        "signature_name": "IRON PULSE",
+        "signature_damage": 278,
+        "signature_priority": 9,
+        "desperation_input": "KGPKG",
+        "passive": "high guard and heavy impact; slow movement and costly evasions"
+      },
+      "reaper_action": {
+        "archetype_id": "r01",
+        "hp": 1080,
+        "stamina": 120,
+        "movement_speed": 4,
+        "power": 98,
+        "guard": 110,
+        "special_meter_cost": 56,
+        "special_name": "Iron Pulse",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "blop",
+      "fighter_id": 6,
+      "name": "Блоп",
+      "display_name_en": "Blop",
+      "alias": "THE GOLDEN GRIN",
+      "archetype": "power / brawler grappler",
+      "identity_accent": "#FFB540",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 5,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 1030,
+        "punch": 75,
+        "kick": 72,
+        "speed_rating": 5,
+        "guard": 102,
+        "signature_input": "KKK",
+        "signature_name": "GOLD RUSH",
+        "signature_damage": 260,
+        "signature_priority": 8,
+        "desperation_input": "PKKGP",
+        "passive": "heavy contact gets bonus knockback; vulnerable to evasive control"
+      },
+      "reaper_action": {
+        "archetype_id": "blop",
+        "hp": 1030,
+        "stamina": 112,
+        "movement_speed": 5,
+        "power": 95,
+        "guard": 102,
+        "special_meter_cost": 50,
+        "special_name": "Gold Rush",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "shadow",
+      "fighter_id": 7,
+      "name": "Тень",
+      "display_name_en": "Shadow",
+      "alias": "THE BLACK VEIL",
+      "archetype": "evasive / ambush specialist",
+      "identity_accent": "#B191FF",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 6,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 930,
+        "punch": 70,
+        "kick": 83,
+        "speed_rating": 8,
+        "guard": 86,
+        "signature_input": "GGPK",
+        "signature_name": "VOID STEP",
+        "signature_damage": 246,
+        "signature_priority": 9,
+        "desperation_input": "KPPGK",
+        "passive": "guard-to-strike transitions gain priority; low health and low guard"
+      },
+      "reaper_action": {
+        "archetype_id": "shadow",
+        "hp": 930,
+        "stamina": 90,
+        "movement_speed": 10,
+        "power": 90,
+        "guard": 86,
+        "special_meter_cost": 52,
+        "special_name": "Void Step",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "skech",
+      "fighter_id": 8,
+      "name": "Скеч",
+      "display_name_en": "Skech",
+      "alias": "THE NIGHT SKETCH",
+      "archetype": "trick / range disruption",
+      "identity_accent": "#D2DCF8",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 7,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 1010,
+        "punch": 80,
+        "kick": 62,
+        "speed_rating": 5,
+        "guard": 108,
+        "signature_input": "GPK",
+        "signature_name": "INK TRAP",
+        "signature_damage": 244,
+        "signature_priority": 8,
+        "desperation_input": "PKPGG",
+        "passive": "short-range trap interrupts predictable pressure; weak chase speed"
+      },
+      "reaper_action": {
+        "archetype_id": "skech",
+        "hp": 1010,
+        "stamina": 105,
+        "movement_speed": 5,
+        "power": 88,
+        "guard": 108,
+        "special_meter_cost": 49,
+        "special_name": "Ink Trap",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "vera",
+      "fighter_id": 9,
+      "name": "Вера",
+      "display_name_en": "Vera",
+      "alias": "THE CLEAN ANSWER",
+      "archetype": "counter / just-guard expert",
+      "identity_accent": "#FFD34B",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 8,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 970,
+        "punch": 73,
+        "kick": 79,
+        "speed_rating": 7,
+        "guard": 105,
+        "signature_input": "PKGK",
+        "signature_name": "CLEAN ANSWER",
+        "signature_damage": 258,
+        "signature_priority": 9,
+        "desperation_input": "GPKPG",
+        "passive": "perfect guard opens a stronger counter window; rewards timing"
+      },
+      "reaper_action": {
+        "archetype_id": "vera",
+        "hp": 970,
+        "stamina": 105,
+        "movement_speed": 8,
+        "power": 91,
+        "guard": 105,
+        "special_meter_cost": 45,
+        "special_name": "Clean Answer",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "leya",
+      "fighter_id": 10,
+      "name": "Лея",
+      "display_name_en": "Leia",
+      "alias": "THE SIDEWIND",
+      "archetype": "agile / angle-breaker",
+      "identity_accent": "#DCC288",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 9,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 945,
+        "punch": 60,
+        "kick": 82,
+        "speed_rating": 9,
+        "guard": 88,
+        "signature_input": "KPK",
+        "signature_name": "SIDEWIND",
+        "signature_damage": 236,
+        "signature_priority": 8,
+        "desperation_input": "PGKKP",
+        "passive": "high movement speed and evasive low kick routes; weaker raw power"
+      },
+      "reaper_action": {
+        "archetype_id": "leya",
+        "hp": 945,
+        "stamina": 108,
+        "movement_speed": 10,
+        "power": 82,
+        "guard": 88,
+        "special_meter_cost": 50,
+        "special_name": "Sidewind",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "marta",
+      "fighter_id": 11,
+      "name": "Марта",
+      "display_name_en": "Marta",
+      "alias": "THE RED CIRCUIT",
+      "archetype": "pressure / combo technician",
+      "identity_accent": "#F5814F",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 10,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 950,
+        "punch": 78,
+        "kick": 68,
+        "speed_rating": 7,
+        "guard": 92,
+        "signature_input": "PKKG",
+        "signature_name": "RED CIRCUIT",
+        "signature_damage": 254,
+        "signature_priority": 8,
+        "desperation_input": "GPPKG",
+        "passive": "multi-hit pressure builds meter faster; weaker guard against heavy attacks"
+      },
+      "reaper_action": {
+        "archetype_id": "marta",
+        "hp": 950,
+        "stamina": 100,
+        "movement_speed": 8,
+        "power": 93,
+        "guard": 92,
+        "special_meter_cost": 44,
+        "special_name": "Red Circuit",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "nika",
+      "fighter_id": 12,
+      "name": "Ника",
+      "display_name_en": "Nika",
+      "alias": "THE SILENT EDGE",
+      "archetype": "mid-range / whiff punisher",
+      "identity_accent": "#BBB4CD",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 11,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 980,
+        "punch": 71,
+        "kick": 84,
+        "speed_rating": 8,
+        "guard": 94,
+        "signature_input": "KGP",
+        "signature_name": "SILENT EDGE",
+        "signature_damage": 250,
+        "signature_priority": 9,
+        "desperation_input": "PKGKP",
+        "passive": "longer counter range after a clean sidestep; standard guard"
+      },
+      "reaper_action": {
+        "archetype_id": "nika",
+        "hp": 980,
+        "stamina": 105,
+        "movement_speed": 9,
+        "power": 90,
+        "guard": 94,
+        "special_meter_cost": 46,
+        "special_name": "Silent Edge",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "boris",
+      "fighter_id": 13,
+      "name": "Борис",
+      "display_name_en": "Boris",
+      "alias": "THE LAST SIP",
+      "archetype": "heavy / endurance bruiser",
+      "identity_accent": "#FFE600",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 12,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 1080,
+        "punch": 82,
+        "kick": 66,
+        "speed_rating": 4,
+        "guard": 108,
+        "signature_input": "PPGK",
+        "signature_name": "LAST SIP",
+        "signature_damage": 270,
+        "signature_priority": 8,
+        "desperation_input": "GKKPG",
+        "passive": "high endurance and strong punish damage; slow startup and movement"
+      },
+      "reaper_action": {
+        "archetype_id": "boris",
+        "hp": 1080,
+        "stamina": 120,
+        "movement_speed": 5,
+        "power": 100,
+        "guard": 108,
+        "special_meter_cost": 54,
+        "special_name": "Last Sip",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "max",
+      "fighter_id": 14,
+      "name": "Макс",
+      "display_name_en": "Max",
+      "alias": "THE PINK MIRAGE",
+      "archetype": "rushdown / stylish mix-up",
+      "identity_accent": "#F450BC",
+      "portrait": {
+        "atlas": "assets/fighters/fighters_atlas.png",
+        "index": 13,
+        "cell": 64
+      },
+      "native_tactical": {
+        "hp": 930,
+        "punch": 76,
+        "kick": 78,
+        "speed_rating": 9,
+        "guard": 88,
+        "signature_input": "KKPGK",
+        "signature_name": "PINK MIRAGE",
+        "signature_damage": 265,
+        "signature_priority": 9,
+        "desperation_input": "PPPKG",
+        "passive": "fast mix-ups and stronger chase; vulnerable when blocked"
+      },
+      "reaper_action": {
+        "archetype_id": "max",
+        "hp": 930,
+        "stamina": 95,
+        "movement_speed": 10,
+        "power": 94,
+        "guard": 88,
+        "special_meter_cost": 47,
+        "special_name": "Pink Mirage",
+        "special_input": 3,
+        "passive_id": "None"
+      }
+    },
+    {
+      "id": "shcherbaty",
+      "fighter_id": 15,
+      "name": "Щербатый",
+      "display_name_en": "Shcherbaty",
+      "alias": "GAPJACK / THE MISSING TOOTH",
+      "archetype": "counter thief / setup trap",
+      "identity_accent": "#DA8E3D",
+      "portrait": {
+        "type": "procedural",
+        "key": "shcherbaty-amber-tooth",
+        "note": "The library atlas is deliberately 14 portraits; this original character uses a runtime-drawn portrait."
+      },
+      "native_tactical": {
+        "hp": 980,
+        "punch": 70,
+        "kick": 78,
+        "speed_rating": 8,
+        "guard": 94,
+        "signature_input": "KPGPK",
+        "signature_name": "LOST FRUIT",
+        "signature_damage": 286,
+        "signature_priority": 9,
+        "desperation_input": "GPKPG",
+        "passive": "Row Ledger: repeated opponent action in adjacent cells burns their next action cell; Pickpocket Guard: close block reflects 12 damage."
+      },
+      "reaper_action": {
+        "archetype_id": "shcherbaty",
+        "hp": 980,
+        "stamina": 104,
+        "movement_speed": 8,
+        "power": 88,
+        "guard": 94,
+        "special_meter_cost": 48,
+        "special_name": "Плод упущения",
+        "special_input": 3,
+        "passive_id": "Shcherbaty"
+      },
+      "combat": {
+        "row_ledger": "If the opponent repeats the same attack in adjacent tactical cells, their next cell is replaced by a lost initiative beat. The already-started action is not cancelled.",
+        "pickpocket_guard": {
+          "range": 270,
+          "reflected_damage": 12
+        },
+        "signature_effect": "guard break; +12% damage; steals up to 8 Reaper meter on hit"
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/schemas/fighters.v1.schema.json",
+  "title": "Potreby Fighter Roster v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "match_profile", "fighters"],
+  "properties": {
+    "schema": {"const": "potreby.fighter-roster.v1"},
+    "version": {"const": 1},
+    "match_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frame_rate_hz", "input_buffer_capacity", "input_buffer_window_frames", "rounds_to_win", "round_seconds", "chip_damage_can_ko", "combo_proration_percent_per_hit", "minimum_combo_damage_percent"],
+      "properties": {
+        "frame_rate_hz": {"const": 60},
+        "input_buffer_capacity": {"const": 16},
+        "input_buffer_window_frames": {"const": 12},
+        "rounds_to_win": {"const": 2},
+        "round_seconds": {"type": "integer", "minimum": 1, "maximum": 999},
+        "chip_damage_can_ko": {"const": false},
+        "combo_proration_percent_per_hit": {"type": "integer", "minimum": 1, "maximum": 50},
+        "minimum_combo_damage_percent": {"type": "integer", "minimum": 1, "maximum": 100}
+      }
+    },
+    "fighters": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/fighter"}
+    }
+  },
+  "$defs": {
+    "rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "x": {"type": "integer", "minimum": -256, "maximum": 256},
+        "y": {"type": "integer", "minimum": -256, "maximum": 64},
+        "width": {"type": "integer", "minimum": 1, "maximum": 512},
+        "height": {"type": "integer", "minimum": 1, "maximum": 512}
+      }
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "startup_frames", "active_frames", "recovery_frames", "damage", "hitstun_frames", "blockstun_frames", "hitstop_frames", "chip_percent", "pushback_px", "hitbox"],
+      "properties": {
+        "kind": {"enum": ["light", "heavy", "special"]},
+        "startup_frames": {"type": "integer", "minimum": 1, "maximum": 120},
+        "active_frames": {"type": "integer", "minimum": 1, "maximum": 60},
+        "recovery_frames": {"type": "integer", "minimum": 1, "maximum": 180},
+        "damage": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "hitstun_frames": {"type": "integer", "minimum": 1, "maximum": 600},
+        "blockstun_frames": {"type": "integer", "minimum": 1, "maximum": 600},
+        "hitstop_frames": {"type": "integer", "minimum": 0, "maximum": 30},
+        "chip_percent": {"type": "integer", "minimum": 0, "maximum": 100},
+        "pushback_px": {"type": "integer", "minimum": 0, "maximum": 128},
+        "hitbox": {"$ref": "#/$defs/rect"}
+      }
+    },
+    "fighter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "max_health", "walk_speed_px_per_frame", "accent_argb", "sprite_key", "hurtbox", "pushbox", "moves"],
+      "properties": {
+        "id": {"enum": ["ivan", "mora"]},
+        "name": {"enum": ["Ivan", "Mora"]},
+        "max_health": {"type": "integer", "minimum": 1, "maximum": 10000},
+        "walk_speed_px_per_frame": {"type": "integer", "minimum": 1, "maximum": 32},
+        "accent_argb": {"type": "string", "pattern": "^[0-9A-Fa-f]{8}$"},
+        "sprite_key": {"type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-z0-9.]+$"},
+        "hurtbox": {"$ref": "#/$defs/rect"},
+        "pushbox": {"$ref": "#/$defs/rect"},
+        "moves": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"$ref": "#/$defs/move"}
+        }
+      }
+    }
+  }
+}

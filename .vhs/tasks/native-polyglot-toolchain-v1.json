@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-polyglot-toolchain-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "swift"
+  ],
+  "rationale": "This PR adds a host-side C11 boot-evidence inspector and a Swift 6 facade; it does not modify the freestanding kernel or Assembly source."
+}

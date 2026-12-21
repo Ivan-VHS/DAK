@@ -1,6 +1,12 @@
 # DAK documentation
 
+## Virtualization and guest testing
+
+- [Virtualization Lab v1](VIRTUALIZATION_LAB_V1.md) — QEMU PC/ARM64 system guests, Android AVD startup, test-mode storage and host prerequisites.
+
 ## Executable implementation
+
+- [Duck Polyglot Systems v1](DUCK_POLYGLOT_SYSTEMS_V1.md) — bounded HTML, SQL, JSON and Malbolge intake, Reaper policy, VHS-IR v2 integration boundary and native maturity.
 
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
 
@@ -13,7 +19,7 @@
 
 ## 🧸 Kids’ Corner
 
-**What is this?** This page is a map of Duck/DAK technical documents. It points to system parts, services, boot evidence and project rules.
+**What is this?** This page is a map of DAK technical documents. It points to system parts, services, boot evidence and project rules.
 
 **How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
 
@@ -26,7 +32,7 @@
 
 Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
 
-- [Duck brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
+- [DAK brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
 - [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
 
 ## Life Continuity Observatory (LCO)
@@ -45,6 +51,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Engineering system
 
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
+- [DAK Component Fabric v1](DAK_COMPONENT_FABRIC_V1.md) — unified catalogue for frameworks, subsystems, services, applications and external integrations, with dependency validation and composition planning.
 - [Architecture Decision Records](adr/README.md) — accepted architectural decisions.
 - [Mathematical invariant index](../math/README.md) — traceability for selected algorithms and kernel invariants.
 - [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and staged migration plan.
@@ -58,7 +65,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Current maturity boundary
 
-[Duck Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
+[DAK Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
 
 ## Repository OS and distribution lifecycle
 
@@ -86,12 +93,15 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Desktop and application interfaces
 
+- [DAK Virtual Machine Center v1](DAK_VIRTUAL_MACHINE_CENTER_V1.md) — full-system QEMU desktop guests, Android Emulator AVDs, qcow2 snapshot overlays and host-side security boundaries.
+- [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
+- [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
 - [DAK Desktop](DAK_DESKTOP.md) — native host shell, DAK-owned Reaper-language session policies and interactive HTML demo.
 - [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
 - [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
-- [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.
-- [Browser reference preview](../mora/index.html) — retained browser prototype, not a native compositor.
+- [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
+- [Browser reference preview](../desktop/index.html) — retained browser prototype, not a native compositor.
 
 ## Learning and family experience
 
@@ -99,6 +109,8 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Early mathematics experience v1](EARLY_MATHEMATICS_EXPERIENCE_V1.md) — age-flexible product principles, safety rules, activity content contract and cross-repository responsibilities. This is a specification, not a shipped app.
 
 ## Native boot and kernel
+
+- [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) — hybrid kernel model, x86_64 boot path, buddy allocator, scheduler/context integration and maturity gates.
 - [GENREFLOW MIDI admission contract v1](GENREFLOW_MIDI_ADMISSION_V1.md) — bounded offline import policy; no realtime playback, upload or kernel enforcement.
 
 - [Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md) — immutable verification snapshots, predictive revalidation, exact install completion and unified application byte/memory/sector validation; privileged enforcement remains pending.
@@ -115,7 +127,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — peer repositories, source pins and adapters.
 - [Kaskad K3 host tool](KASKAD_K3_HOST_TOOL.md) — bounded native CLI included in the DAK release, with exact source and license pins.
 - [Reaper neural-service admission policy v1](REAPER_NEURAL_SERVICE_POLICY_V1.md) — bounded user-space workload admission, explicit effects and the kernel-enforcement boundary.
-- [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — DuckOS IPC, service-supervisor, VFS/storage ownership and privileged native-adapter boundary.
+- [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — DAK IPC, service-supervisor, VFS/storage ownership and privileged native-adapter boundary.
 - [Repository federation](REPOSITORY_FEDERATION.md) — repository-level integration record.
 - [Ecosystem branch consolidation](ECOSYSTEM_BRANCH_CONSOLIDATION_V1.md) — five-repository inventory, PR dependency order, main rulesets and controlled merge procedure.
 - [BAV security bundle](BAV_SECURITY_BUNDLE_V1.md) — declarative format and planned security services; schema validation is not scanning or signature verification.
@@ -125,9 +137,9 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Native workbench
 
-[Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, DuckOS CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
+[Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, DAK CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
 
-[Reaper System Runtime policy module](../duckos/services/system_runtime.rpr) defines capability mapping, request-envelope admission, lifecycle and retry policy, bounded log/device-event descriptors, and policy gates for firmware, packages and containers. It does not issue syscalls or replace kernel/HAL providers.
+The Reaper-side DAK system-service contracts are documented in [DAK_SYSTEM_SERVICES.md](https://github.com/Ivan-VHS/Reaper/blob/main/docs/DAK_SYSTEM_SERVICES.md) and registered in [dak_system_services.v1.json](https://github.com/Ivan-VHS/Reaper/blob/main/language/dak_system_services.v1.json). They define versioned service boundaries and acceptance criteria; they do not issue syscalls or replace kernel/HAL providers.
 
 ## Desktop optimization
 
@@ -162,7 +174,7 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Windows application compatibility
 
-[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DUCKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
+[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DAKBridge](DAKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
 
 ## Capability completeness standard
 
@@ -177,3 +189,12 @@ This index is a documentation entry point. It does not itself assert that any pa
 - [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
 - [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
+
+## Repository structure
+
+- [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — canonical directory map, ownership boundaries and safe migration rules.
+- [Unified repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared rules for files, branches, history and CI.
+
+## Repository reorganization
+
+- [Repository-specific reorganization plan](REPOSITORY_REORGANIZATION_PLAN.md) — concrete migration priorities, canonical paths, safety boundaries and acceptance checks.

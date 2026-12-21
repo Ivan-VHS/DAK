@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - "include/dak/game/**"
+      - "include/dak/arcade1b/**"
+      - "src/arcade1b.c"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
       - "src/game_engine.c"
       - "include/dak/game/hope_you_rise_bridge.h"
       - "src/game_hope_you_rise_bridge.c"
@@ -61,11 +65,16 @@ on:
       - "policy/specs/gaming/engine_commands.rpr"
       - "policy/tests/game_engine_commands_v1.rpr"
       - "CMakeLists.txt"
+      - "projects/potreby/**"
       - ".github/workflows/dak-game-engine.yml"
   push:
     branches: ["**"]
     paths:
       - "include/dak/game/**"
+      - "include/dak/arcade1b/**"
+      - "src/arcade1b.c"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
       - "src/game_engine.c"
       - "include/dak/game/hope_you_rise_bridge.h"
       - "src/game_hope_you_rise_bridge.c"
@@ -106,6 +115,7 @@ on:
       - "policy/specs/gaming/engine_commands.rpr"
       - "policy/tests/game_engine_commands_v1.rpr"
       - "CMakeLists.txt"
+      - "projects/potreby/**"
       - ".github/workflows/dak-game-engine.yml"
   workflow_dispatch:
 

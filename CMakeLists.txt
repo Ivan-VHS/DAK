@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(DAKFoundation VERSION 0.1.0 LANGUAGES C)
 
+include(CheckLanguage)
+check_language(CXX)
+if(CMAKE_CXX_COMPILER)
+    enable_language(CXX)
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -57,6 +63,37 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
+# Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
+add_library(dak_capability_ledger STATIC
+    kernel/core/capability_ledger.c
+    kernel/core/capability_ledger.h
+)
+target_include_directories(dak_capability_ledger PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+set_target_properties(dak_capability_ledger PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
+# Host-testable visual contract for the shared Mora semantic palette.
+add_library(dak_mora_theme_contract STATIC
+    foundation/mora_theme_contract.c
+    foundation/mora_theme_contract.h
+)
+target_include_directories(dak_mora_theme_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_mora_theme_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(dak_mora_theme_contract PUBLIC m)
+endif()
+
 # Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
 target_include_directories(dak_interrupt_tables INTERFACE
@@ -80,6 +117,8 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
+    dak_capability_ledger
+    dak_mora_theme_contract
 )
 
 foreach(target
@@ -89,6 +128,7 @@ foreach(target
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
+    dak_capability_ledger
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -127,6 +167,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
+            dak_capability_ledger
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -197,10 +238,37 @@ endif()
 
 
 
+# DAK-owned Kavun visual web-search core. The host supplies HTTP and credentials.
+add_library(dak_kavun_photo_search STATIC
+    src/kavun_photo_search.c
+    include/dak/kavun/photo_search.h
+)
+target_include_directories(dak_kavun_photo_search PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_kavun_photo_search PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kavun_photo_search PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kavun_photo_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kavun_photo_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kavun_photo_search INTERFACE -fsanitize=address,undefined)
+endif()
+
 # DAK-owned deterministic game engine core (host/user-space library; no device privileges).
 add_library(dak_game_engine STATIC
     src/game_engine.c
+    src/game_animation.c
+    src/game_render.c
     include/dak/game/engine.h
+    include/dak/game/animation.h
+    include/dak/game/render.h
 )
 target_include_directories(dak_game_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set_target_properties(dak_game_engine PROPERTIES
@@ -295,8 +363,70 @@ else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Kavun similar-image search policy and remote-candidate validation core.
+add_library(dak_kavun_vision_search STATIC
+    native/kavun/vision_search.c
+    include/dak/kavun/vision_search.h
+)
+target_include_directories(dak_kavun_vision_search PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_kavun_vision_search PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kavun_vision_search PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kavun_vision_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kavun_vision_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
+endif()
+
 include(CTest)
+
+# Potreby deterministic round director and bounded RNG contracts.
+add_subdirectory(projects/potreby)
+
+# Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
+add_subdirectory(aur)
+
 if(BUILD_TESTING)
+
+    add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
+    target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
+    set_target_properties(dak_mora_theme_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+
+    add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
+    target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
+    set_target_properties(dak_kavun_photo_search_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kavun_photo_search_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kavun-photo-search-contracts COMMAND dak_kavun_photo_search_tests)
 
     add_executable(dak_game_engine_tests tests/test_game_engine.c)
     target_link_libraries(dak_game_engine_tests PRIVATE dak_game_engine)
@@ -459,6 +589,25 @@ if(BUILD_TESTING)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
 
 
+    add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
+    target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
+    set_target_properties(dak_kavun_vision_search_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kavun-vision-search-contracts COMMAND dak_kavun_vision_search_tests)
+
+
     if(TARGET dak_reaper_dabi64_codegen)
         add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
         target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
@@ -486,6 +635,24 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_event_journal_tests tests/test_event_journal.c)
+    target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
+    if(MSVC)
+        target_compile_options(dak_event_journal_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_event_journal_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+
+    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    if(MSVC)
+        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)

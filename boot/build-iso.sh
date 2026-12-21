@@ -120,6 +120,8 @@ compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
+compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
+compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c native/kernel/src/memory.c freestanding-memory.o
 compile_kernel_c foundation/page_table.c page-table.o
@@ -145,6 +147,8 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/freestanding-memory.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
+    "$WORK_DIR/objects/capability-ledger.o" \
+    "$WORK_DIR/objects/event-journal.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
     "$WORK_DIR/objects/rule-epoch.o" \
@@ -180,12 +184,12 @@ if [[ -n "$PAYLOAD_DIR" ]]; then
 fi
 
 rm -f "$OUTPUT"
-echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DuckBoot UEFI ESP"
+echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DAKBoot UEFI ESP"
 xorriso -as mkisofs \
     -R -r -J -V "$VOLUME_ID" \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
-    --efi-boot boot/duckboot-esp.img \
+    --efi-boot boot/dakboot-esp.img \
     -efi-boot-part --efi-boot-image --protective-msdos-label \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"

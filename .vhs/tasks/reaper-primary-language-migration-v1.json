@@ -1,0 +1,43 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "reaper-primary-language-migration-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "reaper-first-party-policy-migration",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "reaper",
+    "c"
+  ],
+  "rationale": "Reaper implements deterministic DAK image-layout policy; C11 supplies a checked native arithmetic boundary with regression tests. Existing boot, hardware, bootstrap, desktop-web, build and compatibility code is deliberately retained until parity and target evidence exist.",
+  "initial_inventory_snapshot": {
+    "source_tree_blob_count": 3295,
+    "extension_counts": {
+      ".rpr": 234,
+      ".py": 523,
+      ".c": 236,
+      ".cpp": 64,
+      ".mjs": 57,
+      ".js": 13,
+      ".go": 9,
+      ".java": 6,
+      ".swift": 4,
+      ".s": 10,
+      ".sh": 20,
+      ".ps1": 6
+    },
+    "semantics": "Git tree path counts by extension. They include application sources, tests, host tools, build scripts and fixtures; they are not GitHub Linguist byte counts or a module-ownership decision."
+  },
+  "preservation": {
+    "native_mechanisms": "Pytyliki remains responsible for qualified target-specific processor and hardware mechanisms; DAK owns integration and privilege policy.",
+    "retain_until_parity": [
+      "Python compatibility CLI, reference-runtime runner and host tools",
+      "C and C++ kernel, ABI, compositor and native host code",
+      "assembly boot, interrupt and context-switch boundaries",
+      "Java and Go application adapters",
+      "JavaScript, HTML and CSS desktop/web assets",
+      "PowerShell and Bash build, test and release automation"
+    ]
+  },
+  "scope": "First executable Reaper policy tranche for deterministic image-layout planning, with an independently tested C11 arithmetic boundary. This does not yet route the dak CLI through Reaper or complete repository-wide migration."
+}

@@ -1,7 +1,7 @@
-# Duck — Brand Positioning and Communication v1
+# DAK — Brand Positioning and Communication v1
 
 **Brand status:** product identity clarification  
-**Product name:** Duck  
+**Product name:** DAK  
 **Repository name:** DAK  
 **Portfolio standard:** [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md)  
 **Category:** experimental x86_64 operating-system foundation with a Reaper-first architecture
@@ -10,11 +10,11 @@
 
 **Tagline:** Build the foundation before the spectacle.
 
-**Positioning:** Duck is an experimental operating-system foundation for systems developers who want kernel, policy, desktop and local-first architecture to advance through explicit contracts and verifiable layers.
+**Positioning:** DAK is an experimental operating-system foundation for systems developers who want kernel, policy, desktop and local-first architecture to advance through explicit contracts and verifiable layers.
 
 **Promise:** Make each operating-system layer understandable, bounded and independently checkable.
 
-The public operating-system name is **Duck**. **DAK** remains the GitHub repository name and must not be expanded into a competing operating-system brand. Use “Duck” in product-facing descriptions and “DAK repository” when referring to source layout, CI or project administration.
+The canonical public operating-system name is **DAK**. Use **DAK** consistently in product-facing descriptions, release artifacts, source layout, CI, architecture documents and project administration. Do not introduce alternate spellings or legacy aliases.
 
 ## Priority audiences
 
@@ -41,15 +41,15 @@ The public operating-system name is **Duck**. **DAK** remains the GitHub reposit
 
 ## Claims to avoid
 
-Do not describe Duck as a complete daily-driver OS. The current kernel stage does not provide a scheduler, process isolation, syscall ABI, filesystem, driver loading, networking or persistent user session. The Qt desktop runs as a host application; the browser preview is illustrative and is not a kernel compositor. A QEMU boot check is not physical-hardware certification.
+Do not describe DAK as a complete daily-driver OS. The current kernel stage does not provide a scheduler, process isolation, syscall ABI, filesystem, driver loading, networking or persistent user session. The Qt desktop runs as a host application; the browser preview is illustrative and is not a kernel compositor. A QEMU boot check is not physical-hardware certification.
 
 ## Naming and search presentation
 
-Use **Duck** as the public product name. In category-sensitive contexts, pair it with the descriptor “experimental x86_64 operating-system foundation”. Keep **DAK** for the repository identifier. Do not use ambiguous shortened forms in release names.
+Use **DAK** as the sole public product and repository name. In category-sensitive contexts, pair it with the descriptor “experimental x86_64 operating-system foundation”. Use DAK in release names, boot markers, schemas and technical identifiers.
 
 ## Visual and verbal identity
 
-Use the established Duck/Mora identity: near-black and white structural surfaces with Duck yellow as the primary accent. Preserve the canonical local design tokens in the DAK design system; do not introduce a competing palette or remote-loaded brand assets. The voice is calm, technically confident and explicit about what is implemented versus planned.
+Use the established DAK/Mora identity: near-black and white structural surfaces with DAK yellow as the primary accent. Preserve the canonical local design tokens in the DAK design system; do not introduce a competing palette or remote-loaded brand assets. The voice is calm, technically confident and explicit about what is implemented versus planned.
 
 ## Promotion sequence
 

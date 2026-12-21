@@ -1,38 +1,19 @@
-# duckpkg
+# DAK package components
 
-`duckpkg.py` is a dependency-free first package-store implementation for DuckOS. It stores immutable package versions below `/opt/duckos/packages` and records installed files in `/var/lib/duckpkg/installed.json`.
+This directory now contains two separate package mechanisms with different trust and installation scopes.
 
-## Archive format
+## `dak-app` — IVHS user-space application broker
 
-A package is a `tar` or `tar.gz` archive with:
+`dak/packages/app_install.py` and the C11 `dak_app_install_policy` library implement the DAK host-side IVHS application-install contract. It uses per-user application data, GitHub artifact provenance verification, exact user approval, bounded archive extraction, immutable versions, registry verification and rollback.
 
-- `manifest.json` at its root;
-- regular files below `payload/`;
-- a `files` object mapping each relative payload path to its lowercase SHA-256 digest.
+Build the C11 admission policy with the repository's top-level CMake build. The Python broker refuses installation when the native policy library cannot be loaded.
 
-Example manifest:
+See [IVHS application installation on DAK](../../docs/IVHS_APP_INSTALLER_V1.md).
 
-```json
-{
-  "name": "hello",
-  "version": "1.0.0",
-  "files": {
-    "usr/bin/hello": "REPLACE_WITH_64_HEX_SHA256"
-  }
-}
-```
+## `duckpkg.py` — legacy rootfs package-store prototype
 
-The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. There are no package scripts, shell hooks or automatic privilege escalation.
+`duckpkg.py` remains a dependency-free package-store prototype for isolated DAK rootfs experiments. It writes into a caller-supplied `--root`; it is not the IVHS host application installer, does not authenticate publishers, and must not be used as a privileged production package manager.
 
-## Commands
+SHA-256 in its manifest detects file corruption and archive/manifest mismatches but does not authenticate the publisher. Signed repository metadata, key rotation, dependency solving, service activation and system upgrade policy are outside this prototype.
 
-```sh
-python3 native/pkg/duckpkg.py --root ./rootfs list
-python3 native/pkg/duckpkg.py --root ./rootfs install hello.tar.gz
-python3 native/pkg/duckpkg.py --root ./rootfs verify hello
-python3 native/pkg/duckpkg.py --root ./rootfs remove hello 1.0.0
-```
-
-## Release limitation
-
-SHA-256 protects against accidental corruption and detects payload/manifest mismatches. It does **not** authenticate who published an archive when an attacker can replace both the archive and its manifest. Signed repository metadata, key rotation, dependency solving, version constraints, rollback policy, service activation and atomic system upgrades are not implemented yet. Do not use this prototype as a privileged production package manager.
+Keep AUR system-image A/B updates, `dak-app` user-space applications and the legacy rootfs prototype separate.

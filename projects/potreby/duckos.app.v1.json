@@ -1,0 +1,56 @@
+{
+  "schema": "duckos.app.v1",
+  "version": 1,
+  "id": "potreby",
+  "name": "Potreby",
+  "category": "Games",
+  "kind": "native-process",
+  "genre": "2d-tactical-fighting-game",
+  "runtime": {
+    "language": "C++20",
+    "build_system": "CMake",
+    "supported_platforms": [
+      "linux-x11"
+    ],
+    "display_backend": "X11",
+    "network_required": false
+  },
+  "package": {
+    "root": "projects/potreby",
+    "entrypoint": "release/bin/potreby",
+    "working_directory": ".",
+    "arguments": [],
+    "user_initiated": true,
+    "shell": false,
+    "elevation": false,
+    "driver_installation": false
+  },
+  "user_data": {
+    "linux": "$XDG_DATA_HOME/potreby",
+    "fallback": "$HOME/.local/share/potreby",
+    "legacy_migration": "ponble-profile-copy-if-target-absent"
+  },
+  "capabilities": {
+    "roster": 16,
+    "arenas": 9,
+    "modes": [
+      "arcade-story",
+      "local-versus",
+      "training",
+      "fighter-gallery"
+    ],
+    "online_play": false,
+    "rollback_netcode": false
+  },
+  "release": {
+    "code_baseline": "0.2.0-recovered",
+    "upgrade_target": "0.5.0-alpha-source-restoration",
+    "state_before_build": "needs-build",
+    "state_after_valid_package_build": "ready"
+  },
+  "presentation": {
+    "artwork_manifest": "assets/artwork/visual-modkit-release.v1.json",
+    "key_art_file": "Arcade_Fighter_Final_Key_Art.png",
+    "key_art_status": "external-release-artifact"
+  }
+}

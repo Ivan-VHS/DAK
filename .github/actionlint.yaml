@@ -1,0 +1,5 @@
+# Custom runner labels used by the repository's verified Elbrus runner.
+# Keep this list exact; normal hosted runner labels continue to be checked by actionlint.
+self-hosted-runner:
+  labels:
+    - e2k
