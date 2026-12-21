@@ -1,4 +1,4 @@
-"""Kavun: deterministic window geometry for the DAK session/compositor."""
+"""Kavun: deterministic window geometry for the DuckOS session/compositor."""
 
 from __future__ import annotations
 

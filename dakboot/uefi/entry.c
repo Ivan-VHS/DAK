@@ -265,7 +265,7 @@ static EFI_SYSTEM_TABLE *gSystemTable;
 static EFI_BOOT_SERVICES *gBootServices;
 static EFI_HANDLE gImageHandle;
 static uint8_t gMemoryMapBuffer[DAKBOOT_MEMORY_MAP_BYTES];
-static dak_memory_region gMemoryRegions[DAK_BOOT_MAX_MEMORY_REGIONS];
+static dak_memory_region gMemoryRegions[DUCKOS_BOOT_MAX_MEMORY_REGIONS];
 static dak_boot_info_v1 gBootInfo;
 static dakboot_handoff_v1 gHandoff;
 static char gCommandLine[DAKBOOT_CONFIG_CMDLINE_CAPACITY];
@@ -604,7 +604,7 @@ static bool append_memory_region(uint64_t base, uint64_t length, uint32_t type) 
             return true;
         }
     }
-    if (gBootInfo.memory_region_count >= DAK_BOOT_MAX_MEMORY_REGIONS) return false;
+    if (gBootInfo.memory_region_count >= DUCKOS_BOOT_MAX_MEMORY_REGIONS) return false;
     dak_memory_region *region = &gMemoryRegions[gBootInfo.memory_region_count++];
     region->base = base;
     region->length = length;
@@ -618,23 +618,23 @@ static uint32_t dak_memory_type_from_efi(uint32_t efi_type) {
         case EFI_CONVENTIONAL_MEMORY:
         case EFI_BOOT_SERVICES_CODE:
         case EFI_BOOT_SERVICES_DATA:
-            return DAK_MEMORY_USABLE;
+            return DUCKOS_MEMORY_USABLE;
         case EFI_ACPI_RECLAIM_MEMORY:
-            return DAK_MEMORY_ACPI_RECLAIMABLE;
+            return DUCKOS_MEMORY_ACPI_RECLAIMABLE;
         case EFI_ACPI_MEMORY_NVS:
-            return DAK_MEMORY_ACPI_NVS;
+            return DUCKOS_MEMORY_ACPI_NVS;
         case EFI_UNUSABLE_MEMORY:
-            return DAK_MEMORY_BAD;
+            return DUCKOS_MEMORY_BAD;
         case EFI_MEMORY_MAPPED_IO:
         case EFI_MEMORY_MAPPED_IO_PORT_SPACE:
-            return DAK_MEMORY_MMIO;
+            return DUCKOS_MEMORY_MMIO;
         case EFI_RESERVED_MEMORY_TYPE:
         case EFI_LOADER_CODE:
         case EFI_LOADER_DATA_TYPE:
         case EFI_RUNTIME_SERVICES_CODE:
         case EFI_RUNTIME_SERVICES_DATA:
         default:
-            return DAK_MEMORY_RESERVED;
+            return DUCKOS_MEMORY_RESERVED;
     }
 }
 
@@ -655,10 +655,10 @@ static bool append_split_region(uint64_t base, uint64_t length, uint32_t type) {
         base > gFramebuffer.physical_base ? base : gFramebuffer.physical_base;
     const uint64_t overlap_end = end < framebuffer_end ? end : framebuffer_end;
     if (overlap_end > overlap_begin) {
-        if (type != DAK_MEMORY_MMIO) return false;
+        if (type != DUCKOS_MEMORY_MMIO) return false;
         if (!append_memory_region(
                 overlap_begin, overlap_end - overlap_begin,
-                DAK_MEMORY_MMIO)) {
+                DUCKOS_MEMORY_MMIO)) {
             return false;
         }
     }
@@ -719,7 +719,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
         if (region->base > cursor) {
             const uint64_t gap_end =
                 region->base < framebuffer_end ? region->base : framebuffer_end;
-            if (!append_memory_region(cursor, gap_end - cursor, DAK_MEMORY_MMIO)) {
+            if (!append_memory_region(cursor, gap_end - cursor, DUCKOS_MEMORY_MMIO)) {
                 fail("DAK Boot Info memory-map capacity exceeded by framebuffer MMIO");
             }
             cursor = gap_end;
@@ -727,7 +727,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
         }
 
         if (region->base <= cursor && region_end > cursor) {
-            if (region->type != DAK_MEMORY_MMIO) {
+            if (region->type != DUCKOS_MEMORY_MMIO) {
                 fail("framebuffer overlaps a non-MMIO EFI memory descriptor");
             }
             cursor = region_end < framebuffer_end ? region_end : framebuffer_end;
@@ -735,7 +735,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
     }
 
     if (cursor < framebuffer_end &&
-        !append_memory_region(cursor, framebuffer_end - cursor, DAK_MEMORY_MMIO)) {
+        !append_memory_region(cursor, framebuffer_end - cursor, DUCKOS_MEMORY_MMIO)) {
         fail("DAK Boot Info memory-map capacity exceeded by framebuffer MMIO");
     }
 
@@ -1054,7 +1054,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
 
     zero_bytes(&gBootInfo, sizeof(gBootInfo));
     gBootInfo.struct_size = (uint32_t)sizeof(gBootInfo);
-    gBootInfo.version = DAK_BOOT_INFO_VERSION;
+    gBootInfo.version = DUCKOS_BOOT_INFO_VERSION;
     gBootInfo.flags = 1u;
     gBootInfo.kernel_phys_base = kernel_image.physical_base;
     gBootInfo.kernel_size = kernel_image.physical_end - kernel_image.physical_base;
@@ -1097,7 +1097,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
     const dak_boot_info_status boot_info_status =
         dak_boot_info_validate(&gBootInfo, gMemoryRegions,
                                   gBootInfo.memory_region_count);
-    if (boot_info_status != DAK_BOOT_INFO_OK) {
+    if (boot_info_status != DUCKOS_BOOT_INFO_OK) {
         serial_write("DAKBOOT_BOOTINFO_REJECT status=");
         serial_write(dak_boot_info_status_name(boot_info_status));
         serial_write(" regions=");
@@ -1133,7 +1133,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         if (descriptor_version != 1u) fail("unsupported EFI memory descriptor version");
         build_memory_map((EFI_MEMORY_DESCRIPTOR *)gMemoryMapBuffer, map_size, descriptor_size);
         if (dak_boot_info_validate(&gBootInfo, gMemoryRegions,
-                                      gBootInfo.memory_region_count) != DAK_BOOT_INFO_OK) {
+                                      gBootInfo.memory_region_count) != DUCKOS_BOOT_INFO_OK) {
             fail("Boot Info v1 invalid after memory-map refresh");
         }
         status = gBootServices->exit_boot_services(gImageHandle, map_key);

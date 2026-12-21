@@ -25,7 +25,7 @@ final class AppPaths {
         }
         String base = System.getenv("XDG_DATA_HOME");
         return Path.of(base == null || base.isBlank() ? System.getProperty("user.home") + "/.local/share" : base,
-                "dak", "beelzebub-av");
+                "duckos", "beelzebub-av");
     }
     static Path quarantine() { return dataDirectory().resolve("quarantine"); }
     static Path localSignatures() { return dataDirectory().resolve("signatures.local"); }

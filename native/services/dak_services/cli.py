@@ -1,4 +1,4 @@
-"""Command-line entry point for DAK user-space services."""
+"""Command-line entry point for DuckOS user-space services."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .common import ServiceError
 from .gloverty import audit_palette
 from .news import NewsService, serve_api
 from .kavun import compute_layout
-from .unify import PROFILES, DAKHub
+from .unify import PROFILES, DuckOSHub
 
 
 def _print(value: Any) -> None:
@@ -23,8 +23,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--state-dir",
         type=Path,
-        default=Path.home() / ".local" / "state" / "dak",
-        help="directory for DAK session state",
+        default=Path.home() / ".local" / "state" / "duckos",
+        help="directory for DuckOS session state",
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -66,7 +66,7 @@ def _parser() -> argparse.ArgumentParser:
     select = profile_commands.add_parser("set")
     select.add_argument("name", choices=tuple(PROFILES))
 
-    po = commands.add_parser("po", help="search and run registered DAK commands")
+    po = commands.add_parser("po", help="search and run registered DuckOS commands")
     po_commands = po.add_subparsers(dest="po_command", required=True)
     search = po_commands.add_parser("search")
     search.add_argument("query", nargs="?", default="")
@@ -86,7 +86,7 @@ def _parser() -> argparse.ArgumentParser:
     dispatch.add_argument("chord")
     dispatch.add_argument("--context", default="global")
 
-    news = commands.add_parser("news", help="run the DAK live news desk")
+    news = commands.add_parser("news", help="run the DuckOS live news desk")
     news_commands = news.add_subparsers(dest="news_command", required=True)
     news_commands.add_parser("status", help="show feed and cache status")
     news_commands.add_parser("refresh", help="refresh all trusted public feeds")
@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
             ))
             return 0
 
-        hub = DAKHub(args.state_dir)
+        hub = DuckOSHub(args.state_dir)
 
         if args.command == "status":
             _print(hub.status())
@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
                 })
         return 0
     except (ServiceError, OSError, ValueError, KeyError, json.JSONDecodeError) as error:
-        print(f"dak-services: {error}")
+        print(f"duckos-services: {error}")
         return 2
 
 

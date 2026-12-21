@@ -1,4 +1,4 @@
-"""DAK Newsroom: cached, source-attributed RSS/Atom news aggregation.
+"""DuckOS Newsroom: cached, source-attributed RSS/Atom news aggregation.
 
 Only the built-in, reviewed HTTPS feeds can be fetched. The API binds to loopback;
 it does not expose arbitrary URL fetching or command execution.
@@ -32,7 +32,7 @@ REFRESH_SECONDS = 300
 MAX_FEED_BYTES = 2 * 1024 * 1024
 MAX_ITEMS = 120
 REQUEST_TIMEOUT = 8
-USER_AGENT = "DAK-Newsroom/0.1 (+https://github.com/Ivan-VHS/DAK)"
+USER_AGENT = "DuckOS-Newsroom/0.1 (+https://github.com/Ivan-VHS/DuckOS)"
 
 
 @dataclass(frozen=True)
@@ -304,7 +304,7 @@ class NewsService:
         refresh_seconds: int = REFRESH_SECONDS,
     ) -> None:
         self.state_directory = (state_directory or (
-            Path.home() / ".local" / "state" / "dak"
+            Path.home() / ".local" / "state" / "duckos"
         )).expanduser()
         self.cache_path = self.state_directory / "news-cache.json"
         self.sources = sources
@@ -466,7 +466,7 @@ class NewsService:
 
             self._worker = threading.Thread(
                 target=run,
-                name="dak-news-refresh",
+                name="duckos-news-refresh",
                 daemon=True,
             )
             self._worker.start()
@@ -495,7 +495,7 @@ def _is_local_origin(origin: str) -> bool:
 class NewsAPIHandler(BaseHTTPRequestHandler):
     """Loopback-only JSON API handler; NewsService is attached by the server factory."""
 
-    server_version = "DAKNews/0.1"
+    server_version = "DuckOSNews/0.1"
     sys_version = ""
 
     @property
@@ -504,7 +504,7 @@ class NewsAPIHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format_string: str, *args: Any) -> None:
         # Keep local service output useful without logging query strings or feed content.
-        print(f"dak-news: {self.address_string()} {format_string % args}")
+        print(f"duckos-news: {self.address_string()} {format_string % args}")
 
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -542,7 +542,7 @@ class NewsAPIHandler(BaseHTTPRequestHandler):
             return
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path == "/api/news/health":
-            self._send_json(200, {"service": "dak-newsroom", **self.news.status()})
+            self._send_json(200, {"service": "duckos-newsroom", **self.news.status()})
             return
         if parsed.path == "/api/news/sources":
             self._send_json(200, {"sources": [
@@ -588,7 +588,7 @@ class NewsAPIHandler(BaseHTTPRequestHandler):
 def serve_api(service: NewsService, host: str = "127.0.0.1", port: int = 8765) -> None:
     """Run the JSON API on loopback only."""
     if host not in {"127.0.0.1", "localhost", "::1"}:
-        raise ServiceError("DAK News API may only bind to a loopback address")
+        raise ServiceError("DuckOS News API may only bind to a loopback address")
     if isinstance(port, bool) or not isinstance(port, int) or not 1024 <= port <= 65535:
         raise ServiceError("news API port must be between 1024 and 65535")
 
@@ -599,11 +599,11 @@ def serve_api(service: NewsService, host: str = "127.0.0.1", port: int = 8765) -
     server = NewsHTTPServer((host, port), NewsAPIHandler)
     server.news_service = service  # type: ignore[attr-defined]
     service.start_auto_refresh()
-    print(f"DAK Newsroom API listening on http://{host}:{port}")
+    print(f"DuckOS Newsroom API listening on http://{host}:{port}")
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:
-        print("\nDAK Newsroom API stopped.")
+        print("\nDuckOS Newsroom API stopped.")
     finally:
         service.stop_auto_refresh()
         server.server_close()
