@@ -53,92 +53,58 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
-# Versioned, side-effect-free syscall ABI registry and argument-shape validator.
-add_library(dak_syscall_policy STATIC
-    kernel/core/syscall_policy.c
-    kernel/core/syscall_policy.h
+# Architecture-neutral CPU inventory and extensible feature catalogue.
+add_library(dak_cpu_model STATIC
+    kernel/arch/common/cpu_model.c
+    kernel/arch/common/cpu_model.h
 )
-target_include_directories(dak_syscall_policy PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+target_include_directories(dak_cpu_model PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/common
 )
-set_target_properties(dak_syscall_policy PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-
-# Compile the existing x86-64 dispatcher against the shared policy module.
-# The kernel image owns final linking of the VFS and process symbols.
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT MSVC)
-    add_library(dak_syscall_dispatch STATIC kernel/src/syscall.c)
-    target_include_directories(dak_syscall_dispatch PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
-    )
-    target_link_libraries(dak_syscall_dispatch PUBLIC dak_syscall_policy)
-    set_target_properties(dak_syscall_dispatch PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
-        target_compile_options(dak_syscall_dispatch PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
-    endif()
-endif()
-
-# Host-testable native systems platform: executable inspection, IPv4 protocol
-# validation, kernel driver lifecycle, GPU resource/queue mediation and VM policy.
-add_library(dak_systems_platform STATIC
-    native/abi/executable_image.c
-    kernel/net/netstack.c
-    kernel/net/udp_sockets.c
-    kernel/drivers/pci_config.c
-    kernel/drivers/driver_registry.c
-    kernel/gpu/gpu_core.c
-    kernel/virt/hypervisor.c
-)
-target_include_directories(dak_systems_platform PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/native/abi/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/gpu
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/virt
-)
-set_target_properties(dak_systems_platform PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-    POSITION_INDEPENDENT_CODE ON
-)
-if(MSVC)
-    target_compile_options(dak_systems_platform PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_systems_platform PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
-endif()
-
-# Existing CPU compositor is made a first-class build/test target; it remains
-# the deterministic fallback until a vendor GPU backend is qualified.
-add_library(dak_framebuffer_compositor STATIC
-    kernel/graphics/framebuffer_compositor.c
-)
-target_include_directories(dak_framebuffer_compositor PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/graphics
-)
-set_target_properties(dak_framebuffer_compositor PROPERTIES
+set_target_properties(dak_cpu_model PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_framebuffer_compositor PRIVATE /W4 /sdl)
+    target_compile_options(dak_cpu_model PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_framebuffer_compositor PRIVATE
+    target_compile_options(dak_cpu_model PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_cpu_model PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_cpu_model INTERFACE -fsanitize=address,undefined)
+endif()
+
+add_library(dak_arch_hal STATIC
+    kernel/arch/common/arch_hal.c
+    kernel/arch/common/arch_hal.h
+)
+target_include_directories(dak_arch_hal PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/common
+)
+target_link_libraries(dak_arch_hal PUBLIC dak_cpu_model)
+set_target_properties(dak_arch_hal PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_arch_hal PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_arch_hal PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_arch_hal PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_arch_hal INTERFACE -fsanitize=address,undefined)
 endif()
 
 add_library(dak_frame_allocator STATIC
@@ -293,6 +259,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_capability_ledger
     dak_app_session
     dak_mora_theme_contract
+    dak_arch_hal
 )
 
 if(TARGET dak_syscall_dispatch)
@@ -788,26 +755,91 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_energy_recovery_tests native/energy_recovery/tests/test_energy_recovery.c)
-    target_link_libraries(dak_energy_recovery_tests PRIVATE dak_energy_recovery)
-    set_target_properties(dak_energy_recovery_tests PROPERTIES
+    add_executable(dak_cpu_model_tests tests/test_cpu_model.c)
+    target_link_libraries(dak_cpu_model_tests PRIVATE dak_cpu_model)
+    set_target_properties(dak_cpu_model_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_energy_recovery_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_cpu_model_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_energy_recovery_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    if(UNIX)
-        target_link_libraries(dak_energy_recovery_tests PRIVATE m)
+        target_compile_options(dak_cpu_model_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_energy_recovery_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_energy_recovery_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_cpu_model_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_cpu_model_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-energy-recovery-contracts COMMAND dak_energy_recovery_tests)
+    add_test(NAME dak-cpu-model-contracts COMMAND dak_cpu_model_tests)
+
+    add_executable(dak_arch_hal_tests tests/test_arch_hal.c)
+    target_link_libraries(dak_arch_hal_tests PRIVATE dak_arch_hal)
+    set_target_properties(dak_arch_hal_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_arch_hal_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_arch_hal_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_arch_hal_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_arch_hal_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-architecture-hal-contracts COMMAND dak_arch_hal_tests)
+
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+        add_library(dak_x86_64_cpu_probe STATIC
+            kernel/arch/x86_64/cpu.c
+        )
+        target_include_directories(dak_x86_64_cpu_probe PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+        )
+        target_link_libraries(dak_x86_64_cpu_probe PUBLIC dak_cpu_model)
+        set_target_properties(dak_x86_64_cpu_probe PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_x86_64_cpu_probe PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_x86_64_cpu_probe PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+
+        add_executable(dak_x86_64_cpu_tests tests/test_x86_64_cpu.c)
+        target_link_libraries(dak_x86_64_cpu_tests PRIVATE dak_x86_64_cpu_probe)
+        target_include_directories(dak_x86_64_cpu_tests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+        )
+        if(MSVC)
+            target_compile_options(dak_x86_64_cpu_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_x86_64_cpu_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(dak_x86_64_cpu_tests PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(dak_x86_64_cpu_tests PRIVATE -fsanitize=address,undefined)
+        endif()
+        add_test(NAME dak-x86-64-cpu-probe COMMAND dak_x86_64_cpu_tests)
+    endif()
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
