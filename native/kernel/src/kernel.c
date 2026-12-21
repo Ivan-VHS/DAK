@@ -8,7 +8,7 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
-#include "desktop_core.h"
+#include "desktop_services.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -49,8 +49,9 @@ static volatile struct limine_module_request module_request = {
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
-/* Boot-local state only; no compositor or user process is attached yet. */
-static DakDesktopCore desktop_core;
+/* Static registry: provider slots remain empty until trusted kernel services
+ * register their native implementations. Empty means fail-closed, not emulated. */
+static DakDesktopRegistry desktop_services;
 
 static noreturn void halt_forever(void)
 {
@@ -252,8 +253,16 @@ _Noreturn void kmain(void)
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
-    record_boot("limine", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
-                "checking Limine base protocol revision");
+    if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
+        serial_write("[desktop] Reaper service router initialisation failed\n");
+        halt_forever();
+    }
+    serial_write("[desktop] Reaper kernel router v1 ready; feature IDs: ");
+    serial_write_dec(dak_desktop_feature_count());
+    serial_write("; registered native providers: ");
+    serial_write_dec(dak_desktop_registry_provider_count(&desktop_services));
+    serial_write("\n");
+
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
         serial_write("[boot] unsupported Limine base revision\n");
         record_boot("limine", DUCK_BOOT_FAILED, DUCK_BOOT_FATAL, trace_time++,
