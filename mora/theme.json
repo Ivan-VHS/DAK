@@ -1,0 +1,57 @@
+{
+  "schema": "mora.theme.v1",
+  "name": "DAK Imperial Noir & Glass",
+  "version": 3,
+  "palettes": {
+    "DAK": {
+      "page": "#050505",
+      "surface": "#101010",
+      "elevated": "#171717",
+      "text": "#FFFFFF",
+      "secondary": "#E5E5E5",
+      "muted": "#A6A6A6",
+      "brand": "#FFD700",
+      "brandHover": "#FFE6A3",
+      "onBrand": "#080808",
+      "secondaryAccent": "#FFD700",
+      "onSecondaryAccent": "#080808",
+      "border": "#343434",
+      "selection": "#2B2200",
+      "danger": "#E35D5B",
+      "onDanger": "#FFFFFF",
+      "focus": "#FFE6A3",
+      "success": "#4DBA83",
+      "info": "#5B9FE6"
+    }
+  },
+  "shape": {
+    "windowRadius": 22,
+    "cardRadius": 16,
+    "controlRadius": 10
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "interaction": {
+    "minimumTargetPx": 44,
+    "focusRingPx": 2
+  },
+  "motion": {
+    "fastMs": 140,
+    "standardMs": 180,
+    "spatialMs": 220,
+    "reduceMotionMaxMs": 80,
+    "ecoVisualsMaxMs": 80
+  },
+  "typography": {
+    "ui": "Segoe UI",
+    "display": "Unbounded",
+    "code": "Cascadia Mono"
+  },
+  "defaultPalette": "DAK"
+}

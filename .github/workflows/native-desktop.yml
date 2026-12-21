@@ -35,7 +35,7 @@ jobs:
           cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/desktop --parallel 2
           QT_QPA_PLATFORM=offscreen ctest --test-dir build/desktop --output-on-failure
-          QT_QPA_PLATFORM=offscreen build/desktop/duckos-desktop --validate-catalog --root "$PWD"
+          QT_QPA_PLATFORM=offscreen build/desktop/dak-desktop --validate-catalog --root "$PWD"
       - name: Publish Linux native desktop
         uses: actions/upload-artifact@v4
         with:
@@ -47,7 +47,7 @@ jobs:
           retention-days: 90
 
   windows:
-    name: Windows 11 DAK native desktop bundle
+    name: Windows 11 native desktop bundle
     runs-on: windows-2022
     timeout-minutes: 75
     steps:
@@ -95,7 +95,7 @@ jobs:
         run: |
           cmake -S desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
           cmake --build build/desktop --config Release --parallel 2
-          build/desktop/Release/duckos-desktop.exe --validate-catalog --root "$PWD"
+          build/desktop/Release/dak-desktop.exe --validate-catalog --root "$PWD"
       - name: Assemble portable DAK native desktop tree
         shell: pwsh
         run: |
@@ -113,13 +113,13 @@ jobs:
           Copy-Item "catalogs\preinstalled-applications.v1.json" "$package\catalogs\preinstalled-applications.v1.json"
           Copy-Item "catalogs\native-launchers.v1.json" "$package\catalogs\native-launchers.v1.json"
           Copy-Item "federation\mora-workbenches.v1.json" "$package\federation\mora-workbenches.v1.json"
-          Copy-Item "scripts\run-duck-desktop.ps1" "$package\scripts\run-duck-desktop.ps1"
+          Copy-Item "scripts\run-dak-desktop.ps1" "$package\scripts\run-dak-desktop.ps1"
           Copy-Item "docs\NATIVE_DESKTOP.md" "$package\NATIVE_DESKTOP.md"
           Copy-Item "docs\VIRTUALIZATION_LAB_V1.md" "$package\VIRTUALIZATION_LAB_V1.md"
           $windeployqt = Get-Command windeployqt.exe -ErrorAction Stop
-          & $windeployqt.Source --release --no-translations "$bin\duckos-desktop.exe"
+          & $windeployqt.Source --release --no-translations "$bin\dak-desktop.exe"
           & $windeployqt.Source --release --no-translations "$bin\VentuSample.exe"
-          $catalogReport = & "$bin\duckos-desktop.exe" --validate-catalog --root "$package" 2>&1
+          $catalogReport = & "$bin\dak-desktop.exe" --validate-catalog --root "$package" 2>&1
           $catalogText = $catalogReport -join "`n"
           Write-Output $catalogText
           if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
@@ -133,22 +133,3 @@ jobs:
           path: dist/DAK-Native-Desktop-Windows-x64.zip
           if-no-files-found: error
           retention-days: 90
-
-  publish-release:
-    name: Publish DAK native desktop release
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: windows
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Download Windows desktop bundle
-        uses: actions/download-artifact@v4
-        with:
-          name: DAK-Native-Desktop-Windows-x64
-          path: release-assets
-      - name: Publish versioned release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: release-assets/DAK-Native-Desktop-Windows-x64.zip
