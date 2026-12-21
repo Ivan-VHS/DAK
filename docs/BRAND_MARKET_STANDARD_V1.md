@@ -31,6 +31,18 @@ Use “from Ivan-VHS” as an optional publisher/maintainer endorsement where it
 
 Cross-promotion is permitted only when it explains a real relationship. A repository reference, possible integration or roadmap item is not proof of a shipped integration, shared support commitment or compatibility.
 
+
+## 2.1. Ivan-VHS visual identity
+
+**Canonical parent wordmark:** `Ivan-VHS` (the equals sign is part of the mark). The parent identity identifies common authorship and stewardship; it does not replace any product name or product-specific identity.
+
+- **Core palette:** signal yellow `#FFD400`, near-black `#090A0C`, warm white `#F5F2E9`, and muted grey `#A6A6A6`.
+- **Composition:** restrained engineering-grid geometry, clear typographic hierarchy, high-contrast labels and product-specific symbols.
+- **Typography:** Segoe UI / Arial for interface and display text; readable monospace for code, identifiers and diagnostics.
+- **Application:** use each repository's `assets/ivan-vhs-brand.svg` as the shared portfolio lockup. Keep the product wordmark and descriptor visible; the parent mark is an endorsement, not a product rename.
+- **Naming:** write the parent mark exactly `Ivan-VHS` in visible copy and authored artwork. Keep `Ivan-VHS` unchanged inside GitHub owner names, repository URLs, clone URLs and immutable source provenance.
+- **Product boundaries:** DAK, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed retain their own names, use-cases, licences and status claims.
+
 ## 3. Terminology: keep the outcomes distinct
 
 The following terms overlap in everyday speech, but they are not interchangeable measurement targets.

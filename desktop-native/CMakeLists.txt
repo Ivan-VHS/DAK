@@ -36,6 +36,8 @@ endif()
 add_library(duckos-desktop-core STATIC
     src/application_catalog.cpp
     src/application_catalog.hpp
+    src/chrono_synapse_desktop.cpp
+    src/chrono_synapse_desktop.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
     src/native_hardware.cpp
@@ -81,8 +83,8 @@ if(DAK_ENABLE_ONNXRUNTIME)
         if(NOT WIN32)
             message(FATAL_ERROR "DAK_ENABLE_ONNXRUNTIME_DML is Windows-only.")
         endif()
-        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime/core/providers/dml/dml_provider_factory.h")
-            message(FATAL_ERROR "The ONNX Runtime SDK does not contain the DirectML provider factory header.")
+        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/dml_provider_factory.h")
+            message(FATAL_ERROR "The ONNX Runtime DirectML package does not contain dml_provider_factory.h.")
         endif()
         target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
     endif()
@@ -132,7 +134,14 @@ add_executable(duckos-desktop WIN32
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets Qt6::Concurrent)
+
+# Mora is a native user-space launcher, separate from the DuckOS kernel and compositor.
+add_executable(mora-native ../mora/native/main.cpp)
+target_link_libraries(mora-native PRIVATE Qt6::Widgets)
+target_compile_definitions(mora-native PRIVATE
+    DAK_MORA_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../mora/apps.json"
+)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -147,6 +156,14 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(duckos-chrono-synapse-desktop-tests
+        tests/test_chrono_synapse_desktop.cpp
+        src/chrono_synapse_desktop.cpp
+        src/chrono_synapse_desktop.hpp
+    )
+    target_link_libraries(duckos-chrono-synapse-desktop-tests PRIVATE Qt6::Core Qt6::Gui)
+    add_test(NAME native-chrono-synapse-desktop-metadata COMMAND duckos-chrono-synapse-desktop-tests)
+
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
     target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
@@ -184,12 +201,21 @@ if(BUILD_TESTING)
         endif()
     endif()
 
-    add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
-    target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
-    add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
-    target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    # These cross-component regression sources are optional while their
+    # canonical test implementations are maintained outside this repository.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_ipc.c")
+        add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+        target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_capability.c")
+        add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
+        target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    endif()
+
+    add_test(NAME mora-native-catalog-smoke COMMAND mora-native --self-test)
+    set_tests_properties(mora-native-catalog-smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 10)
 
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -197,6 +223,14 @@ if(BUILD_TESTING)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 15
     )
+endif()
+
+if(UNIX AND NOT APPLE AND DAK_ENABLE_ONNXRUNTIME)
+    get_filename_component(_dak_onnxruntime_library_dir "${ONNXRUNTIME_LIBRARY}" DIRECTORY)
+    set_property(TARGET duckos-desktop APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
+    if(TARGET duckos-native-hardware-tests)
+        set_property(TARGET duckos-native-hardware-tests APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
+    endif()
 endif()
 
 if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
@@ -217,4 +251,4 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS duckos-desktop mora-native RUNTIME DESTINATION release/bin)
