@@ -12,19 +12,26 @@
     "markdown"
   ],
   "rationale": "The integrated user experience belongs to the existing Qt 6 native desktop target (C++20). A bounded C11 policy core provides real, portable behavior and regression coverage as required by DAK's implementation-anchor rule. JSON is limited to local, metadata-only checkpoint and handoff manifests; Markdown records feature maturity and verification. No kernel ABI or new general Reaper policy is introduced.",
-  "status": "implemented-awaiting-native-ci",
+  "status": "runtime-providers-implemented-awaiting-ci",
   "deliverables": [
     "desktop-native Mora Lab dock entry and Ctrl+Shift+M shortcut",
     "Mora Innovation Hub native Qt grid for all ten concepts",
     "C11 bounded policy core and contract tests",
     "local Chrono Vault service with atomic snapshot/manifest storage, SHA-256 validation, explicit restore, recovery checkpoint and deletion",
     "QtCore Chrono Vault regression suite",
-    "local-only privacy and capability maturity documentation"
+    "local-only privacy and capability maturity documentation",
+    "wlroots compositor MLP with live xdg-toplevel geometry features, deterministic model priors, explicit feedback training and atomically persisted weights",
+    "same-UID local compositor IPC consumed by Mora through QLocalSocket; AUTO/APPLY/LEARN protocol",
+    "VentuSample offline binaural DSP renderer and DAK Continuum buffer adapter with explicit Windows WASAPI endpoint routing",
+    "Linux Bubblewrap process launch from Mora, read-only workspace default, argv-only process creation and bounded resource limits",
+    "manual TCP Swarm handoff using TLS 1.2+, mutual peer verification, certificate SHA-256 pinning, bounded metadata-only schema, 24-hour timestamp window and replay cache",
+    "CTest and CI coverage for the MLP, spatial DSP, Continuum adapter, Swarm message policy and Bubblewrap policy"
   ],
   "verification": {
-    "c11_local": "PASS under cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror before repository wiring",
-    "chrono_vault_qt": "Added CTest coverage; requires Qt 6 native CI",
-    "desktop_qt": "Not built in this container because Qt 6 development packages are not installed",
-    "github_ci": "Pending pull request workflow execution"
+    "c11_core": "C11 MLP and binaural DSP regression tests wired into CTest and compositor Meson tests; awaiting GitHub Actions results",
+    "sandbox": "Python unit tests added for hard caps, unshare-all, read-only workspace and argv-only command; Linux CI wired",
+    "swarm": "Qt Network service and strict handoff schema test wired into native desktop CTest; live certificate handshake not yet covered by an automated integration fixture",
+    "native_qt": "Qt 6 build and offscreen native desktop smoke tests wired into Linux/Windows workflow; awaiting GitHub Actions results",
+    "wlroots": "wlroots 0.19 build and Mora MLP Meson test wired into native workflow; awaiting GitHub Actions results"
   }
 }
