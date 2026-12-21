@@ -1,0 +1,98 @@
+{
+  "schema": "potreby.visual-profile.v1",
+  "logical_canvas": {
+    "width": 480,
+    "height": 270
+  },
+  "integer_scale": 3,
+  "fighter": {
+    "palette_colors": 24,
+    "atlas_padding_px": 3,
+    "outline_width_px": 1,
+    "pivot": "root-center",
+    "hit_reaction_archetypes": 5,
+    "shape_modules": 5,
+    "material_ramp_stops": 4
+  },
+  "arena": {
+    "background_saturation_permille": 800,
+    "main_light_sources": 1,
+    "fog_between_layers_only": true,
+    "fog_between_fighters": false,
+    "consistent_exposure": true,
+    "contact_shadows": true,
+    "contrast_reviewed": true
+  },
+  "animation": {
+    "logic_fps": 60,
+    "hitstun_distinct_from_blockstun": true,
+    "anticipation": true,
+    "follow_through": true,
+    "explicit_mirroring_policy": true
+  },
+  "vfx": {
+    "max_fighter_occlusion_frames": 3,
+    "damage_scaled_hitstop": true,
+    "bounded_screen_shake": true,
+    "reduced_flash_option": true,
+    "separate_super_flash_layer": true,
+    "no_text_bloom": true,
+    "material_color_mapping": true
+  },
+  "hud": {
+    "safe_margin_px": 16,
+    "canonical_white": "#F4F6F9",
+    "aspect_ratios": [
+      "16:9",
+      "16:10",
+      "21:9"
+    ],
+    "minimal_hud": true,
+    "consistent_status_codes": true,
+    "font_glyph_coverage": true
+  },
+  "rendering": {
+    "filter": "nearest-neighbor",
+    "pixel_snap": true,
+    "selective_outline": true
+  },
+  "accessibility": {
+    "reduced_flash": true,
+    "reduced_screen_shake": true
+  },
+  "qa": {
+    "debug_overlay_layers": [
+      "Pushbox",
+      "Hurtbox",
+      "Hitbox",
+      "Pivot",
+      "Frame#"
+    ],
+    "golden_frames": true,
+    "visual_diff": true,
+    "distance_readability_review": true,
+    "export_guide": true,
+    "exception_register": true
+  },
+  "nonhuman_visual_guards": {
+    "no_head": true,
+    "no_face": true,
+    "no_eyes_nose_mouth_layout": true,
+    "no_limbs": true,
+    "no_torso": true,
+    "no_bilateral_human_silhouette": true,
+    "no_skin_or_hair": true,
+    "no_human_clothing_or_accessories": true,
+    "no_photographic_assets": true,
+    "no_real_person_likeness": true,
+    "callsign_only_on_screenshots": true
+  },
+  "screenshot_policy": {
+    "display_callsigns_only": true,
+    "show_internal_roster_names": false,
+    "photographic_portraits": false,
+    "facial_geometry": false,
+    "real_person_likeness": false,
+    "source_photo_projection": false
+  }
+}

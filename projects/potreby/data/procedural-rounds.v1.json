@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "potreby.procedural-rounds.v1",
+  "version": 1,
+  "simulation": {
+    "tick_rate_hz": 60,
+    "randomness": {
+      "algorithm": "park_miller_48271",
+      "multiplier": 48271,
+      "modulus": 2147483647,
+      "seed_tuple": ["match_seed", "round_index", "arena_id", "actor_id", "opponent_id"],
+      "forbidden_inputs": ["wall_clock", "render_delta", "camera_state", "audio_callback_order", "network_arrival_order"]
+    }
+  },
+  "phrase": {
+    "slot_count": 8,
+    "minimum_beats": 3,
+    "maximum_beats": 8,
+    "strong_slots_zero_based": [0, 2, 4, 6],
+    "weak_slots_zero_based": [1, 3, 5, 7],
+    "blend_window_percent": 20,
+    "anti_repeat_completed_motifs": 2,
+    "candidate_pool_maximum": 32,
+    "candidate_weight_maximum": 1000000
+  },
+  "rhythms": {
+    "STANDARD": [15, 15, 15, 15, 15, 15, 15, 15],
+    "SYNCOPATED": [11, 19, 11, 19, 7, 12, 8, 13],
+    "RUBATO": [20, 18, 16, 14, 12, 10, 8, 6]
+  },
+  "actions": {
+    "HAND": {"input": "one_attack_button", "requires_readable_telegraph": true, "requires_counterplay": true},
+    "LEG": {"input": "one_attack_button", "requires_readable_telegraph": true, "requires_counterplay": true},
+    "GUARD": {"input": "guard_button", "requires_readable_telegraph": false, "requires_counterplay": false},
+    "FOOTWORK": {"input": "one_direction_button", "requires_readable_telegraph": false, "requires_counterplay": false},
+    "BREATH": {"input": "no_button", "requires_readable_telegraph": false, "requires_counterplay": false}
+  },
+  "moods": ["BURST", "DANCE", "GRIND", "FLURRY", "CLIMAX", "STALL", "DESPERATION", "MASTERY"],
+  "transition_tags": ["FLOW", "COUNTER", "COMBO_FOLLOW", "RECENTER"],
+  "safety": {
+    "player_input_override": false,
+    "director_controls_only_ai": true,
+    "random_damage": false,
+    "random_hitboxes": false,
+    "random_frame_data": false,
+    "random_recovery_cancellation": false,
+    "collision_authority": "combat_simulation_only",
+    "render_and_audio_are_simulation_inputs": false,
+    "revalidate_candidate_before_dispatch": true,
+    "stale_or_illegal_beat_policy": "skip_without_forcing_action",
+    "empty_legal_pool_policy": "end_phrase"
+  },
+  "integration": {
+    "native_abi": "PotrebyDirectorABI/1.0",
+    "native_language": "C17",
+    "playback_hook": "before_each_60hz_simulation_tick",
+    "replay_plan_digest": "exposed_for_host_replay_extension_not_added_to_rpl_v1"
+  }
+}

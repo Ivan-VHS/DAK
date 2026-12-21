@@ -42,6 +42,10 @@ The release package contains the native Qt host desktop, its configured launcher
 | DuckID identity platform | Independent local Duck profile and loopback OIDC authority, per-app SSO/PKCE, Ed25519/JWKS signing, rotating sessions, GitHub App/OAuth and generic external OIDC federation | Host-side identity service; does not replace OS account authentication or create a public identity service |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
+## Canonical product identity
+
+The operating system's only product name is **DAK**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+
 ## Architecture
 
 ~~~text
@@ -72,7 +76,7 @@ Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the 
 The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
 
 ~~~sh
-PYTHONPATH=native/services python -m duckos_services news serve
+PYTHONPATH=native/services python -m dak_services news serve
 ~~~
 
 The service binds to 127.0.0.1:8765, reads RSS/Atom feeds and maintains a local cache. Without it, the shell remains usable without fabricating headlines.
@@ -125,9 +129,8 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 
 | Path | Responsibility |
 |---|---|
-| projects/duckid/ | Shared provider identity and OS credential broker |
-| native/services/ | DuckOS host-side services, including the DuckID integration bridge |
-| projects/duckid/ | Local identity authority, app registry, OIDC federation, OS-backed credential vault and Git helper |
+| projects/duckid/ | Separate DuckID identity authority, app registry, OIDC federation, OS-backed credential vault and Git helper |
+| native/services/ | DAK user-space services, including the separate DuckID integration bridge |
 | kernel/ | Early kernel source and boot path |
 | foundation/ | Boot metadata and low-level contracts |
 | native/ | Native kernel, initramfs, platform services and utilities |

@@ -29,6 +29,28 @@ add_library(dak_kaskad_k3 STATIC
 target_include_directories(dak_kaskad_k3 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/pytyliki-k3")
 set_target_properties(dak_pytyliki_processor dak_kaskad_k3 PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# MEMENTO owns RIFT record semantics and Capsule persistence. Keep the upstream
+# C11 implementation as a bounded, local-only mobile adapter.
+add_library(dak_memento_rift STATIC
+    third_party/memento-rift/src/rift.c
+    third_party/memento-rift/src/capsule.c
+    third_party/memento-rift/include/memento/rift.h
+)
+target_include_directories(dak_memento_rift PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/memento-rift/include"
+)
+set_target_properties(dak_memento_rift PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(UNIX)
+    target_link_libraries(dak_memento_rift PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak_memento_rift PRIVATE /W4 /sdl /utf-8)
+else()
+    target_compile_options(dak_memento_rift PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 add_subdirectory(
     "${DAK_REPOSITORY_ROOT}/projects/reaper"
     "${CMAKE_CURRENT_BINARY_DIR}/reaper"
@@ -60,11 +82,28 @@ foreach(_ventu_target IN ITEMS
     endif()
 endforeach()
 
+set(MEMENTO_RIFT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/memento-rift")
+add_library(dak_memento_rift STATIC
+    "${MEMENTO_RIFT_DIR}/src/rift.c"
+    "${MEMENTO_RIFT_DIR}/src/capsule.c"
+    "${MEMENTO_RIFT_DIR}/include/memento/rift.h"
+)
+target_include_directories(dak_memento_rift PUBLIC "${MEMENTO_RIFT_DIR}/include")
+set_target_properties(dak_memento_rift PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(NOT MSVC)
+    target_compile_options(dak_memento_rift PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_link_libraries(dak_memento_rift PUBLIC m)
+else()
+    target_compile_options(dak_memento_rift PRIVATE /W4 /sdl)
+endif()
+
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
     src/repository_adapters.c
+    src/anthem_visual.c
     include/dak/continuum_state.h
     include/dak/repository_adapters.h
+    include/dak/anthem_visual.h
 )
 target_include_directories(dak_continuum_state
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -130,9 +169,37 @@ if(DAK_CONTINUUM_BUILD_TESTS AND NOT ANDROID)
     endif()
     add_test(NAME dak-continuum-state COMMAND dak_continuum_state_tests)
 
+    add_executable(dak_anthem_visual_tests
+        tests/test_anthem_visual.c
+    )
+    target_link_libraries(dak_anthem_visual_tests PRIVATE dak_continuum_state)
+    if(MSVC)
+        target_compile_options(dak_anthem_visual_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_anthem_visual_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-anthem-blackline-visual-contract COMMAND dak_anthem_visual_tests)
+
     add_executable(dak_ventusample_adapter_tests
         tests/test_ventusample_adapter.cpp
     )
     target_link_libraries(dak_ventusample_adapter_tests PRIVATE dak_ventusample_adapter)
     add_test(NAME dak-ventusample-offline-preview COMMAND dak_ventusample_adapter_tests)
+
+    add_executable(dak_memento_rift_tests
+        third_party/memento-rift/tests/test_rift.c
+    )
+    target_link_libraries(dak_memento_rift_tests PRIVATE dak_memento_rift)
+    add_test(NAME dak-memento-rift-contracts COMMAND dak_memento_rift_tests)
+
+    add_executable(dak_memento_capsule_tests
+        third_party/memento-rift/tests/test_capsule.c
+    )
+    target_link_libraries(dak_memento_capsule_tests PRIVATE dak_memento_rift)
+    add_test(NAME dak-memento-capsule-persistence COMMAND dak_memento_capsule_tests)
+    set_tests_properties(dak-memento-capsule-persistence PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+    )
 endif()

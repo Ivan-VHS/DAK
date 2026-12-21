@@ -3,7 +3,21 @@ name: DAK native bring-up
 on:
   push:
     branches: [main, "release/**", "work/**"]
+    paths:
+      - "native/**"
+      - "kernel/**"
+      - "foundation/**"
+      - "boot/**"
+      - "third_party/limine-protocol/**"
+      - ".gitmodules"
   pull_request:
+    paths:
+      - "native/**"
+      - "kernel/**"
+      - "foundation/**"
+      - "boot/**"
+      - "third_party/limine-protocol/**"
+      - ".gitmodules"
   workflow_dispatch:
 
 permissions:
