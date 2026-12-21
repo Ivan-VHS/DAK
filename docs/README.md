@@ -1,40 +1,93 @@
 # DAK documentation
 
-> **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-12-02 (UTC)
+## Executable implementation
+
+- [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
+
+- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
+
+
+
+## 🧸 Kids’ Corner
+
+**What is this?** This page is a map of DAK technical documents. It points to system parts, services, boot evidence and project rules.
+
+**How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
+
+**Remember:** A design or roadmap describes a plan; it does not prove that the feature is already working on a real computer.
+
+**Little dictionary:** architecture = the system’s plan; boot = the computer starting; evidence = a record of what was actually tested.
+
+
+> **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
 Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
 
-- [Architectural restructuring program v1](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — repository-specific module boundaries, dependency direction, migration gates and acceptance criteria.
+- [DAK brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
+- [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
 
-- [Source decomposition v1](SOURCE_DECOMPOSITION_V1.md) — implemented native CMake module boundaries, compatibility aggregates and remaining Reaper/Pytyliki migration gates.
+## Life Continuity Observatory (LCO)
+
+- [Digital Necropolis service and MORA board v2](DIGITAL_NECROPOLIS_SERVICE_V2.md) — archive registry, digital directives, storage ledger, disclosed persona sandbox, infrastructure and robotics observability.
+- [Digital Necropolis archive schema](../schemas/digital-necropolis-archive.v1.schema.json) — digital-estate, asset-provenance, directive and preservation manifest.
+- [Digital Necropolis agent schema](../schemas/digital-necropolis-agent.v1.schema.json) — disclosed derivative-agent model with least-privilege capabilities and mandatory sandbox constraints.
+
+- [Crystalline Pact Alpha-Genesis service integration](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md#crystalline-pact-alpha-genesis-integration) — MORA research panels and ethical/backend boundaries.
+- [SASV v1 schema](../schemas/crystalline-pact-sasv.v1.schema.json) — machine-readable sample chain, synchronized assays, calibrated evidence and scoped PASS/FAIL/INDETERMINATE verdict.
+- [Crystalline Pact concept ontology](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md) — canonical conceptual and research specification.
+
+- [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
+- [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
+
+## Engineering system
+
+- [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
+- [Architecture Decision Records](adr/README.md) — accepted architectural decisions.
+- [Mathematical invariant index](../math/README.md) — traceability for selected algorithms and kernel invariants.
+- [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and staged migration plan.
+
+## Engineering system
+
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md) — SSOT, file hygiene and verification.
+- [Architecture Decision Records](adr/README.md) — accepted ownership decisions.
+- [Mathematical invariant index](../math/README.md) — selective algorithm-to-code references.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module boundaries and migration gates.
 
 ## Current maturity boundary
 
-The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU checks. The Qt desktop is a host application; Reaper policy descriptors are reference contracts; the browser preview is illustrative. None of these is evidence of a kernel-owned user session or privileged subsystem. For current delivered, partial and pending work, use [Implementation status](IMPLEMENTATION_STATUS.md) and the project [README](../README.md).
+[DAK Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
 
-## Architecture and restructuring
+## Repository OS and distribution lifecycle
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
 
-## NEXUS system architecture
+## System services
 
-[NEXUS System Components and Internal Services v1](NEXUS_SYSTEM_SERVICES_V1.md) defines component ownership, the six internal service descriptors, cross-repository boundaries and implementation gates. Its machine-readable registry is `../catalogs/nexus-system-services.v1.json` and its schema is `../schemas/nexus-system-services.v1.schema.json`.
+- [AETHER-PULSE v1 — opt-in desktop/mobile performance coordination](AETHER_PULSE_ARCHITECTURE_V1.md) — explicit consent, local aggregate metrics, bounded profile recommendations and RMSP-based bilateral sync; architecture/policy only, no release binaries.
+- [DAK Mesh Sync Service — RMSP v1](DAK_MESH_SYNC_PROTOCOL_V1.md) — authenticated QUIC-based Desktop/Mobile session replication, causal metadata, durable delta delivery, Global Hive peer admission reuse, conflict policy and mobile offline behavior; specified-only.
+
+[NEXUS System Components and Internal Services v1](NEXUS_SYSTEM_SERVICES_V1.md) is retained as a historical design artifact under its original filename. Its name is not DAK product identity or a new runtime namespace. New product contracts use DAK naming. Its machine-readable registry is **../catalogs/nexus-system-services.v1.json** and its schema is **../schemas/nexus-system-services.v1.schema.json**.
 
 ## Gaming and frame-time architecture
 
+- [DAK Game Engine Core v1](DAK_GAME_ENGINE_CORE_V1.md) — executable C17 bounded 2D world/ECS substrate, fixed-step simulation, event/input queues, render/audio intent and Reaper command contract; partial user-space implementation, not the complete Game Runtime.
 - [DAK Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
+- [DAK Game-First Backend Architecture v1](DAK_GAME_FIRST_BACKEND_V1.md) — Hyper-Game P/E scheduling policy, frame/VRAM admission, SignalVault, VWE attestation, versioned contracts and native enforcement gates.
 - [Gaming Performance Policy — 66 rules](GAMING_POLICY_66.md) — canonical detection, CPU, memory, graphics, I/O and power/reliability catalogue.
+
+## Federated source projects
+
+[Repository federation](REPOSITORY_FEDERATION.md) documents the four pinned project checkouts, their commit and licence registry, synchronization tool and service boundaries. The machine-readable source registry is [repositories.v1.json](../federation/repositories.v1.json).
+- [Reaper OS source ownership audit v1](REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md) — initial inventory of historical DAK-specific OS artifacts in Reaper and the staged migration boundary.
 
 ## Desktop and application interfaces
 
-- [DAK System Surface 130 v1](DAK_SYSTEM_SURFACE_130_V1.md) — canonical 130-item OS surface catalogue, Reaper admission policy and the first bounded native kernel desktop-state slice.
-
 - [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
 - [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.
-- [Duck Desktop](DAK_DESKTOP.md) — native host shell, Duck-owned Reaper-language session policies and interactive HTML demo.
-- [Duck Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — Duck-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
-- [Duck native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
-- [Duck Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
+- [DAK Desktop](DAK_DESKTOP.md) — native host shell, DAK-owned Reaper-language session policies and interactive HTML demo.
+- [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
+- [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
+- [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
 - [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
 - [Browser reference preview](../desktop/index.html) — retained browser prototype, not a native compositor.
 
@@ -43,32 +96,44 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 - [Early mathematics encyclopedia (RU)](EARLY_MATHEMATICS_ENCYCLOPEDIA_RU.md) — family-facing guide from infancy to school entry, including counting, geometry, measurement, patterns, games and safety.
 - [Early mathematics experience v1](EARLY_MATHEMATICS_EXPERIENCE_V1.md) — age-flexible product principles, safety rules, activity content contract and cross-repository responsibilities. This is a specification, not a shipped app.
 
-## Project identity and quality policy
-
-- [Project quality policy v1](../DAK/system/project_quality.rpr) — Reaper-native synonym catalogue and policy checks for specialization, respectful interaction, formula error budgets, canonical naming, evidence-backed claims and measured recognition. This remains a reference-policy layer; the current Stage 1 kernel does not enforce it.
-
 ## Native boot and kernel
+- [GENREFLOW MIDI admission contract v1](GENREFLOW_MIDI_ADMISSION_V1.md) — bounded offline import policy; no realtime playback, upload or kernel enforcement.
+
+- [Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md) — immutable verification snapshots, predictive revalidation, exact install completion and unified application byte/memory/sector validation; privileged enforcement remains pending.
 
 - [Bootable Stage 1 image](BOOTABLE_IMAGE.md) — pinned Limine BIOS/UEFI path, image assembly and QEMU checks.
 - [Implementation status](IMPLEMENTATION_STATUS.md) — delivered, partial and pending subsystems.
+- [ChronoScroll message history v1](CHRONOSCROLL_HISTORY_CONTRACT_V1.md) — keyset pagination, earlier-page merge, deduplication and retry/loading policy; persistence and UI remain separate.
 - [Core subsystem MVP](CORE_MVP_V1.md) — Reaper reference contracts and native-enforcement boundary.
+- [DAK Atomic Core v1](DAK_ATOMIC_CORE_V1.md) — уплотнённый Reaper-контур правил, паспортов, моделей, предикторов, пяти секторов и обязательного цикла.
 - [x86_64 exception handling](X86_64_EXCEPTION_HANDLING.md) — current exception/interrupt progress and remaining work.
-- [GENREFLOW MIDI admission contract v1](GENREFLOW_MIDI_ADMISSION_V1.md) — bounded offline import policy; no realtime playback, upload or kernel enforcement.
 
 ## Ecosystem and security
 
 - [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — peer repositories, source pins and adapters.
+- [Kaskad K3 host tool](KASKAD_K3_HOST_TOOL.md) — bounded native CLI included in the DAK release, with exact source and license pins.
 - [Reaper neural-service admission policy v1](REAPER_NEURAL_SERVICE_POLICY_V1.md) — bounded user-space workload admission, explicit effects and the kernel-enforcement boundary.
+- [Reaper Backend Binding v1](REAPER_BACKEND_BINDING_V1.md) — DAK IPC, service-supervisor, VFS/storage ownership and privileged native-adapter boundary.
 - [Repository federation](REPOSITORY_FEDERATION.md) — repository-level integration record.
 - [Ecosystem branch consolidation](ECOSYSTEM_BRANCH_CONSOLIDATION_V1.md) — five-repository inventory, PR dependency order, main rulesets and controlled merge procedure.
 - [BAV security bundle](BAV_SECURITY_BUNDLE_V1.md) — declarative format and planned security services; schema validation is not scanning or signature verification.
 - [Windows compatibility](WINDOWS_COMPATIBILITY.md) and [DAKBridge](DAKBRIDGE.md) — offline inspection and dry-run plans, not target-process execution.
 
-## Education and learning
+[DAK Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
 
-- [Early mathematics through play](EARLY_MATH_FOR_PRESCHOOLERS.md) — parent/educator guide and the versioned local activity pack.
+## Native workbench
+
+[Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, DAK CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
+
+The Reaper-side DAK system-service contracts are documented in [DAK_SYSTEM_SERVICES.md](https://github.com/Ivan-VHS/Reaper/blob/main/docs/DAK_SYSTEM_SERVICES.md) and registered in [dak_system_services.v1.json](https://github.com/Ivan-VHS/Reaper/blob/main/language/dak_system_services.v1.json). They define versioned service boundaries and acceptance criteria; they do not issue syscalls or replace kernel/HAL providers.
+
+## Desktop optimization
 
 - [DAK Reaper + Pytyliki source inventory](REAPER_PYTYLIKI_SOURCE_INVENTORY.md) — OS/application ownership, executable-source baseline and native migration gates.
+
+## Build and verification
+
+[Preinstalled application suite](PREINSTALLED_APPLICATIONS.md) defines the seven default DAK application roles, their initial capability scope, boundaries and proposed cross-app workflows. The versioned inventory is available as [JSON](../catalogs/preinstalled-applications.v1.json) and validated against its [JSON Schema](../schemas/preinstalled-applications.v1.schema.json).
 
 ## Planning and evidence
 
@@ -76,13 +141,37 @@ The verified kernel milestone is the x86_64 Stage 1 boot path and its host/QEMU 
 - [Project evolution ladder](PROJECT_EVOLUTION_LADDER.md) — cumulative evidence gates.
 - [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged native implementation.
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — terminology, maturity states and evidence rules.
+- [Scientific corpus revision standard v1](SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — 20-stage NTSR/КНФ-20 audit, proof/evidence classification, semantic deduplication and controlled compaction.
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — completeness and acceptance criteria.
 
 Describe behavior from source, build configuration, schemas, tests and CI. Mark future work as planned; never present a host prototype or a policy contract as native kernel enforcement.
 
-## Repository structure
+[DAK interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) defines motor, visual, cognitive, keyboard, window, accessibility, error-recovery, latency, privacy and measurement requirements for Mora and native applications.
 
-- [Repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared logical architecture and adoption requirements for the Ivan-VHS repositories.
-- [DAK repository profile](REPOSITORY_STRUCTURE_PROFILE.md) — actual canonical source paths and subsystem boundaries.
-- [Repository layout and governance v1](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md) — physical tree, source ownership, runtime boundaries and planned subsystem gates.
-- [GitHub governance](GITHUB_GOVERNANCE.md) — desired main-branch rules and remote settings that still require verification. — maps the standard to the Reaper-native OS, kernel, desktop and test layout.
+## Security architecture
+
+[BAV Security Bundle v1](BAV_SECURITY_BUNDLE_V1.md) specifies the signed declarative .bav detection-policy format, trust boundaries, planned scanner/broker/quarantine services, anti-rollback requirements and verification gates. Its [JSON Schema](../schemas/bav-security-bundle.v1.schema.json) validates bundle structure only; it does not verify signatures or scan files.
+
+## Documentation rules
+
+Describe current behavior from the source, build configuration and tests. Mark designs and future work as specified or planned; do not present them as implemented. Keep kernel, boot, driver, runtime, graphics and desktop claims tied to concrete source paths and reproducible verification evidence.
+
+This index is a documentation entry point. It does not itself assert that any particular subsystem is implemented or absent.
+
+## Windows application compatibility
+
+[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DAKBridge](DAKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
+
+## Capability completeness standard
+
+[Engineering Evolution and Capability Completeness Standard](ENGINEERING_EVOLUTION_FRAMEWORK.md) — canonical vocabulary, maturity states, measurable acceptance gates, architecture and extension rules, compatibility and release criteria.
+
+## Native boot image
+
+[Bootable stage-0 image](BOOTABLE_IMAGE.md) documents the pinned Limine BIOS/UEFI boot path, freestanding x86_64 ELF, reproducible ISO assembly, QEMU boot checks, third-party notices and current kernel limitations.
+
+## Native implementation planning
+
+- [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
+- [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.
+- [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.

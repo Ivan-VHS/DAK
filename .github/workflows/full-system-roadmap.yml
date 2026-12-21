@@ -1,4 +1,4 @@
-name: Duck Full System roadmap
+name: DAK Full System roadmap
 
 on:
   pull_request:
@@ -9,15 +9,7 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "boot/**"
-      - "duckboot/**"
-      - "native/**"
-      - "policy/specs/**"
-      - "policy/tests/**"
-      - "tools/compat/duckos/**"
-      - "ecosystem/mora/**"
-      - "ecosystem/neural/**"
-      - "desktop-native/**"
+      - "dak/**"
       - "mora/**"
       - "tests/**"
   push:
@@ -29,15 +21,7 @@ on:
       - ".github/workflows/full-system-roadmap.yml"
       - "foundation/**"
       - "kernel/**"
-      - "boot/**"
-      - "duckboot/**"
-      - "native/**"
-      - "policy/specs/**"
-      - "policy/tests/**"
-      - "tools/compat/duckos/**"
-      - "ecosystem/mora/**"
-      - "ecosystem/neural/**"
-      - "desktop-native/**"
+      - "dak/**"
       - "mora/**"
       - "tests/**"
   workflow_dispatch:

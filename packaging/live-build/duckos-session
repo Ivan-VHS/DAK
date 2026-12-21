@@ -1,3 +1,0 @@
-#!/bin/sh
-# Compatibility entry point retained for older live-build automation.
-exec /usr/bin/duckos-session "$@"

@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: DAK-application-builds-${{ github.event.pull_request.number || github.ref }}
+  group: dak-application-builds-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -67,6 +67,13 @@ jobs:
           cmake --build build/pytyliki --parallel 2
           ctest --test-dir build/pytyliki --output-on-failure
 
+      - name: Verify the Kaskad K3 host CLI
+        run: |
+          set -euo pipefail
+          result="$(build/pytyliki/pytyliki-k3 add 999k999 1)"
+          printf '%s\\n' "$result" | grep -Fq '"word":"1k0k"'
+          build/pytyliki/pytyliki-k3 --version
+
       - name: Build and test VentuSample desktop and DSP
         run: |
           cmake -S projects/ventusample -B build/ventusample -G Ninja -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR="$GITHUB_WORKSPACE/projects/reaper"
@@ -89,7 +96,7 @@ jobs:
             fi
           done
           cp -a projects/oplague build/artifacts/linux-x86_64/oplague-source
-          printf 'Target: Linux x86_64 host\nDAK-native: no — host binaries are not DAK kernel executables\n' > build/artifacts/linux-x86_64/BUILD-CLASS.txt
+          printf 'Target: Linux x86_64 host\nDuck-native: no — host binaries are not Duck kernel executables\n' > build/artifacts/linux-x86_64/BUILD-CLASS.txt
 
       - name: Create individual Linux host bundles
         if: always()
@@ -101,7 +108,7 @@ jobs:
             fi
           done
           tar --exclude=.git -czf build/packages/oplague-linux-x86_64-source.tar.gz -C projects/oplague .
-          printf 'Host artifacts only; not DAK-native executables.\n' > build/packages/BUILD-CLASS.txt
+          printf 'Host artifacts only; not Duck-native executables.\n' > build/packages/BUILD-CLASS.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -138,7 +145,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DAK-host-linux-x86_64
+          name: duck-host-linux-x86_64
           path: build/artifacts/linux-x86_64
           if-no-files-found: warn
           retention-days: 30
@@ -177,6 +184,14 @@ jobs:
           cmake --build build/pytyliki --config Release --parallel 2
           ctest --test-dir build/pytyliki -C Release --output-on-failure
 
+      - name: Verify the Kaskad K3 host CLI
+        shell: pwsh
+        run: |
+          $tool = "build/pytyliki/Release/pytyliki-k3.exe"
+          $sum = & $tool add 999k999 1 | ConvertFrom-Json
+          if ($sum.word -ne "1k0k" -or $sum.domain -ne "signed-int64") { throw "K3 addition smoke test failed" }
+          & $tool --version
+
       - name: Build VentuSample DSP core
         shell: pwsh
         run: |
@@ -204,7 +219,7 @@ jobs:
             }
           }
           Copy-Item projects/oplague build/artifacts/windows-x64/oplague-source -Recurse
-          Set-Content build/artifacts/windows-x64/BUILD-CLASS.txt "Target: Windows x64 host; DAK-native: no"
+          Set-Content build/artifacts/windows-x64/BUILD-CLASS.txt "Target: Windows x64 host; Duck-native: no"
 
       - name: Create individual Windows host bundles
         if: always()
@@ -217,7 +232,7 @@ jobs:
             }
           }
           Compress-Archive -Path "projects/oplague/*" -DestinationPath "build/packages/oplague-windows-x64-source.zip" -Force
-          Set-Content build/packages/BUILD-CLASS.txt "Host artifacts only; not DAK-native executables."
+          Set-Content build/packages/BUILD-CLASS.txt "Host artifacts only; not Duck-native executables."
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -254,13 +269,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DAK-host-windows-x64
+          name: duck-host-windows-x64
           path: build/artifacts/windows-x64
           if-no-files-found: warn
           retention-days: 30
 
-  DAK-native-readiness:
-    name: DAK-native application target readiness
+  duck-native-readiness:
+    name: Duck-native application target readiness
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -269,8 +284,8 @@ jobs:
         run: |
           mkdir -p build/native-readiness
           cat > build/native-readiness/STATUS.txt <<'EOF'
-          DAK-native application builds are a separate target lane.
-          Status: BLOCKED — no production DAK user-process ABI/toolchain is available.
+          Duck-native application builds are a separate target lane.
+          Status: BLOCKED — no production Duck user-process ABI/toolchain is available.
           Required before enabling native application binaries:
           - stable user-mode executable format and loader
           - ring-3 entry/return and syscall ABI
@@ -278,12 +293,12 @@ jobs:
           - filesystem and package installation contract
           - capability enforcement and service supervision
           - native window/input/compositor and application runtime contracts
-          Host build artifacts must never be relabelled as DAK-native binaries.
+          Host build artifacts must never be relabelled as Duck-native binaries.
           EOF
           cat build/native-readiness/STATUS.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DAK-native-readiness
+          name: duck-native-readiness
           path: build/native-readiness/STATUS.txt
           retention-days: 30

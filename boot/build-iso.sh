@@ -4,9 +4,9 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 source "$ROOT/boot/limine-toolchain.lock"
 
-WORK_DIR="/tmp/DAK-boot-build"
+WORK_DIR="/tmp/dak-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
-if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/DAK-boot-build"; fi
+if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dak-boot-build"; fi
 OUTPUT="$ROOT/dist/DAK-Stage1-x86_64.iso"
 PAYLOAD_DIR=""
 VOLUME_ID="DAK_STAGE1"
@@ -28,9 +28,7 @@ while (($#)); do
         -h|--help)
             echo "Usage: boot/build-iso.sh [--work-dir DIR] [--output FILE] [--payload-dir DIR] [--volume-id LABEL]"
             exit 0 ;;
-        *)
-            echo "unknown argument: $1" >&2
-            exit 2 ;;
+        *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
 
@@ -40,7 +38,7 @@ require_tool() {
         exit 1
     }
 }
-for tool in gcc ld readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
+for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
 
 target="$(gcc -dumpmachine)"
 case "$target" in
@@ -61,10 +59,9 @@ OUTPUT_DIR="$(cd -- "$(dirname -- "$OUTPUT")" && pwd)"
 OUTPUT="$OUTPUT_DIR/$(basename -- "$OUTPUT")"
 
 archive="$WORK_DIR/download/limine-binary.tar.xz"
-if [[ -f "$archive" ]]; then
-    if ! printf '%s  %s\n' "$LIMINE_BINARY_SHA256" "$archive" | sha256sum --check --status; then
-        rm -f "$archive"
-    fi
+if [[ -f "$archive" ]] &&
+   ! printf '%s  %s\n' "$LIMINE_BINARY_SHA256" "$archive" | sha256sum --check --status; then
+    rm -f "$archive"
 fi
 if [[ ! -f "$archive" ]]; then
     curl --fail --location --retry 3 --output "$archive" "$LIMINE_BINARY_URL"
@@ -75,11 +72,9 @@ toolchain_dir="$WORK_DIR/toolchain/limine"
 mkdir -p "$toolchain_dir"
 tar -xf "$archive" -C "$toolchain_dir"
 
-# The official binary release ships the host-side 'limine' installer as
-# portable source. Upstream documents rebuilding it with make after unpacking.
 limine_makefile="$(find "$toolchain_dir" -type f -name Makefile -print -quit)"
 [[ -n "$limine_makefile" ]] || {
-    echo "pinned Limine binary archive is missing its host-tool Makefile" >&2
+    echo "pinned Limine archive is missing its host-tool Makefile" >&2
     exit 1
 }
 limine_source_dir="$(dirname -- "$limine_makefile")"
@@ -99,125 +94,100 @@ find_one() {
 LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
-LIMINE_UEFI_CD="$(find_one limine-uefi-cd.bin)"
-LIMINE_EFI="$(find_one BOOTX64.EFI)"
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
-    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/DAK-entry.o"
+KERNEL_C_FLAGS=(
+    -std=c11 -O2 -Wall -Wextra -Werror
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
+    -mgeneral-regs-only
+    -I "$ROOT/foundation"
+    -I "$ROOT/kernel/core"
+    -I "$ROOT/kernel/arch/x86_64"
+    -I "$ROOT/kernel/graphics"
+    -I "$ROOT/third_party/limine-protocol"
+)
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/boot_info.c" -o "$WORK_DIR/objects/boot-info.o"
+compile_kernel_c() {
+    local source="$1"
+    local object="$2"
+    gcc "${KERNEL_C_FLAGS[@]}" -c "$ROOT/$source" -o "$WORK_DIR/objects/$object"
+}
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
-    -c "$ROOT/kernel/core/invariants.c" -o "$WORK_DIR/objects/kernel-invariants.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" \
-    -c "$ROOT/foundation/frame_allocator.c" -o "$WORK_DIR/objects/frame-allocator.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/idt.c" -o "$WORK_DIR/objects/idt.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" \
-    -c "$ROOT/foundation/gdt_descriptor.c" -o "$WORK_DIR/objects/gdt-descriptor.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/gdt.c" -o "$WORK_DIR/objects/gdt.o"
-
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
-    -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
-
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
-    -c "$ROOT/kernel/arch/x86_64/interrupts.c" -o "$WORK_DIR/objects/interrupts.o"
+# The boot image has one explicit freestanding source graph. Keep this list
+# aligned with the CMake-owned kernel target and never substitute host libraries.
+compile_kernel_c kernel/boot/entry.c dak-entry.o
+compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
+compile_kernel_c foundation/boot_info.c boot-info.o
+compile_kernel_c kernel/core/invariants.c kernel-invariants.o
+compile_kernel_c foundation/frame_allocator.c frame-allocator.o
+compile_kernel_c foundation/page_table.c page-table.o
+compile_kernel_c foundation/idt.c idt.o
+compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
+compile_kernel_c foundation/rule_epoch.c rule-epoch.o
+compile_kernel_c foundation/predictive_guard.c predictive-guard.o
+compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
+compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
+compile_kernel_c kernel/arch/x86_64/paging.c paging.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/DAK-entry.o" \
+    "$WORK_DIR/objects/dak-entry.o" \
+    "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
+    "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
-    "$WORK_DIR/objects/gdt.o" \
-    "$WORK_DIR/objects/segments.o" \
+    "$WORK_DIR/objects/rule-epoch.o" \
+    "$WORK_DIR/objects/predictive-guard.o" \
     "$WORK_DIR/objects/interrupts.o" \
+    "$WORK_DIR/objects/gdt.o" \
+    "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/exceptions.o" \
-    -o "$WORK_DIR/DAK.elf"
+    "$WORK_DIR/objects/segments.o" \
+    -o "$WORK_DIR/dak.elf"
 
-readelf -h "$WORK_DIR/DAK.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/DAK.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/DAK.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/DAK.elf" | grep -q 'LOAD'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/dak.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/dak.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
 mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
-cp "$WORK_DIR/DAK.elf" "$iso_root/boot/DAK.elf"
+cp "$WORK_DIR/dak.elf" "$iso_root/boot/dak.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
+if ((${#LOADER_MENU_ARGS[@]} > 0)); then
+    bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
+fi
 cp "$LIMINE_BIOS_SYS" "$iso_root/boot/limine-bios.sys"
 cp "$LIMINE_BIOS_CD" "$iso_root/boot/limine-bios-cd.bin"
-cp "$LIMINE_UEFI_CD" "$iso_root/boot/limine-uefi-cd.bin"
-cp "$LIMINE_EFI" "$iso_root/EFI/BOOT/BOOTX64.EFI"
-curl --fail --location --retry 3 --output "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
+curl --fail --location --retry 3 --output \
+    "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
 if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/DAK"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/DAK/"
+    mkdir -p "$iso_root/dak"
+    cp -a "$PAYLOAD_DIR"/. "$iso_root/dak/"
 fi
 
 rm -f "$OUTPUT"
+echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DAKBoot UEFI ESP"
 xorriso -as mkisofs \
     -R -r -J -V "$VOLUME_ID" \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
-    --efi-boot boot/limine-uefi-cd.bin \
+    --efi-boot boot/dakboot-esp.img \
     -efi-boot-part --efi-boot-image --protective-msdos-label \
     "$iso_root" -o "$OUTPUT"
-
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
 echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $WORK_DIR/DAK.elf"
+echo "Kernel ELF: $WORK_DIR/dak.elf"
 cat "$OUTPUT.sha256"
