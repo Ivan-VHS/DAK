@@ -4,7 +4,9 @@ DAK is a Reaper-first operating-system project. Keep its native boot path, Reape
 
 ## Engineering boundaries
 
-- Use Reaper for OS policy, service contracts, and system-level logic. Keep C11 limited to the narrow freestanding boot and architecture boundary that requires it.
+- Use Reaper for OS policy, service contracts and system-level logic; use Pytyliki for bounded native mechanisms; keep DAK as the owner of OS-specific boot, kernel, drivers, services, shells, install, update and recovery behavior.
+- For every pull request that changes executable source, include a meaningful, tested C implementation anchor in a changed `.c` file plus the canonical primary language and only task-required supporting languages. Preserve the affected target's existing C11/C17 standard and freestanding/hosted boundary; C must not replace Reaper policy or Pytyliki's native-language ownership.
+- Select the primary language from `AGENTS.md`, `.vhs/language-profile.v1.json`, the VHS Language Work Router and actual module ownership. Use the repository's GitHub Languages API inventory (`/repos/Ivan-VHS/DAK/languages`) to inform supporting-language selection, never to override ownership or infer compiler/runtime support. Documentation, schema, configuration and static-data-only changes are exempt; never add decorative C stubs.
 - Mora is a local host application, not a kernel-launched desktop, native compositor, or privileged system shell.
 - Prefer local-first, offline-capable behavior. Do not add hidden network access, remote telemetry, external CDNs, cloud dependencies, or background data transfer.
 - Keep device, firmware, process, memory-mapping, and driver operations read-only or simulated until a reviewed native implementation and authorization path exist.
@@ -17,11 +19,11 @@ Use [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) for documentatio
 
 ## Architecture decisions
 
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link only non-trivial algorithms and invariants to selective records in `math/`; tests do not replace mathematical proof.
+Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index only when a mathematical contract exists. Do not add theorem references to glue code; tests support implementation claims but do not prove universal mathematical statements.
 
 ## Local checks
 
-Native C11 boot-contract tests:
+Native boot-contract tests (preserve the standard declared by the target):
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
@@ -37,10 +39,6 @@ npm test
 
 These checks do not qualify physical hardware, a native process model, a kernel service, or a production desktop. BIOS/UEFI and ISO claims require the repository's QEMU boot and release workflows.
 
-## Architecture decisions
-
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index; do not add theorem references to glue code or claim that tests prove universal mathematical statements.
-
 ## Pull request expectations
 
 1. Keep each PR focused on one subsystem or contract.
@@ -54,4 +52,8 @@ Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/comp
 
 ## Independent approval
 
-All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. Duck OS changes affecting boot, kernel, memory/process, interrupts, MMIO/DMA, ABI/IPC or security use the high-assurance path. Hosted, emulated and physical-device evidence are distinguished.
+All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. DAK changes affecting boot, kernel, memory/process, interrupts, MMIO/DMA, ABI/IPC or security use the high-assurance path. Hosted, emulated and physical-device evidence are distinguished.
+
+## Documentation changes
+
+Update technical documentation with every change to code, schemas, commands or public contracts. Follow [the compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md); preserve proof obligations, interface details, limitations, recovery and evidence status.

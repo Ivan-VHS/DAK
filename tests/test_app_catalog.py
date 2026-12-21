@@ -78,12 +78,12 @@ class ApplicationCatalogTests(unittest.TestCase):
 
     def test_native_shell_files_and_documentation_targets_exist(self) -> None:
         expected_paths = [
-            "duckos/mora/native_ui.py",
-            "duckos/mora/qt_ui.py",
-            "duckos/mora/model.py",
-            "duckos/mora/data/apps.json",
-            "duckos/mora/data/commons-catalog.json",
-            "duckos/mora/data/gui-toolkits.json",
+            "tools/compat/duckos/desktop/native_ui.py",
+            "ecosystem/mora/index.html",
+            "ecosystem/mora/app.js",
+            "tools/desktop-host/data/apps.json",
+            "ecosystem/mora/commons-catalog.js",
+            "ecosystem/mora/styles.css",
             "docs/PREINSTALLED_APPLICATIONS.md",
             "docs/UNIFY_TRANSFER_FORMAT_V1.md",
             "schemas/unify.transfer.v1.schema.json",
@@ -145,7 +145,7 @@ class ApplicationCatalogTests(unittest.TestCase):
         self.assertIn("EXTENSION_STORAGE_PREFIX", app_source)
         self.assertIn('case "news":', app_source)
         self.assertIn("initializeNewsPanel", app_source)
-        self.assertIn("GDELT DOC 2.0", (ROOT / "mora/news.js").read_text(encoding="utf-8"))
+        self.assertIn("GDELT DOC 2.0", (ROOT / "ecosystem/mora/app.js").read_text(encoding="utf-8"))
 
     def test_beelzebub_report_schema_and_native_security_boundaries(self) -> None:
         report_schema = load_json("schemas/beelzebub.scan-report.v1.schema.json")

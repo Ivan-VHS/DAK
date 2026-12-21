@@ -1,0 +1,35 @@
+/* Ivan-VHS / DAK — black, white and signal-yellow identity layer. */
+#shell {
+  --bg:#050505; --bg-deep:#050505; --surface:#141414; --surface-strong:#1F1F1F;
+  --surface-soft:#1A1A1A; --line:#4A4A4A; --line-bright:rgba(255,230,0,.48);
+  --text:#FFFFFF; --muted:#D4D4D4; --muted-soft:#737373;
+  --cyan:#FFE600; --blue:#FFE600; --violet:#3B3B3A; --amber:#FFE600;
+  color-scheme:dark;
+}
+#shell[data-theme="light"] {
+  --bg:#FCFBF7; --bg-deep:#FAFAFA; --surface:#FFFFFF; --surface-strong:#F2F2F0;
+  --surface-soft:#F7F6F1; --line:#D4D4D4; --line-bright:rgba(255,230,0,.65);
+  --text:#0A0A0A; --muted:#2E2E2E; --muted-soft:#4A4A4A;
+  --cyan:#0A0A0A; --blue:#A66A00; --amber:#FFE600; color-scheme:light;
+}
+#shell .topbar {background:#050505;color:#FFFFFF;border-bottom:1px solid #2E2E2E}
+#shell .sidebar {background:var(--surface-strong);border-right:1px solid var(--line)}
+#shell .workspace {background:var(--bg);color:var(--text)}
+#shell .nav-item,#shell .project-item {color:var(--text)}
+#shell .nav-item.active,#shell .project-item.active {
+ color:var(--text);background:rgba(255,230,0,.14);border-color:rgba(255,230,0,.4);
+ box-shadow:inset 3px 0 #FFE600
+}
+#shell .nav-item.active .nav-icon,#shell .project-item.active .project-glyph {color:#FFE600}
+#shell .project-glyph {background:#1F1F1F;border:1px solid #4A4A4A;color:#FFE600}
+#shell .primary-button {color:#050505;background:#FFE600;border-color:#FFE600}
+#shell .primary-button:hover {background:#F7FF00;border-color:#F7FF00}
+#shell .hero-dak {display:block;width:min(100%,300px);height:auto;filter:drop-shadow(0 12px 28px rgba(255,230,0,.08))}
+#shell .hero-orb {border-color:#4A4A4A}
+#shell .system-avatar {background:#FFE600;color:#050505;border:1px solid #FFE600}
+#shell .project-nav {max-height:min(52vh,520px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+#shell .project-nav::-webkit-scrollbar {width:6px}
+#shell .project-nav::-webkit-scrollbar-thumb {background:#4A4A4A;border-radius:6px}
+#shell .project-nav::-webkit-scrollbar-thumb:hover {background:#FFE600}
+#shell button:focus-visible,#shell a:focus-visible,#shell input:focus-visible {outline:2px solid #FFE600;outline-offset:3px}
+#shell .project-repo-link {display:inline-flex;align-items:center;justify-content:center;margin:0 10px 10px 0;text-decoration:none}

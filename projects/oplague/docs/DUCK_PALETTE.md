@@ -1,6 +1,6 @@
 # OPlague visual system — Imperial Noir workbench
 
-OPlague shares the DuckOS black/white/gold foundation for window chrome and navigation, while keeping its domain status colors distinct. The workbench remains read-only by default: visual state never suggests that a driver was installed, a device changed, or a performance setting was applied.
+OPlague shares the DAK black/white/gold foundation for window chrome and navigation, while keeping its domain status colors distinct. The workbench remains read-only by default: visual state never suggests that a driver was installed, a device changed, or a performance setting was applied.
 
 | Role | Value | Use |
 |---|---|---|
@@ -21,4 +21,4 @@ OPlague shares the DuckOS black/white/gold foundation for window chrome and navi
 
 The status text/icon always accompanies its color. Normal text targets 4.5:1 contrast and primary content targets 7:1 where practical. Glass effects are optional surface treatment; reports, tables and inspection details remain opaque enough to read at every scale.
 
-Legacy System/Light/Dark/Amber preference values continue to normalize to the fixed Duck palette. No runtime network assets or cloud fonts are required.
+Legacy System/Light/Dark/Amber preference values continue to normalize to the fixed DAK palette. No runtime network assets or cloud fonts are required.
