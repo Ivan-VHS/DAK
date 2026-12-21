@@ -121,6 +121,8 @@ See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_PO
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
 
-## Compute and accelerator fabric
 
-- [DAK Compute Fabric v1](docs/DAK_COMPUTE_FABRIC_V1.md) — provider registry, capability admission, dispatch ABI, DMA gates and workload-policy contracts.
+## Application consolidation
+
+- [Application consolidation contract](docs/APP_CONSOLIDATION_V1.md)
+- [Machine-readable application manifest](docs/application-consolidation.v1.json)
