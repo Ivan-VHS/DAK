@@ -27,7 +27,8 @@ The native Qt host desktop runs under an existing host operating system; it is n
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
-| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the Duck kernel compositor |
+| Windows hardware management | Hardware inventory, Driver Store export, selected Windows Update driver installation, and exact PnP enable/disable/restart/remove | Host-side admin operations with explicit confirmation and a local journal; not kernel-owned driver loading |
+| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
@@ -57,17 +58,7 @@ python -m http.server 8000
 
 Open the local MORA page in your browser. This preview does not provide the native process bridge, so native launch controls remain unavailable.
 
-## Build the native MORA host
-
-## Neuro code improvement
-
-DAK includes an optional host-side AI reviewer for committed source changes. It produces bounded findings and reviewable patch proposals; it does not execute model output, modify the kernel, commit, approve or merge changes. Build the native policy gate and configure an Chat Completions provider as described in [DAK Neuro Code Improvement v1](docs/NEURO_CODE_IMPROVEMENT_V1.md).
-
-```sh
-cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF
-cmake --build build --target dak_neuro_policy
-python agent/neuro_improve.py --help
-```
+The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes. Windows hardware operations are provided only by the separately launched native agent/desktop.
 
 ## Build and test
 
@@ -132,7 +123,7 @@ The peer projects remain separate repositories with independent ownership, licen
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Native platform notes](native/README.md)
-- [Eight-repository ecosystem mesh](docs/ECOSYSTEM_MESH_V1.md)
+- [Host hardware management v2](docs/DAK_HOST_HARDWARE_V2.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
