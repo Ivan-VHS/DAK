@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Evidence-labelled Screenshot Atlas for DAK and Ivan-VHS projects.">
+  <title>DAK · Screenshot Atlas</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050505;--surface:#111;--raised:#1c1c1c;--ink:#f7f7f3;--muted:#a6a69d;--dim:#74746c;--line:rgba(255,255,255,.14);--signal:#ffe600;--green:#67c995;--amber:#e3b45f;font-family:Inter,"Segoe UI",Arial,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 75% -10%,rgba(255,230,0,.12),transparent 34%),radial-gradient(ellipse at 0% 75%,rgba(255,255,255,.035),transparent 38%),var(--bg)}
+    a{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+    .shell{width:min(1500px,calc(100% - 56px));margin:0 auto}
+    .bar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:850;letter-spacing:.12em}
+    .mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,230,0,.6);border-radius:11px;color:#080808;background:linear-gradient(145deg,#fff27a,#ffe600);box-shadow:inset 0 1px rgba(255,255,255,.8),0 5px 16px #0008;font-size:13px}
+    .brand small{display:block;margin-top:3px;color:var(--muted);font:9px "Cascadia Code",Consolas,monospace;letter-spacing:.16em}
+    .bar-links{display:flex;gap:18px;align-items:center}.bar-links a{color:var(--muted);font:10px "Cascadia Code",Consolas,monospace;text-decoration:none}.bar-links a:hover{color:var(--signal)}
+    .hero{padding:56px 0 38px;border-bottom:1px solid var(--line)}
+    .eyebrow{color:var(--signal);font:10px "Cascadia Code",Consolas,monospace;letter-spacing:.22em;text-transform:uppercase}
+    h1{margin:16px 0 12px;font-size:clamp(42px,6vw,82px);line-height:.96;letter-spacing:-.075em}h1 span{color:var(--signal)}
+    .intro{max-width:760px;color:#c4c4bb;font-size:14px;line-height:1.75}
+    .facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+    .fact{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#1b1b1b,#101010);color:#e3e3dc;font:10px "Cascadia Code",Consolas,monospace}
+    .fact b{color:var(--signal);font-size:13px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:28px 0 18px}
+    .toolbar h2{margin:0;font-size:21px;letter-spacing:-.04em}.toolbar p{margin:5px 0 0;color:var(--muted);font-size:11px}
+    .filters{display:flex;gap:7px;flex-wrap:wrap}
+    .filter{min-height:34px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;color:var(--muted);background:#101010;font:10px "Cascadia Code",Consolas,monospace;cursor:pointer}
+    .filter[aria-pressed="true"],.filter:hover{border-color:rgba(255,230,0,.55);color:var(--signal);background:rgba(255,230,0,.07)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:46px}
+    .card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#1b1b1b,#0d0d0d 72%);box-shadow:0 15px 32px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.07);transition:transform .18s ease,border-color .18s ease}
+    .card:hover{transform:translateY(-3px);border-color:rgba(255,230,0,.35)}
+    .preview{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 70% 10%,rgba(255,230,0,.12),transparent 50%),linear-gradient(145deg,#202020,#090909)}
+    .preview img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+    .preview .empty{max-width:80%;padding:20px;text-align:center}
+    .empty b{display:block;color:var(--signal);font:800 12px "Cascadia Code",Consolas,monospace;letter-spacing:.15em}
+    .empty span{display:block;margin-top:9px;color:var(--muted);font-size:11px;line-height:1.55}
+    .evidence{position:absolute;top:12px;left:12px;padding:6px 9px;border:1px solid rgba(255,255,255,.18);border-radius:99px;background:rgba(5,5,5,.83);backdrop-filter:blur(12px);color:#ddd;font:8px "Cascadia Code",Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+    .evidence.live{border-color:rgba(103,201,149,.42);color:#a6e4c0}.evidence.baseline{border-color:rgba(227,180,95,.4);color:#e3b45f}.evidence.concept{border-color:rgba(255,255,255,.2);color:#d0d0c9}
+    .card-body{padding:16px}.card-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font:9px "Cascadia Code",Consolas,monospace;text-transform:uppercase}
+    .card h3{margin:10px 0 5px;font-size:17px;letter-spacing:-.04em}.surface{color:#b5b5ac;font-size:11px}
+    .note{min-height:48px;margin:12px 0;color:#b4b4ab;font-size:11px;line-height:1.6}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+    .date{color:var(--dim);font:9px "Cascadia Code",Consolas,monospace}.actions{display:flex;gap:12px}
+    .actions a{color:var(--signal);font:9px "Cascadia Code",Consolas,monospace;text-decoration:none}.actions a:hover{text-decoration:underline}
+    .notice{margin:0 0 28px;padding:14px 16px;border:1px solid rgba(227,180,95,.25);border-radius:12px;color:#c8c8be;background:rgba(227,180,95,.055);font-size:11px;line-height:1.7}
+    .notice b{color:var(--amber)}
+    footer{display:flex;justify-content:space-between;gap:18px;padding:22px 0 34px;border-top:1px solid var(--line);color:var(--dim);font:9px "Cascadia Code",Consolas,monospace}
+    @media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:680px){.shell{width:min(100% - 28px,560px)}.bar{height:auto;min-height:66px}.bar-links{gap:10px}.bar-links a{font-size:8px}.hero{padding:38px 0 28px}.toolbar{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.preview{aspect-ratio:16/9}footer{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){.card{transition:none}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <a class="brand" href="../../"><span class="mark">D</span><span>DAK <small>SCREENSHOT ATLAS / IVAN-VHS</small></span></a>
+      <nav class="bar-links" aria-label="Atlas navigation"><a href="../../">DAK HOME ↗</a><a href="https://github.com/Ivan-VHS/DAK">SOURCE ↗</a></nav>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Visual evidence · 2026</div>
+      <h1>Screenshot<br><span>Atlas.</span></h1>
+      <p class="intro">Одна галерея для настольной и мобильной оболочек DAK и приложений Ivan-VHS. Каждый кадр подписан по происхождению: свежий запуск в браузере, старый снимок из репозитория, концепт или проект без графического окна.</p>
+      <div class="facts">
+        <div class="fact"><b id="fresh-count">—</b> свежих захватов</div>
+        <div class="fact"><b id="project-count">—</b> проектов в каталоге</div>
+        <div class="fact"><b>1600×1000</b> desktop / <b>430×932</b> mobile</div>
+      </div>
+    </section>
+    <section class="toolbar" aria-label="Atlas filters">
+      <div><h2>Программы и оболочки</h2><p id="capture-status">Проверка текущего набора снимков…</p></div>
+      <div class="filters">
+        <button class="filter" data-filter="all" aria-pressed="true">Все</button>
+        <button class="filter" data-filter="live" aria-pressed="false">Свежие</button>
+        <button class="filter" data-filter="baseline" aria-pressed="false">Снимки</button>
+        <button class="filter" data-filter="concept" aria-pressed="false">Концепты</button>
+        <button class="filter" data-filter="cli" aria-pressed="false">CLI</button>
+      </div>
+    </section>
+    <main>
+      <section class="grid" id="atlas-grid" aria-live="polite"><article class="card"><div class="card-body">Загрузка Screenshot Atlas…</div></article></section>
+      <p class="notice"><b>О границах доказательств.</b> Свежий browser capture показывает реально загруженную host-side веб-оболочку, но не доказывает работу ядра DAK. Для Qt/Tk/Win32/Slint-приложений нужен отдельный Windows-запуск с идентификацией процесса и видимого окна; SVG-концепты не считаются скриншотами.</p>
+    </main>
+    <footer><span>IVAN-VHS · DAK · VISUAL EVIDENCE</span><span id="last-capture">Последний захват: ещё не выполнен</span></footer>
+  </div>
+  <script>
+    const grid = document.querySelector("#atlas-grid");
+    const filters = Array.from(document.querySelectorAll("[data-filter]"));
+    let projects = [];
+    let latest = { status: "awaiting-first-automated-capture", screenshots: [] };
+    let activeFilter = "all";
+    const labels = { live: "Fresh browser capture", baseline: "Repository snapshot", concept: "Concept only", cli: "CLI · no GUI" };
+
+    function dateLabel(value) {
+      if (!value) return "Дата кадра не подтверждена";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Дата не распознана";
+      return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+    }
+    function escapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function(character) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+      });
+    }
+    function render() {
+      const freshById = new Map((latest.screenshots || []).map(item => [item.id, item]));
+      const visible = projects.filter(project => activeFilter === "all" || project.kind === activeFilter);
+      grid.innerHTML = visible.map(function(project) {
+        const fresh = freshById.get(project.id);
+        const freshImage = fresh && fresh.status === "captured" ? "captures/" + fresh.file : null;
+        const imageUrl = freshImage || project.baselineImage;
+        const kind = fresh ? "live" : project.kind;
+        const badge = labels[kind] || "Evidence pending";
+        const image = imageUrl
+          ? '<img src="' + escapeHtml(imageUrl) + '" alt="' + escapeHtml(project.name + " — " + badge) + '" loading="lazy" onerror="this.remove()">'
+          : '<div class="empty"><b>' + (project.kind === "cli" ? "NO GUI TARGET" : "CAPTURE PENDING") + '</b><span>' + escapeHtml(project.surface) + '</span></div>';
+        const date = (fresh && fresh.capturedAt) || latest.capturedAt || project.baselineUpdatedAt;
+        const links = [
+          project.liveUrl ? '<a href="' + escapeHtml(project.liveUrl) + '" target="_blank" rel="noreferrer">OPEN ↗</a>' : "",
+          project.sourceUrl ? '<a href="' + escapeHtml(project.sourceUrl) + '" target="_blank" rel="noreferrer">SOURCE ↗</a>' : ""
+        ].filter(Boolean).join("");
+        return '<article class="card" data-kind="' + escapeHtml(project.kind) + '">' +
+          '<div class="preview">' + image + '<span class="evidence ' + kind + '">' + escapeHtml(badge) + '</span></div>' +
+          '<div class="card-body"><div class="card-meta"><span>' + escapeHtml(project.repository) + '</span><span>' + escapeHtml(project.surface) + '</span></div>' +
+          '<h3>' + escapeHtml(project.name) + '</h3><div class="surface">' + escapeHtml(project.repository + " / " + project.surface) + '</div>' +
+          '<p class="note">' + escapeHtml(project.note) + '</p><div class="card-footer"><span class="date">' + escapeHtml(dateLabel(date)) + '</span><span class="actions">' + links + '</span></div></div></article>';
+      }).join("");
+      document.querySelector("#fresh-count").textContent = String((latest.screenshots || []).filter(item => item.status === "captured").length);
+      document.querySelector("#project-count").textContent = String(projects.length);
+      document.querySelector("#capture-status").textContent = latest.capturedAt
+        ? "Снято " + dateLabel(latest.capturedAt) + " · " + (latest.browser || "Chromium") + " · commit " + String(latest.commit || "").slice(0, 7)
+        : "Пока показаны репозиторные снимки и концепты; первая автоматическая съёмка ещё не выполнена.";
+      document.querySelector("#last-capture").textContent = latest.capturedAt
+        ? "Последний захват: " + dateLabel(latest.capturedAt)
+        : "Последний захват: ещё не выполнен";
+    }
+    filters.forEach(function(button) {
+      button.addEventListener("click", function() {
+        activeFilter = button.dataset.filter;
+        filters.forEach(function(item) { item.setAttribute("aria-pressed", String(item === button)); });
+        render();
+      });
+    });
+    Promise.all([
+      fetch("catalog.json").then(function(response) { if (!response.ok) throw new Error("catalog.json"); return response.json(); }),
+      fetch("latest.json").then(function(response) { return response.ok ? response.json() : latest; }).catch(function() { return latest; })
+    ]).then(function(values) {
+      projects = values[0].projects || [];
+      latest = values[1] || latest;
+      render();
+    }).catch(function(error) {
+      grid.innerHTML = '<article class="card"><div class="card-body">Не удалось загрузить Screenshot Atlas: ' + escapeHtml(error.message) + '.</div></article>';
+      document.querySelector("#capture-status").textContent = "Каталог недоступен.";
+    });
+  </script>
+</body>
+</html>
