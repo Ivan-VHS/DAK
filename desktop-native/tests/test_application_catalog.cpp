@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("application-forge"), QStringLiteral("files"),
                               QStringLiteral("notes"), QStringLiteral("calculator")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
@@ -46,7 +46,7 @@ int main(int argc, char *argv[])
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
                               QStringLiteral("audio-routing"),
-                              QStringLiteral("ai-inference")}) {
+                              QStringLiteral("ai-inference"), QStringLiteral("application-forge")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
     }
