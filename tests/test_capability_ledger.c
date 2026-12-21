@@ -410,8 +410,56 @@ static void test_invalid_inputs_and_expired_issue(void) {
     ) == DAK_CAPABILITY_INVALID_ARGUMENT);
 }
 
+
+static void test_one_shot_consume_composes_reserve_and_commit(void) {
+    dak_capability_handle handle;
+    dak_capability_grant grant = make_grant(
+        DAK_RESOURCE_MEMORY, 456u, 3u, DAK_CAP_READ | DAK_CAP_WRITE,
+        0u, 1024u, 256u, 8u, 1000u
+    );
+    dak_capability_view view;
+
+    init_ledger();
+    handle = issue_root(grant, kernel_service);
+    assert(dak_capability_consume(
+        &ledger, handle, kernel_service, DAK_CAP_WRITE,
+        DAK_RESOURCE_MEMORY, 456u, 3u, 64u, 128u, 96u, 1u, 10u
+    ) == DAK_CAPABILITY_OK);
+    assert(dak_capability_query(&ledger, handle, kernel_service, &view) ==
+           DAK_CAPABILITY_OK);
+    assert(view.bytes_remaining == 160u);
+    assert(view.bytes_reserved == 0u);
+    assert(view.operations_remaining == 7u);
+    assert(view.operations_reserved == 0u);
+    assert(view.next_sequence == 2u);
+}
+
+static void test_one_shot_consume_rejects_oversized_actual_before_reserve(void) {
+    dak_capability_handle handle;
+    dak_capability_grant grant = make_grant(
+        DAK_RESOURCE_MEMORY, 457u, 3u, DAK_CAP_WRITE,
+        0u, 1024u, 256u, 8u, 1000u
+    );
+    dak_capability_view view;
+
+    init_ledger();
+    handle = issue_root(grant, kernel_service);
+    assert(dak_capability_consume(
+        &ledger, handle, kernel_service, DAK_CAP_WRITE,
+        DAK_RESOURCE_MEMORY, 457u, 3u, 64u, 128u, 129u, 1u, 10u
+    ) == DAK_CAPABILITY_QUOTA_EXCEEDED);
+    assert(dak_capability_query(&ledger, handle, kernel_service, &view) ==
+           DAK_CAPABILITY_OK);
+    assert(view.bytes_remaining == 256u);
+    assert(view.bytes_reserved == 0u);
+    assert(view.operations_remaining == 8u);
+    assert(view.next_sequence == 1u);
+}
+
 int main(void) {
     test_kernel_only_root_issuance();
+    test_one_shot_consume_composes_reserve_and_commit();
+    test_one_shot_consume_rejects_oversized_actual_before_reserve();
     test_delegation_is_strict_attenuation();
     test_reserve_commit_refund_and_replay();
     test_child_revocation_refunds_only_unused_escrow();

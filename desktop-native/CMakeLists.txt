@@ -36,6 +36,8 @@ endif()
 add_library(duckos-desktop-core STATIC
     src/application_catalog.cpp
     src/application_catalog.hpp
+    src/chrono_synapse_desktop.cpp
+    src/chrono_synapse_desktop.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
     src/native_hardware.cpp
@@ -89,8 +91,8 @@ if(DAK_ENABLE_ONNXRUNTIME)
         if(NOT WIN32)
             message(FATAL_ERROR "DAK_ENABLE_ONNXRUNTIME_DML is Windows-only.")
         endif()
-        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime/core/providers/dml/dml_provider_factory.h")
-            message(FATAL_ERROR "The ONNX Runtime SDK does not contain the DirectML provider factory header.")
+        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/dml_provider_factory.h")
+            message(FATAL_ERROR "The ONNX Runtime DirectML package does not contain dml_provider_factory.h.")
         endif()
         target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
     endif()
@@ -132,6 +134,8 @@ else()
 endif()
 
 add_executable(duckos-desktop WIN32
+    ../foundation/desktop_preferences.c
+    ../foundation/desktop_preferences.h
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -166,6 +170,15 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND duckos-desktop-catalog-tests)
 
+    add_executable(duckos-desktop-preferences-tests
+        tests/test_desktop_preferences.c
+        ../foundation/desktop_preferences.c
+    )
+    target_include_directories(duckos-desktop-preferences-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+    )
+    add_test(NAME native-desktop-preferences-contract COMMAND duckos-desktop-preferences-tests)
+
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
@@ -196,12 +209,21 @@ if(BUILD_TESTING)
         endif()
     endif()
 
-    add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
-    target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
-    add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
-    target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    # These cross-component regression sources are optional while their
+    # canonical test implementations are maintained outside this repository.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_ipc.c")
+        add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+        target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_capability.c")
+        add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
+        target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+    endif()
+
+    add_test(NAME mora-native-catalog-smoke COMMAND mora-native --self-test)
+    set_tests_properties(mora-native-catalog-smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 10)
 
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -209,6 +231,14 @@ if(BUILD_TESTING)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 15
     )
+endif()
+
+if(UNIX AND NOT APPLE AND DAK_ENABLE_ONNXRUNTIME)
+    get_filename_component(_dak_onnxruntime_library_dir "${ONNXRUNTIME_LIBRARY}" DIRECTORY)
+    set_property(TARGET duckos-desktop APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
+    if(TARGET duckos-native-hardware-tests)
+        set_property(TARGET duckos-native-hardware-tests APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
+    endif()
 endif()
 
 if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
@@ -229,4 +259,4 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS duckos-desktop mora-native RUNTIME DESTINATION release/bin)
