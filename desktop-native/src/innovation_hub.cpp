@@ -15,6 +15,7 @@
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QUuid>
 #include <QFormLayout>
 #include <QFrame>
 #include <QFont>
@@ -50,6 +51,7 @@
 #include <cstdint>
 #include <new>
 #include <utility>
+#include <functional>
 
 namespace {
 QString hubStyle()
