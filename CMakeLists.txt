@@ -119,6 +119,50 @@ target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
 )
 
+add_library(dak_address_fabric STATIC
+    foundation/dak_address_fabric.c
+    foundation/dak_address_fabric.h
+)
+target_include_directories(dak_address_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_address_fabric PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
+add_library(dak_page_table STATIC
+    foundation/page_table.c
+    foundation/page_table.h
+)
+target_include_directories(dak_page_table PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_page_table PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
+add_library(dak_x86_address_space STATIC
+    kernel/arch/x86_64/address_space.c
+    kernel/arch/x86_64/address_space.h
+)
+target_include_directories(dak_x86_address_space PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+)
+target_link_libraries(dak_x86_address_space
+    PUBLIC dak_address_fabric dak_page_table
+    PRIVATE dak_frame_allocator
+)
+set_target_properties(dak_x86_address_space PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_idt STATIC
     foundation/idt.c
     foundation/idt.h
@@ -253,6 +297,9 @@ target_include_directories(dak_boot_contract INTERFACE
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -274,6 +321,9 @@ foreach(target
     dak_kernel_invariants
     dak_capability_ledger
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -339,6 +389,9 @@ if(DAK_ENABLE_SANITIZERS)
             dak_kernel_invariants
             dak_capability_ledger
             dak_frame_allocator
+            dak_address_fabric
+            dak_page_table
+            dak_x86_address_space
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -751,90 +804,57 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_cpu_model_tests tests/test_cpu_model.c)
-    target_link_libraries(dak_cpu_model_tests PRIVATE dak_cpu_model)
-    set_target_properties(dak_cpu_model_tests PROPERTIES
+    add_executable(dak_address_fabric_tests tests/test_dak_address_fabric.c)
+    target_link_libraries(dak_address_fabric_tests PRIVATE dak_address_fabric)
+    set_target_properties(dak_address_fabric_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_cpu_model_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_address_fabric_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_cpu_model_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
+        target_compile_options(dak_address_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_cpu_model_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer
-        )
-        target_link_options(dak_cpu_model_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_address_fabric_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_address_fabric_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-cpu-model-contracts COMMAND dak_cpu_model_tests)
+    add_test(NAME dak-address-fabric-128-level COMMAND dak_address_fabric_tests)
 
-    add_executable(dak_arch_hal_tests tests/test_arch_hal.c)
-    target_link_libraries(dak_arch_hal_tests PRIVATE dak_arch_hal)
-    set_target_properties(dak_arch_hal_tests PROPERTIES
+    add_executable(dak_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dak_page_table_tests PRIVATE dak_page_table)
+    set_target_properties(dak_page_table_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_arch_hal_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_page_table_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_arch_hal_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
+        target_compile_options(dak_page_table_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
+    add_test(NAME dak-x86-page-table-contracts COMMAND dak_page_table_tests)
+
+    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
+    target_link_libraries(dak_x86_address_space_tests PRIVATE dak_x86_address_space)
+    set_target_properties(dak_x86_address_space_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_x86_address_space_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_x86_address_space_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-x86-128-address-space-isolation COMMAND dak_x86_address_space_tests)
+
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_arch_hal_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer
-        )
-        target_link_options(dak_arch_hal_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-architecture-hal-contracts COMMAND dak_arch_hal_tests)
-
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-        add_library(dak_x86_64_cpu_probe STATIC
-            kernel/arch/x86_64/cpu.c
-        )
-        target_include_directories(dak_x86_64_cpu_probe PUBLIC
-            ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
-        )
-        target_link_libraries(dak_x86_64_cpu_probe PUBLIC dak_cpu_model)
-        set_target_properties(dak_x86_64_cpu_probe PROPERTIES
-            C_STANDARD 11
-            C_STANDARD_REQUIRED ON
-            C_EXTENSIONS OFF
-        )
-        if(MSVC)
-            target_compile_options(dak_x86_64_cpu_probe PRIVATE /W4 /sdl)
-        else()
-            target_compile_options(dak_x86_64_cpu_probe PRIVATE
-                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-            )
-        endif()
-
-        add_executable(dak_x86_64_cpu_tests tests/test_x86_64_cpu.c)
-        target_link_libraries(dak_x86_64_cpu_tests PRIVATE dak_x86_64_cpu_probe)
-        target_include_directories(dak_x86_64_cpu_tests PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
-        )
-        if(MSVC)
-            target_compile_options(dak_x86_64_cpu_tests PRIVATE /W4 /sdl)
-        else()
-            target_compile_options(dak_x86_64_cpu_tests PRIVATE
-                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-            )
-        endif()
-        if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-            target_compile_options(dak_x86_64_cpu_tests PRIVATE
-                -fsanitize=address,undefined -fno-omit-frame-pointer
-            )
-            target_link_options(dak_x86_64_cpu_tests PRIVATE -fsanitize=address,undefined)
-        endif()
-        add_test(NAME dak-x86-64-cpu-probe COMMAND dak_x86_64_cpu_tests)
+        foreach(target dak_page_table_tests dak_x86_address_space_tests)
+            target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(${target} PRIVATE -fsanitize=address,undefined)
+        endforeach()
     endif()
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
