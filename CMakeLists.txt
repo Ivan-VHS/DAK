@@ -325,20 +325,20 @@ endif()
 # so the core importer has no mandatory third-party dependency.
 find_package(PNG QUIET)
 if(PNG_FOUND)
-    target_compile_definitions(dak_game_sprite_import PRIVATE
+    target_compile_definitions(dak_game_sprite_import PUBLIC
         DAK_GAME_SPRITE_IMPORT_HAS_PNG=1
     )
-    target_link_libraries(dak_game_sprite_import PRIVATE PNG::PNG)
+    target_link_libraries(dak_game_sprite_import PUBLIC PNG::PNG)
 endif()
 
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
     pkg_check_modules(DAK_WEBP QUIET IMPORTED_TARGET libwebp)
     if(DAK_WEBP_FOUND)
-        target_compile_definitions(dak_game_sprite_import PRIVATE
+        target_compile_definitions(dak_game_sprite_import PUBLIC
             DAK_GAME_SPRITE_IMPORT_HAS_WEBP=1
         )
-        target_link_libraries(dak_game_sprite_import PRIVATE PkgConfig::DAK_WEBP)
+        target_link_libraries(dak_game_sprite_import PUBLIC PkgConfig::DAK_WEBP)
     endif()
 endif()
 
