@@ -46,11 +46,21 @@ enum dak_mora_theme_issue {
     DAK_MORA_THEME_ISSUE_STATUS_COLLISION = 1U << 13
 };
 
+/* Immutable, process-lifetime Mora 2027 semantic palettes shared by native adapters. */
+const dak_mora_theme_palette *dak_mora_theme_2027_dark_palette(void);
+const dak_mora_theme_palette *dak_mora_theme_2027_light_palette(void);
+
 /* Colors use 0xRRGGBB. Invalid values return zero contrast. */
 double dak_mora_theme_contrast_ratio(uint32_t foreground, uint32_t background);
 
 /* Returns a bit mask of contract violations; zero means the palette is valid. */
 uint32_t dak_mora_theme_validate_palette(const dak_mora_theme_palette *palette);
+
+/* Resolve the logical button extent needed to meet the palette's physical-pixel target. */
+int dak_mora_theme_resolve_target_extent(const dak_mora_theme_palette *palette,
+                                         uint16_t preferred_logical_px,
+                                         uint16_t display_scale_milli,
+                                         uint16_t *resolved_logical_px);
 
 #ifdef __cplusplus
 }

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/projects/potreby/schemas/round-profile.v1.schema.json",
+  "title": "Potreby Round Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "game", "simulation", "phrase", "candidate_pool", "rng", "fairness", "arena", "opening_event", "presentation", "implementation_status"],
+  "properties": {
+    "schema": { "const": "potreby.round-profile.v1" },
+    "version": { "const": 1 },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "roster"],
+      "properties": {
+        "id": { "const": "potreby" },
+        "roster": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            { "$ref": "#/$defs/ivan" },
+            { "$ref": "#/$defs/mora" }
+          ],
+          "items": false
+        }
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tick_rate_hz", "fixed_point", "randomness_source", "forbidden_random_inputs"],
+      "properties": {
+        "tick_rate_hz": { "const": 60 },
+        "fixed_point": { "const": "Q16.16" },
+        "randomness_source": { "const": "round_seed_only" },
+        "forbidden_random_inputs": {
+          "type": "array",
+          "minItems": 5,
+          "uniqueItems": true,
+          "items": { "enum": ["wall_clock", "render_delta", "camera_state", "audio_callback_order", "network_arrival_order"] }
+        }
+      }
+    },
+    "phrase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum_beats", "maximum_beats", "normal_base_minimum", "normal_base_maximum", "bonus_tail_maximum", "bonus_tails_per_phrase", "completed_long_phrase_breath_threshold", "anti_repeat_history"],
+      "properties": {
+        "minimum_beats": { "const": 3 },
+        "maximum_beats": { "const": 8 },
+        "normal_base_minimum": { "const": 3 },
+        "normal_base_maximum": { "const": 5 },
+        "bonus_tail_maximum": { "const": 3 },
+        "bonus_tails_per_phrase": { "const": 1 },
+        "completed_long_phrase_breath_threshold": { "const": 6 },
+        "anti_repeat_history": { "const": 2 }
+      }
+    },
+    "candidate_pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maximum_candidates", "maximum_total_weight", "weight_factor_scale", "weight_arithmetic", "empty_pool_policy"],
+      "properties": {
+        "maximum_candidates": { "const": 32 },
+        "maximum_total_weight": { "const": 1000000 },
+        "weight_factor_scale": { "const": 1000 },
+        "weight_arithmetic": { "const": "integer" },
+        "empty_pool_policy": { "const": "authored_safe_neutral_or_end_phrase" }
+      }
+    },
+    "rng": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "multiplier", "modulus", "minimum_state", "maximum_state", "seed_zero_policy", "bounded_sampling", "maximum_bounded_attempts"],
+      "properties": {
+        "algorithm": { "const": "park_miller_48271" },
+        "multiplier": { "const": 48271 },
+        "modulus": { "const": 2147483647 },
+        "minimum_state": { "const": 1 },
+        "maximum_state": { "const": 2147483646 },
+        "seed_zero_policy": { "const": "normalize_to_one" },
+        "bounded_sampling": { "const": "rejection_sampling" },
+        "maximum_bounded_attempts": { "const": 16 }
+      }
+    },
+    "fairness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["player_input_override", "director_selects_only_ai_actions", "random_hitboxes", "random_damage", "random_frame_data", "random_recovery_cancellation", "telegraph_may_be_hidden_by_vfx", "camera_affects_collision"],
+      "properties": {
+        "player_input_override": { "const": false },
+        "director_selects_only_ai_actions": { "const": true },
+        "random_hitboxes": { "const": false },
+        "random_damage": { "const": false },
+        "random_frame_data": { "const": false },
+        "random_recovery_cancellation": { "const": false },
+        "telegraph_may_be_hidden_by_vfx": { "const": false },
+        "camera_affects_collision": { "const": false }
+      }
+    },
+    "arena": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zone_tags", "physical_prop_interactions_per_phrase", "objects_must_be_stage_registered", "dust_may_hide_gameplay_telegraph"],
+      "properties": {
+        "zone_tags": { "const": ["center", "structure", "edge", "dust"] },
+        "physical_prop_interactions_per_phrase": { "const": 1 },
+        "objects_must_be_stage_registered": { "const": true },
+        "dust_may_hide_gameplay_telegraph": { "const": false }
+      }
+    },
+    "opening_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requires_confirmed_counter", "requires_defender_recovery_positive", "requires_attacker_recovery_zero", "requires_legal_followup_range", "adds_damage", "guarantees_followup_hit"],
+      "properties": {
+        "requires_confirmed_counter": { "const": true },
+        "requires_defender_recovery_positive": { "const": true },
+        "requires_attacker_recovery_zero": { "const": true },
+        "requires_legal_followup_range": { "const": true },
+        "adds_damage": { "const": false },
+        "guarantees_followup_hit": { "const": false }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["renderer_is_simulation_authority", "camera_can_change_collision", "preserve_both_fighters", "preserve_hud_safe_area", "presentation_events_are_seed_replayable"],
+      "properties": {
+        "renderer_is_simulation_authority": { "const": false },
+        "camera_can_change_collision": { "const": false },
+        "preserve_both_fighters": { "const": true },
+        "preserve_hud_safe_area": { "const": true },
+        "presentation_events_are_seed_replayable": { "const": true }
+      }
+    },
+    "implementation_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["native_rng_and_weighted_picker", "reaper_policy_predicates", "native_reaper_bridge", "combat_candidate_pipeline", "fighter_move_catalogues", "arena_physics_and_stage_objects", "host_presentation_adapter", "round_replay_recorder"],
+      "properties": {
+        "native_rng_and_weighted_picker": { "const": "implemented" },
+        "reaper_policy_predicates": { "const": "implemented_source_unverified_runtime" },
+        "native_reaper_bridge": { "const": "not_implemented" },
+        "combat_candidate_pipeline": { "const": "not_implemented" },
+        "fighter_move_catalogues": { "const": "not_implemented" },
+        "arena_physics_and_stage_objects": { "const": "not_implemented" },
+        "host_presentation_adapter": { "const": "not_implemented" },
+        "round_replay_recorder": { "const": "not_implemented" }
+      }
+    }
+  },
+  "$defs": {
+    "ivan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fighter_id"],
+      "properties": { "id": { "const": "ivan" }, "fighter_id": { "const": 1 } }
+    },
+    "mora": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fighter_id"],
+      "properties": { "id": { "const": "mora" }, "fighter_id": { "const": 2 } }
+    }
+  }
+}
