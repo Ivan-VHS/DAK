@@ -6,12 +6,14 @@
 #include <dak/continuum_state.h>
 #include <QMainWindow>
 #include <QProcess>
+#include <QPointer>
 
 class QComboBox;
 class QGridLayout;
 class QLabel;
 class QLineEdit;
 class QWidget;
+class MoraInnovationHub;
 
 class DesktopWindow final : public QMainWindow {
     Q_OBJECT
@@ -23,6 +25,7 @@ public:
 
 private:
     void buildUi();
+    void openInnovationHub();
     void rebuildGrid();
     void refreshContinuumContext();
     void openApplication(const QString &id);
@@ -34,6 +37,7 @@ private:
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
+    QPointer<MoraInnovationHub> innovationHub_;
     uint32_t gridColumns_ = 4u;
     QString layoutLabel_ = QStringLiteral("DESKTOP");
     QLineEdit *search_ = nullptr;
