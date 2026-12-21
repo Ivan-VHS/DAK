@@ -44,6 +44,7 @@ trap cleanup EXIT
 command -v "$QEMU_BIN" >/dev/null 2>&1 || fail "QEMU executable not found: $QEMU_BIN"
 [[ "$TIMEOUT_SEC" =~ ^[1-9][0-9]*$ ]] || fail "TIMEOUT_SEC must be a positive integer"
 [[ -n "$SUCCESS_MARKER" ]] || fail "SUCCESS_MARKER must not be empty"
+[[ -n "$MORA_SCENE_MARKER" ]] || fail "MORA_SCENE_MARKER must not be empty"
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd -- "$OUT_DIR" && pwd)"
@@ -86,7 +87,7 @@ run_mode() {
     local qemu_status=0
     # BIOS firmware may legitimately trigger page faults while probing hardware;
     # kernel-originated exceptions are identified by the kernel's serial dispatcher.
-    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DUCKOS_BOOT_ERROR|DAK_EXCEPTION|DUCKOS_EXCEPTION'
+    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DAK_EXCEPTION'
     local qemu_failure_pattern='TRIPLE[[:space:]_-]*FAULT'
     local -a qemu_args=(
         "$QEMU_BIN"

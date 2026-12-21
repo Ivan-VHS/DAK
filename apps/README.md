@@ -1,0 +1,30 @@
+# DAK Applications and Shell Surfaces
+
+This index separates running applications, native host surfaces, browser previews and design-only concepts. A command deck is an operator-workbench contract; it does not itself implement a screen or grant capabilities.
+
+| Surface | Owner folder | Purpose | Maturity |
+|---|---|---|---|
+| Beelzebub AV | [apps/beelzebub-av](beelzebub-av/README.md) | User-space file scanner, local indicators and explicit quarantine/restore | Functional Java 17+ scanner; not kernel antivirus |
+| Digital Necropolis | [apps/digital-necropolis](digital-necropolis/README.md) | Versioned artifact archive and recovery policy | Reaper policy/view models present; trusted durable providers pending |
+| Native DAK Desktop | [desktop-native](../desktop-native/README.md) | Qt 6 native desktop shell and host adapters | Native target; host capabilities remain provider-dependent |
+| Browser Desktop Preview | [desktop](../desktop/README.md) | Local browser preview of shell UX and Newsroom | Preview only; not the native shell |
+| DAK ANTHEM Mobile | [mobile](../mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md) | Mobile UI and interaction visual system | Design concept/profile only |
+
+## Folder Command Decks
+
+- [Beelzebub AV](beelzebub-av/COMMAND_DECK.md)
+- [Digital Necropolis](digital-necropolis/COMMAND_DECK.md)
+- [Native DAK Desktop](../desktop-native/COMMAND_DECK.md)
+- [Browser Desktop Preview](../desktop/COMMAND_DECK.md)
+- [DAK ANTHEM Mobile](../mobile/COMMAND_DECK.md)
+
+Every deck uses the same three-region contract: left Capability Index, center Context Workbench, right Live State / Schema / Execution Log. Evidence states remain distinct: Observed, Derived, Pending and Unknown.
+
+## Safety and truthfulness
+
+- Never present browser-demo metrics as host telemetry.
+- Hardware inventory is read-only unless a specific native API exposes a separately confirmed action.
+- Driver state changes, vibration and audio output require explicit operator confirmation and host authorization.
+- Archived payloads are not executed during indexing; Digital Necropolis must wait for trusted storage, digest, signature, journal and IPC adapters before claiming durable archive operations.
+- Beelzebub AV remains a user-space scanner; findings are evidence, not a malware-prevention guarantee.
+- Mobile artwork and view models are design artifacts until a native mobile implementation is built and tested.

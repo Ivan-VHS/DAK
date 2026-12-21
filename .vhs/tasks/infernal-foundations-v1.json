@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "infernal-foundations-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": ["c", "reaper"],
+  "rationale": "DAK owns OS integration and bounded C11 primitives; Reaper supplies portable system-policy contracts without bypassing native authorization."
+}
