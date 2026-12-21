@@ -84,9 +84,9 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
 
-## Local interaction and motion resonance
+## Text-fragment retention
 
-- [CHRONO-SYNAPSE platform integration v1](../mobile-dak/CHRONO_SYNAPSE_PLATFORM_V1.md) — explicit foreground Android accelerometer/gyroscope capture, bounded in-memory retention and desktop/peer integration gates.
+- [ClipVault v1](CLIPVAULT_V1.md) — Reaper-native kernel, durable-storage, DABI64/IPC and MORA client contracts, including current runtime boundaries.
 
 ## System services
 

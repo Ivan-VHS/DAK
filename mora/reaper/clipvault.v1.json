@@ -1,0 +1,69 @@
+{
+  "schema": "dak.mora.reaper-application.v1",
+  "version": 1,
+  "id": "clipvault",
+  "name": "ClipVault",
+  "language": "Reaper",
+  "entrypoint": "desktop-native/reaper/clipvault_desktop.rpr",
+  "kernel_modules": [
+    "kernel/reaper-heritage/clipvault_kernel.rpr",
+    "kernel/reaper-heritage/clipvault_storage.rpr",
+    "kernel/reaper-heritage/clipvault_ipc.rpr"
+  ],
+  "desktop_contract": {
+    "surface": "MORA",
+    "shortcut": "Ctrl+Shift+V",
+    "explicit_save_confirmation": true,
+    "automatic_clipboard_capture": false,
+    "local_profile_scoped": true,
+    "preserve_unsaved_draft_on_disconnect": true
+  },
+  "transport": {
+    "abi": "DABI64-v1",
+    "request_header_bytes": 40,
+    "response_header_bytes": 32,
+    "request_payload_limit_bytes": 16384,
+    "operation_ids": {
+      "save": 6201,
+      "list": 6202,
+      "read": 6203,
+      "update": 6204,
+      "pin": 6205,
+      "unpin": 6206,
+      "delete": 6207,
+      "search": 6208,
+      "checkpoint": 6209
+    },
+    "operation_ids_status": "provisional-until-registered-in-the-authoritative-Reaper-System-runtime-catalogue"
+  },
+  "storage": {
+    "journal": "append-only",
+    "commit_order": [
+      "payload-written",
+      "payload-flushed",
+      "prepare-flushed",
+      "commit-flushed"
+    ],
+    "recovery": "restore-valid-checkpoint-and-replay-committed-transactions-only",
+    "compaction": "quiescent-atomic-switch-with-previous-checkpoint-retained",
+    "read_only_on_media_fault": true,
+    "bounded_entries": 512,
+    "max_entry_payload_bytes": 16384,
+    "max_live_payload_bytes": 8388608
+  },
+  "maturity": {
+    "reaper_source_contracts": "implemented-in-this-change",
+    "reference_runtime_tests": "pending-github-actions",
+    "native_reaper_kernel_execution": "not-implemented",
+    "kernel_block_device_and_filesystem_adapter": "not-implemented",
+    "dabi64_kernel_ipc_transport": "not-implemented",
+    "mora_native_renderer_binding": "not-implemented"
+  },
+  "data_policy": {
+    "network": "disabled",
+    "synchronization": "local-only",
+    "clipboard": "explicit-user-action-only",
+    "encryption": "not-claimed",
+    "backup": "adapter-contract-required"
+  }
+}

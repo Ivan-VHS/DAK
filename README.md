@@ -116,6 +116,7 @@ The peer projects remain separate repositories with independent ownership, licen
 - [Documentation control](docs/DOCUMENTATION_CONTROL.md) — publication, evidence and naming rules.
 - [Documentation application matrix](docs/DOCUMENTATION_APPLICATION_MATRIX_V1.md) — canonical topic owners and consolidation boundaries across all ten Ivan-VHS repositories.
 - [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
+- [ClipVault v1](docs/CLIPVAULT_V1.md) — Reaper-only kernel/storage/IPC policies, durability and MORA client contracts; native execution gates are stated explicitly.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
