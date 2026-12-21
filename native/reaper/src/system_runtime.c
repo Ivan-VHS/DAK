@@ -226,6 +226,7 @@ static int parse_cron_item(const char **cursor, unsigned minimum, unsigned maxim
     }
     if (has_step && step > end - start) return 0;
     return start >= minimum && end <= maximum && start <= end &&
+           (!has_step || step <= (end - start)) &&
            (**cursor == '\0' || **cursor == ',');
 }
 

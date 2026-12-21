@@ -139,6 +139,7 @@ compile_kernel_c kernel/core/invariants.c kernel-invariants.o
 compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
 compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
+compile_kernel_c native/kernel/src/memory.c freestanding-memory.o
 compile_kernel_c foundation/page_table.c page-table.o
 compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
 compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
@@ -181,6 +182,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/freestanding-string.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
+    "$WORK_DIR/objects/freestanding-memory.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/dak-address-fabric.o" \
     "$WORK_DIR/objects/address-space.o" \
