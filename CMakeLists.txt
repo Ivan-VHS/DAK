@@ -784,24 +784,29 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_hyr_host_tests tests/test_hyr_host.c)
-    target_link_libraries(dak_hyr_host_tests PRIVATE dak_hyr_host)
-    set_target_properties(dak_hyr_host_tests PROPERTIES
+    add_executable(dak_kernel_invariants_tests tests/test_kernel_invariants.c)
+    target_link_libraries(dak_kernel_invariants_tests PRIVATE dak_kernel_invariants)
+    set_target_properties(dak_kernel_invariants_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_hyr_host_tests PRIVATE /W4 /sdl /UNDEBUG)
+        target_compile_options(dak_kernel_invariants_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_hyr_host_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+        target_compile_options(dak_kernel_invariants_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_hyr_host_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_hyr_host_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_kernel_invariants_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_kernel_invariants_tests PRIVATE
+            -fsanitize=address,undefined
+        )
     endif()
-    add_test(NAME dak-hyr-host-adapter COMMAND dak_hyr_host_tests)
-
+    add_test(NAME dak-kernel-invariants COMMAND dak_kernel_invariants_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
