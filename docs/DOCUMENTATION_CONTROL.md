@@ -83,3 +83,19 @@ This document defines the local publication gate. The canonical shared vocabular
 50. Test all onboarding commands from a clean environment.
 
 See the [Dak documentation index](README.md) and [project overview](clusters/project-overview.md) for current navigation.
+
+## Compression without semantic loss
+
+Follow [Documentation Compression and Integrity Standard](DOCUMENTATION_COMPRESSION_STANDARD.md). Remove repeated wording and navigation noise only after mapping the facts in the original page. Preserve exact identifiers, syntax, defaults, units, limits, prerequisites, ordering, side effects, error behavior, rollback, safety boundaries and evidence qualifiers. Keep one canonical definition per topic; summaries and indexes link to the owner page.
+
+For every documentation change:
+- [ ] Check claims against the owning source, build configuration, schema, test or CI evidence.
+- [ ] Retain all unique inputs, outputs, edge cases, warnings, failure paths and recovery instructions.
+- [ ] Keep implemented, partial, specified, planned, simulated and verified states distinct.
+- [ ] Check commands, relative paths, anchors, examples, locale parity and the complete diff.
+- [ ] Update the topic hub and documentation index when a page is added, renamed or removed.
+
+
+### Repository-specific details that must not be compressed away
+
+Preserve boot-stage evidence, kernel/host separation, privilege and capability gates, package formats, rollback and recovery procedures, exact target/platform limits and the DAK naming canon.

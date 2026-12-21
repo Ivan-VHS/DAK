@@ -142,3 +142,15 @@ These Reaper contracts are not a disk installer, package extractor, driver loade
 11. Full tree-walk/VM/native conformance, resource-limit, malformed-input, corruption, power-loss and rollback tests.
 
 Until then, the four system-service modules and shared audit policy remain policy-only and return plan-only decisions. This boundary is intentional and security-critical.
+
+## AETHER-PULSE v1 — user-session companion, not a privileged system service
+
+AETHER-PULSE is specified separately in [AETHER-PULSE v1](AETHER_PULSE_ARCHITECTURE_V1.md). It is a visible, opt-in per-user desktop/mobile performance observer and recommendation engine. It is deliberately **not** registered as a kernel service, privileged daemon, device driver or ambient sensor process.
+
+- The canonical profile defaults collection and cross-device sync to disabled.
+- Reaper policy accepts normalized aggregate resource-pressure values only; it has no hardware, process, socket or scheduler effects.
+- Windows execution is a user-session companion; Android continuous monitoring, when explicitly enabled, must be an ordinary foreground service with a persistent notification and the platform-required permissions.
+- Any cross-device sharing reuses the existing RMSP v1 authenticated peer and consent path. It does not bypass Global Hive admission or use state-mutating QUIC 0-RTT.
+- The only candidate automatic adjustment is lowering priority for an AETHER-PULSE-owned worker after the user enables it. Changes to global policy or another process are prohibited.
+
+The product label `1.0.0-FINAL` is reserved as a requested release target. This architecture change does not ship a desktop/mobile executable, privileged provider, sensor collector or signed release.

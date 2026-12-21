@@ -8,7 +8,7 @@ This directory contains the repository-owned boot and image-production entry poi
 | `limine-toolchain.lock` | Pinned Limine release and integrity metadata |
 | `build-iso.sh` | Build the freestanding kernel payload and BIOS/UEFI hybrid ISO |
 | `build-release-iso.sh` | Assemble the offline ecosystem release payload and ISO |
-| `test-qemu.sh` | Smoke-test a built ISO with BIOS and optional OVMF/UEFI |
+| `test-qemu.sh` | Smoke-test BIOS/UEFI boot, exception-table installation, and the boot-local capability/audit initialization marker |
 
 Typical entry points from the repository root:
 
@@ -20,4 +20,6 @@ bash boot/test-qemu.sh --help
 
 The ISO build requires GCC, binutils, `xorriso`, `curl`, `tar` and `make`. The QEMU test requires `qemu-system-x86_64`; the UEFI path additionally requires OVMF code and variables images. See each script for its exact arguments and output paths.
 
-Building an ISO is not, by itself, proof of a successful boot. The smoke test checks the serial handoff marker and CPU exception-table installation. Hardware support and boot-stage maturity must be reported only from corresponding test evidence.
+The Stage 1 image statically links the bounded capability ledger and event journal. The journal is initialized as boot-local volatile storage and records milestone order; it is not persistent, safe for concurrent writers, or connected to process/syscall authorization.
+
+Building an ISO is not, by itself, proof of a successful boot. The smoke test checks the serial handoff marker, CPU exception-table installation, and the ledger/journal initialization marker in BIOS and UEFI. Hardware support and boot-stage maturity must be reported only from corresponding test evidence.
