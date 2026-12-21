@@ -612,6 +612,14 @@ void showSystemMonitor(QWidget *parent)
     QObject::connect(timer, &QTimer::timeout, dialog, refresh);
     timer->start(1200);
     refresh();
+    auto *gpu = new QPushButton(QStringLiteral("Открыть GPU / NPU Monitor"), dialog);
+    QObject::connect(gpu, &QPushButton::clicked, dialog, [dialog] {
+        dialog->hide();
+        NativeApps::open(QStringLiteral("hardware-monitor"), QStringLiteral("hardware-monitor"),
+                         QStringLiteral("GPU / NPU Monitor"), dialog);
+        dialog->show();
+    });
+    layout->addWidget(gpu, 0, Qt::AlignLeft);
     dialog->show();
 }
 
