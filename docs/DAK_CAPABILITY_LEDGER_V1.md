@@ -64,6 +64,10 @@ cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
 ./capability-ledger-tests
 ~~~
 
+The root DAK CMake graph also builds the ledger as `dak_capability_ledger` and runs `dak-kernel-capability-ledger` through the ordinary repository CTest suite. This keeps the native capability core in the same baseline gate as the rest of DAK's C foundation; it does not add the ledger to the Stage 1 boot image.
+
+The Reaper mirror at `policy/specs/security/capability_ledger.rpr` defines the same resource, rights, generation, range, expiry, delegation, sequence and quota admission rules. `policy/tests/capability_ledger_tests.rpr` runs on both Reaper's tree-walk and VM engines. The Reaper result is a policy parity check, not a privileged authorization decision.
+
 The standalone kernel-core CMake project provides the same contract as a normal CMake/CTest target:
 
 ~~~sh
