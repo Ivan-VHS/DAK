@@ -104,7 +104,17 @@ Open the local MORA page in your browser. This preview does not provide the nati
 
 ## Build the native MORA host
 
-The Qt 6 Widgets desktop target is optional.
+## Neuro code improvement
+
+DAK includes an optional host-side AI reviewer for committed source changes. It produces bounded findings and reviewable patch proposals; it does not execute model output, modify the kernel, commit, approve or merge changes. Build the native policy gate and configure an Chat Completions provider as described in [DAK Neuro Code Improvement v1](docs/NEURO_CODE_IMPROVEMENT_V1.md).
+
+```sh
+cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF
+cmake --build build --target dak_neuro_policy
+python agent/neuro_improve.py --help
+```
+
+## Build and test
 
 ### Linux
 
