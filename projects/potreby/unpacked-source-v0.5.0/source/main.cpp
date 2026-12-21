@@ -162,14 +162,15 @@ class Game{
  void loadFighterAtlases(){
   const std::array<const char*,2> names={"fighter-sprite-atlas-1.png","fighter-sprite-atlas-2.png"};
   const int screen=DefaultScreen(d),depth=DefaultDepth(d,screen);
-  auto buildMask=[&](const XImage* pixels,int width,int height,bool flip)->Pixmap{
+  auto buildMask=[&](const std::vector<png_byte>& rgba,int width,int height,bool flip)->Pixmap{
    char* memory=static_cast<char*>(std::calloc(static_cast<std::size_t>(width)*static_cast<std::size_t>(height),1u));
    if(!memory)return 0;
    XImage* bits=XCreateImage(d,DefaultVisual(d,screen),1,XYBitmap,0,memory,static_cast<unsigned>(width),static_cast<unsigned>(height),8,0);
    if(!bits){std::free(memory);return 0;}
    for(int yy=0;yy<height;++yy)for(int xx=0;xx<width;++xx){
-    const int sx=flip?width-1-xx:xx;
-    XPutPixel(bits,xx,yy,XGetPixel(pixels,sx,yy)==0UL?0UL:1UL);
+    const int sx=flip?((xx/256)*256+(255-(xx%256))):xx;
+    const std::size_t alphaOffset=(static_cast<std::size_t>(yy)*static_cast<std::size_t>(width)+static_cast<std::size_t>(sx))*4u;
+    XPutPixel(bits,xx,yy,rgba[alphaOffset+3u]>=128u?1UL:0UL);
    }
    Pixmap mask=XCreatePixmap(d,w,static_cast<unsigned>(width),static_cast<unsigned>(height),1);
    if(mask){
@@ -211,8 +212,8 @@ class Game{
     XPutPixel(flipped,width-1-xx,yy,pixel);
    }
    png_image_free(&image);
-   Pixmap mask=buildMask(atlas,width,height,false);
-   Pixmap flippedMask=buildMask(atlas,width,height,true);
+   Pixmap mask=buildMask(rgba,width,height,false);
+   Pixmap flippedMask=buildMask(rgba,width,height,true);
    if(!mask||!flippedMask){
     if(mask)XFreePixmap(d,mask);if(flippedMask)XFreePixmap(d,flippedMask);
     XDestroyImage(atlas);XDestroyImage(flipped);continue;
@@ -232,7 +233,7 @@ class Game{
   }
   if(fighter>=15&&fighter<30&&fighterAtlases[1]&&fighterMasks[1]){
    const int cell=fighter-15,sx=(cell%5)*256,sy=(cell/5)*288;
-   XSetClipMask(d,gc,fighterMasks[1]);XSetClipOrigin(d,gc,x,y);
+   XSetClipMask(d,gc,fighterMasks[1]);XSetClipOrigin(d,gc,x-(sx+92),y-(sy+18));
    XPutImage(d,w,gc,fighterAtlases[1],sx+92,sy+18,x,y,64,64);
    XSetClipMask(d,gc,None);XSetClipOrigin(d,gc,0,0);return;
   }
@@ -504,6 +505,7 @@ class Game{
   }
   defenderMeter=std::min(100,defenderMeter+4);
   if(FIGHTERS[defender].passive==Passive::MasterRo)defenderMeter=std::min(100,defenderMeter+2);
+  if(FIGHTERS[defender].passive==Passive::Titan)defenderMeter=std::min(100,defenderMeter+2);
   if(FIGHTERS[defender].passive==Passive::Sefu&&std::abs(defenderX-attackerX)>120)defenderMeter=std::min(100,defenderMeter+3);
   if(FIGHTERS[defender].passive==Passive::Raze&&attacker==29&&incoming.code==FIGHTERS[attacker].signature){
    defenderMeter=std::max(0,defenderMeter-7);
@@ -577,8 +579,7 @@ class Game{
    if(left)p2X=std::min(W-160,p2X+pushDistance);else p1X=std::max(160,p1X-pushDistance);
   }
   int guard=FIGHTERS[victim].guard;
-  if(FIGHTERS[victim].passive==Passive::Titan&&defenderMove.kind==0)dmg=dmg*88/100;
-  if(FIGHTERS[victim].passive==Passive::MasterRo&&defenderMove.kind==0)dmg=dmg*94/100;
+  if(FIGHTERS[victim].passive==Passive::Titan)dmg=dmg*94/100;
   if(!m.unblockable)dmg=dmg*100/(100+std::max(0,guard-90)/4);
   target=std::max(0,target-std::max(1,dmg));
   if(left){p1Meter=std::min(100,p1Meter+8);p2Meter=std::min(100,p2Meter+2);}
@@ -765,7 +766,7 @@ class Game{
    Pixmap mask=faceRight?fighterMasks[static_cast<std::size_t>(atlasIndex)]:fighterMasksFlipped[static_cast<std::size_t>(atlasIndex)];
    if(image&&mask){
     const int drawX=x-128,drawY=y-146;
-    XSetClipMask(d,gc,mask);XSetClipOrigin(d,gc,drawX,drawY);
+    XSetClipMask(d,gc,mask);XSetClipOrigin(d,gc,drawX-sourceX,drawY-sourceY);
     XPutImage(d,w,gc,image,sourceX,sourceY,drawX,drawY,256,288);
     XSetClipMask(d,gc,None);XSetClipOrigin(d,gc,0,0);
     if(pose==1){line(x+((faceRight)?42:-42),y-65,x+((faceRight)?108:-108),y-49,FIGHTERS[idx].accent,5);circle(x+((faceRight)?105:-105),y-49,7,FIGHTERS[idx].accent);}
@@ -1057,6 +1058,17 @@ class Game{
    if(std::none_of(adaptiveTest.choices2.begin(),adaptiveTest.choices2.end(),[](char c){return c=='M';}))return 30;
    int humanMeter=0,humanCounter=0;adaptiveTest.moves1=adaptiveTest.buildMoves(adaptiveTest.choices1,adaptiveTest.p1,adaptiveTest.hp1,humanMeter,humanCounter);
    adaptiveTest.adaptCpuCell();if(adaptiveTest.moves2[0].kind!=7)return 32;
+   Move kairoRoute{"PGPK","FLOW BREAK",246,8,4,4};passiveTest.applyPassive(kairoRoute,15,true,FIGHTERS[15].hp);if(kairoRoute.priority!=9)return 40;
+   Move riffRoute{"GPKK","OFFBEAT OVERDRIVE",260,9,4,4};passiveTest.applyPassive(riffRoute,17,true,FIGHTERS[17].hp);if(riffRoute.priority!=10||riffRoute.damage<=260)return 41;
+   Move brakkaRoute{"KKKPG","EMBER LOCK",280,8,4,5};passiveTest.applyPassive(brakkaRoute,18,true,FIGHTERS[18].hp*25/100);if(brakkaRoute.damage<=280)return 42;
+   Move suriRoute{"GPKG","OPEN HORIZON",250,9,4,4};passiveTest.applyPassive(suriRoute,16,true,FIGHTERS[16].hp);if(!suriRoute.evade)return 43;
+   Move vesperRoute{"KPGPG","DARK TIDE",256,9,4,5};passiveTest.applyPassive(vesperRoute,20,true,FIGHTERS[20].hp);if(!vesperRoute.evade)return 44;
+   Move renjiRoute{"PPKGK","FIVE CUTS",268,8,4,5};passiveTest.applyPassive(renjiRoute,23,true,FIGHTERS[23].hp);if(renjiRoute.damage<=268)return 45;
+   Move quillRoute=passiveTest.makeChoiceMove('A',22,1,FIGHTERS[22].hp,planMeter);if(quillRoute.range!=236)return 46;
+   Move pipRoute=passiveTest.makeChoiceMove('A',27,1,FIGHTERS[27].hp,planMeter);if(pipRoute.range!=246)return 47;
+   Game redirectTest(true);redirectTest.p1=16;redirectTest.p2=0;redirectTest.hp1=FIGHTERS[16].hp;redirectTest.hp2=FIGHTERS[0].hp;redirectTest.p1X=600;redirectTest.p2X=700;redirectTest.moves1.assign(8,guard);redirectTest.moves2.assign(8,Move{"P","JAB",60,3,1,1});redirectTest.resolveCell();if(redirectTest.hp2!=FIGHTERS[0].hp-8)return 48;
+   Game razeTaxTest(true);razeTaxTest.p1=29;razeTaxTest.p2=28;razeTaxTest.hp1=FIGHTERS[29].hp;razeTaxTest.hp2=FIGHTERS[28].hp;razeTaxTest.p1Meter=50;razeTaxTest.p2Meter=30;razeTaxTest.p1X=600;razeTaxTest.p2X=700;razeTaxTest.moves1.assign(8,Move{"KPKPG","LOCK CRACK",270,9,4,5});razeTaxTest.moves2.assign(8,guard);razeTaxTest.resolveCell();if(razeTaxTest.p2Meter!=23)return 49;
+   Game titanTest(true);titanTest.p1=0;titanTest.p2=24;titanTest.hp1=FIGHTERS[0].hp;titanTest.hp2=FIGHTERS[24].hp;titanTest.p1X=400;titanTest.p2X=500;titanTest.moves1.assign(8,Move{"P","JAB",100,5,1,1});titanTest.moves2.assign(8,Move{"—","WAIT",0,0,8,0});titanTest.resolveCell();if(titanTest.hp2>=FIGHTERS[24].hp)return 50;
    return 0;
   }
   explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby 0.7.0 — 30 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();loadFighterAtlases();XMapWindow(d,w);XFlush(d);}}
