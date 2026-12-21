@@ -436,9 +436,13 @@ endif()
 # DAK-owned processor control plane migrated from Reaper.
 add_library(dak_processor_control STATIC
     native/processor_control/processor_control.c
-    native/processor_control/power_policy.c
+    native/processor_control/power_runtime.c
+    kernel/processor/x86_64_power_discovery.c
 )
-target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
+target_include_directories(dak_processor_control PUBLIC
+    native/processor_control/include
+    kernel/processor
+)
 set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
@@ -762,45 +766,23 @@ if(BUILD_TESTING)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
 
-    add_executable(dak_processor_scheduler_tests tests/test_processor_scheduler.c)
-    target_link_libraries(dak_processor_scheduler_tests PRIVATE dak_kernel_scheduler)
-    set_target_properties(dak_processor_scheduler_tests PROPERTIES
+    add_executable(dak_processor_power_runtime_tests
+        native/processor_control/tests/test_power_runtime.c
+    )
+    target_link_libraries(dak_processor_power_runtime_tests PRIVATE dak_processor_control)
+    set_target_properties(dak_processor_power_runtime_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_processor_scheduler_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_processor_power_runtime_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_processor_scheduler_tests PRIVATE
+        target_compile_options(dak_processor_power_runtime_tests PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow
         )
     endif()
-    add_test(NAME dak-processor-scheduler COMMAND dak_processor_scheduler_tests)
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_processor_scheduler_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_processor_scheduler_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-
-    add_executable(dak_processor_perf_policy_tests tests/test_processor_perf_policy.c)
-    target_link_libraries(dak_processor_perf_policy_tests PRIVATE dak_kernel_scheduler)
-    set_target_properties(dak_processor_perf_policy_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_processor_perf_policy_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_processor_perf_policy_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
-    endif()
-    add_test(NAME dak-processor-perf-policy COMMAND dak_processor_perf_policy_tests)
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_processor_perf_policy_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_processor_perf_policy_tests PRIVATE -fsanitize=address,undefined)
-    endif()
+    add_test(NAME dak-processor-power-runtime COMMAND dak_processor_power_runtime_tests)
 
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
