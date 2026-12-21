@@ -1,0 +1,65 @@
+{
+  "DAK": {
+    "ui": "Mora UI",
+    "body": "Kestrel Text",
+    "display": "Luma Display",
+    "mono": "Vetra Mono",
+    "compact": "Kairo Compact"
+  },
+  "Pytyliki": {
+    "ui": "Axiom UI",
+    "body": "Cinder Text",
+    "display": "Noven Display",
+    "mono": "Rune Mono",
+    "compact": "Nivra Compact"
+  },
+  "Reaper": {
+    "ui": "Kairo UI",
+    "body": "Serein Text",
+    "display": "Aven Display",
+    "mono": "Axiom Mono",
+    "compact": "Orin Compact"
+  },
+  "OPlague": {
+    "ui": "Orin UI",
+    "body": "Vireo Text",
+    "display": "Cinder Display",
+    "mono": "Velin Mono",
+    "compact": "Kestrel Compact"
+  },
+  "VentuSample": {
+    "ui": "Vetra UI",
+    "body": "Solen Text",
+    "display": "Auric Display",
+    "mono": "Cinder Mono",
+    "compact": "Mora Compact"
+  },
+  "Kaskad": {
+    "ui": "Elara UI",
+    "body": "Serein Text",
+    "display": "Rune Display",
+    "mono": "Aven Mono",
+    "compact": "Noven Compact"
+  },
+  "Ynifed": {
+    "ui": "Nivra UI",
+    "body": "Kestrel Text",
+    "display": "Axiom Display",
+    "mono": "Velin Mono",
+    "compact": "Bruma Compact"
+  },
+  "MEMENTO": {
+    "ui": "Bruma UI",
+    "body": "Elara Text",
+    "display": "Solen Display",
+    "mono": "Orin Mono",
+    "compact": "Kairo Compact"
+  },
+  "SAM": {
+    "ui": "Velin UI",
+    "body": "Mora Text",
+    "display": "Noven Display",
+    "mono": "Rune Mono",
+    "compact": "Aven Compact"
+  }
+}
