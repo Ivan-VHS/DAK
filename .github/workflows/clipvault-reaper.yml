@@ -1,0 +1,84 @@
+name: ClipVault Reaper contracts
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "kernel/reaper-heritage/clipvault_*.rpr"
+      - "desktop-native/reaper/clipvault_*.rpr"
+      - "tests/reaper/clipvault_tests.rpr"
+      - "mora/reaper/clipvault.v1.json"
+      - "docs/CLIPVAULT_V1.md"
+      - ".github/workflows/clipvault-reaper.yml"
+  pull_request:
+    paths:
+      - "kernel/reaper-heritage/clipvault_*.rpr"
+      - "desktop-native/reaper/clipvault_*.rpr"
+      - "tests/reaper/clipvault_tests.rpr"
+      - "mora/reaper/clipvault.v1.json"
+      - "docs/CLIPVAULT_V1.md"
+      - ".github/workflows/clipvault-reaper.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-reference-and-vm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout DAK
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout the canonical Reaper runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 6e86d3466737a317019d53a0c029caa82161a208
+          path: _deps/Reaper
+          persist-credentials: false
+
+      - name: Set up the existing Reaper runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check every ClipVault Reaper source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          for source in \
+            kernel/reaper-heritage/clipvault_kernel.rpr \
+            kernel/reaper-heritage/clipvault_storage.rpr \
+            kernel/reaper-heritage/clipvault_ipc.rpr \
+            desktop-native/reaper/clipvault_desktop.rpr \
+            tests/reaper/clipvault_tests.rpr
+          do
+            python -m reaper --check "$source"
+          done
+
+      - name: Run ClipVault conformance and load tests on reference runtime
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper tests/reaper/clipvault_tests.rpr | tee clipvault-reference.txt
+          grep -qx "DAK_REAPER_CLIPVAULT_V1:PASS" clipvault-reference.txt
+
+      - name: Run the same contracts on the Reaper VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --engine vm tests/reaper/clipvault_tests.rpr | tee clipvault-vm.txt
+          grep -qx "DAK_REAPER_CLIPVAULT_V1:PASS" clipvault-vm.txt
+
+      - name: Validate the MORA/Reaper application manifest
+        run: |
+          test -s mora/reaper/clipvault.v1.json
+          grep -q '"language": "Reaper"' mora/reaper/clipvault.v1.json
+          grep -q '"native_reaper_kernel_execution": "not-implemented"' mora/reaper/clipvault.v1.json

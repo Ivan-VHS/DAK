@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 ISO=""
-OUTPUT_DIR="/tmp/dakos-qemu-test"
+OUTPUT_DIR="/tmp/dak-qemu-test"
 OVMF_CODE=""
 OVMF_VARS=""
 TIMEOUT_SECONDS=30
@@ -24,7 +24,7 @@ while (($#)); do
             OVMF_VARS="$2"; shift 2 ;;
         -h|--help)
             echo "Usage: boot/test-qemu.sh --iso FILE [--output-dir DIR] [--ovmf-code FILE --ovmf-vars FILE]"
-            echo "Runs the shared DAK Stage 1 BIOS and UEFI smoke checks."
+            echo "Runs the shared DAK Stage 2 BIOS and UEFI smoke checks."
             exit 0 ;;
         *)
             echo "unknown argument: $1" >&2
@@ -38,6 +38,24 @@ command -v timeout >/dev/null 2>&1 || { echo "timeout is required" >&2; exit 1; 
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd -- "$OUTPUT_DIR" && pwd)"
 ISO="$(cd -- "$(dirname -- "$ISO")" && pwd)/$(basename -- "$ISO")"
+
+verify_stage2_serial() {
+    local log="$1"
+    local mode="$2"
+    local marker
+    for marker in \
+        "DAK_STAGE_OK stage=1 handoff=v1 frame_allocator=initialized" \
+        "DAK_STAGE_OK stage=2 paging=owned-cr3 section_permissions=verified vm=map-protect-unmap" \
+        "paging=owned-cr3 root=" \
+        "write_protect=enabled vm=map-protect-unmap-verified" \
+        "DAK_BOOT_OK stage=2 handoff=v1 memory=bootstrap paging=owned-cr3 frames=verified"; do
+        if ! grep -Fq -- "$marker" "$log"; then
+            echo "$mode QEMU is missing Stage 2 acceptance marker: $marker" >&2
+            cat "$log" >&2 || true
+            return 1
+        fi
+    done
+}
 
 run_bios() {
     local log="$OUTPUT_DIR/serial-bios.log"
@@ -123,10 +141,9 @@ run_uefi() {
     cat "$log"
 }
 
-run_bios
 if [[ -n "$OVMF_CODE" || -n "$OVMF_VARS" ]]; then
     export OVMF_CODE_PATH="$OVMF_CODE"
     export OVMF_VARS_PATH="$OVMF_VARS"
 fi
 
-exec bash "$ROOT/tests/qemu/run-stage1-smoke.sh" "$ISO" "$OUTPUT_DIR"
+SUCCESS_MARKER="DAK_BOOT_OK stage=2" bash "$ROOT/tests/qemu/run-stage1-smoke.sh" "$ISO" "$OUTPUT_DIR"

@@ -1,10 +1,10 @@
-# Dak core subsystem MVP v1
+# DAK core subsystem MVP v1
 
 Updated: 2026-11-25
 
 ## Purpose
 
-This change adds forty deterministic Reaper contracts across the ten core subsystem groups requested for Dak. It gives the project a consistent, testable policy boundary before those decisions are wired to privileged kernel mechanisms.
+This change adds forty deterministic Reaper contracts across the ten core subsystem groups requested for DAK. It gives the project a consistent, testable policy boundary before those decisions are wired to privileged kernel mechanisms.
 
 The contracts run on Reaper's reference runtime. They validate descriptors, enforce deterministic admission decisions, reject invalid state transitions and bound resource requests. They do **not** create processes, map pages, mount filesystems, encrypt blocks, send packets, load drivers, submit GPU work, schedule audio interrupts or enforce MAC from ring 0.
 
@@ -12,16 +12,16 @@ The contracts run on Reaper's reference runtime. They validate descriptors, enfo
 
 | Area | Reaper contract module | MVP coverage |
 |---|---|---|
-| Process lifecycle | `dakos/kernel/process.rpr` | Descriptor validation, child capability attenuation, lifecycle transitions, CPU/RAM limits, graceful-stop deadline |
-| Virtual memory | `dakos/kernel/vm.rpr` | User address bounds, page mapping permissions, demand-fault action, swap-slot metadata, safe deduplication candidate |
-| VFS and snapshots | `dakos/storage/vfs.rpr` | Path traversal rejection, FAT32/ext4/NTFS mount metadata, capability-gated access, snapshot record validation |
-| Network | `dakos/network/stack.rpr` | TCP/UDP endpoint metadata, deny-by-default firewall rule evaluation, DNS query bounds, VPN profile validation |
-| Graphics | `dakos/graphics/compositor.rpr` | Framebuffer geometry, monitor bounds/scaling, Vulkan/OpenGL/framebuffer preference, frame-budget decision |
-| Audio | `dakos/audio/pipeline.rpr` | Sample-rate/format/period validation, MIDI channel event bounds, spatial-mix budget |
-| Security | `dakos/security/mac.rpr` | MAC rule evaluation, trust-label transitions, fail-closed secure-boot gate, TPM evidence shape, AES-256 profile metadata |
-| Platform and device classes | `dakos/platform/targets.rpr` | Architecture recognition, primary/compatibility track, package architecture matching, PCI/USB-C/Bluetooth/Wi-Fi/NVMe/GPU/audio class taxonomy |
-| System services | `dakos/services/init.rpr` | Service-unit limits, dependency-aware start decision, graceful shutdown deadline, bounded cron fields |
-| Windowing and accessibility | `dakos/ui/accessibility.rpr` | Tiled/floating/maximized/fullscreen geometry, scale/reduced-motion/contrast/screen-reader/keyboard profile |
+| Process lifecycle | `DAK/kernel/process.rpr` | Descriptor validation, child capability attenuation, lifecycle transitions, CPU/RAM limits, graceful-stop deadline |
+| Virtual memory | `DAK/kernel/vm.rpr` | User address bounds, page mapping permissions, demand-fault action, swap-slot metadata, safe deduplication candidate |
+| VFS and snapshots | `DAK/storage/vfs.rpr` | Path traversal rejection, FAT32/ext4/NTFS mount metadata, capability-gated access, snapshot record validation |
+| Network | `DAK/network/stack.rpr` | TCP/UDP endpoint metadata, deny-by-default firewall rule evaluation, DNS query bounds, VPN profile validation |
+| Graphics | `DAK/graphics/compositor.rpr` | Framebuffer geometry, monitor bounds/scaling, Vulkan/OpenGL/framebuffer preference, frame-budget decision |
+| Audio | `DAK/audio/pipeline.rpr` | Sample-rate/format/period validation, MIDI channel event bounds, spatial-mix budget |
+| Security | `DAK/security/mac.rpr` | MAC rule evaluation, trust-label transitions, fail-closed secure-boot gate, TPM evidence shape, AES-256 profile metadata |
+| Platform and device classes | `DAK/platform/targets.rpr` | Architecture recognition, primary/compatibility track, package architecture matching, PCI/USB-C/Bluetooth/Wi-Fi/NVMe/GPU/audio class taxonomy |
+| System services | `DAK/services/init.rpr` | Service-unit limits, dependency-aware start decision, graceful shutdown deadline, bounded cron fields |
+| Windowing and accessibility | `DAK/ui/accessibility.rpr` | Tiled/floating/maximized/fullscreen geometry, scale/reduced-motion/contrast/screen-reader/keyboard profile |
 
 The forty exported functions are exercised by `core_mvp_tests.rpr` in both the Reaper tree-walk and VM CI runs.
 
@@ -71,8 +71,3 @@ The core suite deliberately uses the Reaper language and current Reaper CLI. Thi
 7. Kernel-enforced MAC, signed driver/package verification, TPM transport and a verifiable Secure Boot chain.
 
 Do not move a feature to `implemented-native` until source, negative tests, CI evidence and the target hardware/emulator behavior all support that exact claim.
-
-
-## Reaper-VHS GPU contracts
-
-The R0–R10 Reaper-language contract layer is documented in [Reaper-VHS GPU subsystem v1](REAPER_VHS_GPU_V1.md) and exercised by the existing tree-walk and VM core test suite. The current delivery is policy/descriptor validation only; native GPU discovery, page tables, DMA/IOMMU, compression, migration, power-control hardware paths and live dashboard remain unimplemented.

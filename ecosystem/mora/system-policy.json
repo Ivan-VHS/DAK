@@ -2,14 +2,15 @@
   "schema": "dakos.mora.system.v1",
   "product": "DAK",
   "desktop": "Mora",
-  "version": 2,
+  "version": 3,
   "principles": [
     "The shell never executes arbitrary commands or manifest-provided shell strings.",
     "Intent actions are limited to a reviewed local allowlist and require explicit approval.",
     "Unconfigured capabilities default to denied in the shell preference profile.",
     "File inspection and hashing run locally; uploads are not performed by the shell.",
     "A UI control is not evidence that a kernel, driver, updater, model or runtime is connected.",
-    "BAV context tags describe subject matter only and never establish a malware verdict or authorize quarantine."
+    "BAV context tags describe subject matter only and never establish a malware verdict or authorize quarantine.",
+    "Settings metadata carries scope, source and maturity. Policy-managed values are read-only; machine-scope preferences never imply that a host or kernel mutation occurred."
   ],
   "capabilities": {
     "desktop": {
@@ -115,6 +116,10 @@
     "cross_repository_evidence": {
       "maturity": "partial",
       "scope": "SQLite receipt gateway accepts bounded producer-asserted envelopes for the six Ivan-VHS repositories and records artifact/commit hashes; signatures, CI OIDC attestations and independent artifact re-fetch are not yet verified"
+    },
+    "settings_center": {
+      "maturity": "partial",
+      "scope": "Native Qt Mora and browser Mora provide 13 settings domains, searchable parameters, bounded per-user profiles, draft/apply/reset, JSON import/export and snapshot history. The C11 contract resolves Policy > System > User/Session > App/Profile. Browser Mora applies only explicitly mapped shell preferences; native Qt stores local DAK profiles through QSettings. Neither UI currently performs privileged host OS, kernel, driver, firmware, network, display, audio, storage or hardware writes; these require an authenticated native provider and target-specific verification."
     }
   },
   "not_in_scope_as_implemented_features": [
