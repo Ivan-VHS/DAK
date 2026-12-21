@@ -413,26 +413,26 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
-add_library(dak_component_fabric STATIC
-    src/component_fabric.c
-    include/dak/component_fabric.h
+
+# Native C11 validation boundary shared by the DAK host VM manager and system tooling.
+add_library(dak_vm_config STATIC
+    native/vm/config.c
+    include/dak/vm/config.h
 )
-target_include_directories(dak_component_fabric PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-set_target_properties(dak_component_fabric PROPERTIES
+target_include_directories(dak_vm_config PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_vm_config PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_component_fabric PRIVATE /W4 /sdl)
+    target_compile_options(dak_vm_config PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_component_fabric PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_vm_config PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_component_fabric PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_component_fabric INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_vm_config PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_vm_config INTERFACE -fsanitize=address,undefined)
 endif()
 
 include(CTest)
@@ -620,6 +620,24 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-gpu-runtime-contracts COMMAND dak_gpu_runtime_tests)
 
+
+    add_executable(dak_vm_config_tests tests/test_vm_config.c)
+    target_link_libraries(dak_vm_config_tests PRIVATE dak_vm_config)
+    set_target_properties(dak_vm_config_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_vm_config_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_vm_config_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_vm_config_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_vm_config_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-vm-config-contract COMMAND dak_vm_config_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
