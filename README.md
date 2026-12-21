@@ -100,6 +100,12 @@ The peer projects remain separate repositories with independent ownership, licen
 
 ## Documentation
 
+- [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
+- [Ivan-VHS portfolio delivery](distribution/PORTFOLIO_DELIVERY.md) — release, build, package, install-mode and stable-publication matrix for all ten repositories.
+- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, evidence and consolidation rules.
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — publication, evidence and naming rules.
+- [Documentation application matrix](docs/DOCUMENTATION_APPLICATION_MATRIX_V1.md) — canonical topic owners and consolidation boundaries across all ten Ivan-VHS repositories.
+- [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)

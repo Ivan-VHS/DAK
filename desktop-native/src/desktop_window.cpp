@@ -271,6 +271,7 @@ void DesktopWindow::buildUi()
     category_ = new QComboBox(root);
     category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
                          QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
+                         QStringLiteral("Research"), QStringLiteral("Education"),
                          QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
@@ -598,6 +599,8 @@ void DesktopWindow::rebuildGrid()
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
 {
+    if (application.state == QStringLiteral("panel-only"))
+        return QStringLiteral("PANEL ONLY · не активирован");
     if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
     if (application.launchable) return QStringLiteral("READY · подключённый процесс");
     return QStringLiteral("NOT PORTED · спецификация / прототип");
@@ -686,6 +689,12 @@ void DesktopWindow::showProcessOutput(const ApplicationInfo &application, QProce
 
 void DesktopWindow::showApplicationInfo(const ApplicationInfo &application)
 {
+    if (application.state == QStringLiteral("panel-only")) {
+        QMessageBox::information(this, application.name,
+            QStringLiteral("%1\n\nRepository: %2\nID: %3\nСостояние: внешний panel-only descriptor; интеграция ещё не активирована.\n\nMora не загружает удалённое содержимое, не запускает внешний процесс и не выполняет команды этого репозитория. Для активации требуется локальная копия исходного проекта, отдельный проверенный адаптер и явное пользовательское подтверждение.")
+                .arg(application.description, application.sourceRepository, application.id));
+        return;
+    }
     QMessageBox::information(this, application.name,
         QStringLiteral("%1\n\nКатегория: %2\nID: %3\nСостояние: native-порт ещё не реализован.\n\nDAK не выдаёт браузерный прототип или историческую запись каталога за готовую нативную программу.")
             .arg(application.description, application.category, application.id));

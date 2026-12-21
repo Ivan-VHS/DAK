@@ -114,13 +114,27 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      }
+      "maturity": "specified_not_activated"
+    },
+    {
+      "id": "sam",
+      "name": "SAM Merge Queue Workbench",
+      "project": "Ivan-VHS/SAM",
+      "repository": "https://github.com/Ivan-VHS/SAM",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
+    },
+    {
+      "id": "kungen",
+      "name": "Kungen Digital Handbook",
+      "project": "Ivan-VHS/Kungen",
+      "repository": "https://github.com/Ivan-VHS/Kungen",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
     }
   ],
   "distinction": {
