@@ -1,6 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
-#include "desktop_palette.h"
+#include "ui_layout_policy.h"
 
 #include <algorithm>
 #include <QApplication>
@@ -43,18 +43,11 @@ QString cardStyle()
 {
     const dak_desktop_palette *palette = dak_desktop_default_palette();
     return QStringLiteral(
-        "QFrame#appCard { background:%1; border:2px solid %2; border-radius:2px; }"
-        "QFrame#appCard:hover { border:2px solid %3; background:%4; }"
-        "QLabel#appName { color:%5; font-size:15px; font-weight:800; }"
-        "QLabel#appState { color:%6; font-size:11px; }"
-        "QPushButton#launchButton { background:%3; color:%7; border:2px solid %2; border-radius:0; padding:8px 14px; font-weight:800; }")
-        .arg(QString::fromLatin1(palette->panel_background),
-             QString::fromLatin1(palette->border),
-             QString::fromLatin1(palette->accent),
-             QString::fromLatin1(palette->raised_background),
-             QString::fromLatin1(palette->foreground),
-             QString::fromLatin1(palette->muted_foreground),
-             QString::fromLatin1(palette->accent_foreground));
+        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:12px; }"
+        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
+        "QLabel#appName { color:#FFFFFF; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:#D4D4D4; font-size:11px; }"
+        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:8px; padding:10px 16px; min-height:44px; font-weight:700; }");
 }
 }
 
@@ -67,18 +60,12 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     setMinimumSize(960, 640);
     const dak_desktop_palette *palette = dak_desktop_default_palette();
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:%1; color:%2; font-family:'Segoe UI'; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:%3; color:%2; border:2px solid %4; border-radius:0; padding:8px; selection-background-color:%5; }"
-        "QPushButton { background:%6; color:%2; border:2px solid %4; border-radius:0; padding:8px 12px; font-weight:700; }"
-        "QPushButton:hover { background:%5; color:%7; }"
-        "QScrollArea { border:0; background:transparent; }")
-        .arg(QString::fromLatin1(palette->window_background),
-             QString::fromLatin1(palette->foreground),
-             QString::fromLatin1(palette->panel_background),
-             QString::fromLatin1(palette->border),
-             QString::fromLatin1(palette->accent),
-             QString::fromLatin1(palette->raised_background),
-             QString::fromLatin1(palette->accent_foreground)));
+        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; min-height:44px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:10px 16px; min-height:44px; }"
+        "QPushButton:hover { border-color:#FFE600; }"
+        "QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus, QPushButton:focus { border:2px solid #F7FF00; }"
+        "QScrollArea { border:0; }"));
     buildUi();
     QSettings settings;
     const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
@@ -453,7 +440,7 @@ void DesktopWindow::refreshContinuumContext()
     }
 
     const dak_global_state_v1 *snapshot = view.snapshot;
-    const uint32_t columns = snapshot->layout.grid_columns;
+    const uint32_t requestedColumns = snapshot->layout.grid_columns;
     QString nextLayout = QStringLiteral("UNKNOWN");
     switch (static_cast<dak_form_factor>(snapshot->layout.form_factor)) {
     case DAK_FORM_FACTOR_PHONE:
@@ -469,7 +456,11 @@ void DesktopWindow::refreshContinuumContext()
         break;
     }
 
-    continuumGridColumns_ = columns >= 1u && columns <= 6u ? columns : 4u;
+    const int logicalWidth = gridHost_ != nullptr ? gridHost_->width() : width();
+    const uint32_t viewportWidth = logicalWidth > 0 ? static_cast<uint32_t>(logicalWidth) : 0u;
+    const uint32_t resolvedColumns = dak_ui_resolve_grid_columns(requestedColumns, viewportWidth);
+    const bool gridChanged = resolvedColumns != gridColumns_ || nextLayout != layoutLabel_;
+    gridColumns_ = resolvedColumns;
     layoutLabel_ = nextLayout;
     QString processorSummary = QStringLiteral("CPU/MEMORY UNKNOWN");
     if (snapshot->processor.status == static_cast<uint32_t>(DAK_PROVIDER_AVAILABLE)) {
