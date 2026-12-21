@@ -152,7 +152,7 @@ void MoraInnovationHub::buildUi()
     auto *title = new QLabel(QStringLiteral("MORA  /  INNOVATION HUB"), this);
     title->setObjectName(QStringLiteral("hero"));
     auto *close = new QPushButton(QStringLiteral("Закрыть"), this);
-    connect(close, &QPushButton::clicked, this, &QDialog::hide);
+    connect(close, &QPushButton::clicked, this, [this] { hide(); });
     top->addWidget(title, 1);
     top->addWidget(close);
     root->addLayout(top);
