@@ -165,12 +165,12 @@ The peer projects remain separate repositories with independent ownership, licen
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [Bootable image](docs/BOOTABLE_IMAGE.md)
-- [Core subsystem MVP](docs/CORE_MVP_V1.md)
-- [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md)
-- [Project evolution ladder](docs/PROJECT_EVOLUTION_LADDER.md)
-- [Native Reaper integration](docs/REAPER_INTEGRATION.md)
-- [Documentation index](docs/README.md)
+- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+- [Native platform notes](native/README.md)
+- [MORA desktop](docs/DAK_DESKTOP.md)
+- [NOO LAN offline mode](docs/DAK_NOO_LAN_MODE_V1.md)
+- [Mobile shell](mobile-dak/README.md)
+- [Release edition](docs/RELEASE_EDITION.md)
 
 The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
 
