@@ -1,7 +1,26 @@
 #include "dak/processor_control.h"
 
-#include <limits.h>
-#include <string.h>
+
+static int digest_equal(
+    const uint8_t left[DAK_PROCESSOR_DIGEST_BYTES],
+    const uint8_t right[DAK_PROCESSOR_DIGEST_BYTES]
+) {
+    uint8_t difference = 0U;
+    for (size_t i = 0U; i < DAK_PROCESSOR_DIGEST_BYTES; ++i)
+        difference = (uint8_t)(difference | (uint8_t)(left[i] ^ right[i]));
+    return difference == 0U;
+}
+
+static void zero_bytes(void *destination, size_t size) {
+    uint8_t *bytes = (uint8_t *)destination;
+    for (size_t i = 0U; i < size; ++i) bytes[i] = 0U;
+}
+
+static void copy_bytes(void *destination, const void *source, size_t size) {
+    uint8_t *output = (uint8_t *)destination;
+    const uint8_t *input = (const uint8_t *)source;
+    for (size_t i = 0U; i < size; ++i) output[i] = input[i];
+}
 
 static int digest_present(const uint8_t digest[DAK_PROCESSOR_DIGEST_BYTES]) {
     uint8_t aggregate = 0U;
@@ -193,8 +212,7 @@ DakProcessorStatus dak_processor_live_update_validate(
         evidence->coverage_basis_points > 10000U ||
         !digest_present(evidence->artifact_digest))
         return DAK_PROCESSOR_INVALID_EVIDENCE;
-    if (memcmp(candidate->source_digest, evidence->artifact_digest,
-               DAK_PROCESSOR_DIGEST_BYTES) != 0)
+    if (!digest_equal(candidate->source_digest, evidence->artifact_digest))
         return DAK_PROCESSOR_INVALID_EVIDENCE;
     if (!safe_point || !quiescent)
         return DAK_PROCESSOR_NOT_QUIESCENT;
@@ -229,6 +247,29 @@ DakProcessorStatus dak_processor_debug_session_validate(
     return DAK_PROCESSOR_OK;
 }
 
+static int processor_status_valid(DakProcessorStatus status) {
+    return status >= DAK_PROCESSOR_OK &&
+           status <= DAK_PROCESSOR_OUTPUT_TOO_LARGE;
+}
+
+static DakProcessorStatus qualify_power_adapter(
+    const DakProcessorPlatformOps *ops,
+    uint32_t cpu_id,
+    uint32_t topology_generation
+) {
+    if (ops == NULL) return DAK_PROCESSOR_INVALID_ARGUMENT;
+    if ((ops->capabilities & DAK_PROCESSOR_CAP_POWER_CONTROL) == 0U)
+        return DAK_PROCESSOR_ACCESS_DENIED;
+    if (ops->qualify_power_adapter == NULL)
+        return DAK_PROCESSOR_UNSUPPORTED;
+
+    const DakProcessorStatus status = ops->qualify_power_adapter(
+        ops->context, cpu_id, topology_generation
+    );
+    if (!processor_status_valid(status)) return DAK_PROCESSOR_ADAPTER_FAILURE;
+    return status;
+}
+
 DakProcessorStatus dak_processor_apply_frequency_cap(
     const DakProcessorPlatformOps *ops,
     uint32_t cpu_id, uint32_t minimum_khz, uint32_t target_khz,
@@ -238,12 +279,23 @@ DakProcessorStatus dak_processor_apply_frequency_cap(
         topology_generation == 0U || minimum_khz == 0U ||
         minimum_khz > target_khz || target_khz > maximum_khz)
         return DAK_PROCESSOR_INVALID_ARGUMENT;
-    if ((ops->capabilities & DAK_PROCESSOR_CAP_POWER_CONTROL) == 0U ||
-        ops->set_frequency_cap == NULL)
+    if ((ops->capabilities & DAK_PROCESSOR_CAP_POWER_CONTROL) == 0U)
         return DAK_PROCESSOR_ACCESS_DENIED;
-    return ops->set_frequency_cap(ops->context, cpu_id, minimum_khz,
-                                  target_khz, maximum_khz,
-                                  topology_generation);
+    if (ops->set_frequency_cap == NULL)
+        return DAK_PROCESSOR_UNSUPPORTED;
+
+    DakProcessorStatus status = qualify_power_adapter(
+        ops, cpu_id, topology_generation
+    );
+    if (status != DAK_PROCESSOR_OK) return status;
+
+    status = ops->set_frequency_cap(
+        ops->context, cpu_id, minimum_khz, target_khz, maximum_khz,
+        topology_generation
+    );
+    return processor_status_valid(status)
+        ? status
+        : DAK_PROCESSOR_ADAPTER_FAILURE;
 }
 
 DakProcessorStatus dak_processor_apply_power_profile(
@@ -255,12 +307,22 @@ DakProcessorStatus dak_processor_apply_power_profile(
         (unsigned)profile > (unsigned)DAK_PROCESSOR_POWER_THERMAL_GUARD)
         return DAK_PROCESSOR_INVALID_ARGUMENT;
     if (ops == NULL ||
-        (ops->capabilities & DAK_PROCESSOR_CAP_POWER_CONTROL) == 0U ||
-        ops->set_power_profile == NULL)
+        (ops->capabilities & DAK_PROCESSOR_CAP_POWER_CONTROL) == 0U)
         return DAK_PROCESSOR_ACCESS_DENIED;
-    return ops->set_power_profile(
+    if (ops->set_power_profile == NULL)
+        return DAK_PROCESSOR_UNSUPPORTED;
+
+    DakProcessorStatus status = qualify_power_adapter(
+        ops, cpu_id, topology_generation
+    );
+    if (status != DAK_PROCESSOR_OK) return status;
+
+    status = ops->set_power_profile(
         ops->context, cpu_id, profile, topology_generation
     );
+    return processor_status_valid(status)
+        ? status
+        : DAK_PROCESSOR_ADAPTER_FAILURE;
 }
 
 DakProcessorStatus dak_processor_debug_capture(
@@ -316,7 +378,7 @@ DakProcessorStatus dak_processor_stage_patch(
     ticket->token = 0U;
     ticket->generation = 0U;
     ticket->abi_major = 0U;
-    memset(ticket->digest, 0, sizeof(ticket->digest));
+    zero_bytes(ticket->digest, sizeof(ticket->digest));
 
     DakProcessorStatus status = dak_processor_live_update_validate(
         active, candidate, evidence, 1, abi_compatible,
@@ -346,7 +408,7 @@ DakProcessorStatus dak_processor_stage_patch(
     ticket->token = adapter_ticket;
     ticket->generation = candidate->generation;
     ticket->abi_major = candidate->abi_major;
-    memcpy(ticket->digest, candidate->source_digest, sizeof(ticket->digest));
+    copy_bytes(ticket->digest, candidate->source_digest, sizeof(ticket->digest));
     return DAK_PROCESSOR_OK;
 }
 
