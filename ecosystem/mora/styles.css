@@ -989,3 +989,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .mora-v3-store-grid { grid-template-columns:1fr; }
   .mora-v3-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+.mora-v3-settings { display:grid; gap:16px; max-width:720px; }
+.mora-v3-settings > label { display:grid; gap:9px; padding:14px; border:1px solid var(--mora-border); border-radius:12px; background:var(--mora-surface); color:var(--mora-text); }
+.mora-v3-settings output { color:var(--mora-brand); font-weight:800; }
+.mora-v3-settings input[type="range"] { width:100%; accent-color:var(--mora-brand); }
+.mora-v3-settings select { width:100%; }
+.mora-v3-settings .mora-v3-check { display:flex; align-items:center; gap:10px; }
+.app-window[data-density="compact"] .window-body { padding:12px; }
+.app-window[data-reduced-motion="true"] * { animation-duration:0s !important; transition-duration:0s !important; scroll-behavior:auto !important; }
