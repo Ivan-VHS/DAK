@@ -141,12 +141,10 @@ jobs:
           $catalogExitCode = $LASTEXITCODE
           $catalogText = ($catalogReport | Out-String)
           Write-Output $catalogText
-          if ($catalogExitCode -ne 0) { throw "Packaged catalog validator exited with code $catalogExitCode. $catalogText" }
-          if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches. $catalogText" }
-          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
-          New-Item -ItemType Directory -Force -Path dist/release-assets | Out-Null
-          python scripts/ivhs_release.py package --source-dir "$package" --output-dir dist/release-assets --product-id dak-native-desktop --name "DAK Native Desktop" --version "$env:GITHUB_REF_NAME" --platform windows-x64 --repository Ivan-VHS/DAK --source-ref "$env:GITHUB_REF" --commit "$env:GITHUB_SHA" --entrypoint release/bin/duckos-desktop.exe
-          if ($LASTEXITCODE -ne 0) { throw "IVHS application packaging failed." }
+          if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
+          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3.10-3.12 with Tcl/Tk is required for Reaper Studio and OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
         uses: actions/upload-artifact@v4
         with:

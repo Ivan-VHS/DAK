@@ -90,14 +90,12 @@ int main(int argc, char *argv[])
         QStringLiteral("DAK package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
     QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
-    QCommandLineOption controlCenterSmokeOption(
-        QStringLiteral("control-center-smoke-test"),
-        QStringLiteral("Create the native shell and Control Center offscreen, then exit."));
+    QCommandLineOption verifyShellOption(QStringLiteral("verify-shell"), QStringLiteral("Verify the required native MORA desktop regions and navigation."));
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
     parser.addOption(rootOption);
     parser.addOption(validateOption);
     parser.addOption(smokeOption);
-    parser.addOption(controlCenterSmokeOption);
+    parser.addOption(verifyShellOption);
     parser.addOption(fullscreenOption);
     parser.process(app);
 
@@ -145,7 +143,19 @@ int main(int argc, char *argv[])
         return 3;
     }
 
-    BlacklineShellWindow window(std::move(catalog), continuum);
+    DesktopWindow window(std::move(catalog), continuum);
+    if (parser.isSet(verifyShellOption)) {
+        const bool valid = window.shellContractSatisfied();
+        if (!valid) {
+            QTextStream(stderr) << QStringLiteral("DAK native MORA shell: FAILED") << Qt::endl;
+            dak_global_state_destroy(continuum);
+            return 4;
+        }
+        QTextStream(stdout) << QStringLiteral("DAK native MORA shell: PASS") << Qt::endl;
+        dak_global_state_destroy(continuum);
+        return 0;
+    }
+
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
     if (parser.isSet(smokeOption) || parser.isSet(controlCenterSmokeOption))
