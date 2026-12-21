@@ -53,6 +53,12 @@ Open `http://<your-host>:8000/mobile-dak/` on a phone or desktop browser. HTTPS 
 
 The PWA provides touch-sized navigation, app search, local appearance preferences, reduced motion, a web app manifest and an offline static-asset cache. Its cards do not execute host processes, and it does not collect private user data or telemetry.
 
+## Approval Workflow v1
+
+DAK includes a Reaper-owned user-space approval policy with a shared C11 fixed-point money ABI and scoped C++17 / .NET 8 consumers. Monetary values use integer minor units, explicit scale and currency; the C# and C++ adapters call the same native implementation instead of duplicating calculations.
+
+See [DAK Approval Workflow Polyglot v1](docs/APPROVAL_WORKFLOW_POLYGLOT_V1.md) for architecture, JSON contracts, security boundaries, build instructions and the current integration limits.
+
 ## Build and test
 
 ### JavaScript shell tests

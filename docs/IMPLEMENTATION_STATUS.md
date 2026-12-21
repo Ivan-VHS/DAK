@@ -13,7 +13,20 @@
 
 # DAK implementation status
 
-## OS capsule migration and system recovery — 2026-12-05
+## Approval Workflow Polyglot v1 — 2026-12-09
+
+- [x] Added a C11 fixed-point money ABI with explicit minor units, scale, uppercase currency validation, checked scale changes, currency-safe compare/add and exact round-half-to-even rational arithmetic.
+- [x] Added C++17 and .NET 8 host wrappers over that same C ABI; the adapters do not reimplement approval policy.
+- [x] Added Reaper reference functions for rule selection, cumulative period limits, ALL/ANY/QUORUM stages, request states, SLA outcomes, delegation records, payload-hash invalidation and audit event generation.
+- [x] Added a versioned external JSON Schema and shared money/rule fixtures; added C11, C++17, .NET, JSON and Reaper regression paths.
+- [ ] Confirm full root CMake/CTest and Python suite through this branch's GitHub CI.
+- [ ] Confirm the .NET 8 shared-vector job on the hosted runner; the local integration environment does not contain the .NET SDK.
+- [ ] Add production host integrations for identity/delegation authorization, canonical payload hashing, durable tamper-evident audit storage, FX/tax provenance and atomic business side effects.
+
+**Maturity:** reference workflow policy plus host-side money interop. This is not a production payment engine, kernel service or durable approval database. See [Approval Workflow Polyglot v1](APPROVAL_WORKFLOW_POLYGLOT_V1.md).
+
+
+## Kavun Visual Web Search v1 — 2026-12-07
 
 - [x] Added Reaper policy contracts for versioned OS migration capsules and system restore-point descriptors.
 - [x] Enforced the policy sequence: trusted capsule admission → explicit consent/capability checks → restore-point storage preflight → durable verified restore point → payload staging → atomic commit gate → boot-health confirmation or linked rollback.
