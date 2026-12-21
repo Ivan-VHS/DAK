@@ -7,6 +7,14 @@
 :root{color-scheme:dark;--bg:#0b0d11;--surface:#171a20;--raised:#20242c;--line:#353a43;--ink:#f4f1e8;--muted:#aaa79f;--gold:#e3b72f;--ui:"Segoe UI",Arial,sans-serif;--mono:Consolas,monospace}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% -15%,#4c4020 0,transparent 43%),var(--bg);color:var(--ink);font:13px var(--ui)}
 button,select,input{font:inherit}button{cursor:pointer;color:inherit}
+body[data-theme="light"]{color-scheme:light;--bg:#E8E6DF;--surface:#FFFFFF;--raised:#F1EFE8;--line:#CBC9C1;--ink:#171815;--muted:#6E706B;background:var(--bg);color:var(--ink)}
+body[data-theme="light"] header{background:#F6F4EEED;border-bottom-color:#CBC9C1}
+body[data-theme="light"] header .meta{color:#6E706B}
+body[data-theme="light"] .mock-widget{border-color:#b9b5a9;background:#f6f4eedf;color:#171815;box-shadow:0 6px 16px #0002}
+body[data-theme="light"] .mock-widget small,body[data-theme="light"] .mock-widget p{color:#55564f}
+body[data-theme="light"] .mock-dock{border-color:#55565b;background:#20232be8}
+body[data-theme="light"] .swatch{color:#4d4e49}
+
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 24px;border-bottom:1px solid #ffffff16;background:#0b0d11ed;backdrop-filter:blur(18px)}
 .brand{display:flex;align-items:center;gap:11px}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#fff18c,var(--gold));color:#18150b;font-weight:900;box-shadow:0 5px 16px #e3b72f30}.brand strong{display:block;font:700 11px var(--mono);letter-spacing:.1em}.brand small{display:block;margin-top:2px;color:var(--muted);font:8px var(--mono);letter-spacing:.11em}
 header .meta{color:#aaa38f;font:8px var(--mono);letter-spacing:.12em}
@@ -29,6 +37,7 @@ aside h2{margin:3px 4px 12px;color:var(--muted);font:8px var(--mono);letter-spac
 .mock-widgets{position:absolute;right:1.4%;top:2.5%;width:19%;display:grid;gap:5px}.mock-widget{padding:8px;border:1px solid #ffffff48;border-radius:9px;background:#161a22dc;color:#eee9dc;box-shadow:0 6px 16px #0005;backdrop-filter:blur(9px)}.mock-widget small{display:block;color:#c6b985;font:5px var(--mono);letter-spacing:.13em}.mock-widget strong{display:block;margin-top:5px;font-size:13px}.mock-widget p{margin:4px 0 0;color:#d1cdc3;font-size:6px}.mock-dock{position:absolute;left:50%;bottom:2%;display:flex;gap:5px;transform:translateX(-50%);padding:5px 9px;border:1px solid #ffffff45;border-radius:11px;background:#161a22e8;box-shadow:0 7px 20px #0007}.mock-dock i{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#ffffff12;color:white;font-style:normal;font-size:12px}.mock-dock i:first-child{background:var(--gold);color:#17140c}
 .preview-caption{display:flex;justify-content:space-between;gap:10px;margin-top:9px;color:var(--muted);font:8px var(--mono)}
 .grid-lines{position:absolute;inset:0;opacity:0;pointer-events:none;background-image:linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px);background-size:10% 10%}.preview.show-grid .grid-lines{opacity:1}
+.preview.hide-shortcuts .mock-shortcuts,.preview.hide-widgets .mock-widgets,.preview.hide-dock .mock-dock{display:none!important}
 .palette-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.swatch{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font:7px var(--mono)}.swatch i{width:10px;height:10px;border-radius:50%;background:var(--swatch);border:1px solid #ffffff30}
 @media(max-width:800px){main{grid-template-columns:1fr;padding:12px}.wallpaper-list{grid-template-columns:repeat(2,minmax(0,1fr))}aside{position:static;max-height:250px}.heading h1{font-size:20px}}
 @media(max-width:520px){header{padding:10px 13px}.meta{display:none}main{gap:10px}.toolbar{gap:7px}.mock-widgets{width:25%}.mock-shortcuts{grid-template-columns:repeat(2,42px);gap:7px 3px}.mock-widget{padding:5px}.mock-widget strong{font-size:9px}.mock-dock{gap:2px;padding:3px}.mock-dock i{width:17px;height:18px}.preview{min-height:180px}}
@@ -46,7 +55,11 @@ aside h2{margin:3px 4px 12px;color:var(--muted);font:8px var(--mono);letter-spac
 <label class="control">Затемнение <input id="shade" type="range" min="0" max="75" value="22"><output id="shadeValue">22%</output></label>
 <label class="control"><input type="checkbox" id="safe"> Safe areas</label>
 <label class="control"><input type="checkbox" id="grid"> Сетка</label>
+<label class="control"><input type="checkbox" id="showShortcuts" checked> Ярлыки</label>
+<label class="control"><input type="checkbox" id="showWidgets" checked> Виджеты</label>
+<label class="control"><input type="checkbox" id="showDock" checked> Док</label>
 <label class="control">Тема <select id="theme"><option value="dark">Graphite</option><option value="light">Ivory</option></select></label>
+<button class="action" id="uploadSvg">Открыть SVG</button><input id="svgInput" type="file" accept=".svg,image/svg+xml" hidden>
 <button class="action" id="reset">Сбросить</button><button class="action primary" id="print">Экспорт / печать</button>
 </div>
 <div class="preview-wrap"><div class="preview" id="preview"><div class="overlay" id="overlay"></div><div class="safe"></div><div class="grid-lines"></div>
