@@ -34,7 +34,6 @@ classifiers = [
   "Topic :: Software Development :: Interpreters",
   "Topic :: Software Development :: Compilers",
 ]
-
 [project.scripts]
 reaper = "reaper.cli:main"
 reaper-lsp = "reaper.lsp:serve"

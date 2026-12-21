@@ -137,6 +137,10 @@ int main(void) {
     assert(dak_aur_inactive_slot(DAK_AUR_SLOT_A) == DAK_AUR_SLOT_B);
     assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_OK);
 
+    p.architecture = "";
+    assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_INVALID_ARGUMENT);
+    p = policy();
+
     assert(dak_aur_stage_and_arm(&m, &p, &o, 55u, &r) == DAK_AUR_OK);
     assert(r.phase == DAK_AUR_PHASE_BOOT_PENDING);
     assert(ctx.writes == 1u && ctx.verifies == 1u && ctx.arms == 1u);
