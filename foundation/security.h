@@ -58,10 +58,12 @@ enum duckos_security_event_flags {
     DUCKOS_SECURITY_FLAG_UNEXPECTED_PARENT = 1u << 10,
     DUCKOS_SECURITY_FLAG_NETWORK_CHILD = 1u << 11,
     DUCKOS_SECURITY_FLAG_ORIGIN_UNTRUSTED = 1u << 12,
-    DUCKOS_SECURITY_FLAG_SUSPICIOUS_CHAIN = 1u << 13
+    DUCKOS_SECURITY_FLAG_SUSPICIOUS_CHAIN = 1u << 13,
+    /* Set only by an authenticated scanner after a trusted content match. */
+    DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH = 1u << 14
 };
 
-#define DUCKOS_SECURITY_KNOWN_EVENT_FLAGS ((1u << 14) - 1u)
+#define DUCKOS_SECURITY_KNOWN_EVENT_FLAGS ((1u << 15) - 1u)
 
 typedef struct duckos_security_event_v1 {
     uint32_t struct_size;
@@ -99,7 +101,8 @@ enum duckos_security_indicator {
     DUCKOS_SECURITY_IND_UNTRUSTED_ORIGIN = 1ull << 11,
     DUCKOS_SECURITY_IND_SUSPICIOUS_CHAIN = 1ull << 12,
     DUCKOS_SECURITY_IND_CROSS_HOST_CLUSTER = 1ull << 13,
-    DUCKOS_SECURITY_IND_MULTI_HOST_CLUSTER = 1ull << 14
+    DUCKOS_SECURITY_IND_MULTI_HOST_CLUSTER = 1ull << 14,
+    DUCKOS_SECURITY_IND_KNOWN_MALWARE = 1ull << 15
 };
 
 typedef enum duckos_security_risk_level {
@@ -149,7 +152,8 @@ typedef enum duckos_security_capability {
     DUCKOS_SECURITY_CAP_PROCESS_ISOLATE = 1ull << 4,
     DUCKOS_SECURITY_CAP_PROCESS_TERMINATE = 1ull << 5,
     DUCKOS_SECURITY_CAP_NETWORK_ISOLATE = 1ull << 6,
-    DUCKOS_SECURITY_CAP_DRIVER_QUARANTINE = 1ull << 7
+    DUCKOS_SECURITY_CAP_DRIVER_QUARANTINE = 1ull << 7,
+    DUCKOS_SECURITY_CAP_FILE_QUARANTINE = 1ull << 8
 } duckos_security_capability;
 
 enum duckos_security_authorization_flags {
@@ -158,7 +162,8 @@ enum duckos_security_authorization_flags {
     DUCKOS_SECURITY_AUTH_HUMAN_APPROVED = 1u << 2,
     DUCKOS_SECURITY_AUTH_SNAPSHOT_AUTHENTICATED = 1u << 3,
     DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED = 1u << 4,
-    DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED = 1u << 5
+    DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED = 1u << 5,
+    DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS = 1u << 6
 };
 
 typedef enum duckos_security_action {
@@ -169,7 +174,8 @@ typedef enum duckos_security_action {
     DUCKOS_SECURITY_OP_PROCESS_ISOLATE = 5,
     DUCKOS_SECURITY_OP_PROCESS_TERMINATE = 6,
     DUCKOS_SECURITY_OP_NETWORK_ISOLATE = 7,
-    DUCKOS_SECURITY_OP_DRIVER_QUARANTINE = 8
+    DUCKOS_SECURITY_OP_DRIVER_QUARANTINE = 8,
+    DUCKOS_SECURITY_OP_FILE_QUARANTINE = 9
 } duckos_security_action;
 
 typedef struct duckos_security_authorization_request_v1 {

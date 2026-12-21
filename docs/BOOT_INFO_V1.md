@@ -1,15 +1,15 @@
-# Dak Boot Handoff Contract v1
+# DAK Boot Handoff Contract v1
 
 **Author / project direction:** Ivan-VHS  
 **Implementation status:** host-testable C11 boot/allocator/IDT contracts and an experimental x86_64 Limine Stage 1 kernel with CPU exception diagnostics. The image is firmware-bootable when the BIOS/UEFI QEMU gate passes; it is not a complete kernel or usable desktop OS.
 
 ## Purpose
 
-The first foundation component defines the data boundary between a future bootloader and the Dak kernel. The handoff uses fixed-width integer fields and carries a version and structure size. The physical memory map is passed separately so the record contains no native pointer whose width or layout changes across targets.
+The first foundation component defines the data boundary between a future bootloader and the DAK kernel. The handoff uses fixed-width integer fields and carries a version and structure size. The physical memory map is passed separately so the record contains no native pointer whose width or layout changes across targets.
 
 Implemented files:
 
-- `foundation/boot_info.h` — v1 structures, fixed ABI layout assertions, memory-region types and validation status codes.
+- `foundation/boot_info.h` — v1 structures, memory-region types and validation status codes.
 - `foundation/boot_info.c` — range, memory-map, image-overlap and framebuffer validation.
 - `tests/test_boot_info.c` — host-side positive and negative fixtures.
 - `kernel/boot/entry.c` — freestanding x86_64 Limine entry, COM1 diagnostics, CPU-exception panic reporting and basic 32-bit RGB framebuffer output.
@@ -29,17 +29,17 @@ are:
 
 | Type | Field | Offset | Width |
 |---|---|---:|---:|
-| `dakos_boot_info_v1` | `struct_size` | 0 | 4 |
-| `dakos_boot_info_v1` | `version` | 4 | 4 |
-| `dakos_boot_info_v1` | `flags` | 8 | 8 |
-| `dakos_boot_info_v1` | `kernel_phys_base` | 16 | 8 |
-| `dakos_boot_info_v1` | `initramfs_phys_base` | 32 | 8 |
-| `dakos_boot_info_v1` | `framebuffer_phys_base` | 48 | 8 |
-| `dakos_boot_info_v1` | `framebuffer_width` | 64 | 4 |
-| `dakos_boot_info_v1` | `memory_region_count` | 80 | 4 |
-| `dakos_boot_info_v1` | `reserved` | 84 | 4 |
-| `dakos_memory_region` | `type` | 16 | 4 |
-| `dakos_memory_region` | `flags` | 20 | 4 |
+| `dak_boot_info_v1` | `struct_size` | 0 | 4 |
+| `dak_boot_info_v1` | `version` | 4 | 4 |
+| `dak_boot_info_v1` | `flags` | 8 | 8 |
+| `dak_boot_info_v1` | `kernel_phys_base` | 16 | 8 |
+| `dak_boot_info_v1` | `initramfs_phys_base` | 32 | 8 |
+| `dak_boot_info_v1` | `framebuffer_phys_base` | 48 | 8 |
+| `dak_boot_info_v1` | `framebuffer_width` | 64 | 4 |
+| `dak_boot_info_v1` | `memory_region_count` | 80 | 4 |
+| `dak_boot_info_v1` | `reserved` | 84 | 4 |
+| `dak_memory_region` | `type` | 16 | 4 |
+| `dak_memory_region` | `flags` | 20 | 4 |
 
 A compatible extension appends fields after the complete 88-byte v1 prefix and
 sets `struct_size` to the actual accessible allocation size. The v1 validator
@@ -61,36 +61,6 @@ The v1 record contains:
 - memory-map entry count.
 
 Each memory-map entry contains a 64-bit base, 64-bit length, typed region kind and flags.
-
-## v1 binary layout
-
-The public C ABI is fixed to these sizes and offsets. The header enforces them with C11 `_Static_assert` or C++ `static_assert` for every consumer.
-
-| Type / field | Offset | Size |
-|---|---:|---:|
-| `duckos_memory_region` | — | 24 |
-| `base` | 0 | 8 |
-| `length` | 8 | 8 |
-| `type` | 16 | 4 |
-| `flags` | 20 | 4 |
-| `duckos_boot_info_v1` | — | 88 |
-| `struct_size` | 0 | 4 |
-| `version` | 4 | 4 |
-| `flags` | 8 | 8 |
-| `kernel_phys_base` | 16 | 8 |
-| `kernel_size` | 24 | 8 |
-| `initramfs_phys_base` | 32 | 8 |
-| `initramfs_size` | 40 | 8 |
-| `framebuffer_phys_base` | 48 | 8 |
-| `framebuffer_size` | 56 | 8 |
-| `framebuffer_width` | 64 | 4 |
-| `framebuffer_height` | 68 | 4 |
-| `framebuffer_pitch` | 72 | 4 |
-| `framebuffer_bpp` | 76 | 4 |
-| `memory_region_count` | 80 | 4 |
-| `reserved` | 84 | 4 |
-
-All offsets and sizes are in bytes. These assertions deliberately make unsupported packing/alignment configurations fail at compile time instead of silently changing the handoff ABI. Do not apply custom packing pragmas to these public types.
 
 ## Validation rules
 
@@ -114,8 +84,6 @@ Memory-map entries must be sorted by ascending base and must not overlap. Gaps a
 ## Compatibility policy
 
 The version identifies the semantics of the record. `struct_size` allows a future compatible extension to append fields while retaining the v1 prefix. An incompatible change requires a new version and explicit negotiation in the boot protocol. The public record must not contain compiler-private pointers, C++ objects or kernel-private handles.
-
-The fixed v1 layout is independent of Reaper's IR and DABI64 layout. Reaper may describe and validate the boot contract, but the C handoff remains a separately versioned boundary; neither ABI may infer the other's structure layout.
 
 ## Deliberate non-goals
 
@@ -155,4 +123,4 @@ The native adapter is built into the experimental x86_64 ISO using the instructi
 
 ## Canonical DAK naming
 
-The public API now exposes `dak_boot_info_v1`, `dak_memory_region`, `dak_boot_info_validate` and `dak_boot_info_status_name`. The previous `duckos_*` typedefs, constants and function symbols remain as compatibility aliases/wrappers; the v1 binary record layout is unchanged. The new reserved-field error is an appended status value and does not change the structure ABI.
+The public API now exposes `dak_boot_info_v1`, `dak_memory_region`, `dak_boot_info_validate` and `dak_boot_info_status_name`. The previous `DAK_*` typedefs, constants and function symbols remain as compatibility aliases/wrappers; the v1 binary record layout is unchanged. The new reserved-field error is an appended status value and does not change the structure ABI.

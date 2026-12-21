@@ -1,0 +1,52 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-processor-power-runtime-boot-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feature/dak-power-runtime-boot-integration-20261209",
+  "task_kind": "code",
+  "primary_workstream": "kernel-power-and-platform-integration",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "bash",
+    "cmake",
+    "markdown",
+    "json"
+  ],
+  "rationale": "C owns the DAK kernel-facing power runtime, x86_64 CPUID discovery and regression tests. The Stage 1 image uses an explicit Bash freestanding build graph and CMake hosts the normal build/test targets. Markdown and JSON record the verified boundary, forecast and task metadata. No additional runtime language is introduced.",
+  "language_standards": {
+    "boot_kernel": "C11, freestanding, no hosted library dependency",
+    "host_processor_control": "C17 target setting, source remains compatible with C11",
+    "build_script": "Bash",
+    "build_system": "CMake 3.21+"
+  },
+  "changed_artifacts": [
+    "native/processor_control/include/dak/power_runtime.h",
+    "native/processor_control/power_runtime.c",
+    "kernel/processor/x86_64_power_discovery.h",
+    "kernel/processor/x86_64_power_discovery.c",
+    "native/processor_control/processor_control.c",
+    "native/processor_control/tests/test_power_runtime.c",
+    "kernel/boot/entry.c",
+    "boot/build-iso.sh",
+    "CMakeLists.txt",
+    "docs/PROCESSOR_CONTROL_PLANE.md",
+    "docs/engineering/next10/dak-power-runtime-boot-integration.md"
+  ],
+  "acceptance": [
+    "The processor power runtime is part of the Stage 1 freestanding link graph.",
+    "The Limine boot entry initializes the runtime on BSP 0.",
+    "Read-only x86_64 discovery registers frequency and thermal adapter records.",
+    "Automatic policy defaults to enabled with a balanced profile.",
+    "Unqualified discovered records never perform hardware writes.",
+    "Qualification requires the proper callback and DAK_PROCESSOR_CAP_POWER_CONTROL.",
+    "Host regression tests cover discovery, registration, auto-apply, disable/enable, invalid capability and invalid ranges."
+  ],
+  "verification": {
+    "github_branch_writes": "successful",
+    "local_compile": "not run; the complete repository could not be cloned because github.com DNS resolution failed in the execution container",
+    "cmake_and_ctest": "not run in this session",
+    "stage1_iso_and_qemu": "not run in this session",
+    "physical_frequency_and_thermal_control": "not qualified; no vendor-specific write-capable actuator is present"
+  }
+}
