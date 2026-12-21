@@ -1,6 +1,6 @@
 # BAV context-classification module
 
-This Java 17 module is the first limited BAV implementation increment for DuckOS. It reads the versioned local catalog at `security/defense-context.v1.tsv`, normalizes text with Unicode NFKC and returns whole-phrase context matches in three categories.
+This Java 17 module is the first limited BAV implementation increment for DAK. It reads the versioned local catalog at `security/defense-context.v1.tsv`, normalizes text with Unicode NFKC and returns whole-phrase context matches in three categories.
 
 ## Scope
 
@@ -15,7 +15,7 @@ This Java 17 module is the first limited BAV implementation increment for DuckOS
 
 ## Build and self-test
 
-From the DuckOS repository root, with JDK 17 or newer:
+From the DAK repository root, with JDK 17 or newer:
 
 ```sh
 mkdir -p build/bav-context

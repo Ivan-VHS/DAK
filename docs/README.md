@@ -1,25 +1,36 @@
 # Duck documentation
 
+## Shared ecosystem architecture
+
+- [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
+
 ## Executable implementation
 
-- [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
+## Current state and evidence
 
-- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
+- [DAK Game Engine — Next-Level Subsystem Map v1](DAK_GAME_ENGINE_NEXT_LEVEL_V1.md)
+- [DAK Game Runtime Services v1](DAK_GAME_RUNTIME_SERVICES_V1.md) — bounded C17 ECS, 2D scene and skeletal animation, input/network/replay, asset lifecycle, render graph and UI-neutral editor model. — ownership, implementation maturity and acceptance gates for ECS, scene graph, physics, rendering, assets, animation, audio, input, networking, replay, scripting and editor.
 
+- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — SQLite observation ledger, content-addressed archive, fixity/restore, loopback API, authenticated cross-repository evidence receipts and research-only SASV evaluation.
 
+## Desktop and host services
 
-## 🧸 Kids’ Corner
+- [DAK Desktop](DAK_DESKTOP.md) — host-native Qt shell, application catalogue and browser-reference distinction.
+- [Native Mora integration](MORA_INTEGRATION.md) — Qt application, top-level host windows and native-service boundary.
+- [Host hardware services v1](DAK_HOST_HARDWARE_V1.md) — host-side GPU, device, controller, audio and inference adapters.
+- [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md) — versioned host/desktop ABI boundary.
+- [Interaction and ergonomics standard](ERGONOMICS_AND_INTERACTION_STANDARD.md) — accessibility, focus, input, privacy and usability evidence.
 
 **What is this?** This page maps the technical documentation maintained in the DAK repository for Duck. It links system components, services, boot evidence and engineering rules.
 
 > **Naming:** the operating-system product is **Duck**; this repository is named **DAK**. See the [Duck naming canon](../federation/DAK_NAMING_CANON.md) for the distinction between user-facing names and compatibility identifiers.
 
-**How do I use it?** Choose one topic and open its page. Read the status and safety limits before following any build or boot instructions.
+- [System services v1](DAK_SYSTEM_SERVICES_V1.md) — installer, driver runtime, package manager, updates and audit contracts; current decisions remain plan-only until privileged providers exist.
+- [Reaper integration](REAPER_INTEGRATION.md) — pinned toolchain and host workbench integration.
+- [Reaper/Pytyliki migration program](REAPER_PYTYLIKI_ONLY_MIGRATION_PROGRAM.md) — source ownership and native migration gates.
+- [BAV Security Bundle](BAV_SECURITY_BUNDLE_V1.md) — declarative format and planned service boundary; schema validation is not malware scanning or signature verification.
 
-**Remember:** A design or roadmap describes a plan; it does not prove that the feature is already working on a real computer.
-
-**Little dictionary:** architecture = the system’s plan; boot = the computer starting; evidence = a record of what was actually tested.
-
+## Ecosystem and release
 
 > **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
 
@@ -40,6 +51,8 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
 - [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
+- [Continuity Archive v1](../schemas/dak.continuity-archive.v1.schema.json) and [archive lifecycle](CONTINUITY_ARCHIVE_SYSTEM_V1.md) — storage metadata, independent replicas, fixity, audit, restore and format migration; does not replace the LCO observation payload.
+- [LCO scientific continuity NEXT-10](engineering/next10/lco-scientific-continuity-v1.md) — ten evidence-gated repository-specific stages, dependencies, risks and Known/Inferred/Unknown status.
 
 ## Engineering system
 
@@ -48,6 +61,13 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Mathematical invariant index](../math/README.md) — traceability for selected algorithms and kernel invariants.
 - [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and staged migration plan.
 
+## Engineering system
+
+- [Engineering governance](ENGINEERING_GOVERNANCE_V1.md) — SSOT, file hygiene and verification.
+- [Architecture Decision Records](adr/README.md) — accepted ownership decisions.
+- [Mathematical invariant index](../math/README.md) — selective algorithm-to-code references.
+- [Architectural restructuring](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — module boundaries and migration gates.
+
 ## Current maturity boundary
 
 [Duck full-system implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
@@ -55,6 +75,10 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Repository OS and distribution lifecycle
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
+
+## Local interaction and motion resonance
+
+- [CHRONO-SYNAPSE platform integration v1](../mobile-dak/CHRONO_SYNAPSE_PLATFORM_V1.md) — explicit foreground Android accelerometer/gyroscope capture, bounded in-memory retention and desktop/peer integration gates.
 
 ## System services
 
@@ -120,7 +144,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, Duck host CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
 
-[Reaper System Runtime policy module](reaper-heritage/SYSTEM_RUNTIME.md) defines capability mapping, request-envelope admission, lifecycle and retry policy, bounded log/device-event descriptors, and policy gates for firmware, packages and containers. It does not issue syscalls or replace kernel/HAL providers.
+[Reaper System Runtime policy module](../duckos/services/system_runtime.rpr) defines capability mapping, request-envelope admission, lifecycle and retry policy, bounded log/device-event descriptors, and policy gates for firmware, packages and containers. It does not issue syscalls or replace kernel/HAL providers.
 
 ## Desktop optimization
 
@@ -153,7 +177,6 @@ Describe current behavior from the source, build configuration and tests. Mark d
 
 This index is a documentation entry point. It does not itself assert that any particular subsystem is implemented or absent.
 
-
 ## Documentation quality
 
 - [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — Preserves commands, contracts, limits, warnings, diagnostics, rollback steps and evidence while removing repetition; required for documentation edits.
@@ -161,7 +184,7 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Windows application compatibility
 
-[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DAKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
+[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DAKBridge](DAKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
 
 ## Capability completeness standard
 
@@ -173,6 +196,8 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Native implementation planning
 
-- [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
-- [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
+
+## Human continuity research infrastructure
+
+- [HC-CRG Federation and Workbench v1](HC_CRG_FEDERATION_AND_WORKBENCH_V1.md) — six-repository ownership map, evidence maturity, human-governance invariants and specification-only local workbench boundary.

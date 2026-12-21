@@ -54,6 +54,6 @@ Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/comp
 
 All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. Duck changes affecting boot, kernel, memory/process, interrupts, MMIO/DMA, ABI/IPC or security use the high-assurance path. Hosted, emulated and physical-device evidence are distinguished.
 
-## Documentation changes
+## Approval, budget and language policy
 
-Update technical documentation with every change to code, schemas, commands or public contracts. Follow [the compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md); preserve proof obligations, interface details, limitations, recovery and evidence status.
+Follow [APPROVAL_BUDGET_LANGUAGE_POLICY_V1](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md). C/C++/C# are permitted where the owning module, target and evidence justify them; preserve this repository's kernel or mathematical source-of-truth boundaries. Non-zero spending remains disallowed until financial thresholds are configured. Automated checks are not independent approval.
