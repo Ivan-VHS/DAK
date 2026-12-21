@@ -566,30 +566,25 @@ else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-
-# Freestanding C11 scheduler plus the integrated weighted performance policy.
-add_library(dak_kernel_scheduler STATIC
-    kernel/processor/scheduler.c
-    kernel/processor/perf_policy.c
+# DAK-owned bounded Reaper neuro-hardware functions (pure user-space analysis).
+add_library(dak_neuro_hardware STATIC
+    src/neuro_hardware.c
+    include/dak/neuro/hardware.h
 )
-target_include_directories(dak_kernel_scheduler PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/processor
-)
-set_target_properties(dak_kernel_scheduler PROPERTIES
-    C_STANDARD 11
+target_include_directories(dak_neuro_hardware PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_neuro_hardware PROPERTIES
+    C_STANDARD 17
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_kernel_scheduler PRIVATE /W4 /sdl)
+    target_compile_options(dak_neuro_hardware PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_kernel_scheduler PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
+    target_compile_options(dak_neuro_hardware PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_kernel_scheduler PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_kernel_scheduler INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_neuro_hardware PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_neuro_hardware INTERFACE -fsanitize=address,undefined)
 endif()
 
 # Kavun similar-image search policy and remote-candidate validation core.
@@ -877,23 +872,23 @@ if(BUILD_TESTING)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
 
-    add_executable(dak_processor_power_runtime_tests
-        native/processor_control/tests/test_power_runtime.c
-    )
-    target_link_libraries(dak_processor_power_runtime_tests PRIVATE dak_processor_control)
-    set_target_properties(dak_processor_power_runtime_tests PROPERTIES
-        C_STANDARD 11
+    add_executable(dak_neuro_hardware_tests tests/test_neuro_hardware.c)
+    target_link_libraries(dak_neuro_hardware_tests PRIVATE dak_neuro_hardware)
+    set_target_properties(dak_neuro_hardware_tests PROPERTIES
+        C_STANDARD 17
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_processor_power_runtime_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_neuro_hardware_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_processor_power_runtime_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
+        target_compile_options(dak_neuro_hardware_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
-    add_test(NAME dak-processor-power-runtime COMMAND dak_processor_power_runtime_tests)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_neuro_hardware_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_neuro_hardware_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-neuro-hardware-contracts COMMAND dak_neuro_hardware_tests)
 
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
