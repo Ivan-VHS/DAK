@@ -1,0 +1,107 @@
+{
+  "schema": "ivhs.dak-legacy-peer-snapshot-audit.v1",
+  "version": "1.0.0",
+  "generated_at": "2026-12-21",
+  "repository": "Ivan-VHS/DAK",
+  "evidence_sources": {
+    "gitmodules": ".gitmodules",
+    "federation_manifest": "federation/repositories.v1.json",
+    "dependency_map": "DEPENDENCIES.md",
+    "build_definition": "CMakeLists.txt",
+    "peer_snapshots": "projects/{reaper,pytyliki,oplague,ventusample}/"
+  },
+  "peer_snapshots": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "path": "projects/reaper",
+      "tracked_files": 431,
+      "byte_identical_to_current_peer": 152,
+      "same_relative_path_changed_content": 265,
+      "dak_specific_paths": 14
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "path": "projects/pytyliki",
+      "tracked_files": 332,
+      "byte_identical_to_current_peer": 185,
+      "same_relative_path_changed_content": 139,
+      "dak_specific_paths": 8
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "path": "projects/oplague",
+      "tracked_files": 293,
+      "byte_identical_to_current_peer": 148,
+      "same_relative_path_changed_content": 135,
+      "dak_specific_paths": 10
+    },
+    {
+      "peer": "Ivan-VHS/VentuSample",
+      "path": "projects/ventusample",
+      "tracked_files": 288,
+      "byte_identical_to_current_peer": 155,
+      "same_relative_path_changed_content": 120,
+      "dak_specific_paths": 13
+    }
+  ],
+  "totals": {
+    "snapshot_files": 1344,
+    "byte_identical_to_current_peer": 640,
+    "same_relative_path_changed_content": 659,
+    "dak_specific_paths": 45
+  },
+  "findings": [
+    {
+      "id": "DAK-LEGACY-001",
+      "severity": "high",
+      "title": "Federation path metadata diverges from configured submodule paths",
+      "evidence": {
+        ".gitmodules": [
+          "ecosystem/OPlague",
+          "ecosystem/Pytyliki",
+          "ecosystem/Reaper",
+          "ecosystem/VentuSample",
+          "federation/OPlague",
+          "federation/Pytyliki",
+          "federation/Reaper",
+          "federation/VentuSample",
+          "projects/kaskad"
+        ],
+        "federation/repositories.v1.json": "Declares peer checkout paths under projects/{pytyliki,reaper,oplague,ventusample}.",
+        "DEPENDENCIES.md": "Also identifies projects/{reaper,pytyliki,oplague,ventusample} as submodule paths."
+      },
+      "implication": "Reproducible checkout and source-of-truth path are ambiguous. The project directories currently contain tracked snapshots rather than the peer Git links described by the manifest.",
+      "disposition": "Do not change submodule paths until build, workflow, docs and integration consumers have been inventoried. Choose one canonical checkout root, pin exact commits and update .gitmodules, manifests and dependency documentation together."
+    },
+    {
+      "id": "DAK-LEGACY-002",
+      "severity": "high",
+      "title": "Four DAK projects directories duplicate or fork substantial parts of peer repositories",
+      "evidence": "A complete DAK Git tree was compared against the current standalone peer main trees using relative paths and exact Git blob SHA.",
+      "implication": "640 files are byte-identical current-peer copies; 659 same-path files have diverged; 45 paths are DAK-specific. Blind deletion would lose local changes and project-owned material.",
+      "disposition": "Classify each snapshot file as canonical mirror, DAK integration adapter, generated projection, deprecated artifact or unique product material. Preserve the 45 unique paths and review all changed paths before any retirement."
+    },
+    {
+      "id": "DAK-LEGACY-003",
+      "severity": "medium",
+      "title": "Legacy Reaper desktop IPC target appears orphaned in the root CMake graph",
+      "evidence": {
+        "CMakeLists.txt": "duckos_desktop_ipc is declared from foundation/desktop_ipc.c and projects/reaper/src/{system.c,dabi64_desktop.c}; no target_link_libraries or test target reference to duckos_desktop_ipc was found in the complete root CMakeLists.txt.",
+        "CMakeLists.txt active path": "dak_reaper_system_abi is built from native/reaper/src/{system.c,dabi64.c,dabi64_desktop.c,dabi64_process.c}; current DAK tests link dak_reaper_system_abi, including desktop ABI tests."
+      },
+      "implication": "The project-snapshot-based target is likely a legacy integration surface, while the native/reaper implementation is the currently tested DAK ABI surface.",
+      "disposition": "Treat as deprecation candidate, not yet removable. Confirm no external consumers, public build scripts or downstream packages rely on the target. Then migrate required behavior to native/reaper, run clean CMake/CTest/QEMU checks, and remove the old target and only its retired source paths in a follow-up."
+    }
+  ],
+  "migration_gates": [
+    "resolve canonical peer checkout path and pins",
+    "inventory all references to each projects/<peer> path outside CMakeLists",
+    "map every DAK-specific delta in the 659 changed-path files",
+    "preserve and relocate all 45 DAK-specific paths or explicitly archive them",
+    "port and test required Reaper system/desktop ABI behavior in native/reaper",
+    "verify public CMake targets and downstream integration compatibility",
+    "run clean configure, full build, CTest, sanitizers and relevant QEMU/host tests",
+    "retire snapshots only after consumer migration and provenance checks"
+  ],
+  "status": "audit-complete; migration-not-yet-authorized-by-evidence"
+}
