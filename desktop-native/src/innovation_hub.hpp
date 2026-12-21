@@ -16,6 +16,7 @@ class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
 class QProcess;
+class SwarmPeerService;
 
 class MoraInnovationHub final : public QDialog {
     Q_OBJECT
@@ -48,6 +49,11 @@ private:
     void previewKineticGesture();
     void copyContextEnvelope();
     void exportOfflineHandoff();
+    void browseSwarmCertificate();
+    void browseSwarmPrivateKey();
+    void browseSwarmPeerCertificate();
+    void toggleSwarmListener();
+    void sendSwarmHandoff();
 
     QListWidget *chronoList_ = nullptr;
     QLabel *chronoStatus_ = nullptr;
@@ -73,6 +79,13 @@ private:
     QLabel *kineticStatus_ = nullptr;
     QLabel *contextStatus_ = nullptr;
     QLabel *peerStatus_ = nullptr;
+    QLineEdit *swarmCertificatePath_ = nullptr;
+    QLineEdit *swarmPrivateKeyPath_ = nullptr;
+    QLineEdit *swarmPeerCertificatePath_ = nullptr;
+    QLineEdit *swarmHost_ = nullptr;
+    QSpinBox *swarmPort_ = nullptr;
+    QPushButton *swarmListenButton_ = nullptr;
+    SwarmPeerService *swarmService_ = nullptr;
     QComboBox *sleepProfile_ = nullptr;
     QComboBox *chameleonProfile_ = nullptr;
     QSpinBox *windowCount_ = nullptr;
