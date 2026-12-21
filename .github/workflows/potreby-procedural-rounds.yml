@@ -1,0 +1,51 @@
+name: Potreby Procedural Rounds
+
+on:
+  push:
+    paths:
+      - "projects/potreby/**"
+      - "src/game_engine.c"
+      - "include/dak/game/engine.h"
+      - "CMakeLists.txt"
+      - ".github/workflows/potreby-procedural-rounds.yml"
+  pull_request:
+    paths:
+      - "projects/potreby/**"
+      - "src/game_engine.c"
+      - "include/dak/game/engine.h"
+      - "CMakeLists.txt"
+      - ".github/workflows/potreby-procedural-rounds.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  round-director:
+    name: ${{ matrix.compiler }} strict C17 + sanitizers
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cc: gcc
+          - compiler: clang
+            cc: clang
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build combat and director contracts
+        run: cmake --build build --target dak_potreby_combat_tests dak_potreby_round_director_tests --parallel
+      - name: Run combat and director tests
+        run: ctest --test-dir build --output-on-failure -R "dak-potreby-combat|dak-potreby-round-director"
+      - name: Validate versioned round profile JSON
+        run: node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("projects/potreby/data/procedural-rounds.v1.json","utf8"));const s=JSON.parse(fs.readFileSync("projects/potreby/data/procedural-rounds.v1.schema.json","utf8"));if(p.schema!==s.properties.schema.const||p.version!==1||p.phrase.slot_count!==8||p.phrase.minimum_beats!==3||p.phrase.maximum_beats!==8)process.exit(1);console.log("POTREBY_PROCEDURAL_ROUND_PROFILE_V1:PASS")'
+      - name: Check Reaper policy and contracts
+        run: |
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy.rpr
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_director_policy_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr

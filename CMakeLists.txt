@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(DAKFoundation VERSION 0.1.0 LANGUAGES C)
 
+include(CheckLanguage)
+check_language(CXX)
+if(CMAKE_CXX_COMPILER)
+    enable_language(CXX)
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -33,6 +39,70 @@ target_include_directories(dak_frame_allocator
 )
 target_link_libraries(dak_frame_allocator PRIVATE
     dak_kernel_invariants
+)
+
+add_library(dak_address_fabric STATIC
+    foundation/dak_address_fabric.c
+    foundation/dak_address_fabric.h
+)
+target_include_directories(dak_address_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+
+add_library(dak_page_table STATIC
+    foundation/page_table.c
+    foundation/page_table.h
+)
+target_include_directories(dak_page_table PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+
+add_library(dak_x86_address_space STATIC
+    kernel/arch/x86_64/address_space.c
+    kernel/arch/x86_64/address_space.h
+)
+target_include_directories(dak_x86_address_space PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+)
+target_link_libraries(dak_x86_address_space
+    PUBLIC dak_address_fabric dak_page_table
+    PRIVATE dak_frame_allocator
+)
+target_compile_definitions(dak_x86_address_space PRIVATE DAK_X86_ADDRESS_SPACE_HOST_TEST=1)
+
+add_library(dakboot_elf64 STATIC
+    dakboot/core/elf64.c
+    dakboot/include/dakboot/elf64.h
+)
+target_include_directories(dakboot_elf64 PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include
+)
+
+add_library(dak_kernel_dabi64_frame STATIC
+    kernel/process/dabi64_frame.c
+)
+target_include_directories(dak_kernel_dabi64_frame PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+
+# Host-testable form of the freestanding kernel byte primitives.
+add_library(dak_freestanding_memory STATIC
+    native/kernel/src/memory.c
+    native/kernel/include/runtime_memory.h
+)
+target_include_directories(dak_freestanding_memory PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
+)
+# Do not override the host C runtime in CTest executables.
+target_compile_definitions(dak_freestanding_memory PRIVATE
+    DAK_RUNTIME_MEMORY_NO_LIBC_SHIMS=1
+)
+set_target_properties(dak_freestanding_memory PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
 )
 
 add_library(dak_idt STATIC
@@ -108,6 +178,11 @@ target_include_directories(dak_boot_contract INTERFACE
 target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
+    dakboot_elf64
+    dak_kernel_dabi64_frame
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -119,6 +194,12 @@ foreach(target
     dak_boot_info
     dak_kernel_invariants
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
+    dakboot_elf64
+    dak_kernel_dabi64_frame
+    dak_freestanding_memory
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -158,6 +239,12 @@ if(DAK_ENABLE_SANITIZERS)
             dak_boot_info
             dak_kernel_invariants
             dak_frame_allocator
+            dak_address_fabric
+            dak_page_table
+            dak_x86_address_space
+            dakboot_elf64
+            dak_kernel_dabi64_frame
+            dak_freestanding_memory
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -258,7 +345,11 @@ endif()
 # DAK-owned deterministic game engine core (host/user-space library; no device privileges).
 add_library(dak_game_engine STATIC
     src/game_engine.c
+    src/game_animation.c
+    src/game_render.c
     include/dak/game/engine.h
+    include/dak/game/animation.h
+    include/dak/game/render.h
 )
 target_include_directories(dak_game_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set_target_properties(dak_game_engine PROPERTIES
@@ -274,6 +365,73 @@ endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(dak_game_engine PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
+endif()
+
+# Deterministic bridge from the authoritative DAK simulation snapshot to HopeYouRise render SoA.
+add_library(dak_game_hope_you_rise_bridge STATIC
+    src/game_hope_you_rise_bridge.c
+    include/dak/game/hope_you_rise_bridge.h
+)
+target_include_directories(dak_game_hope_you_rise_bridge
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(dak_game_hope_you_rise_bridge PUBLIC dak_game_engine)
+set_target_properties(dak_game_hope_you_rise_bridge PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_game_hope_you_rise_bridge PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_game_hope_you_rise_bridge PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_game_hope_you_rise_bridge PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_game_hope_you_rise_bridge INTERFACE
+        -fsanitize=address,undefined
+    )
+endif()
+
+# Bounded user-space services adjacent to the deterministic world core.
+add_library(dak_game_runtime_services STATIC
+    src/game_render_graph.c
+    src/game_assets.c
+    src/game_replay.c
+    src/game_ecs.c
+    src/game_scene.c
+    src/game_input_router.c
+    src/game_network.c
+    src/game_editor.c
+    src/game_animation.c
+    include/dak/game/animation.h
+    include/dak/game/scene.h
+    include/dak/game/editor.h
+    include/dak/game/network.h
+    include/dak/game/input_router.h
+    include/dak/game/render_graph.h
+    include/dak/game/assets.h
+    include/dak/game/replay.h
+    include/dak/game/ecs.h
+)
+target_include_directories(dak_game_runtime_services PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_game_runtime_services PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_game_runtime_services PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_game_runtime_services PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_game_runtime_services PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_game_runtime_services INTERFACE -fsanitize=address,undefined)
 endif()
 
 # DAK-owned processor control plane migrated from Reaper.
@@ -311,10 +469,72 @@ endif()
 
 include(CTest)
 
+# Potreby fighter combat rules built on the DAK C17 game engine.
+add_subdirectory(projects/potreby)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_freestanding_memory_tests tests/test_freestanding_memory.c)
+    target_link_libraries(dak_freestanding_memory_tests PRIVATE dak_freestanding_memory)
+    set_target_properties(dak_freestanding_memory_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_freestanding_memory_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_freestanding_memory_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-freestanding-memory-runtime COMMAND dak_freestanding_memory_tests)
+
+    add_executable(dak_address_fabric_tests tests/test_dak_address_fabric.c)
+    target_link_libraries(dak_address_fabric_tests PRIVATE dak_address_fabric)
+    add_test(NAME dak-address-fabric-128-level COMMAND dak_address_fabric_tests)
+
+    add_executable(dak_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dak_page_table_tests PRIVATE dak_page_table)
+    add_test(NAME dak-x86-page-table-contracts COMMAND dak_page_table_tests)
+
+    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
+    target_link_libraries(dak_x86_address_space_tests PRIVATE dak_x86_address_space)
+    add_test(NAME dak-x86-process-address-space-isolation COMMAND dak_x86_address_space_tests)
+
+    add_executable(dakboot_elf64_tests tests/test_elf64.c)
+    target_link_libraries(dakboot_elf64_tests PRIVATE dakboot_elf64)
+    add_test(NAME dakboot-elf64-pt-load-contracts COMMAND dakboot_elf64_tests)
+
+    add_executable(dakboot_core_tests
+        tests/test_dakboot_core.c
+        dakboot/core/arena.c
+        dakboot/core/config.c
+    )
+    target_link_libraries(dakboot_core_tests PRIVATE dakboot_elf64)
+    target_include_directories(dakboot_core_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include
+    )
+    set_target_properties(dakboot_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dakboot_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakboot_core_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dakboot-core-contracts COMMAND dakboot_core_tests)
+
+    add_executable(dak_kernel_dabi64_frame_tests tests/test_dabi64_frame.c)
+    target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
+    add_test(NAME dak-kernel-dabi64-frame-contracts COMMAND dak_kernel_dabi64_frame_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
@@ -365,6 +585,144 @@ if(BUILD_TESTING)
         target_link_options(dak_game_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
+
+    add_executable(dak_game_hope_you_rise_bridge_tests
+        tests/test_game_hope_you_rise_bridge.c
+    )
+    target_link_libraries(dak_game_hope_you_rise_bridge_tests
+        PRIVATE dak_game_hope_you_rise_bridge
+    )
+    set_target_properties(dak_game_hope_you_rise_bridge_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_hope_you_rise_bridge_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_hope_you_rise_bridge_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_hope_you_rise_bridge_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_game_hope_you_rise_bridge_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-game-hope-you-rise-bridge
+        COMMAND dak_game_hope_you_rise_bridge_tests
+    )
+
+    add_executable(dak_game_runtime_services_tests tests/test_game_runtime_services.c)
+    target_link_libraries(dak_game_runtime_services_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_runtime_services_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_runtime_services_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_runtime_services_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_runtime_services_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_runtime_services_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-runtime-services COMMAND dak_game_runtime_services_tests)
+
+    add_executable(dak_game_scene_tests tests/test_game_scene.c)
+    target_link_libraries(dak_game_scene_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_scene_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_scene_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_scene_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_scene_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_scene_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-scene COMMAND dak_game_scene_tests)
+
+    add_executable(dak_game_input_router_tests tests/test_game_input_router.c)
+    target_link_libraries(dak_game_input_router_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_input_router_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_input_router_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_input_router_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_input_router_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_input_router_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-input-router COMMAND dak_game_input_router_tests)
+
+    add_executable(dak_game_network_tests tests/test_game_network.c)
+    target_link_libraries(dak_game_network_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_network_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_network_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_network_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_network_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_network_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-network COMMAND dak_game_network_tests)
+
+    add_executable(dak_game_editor_tests tests/test_game_editor.c)
+    target_link_libraries(dak_game_editor_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_editor_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_editor_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_editor_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_editor_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_editor_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-editor-model COMMAND dak_game_editor_tests)
+
+    add_executable(dak_game_animation_tests tests/test_game_animation.c)
+    target_link_libraries(dak_game_animation_tests PRIVATE dak_game_runtime_services)
+    set_target_properties(dak_game_animation_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_animation_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_animation_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_animation_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-animation COMMAND dak_game_animation_tests)
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
@@ -477,25 +835,25 @@ if(BUILD_TESTING)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-boot-iso
+    add_custom_target(dak-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
-            --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
+            --work-dir "${CMAKE_BINARY_DIR}/dak-boot"
             --output "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
         BYPRODUCTS
             "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso"
             "${CMAKE_BINARY_DIR}/Dak-Stage1-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak x86_64 BIOS/UEFI stage-1 ISO"
+        COMMENT "Building the DAK x86_64 BIOS/UEFI stage-1 ISO"
     )
-    # Preserve historic target names while the canonical owner is dakos-boot-iso.
-    add_custom_target(dak-boot-iso DEPENDS dakos-boot-iso)
-    add_custom_target(duckos-boot-iso DEPENDS dakos-boot-iso)
+    # Retain the old target spellings as compatibility aliases to dak-boot-iso.
+    add_custom_target(dakos-boot-iso DEPENDS dak-boot-iso)
+    add_custom_target(duckos-boot-iso DEPENDS dak-boot-iso)
 endif()
 
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-release-iso
+    add_custom_target(dak-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
             --output "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
@@ -506,9 +864,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
         USES_TERMINAL
         COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
-    # Compatibility aliases; the canonical owner is dakos-release-iso.
-    add_custom_target(dak-release-iso DEPENDS dakos-release-iso)
-    add_custom_target(duckos-release-iso DEPENDS dakos-release-iso)
+    # Retain the old release target spellings as compatibility aliases.
+    add_custom_target(dakos-release-iso DEPENDS dak-release-iso)
+    add_custom_target(duckos-release-iso DEPENDS dak-release-iso)
 endif()
 
 option(DAK_BUILD_NATIVE_MORA "Build the host-native Mora desktop shell when Qt 6 Widgets is available" ON)

@@ -7,6 +7,8 @@ param(
 
     [string]$WorkingDirectory = (Get-Location).Path,
 
+    [string]$ExpectedRootArgument = "",
+
     [string]$WindowTitlePattern = ".+",
 
     [ValidateRange(5, 120)]
@@ -235,12 +237,25 @@ Add-Type -TypeDefinition $nativeSource -Language CSharp
 
 $resolvedFile = (Resolve-Path -LiteralPath $FilePath).Path
 $resolvedWorkingDirectory = (Resolve-Path -LiteralPath $WorkingDirectory).Path
+
+if (-not [string]::IsNullOrEmpty($ExpectedRootArgument)) {
+    if ($ExpectedRootArgument -ne $resolvedWorkingDirectory) {
+        throw "ExpectedRootArgument must match the resolved WorkingDirectory."
+    }
+    if ($ArgumentList.Count -ne 2 -or
+        $ArgumentList[0] -cne "--root" -or
+        $ArgumentList[1] -ne $ExpectedRootArgument) {
+        throw "Expected ArgumentList to contain exactly two entries: '--root' and the expected root path."
+    }
+}
 $process = $null
 $window = [IntPtr]::Zero
 $windowProcessId = 0
 $launchedProcessIds = [System.Collections.Generic.HashSet[int]]::new()
 $report = [ordered]@{
     application = $resolvedFile
+    argumentListCount = $ArgumentList.Count
+    rootArgumentVerified = (-not [string]::IsNullOrEmpty($ExpectedRootArgument))
     status = "FAIL"
     windowFound = $false
     windowProcessId = $null
