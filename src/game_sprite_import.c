@@ -156,7 +156,8 @@ static DakGameSpriteImportStatus decode_bmp(
 
     source_row_bytes = (uint32_t)(((uint64_t)width * 3u + 3u) & ~UINT64_C(3));
     source_bytes = (uint64_t)source_row_bytes * height;
-    if (pixel_offset > byte_count ||
+    if (pixel_offset < (uint64_t)14u + dib_size ||
+        pixel_offset > byte_count ||
         source_bytes > (uint64_t)byte_count - pixel_offset) {
         return DAK_GAME_SPRITE_IMPORT_DECODE_FAILED;
     }
@@ -448,6 +449,10 @@ static int importer_is_valid(const DakGameSpriteImporter *importer) {
     return importer != NULL && importer->initialized == 1u &&
            registry_is_valid(importer->asset_registry) &&
            importer->frames != NULL && importer->pages != NULL &&
+           importer->frame_count <= importer->frame_capacity &&
+           importer->page_count <= importer->page_capacity &&
+           importer->frame_capacity <= DAK_GAME_SPRITE_IMPORT_MAX_CATALOG_ENTRIES &&
+           importer->page_capacity <= DAK_GAME_SPRITE_IMPORT_MAX_CATALOG_ENTRIES &&
            importer->texture_provider.upload_rgba8 != NULL &&
            importer->texture_provider.destroy_rgba8 != NULL;
 }
@@ -458,7 +463,9 @@ DakGameSpriteImportStatus dak_game_sprite_importer_init(
     if (importer == NULL || config == NULL ||
         !registry_is_valid(config->asset_registry) ||
         config->frames == NULL || config->frame_capacity == 0u ||
+        config->frame_capacity > DAK_GAME_SPRITE_IMPORT_MAX_CATALOG_ENTRIES ||
         config->pages == NULL || config->page_capacity == 0u ||
+        config->page_capacity > DAK_GAME_SPRITE_IMPORT_MAX_CATALOG_ENTRIES ||
         config->first_page_id == 0u ||
         config->texture_provider.upload_rgba8 == NULL ||
         config->texture_provider.destroy_rgba8 == NULL) {
