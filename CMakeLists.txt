@@ -765,8 +765,11 @@ endif()
 
 include(CTest)
 
-# Bounded provider registry, compute dispatch ABI and DMA admission contract.
-add_subdirectory(native/compute-fabric)
+# Gaming placement and energy measurement primitives (C11).
+add_subdirectory(native/gaming)
+
+# Kernel scheduler with topology-sized CPU sets and sparse logical-ID mapping.
+add_subdirectory(kernel/processor)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
