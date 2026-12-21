@@ -41,6 +41,10 @@ Every tile labels its epistemic mode: MEASURED, DERIVED, FORECAST, EXPERIMENTAL,
 
 The machine-readable contract is [LCO Observation v1](../schemas/lco-observation.v1.schema.json). It stores non-identifying environmental observations. Personal data, medical records, direct identity and exact residential coordinates are excluded from the default schema. Human consent and advance directives belong in a separately governed and access-controlled legal/clinical system; they are never inferred from environmental telemetry.
 
+## Durable archive layer
+
+The existing LCO Observation v1 remains the canonical payload envelope for each non-identifying observation. The companion [DAK Continuity Archive v1](../schemas/dak.continuity-archive.v1.schema.json) records how a digital object containing observations, evidence or derived artifacts is ingested, hashed, replicated, audited, restored and migrated. It is a storage/lifecycle envelope, not a replacement observation schema. An object marked accepted requires at least two copies in independently declared failure domains. The hash proves byte identity only; validity of scientific content remains governed by its source record and evidence review.
+
 ## Domain semantics
 
 ### Cryogenic capsule and materials
