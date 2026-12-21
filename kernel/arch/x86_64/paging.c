@@ -25,7 +25,7 @@ static uint64_t allocate_frame(void *opaque) {
 static void release_frame(void *opaque, uint64_t physical_address) {
     duckos_x86_paging_context *context = (duckos_x86_paging_context *)opaque;
     if (context == NULL || context->frames == NULL) return;
-    (void)duckos_frame_allocator_release(context->frames, physical_address);
+    (void)duckos_frame_allocator_release(context->frames, physical_address, 1u);
 }
 
 static uint64_t *map_physical_page(void *opaque, uint64_t physical_address) {

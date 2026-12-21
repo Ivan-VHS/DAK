@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DAK ANTHEM Mobile Session v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "requestId",
+    "capability",
+    "args"
+  ],
+  "properties": {
+    "contract": {
+      "const": "dak-anthem.mobile.v1"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "capability": {
+      "type": "string",
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*){1,5}$"
+    },
+    "sessionEpoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "args": {
+      "type": "object",
+      "maxProperties": 64
+    }
+  }
+}
