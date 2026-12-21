@@ -3,6 +3,7 @@ const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "../../design-system/future-luminous-shell-v1.css",
   "./app.js",
   "./seamvault.js",
   "./commons-catalog.js",
@@ -15,6 +16,7 @@ const ASSETS = [
   "./icon.svg"
 ];
 const SCOPE_PATH = new URL("./", self.location.href).pathname;
+const MATERIAL_STYLESHEET = new URL("../../design-system/future-luminous-shell-v1.css", self.location.href).pathname;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
@@ -37,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin ||
-      !url.pathname.startsWith(SCOPE_PATH)) return;
+      (!url.pathname.startsWith(SCOPE_PATH) && url.pathname !== MATERIAL_STYLESHEET)) return;
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
