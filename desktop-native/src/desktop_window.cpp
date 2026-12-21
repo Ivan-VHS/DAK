@@ -27,6 +27,10 @@
 #include <QWidget>
 
 namespace {
+constexpr uint32_t kGridMinimumCardWidthDp = 248u;
+constexpr uint32_t kGridHorizontalMarginDp = 14u;
+constexpr uint32_t kGridGapDp = 16u;
+
 QString cardStyle()
 {
     return QStringLiteral(
@@ -182,6 +186,7 @@ void DesktopWindow::buildUi()
     clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm:ss")));
     refreshContinuumContext();
     rebuildGrid();
+    QTimer::singleShot(0, this, [this] { updateGridColumns(); });
 }
 
 
@@ -306,12 +311,14 @@ void DesktopWindow::updateGridColumns()
 {
     if (gridScroll_ == nullptr) return;
     const int width = gridScroll_->viewport()->width();
-    if (width <= 0) return;
+    if (width <= static_cast<int>(kGridHorizontalMarginDp)) return;
 
     dak_layout_policy_v1 policy{};
     policy.grid_columns = gridPolicyColumns_;
+    const uint32_t logicalWidth = static_cast<uint32_t>(
+        width - static_cast<int>(kGridHorizontalMarginDp));
     const uint32_t nextColumns = dak_layout_grid_columns_for_width(
-        &policy, static_cast<uint32_t>(width), 248u, 16u);
+        &policy, logicalWidth, kGridMinimumCardWidthDp, kGridGapDp);
     if (nextColumns == 0u || nextColumns == gridColumns_) return;
 
     gridColumns_ = nextColumns;
@@ -373,6 +380,9 @@ void DesktopWindow::rebuildGrid()
         emptyState_->show();
     }
 
+    for (int column = 0; column < 6; ++column) {
+        grid_->setColumnStretch(column, 0);
+    }
     for (uint32_t column = 0u; column < gridColumns_; ++column) {
         grid_->setColumnStretch(static_cast<int>(column), 1);
     }
