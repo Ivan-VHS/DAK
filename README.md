@@ -48,20 +48,22 @@ The desktop operating system's product name is **DAK**; the mobile operating sys
 
 ## Architecture
 
-~~~text
-                        DAK
-                         |
-          +--------------+---------------+
-          |              |               |
-          v              v               v
-     x86_64 boot     native contracts   host surfaces
-          |              |            /      |      \\
-          v              v           v       v       v
-      early kernel   tested C APIs  MORA   browser   mobile PWA
-                                      desktop shell
-~~~
+```text
+                         DAK
+                          |
+              +-----------+-----------+
+              |                       |
+              v                       v
+       x86_64 desktop OS        DAK ANTHEM mobile OS
+              |                       |
+        kernel + DABI64          AOSP / Linux GKI
+              |                       |
+         Mora session            ANTHEM shell
+              |                       |
+              +---- shared contracts-+
+```
 
-The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
+The two products share selected contracts and ecosystem applications, but use separate kernels, device interfaces and release evidence. The DAK native desktop must be launched by its kernel; the DAK ANTHEM mobile image must boot on a qualified phone. Host Qt, browser PWA and Android companion surfaces are development surfaces, not proof of either native OS session.
 
 ## Run the browser desktop
 
