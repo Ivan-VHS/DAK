@@ -177,10 +177,9 @@ The peer projects remain separate repositories with independent ownership, licen
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Native platform notes](native/README.md)
-- [MORA desktop](docs/DAK_DESKTOP.md)
-- [NOO LAN offline mode](docs/DAK_NOO_LAN_MODE_V1.md)
-- [Mobile shell](mobile-dak/README.md)
-- [Release edition](docs/RELEASE_EDITION.md)
+- [Eight-repository ecosystem mesh](docs/ECOSYSTEM_MESH_V1.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
 
 DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
