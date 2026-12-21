@@ -43,39 +43,39 @@ jobs:
       - name: Run portable launch checks
         env:
           IVHS_LAUNCHCHECK_COMMANDS: |
-          [
-            {
-              "name": "Install DAK CLI package",
-              "command": [
-                "{python}",
-                "-m",
-                "pip",
-                "install",
-                "--disable-pip-version-check",
-                "--no-input",
-                "-e",
-                ".",
-                "--no-deps"
-              ],
-              "timeout_seconds": 300
-            },
-            {
-              "name": "Launch DAK LCO CLI",
-              "command": [
-                "dak-lco",
-                "--help"
-              ],
-              "timeout_seconds": 60
-            },
-            {
-              "name": "Launch DAK Digital Necropolis CLI",
-              "command": [
-                "dak-digital-necropolis",
-                "--help"
-              ],
-              "timeout_seconds": 60
-            }
-          ]
+            [
+              {
+                "name": "Install DAK CLI package",
+                "command": [
+                  "{python}",
+                  "-m",
+                  "pip",
+                  "install",
+                  "--disable-pip-version-check",
+                  "--no-input",
+                  "-e",
+                  ".",
+                  "--no-deps"
+                ],
+                "timeout_seconds": 300
+              },
+              {
+                "name": "Launch DAK LCO CLI",
+                "command": [
+                  "dak-lco",
+                  "--help"
+                ],
+                "timeout_seconds": 60
+              },
+              {
+                "name": "Launch DAK Digital Necropolis CLI",
+                "command": [
+                  "dak-digital-necropolis",
+                  "--help"
+                ],
+                "timeout_seconds": 60
+              }
+            ]
           IVHS_ALLOW_EMPTY: "0"
         run: python scripts/ivhs_platform_launchcheck.py
 
