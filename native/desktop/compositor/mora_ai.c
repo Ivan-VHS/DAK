@@ -171,7 +171,7 @@ bool mora_ai_model_init(mora_ai_model_v1 *model)
         for (uint32_t h = 0u; h < MORA_AI_HIDDEN; ++h)
             model->output_weights[o][h] = initial_weight(&random_state);
     }
-    for (uint32_t epoch = 0u; epoch < 512u; ++epoch) {
+    for (uint32_t epoch = 0u; epoch < 2048u; ++epoch) {
         const uint32_t label = epoch % MORA_AI_LAYOUTS;
         mora_ai_features_v1 features = {{0}};
         memcpy(features.values, examples[label], sizeof(features.values));
