@@ -4,7 +4,7 @@
   "operating_system": "DAKOS",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAKOS services or boot-image inclusion.",
+  "note": "Product specification only. The 22 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAKOS services or boot-image inclusion.",
   "applications": [
     {
       "id": "cockos",
@@ -615,9 +615,9 @@
     }
   ],
   "native_shell": {
-    "path": "duckos/mora/qt_ui.py",
+    "path": "tools/compat/duckos/desktop/native_ui.py",
     "maturity_status": "implemented",
-    "runtime": "pyside6",
+    "runtime": "tkinter",
     "storage": [
       "versioned-packaged-json",
       "atomic-per-user-preferences-file"
