@@ -27,7 +27,9 @@
       "bounded_IPC",
       "storage_journal",
       "VFS_contracts",
-      "capability_gated_services"
+      "capability_gated_services",
+      "clipvault_text_retention",
+      "crash_consistent_clip_storage"
     ]
   },
   "execution_policy": {
@@ -49,7 +51,14 @@
   "maturity": {
     "binding": "specified",
     "runtime_integration": "existing-tested-path",
-    "implementation_claim": "This manifest describes an integration boundary; it does not claim every listed capability is complete."
+    "implementation_claim": "This manifest describes an integration boundary; it does not claim every listed capability is complete.",
+    "clipvault": {
+      "source_contracts": "reaper-reference-and-vm",
+      "native_kernel_execution": "not-implemented",
+      "persistent_media_adapter": "not-implemented",
+      "dabi64_transport": "not-implemented",
+      "mora_renderer": "not-implemented"
+    }
   },
   "evidence": [
     "duckos/services/ipc_contract.rpr",
@@ -57,6 +66,12 @@
     "duckos/storage/journal.rpr",
     "duckos/storage/vfs.rpr",
     "duckos/kernel/ipc.rpr",
-    ".github/workflows/reaper-contracts.yml"
+    ".github/workflows/reaper-contracts.yml",
+    "kernel/reaper-heritage/clipvault_kernel.rpr",
+    "kernel/reaper-heritage/clipvault_storage.rpr",
+    "kernel/reaper-heritage/clipvault_ipc.rpr",
+    "desktop-native/reaper/clipvault_desktop.rpr",
+    "tests/reaper/clipvault_tests.rpr",
+    "mora/reaper/clipvault.v1.json"
   ]
 }

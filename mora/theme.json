@@ -1,0 +1,80 @@
+{
+  "schema": "mora.theme.v1",
+  "name": "MORA",
+  "version": 1,
+  "defaultPalette": "dark",
+  "palettes": {
+    "dark": {
+      "canvas": "#080808",
+      "page": "#050505",
+      "surface": "#121212",
+      "elevated": "#1C1C1C",
+      "text": "#F5F5F5",
+      "secondary": "#D7D7D7",
+      "muted": "#A3A3A3",
+      "brand": "#FFD700",
+      "brandHover": "#FFE36A",
+      "onBrand": "#080808",
+      "secondaryAccent": "#FFD700",
+      "border": "#383838",
+      "selection": "#3D3200",
+      "selectionText": "#FFF4CC",
+      "focus": "#FFE36A",
+      "success": "#38B66A",
+      "warning": "#E0A72D",
+      "danger": "#E45C61",
+      "info": "#5A9DE0",
+      "panel": "#121212"
+    },
+    "light": {
+      "canvas": "#F8F7F2",
+      "page": "#F2F1EC",
+      "surface": "#FFFFFF",
+      "elevated": "#ECEAE3",
+      "text": "#171717",
+      "secondary": "#414141",
+      "muted": "#666666",
+      "brand": "#FFD700",
+      "brandHover": "#FFE36A",
+      "onBrand": "#171717",
+      "secondaryAccent": "#245F9E",
+      "border": "#D3D0C6",
+      "selection": "#F7E9AC",
+      "selectionText": "#2E2600",
+      "focus": "#684F00",
+      "success": "#167348",
+      "warning": "#805F00",
+      "danger": "#B42332",
+      "info": "#205D99",
+      "panel": "#FFFFFF"
+    }
+  },
+  "shape": {
+    "windowRadius": 16,
+    "cardRadius": 12,
+    "controlRadius": 8
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "interaction": {
+    "minimumTargetPx": 44,
+    "focusRingPx": 3
+  },
+  "motion": {
+    "fastMs": 120,
+    "standardMs": 180,
+    "spatialMs": 240,
+    "reducedMotionMs": 0,
+    "ecoVisualsMaxMs": 80
+  },
+  "materials": {
+    "backdropBlurPx": 16
+  }
+}
