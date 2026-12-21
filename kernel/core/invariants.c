@@ -223,3 +223,72 @@ uint32_t duckos_kernel_crc32(const void *data, size_t length) {
     }
     return ~crc;
 }
+
+static void store_u16_le(uint8_t *destination, uint16_t value) {
+    destination[0] = (uint8_t)(value & UINT16_C(0xff));
+    destination[1] = (uint8_t)(value >> 8u);
+}
+
+static void store_u32_le(uint8_t *destination, uint32_t value) {
+    for (uint8_t index = 0u; index < 4u; ++index) {
+        destination[index] = (uint8_t)(value >> (index * 8u));
+    }
+}
+
+static void store_u64_le(uint8_t *destination, uint64_t value) {
+    for (uint8_t index = 0u; index < 8u; ++index) {
+        destination[index] = (uint8_t)(value >> (index * 8u));
+    }
+}
+
+static uint32_t crash_record_checksum(const duckos_kernel_crash_record *record) {
+    uint8_t wire[56];
+    size_t offset = 0u;
+
+    store_u32_le(&wire[offset], record->magic);
+    offset += 4u;
+    store_u16_le(&wire[offset], record->version);
+    offset += 2u;
+    store_u16_le(&wire[offset], record->cpu_id);
+    offset += 2u;
+    store_u32_le(&wire[offset], record->reason_code);
+    offset += 4u;
+    store_u32_le(&wire[offset], record->flags);
+    offset += 4u;
+    store_u64_le(&wire[offset], record->sequence);
+    offset += 8u;
+    store_u64_le(&wire[offset], record->timestamp_ticks);
+    offset += 8u;
+    store_u64_le(&wire[offset], record->instruction_pointer);
+    offset += 8u;
+    store_u64_le(&wire[offset], record->stack_pointer);
+    offset += 8u;
+    store_u64_le(&wire[offset], record->fault_address);
+
+    return duckos_kernel_crc32(wire, sizeof wire);
+}
+
+int duckos_kernel_crash_record_seal(duckos_kernel_crash_record *record) {
+    if (record == NULL || record->cpu_id >= DUCKOS_KERNEL_MAX_CRASH_CPUS ||
+        record->reason_code == 0u || record->sequence == 0u) {
+        return 0;
+    }
+
+    record->magic = DUCKOS_KERNEL_CRASH_MAGIC;
+    record->version = DUCKOS_KERNEL_CRASH_VERSION;
+    record->checksum = crash_record_checksum(record);
+    return 1;
+}
+
+int duckos_kernel_crash_record_valid(const duckos_kernel_crash_record *record) {
+    if (record == NULL ||
+        record->magic != DUCKOS_KERNEL_CRASH_MAGIC ||
+        record->version != DUCKOS_KERNEL_CRASH_VERSION ||
+        record->cpu_id >= DUCKOS_KERNEL_MAX_CRASH_CPUS ||
+        record->reason_code == 0u ||
+        record->sequence == 0u) {
+        return 0;
+    }
+    return record->checksum == crash_record_checksum(record);
+}
+
