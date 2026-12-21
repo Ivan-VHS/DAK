@@ -31,6 +31,8 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QStorageInfo>
+#include <QStyle>
+#include <QScrollBar>
 #include <QSysInfo>
 #include <QTextStream>
 #include <QTimer>
@@ -313,7 +315,7 @@ void showAppCatalog(QWidget *parent)
          QStringLiteral("Каталог медиафайлов и открытие в системном плеере."), QStringLiteral("media-studio")},
         {QStringLiteral("dak-cloud"), QStringLiteral("DAK Cloud"), QStringLiteral("System"),
          QStringLiteral("Экспорт и восстановление выбранных настроек."), QStringLiteral("cloud-backup")},
-        {QStringLiteral("setupup"), QStringLiteral("Settings"), QStringLiteral("System"),
+        {QStringLiteral("dak-settings"), QStringLiteral("Settings"), QStringLiteral("System"),
          QStringLiteral("Масштаб, плотность и доступность оболочки."), QStringLiteral("settings-v2")},
         {QStringLiteral("hardware-monitor"), QStringLiteral("GPU / NPU Monitor"), QStringLiteral("Hardware"),
          QStringLiteral("Доступные аппаратные счётчики Windows host."), QStringLiteral("hardware-monitor")}
@@ -946,7 +948,7 @@ void showControlCenter(QWidget *parent)
         QStringLiteral("Быстрый доступ к приложениям, рабочим профилям и локальным параметрам."), dialog);
 
     const std::array<std::array<QString, 3>, 6> actions{{
-        {QStringLiteral("Настройки"), QStringLiteral("settings-v2"), QStringLiteral("setupup")},
+        {QStringLiteral("Настройки"), QStringLiteral("settings-v2"), QStringLiteral("dak-settings")},
         {QStringLiteral("Монитор системы"), QStringLiteral("system-monitor"), QStringLiteral("system-monitor")},
         {QStringLiteral("Reaper Terminal"), QStringLiteral("terminal"), QStringLiteral("reaper-terminal")},
         {QStringLiteral("Рабочие пространства"), QStringLiteral("workspaces"), QStringLiteral("workspaces")},
