@@ -111,7 +111,7 @@ export function moraV3PanelMarkup(appId) {
         '<div class="mora-v3-cloud-stats"><strong>Локальный профиль</strong><span>Экспортируйте выбранные настройки и избранное в файл JSON. Личные заметки и содержимое документов не включаются.</span></div>' +
         '<div class="approval-actions"><button type="button" class="action-button" data-cloud-export>Экспортировать настройки</button>' +
         '<label class="file-picker">Импортировать копию<input type="file" data-cloud-import accept="application/json,.json"></label></div>' +
-        '<p class="extension-status" data-cloud-status>Сетевой аккаунт и удалённая синхронизация не подключены. Файл резервной копии хранится там, куда вы его сохраните.</p>';
+        '<p class="extension-status" data-cloud-status>Сетевой аккаунт и удалённая синхронизация пока не подключены. Файл резервной копии хранится там, куда вы его сохраните.</p>';
     default:
       return "";
   }
