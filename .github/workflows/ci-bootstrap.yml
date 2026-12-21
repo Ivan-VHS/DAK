@@ -44,8 +44,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential binutils
           make clean kernel
-          file build/dakos.elf
-          readelf -h build/dakos.elf
+          file build/duckos.elf
+          readelf -h build/duckos.elf
 
   initramfs:
     needs: prepare-source
@@ -143,7 +143,7 @@ jobs:
 
           set +e
           timeout 18s qemu-system-x86_64 \
-            -machine q35 -m 512M -cdrom build/dakos.iso -boot d \
+            -machine q35 -m 512M -cdrom build/duckos.iso -boot d \
             -display none -monitor none -serial file:build/qemu-serial.log \
             -no-reboot -no-shutdown
           status=$?
@@ -156,6 +156,6 @@ jobs:
           grep -F "Dak kernel: early boot" build/qemu-serial.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: dakos-x86_64-iso
-          path: dakos/build/dakos.iso
+          name: duckos-x86_64-iso
+          path: dakos/build/duckos.iso
           if-no-files-found: error
