@@ -33,92 +33,87 @@
 #shell[data-theme="dark"] .ux-undo { color: #E1DAC8; }
 
 
+/* Experience v1: layouts, density, quiet canvas and contrast profiles. */
+#shell[data-layout="feed"] .metric-grid,
+#shell[data-layout="feed"] .content-grid,
+#shell[data-layout="feed"] .bottom-grid,
+#shell[data-layout="table"] .content-grid,
+#shell[data-layout="table"] .bottom-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+#shell[data-layout="feed"] .metric-grid { grid-template-columns: minmax(0, 1fr); }
+#shell[data-layout="feed"] .metric-card { display: grid; grid-template-columns: minmax(70px, .25fr) minmax(90px, .3fr) minmax(140px, 1fr); align-items: center; gap: 14px; min-height: 82px; }
+#shell[data-layout="table"] .metric-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#shell[data-layout="table"] .metric-card { display: grid; grid-template-columns: minmax(80px, .3fr) minmax(90px, .35fr) minmax(150px, 1fr); align-items: center; gap: 12px; min-height: 66px; padding: 12px 16px; }
+#shell[data-layout="kanban"] .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#shell[data-layout="kanban"] .content-grid,
+#shell[data-layout="kanban"] .bottom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#shell[data-layout="kanban"] .surface { min-width: 0; }
+#shell[data-density="compact"] .workspace { padding-top: 20px; padding-bottom: 56px; }
+#shell[data-density="compact"] .metric-grid,
+#shell[data-density="compact"] .content-grid,
+#shell[data-density="compact"] .bottom-grid { gap: 8px; margin-top: 8px; }
+#shell[data-density="compact"] .metric-card { min-height: 105px; padding: 12px; }
+#shell[data-density="compact"] .surface { padding: 14px; }
+#shell[data-density="compact"] .welcome-row { min-height: 220px; }
+#shell[data-density="presentation"] .workspace { padding: clamp(36px, 3vw, 88px); }
+#shell[data-density="presentation"] .metric-card { min-height: 150px; padding: 22px; }
+#shell[data-density="presentation"] .surface { padding: 24px; }
+#shell[data-density="presentation"] .welcome-copy p,
+#shell[data-density="presentation"] .file-meta small,
+#shell[data-density="presentation"] .quick-control small { font-size: 1.08em; }
+#shell[data-focus-mode="true"] { grid-template-columns: minmax(0, 1fr); }
+#shell[data-focus-mode="true"] .sidebar,
+#shell[data-focus-mode="true"] .ambient,
+#shell[data-focus-mode="true"] .top-context,
+#shell[data-focus-mode="true"] .notifications-panel,
+#shell[data-focus-mode="true"] .network-panel { display: none !important; }
+#shell[data-focus-mode="true"] .workspace { grid-column: 1; }
+#shell[data-high-contrast="true"][data-theme="dark"] {
+  --bg: #000; --bg-deep: #000; --surface: #000; --surface-strong: #101010;
+  --surface-soft: #080808; --line: #fff; --line-bright: #ffe600;
+  --text: #fff; --muted: #fff; --muted-soft: #eee; --shadow: none;
+}
+#shell[data-high-contrast="true"][data-theme="light"] {
+  --bg: #fff; --bg-deep: #fff; --surface: #fff; --surface-strong: #f2f2f2;
+  --surface-soft: #fff; --line: #000; --line-bright: #000;
+  --text: #000; --muted: #000; --muted-soft: #222; --shadow: none;
+}
+#shell[data-high-contrast="true"] .surface,
+#shell[data-high-contrast="true"] .metric-card,
+#shell[data-high-contrast="true"] .ux-tool,
+#shell[data-high-contrast="true"] .ux-sheet { border-width: 2px; box-shadow: none; }
+.ux-pinned { display: grid; gap: 7px; margin-top: 12px; }
+.ux-pinned > small { letter-spacing: .22em; }
+.ux-pinned-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.ux-pin { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.ux-time-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; color: inherit; }
+.ux-time { min-height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--surface-soft); color: var(--text); font: inherit; }
+.ux-schedule { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) {
+  #shell[data-layout="kanban"] .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #shell[data-layout="feed"] .metric-card,
+  #shell[data-layout="table"] .metric-card { grid-template-columns: 1fr; }
+  #shell[data-layout="kanban"] .content-grid,
+  #shell[data-layout="kanban"] .bottom-grid { grid-template-columns: 1fr; }
+  #shell[data-density="presentation"] .workspace { padding: 18px; }
+}
 
-/* MORA shell UX surfaces — keep command palette aligned with the shell tokens. */
-#shell .ux-desktop-tools {
-  border-color: #34373D;
-  border-radius: 11px;
-  background: #111315;
+#shell[data-high-contrast="true"] .ux-desktop-tools,
+#shell[data-high-contrast="true"] .ux-tool,
+#shell[data-high-contrast="true"] .ux-pin,
+#shell[data-high-contrast="true"] .ux-action,
+#shell[data-high-contrast="true"] .ux-sheet,
+#shell[data-high-contrast="true"] .ux-search,
+#shell[data-high-contrast="true"] .ux-time {
+  border-color: var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
 }
-#shell .ux-tools-head { color: #D8DADF; }
-#shell .ux-quiet {
-  border-color: #665600;
-  border-radius: 8px;
-  color: #FFD700;
-  background: #1A1C20;
+#shell[data-high-contrast="true"] .ux-tool small,
+#shell[data-high-contrast="true"] .ux-muted,
+#shell[data-high-contrast="true"] .ux-sheet-head small {
+  color: var(--muted) !important;
 }
-#shell .ux-tool {
-  border-color: #34373D;
-  border-radius: 9px;
-  color: #F5F5F5;
-  background: #0D0F11;
-}
-#shell .ux-tool:hover,
-#shell .ux-tool:focus-visible,
-#shell .ux-action:hover,
-#shell .ux-action:focus-visible {
-  border-color: #665600;
-  background: #1A1C20;
-}
-#shell .ux-tool small,
-#shell .ux-muted { color: #B8BBC1; }
-#shell .ux-overlay { background: rgba(0, 0, 0, .7); }
-#shell .ux-sheet {
-  border-color: #34373D;
-  border-radius: 13px;
-  color: #F5F5F5;
-  background: #111315;
-  box-shadow: 0 22px 60px rgba(0,0,0,.52);
-}
-#shell .ux-sheet-head small { color: #FFD700; }
-#shell .ux-sheet-head h2 { color: #F5F5F5; }
-#shell .ux-close {
-  border-color: #555B64;
-  color: #F5F5F5;
-  background: #1A1C20;
-}
-#shell .ux-search {
-  border-color: #555B64;
-  border-radius: 10px;
-  color: #F5F5F5;
-  background: #050505;
-}
-#shell .ux-search::placeholder { color: #A6A9AF; }
-#shell .ux-action {
-  border-color: #34373D;
-  border-radius: 9px;
-  color: #F5F5F5;
-  background: #1A1C20;
-}
-#shell .ux-empty { color: #B8BBC1; }
-#shell .ux-undo { color: #FFD700; }
-
-#shell[data-theme="light"] .ux-desktop-tools,
-#shell[data-theme="light"] .ux-sheet {
-  border-color: #D4D4D4;
-  color: #171717;
-  background: #FFFFFF;
-}
-#shell[data-theme="light"] .ux-tools-head,
-#shell[data-theme="light"] .ux-tool small,
-#shell[data-theme="light"] .ux-muted,
-#shell[data-theme="light"] .ux-empty {
-  color: #4A4A4A;
-}
-#shell[data-theme="light"] .ux-quiet,
-#shell[data-theme="light"] .ux-action,
-#shell[data-theme="light"] .ux-tool,
-#shell[data-theme="light"] .ux-close {
-  border-color: #D4D4D4;
-  color: #171717;
-  background: #F4F3EE;
-}
-#shell[data-theme="light"] .ux-sheet-head small,
-#shell[data-theme="light"] .ux-undo { color: #806200; }
-#shell[data-theme="light"] .ux-sheet-head h2 { color: #171717; }
-#shell[data-theme="light"] .ux-search {
-  border-color: #D4D4D4;
-  color: #171717;
-  background: #FCFCF8;
-}
-#shell[data-theme="light"] .ux-search::placeholder { color: #4A4A4A; }

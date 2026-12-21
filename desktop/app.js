@@ -627,7 +627,11 @@ import * as ExperienceShell from "./experience-shell.js";
   });
 
   function setTheme(theme) {
-    shell.dataset.theme = theme;
+    if (window.DAKShellUX && typeof window.DAKShellUX.setTheme === 'function') {
+      window.DAKShellUX.setTheme(theme);
+    } else {
+      shell.dataset.theme = theme;
+    }
     const darkEnabled = theme === 'dark';
     document.querySelectorAll('[data-toggle="dark"]').forEach((button) => {
       button.classList.toggle('selected', darkEnabled);
@@ -680,18 +684,26 @@ import * as ExperienceShell from "./experience-shell.js";
     button.addEventListener('click', () => {
       const setting = button.dataset.toggle;
       const enabled = button.getAttribute('aria-pressed') !== 'true';
-      recordViewChange("Настройка " + setting, () => {
-        if (setting === 'dark') {
-          setTheme(enabled ? 'dark' : 'light');
-        } else if (setting === 'motion') {
-          shell.dataset.reducedMotion = String(enabled);
-          button.classList.toggle('selected', enabled);
-          button.setAttribute('aria-pressed', String(enabled));
+
+      if (setting === 'dark') {
+        setTheme(enabled ? 'dark' : 'light');
+      } else if (setting === 'motion') {
+        if (window.DAKShellUX && typeof window.DAKShellUX.setReducedMotion === 'function') {
+          window.DAKShellUX.setReducedMotion(enabled);
         } else {
-          button.classList.toggle('selected', enabled);
-          button.setAttribute('aria-pressed', String(enabled));
-          const note = button.querySelector('small');
-          if (note) note.textContent = enabled ? 'Включён' : 'Выключен';
+          shell.dataset.reducedMotion = String(enabled);
+        }
+        button.classList.toggle('selected', enabled);
+        button.setAttribute('aria-pressed', String(enabled));
+        showToast(enabled ? 'Уменьшение анимации включено.' : 'Обычная анимация включена.');
+      } else {
+        button.classList.toggle('selected', enabled);
+        button.setAttribute('aria-pressed', String(enabled));
+        const note = button.querySelector('small');
+        if (note) {
+          const label = setting === 'wifi' ? 'Wi-Fi' : 'Bluetooth';
+          note.textContent = enabled ? 'Включён' : 'Выключен';
+          showToast(label + ': ' + (enabled ? 'включён' : 'выключен') + ' в демонстрации.');
         }
       });
       if (setting === "motion") {
