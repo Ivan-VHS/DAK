@@ -1,0 +1,16 @@
+{
+  "schema": "potreby.arenas.v1",
+  "version": 1,
+  "count": 9,
+  "arenas": [
+    {"id": 1, "name_ru": "Двор Завода", "name_en": "Factory Yard", "theme": "industrial", "signature_event": "sparks", "palette": "Potreby_Noir_Yellow"},
+    {"id": 2, "name_ru": "Ночной Мост", "name_en": "Night Bridge", "theme": "city", "signature_event": "wind", "palette": "Mora_Violet"},
+    {"id": 3, "name_ru": "Зал Аркад", "name_en": "Arcade Hall", "theme": "arcade", "signature_event": "neon", "palette": "Pixel_Cyan"},
+    {"id": 4, "name_ru": "Портовый Кран", "name_en": "Harbor Crane", "theme": "harbor", "signature_event": "crane", "palette": "Industrial_Amber"},
+    {"id": 5, "name_ru": "Подземный Ринг", "name_en": "Underground Ring", "theme": "underground", "signature_event": "steam", "palette": "Mono_Ink"},
+    {"id": 6, "name_ru": "Крыша Башни", "name_en": "Tower Rooftop", "theme": "rooftop", "signature_event": "wind", "palette": "Yellow_Storm"},
+    {"id": 7, "name_ru": "Неоновый Док", "name_en": "Neon Dock", "theme": "harbor", "signature_event": "rain", "palette": "Royal_Cobalt"},
+    {"id": 8, "name_ru": "Крыша 16-Бит", "name_en": "16-Bit Rooftop", "theme": "arcade", "signature_event": "pixel_pulse", "palette": "Violet_Pixel"},
+    {"id": 9, "name_ru": "Метро Депо", "name_en": "Metro Depot", "theme": "metro", "signature_event": "train_light", "palette": "Potreby_Noir_Yellow"}
+  ]
+}

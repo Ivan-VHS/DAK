@@ -104,6 +104,13 @@ int main(int argc, char *argv[])
         }
     }
 
+    const ApplicationInfo *potreby = catalog.find(QStringLiteral("potreby"));
+    if (!potreby || potreby->category != QStringLiteral("Games")
+        || (potreby->state != QStringLiteral("needs-build") && potreby->state != QStringLiteral("ready"))) {
+        std::cerr << "Potreby must be registered as a package-bounded game workbench.\\n";
+        return 12;
+    }
+
     QTemporaryDir packageRoot;
     if (!packageRoot.isValid()) return 5;
     const QString safeFolder = QDir(packageRoot.path()).filePath(QStringLiteral("release/bin"));

@@ -3,427 +3,382 @@
 #include <limits.h>
 #include <string.h>
 
-static int transform_valid(const DakGameAnimationTransform2D *value) {
-    return value != NULL &&
-           value->scale_x_q16 > 0 && value->scale_y_q16 > 0 &&
-           value->scale_x_q16 <= DAK_GAME_ANIMATION_MAX_SCALE_Q16 &&
-           value->scale_y_q16 <= DAK_GAME_ANIMATION_MAX_SCALE_Q16;
+#define ANIMATION_Q16_ONE DAK_GAME_ANIMATION_Q16_ONE
+
+static int loop_mode_valid(uint32_t mode) {
+    return mode == (uint32_t)DAK_GAME_ANIMATION_ONCE ||
+           mode == (uint32_t)DAK_GAME_ANIMATION_LOOP ||
+           mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG;
 }
 
-static int graph_valid(const DakGameAnimationGraph *graph) {
-    return graph != NULL && graph->initialized == 1u &&
-           graph->joints != NULL && graph->clips != NULL &&
-           graph->states != NULL && graph->scratch_previous != NULL &&
-           graph->scratch_current != NULL && graph->scratch_model != NULL &&
-           graph->joint_count > 0u &&
-           graph->joint_count <= DAK_GAME_ANIMATION_MAX_JOINTS &&
-           graph->clip_count > 0u && graph->state_count > 0u;
+static int blend_mode_valid(uint16_t mode) {
+    return mode <= (uint16_t)DAK_GAME_ANIMATION_BLEND_SCREEN;
 }
 
-static uint32_t find_state_index(const DakGameAnimationGraph *graph,
-                                 uint32_t state_id) {
-    uint32_t index;
-    for (index = 0u; index < graph->state_count; ++index) {
-        if (graph->states[index].state_id == state_id) return index;
+static int player_valid(const DakGameAnimationPlayer *player) {
+    return player != NULL &&
+           player->struct_size == (uint32_t)sizeof(*player) &&
+           player->abi_major == DAK_GAME_ANIMATION_ABI_MAJOR &&
+           player->abi_minor <= DAK_GAME_ANIMATION_ABI_MINOR &&
+           player->initialized == 1U &&
+           player->reserved == 0U &&
+           player->time_fraction_remainder < (uint32_t)ANIMATION_Q16_ONE &&
+           player->completed <= 1U &&
+           (player->direction == 1 || player->direction == -1) &&
+           (player->clip_id == 0U || loop_mode_valid(player->loop_mode));
+}
+
+static uint64_t frame_duration_q16(const DakGameAnimationFrame *frame) {
+    return (uint64_t)frame->duration_ticks * ANIMATION_Q16_ONE;
+}
+
+static uint64_t cycle_duration_q16(const DakGameAnimationClip *clip, uint32_t mode) {
+    uint64_t ticks = clip->total_duration_ticks;
+    if (mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG && clip->frame_count > 1U) {
+        ticks = (ticks * UINT64_C(2)) -
+                (uint64_t)clip->frames[0].duration_ticks -
+                (uint64_t)clip->frames[clip->frame_count - 1U].duration_ticks;
     }
-    return UINT32_MAX;
+    return ticks * ANIMATION_Q16_ONE;
 }
 
-static uint32_t find_clip_index(const DakGameAnimationGraph *graph,
-                                uint32_t state_id) {
-    const uint32_t state_index = find_state_index(graph, state_id);
-    return state_index == UINT32_MAX
-        ? UINT32_MAX : graph->states[state_index].clip_index;
+static size_t frame_asset_count(const DakGameAnimationFrame *frame) {
+    return frame->part_count + (frame->asset_id != 0U ? 1U : 0U);
 }
 
-static int clip_valid(const DakGameAnimationClip *clip,
-                      uint32_t joint_count) {
-    size_t index;
-    if (clip->clip_id == 0u || clip->duration_ticks == 0u ||
-        clip->duration_ticks > (UINT64_MAX >> 16u) ||
-        clip->looping > 1u || clip->reserved != 0u ||
-        clip->keyframe_count > DAK_GAME_ANIMATION_MAX_KEYFRAMES ||
-        (clip->keyframe_count != 0u && clip->keyframes == NULL)) {
-        return 0;
-    }
-    for (index = 0u; index < clip->keyframe_count; ++index) {
-        const DakGameAnimationKeyframe *frame = &clip->keyframes[index];
-        if (frame->joint_index >= joint_count ||
-            (clip->looping == 1u
-                ? frame->tick >= clip->duration_ticks
-                : frame->tick > clip->duration_ticks) ||
-            !transform_valid(&frame->value)) {
-            return 0;
+static void pose_fill(const DakGameAnimationPlayer *player,
+                      const DakGameAnimationClip *clip,
+                      DakGameAnimationPose *pose_out) {
+    const DakGameAnimationFrame *frame = &clip->frames[(size_t)player->frame_index];
+    memset(pose_out, 0, sizeof(*pose_out));
+    pose_out->struct_size = (uint32_t)sizeof(*pose_out);
+    pose_out->abi_major = DAK_GAME_ANIMATION_ABI_MAJOR;
+    pose_out->abi_minor = DAK_GAME_ANIMATION_ABI_MINOR;
+    pose_out->clip_id = clip->clip_id;
+    pose_out->asset_id = frame->asset_id;
+    pose_out->frame_index = player->frame_index;
+    pose_out->parts = frame->parts;
+    pose_out->part_count = frame->part_count;
+    pose_out->palette_id = frame->palette_id;
+    pose_out->support_x_q16 = frame->support_x_q16;
+    pose_out->support_y_q16 = frame->support_y_q16;
+    pose_out->draw_offset_x_q16 = frame->draw_offset_x_q16;
+    pose_out->draw_offset_y_q16 = frame->draw_offset_y_q16;
+    pose_out->root_motion_x_q16 = frame->root_motion_x_q16;
+    pose_out->root_motion_y_q16 = frame->root_motion_y_q16;
+    pose_out->layer = frame->layer;
+    pose_out->phase = frame->phase;
+    pose_out->flags = frame->flags;
+    pose_out->completed = player->completed;
+    pose_out->loop_count = player->loop_count;
+}
+
+static void player_step_forward(DakGameAnimationPlayer *player,
+                                const DakGameAnimationClip *clip) {
+    if (player->loop_mode == (uint32_t)DAK_GAME_ANIMATION_LOOP) {
+        if (player->frame_index + UINT64_C(1) < (uint64_t)clip->frame_count) {
+            ++player->frame_index;
+        } else {
+            player->frame_index = 0U;
+            ++player->loop_count;
         }
-        if (index != 0u) {
-            const DakGameAnimationKeyframe *previous = &clip->keyframes[index - 1u];
-            if (previous->joint_index > frame->joint_index ||
-                (previous->joint_index == frame->joint_index &&
-                 previous->tick >= frame->tick)) {
-                return 0;
-            }
-        }
+        return;
     }
-    return 1;
-}
 
-static int32_t lerp_q16(int32_t from, int32_t to, uint32_t weight_q16) {
-    const int64_t delta = (int64_t)to - (int64_t)from;
-    const int64_t result = (int64_t)from +
-        (delta * (int64_t)weight_q16) / INT64_C(65536);
-    return (int32_t)result;
-}
-
-static DakGameAnimationTransform2D blend_transform(
-    const DakGameAnimationTransform2D *from,
-    const DakGameAnimationTransform2D *to,
-    uint32_t weight_q16
-) {
-    DakGameAnimationTransform2D value;
-    value.x_q16 = lerp_q16(from->x_q16, to->x_q16, weight_q16);
-    value.y_q16 = lerp_q16(from->y_q16, to->y_q16, weight_q16);
-    value.scale_x_q16 = lerp_q16(from->scale_x_q16, to->scale_x_q16, weight_q16);
-    value.scale_y_q16 = lerp_q16(from->scale_y_q16, to->scale_y_q16, weight_q16);
-    return value;
-}
-
-static DakGameAnimationStatus sample_clip(
-    const DakGameAnimationGraph *graph,
-    uint32_t clip_index,
-    uint64_t elapsed_ticks,
-    DakGameAnimationTransform2D *pose
-) {
-    const DakGameAnimationClip *clip;
-    uint64_t sample_tick;
-    uint32_t joint_index;
-
-    if (clip_index >= graph->clip_count) return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-    clip = &graph->clips[clip_index];
-    sample_tick = clip->looping == 1u
-        ? elapsed_ticks % clip->duration_ticks
-        : (elapsed_ticks > clip->duration_ticks
-            ? clip->duration_ticks : elapsed_ticks);
-
-    for (joint_index = 0u; joint_index < graph->joint_count; ++joint_index) {
-        const DakGameAnimationKeyframe *previous = NULL;
-        const DakGameAnimationKeyframe *next = NULL;
-        size_t frame_index;
-        pose[joint_index] = graph->joints[joint_index].rest;
-
-        for (frame_index = 0u; frame_index < clip->keyframe_count; ++frame_index) {
-            const DakGameAnimationKeyframe *frame = &clip->keyframes[frame_index];
-            if (frame->joint_index < joint_index) continue;
-            if (frame->joint_index > joint_index) break;
-            if (frame->tick <= sample_tick) {
-                previous = frame;
+    if (player->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG) {
+        if (clip->frame_count == 1U) {
+            ++player->loop_count;
+        } else if (player->direction > 0) {
+            if (player->frame_index + UINT64_C(1) < (uint64_t)clip->frame_count) {
+                ++player->frame_index;
             } else {
-                next = frame;
-                break;
+                player->direction = -1;
+                --player->frame_index;
+                if (player->frame_index == 0U) {
+                    player->direction = 1;
+                    ++player->loop_count;
+                }
             }
-        }
-
-        if (previous == NULL && next != NULL) {
-            pose[joint_index] = next->value;
-        } else if (previous != NULL && next == NULL) {
-            pose[joint_index] = previous->value;
-        } else if (previous != NULL && next != NULL) {
-            const uint64_t span = next->tick - previous->tick;
-            const uint64_t offset = sample_tick - previous->tick;
-            const uint32_t weight_q16 = (uint32_t)((offset << 16u) / span);
-            pose[joint_index] = blend_transform(
-                &previous->value, &next->value, weight_q16);
-        }
-    }
-    return DAK_GAME_ANIMATION_OK;
-}
-
-static DakGameAnimationStatus compose_model_pose(
-    const DakGameAnimationGraph *graph,
-    const DakGameAnimationTransform2D *local,
-    DakGameAnimationTransform2D *model
-) {
-    uint32_t index;
-    for (index = 0u; index < graph->joint_count; ++index) {
-        const uint32_t parent = graph->joints[index].parent_joint;
-        if (!transform_valid(&local[index])) return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-        if (parent == DAK_GAME_ANIMATION_ROOT) {
-            model[index] = local[index];
+        } else if (player->frame_index > 1U) {
+            --player->frame_index;
         } else {
-            const int64_t scaled_x =
-                ((int64_t)model[parent].scale_x_q16 * local[index].x_q16) / 65536;
-            const int64_t scaled_y =
-                ((int64_t)model[parent].scale_y_q16 * local[index].y_q16) / 65536;
-            const int64_t world_x = (int64_t)model[parent].x_q16 + scaled_x;
-            const int64_t world_y = (int64_t)model[parent].y_q16 + scaled_y;
-            const int64_t scale_x =
-                ((int64_t)model[parent].scale_x_q16 * local[index].scale_x_q16) / 65536;
-            const int64_t scale_y =
-                ((int64_t)model[parent].scale_y_q16 * local[index].scale_y_q16) / 65536;
-            if (world_x < INT32_MIN || world_x > INT32_MAX ||
-                world_y < INT32_MIN || world_y > INT32_MAX ||
-                scale_x <= 0 || scale_y <= 0 ||
-                scale_x > DAK_GAME_ANIMATION_MAX_SCALE_Q16 ||
-                scale_y > DAK_GAME_ANIMATION_MAX_SCALE_Q16) {
-                return DAK_GAME_ANIMATION_NUMERIC_OVERFLOW;
-            }
-            model[index].x_q16 = (int32_t)world_x;
-            model[index].y_q16 = (int32_t)world_y;
-            model[index].scale_x_q16 = (int32_t)scale_x;
-            model[index].scale_y_q16 = (int32_t)scale_y;
+            player->frame_index = 0U;
+            player->direction = 1;
+            ++player->loop_count;
         }
-    }
-    return DAK_GAME_ANIMATION_OK;
-}
-
-DakGameAnimationStatus dak_game_animation_init(
-    DakGameAnimationGraph *graph,
-    const DakGameAnimationJoint *joints,
-    uint32_t joint_count,
-    const DakGameAnimationClip *clips,
-    uint32_t clip_count,
-    const DakGameAnimationState *states,
-    uint32_t state_count,
-    const DakGameAnimationTransition *transitions,
-    uint32_t transition_count,
-    DakGameAnimationTransform2D *scratch_previous,
-    DakGameAnimationTransform2D *scratch_current,
-    DakGameAnimationTransform2D *scratch_model,
-    uint32_t initial_state
-) {
-    uint32_t index;
-    int initial_found = 0;
-    if (graph == NULL || joints == NULL || clips == NULL || states == NULL ||
-        scratch_previous == NULL || scratch_current == NULL || scratch_model == NULL ||
-        joint_count == 0u || joint_count > DAK_GAME_ANIMATION_MAX_JOINTS ||
-        clip_count == 0u || clip_count > DAK_GAME_ANIMATION_MAX_CLIPS ||
-        state_count == 0u || state_count > DAK_GAME_ANIMATION_MAX_STATES ||
-        transition_count > DAK_GAME_ANIMATION_MAX_TRANSITIONS ||
-        (transition_count != 0u && transitions == NULL)) {
-        return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
+        return;
     }
 
-    for (index = 0u; index < joint_count; ++index) {
-        const uint32_t parent = joints[index].parent_joint;
-        if (!transform_valid(&joints[index].rest) ||
-            (parent != DAK_GAME_ANIMATION_ROOT && parent >= index)) {
-            return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-        }
-    }
-    for (index = 0u; index < clip_count; ++index) {
-        uint32_t other;
-        if (!clip_valid(&clips[index], joint_count)) {
-            return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-        }
-        for (other = 0u; other < index; ++other) {
-            if (clips[other].clip_id == clips[index].clip_id) {
-                return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-            }
-        }
-    }
-    for (index = 0u; index < state_count; ++index) {
-        uint32_t other;
-        if (states[index].state_id == 0u || states[index].clip_index >= clip_count) {
-            return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-        }
-        if (states[index].state_id == initial_state) initial_found = 1;
-        for (other = 0u; other < index; ++other) {
-            if (states[other].state_id == states[index].state_id) {
-                return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-            }
-        }
-    }
-    for (index = 0u; index < transition_count; ++index) {
-        uint32_t other;
-        const DakGameAnimationTransition *transition = &transitions[index];
-        if (transition->from_state == 0u || transition->to_state == 0u ||
-            transition->trigger_action == 0u || transition->reserved != 0u ||
-            transition->blend_duration_ticks > DAK_GAME_ANIMATION_MAX_BLEND_TICKS ||
-            transition->from_state == transition->to_state) {
-            return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-        }
-        {
-            int from_found = 0;
-            int to_found = 0;
-            uint32_t state_index;
-            for (state_index = 0u; state_index < state_count; ++state_index) {
-                if (states[state_index].state_id == transition->from_state) from_found = 1;
-                if (states[state_index].state_id == transition->to_state) to_found = 1;
-            }
-            if (!from_found || !to_found) return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-        }
-        for (other = 0u; other < index; ++other) {
-            if (transitions[other].from_state == transition->from_state &&
-                transitions[other].trigger_action == transition->trigger_action) {
-                return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-            }
-        }
-    }
-    if (!initial_found) return DAK_GAME_ANIMATION_UNKNOWN_STATE;
-
-    memset(graph, 0, sizeof(*graph));
-    graph->joints = joints;
-    graph->clips = clips;
-    graph->states = states;
-    graph->transitions = transitions;
-    graph->scratch_previous = scratch_previous;
-    graph->scratch_current = scratch_current;
-    graph->scratch_model = scratch_model;
-    graph->joint_count = joint_count;
-    graph->clip_count = clip_count;
-    graph->state_count = state_count;
-    graph->transition_count = transition_count;
-    graph->current_state = initial_state;
-    graph->initialized = 1u;
-    return DAK_GAME_ANIMATION_OK;
-}
-
-DakGameAnimationStatus dak_game_animation_play_state(
-    DakGameAnimationGraph *graph,
-    uint32_t state_id
-) {
-    if (!graph_valid(graph)) return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-    if (find_state_index(graph, state_id) == UINT32_MAX) {
-        return DAK_GAME_ANIMATION_UNKNOWN_STATE;
-    }
-    graph->current_state = state_id;
-    graph->previous_state = 0u;
-    graph->current_elapsed_ticks = 0u;
-    graph->previous_elapsed_ticks = 0u;
-    graph->blend_elapsed_ticks = 0u;
-    graph->blend_duration_ticks = 0u;
-    graph->transition_active = 0u;
-    return DAK_GAME_ANIMATION_OK;
-}
-
-DakGameAnimationStatus dak_game_animation_trigger(
-    DakGameAnimationGraph *graph,
-    uint32_t action_id
-) {
-    uint32_t index;
-    if (!graph_valid(graph) || action_id == 0u) {
-        return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-    }
-    if (graph->transition_active == 1u) {
-        return DAK_GAME_ANIMATION_TRANSITION_ACTIVE;
-    }
-    for (index = 0u; index < graph->transition_count; ++index) {
-        const DakGameAnimationTransition *transition = &graph->transitions[index];
-        if (transition->from_state == graph->current_state &&
-            transition->trigger_action == action_id) {
-            graph->previous_state = graph->current_state;
-            graph->previous_elapsed_ticks = graph->current_elapsed_ticks;
-            graph->current_state = transition->to_state;
-            graph->current_elapsed_ticks = 0u;
-            graph->blend_elapsed_ticks = 0u;
-            graph->blend_duration_ticks = transition->blend_duration_ticks;
-            graph->transition_active = transition->blend_duration_ticks != 0u ? 1u : 0u;
-            if (graph->transition_active == 0u) {
-                graph->previous_state = 0u;
-                graph->previous_elapsed_ticks = 0u;
-            }
-            return DAK_GAME_ANIMATION_OK;
-        }
-    }
-    return DAK_GAME_ANIMATION_NO_TRANSITION;
-}
-
-DakGameAnimationStatus dak_game_animation_advance(
-    DakGameAnimationGraph *graph,
-    uint64_t ticks
-) {
-    if (!graph_valid(graph)) return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-    if (ticks > UINT64_MAX - graph->current_elapsed_ticks) {
-        return DAK_GAME_ANIMATION_TIME_OVERFLOW;
-    }
-    if (graph->transition_active == 1u &&
-        ticks > UINT64_MAX - graph->previous_elapsed_ticks) {
-        return DAK_GAME_ANIMATION_TIME_OVERFLOW;
-    }
-    graph->current_elapsed_ticks += ticks;
-    if (graph->transition_active == 1u) {
-        graph->previous_elapsed_ticks += ticks;
-        if (ticks >= graph->blend_duration_ticks - graph->blend_elapsed_ticks) {
-            graph->blend_elapsed_ticks = graph->blend_duration_ticks;
-            graph->transition_active = 0u;
-            graph->previous_state = 0u;
-            graph->previous_elapsed_ticks = 0u;
-        } else {
-            graph->blend_elapsed_ticks += ticks;
-        }
-    }
-    return DAK_GAME_ANIMATION_OK;
-}
-
-DakGameAnimationStatus dak_game_animation_evaluate(
-    DakGameAnimationGraph *graph,
-    DakGameAnimationTransform2D *local_pose,
-    size_t local_capacity,
-    DakGameAnimationTransform2D *model_pose,
-    size_t model_capacity,
-    size_t *required_joint_count_out
-) {
-    DakGameAnimationStatus status;
-    uint32_t current_clip;
-    uint32_t joint_index;
-    if (!graph_valid(graph) || required_joint_count_out == NULL ||
-        local_pose == NULL || model_pose == NULL || local_pose == model_pose) {
-        return DAK_GAME_ANIMATION_INVALID_ARGUMENT;
-    }
-    *required_joint_count_out = graph->joint_count;
-    if (local_capacity < graph->joint_count || model_capacity < graph->joint_count) {
-        return DAK_GAME_ANIMATION_BUFFER_TOO_SMALL;
-    }
-    current_clip = find_clip_index(graph, graph->current_state);
-    if (current_clip == UINT32_MAX) return DAK_GAME_ANIMATION_UNKNOWN_STATE;
-
-    status = sample_clip(graph, current_clip, graph->current_elapsed_ticks,
-                         graph->scratch_current);
-    if (status != DAK_GAME_ANIMATION_OK) return status;
-
-    if (graph->transition_active == 1u) {
-        uint32_t previous_clip = find_clip_index(graph, graph->previous_state);
-        uint32_t weight_q16;
-        if (previous_clip == UINT32_MAX) return DAK_GAME_ANIMATION_UNKNOWN_STATE;
-        status = sample_clip(graph, previous_clip, graph->previous_elapsed_ticks,
-                             graph->scratch_previous);
-        if (status != DAK_GAME_ANIMATION_OK) return status;
-        weight_q16 = (uint32_t)((graph->blend_elapsed_ticks << 16u) /
-                                graph->blend_duration_ticks);
-        for (joint_index = 0u; joint_index < graph->joint_count; ++joint_index) {
-            graph->scratch_previous[joint_index] = blend_transform(
-                &graph->scratch_previous[joint_index],
-                &graph->scratch_current[joint_index], weight_q16);
-        }
+    if (player->frame_index + UINT64_C(1) < (uint64_t)clip->frame_count) {
+        ++player->frame_index;
     } else {
-        memcpy(graph->scratch_previous, graph->scratch_current,
-               (size_t)graph->joint_count * sizeof(*graph->scratch_previous));
+        player->completed = 1U;
+        player->frame_elapsed_q16 = frame_duration_q16(&clip->frames[(size_t)player->frame_index]);
     }
-
-    status = compose_model_pose(graph, graph->scratch_previous, graph->scratch_model);
-    if (status != DAK_GAME_ANIMATION_OK) return status;
-
-    memcpy(local_pose, graph->scratch_previous,
-           (size_t)graph->joint_count * sizeof(*local_pose));
-    memcpy(model_pose, graph->scratch_model,
-           (size_t)graph->joint_count * sizeof(*model_pose));
-    return DAK_GAME_ANIMATION_OK;
 }
 
-uint32_t dak_game_animation_current_state(const DakGameAnimationGraph *graph) {
-    return graph_valid(graph) ? graph->current_state : 0u;
+static void prefetch_step(uint64_t *frame_index, int32_t *direction,
+                          const DakGameAnimationClip *clip, uint32_t mode) {
+    if (mode == (uint32_t)DAK_GAME_ANIMATION_LOOP) {
+        *frame_index = (*frame_index + UINT64_C(1) < (uint64_t)clip->frame_count)
+            ? *frame_index + UINT64_C(1) : 0U;
+    } else if (mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG) {
+        if (clip->frame_count == 1U) return;
+        if (*direction > 0) {
+            if (*frame_index + UINT64_C(1) < (uint64_t)clip->frame_count) {
+                ++(*frame_index);
+            } else {
+                *direction = -1;
+                --(*frame_index);
+                if (*frame_index == 0U) *direction = 1;
+            }
+        } else if (*frame_index > 1U) {
+            --(*frame_index);
+        } else {
+            *frame_index = 0U;
+            *direction = 1;
+        }
+    } else if (*frame_index + UINT64_C(1) < (uint64_t)clip->frame_count) {
+        ++(*frame_index);
+    }
 }
 
-const char *dak_game_animation_status_name(DakGameAnimationStatus status) {
-    switch (status) {
-    case DAK_GAME_ANIMATION_OK: return "ok";
-    case DAK_GAME_ANIMATION_INVALID_ARGUMENT: return "invalid animation graph argument";
-    case DAK_GAME_ANIMATION_CAPACITY_EXCEEDED: return "animation graph capacity exceeded";
-    case DAK_GAME_ANIMATION_UNKNOWN_STATE: return "unknown animation state";
-    case DAK_GAME_ANIMATION_NO_TRANSITION: return "no transition matches action";
-    case DAK_GAME_ANIMATION_TRANSITION_ACTIVE: return "an animation transition is already active";
-    case DAK_GAME_ANIMATION_NUMERIC_OVERFLOW: return "animation pose composition overflow";
-    case DAK_GAME_ANIMATION_TIME_OVERFLOW: return "animation timeline overflow";
-    case DAK_GAME_ANIMATION_BUFFER_TOO_SMALL: return "animation pose output buffer is too small";
-    default: return "unknown animation status";
+DakGameStatus dak_game_animation_clip_validate(const DakGameAnimationClip *clip) {
+    uint64_t total = 0U;
+    size_t index;
+    if (clip == NULL || clip->frames == NULL || clip->frame_count == 0U ||
+        clip->clip_id == 0U || !loop_mode_valid(clip->loop_mode) ||
+        clip->reserved != 0U) {
+        return DAK_GAME_INVALID_ARGUMENT;
     }
+    if (clip->struct_size != (uint32_t)sizeof(*clip) ||
+        clip->abi_major != DAK_GAME_ANIMATION_ABI_MAJOR ||
+        clip->abi_minor > DAK_GAME_ANIMATION_ABI_MINOR) {
+        return DAK_GAME_ABI_MISMATCH;
+    }
+    for (index = 0U; index < clip->frame_count; ++index) {
+        const DakGameAnimationFrame *frame = &clip->frames[index];
+        size_t part_index;
+        if ((frame->asset_id == 0U && frame->part_count == 0U) ||
+            (frame->part_count != 0U && frame->parts == NULL) ||
+            frame->duration_ticks == 0U ||
+            frame->phase > (uint16_t)DAK_GAME_ANIMATION_PHASE_SETTLE ||
+            (frame->flags & (uint16_t)~(DAK_GAME_ANIMATION_FRAME_KEEP_SILHOUETTE |
+                                        DAK_GAME_ANIMATION_FRAME_DISABLE_SECONDARY_VFX)) != 0U) {
+            return DAK_GAME_INVALID_ARGUMENT;
+        }
+        for (part_index = 0U; part_index < frame->part_count; ++part_index) {
+            const DakGameAnimationPart *part = &frame->parts[part_index];
+            if (part->asset_id == 0U || !blend_mode_valid(part->blend_mode) ||
+                part->scale_x_q16 < 0 || part->scale_y_q16 < 0 ||
+                (part->flags & (uint16_t)~(DAK_GAME_ANIMATION_FRAME_KEEP_SILHOUETTE |
+                                           DAK_GAME_ANIMATION_FRAME_DISABLE_SECONDARY_VFX)) != 0U) {
+                return DAK_GAME_INVALID_ARGUMENT;
+            }
+        }
+        if (total > UINT64_MAX - (uint64_t)frame->duration_ticks) {
+            return DAK_GAME_NUMERIC_OVERFLOW;
+        }
+        total += (uint64_t)frame->duration_ticks;
+    }
+    if (total == 0U || total != clip->total_duration_ticks ||
+        total > (UINT64_MAX / ANIMATION_Q16_ONE) / UINT64_C(2)) {
+        return DAK_GAME_INVALID_ARGUMENT;
+    }
+    return DAK_GAME_OK;
+}
+
+DakGameStatus dak_game_animation_player_init(DakGameAnimationPlayer *player) {
+    if (player == NULL) return DAK_GAME_INVALID_ARGUMENT;
+    memset(player, 0, sizeof(*player));
+    player->struct_size = (uint32_t)sizeof(*player);
+    player->abi_major = DAK_GAME_ANIMATION_ABI_MAJOR;
+    player->abi_minor = DAK_GAME_ANIMATION_ABI_MINOR;
+    player->playback_rate_q16 = ANIMATION_Q16_ONE;
+    player->direction = 1;
+    player->initialized = 1U;
+    return DAK_GAME_OK;
+}
+
+DakGameStatus dak_game_animation_play(DakGameAnimationPlayer *player,
+                                      const DakGameAnimationClip *clip,
+                                      uint64_t playback_rate_q16) {
+    DakGameStatus status;
+    if (!player_valid(player)) return DAK_GAME_NOT_INITIALIZED;
+    status = dak_game_animation_clip_validate(clip);
+    if (status != DAK_GAME_OK) return status;
+    if (playback_rate_q16 == 0U || playback_rate_q16 > DAK_GAME_ANIMATION_MAX_RATE_Q16) {
+        return DAK_GAME_INVALID_ARGUMENT;
+    }
+
+    player->clip_id = clip->clip_id;
+    player->loop_count = 0U;
+    player->frame_elapsed_q16 = 0U;
+    player->playback_rate_q16 = playback_rate_q16;
+    player->frame_index = 0U;
+    player->direction = 1;
+    player->loop_mode = clip->loop_mode;
+    player->completed = 0U;
+    player->time_fraction_remainder = 0U;
+    return DAK_GAME_OK;
+}
+
+DakGameStatus dak_game_animation_advance(DakGameAnimationPlayer *player,
+                                         const DakGameAnimationClip *clip,
+                                         uint64_t delta_ticks,
+                                         uint64_t world_time_scale_q16,
+                                         DakGameAnimationPose *pose_out) {
+    DakGameAnimationPlayer working;
+    uint64_t scale_product;
+    uint64_t numerator;
+    uint64_t remaining_q16;
+    uint64_t duration_q16;
+
+    if (!player_valid(player)) return DAK_GAME_NOT_INITIALIZED;
+    if (pose_out == NULL) return DAK_GAME_INVALID_ARGUMENT;
+    if (player->clip_id == 0U) return DAK_GAME_NOT_INITIALIZED;
+    if (clip == NULL || clip->clip_id != player->clip_id ||
+        clip->struct_size != (uint32_t)sizeof(*clip) ||
+        clip->abi_major != DAK_GAME_ANIMATION_ABI_MAJOR ||
+        clip->abi_minor > DAK_GAME_ANIMATION_ABI_MINOR ||
+        clip->frames == NULL || clip->frame_count == 0U ||
+        player->frame_index >= (uint64_t)clip->frame_count) {
+        return DAK_GAME_STALE_HANDLE;
+    }
+    if (world_time_scale_q16 > DAK_GAME_ANIMATION_MAX_RATE_Q16 ||
+        player->playback_rate_q16 == 0U ||
+        player->playback_rate_q16 > DAK_GAME_ANIMATION_MAX_RATE_Q16) {
+        return DAK_GAME_INVALID_ARGUMENT;
+    }
+
+    working = *player;
+    remaining_q16 = 0U;
+    if (working.completed == 0U && delta_ticks != 0U && world_time_scale_q16 != 0U) {
+        if (working.playback_rate_q16 > UINT64_MAX / world_time_scale_q16) {
+            return DAK_GAME_NUMERIC_OVERFLOW;
+        }
+        scale_product = working.playback_rate_q16 * world_time_scale_q16;
+        if (delta_ticks > (UINT64_MAX - (uint64_t)working.time_fraction_remainder) / scale_product) {
+            return DAK_GAME_NUMERIC_OVERFLOW;
+        }
+        numerator = delta_ticks * scale_product + (uint64_t)working.time_fraction_remainder;
+        remaining_q16 = numerator / ANIMATION_Q16_ONE;
+        working.time_fraction_remainder = (uint32_t)(numerator % ANIMATION_Q16_ONE);
+    }
+
+    while (remaining_q16 != 0U && working.completed == 0U) {
+        if (working.loop_mode != (uint32_t)DAK_GAME_ANIMATION_ONCE &&
+            working.frame_index == 0U && working.direction > 0 &&
+            working.frame_elapsed_q16 == 0U) {
+            const uint64_t cycle_q16 = cycle_duration_q16(clip, working.loop_mode);
+            const uint64_t full_cycles = remaining_q16 / cycle_q16;
+            if (full_cycles != 0U) {
+                if (working.loop_count > UINT64_MAX - full_cycles) {
+                    return DAK_GAME_NUMERIC_OVERFLOW;
+                }
+                working.loop_count += full_cycles;
+                remaining_q16 %= cycle_q16;
+                if (remaining_q16 == 0U) break;
+            }
+        }
+
+        duration_q16 = frame_duration_q16(&clip->frames[(size_t)working.frame_index]);
+        if (working.frame_elapsed_q16 >= duration_q16) return DAK_GAME_INVALID_ARGUMENT;
+        if (remaining_q16 < duration_q16 - working.frame_elapsed_q16) {
+            working.frame_elapsed_q16 += remaining_q16;
+            remaining_q16 = 0U;
+        } else {
+            remaining_q16 -= duration_q16 - working.frame_elapsed_q16;
+            working.frame_elapsed_q16 = 0U;
+            if (working.loop_mode == (uint32_t)DAK_GAME_ANIMATION_ONCE &&
+                working.frame_index + UINT64_C(1) >= (uint64_t)clip->frame_count) {
+                working.completed = 1U;
+                working.frame_elapsed_q16 = duration_q16;
+            } else {
+                if (working.loop_mode == (uint32_t)DAK_GAME_ANIMATION_LOOP &&
+                    working.frame_index == (uint64_t)(clip->frame_count - 1U) &&
+                    working.loop_count == UINT64_MAX) {
+                    return DAK_GAME_NUMERIC_OVERFLOW;
+                }
+                if (working.loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG &&
+                    ((working.frame_index <= 1U && working.direction < 0) ||
+                     clip->frame_count == 1U) &&
+                    working.loop_count == UINT64_MAX) {
+                    return DAK_GAME_NUMERIC_OVERFLOW;
+                }
+                player_step_forward(&working, clip);
+            }
+        }
+    }
+
+    *player = working;
+    pose_fill(&working, clip, pose_out);
+    return DAK_GAME_OK;
+}
+
+DakGameStatus dak_game_animation_collect_prefetch(const DakGameAnimationPlayer *player,
+                                                   const DakGameAnimationClip *clip,
+                                                   size_t lookahead_frames,
+                                                   uint64_t *asset_ids,
+                                                   size_t asset_capacity,
+                                                   size_t *required_count_out) {
+    size_t frame_steps;
+    size_t required = 0U;
+    size_t step;
+    uint64_t frame_index;
+    int32_t direction;
+
+    if (!player_valid(player)) return DAK_GAME_NOT_INITIALIZED;
+    if (required_count_out == NULL) return DAK_GAME_INVALID_ARGUMENT;
+    if (player->clip_id == 0U) return DAK_GAME_NOT_INITIALIZED;
+    if (clip == NULL || clip->clip_id != player->clip_id ||
+        clip->struct_size != (uint32_t)sizeof(*clip) ||
+        clip->abi_major != DAK_GAME_ANIMATION_ABI_MAJOR ||
+        clip->abi_minor > DAK_GAME_ANIMATION_ABI_MINOR ||
+        clip->frames == NULL || clip->frame_count == 0U ||
+        player->frame_index >= (uint64_t)clip->frame_count) {
+        return DAK_GAME_STALE_HANDLE;
+    }
+    if (player->completed != 0U || lookahead_frames == 0U || clip->frame_count <= 1U) {
+        *required_count_out = 0U;
+        return DAK_GAME_OK;
+    }
+
+    if (player->loop_mode == (uint32_t)DAK_GAME_ANIMATION_ONCE) {
+        frame_steps = clip->frame_count - (size_t)player->frame_index - 1U;
+    } else if (player->loop_mode == (uint32_t)DAK_GAME_ANIMATION_PING_PONG) {
+        frame_steps = clip->frame_count > SIZE_MAX / 2U
+            ? SIZE_MAX : (clip->frame_count * 2U) - 2U;
+    } else {
+        frame_steps = clip->frame_count;
+    }
+    if (frame_steps > lookahead_frames) frame_steps = lookahead_frames;
+
+    frame_index = player->frame_index;
+    direction = player->direction;
+    for (step = 0U; step < frame_steps; ++step) {
+        size_t frame_assets;
+        prefetch_step(&frame_index, &direction, clip, player->loop_mode);
+        frame_assets = frame_asset_count(&clip->frames[(size_t)frame_index]);
+        if (required > SIZE_MAX - frame_assets) return DAK_GAME_NUMERIC_OVERFLOW;
+        required += frame_assets;
+    }
+    *required_count_out = required;
+    if (required == 0U) return DAK_GAME_OK;
+    if (asset_ids == NULL || asset_capacity < required) return DAK_GAME_BUFFER_TOO_SMALL;
+
+    frame_index = player->frame_index;
+    direction = player->direction;
+    required = 0U;
+    for (step = 0U; step < frame_steps; ++step) {
+        const DakGameAnimationFrame *frame;
+        size_t part_index;
+        prefetch_step(&frame_index, &direction, clip, player->loop_mode);
+        frame = &clip->frames[(size_t)frame_index];
+        if (frame->asset_id != 0U) asset_ids[required++] = frame->asset_id;
+        for (part_index = 0U; part_index < frame->part_count; ++part_index) {
+            asset_ids[required++] = frame->parts[part_index].asset_id;
+        }
+    }
+    return DAK_GAME_OK;
 }
