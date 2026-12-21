@@ -2,6 +2,7 @@ import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-p
 import { initializeMoraCategories } from "./category-shell.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -56,7 +57,8 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" },
+  ...MORA_V3_APP_DEFINITIONS
 };
 
 const concreteThumpSessions = new WeakMap();
@@ -80,11 +82,11 @@ const BLADE_CHANNELS = Object.freeze({
     appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
-  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
-  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe"] },
+  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "vhs-planet"] },
+  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "expedition", "seu-beu", "po-2", "exedotexe", "dak-store"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "system-monitor", "setupup", "reaper-terminal", "workspaces", "dak-cloud", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "dak-store", "expedition"]
   }
 });
 
@@ -819,6 +821,8 @@ function federatedProjectPanel(projectId) {
 }
 
 function panelMarkup(appId) {
+  const moraV3Markup = moraV3PanelMarkup(appId);
+  if (moraV3Markup) return moraV3Markup;
   switch (appId) {
     case "cockos":
       return '<p class="window-kicker">АУДИОЦЕНТР · ДЕМО</p>' +
@@ -1080,6 +1084,7 @@ function focusWindow(appWindow) {
 }
 
 function openApp(appId) {
+  if (!Object.prototype.hasOwnProperty.call(appDefinitions, appId)) return;
   const definition = appDefinitions[appId];
   if (!definition) return;
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
@@ -1115,6 +1120,7 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
+  initializeMoraV3Panel(appWindow, appId);
   if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
@@ -1129,6 +1135,13 @@ function openApp(appId) {
   appWindow.querySelector(".window-close").focus();
   showToast(definition.name + " открыто");
 }
+
+windowLayer.addEventListener("mora-v3-open-app", (event) => {
+  const appId = event.detail && event.detail.appId;
+  if (typeof appId === "string" && Object.prototype.hasOwnProperty.call(appDefinitions, appId)) {
+    openApp(appId);
+  }
+});
 
 function initializeConcreteThumpPanel(owner) {
   sampleSession(owner);
@@ -1307,6 +1320,7 @@ function downloadConcreteThumpFile(fileName, source, mimeType) {
 function closeWindow(appWindow) {
   if (!appWindow || appWindow.classList.contains("is-closing")) return;
   if (prefersReducedMotion()) {
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
     updateActiveApp();
     return;
@@ -1317,6 +1331,7 @@ function closeWindow(appWindow) {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
     appWindow.removeEventListener("animationcancel", cancelClose);
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
     updateActiveApp();
   };
