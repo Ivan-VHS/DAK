@@ -98,7 +98,7 @@
     },
     "local_first_documents": {
       "maturity": "partial",
-      "scope": "Poi notes use host-local QSettings in the native adapter; browser preview has its existing local browser store; no DAK-native VFS/SQLite service or CRDT sync is connected"
+      "scope": "LCO observations, SASV research assessments and Digital Necropolis object metadata use dedicated SQLite stores; a general DAK-native VFS, user-document database and CRDT synchronization remain absent"
     },
     "native_host_shell": {
       "maturity": "partial",
@@ -107,6 +107,14 @@
     "kernel_desktop": {
       "maturity": "planned",
       "scope": "kernel-owned compositor, window manager, display/input services, font shaping, accessibility bridge, process launcher and capability broker not yet present"
+    },
+    "continuity_dashboard": {
+      "maturity": "partial",
+      "scope": "browser MORA panel reads the loopback DAK LCO summary, environmental observation list and cross-repository evidence receipts; bearer token remains in window memory; backend accepts only explicitly configured local CORS origins; no device writes, archive content download or remote network ingress"
+    },
+    "cross_repository_evidence": {
+      "maturity": "partial",
+      "scope": "SQLite receipt gateway accepts bounded producer-asserted envelopes for the six Ivan-VHS repositories and records artifact/commit hashes; signatures, CI OIDC attestations and independent artifact re-fetch are not yet verified"
     }
   },
   "not_in_scope_as_implemented_features": [

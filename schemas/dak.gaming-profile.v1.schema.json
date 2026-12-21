@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/dak.gaming-profile.v1.schema.json",
+  "title": "DAK Gaming Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "mode",
+    "fps_cap_hz",
+    "display_refresh_hz",
+    "render_scale_permille",
+    "background_budget_permille",
+    "overlay_enabled",
+    "telemetry_opt_in",
+    "restore_preferences_on_exit",
+    "provider_effects_enabled"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "dak.gaming-profile.v1"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-zA-Z0-9._-]+$"
+    },
+    "mode": {
+      "enum": [
+        "balanced",
+        "performance",
+        "quiet",
+        "handheld"
+      ]
+    },
+    "fps_cap_hz": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "display_refresh_hz": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 1000
+    },
+    "render_scale_permille": {
+      "type": "integer",
+      "minimum": 500,
+      "maximum": 2000
+    },
+    "background_budget_permille": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "overlay_enabled": {
+      "type": "boolean"
+    },
+    "telemetry_opt_in": {
+      "type": "boolean"
+    },
+    "restore_preferences_on_exit": {
+      "type": "boolean"
+    },
+    "provider_effects_enabled": {
+      "const": false
+    }
+  }
+}

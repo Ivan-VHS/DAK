@@ -70,7 +70,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("mora-commons"), QStringLiteral("app-catalog")},
         {QStringLiteral("security"), QStringLiteral("security-status")},
         {QStringLiteral("updates"), QStringLiteral("release-status")},
-        {QStringLiteral("mora-boost"), QStringLiteral("performance-status")},
+        {QStringLiteral("mora-boost"), QStringLiteral("gaming-center")},
         {QStringLiteral("files"), QStringLiteral("file-manager")},
         {QStringLiteral("notes"), QStringLiteral("notes")},
         {QStringLiteral("calculator"), QStringLiteral("calculator")},
@@ -79,7 +79,8 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("driver-manager"), QStringLiteral("driver-manager")},
         {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
-        {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")}
+        {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")},
+        {QStringLiteral("application-forge"), QStringLiteral("application-forge")}
     };
     return actions.value(id);
 }

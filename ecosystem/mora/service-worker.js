@@ -7,6 +7,7 @@ const ASSETS = [
   "./commons-catalog.js",
   "./jora.js",
   "./core.js",
+  "./continuity-panel.js",
   "./local-store.js",
   "./apps.json",
   "./system-policy.json",
