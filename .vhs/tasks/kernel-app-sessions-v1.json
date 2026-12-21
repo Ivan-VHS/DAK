@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "kernel-app-sessions-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "kernel-core-runtime",
+  "primary_language": "c",
+  "selected_languages": ["c", "reaper"],
+  "rationale": "A bounded C11 kernel control-plane implementation owns synchronized session/application state, generation-safe process attachment and lossless lifecycle events; a Reaper module mirrors admission and transition policy. The current Stage 1 image has no qualified user process/ELF/syscall path, so this task intentionally does not claim user-mode launch integration."
+}

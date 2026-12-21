@@ -402,3 +402,11 @@ The following existing DAK sources are consolidated by this specification:
 - [Implementation Status](IMPLEMENTATION_STATUS.md) and [Implementation Roadmap](IMPLEMENTATION_ROADMAP.md) — current maturity and kernel/service gates.
 
 **Final rule:** MORA is the user-facing desktop shell; DAK owns the OS; Reaper owns the language/toolchain. A consistent visual shell is necessary, but only verified native services make it a real DAK desktop session.
+
+## Window interaction profile — SDL2 reference adaptation
+
+The user-supplied SDL2 prototype (2026-12-07) is treated as a behavior reference for window focus, title-bar dragging, close controls, floating context surfaces and a bottom dock. It is not copied as a second shell or accepted as production code: the sample has an undefined `update_logic`, placeholder text rendering and incomplete focus/z-order handling.
+
+The canonical adaptation is defined by [Mora Window Interaction Profile v1](MORA_WINDOW_INTERACTION_PROFILE_V1.md), its [JSON Schema](../schemas/mora-window-profile.v1.schema.json) and the [DAK shell profile](../mora/window-profile.v1.json). DAK maps the behavior to its native host/window-session ownership, while each external project describes only its own app or embedded panel. Native Qt/host chrome owns top-level application windows; Mora owns the global app rail, Orbit rail and taskbar/dock. Embedded Kaskad, Ynifed and MEMENTO panels do not create detached windows or duplicate shell controls.
+
+The profile remains declarative until a renderer consumes it and the native UI passes build, responsive-layout, keyboard/focus, reduced-motion and lifecycle checks. Do not promote `specified` to `implemented` based on profile presence or JSON parsing alone.
