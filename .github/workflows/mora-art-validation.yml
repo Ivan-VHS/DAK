@@ -1,0 +1,34 @@
+name: MORA desktop and art validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "design/mora-cinematic-workspace-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mora-art-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-art-and-shell:
+    name: Validate MORA art pack and desktop shell
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate the local SVG library and semantic design tokens
+        run: node tools/mora-art/validate.mjs
+      - name: Check the desktop and tool JavaScript syntax
+        run: |
+          node --check desktop/mora-cinematic.js
+          node --check tools/mora-art/validate.mjs
+      - name: Run MORA integration and artboard tests
+        run: node --test tests/mora-cinematic.test.mjs
