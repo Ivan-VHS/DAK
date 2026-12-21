@@ -244,6 +244,23 @@ dak_capability_status dak_capability_abort(
     dak_capability_principal caller
 );
 
+
+/* One-shot bounded use. The ticket sequence is still consumed at reserve time. */
+dak_capability_status dak_capability_consume(
+    dak_capability_ledger *ledger,
+    dak_capability_handle handle,
+    dak_capability_principal caller,
+    uint64_t required_rights,
+    uint32_t resource_type,
+    uint64_t object_id,
+    uint64_t object_generation,
+    uint64_t range_begin,
+    uint64_t reserved_bytes,
+    uint64_t actual_bytes,
+    uint64_t sequence,
+    uint64_t now
+);
+
 /* The owner may revoke its own capability; descendants are revoked atomically. */
 dak_capability_status dak_capability_revoke(
     dak_capability_ledger *ledger,

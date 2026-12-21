@@ -1,0 +1,21 @@
+# Copy to runner/config.yml on a dedicated worker, then replace placeholders.
+# Do not commit the populated config: it contains registration credentials.
+runner:
+  file: .runner
+  capacity: 1
+  timeout: 3h
+  labels:
+    - ubuntu-latest:docker://git.internal.example/ci/ubuntu@sha256:REPLACE_WITH_64_HEX_DIGEST
+
+container:
+  privileged: false
+  network: ""
+  valid_volumes: []
+  options: "--cpus=2 --memory=4g"
+
+server:
+  connections:
+    forgejo:
+      url: https://git.internal.example/
+      uuid: REPLACE_WITH_RUNNER_UUID
+      token: REPLACE_WITH_RUNNER_TOKEN
