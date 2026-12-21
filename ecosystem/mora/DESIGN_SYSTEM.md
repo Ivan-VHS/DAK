@@ -1,64 +1,70 @@
-# Mora Design System — Imperial Noir & Glass
+# MORA Unified Design System — Retro-Futuristic Computing
 
-**Canonical source:** DAKOS / Mora · **Schema:** `mora.theme.v1` · **Maintainer:** Ivan-VHS.
+**Scope:** MORA desktop shell and shared application surfaces across desktop, tablet and mobile layouts.  
+**Canonical tokens:** `mora/theme.json` · **Browser shell:** `ecosystem/mora/` · **Schema:** `mora.theme.v1`.
 
-Mora is the shared desktop identity for DuckOS and the Ivan-VHS application family. Its visual language is **Imperial Noir & Glass**: architectural black surfaces, white information, semantic duck-gold light and industrial acrylic.
+MORA is the unified visual language for desktop, mobile and tablet shells across the Ivan-VHS ecosystem. Its visual language combines the human clarity of Windows XP, the direct Pocket PC interaction model, engineered industrial surfaces, clean futuristic geometry, exploration-led navigation and calm authority. It is one design system with responsive platform profiles—not a collection of separate visual brands.
 
-## Identity and semantic palette
+## Foundations
 
-Mora uses one fixed DAKOS palette: black structural surfaces, white content and dak yellow for selection, focus and primary action. The desktop keeps a deep, near-black radial workspace with a restrained vertical fold rhythm; folds use tonal black, graphite, white highlights and yellow edge light. The palette is not user-switchable and the shell does not retain alternate Amber, Dark or Light modes.
+MORA has two themes—**MORA Dark** and **MORA Light**—and four optional visual profiles inside the same identity: Classic XP (blue), Tactical (graphite/cyan), Explorer (natural green) and Sovereign (deep crimson). The underlying semantic roles remain stable across profiles: success is green, danger is red, information is blue and warning is amber/gold. Profiles alter the brand accent and material character; they never redefine status meaning.
 
-The shell uses a black canvas (`#050505`) and structural shell (`#070707`). Surfaces are layered charcoal acrylic; depth comes from restrained translucency, thin edge light, overlapping curves and local highlights. Gold `#FFD700` replaces the former `#FFD400` and acts only as the selection, focus and primary-action colour. Copper and amber tones from the source become low-opacity gold reflections, never additional product accent colours.
+MORA Dark uses a near-black graphite canvas with layered acrylic and steel surfaces; MORA Light uses clear sky-blue/white surfaces with restrained blue depth inspired by Windows XP Luna. Depth comes from controlled translucency, thin borders, soft shadows and local highlights. The active profile supplies the primary accent. Metallic gold may remain a restrained material reflection, but it is not a mandatory universal action color.
 
-The composition remains content-first: dark material structure frames the work area, a narrow glint marks the active plane, and cards/windows retain readable text and predictable boundaries. The browser reference may use CSS backdrop filtering; the Qt host adapter uses translucent native widget surfaces and painted highlights. Neither claims a compositor-level blur effect.
+Every mode defines: `canvas`, `page`, `surface`, `elevated`, `text`, `secondary`, `muted`, `brand`, `brandHover`, `onBrand`, `border`, `selection`, `selectionText`, `focus`, `success`, `warning`, `danger` and `info`.
 
-Application identity comes from names, glyphs and labels rather than per-app rainbow colours. Imported media and user content are not recoloured. Status meaning stays semantic: success green, danger red, information blue, warning gold—with labels and icons in addition to colour.
+- Brand yellow is reserved for primary actions, current selection and focus—not errors or ordinary body text.
+- Success is green; warning is amber; danger/destructive is red; information is blue.
+- Every status uses text or an icon in addition to color.
+- Normal text meets WCAG 2.2 AA contrast (4.5:1); large text and non-text UI indicators meet at least 3:1. Test composited surfaces, not only token pairs.
 
-## Semantic palette
+## Typography and geometry
 
-| Token | Value | Role |
+| Token | Dark default | Role |
 |---|---|---|
-| Canvas | `#050505` | Deep workspace outside the shell |
-| Page / shell | `#070707` | Structural desktop surface |
-| Surface | `#111315` | Primary panel and window content |
-| Elevated | `#1A1C20` | Raised surface and active group |
-| Text | `#F5F5F5` | Main copy |
-| Secondary | `#D8DADF` | Supporting copy |
-| Muted | `#979BA4` | Secondary metadata |
-| Brand | `#FFD700` | Selection, focus and primary action |
-| Brand hover / focus | `#FFE36A` | Interactive highlight |
-| Brand text | `#070707` | Text on gold |
-| Border | `#34373D` | Structural edge |
-| Selection | `#332A00` | Gold-tinted selected surface |
-| Success | `#22C55E` | Positive system status |
-| Danger | `#EF4444` | Error or critical state |
-| Information | `#3B82F6` | Informational state |
-| Warning | `#FFD700` | Warning state |
+| Canvas / page | `#0D141A` | Structural workspace |
+| Surface | `#151E27` | Primary panel and window content |
+| Elevated | `#263541` | Raised surface and active group |
+| Text | `#E7EDF2` | Main copy |
+| Secondary | `#AEBCC8` | Supporting copy |
+| Muted | `#8FA2B1` | Secondary metadata |
+| Classic profile accent | `#2675BC` | Classic XP selection, focus and primary action |
+| Classic accent hover | `#76BDED` | Interactive highlight |
+| Border | `#354A5C` | Structural edge |
+| Selection | `rgba(38,117,188,.22)` | Profile-tinted selected surface |
+| Success | `#728B73` | Positive system status |
+| Danger | `#B84D49` | Error or critical state |
+| Information | `#56A8D9` | Informational state |
+| Warning | `#D3A15B` | Warning state |
 
-Normal text and controls target WCAG AA contrast (4.5:1); primary body copy targets 7:1 where practical. Meaning is never communicated through hue alone: status and alert states retain explicit labels, icons and text.
+### MORA profile accents
 
-`mora/theme.json` is the canonical, versioned token source. It contains exactly one palette, `dak`. Saved legacy theme preferences are normalized to this profile; the shell has no theme-cycling control.
+| Profile | Accent | Character |
+|---|---|---|
+| Classic XP | `#2675BC` | Familiar blue, dimensional controls and friendly surfaces |
+| Tactical | `#00B8D4` | Spectre cyan, graphite and industrial precision |
+| Explorer | `#668E5E` | Field green and discovery-oriented information |
+| Sovereign | `#B9575B` | Restrained crimson and quiet authority |
 
-mora/theme.json is the canonical token source. Each material defines fill, opacity, blur, grain, specular response and border independently.
+## Interaction and accessibility
 
-- Build depth from layered charcoal planes, a soft radial field and a restrained asymmetrical gold reflection.
-- Translate vertical cloth folds into a few low-contrast, curved structural lines; keep them behind the content layer.
-- Use ring and quarter-circle geometry as clipped panel accents, progress tracks, compact app glyph containers and window overview thumbnails—not as oversized decorative controls.
-- Use dune-like curves only as broad workspace transitions or empty-state separators; preserve straight alignment for toolbars, tables and data entry.
-- Put a single thin gold glint on the active surface edge. Do not outline every card in bright gold.
-- Keep the foreground crisp; background highlights may soften with distance. Material effects never obscure focus rings, text or hit targets.
-- Maintain a stable work area and compact groups. Progress and critical markers sit at clear boundaries rather than floating over task content.
+`mora/theme.json` remains the versioned source for legacy material, shape and motion parameters. The responsive shell's semantic colors are resolved by the MORA Light/Dark and profile cascade in `styles.css`; legacy theme loading must not write those color tokens inline.
 
-## Figma material-to-shell mapping
+`mora/theme.json` continues to define material fill metadata, opacity, blur, grain, specular response and border independently. The active shell material mode (glass, matte or solid) can constrain blur and transparency without changing the semantic color profile.
 
-| Reference family | Adapted shell form |
-|---|---|
-| Складки света | Low-contrast curved desktop folds and directional edge reflections |
-| Медное стекло | Translucent charcoal planes, ring-like clipping and a fine gold rim |
-| Тихие дюны | Quiet workspace separators and empty-state silhouettes |
-| Световые поля | Local radial illumination for active panels and launcher surfaces |
-| Пластика форм | Quarter-circles and overlapping geometry in app tiles and window overview cards |
-| Янтарная ночь | A single thin gold edge on the active surface |
+- Desktop: use available width for task content; panels may collapse and scroll independently without hiding controls.
+- Tablet: reflow multi-column workspaces before text or controls become cramped.
+- Mobile: use a single-column content flow, reachable actions, safe-area padding and scrollable windows. Never lock the page or crop a long form behind `overflow:hidden`.
+- Use fluid sizing and `minmax(0, 1fr)`; prevent long names, formulas, URLs and diagnostic text from forcing horizontal overflow.
+- Support 320 CSS px viewport width and OS/browser text zoom without loss of content or functionality.
+
+## Jora Formula Studio
+
+- Group feature selection, naming/locales, target languages, graph options and output preview into labelled sections.
+- Use explicit defaults and show validation before exporting. Editing any input invalidates the previous preview/export.
+- Explain pending language adapters and preview-only boundaries before export.
+- Export remains disabled until a valid composition exists. The live preview announces state changes without stealing focus.
+- Browser composition never implies process launch or application installation.
 
 The source is [a Figma material library](https://www.figma.com/design/RWjphsEdITgECaS8G31o9H/Untitled?node-id=0-1), not a completed UI kit. Its compositions are translated as local CSS/SVG and Qt-painted primitives, not imported as full-frame image backgrounds. Copper/amber reflections are recoloured as low-opacity gold and do not create a second accent palette.
 
@@ -66,7 +72,7 @@ Nested backdrop-glass depth is capped at two. Text contrast is checked on the co
 
 ## Shell material and control contract
 
-The shell uses neutral graphite for ordinary surfaces and the Duck yellow accent for focus, selection, primary actions and occasional edge light. Yellow-tinted panels are reserved for selected or hovered states; default cards, docks and window chrome remain neutral so application content stays visually dominant.
+The shell uses neutral surfaces for ordinary content and the active MORA profile accent for focus, selection and primary actions. Accent-tinted panels are reserved for selected or hovered states; default cards, docks and window chrome remain quiet so application content stays visually dominant.
 
 Glass surfaces must retain a readable solid fallback when backdrop blur is unavailable. Separate depth through surface tone, a restrained border and shadow rather than increasing saturation. Keep status text neutral; use a gold marker alongside a readable label for active or selected state.
 
@@ -84,18 +90,17 @@ The native Qt host and browser preview share this material contract. The browser
 
 ## Quality gates
 
-`mora/theme.json` is the canonical token source. Native adapters may expose toolkit-specific names but must preserve semantic roles and contrast. The shell may read local theme assets; it must not fetch CSS or theme data from a remote server at runtime. Browser backdrop filters are progressive enhancement; native Qt panels use translucent fills and painted edge lighting rather than claiming compositor blur.
+`mora/theme.json` supplies legacy material/geometry/motion parameters; MORA Light/Dark and profile tokens are shared shell-level semantic tokens. Native adapters may expose toolkit-specific names but must preserve semantic roles and contrast. The shell may read local theme assets; it must not fetch CSS or theme data from a remote server at runtime. Browser backdrop filters are progressive enhancement; native Qt panels use translucent fills and painted edge lighting rather than claiming compositor blur.
 
 The primary Mora desktop surface is a host-native Qt 6 Widgets application. Its application windows are real top-level host windows managed by the host operating system; the shell does not embed Qt WebEngine, WebView, HTML or browser-rendered application windows. The native shell reads the shared local catalogue and never executes manifest-provided command strings.
 
 The browser implementation remains available as a reference/compatibility preview, not as the native desktop. The Qt host adapter is still distinct from the DAKOS kernel desktop: Stage 1 does not launch user processes, and a kernel-owned compositor, input service, font stack, accessibility bridge and capability broker remain separate D8 work.
 
 
-## Blade launcher and dashboard interaction
 
-The Mora desktop uses a horizontal, focus-led application rail inspired by console blade navigation. Channel buttons filter the existing application registry: all apps, local favorites, creation, games, media, tools and system utilities. The selected card grows slightly and receives the Duck-yellow focus surface; neighboring cards remain graphite. This is a navigation treatment over the existing Mora panels, not a second application catalogue.
+## Mora 2027 visual refresh
 
-The rail supports pointer, touch scrolling and keyboard operation. Left/Right move between cards, Home/End jump to the first/last card, **A** opens the selected panel, **X** toggles its local favorite state and **Y** opens accessible details. Enter activates the focused native button. Escape closes the details dialog or the top Mora window. The shell honors reduced-motion preferences when scrolling.
+**Current implementation profile:** `Mora 2027 · Graphite and Signal Gold`, defined by `design-system/dak-mora-2027.json` and `design-system/dak-mora-2027.css`. This versioned supplement supersedes the older Imperial Noir & Glass material and neon-acrylic treatments for new and migrated Mora shell surfaces; those descriptions remain historical context only.
 
 The profile tile is deliberately a local session summary: it shows the number of currently open Mora windows and opens Control. It does not imply an authenticated Duck account, online presence, hardware health, achievements or a gamerscore. Favorites are stored in the browser's local profile under a versioned key; they are not synced to a remote account.
 
@@ -121,3 +126,16 @@ Wide desktop layouts use three columns; 16:10, 3:2 and 4:3 workspaces use a two-
 The 8K profile intentionally caps the centered working surface rather than stretching controls across the entire wall. Typography and cards grow with resolution but stop at readable maximum sizes. Application windows remain bounded by both viewport width and height. On small screens, the page becomes scrollable, while app windows and dialogs stay within the visible viewport.
 
 Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
+
+
+## MORA Shell Control v1 — adaptive presentation profiles
+
+The shell is still one identity: **MORA**. The browser shell now supports MORA Light and MORA Dark as themes, plus the Classic XP, Tactical, Explorer and Sovereign visual presets. These presets select one accent/material character inside MORA; they are not separate product brands or independent component libraries.
+
+The previous single-palette/no-theme-switching statement describes the original fixed DAK palette and is superseded for the browser shell by the versioned adaptive shell-control contract. The semantic status roles remain fixed: success, warning, danger and information are not repurposed as decorative accent colours.
+
+The control engine is `ecosystem/mora/shell-control.js`. It resolves independent shell layers (theme, responsive layout, density, navigation, windowing, material and motion) in Auto, Hybrid and Manual modes. Hybrid mode supports a per-layer lock. System reduced-motion and reduced-transparency preferences take precedence over visual presets.
+
+The detailed user-facing and native-boundary specification is in `docs/MORA_SHELL_CONTROL.md`; the machine-readable configuration is `schemas/mora-shell-control.v1.schema.json`.
+
+The browser implementation changes only MORA's own presentation. It does not switch the host OS session, control the DAK kernel compositor, install services or alter drivers and hardware. Native shell replacement remains gated by DAK session, compositor, input/display, accessibility and capability services.

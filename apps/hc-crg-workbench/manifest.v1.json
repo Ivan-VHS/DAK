@@ -1,0 +1,28 @@
+{
+  "schema": "ivan-vhs.hc-crg.workbench-manifest.v1",
+  "version": 1,
+  "id": "hc-crg-workbench",
+  "name": "HC-CRG Research Workbench",
+  "summary": "Local navigation for voluntary governance, facility evidence and research contracts.",
+  "maturity": "specification_only",
+  "entrypoint": null,
+  "catalogue_registration": false,
+  "capabilities": [
+    "view_federation_contract",
+    "inspect_schema_and_example",
+    "review_evidence_provenance",
+    "view_research_maturity"
+  ],
+  "execution": {
+    "enabled": false,
+    "remote_calls": false,
+    "device_access": false,
+    "medical_actions": false
+  },
+  "data": {
+    "default": "local_only",
+    "participant_records": "not_ingested",
+    "personal_data_export": false
+  },
+  "operator_notice": "This manifest describes a proposed local evidence-navigation surface. It is not a runnable app or clinical workstation."
+}
