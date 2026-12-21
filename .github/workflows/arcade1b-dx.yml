@@ -1,0 +1,71 @@
+name: Arcade1B DX deterministic core
+
+on:
+  pull_request:
+    paths:
+      - "include/dak/arcade1b/**"
+      - "src/arcade1b.c"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/arcade1b-dx.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "include/dak/arcade1b/**"
+      - "src/arcade1b.c"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/arcade1b-dx.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-and-managed:
+    name: C11 engine + .NET 9 ABI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    steps:
+      - name: Check out DAK
+        uses: actions/checkout@v4
+
+      - name: Configure native deterministic core
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${RUNNER_OS}" == "Linux" ]]; then
+            cmake -S projects/arcade1b-dx/native -B build \
+              -DDAK_ARCADE1B_ENABLE_SANITIZERS=ON \
+              -DCMAKE_BUILD_TYPE=Debug
+          else
+            cmake -S projects/arcade1b-dx/native -B build \
+              -DDAK_ARCADE1B_ENABLE_SANITIZERS=OFF
+          fi
+
+      - name: Build native tests
+        run: cmake --build build --config Debug --parallel
+
+      - name: Run native deterministic and rollback tests
+        run: ctest --test-dir build --build-config Debug --output-on-failure
+
+      - name: Set up .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Verify C# ABI layout and task report contract
+        run: dotnet run --project projects/arcade1b-dx/contracts/Arcade1B.Contracts.csproj --configuration Release
+      - name: Upload managed ABI and roster evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade1b-dx-contract-report-${{ matrix.os }}
+          path: projects/arcade1b-dx/contracts/bin/Release/net9.0/arcade1b-run-report.json
+          if-no-files-found: warn

@@ -25,14 +25,15 @@
 #include <QTimer>
 #include <QTextStream>
 
-#ifndef DUCKOS_SOURCE_ROOT
-#define DUCKOS_SOURCE_ROOT "."
+#ifndef DAK_SOURCE_ROOT
+#define DAK_SOURCE_ROOT "."
 #endif
 
 namespace {
 QString discoverRoot(const QString &executablePath)
 {
-    const QString envRoot = qEnvironmentVariable("DUCKOS_ROOT");
+    QString envRoot = qEnvironmentVariable("DAK_ROOT");
+    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT");
     if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(envRoot).canonicalFilePath();
 
@@ -43,7 +44,7 @@ QString discoverRoot(const QString &executablePath)
             return candidate.canonicalPath();
         if (!candidate.cdUp()) break;
     }
-    const QString sourceRoot = QString::fromUtf8(DUCKOS_SOURCE_ROOT);
+    const QString sourceRoot = QString::fromUtf8(DAK_SOURCE_ROOT);
     if (QFileInfo(QDir(sourceRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(sourceRoot).canonicalFilePath();
     return {};

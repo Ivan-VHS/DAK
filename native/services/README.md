@@ -1,4 +1,4 @@
-# DuckOS core services
+# DAK core services
 
 The core components are implemented as a small Python 3.10+ user-space service
 package. Most services use the Python standard library only. The optional
@@ -17,27 +17,27 @@ Install DuckID once on the machine when provider-backed identity is needed:
 
 Run commands from the repository root:
 
-    PYTHONPATH=native/services python -m duckos_services status
-    PYTHONPATH=native/services python -m duckos_services identity status
-    PYTHONPATH=native/services python -m duckos_services identity whoami local
-    PYTHONPATH=native/services python -m duckos_services identity app list
-    PYTHONPATH=native/services python -m duckos_services identity whoami github
-    PYTHONPATH=native/services python -m duckos_services audio ports outputs
-    PYTHONPATH=native/services python -m duckos_services theme audit --name high-contrast
-    PYTHONPATH=native/services python -m duckos_services snapshot save --label "Before editing"
-    PYTHONPATH=native/services python -m duckos_services po search snapshot
-    PYTHONPATH=native/services python -m duckos_services shortcuts bind editor Ctrl+K po.open
-    PYTHONPATH=native/services python -m duckos_services shortcuts dispatch Ctrl+K --context editor
+    PYTHONPATH=native/services python -m dak_services status
+    PYTHONPATH=native/services python -m dak_services identity status
+    PYTHONPATH=native/services python -m dak_services identity whoami local
+    PYTHONPATH=native/services python -m dak_services identity app list
+    PYTHONPATH=native/services python -m dak_services identity whoami github
+    PYTHONPATH=native/services python -m dak_services audio ports outputs
+    PYTHONPATH=native/services python -m dak_services theme audit --name high-contrast
+    PYTHONPATH=native/services python -m dak_services snapshot save --label "Before editing"
+    PYTHONPATH=native/services python -m dak_services po search snapshot
+    PYTHONPATH=native/services python -m dak_services shortcuts bind editor Ctrl+K po.open
+    PYTHONPATH=native/services python -m dak_services shortcuts dispatch Ctrl+K --context editor
 
 To configure a non-interactive GitHub App identity, first create a GitHub App,
 install it on the selected repositories, and generate its private key. Then
 import it once into the OS credential manager:
 
-    duckos-services identity configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME/Downloads/duckid-app.private-key.pem"
+    python -m dak_services identity configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME/Downloads/duckid-app.private-key.pem"
 
 Alternatively use the user-attributed OAuth device flow:
 
-    duckos-services identity login github
+    python -m dak_services identity login github
 
 Initialize the independent local identity and register an app once:
 
@@ -45,7 +45,7 @@ Initialize the independent local identity and register an app once:
     python -m duckid.cli init --name "Ivan"
     python -m duckid.cli app register --name Mora --redirect-uri http://127.0.0.1:43123/callback --scope openid profile
 
-Native Duck applications can use either the in-memory local identity SDK or an external provider token bridge:
+Native DAK applications can use either the in-memory local identity SDK or an external provider token bridge:
 
     from duckos_services.identity import get_local_access_token, get_access_token
 
@@ -60,14 +60,14 @@ Run tests:
 
     make -C native services-test
 
-The default state directory is ~/.local/state/duckos; use the global
+The default state directory is ~/.local/state/dak (existing ~/.local/state/duckos is retained as an upgrade fallback); use the global
 --state-dir option to select another directory.
 
 ## Component boundaries
 
 - **Cockos** talks to PipeWire through pw-link. It lists ports and creates or
   removes graph links after validating both endpoints. Install PipeWire's command
-  line tools to use audio routing. Effects, a DSP host, and a DuckOS kernel audio
+  line tools to use audio routing. Effects, a DSP host, and a DAK kernel audio
   driver are not part of this first adapter.
 - **Kavun** calculates bounded logical-pixel rectangles for main/stack, columns,
   grid, and floating layouts. A compositor adapter must still apply those
@@ -100,12 +100,12 @@ session manager and compositor through stable adapters.
 Newsroom aggregates public RSS/Atom sources through a bounded, loopback-only
 HTTP API. It is a user-space service, not a kernel component.
 
-    PYTHONPATH=native/services python -m duckos_services news status
-    PYTHONPATH=native/services python -m duckos_services news refresh
-    PYTHONPATH=native/services python -m duckos_services news serve
+    PYTHONPATH=native/services python -m dak_services news status
+    PYTHONPATH=native/services python -m dak_services news refresh
+    PYTHONPATH=native/services python -m dak_services news serve
 
 The API uses trusted HTTPS feeds, host allow-lists, bounded request/response
-sizes, a five-minute refresh schedule, and an atomic cache under the DuckOS state
+sizes, a five-minute refresh schedule, and an atomic cache under the DAK state
 directory. It does not fetch client-supplied URLs, expose a generic proxy, or
 execute shell commands. Read docs/NEWSROOM.md for source attribution and API
 details.

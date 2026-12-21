@@ -1,0 +1,118 @@
+name: DAK nightly x86_64 QEMU matrix
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-nightly-qemu-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  boot-matrix:
+    name: QEMU Stage 1 (${{ matrix.vcpus }} vCPU, BIOS + UEFI)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        vcpus: [1, 2]
+    steps:
+      - name: Checkout DAK and pinned source dependencies
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install native build, image and emulator tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build binutils curl tar make xorriso \
+            qemu-system-x86 ovmf
+
+      - name: Build host contracts and run regression tests
+        run: |
+          cmake -S . -B build/host -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DDAK_BUILD_NATIVE_MORA=OFF
+          cmake --build build/host --parallel 2
+          ctest --test-dir build/host --output-on-failure \
+            --output-junit build/host/ctest-results.xml
+          python3 -m unittest tests/test_boot_manifest.py -v
+
+      - name: Build pinned x86_64 Stage 1 ISO
+        run: |
+          bash boot/build-iso.sh \
+            --work-dir build/dakos-boot \
+            --output build/Dak-Stage1-x86_64.iso
+
+      - name: Locate matching OVMF firmware pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f /usr/share/OVMF/OVMF_CODE_4M.fd && -f /usr/share/OVMF/OVMF_VARS_4M.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE_4M.fd
+            vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+          elif [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE.fd
+            vars=/usr/share/OVMF/OVMF_VARS.fd
+          else
+            echo "No matching OVMF CODE/VARS firmware pair was found" >&2
+            find /usr/share -iname '*OVMF*' -type f -print
+            exit 1
+          fi
+          echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
+          echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
+
+      - name: Run bounded BIOS and UEFI QEMU smoke checks
+        env:
+          DAK_BOOT_LOG_ASSERT: ${{ github.workspace }}/build/host/dak_boot_log_assert
+          QEMU_SMP: ${{ matrix.vcpus }}
+          QEMU_MEMORY_MB: "256"
+        run: |
+          bash boot/test-qemu.sh \
+            --iso build/Dak-Stage1-x86_64.iso \
+            --output-dir "build/qemu-vcpu-${{ matrix.vcpus }}" \
+            --ovmf-code "$OVMF_CODE_PATH" \
+            --ovmf-vars "$OVMF_VARS_PATH" \
+            --timeout-seconds 45
+
+      - name: Generate machine-readable boot evidence
+        if: success()
+        run: |
+          python3 scripts/write_boot_manifest.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --commit "$GITHUB_SHA" \
+            --ref "$GITHUB_REF" \
+            --architecture x86_64 \
+            --boot-modes bios,uefi \
+            --artifact build/Dak-Stage1-x86_64.iso \
+            --qemu-version "$(qemu-system-x86_64 --version | head -n 1)" \
+            --ovmf-code "$OVMF_CODE_PATH" \
+            --ovmf-vars "$OVMF_VARS_PATH" \
+            --log "build/qemu-vcpu-${{ matrix.vcpus }}/stage1-bios.serial.log" \
+            --log "build/qemu-vcpu-${{ matrix.vcpus }}/stage1-uefi.serial.log" \
+            --output "build/qemu-vcpu-${{ matrix.vcpus }}/build-manifest.json" \
+            --checksum-output "build/qemu-vcpu-${{ matrix.vcpus }}/SHA256SUMS.txt"
+
+      - name: Upload ISO, logs and evidence even after failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dak-nightly-x86_64-vcpu-${{ matrix.vcpus }}-${{ github.run_id }}
+          path: |
+            build/Dak-Stage1-x86_64.iso
+            build/Dak-Stage1-x86_64.iso.sha256
+            build/host/ctest-results.xml
+            build/qemu-vcpu-${{ matrix.vcpus }}/*.log
+            build/qemu-vcpu-${{ matrix.vcpus }}/*.json
+            build/qemu-vcpu-${{ matrix.vcpus }}/SHA256SUMS.txt
+          if-no-files-found: ignore
+          retention-days: 14
