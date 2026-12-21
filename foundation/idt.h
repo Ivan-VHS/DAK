@@ -11,7 +11,7 @@ extern "C" {
 #define DAK_X86_EXCEPTION_COUNT 32u
 #define DAK_IDT_INTERRUPT_GATE 0x8eu
 
-typedef struct dakos_idt_gate {
+typedef struct DAK_idt_gate {
     uint16_t offset_low;
     uint16_t selector;
     uint8_t ist;
@@ -19,26 +19,26 @@ typedef struct dakos_idt_gate {
     uint16_t offset_middle;
     uint32_t offset_high;
     uint32_t reserved;
-} dakos_idt_gate;
+} DAK_idt_gate;
 
-typedef enum dakos_idt_status {
+typedef enum DAK_idt_status {
     DAK_IDT_OK = 0,
     DAK_IDT_INVALID_ARGUMENT = -1,
     DAK_IDT_INVALID_HANDLER = -2,
     DAK_IDT_INVALID_SELECTOR = -3,
     DAK_IDT_INVALID_IST = -4
-} dakos_idt_status;
+} DAK_idt_status;
 
 /* Construct one 64-bit interrupt gate without executing privileged instructions. */
-dakos_idt_status dakos_idt_gate_set(
-    dakos_idt_gate *gate,
+DAK_idt_status DAK_idt_gate_set(
+    DAK_idt_gate *gate,
     uint64_t handler,
     uint16_t code_selector,
     uint8_t ist
 );
 
 /* Reassemble a gate target; intended for contract tests and diagnostics. */
-uint64_t dakos_idt_gate_target(const dakos_idt_gate *gate);
+uint64_t DAK_idt_gate_target(const DAK_idt_gate *gate);
 
 #ifdef __cplusplus
 }

@@ -1,12 +1,12 @@
 # Defensive security doctrine and BAV context taxonomy
 
-**Policy:** `dakos.bav.defense-context.v1`  
+**Policy:** `DAK.bav.defense-context.v1`  
 **Catalog:** [`security/defense-context.v1.tsv`](../security/defense-context.v1.tsv)  
 **Status:** context taxonomy is defined; full antivirus coverage is not implied.
 
 ## Purpose
 
-This policy carries three groups of user-supplied Russian-language terms into repository security governance and Dak BAV design:
+This policy carries three groups of user-supplied Russian-language terms into repository security governance and DAK BAV design:
 
 | Category ID | Context family | Terms |
 |---|---|---:|
@@ -41,9 +41,9 @@ A context match MUST NOT increase the malware risk score, set `blocked`, trigger
 9. **Fail safely.** Parser errors, timeouts, missing trust roots and unsupported formats produce `review` or `unknown`, never a fabricated `clear`.
 10. **Supply-chain integrity.** Pin dependencies and CI actions, generate an SBOM, review transitive dependencies, sign release artifacts and verify the signature before installation.
 
-## BAV integration boundary in Dak
+## BAV integration boundary in DAK
 
-The first BAV increment is a small Java context-classification library. It loads the TSV catalog, applies Unicode NFKC normalization, uses whole-phrase boundaries, rejects oversized input and returns category/term IDs only. It does not scan binaries, inspect process memory, verify signatures or detect malware.
+The BAV context-classification library has been consolidated into the Java 17 Beelzebub AV application. Its Context Review page reads explicitly selected local text/source files, loads the packaged TSV catalog, applies Unicode NFKC normalization and whole-phrase boundaries, rejects oversized input and returns category/term IDs only. It does not scan binaries, inspect process memory, verify signatures or detect malware.
 
 The full BAV architecture must keep these components separate:
 
@@ -54,11 +54,11 @@ The full BAV architecture must keep these components separate:
 - **Policy engine:** combines evidence without allowing context tags to become malware verdicts.
 - **Native response broker:** explicit, capability-scoped and auditable actions; no browser-shell privilege.
 
-Mora/Sentinel preferences are not OS enforcement. Native process isolation, file access control, driver trust and quarantine require a real Dak service and kernel/broker enforcement.
+Mora/Sentinel preferences are not OS enforcement. Native process isolation, file access control, driver trust and system-wide quarantine enforcement require a real DAK service and kernel/broker enforcement.
 
 ## Repository-specific application
 
-- **Dak:** BAV context tags are local metadata; Sentinel and the native security broker remain separate enforcement layers.
+- **DAK:** BAV context tags are local metadata; Sentinel and the native security broker remain separate enforcement layers.
 - **Reaper:** keep the 66-rule repository baseline intact; treat the catalog as text data and validate it as part of policy governance.
 - **OPlague:** driver/INF/ZIP/PE metadata is evidence, not an authorization to install or load a driver. The project remains read-only.
 - **Pytyliki:** hardware and source inspection stays advisory and bounded; no firmware flashing, device writes or privileged operations are added.
@@ -66,20 +66,15 @@ Mora/Sentinel preferences are not OS enforcement. Native process isolation, file
 
 ## Verification requirements
 
-The Java context module has a dependency-free self-test for all three categories, ordinary-text non-matches, whole-phrase boundaries and input-size limits. Run it from the repository root:
+The integrated Java context module has a dependency-free self-test for all three categories, ordinary-text non-matches, whole-phrase boundaries, input-size limits and classpath resource loading. Run the complete BAV test suite from the repository root:
 
 ```sh
-mkdir -p build/bav-context
-javac --release 17 -d build/bav-context \
-  bav/java/dakos/bav/context/ContextClassifier.java \
-  bav/java/dakos/bav/context/ContextClassifierSelfTest.java
-java -ea -cp build/bav-context dakos.bav.context.ContextClassifierSelfTest \
-  security/defense-context.v1.tsv
+./apps/beelzebub-av/test.sh
 ```
 
-This test validates the context classifier only. It is not a malware-detection benchmark, a sandbox certification or proof of full antivirus protection.
+The context self-test validates only descriptive tagging. The complete BAV self-test also exercises file-scanner and quarantine primitives; it is not a malware-detection benchmark, a sandbox certification or proof of full antivirus protection.
 
 
 ## Canonical location
 
-The shared context catalogue is maintained in Dak. Product repositories may keep local copies for their scanner workflow, but must preserve the same meaning: context terms are descriptive metadata, never malware signatures or standalone blocking evidence.
+The shared context catalogue is maintained in DAK. Product repositories may keep local copies for their scanner workflow, but must preserve the same meaning: context terms are descriptive metadata, never malware signatures or standalone blocking evidence.

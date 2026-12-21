@@ -887,7 +887,8 @@ void DesktopWindow::refreshContinuumContext()
     context.hardware_keyboard = hardwareKeyboard ? 1u : 0u;
     context.pointing_device = pointingDevice ? 1u : 0u;
     context.external_display = QGuiApplication::screens().size() > 1 ? 1u : 0u;
-    context.source_timestamp_ns = sourceTimestampNs;
+    context.source_timestamp_ns =
+        static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * UINT64_C(1000000);
 
     if (dak_global_state_publish_device(continuumStore_, &context) != DAK_CONTINUUM_OK) {
         continuumStatus_->setText(QStringLiteral("CONTINUUM / PUBLISH ERROR"));

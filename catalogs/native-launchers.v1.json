@@ -101,6 +101,27 @@
           "working_directory": "projects/ventusample"
         }
       }
+    },
+    {
+      "id": "kaskad-research-workbench",
+      "kind": "static-document",
+      "platforms": {
+        "unix": {
+          "program": "projects/kaskad/site/index.html",
+          "arguments": [],
+          "working_directory": "projects/kaskad"
+        },
+        "windows": {
+          "program": "projects/kaskad/site/index.html",
+          "arguments": [],
+          "working_directory": "projects/kaskad"
+        },
+        "macos": {
+          "program": "projects/kaskad/site/index.html",
+          "arguments": [],
+          "working_directory": "projects/kaskad"
+        }
+      }
     }
   ]
 }

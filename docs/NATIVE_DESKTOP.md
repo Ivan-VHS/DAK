@@ -26,6 +26,12 @@ Before launch, program and working directory must resolve to files/directories i
 
 These applications remain independent host processes. Dock/compositor integration, IPC, system-wide permissions and native DuckOS ABI services are not claimed yet.
 
+## Virtualization Lab
+
+The native catalog exposes a **Virtualization Lab** panel backed by the separately built `dak-vmctl` controller. It can launch QEMU x86-64 and ARM64 system guests, create or attach QCOW2 disks, and start Android AVDs through an installed Android Emulator runtime. The controller uses fixed argument vectors and does not invoke a shell interpreter.
+
+Build output includes both `duckos-desktop` and `dak-vmctl`. The controller is placed beside the desktop executable in the Windows portable tree. QEMU, QEMU image utilities, Android SDK and Android system images are not bundled; install them separately. See [Virtualization Lab v1](VIRTUALIZATION_LAB_V1.md) for installation and test-mode details.
+
 ## Build on Linux
 
 Requirements: CMake 3.21+, C++20 compiler and Qt 6.4+ Widgets.
@@ -65,3 +71,13 @@ The app registries contain 30 named Mora identities and 20 DAK base-suite specif
 The current kernel halts after the Stage 1 boot marker. It has no userspace ELF loader, address spaces, process creation, syscall ABI, service supervisor, filesystem-backed package layout, native input/display runtime or compositor. As a result, duckos-desktop currently runs as a normal native application on Linux/Windows host systems; it is not launched from the kernel after boot.
 
 The next kernel milestones are page tables and memory manager, exception/interrupt/timer runtime, scheduler/context switching, process and syscall ABI, filesystem/init/service manager, framebuffer/input/compositor, and only then a native desktop session started by DuckOS itself.
+
+
+## Native settings interchange
+
+SetupUP now exports and imports the native appearance/accessibility settings using the versioned `dak.native.preferences.v1` JSON contract. Imports are limited to 64 KiB, parsed as an object, checked for the supported contract/version and validated by the C11 preferences core before the dialog controls change. Import only stages values in the form; the user must still select Save. Export uses QSaveFile so an interrupted write does not replace the destination with a partial file.
+
+This slice ports the existing accent and reduced-motion settings only. It does not claim that the browser-only command palette, pinned-app actions, newsroom, Mora app services or mobile shell have all been ported.
+
+
+The native desktop also exposes a searchable command palette on Ctrl+K and from the toolbar. It searches the same native application catalog as the desktop grid and dispatches only through `openApplication`; unavailable historical entries remain informational and cannot execute a browser action or arbitrary command. The saved accent is applied to the native desktop on restart, and reduced-motion preferences disable Qt menu, combo-box and tooltip effects at startup.

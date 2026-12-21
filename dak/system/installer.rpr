@@ -3,6 +3,7 @@
 
 import "../kernel/memory.rpr" as memory
 import "../platform/targets.rpr" as targets
+import "./installer_frontends.rpr" as frontends
 
 # Target: [disk_id, architecture, disk_bytes, logical_sector_bytes, firmware_mode, consent].
 export craft target_valid(target) {
@@ -218,4 +219,29 @@ export craft commit_policy(state, consent, source, recovery_state, boot_state) {
         yield "reject-boot-unverified"
     }
     yield "commit-plan-only"
+}
+
+
+# The canonical system installer module exposes the same frontend and safety
+# gates consumed by the native text and graphical adapters.
+export craft frontend_supported(mode) {
+    yield frontends["frontend_supported"](mode)
+}
+
+export craft frontend_boot_admission(firmware, architecture, storage_backend_ready) {
+    yield frontends["boot_profile_allowed"](
+        firmware, architecture, storage_backend_ready
+    )
+}
+
+export craft frontend_destructive_admission(target_id, typed_confirmation,
+    consent, image_signature_verified, backup_verified, recovery_ready) {
+    yield frontends["destructive_admission"](
+        target_id, typed_confirmation, consent, image_signature_verified,
+        backup_verified, recovery_ready
+    )
+}
+
+export craft frontend_transaction_transition(current, next) {
+    yield frontends["transaction_transition"](current, next)
 }

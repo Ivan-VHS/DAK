@@ -1,4 +1,4 @@
-# DuckOS dependencies and build inputs
+# DAK dependencies and build inputs
 
 **Scope:** repository-owned boot foundation, host tests, native host desktop and ecosystem release tooling.
 
@@ -42,11 +42,11 @@ Do not use `git submodule update --remote` in a reproducible build. The `branch 
 | C11 host contracts | CMake 3.21+, C11 compiler, CTest | Builds the Boot Info, allocator, descriptor and invariant test targets |
 | Freestanding x86_64 Stage 1 ISO | Linux x86_64, GCC, GNU ld/binutils, readelf, curl, tar, sha256sum, xorriso, find, make | Uses the pinned Limine binary release; the kernel bridge is freestanding C11 plus owned x86_64 assembly |
 | BIOS/UEFI QEMU verification | `qemu-system-x86_64`, `timeout`; OVMF code and vars for UEFI | Runs the built image headlessly and checks serial boot markers |
-| Mora native host shell (optional) | C++17 compiler, CMake, Qt 6 Widgets 6.4+ | Host-native application; not a kernel compositor or DuckOS user process |
+| Mora native host shell (optional) | C++17 compiler, CMake, Qt 6 Widgets 6.4+ | Host-native application; not a kernel compositor or DAK user process |
 | Repository and Mora validation | Node.js 18+ (CI currently uses Node 22) | Executes the tracked Node test and contract tooling |
 | Ecosystem release orchestration | Git, CMake/CTest, GCC/G++, Node/npm and the tools required by the pinned peer projects | Builds and tests independent host workbenches before packaging source and notices |
 
-Some release validators and pinned peer workbenches have their own host-runtime requirements. Those tools are not part of the DuckOS kernel ABI or boot runtime. The kernel does not embed Python, Node.js, Qt or peer-repository runtimes.
+Some release validators and pinned peer workbenches have their own host-runtime requirements. Those tools are not part of the DAK kernel ABI or boot runtime. The kernel does not embed Python, Node.js, Qt or peer-repository runtimes.
 
 ## Reproducibility rules
 

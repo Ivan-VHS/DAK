@@ -2,16 +2,29 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
+#include "desktop_scene.h"
 
 #include <dak/continuum_state.h>
+#include <QDateTime>
+#include <cstdint>
 #include <QMainWindow>
+#include <QPointer>
 #include <QProcess>
+#include <QRect>
+#include <QSettings>
+#include <QVector>
 
+class QCheckBox;
 class QComboBox;
+class QDialog;
+class QFrame;
 class QGridLayout;
+class QHBoxLayout;
 class QLabel;
 class QLineEdit;
+class QToolButton;
 class QWidget;
+class MoraInnovationHub;
 
 class DesktopWindow final : public QMainWindow {
     Q_OBJECT
@@ -24,6 +37,18 @@ public:
     bool shellContractSatisfied() const;
 
 private:
+    struct ShellNotification {
+        QString title;
+        QString body;
+        QDateTime createdAt;
+        bool read = false;
+    };
+
+    struct ManagedWindow {
+        QPointer<QWidget> window;
+        QPointer<QToolButton> taskButton;
+    };
+
     void buildUi();
     void rebuildPinnedApps();
     void refreshContinuumContext();
@@ -47,6 +72,7 @@ private:
     QGridLayout *pinnedGrid_ = nullptr;
     QComboBox *workspaceSelector_ = nullptr;
     QLabel *clock_ = nullptr;
+    QLabel *date_ = nullptr;
     QLabel *status_ = nullptr;
     QLabel *continuumStatus_ = nullptr;
     QLabel *workspaceHeading_ = nullptr;
