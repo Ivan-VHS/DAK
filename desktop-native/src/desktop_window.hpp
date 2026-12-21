@@ -24,7 +24,7 @@ class QLabel;
 class QLineEdit;
 class QToolButton;
 class QWidget;
-class QResizeEvent;
+class MoraInnovationHub;
 
 class DesktopWindow final : public QMainWindow {
     Q_OBJECT
@@ -50,6 +50,7 @@ private:
     };
 
     void buildUi();
+    void openInnovationHub();
     void rebuildGrid();
     void showCommandPalette();
     void refreshContinuumContext();
@@ -90,9 +91,8 @@ private:
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
-    QSettings settings_;
-
-    uint32_t gridColumns_ = 3u;
+    MoraInnovationHub *innovationHub_ = nullptr; // Owned by this QMainWindow.
+    uint32_t gridColumns_ = 4u;
     QString layoutLabel_ = QStringLiteral("DESKTOP");
     int currentWorkspace_ = 0;
     bool reducedMotion_ = false;

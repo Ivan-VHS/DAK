@@ -190,21 +190,30 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-desktop-scene STATIC
-    ../foundation/desktop_scene.c
-    ../foundation/desktop_scene.h
+
+# Shared, bounded C11 policy core for Mora's experimental innovation panels.
+add_library(dak-mora-innovation-core STATIC
+    ../native/mora/innovation_core.c
+    ../native/mora/innovation_core.h
 )
-target_include_directories(dak-desktop-scene PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../foundation")
-set_target_properties(dak-desktop-scene PROPERTIES
+target_include_directories(dak-mora-innovation-core PUBLIC ../native/mora)
+set_target_properties(dak-mora-innovation-core PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak-desktop-scene PRIVATE /W4 /sdl)
+    target_compile_options(dak-mora-innovation-core PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak-desktop-scene PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-mora-innovation-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
+
+add_library(dak-mora-chrono-vault STATIC
+    src/chrono_vault.cpp
+    src/chrono_vault.hpp
+)
+target_include_directories(dak-mora-chrono-vault PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(dak-mora-chrono-vault PUBLIC dak-mora-innovation-core Qt6::Core)
 
 add_executable(duckos-desktop WIN32
     ../foundation/desktop_preferences.c
@@ -212,12 +221,9 @@ add_executable(duckos-desktop WIN32
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
-    src/blackline_shell.cpp
-    src/blackline_shell.hpp
-    src/blackline_shell_helpers.hpp
-    src/blackline_shell_pages.cpp
-    src/blackline_shell_modules.cpp
-    src/blackline_shell_services.cpp
+    src/innovation_hub.cpp
+    src/innovation_hub.hpp
+    src/chrono_vault.hpp
     src/native_apps.cpp
     src/native_apps.hpp
     src/mora_v3_panels.cpp
@@ -231,6 +237,7 @@ target_link_libraries(duckos-desktop PRIVATE
     duckos-desktop-core dak-file-workbench dak-repository-path-policy
     Qt6::Widgets Qt6::Concurrent
 )
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-mora-innovation-core dak-mora-chrono-vault Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -245,9 +252,18 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-repository-path-policy-tests tests/test_repository_path_policy.c)
-    target_link_libraries(dak-repository-path-policy-tests PRIVATE dak-repository-path-policy)
-    add_test(NAME native-repository-path-policy COMMAND dak-repository-path-policy-tests)
+    add_executable(dak-mora-innovation-core-tests tests/test_mora_innovation_core.c)
+    target_link_libraries(dak-mora-innovation-core-tests PRIVATE dak-mora-innovation-core)
+    if(MSVC)
+        target_compile_options(dak-mora-innovation-core-tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak-mora-innovation-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME mora-innovation-core COMMAND dak-mora-innovation-core-tests)
+
+    add_executable(dak-chrono-vault-tests tests/test_chrono_vault.cpp)
+    target_link_libraries(dak-chrono-vault-tests PRIVATE dak-mora-chrono-vault Qt6::Core)
+    add_test(NAME mora-chrono-vault COMMAND dak-chrono-vault-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)

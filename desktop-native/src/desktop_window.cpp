@@ -1,6 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
-#include "mora_theme_contract.h"
+#include "innovation_hub.hpp"
 
 #include "desktop_scene.h"
 
@@ -251,52 +251,19 @@ void DesktopWindow::buildUi()
         connect(button, &QToolButton::clicked, this, [this, id] { openApplication(id); });
         dockRow->addWidget(button);
     };
-    addPinned(QStringLiteral("Файлы"), QStringLiteral("files"));
-    addPinned(QStringLiteral("Заметки"), QStringLiteral("notes"));
-    addPinned(QStringLiteral("Калькулятор"), QStringLiteral("calculator"));
-
-    auto *taskHost = new QWidget(dock_);
-    auto *taskHostLayout = new QHBoxLayout(taskHost);
-    taskHostLayout->setContentsMargins(0, 0, 0, 0);
-    taskHostLayout->setSpacing(6);
-    taskLayout_ = taskHostLayout;
-    dockRow->addWidget(taskHost, 1);
-
-    auto *workspaceDivider = new QFrame(dock_);
-    workspaceDivider->setObjectName(QStringLiteral("dockSeparator"));
-    dockRow->addWidget(workspaceDivider);
-    for (int index = 0; index < 4; ++index) {
-        auto *button = dockButton(QString::number(index + 1),
-            QStringLiteral("Рабочее пространство %1").arg(index + 1), dock_,
-            QStringLiteral("workspaceButton"));
-        button->setCheckable(true);
-        button->setFixedWidth(34);
-        workspaceButtons_[index] = button;
-        connect(button, &QToolButton::clicked, this, [this, index] { switchWorkspace(index); });
-        dockRow->addWidget(button);
-    }
-
-    auto *trayDivider = new QFrame(dock_);
-    trayDivider->setObjectName(QStringLiteral("dockSeparator"));
-    dockRow->addWidget(trayDivider);
-
-    auto *quickButton = dockButton(QStringLiteral("◇"), QStringLiteral("Быстрые настройки и управление окнами"), dock_,
-        QStringLiteral("dockUtility"));
-    notificationButton_ = dockButton(QStringLiteral("◉"), QStringLiteral("Центр уведомлений оболочки"), dock_,
-        QStringLiteral("dockUtility"));
-    auto *calendarButton = dockButton(QStringLiteral("▦"), QStringLiteral("Календарь"), dock_,
-        QStringLiteral("dockUtility"));
-    auto *systemButton = dockButton(QStringLiteral("⚙"), QStringLiteral("Состояние системы"), dock_,
-        QStringLiteral("dockUtility"));
-    for (QToolButton *button : {quickButton, notificationButton_, calendarButton, systemButton}) {
-        button->setFixedSize(42, 48);
-        dockRow->addWidget(button);
-    }
-    connect(quickButton, &QToolButton::clicked, this, &DesktopWindow::showQuickSettings);
-    connect(notificationButton_, &QToolButton::clicked, this, &DesktopWindow::showNotifications);
-    connect(calendarButton, &QToolButton::clicked, this, &DesktopWindow::showCalendar);
-    connect(systemButton, &QToolButton::clicked, this, &DesktopWindow::showSystemOverview);
-    layout->addWidget(dock_);
+    addDockButton(QStringLiteral("Files"), QStringLiteral("files"));
+    addDockButton(QStringLiteral("Notes"), QStringLiteral("notes"));
+    addDockButton(QStringLiteral("Calculator"), QStringLiteral("calculator"));
+    addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
+    addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
+    addDockButton(QStringLiteral("GPU / NPU"), QStringLiteral("hardware-monitor"));
+    addDockButton(QStringLiteral("Drivers"), QStringLiteral("driver-manager"));
+    addDockButton(QStringLiteral("Gamepad"), QStringLiteral("gamepad-hardware"));
+    addDockButton(QStringLiteral("Audio"), QStringLiteral("audio-routing"));
+    addDockButton(QStringLiteral("Local AI"), QStringLiteral("ai-inference"));
+    addDockButton(QStringLiteral("Mora Lab"), QStringLiteral("mora-innovation-hub"));
+    dock->addStretch();
+    layout->addLayout(dock);
 
     setCentralWidget(root);
     updateWorkspaceButtons();
@@ -324,7 +291,9 @@ void DesktopWindow::buildUi()
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
     const auto focusStart = [this] { showStartMenu(); };
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(commandPalette, &QShortcut::activated, this, focusStart);
+    connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    auto *innovationHub = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M), this);
+    connect(innovationHub, &QShortcut::activated, this, &DesktopWindow::openInnovationHub);
     auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
     connect(commandPaletteSpace, &QShortcut::activated, this, focusStart);
     auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
@@ -523,6 +492,10 @@ void DesktopWindow::openControlCenter()
 
 void DesktopWindow::openApplication(const QString &id)
 {
+    if (id == QStringLiteral("mora-innovation-hub")) {
+        openInnovationHub();
+        return;
+    }
     const ApplicationInfo *application = catalog_.find(id);
     if (!application) return;
     if (application->launchKind == QStringLiteral("browser-pwa")) {
@@ -560,6 +533,14 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     showApplicationInfo(*application);
+}
+
+void DesktopWindow::openInnovationHub()
+{
+    if (!innovationHub_) innovationHub_ = new MoraInnovationHub(this);
+    innovationHub_->showNormal();
+    innovationHub_->raise();
+    innovationHub_->activateWindow();
 }
 
 void DesktopWindow::launchProcess(const ApplicationInfo &application)
