@@ -1,0 +1,18 @@
+{
+  "schema": "ivhs.migration-registry.v1",
+  "version": 1,
+  "review": {
+    "status": "pending",
+    "catalog_fingerprint": null,
+    "migrations_fingerprint": null,
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "notes": "The initial functional-migration inventory has not yet been reviewed. Do not treat the empty migrations array as proof that no migration is pending."
+  },
+  "policy": {
+    "one_canonical_owner_per_feature": true,
+    "verified_requires_full_commit_and_test_evidence": true,
+    "old_implementation_removal_requires_all_consumers_migrated": true
+  },
+  "migrations": []
+}

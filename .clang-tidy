@@ -1,0 +1,9 @@
+Checks: >
+  -*,
+  clang-analyzer-core.*,
+  clang-analyzer-unix.*,
+  bugprone-sizeof-expression,
+  bugprone-suspicious-memset-usage
+WarningsAsErrors: 'clang-analyzer-*'
+HeaderFilterRegex: '^(foundation|kernel)/'
+FormatStyle: none

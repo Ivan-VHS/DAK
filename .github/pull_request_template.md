@@ -1,56 +1,69 @@
-## User outcome
+## DAK change dossier
 
-What does a user or maintainer need to accomplish, and what observable result does this PR deliver?
+**Branch family:** `boot/<area>-<change>` / `kernel/<arch>-<mechanism>` / `policy/<service>-<contract>` / `desktop/<surface>-<change>` / `release/<target>-<artifact>`
 
-## Scope and ownership
+**Change class:** boot-chain / kernel mechanism / system ABI / Reaper policy / service / desktop-app / image-release / cross-repository adoption  
+**Risk:** documentation-only / unprivileged / boot-critical / privileged / ABI-or-disk-format  
+**Primary tree layer:** 
 
-- **Affected surface:** boot/kernel, Reaper contracts, native desktop, application, reference preview, build/release, federation, documentation, or other.
-- **Smallest coherent change:** describe what is added, changed or removed and why this boundary is sufficient.
-- **Owning repository/module:** identify the source of truth and any consumers.
-- **Related work:** link issues, PRs and cross-repository contracts; state merge order for dependent changes.
+### 1. User or system outcome
+What observable system capability, safety property or user task changes?
 
-## Architecture and compatibility
+### 2. Ownership and dependency path
+- Affected paths and owning subsystem:
+- Reaper policy surface:
+- Pytyliki mechanism surface:
+- Cross-repository contracts and exact merge order:
+- Why this change is one independently reviewable slice:
 
-- [ ] New DAK-owned system/application behavior uses Reaper as the native language, or the reason for an existing low-level/platform-specific implementation is documented.
-- [ ] Boot, kernel, ABI, DABI64, application manifest and runtime boundaries are explicit where affected.
-- [ ] Public contracts are additive or versioned; compatibility effects are described.
-- [ ] No implementation is duplicated in a second layer without a documented ownership boundary.
-- [ ] Planned, prototype, host-side, reference-preview and implemented capabilities are clearly distinguished.
+### 3. System boundary
+- [ ] Kernel, host desktop, user-space service and application responsibilities remain distinct.
+- [ ] Privileged operations and capability grants are explicit.
+- [ ] Boot protocol, Boot Info, memory map, DABI64, syscall, storage or manifest effects are versioned where affected.
+- [ ] No policy declaration is presented as native enforcement.
+- [ ] Existing duckos/ compatibility paths are migrated only with parity evidence.
 
-## User experience (when applicable)
+### 4. Failure, safety and recovery
+Failure states, bounds, cancellation, rollback, boot recovery and data-preservation behavior:
 
-- [ ] The entry point is organized around the user's intent, object and expected outcome.
-- [ ] Duplicate routes to the same operation are consolidated or justified as accessible shortcuts to one canonical behavior.
-- [ ] Expert controls remain available through progressive disclosure.
-- [ ] Keyboard access, visible focus, labels, contrast, localization and responsive behavior are checked.
-- [ ] Context adaptation does not silently change permissions or action semantics.
+### 5. Evidence matrix
+| Claim | Target/profile | Command or artifact | Result | Link |
+|---|---|---|---|---|
+| Build | | | | |
+| Boot/emulation | | | | |
+| ABI/contract | | | | |
+| Negative/failure path | | | | |
 
-## Safety, permissions and resources
+- [ ] QEMU/target evidence is named precisely; build success is not boot success.
+- [ ] Hardware-only behavior is marked untested unless actually observed.
+- [ ] Tests cover malformed external input and resource bounds.
+- [ ] Docs, manifests and release claims match the implementation.
 
-- [ ] Privileged actions, hardware/device access and external side effects are explicit.
-- [ ] Driver installation/loading, firmware changes, destructive operations and host mutation are never implicit.
-- [ ] Inputs, memory, time, concurrency and artifact sizes are bounded where relevant.
-- [ ] Offline/read-only behavior and external network dependencies are stated.
-- [ ] Cancellation, rollback or recovery behavior is documented where applicable.
+### 6. Rollout and merge
+- Required parent PRs:
+- Migration/recovery sequence:
+- Exact head-SHA checks and independent approvals required:
+- [ ] No direct push, force-push or branch-protection bypass.
+- [ ] Workflow permissions are least-privilege.
 
-## Verification and evidence
+### 7. Honest status
+Implemented / partial / prototype / planned / not tested, with limitations and exact commands.
 
-List exact commands and link the relevant CI runs or artifacts. Mark anything not run as pending; do not imply that CI passed before it has.
+## Design & UX review (required when a user-facing surface changes)
 
-- [ ] Reaper syntax, type/effect, IR/Span, ABI or runtime checks pass where affected.
-- [ ] Native build, unit, integration and regression checks pass for affected components.
-- [ ] Negative, boundary and failure-path behavior is tested.
-- [ ] Cross-repository contracts and compatibility checks pass where affected.
-- [ ] Documentation, examples and release claims match the verified implementation.
+**Design impact:** (choose `UI` or `None`)  
+**Surface(s) / affected screen(s):**  
+**Evidence (screenshots, recording, test output, or justified N/A):**  
 
-## Delivery and recovery
+<!-- DESIGN_REVIEW_CHECKLIST:START -->
+- [ ] **DR-01 Contrast and semantic color:** text, controls, overlays and status cues remain legible.
+- [ ] **DR-02 Visual hierarchy and noise:** composition is clear; palette, tags and translucency stay controlled.
+- [ ] **DR-03 Typography and localization:** glyphs, wrapping, numeric alignment, long content and 200% zoom are checked.
+- [ ] **DR-04 Interaction and accessibility:** real controls, visible focus, keyboard order/shortcuts and 44×44 pt touch targets are checked where applicable.
+- [ ] **DR-05 Product states and recovery:** loading, empty, error, disabled and success states plus safe retry/undo are covered.
+- [ ] **DR-06 Motion:** Reduce Motion is respected and animation never blocks input.
+- [ ] **DR-07 Responsive and performance:** supported compact/wide layouts, 16:9 4K/1080p, DPI scaling and long-content behavior are checked.
+- [ ] **DR-08 Evidence and trust:** screenshots/tests or justified N/A are supplied; privacy, fallback and content provenance are checked.
+<!-- DESIGN_REVIEW_CHECKLIST:END -->
 
-- [ ] No direct push or force-push to `main`.
-- [ ] Workflow permissions are least-privilege; jobs have bounded time and resource budgets.
-- [ ] The PR is a single independently reviewable change.
-- [ ] The exact head SHA has complete required checks and independent human approval before merge.
-- [ ] Rollback, migration or recovery steps are recorded.
-
-## Honest implementation status
-
-State what is **implemented and verified**, what is **partially implemented**, what remains **planned**, and what could not be tested. List known limitations explicitly.
+See [DESIGN_REVIEW.md](../DESIGN_REVIEW.md) for the complete criteria, matrix and review protocol. For non-UI changes, set Design impact to `None` and explain briefly if the changed paths look like UI sources.

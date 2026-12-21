@@ -1,0 +1,1038 @@
+#include <QAbstractItemView>
+#include "native_apps.hpp"
+#include "mora_v3_panels.hpp"
+#include "native_hardware_panels.hpp"
+#include "file_workbench.hpp"
+#include "game_catalog.hpp"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QDesktopServices>
+#include <QFrame>
+#include <QGridLayout>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QDir>
+#include <QDoubleSpinBox>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QFileSystemModel>
+#include <QFont>
+#include <QFormLayout>
+#include <QLabel>
+#include <QListWidget>
+#include <QLineEdit>
+#include <QHBoxLayout>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonParseError>
+#include <QJsonObject>
+#include <QSaveFile>
+#include <QScrollArea>
+#include <QRegularExpression>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QProcess>
+#include <QPushButton>
+#include <QSettings>
+#include <QSpinBox>
+#include <QStandardPaths>
+#include <QSysInfo>
+#include <QTabWidget>
+#include <QStringList>
+#include <QTimer>
+#include <QUrl>
+#include <QTreeView>
+#include <QVBoxLayout>
+
+namespace {
+QString appDataDirectory()
+{
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(path);
+    return path;
+}
+
+QDialog *makeDialog(const QString &title, QWidget *parent)
+{
+    auto *dialog = new QDialog(parent);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(title);
+    dialog->resize(680, 460);
+    return dialog;
+}
+}
+
+void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
+                      const QString &repositoryRoot, QWidget *parent)
+{
+    if (MoraV3Panels::open(action, appId, appName, parent)) return;
+    if (action == QStringLiteral("gaming-center")) {
+        showGamingCenter(parent);
+    } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
+        || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")
+        || action == QStringLiteral("app-catalog")) {
+        showSystemOverview(parent);
+    } else if (action == QStringLiteral("settings")) {
+        showSettings(parent);
+    } else if (action == QStringLiteral("file-manager")) {
+        showFileManager(parent);
+    } else if (action == QStringLiteral("executable-inspector")) {
+        showExecutableInspector(parent);
+    } else if (action == QStringLiteral("archive-inspector")) {
+        showFileInspector(parent, false);
+    } else if (action == QStringLiteral("file-verifier")) {
+        showFileInspector(parent, true);
+    } else if (action == QStringLiteral("application-forge")) {
+        showApplicationForge(parent);
+    } else if (action == QStringLiteral("notes")) {
+        showNotes(appId, appName, parent);
+    } else if (action == QStringLiteral("local-collection")) {
+        showLocalCollection(appId, appName, parent);
+    } else if (action == QStringLiteral("calculator")) {
+        showCalculator(parent);
+    } else if (action == QStringLiteral("clock")) {
+        auto *dialog = makeDialog(QStringLiteral("DAK Clock"), parent);
+        auto *layout = new QVBoxLayout(dialog);
+        auto *time = new QLabel(dialog);
+        time->setAlignment(Qt::AlignCenter);
+        time->setWordWrap(true);
+        QFont clockFont = time->font();
+        clockFont.setPixelSize(64);
+        clockFont.setWeight(QFont::Bold);
+        time->setFont(clockFont);
+        time->setStyleSheet(QStringLiteral("color:#ffd400;"));
+        layout->addWidget(time);
+        auto *timer = new QTimer(dialog);
+        QObject::connect(timer, &QTimer::timeout, dialog, [time] {
+            time->setText(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss\ndd MMMM yyyy")));
+        });
+        timer->start(1000);
+        time->setText(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss\ndd MMMM yyyy")));
+        dialog->show();
+    } else if (action == QStringLiteral("rhythm-profile")) {
+        showRhythmProfile(parent);
+    } else if (action == QStringLiteral("hardware-monitor")
+        || action == QStringLiteral("driver-manager")
+        || action == QStringLiteral("gamepad-hardware")
+        || action == QStringLiteral("audio-routing")
+        || action == QStringLiteral("ai-inference")) {
+        auto *dialog = makeDialog(appName, parent);
+        dialog->resize(980, 680);
+        auto *layout = new QVBoxLayout(dialog);
+        QWidget *panel = createNativeHardwarePanel(action, dialog);
+        if (panel == nullptr) {
+            dialog->deleteLater();
+            QMessageBox::warning(parent, appName,
+                QStringLiteral("The native hardware panel could not be created."));
+            return;
+        }
+        layout->addWidget(panel);
+        dialog->show();
+    } else {
+        QMessageBox::information(parent, appName,
+            QStringLiteral("%1 is present in the historical application catalogue, but its native application service has not been ported yet.\n\nThe native shell does not open a browser or pretend a prototype is a finished application.").arg(appName));
+    }
+}
+
+
+void NativeApps::showLocalCollection(const QString &appId, const QString &title, QWidget *parent)
+{
+    static const QRegularExpression safeId(QStringLiteral("^[a-z0-9-]{1,64}$"));
+    if (!safeId.match(appId).hasMatch()) {
+        QMessageBox::warning(parent, QStringLiteral("DAK"), QStringLiteral("Invalid local application identifier."));
+        return;
+    }
+
+    auto *dialog = makeDialog(title, parent);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *list = new QListWidget(dialog);
+    list->setSelectionMode(QAbstractItemView::SingleSelection);
+
+    const QString fileName = QDir(appDataDirectory()).filePath(appId + QStringLiteral(".json"));
+    QFile input(fileName);
+    if (input.open(QIODevice::ReadOnly)) {
+        if (input.size() > 1024 * 1024) {
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Local collection is larger than the 1 MiB safety limit."));
+        } else {
+            QJsonParseError parseError;
+            const QJsonDocument document = QJsonDocument::fromJson(input.readAll(), &parseError);
+            if (parseError.error == QJsonParseError::NoError && document.isArray()) {
+                const QJsonArray entries = document.array();
+                const qsizetype count = qMin<qsizetype>(entries.size(), 500);
+                for (qsizetype index = 0; index < count; ++index) {
+                    const QJsonValue entry = entries.at(index);
+                    if (entry.isString() && entry.toString().size() <= 2000)
+                        list->addItem(entry.toString());
+                }
+            } else {
+                QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Local data is invalid JSON and was not loaded."));
+            }
+        }
+    }
+
+    auto *editor = new QLineEdit(dialog);
+    editor->setMaxLength(2000);
+    editor->setPlaceholderText(QStringLiteral("Новая запись…"));
+    auto *add = new QPushButton(QStringLiteral("Добавить"), dialog);
+    auto *remove = new QPushButton(QStringLiteral("Удалить выбранное"), dialog);
+    auto *save = new QPushButton(QStringLiteral("Сохранить"), dialog);
+
+    const auto persist = [list, fileName, dialog] {
+        if (list->count() > 500) {
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Collection is limited to 500 entries."));
+            return;
+        }
+        QJsonArray entries;
+        for (int index = 0; index < list->count(); ++index)
+            entries.append(list->item(index)->text());
+        QSaveFile output(fileName);
+        if (!output.open(QIODevice::WriteOnly)) {
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), output.errorString());
+            return;
+        }
+        const QByteArray payload = QJsonDocument(entries).toJson(QJsonDocument::Compact);
+        if (output.write(payload) != payload.size() || !output.commit()) {
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), output.errorString());
+            return;
+        }
+        QMessageBox::information(dialog, QStringLiteral("DAK"), QStringLiteral("Сохранено локально."));
+    };
+
+    const auto addEntry = [editor, list, dialog] {
+        const QString value = editor->text().trimmed();
+        if (value.isEmpty()) return;
+        if (list->count() >= 500) {
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), QStringLiteral("Collection is limited to 500 entries."));
+            return;
+        }
+        list->addItem(value);
+        editor->clear();
+        list->setCurrentRow(list->count() - 1);
+    };
+
+    QObject::connect(add, &QPushButton::clicked, dialog, addEntry);
+    QObject::connect(editor, &QLineEdit::returnPressed, dialog, addEntry);
+    QObject::connect(remove, &QPushButton::clicked, dialog, [list] {
+        delete list->takeItem(list->currentRow());
+    });
+    QObject::connect(save, &QPushButton::clicked, dialog, persist);
+
+    auto *row = new QHBoxLayout;
+    row->addWidget(editor, 1);
+    row->addWidget(add);
+    layout->addWidget(list, 1);
+    layout->addLayout(row);
+    layout->addWidget(remove);
+    layout->addWidget(save);
+    dialog->show();
+}
+
+void NativeApps::showNotes(const QString &appId, const QString &title, QWidget *parent)
+{
+    auto *dialog = makeDialog(title, parent);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *editor = new QPlainTextEdit(dialog);
+    editor->setPlaceholderText(QStringLiteral("Записи хранятся локально в профиле пользователя."));
+    const QString fileName = QDir(appDataDirectory()).filePath(appId + QStringLiteral(".txt"));
+    QFile file(fileName);
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) editor->setPlainText(QString::fromUtf8(file.readAll()));
+    layout->addWidget(editor);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Close, dialog);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [editor, fileName, dialog] {
+        QFile output(fileName);
+        if (!output.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
+            QMessageBox::warning(dialog, QStringLiteral("DAK"), output.errorString());
+            return;
+        }
+        output.write(editor->toPlainText().toUtf8());
+        QMessageBox::information(dialog, QStringLiteral("DAK"), QStringLiteral("Сохранено локально."));
+    });
+    layout->addWidget(buttons);
+    dialog->show();
+}
+
+void NativeApps::showSettings(QWidget *parent)
+{
+    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+    auto *dialog = makeDialog(QStringLiteral("SetupUP · Native settings"), parent);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *form = new QFormLayout;
+    auto *accent = new QComboBox(dialog);
+    accent->addItem(QStringLiteral("Imperial Gold"), QStringLiteral("#ffd400"));
+    accent->addItem(QStringLiteral("Soft Gold"), QStringLiteral("#e7bd26"));
+    accent->addItem(QStringLiteral("White"), QStringLiteral("#f3f3f3"));
+    const QString savedAccent = settings.value(QStringLiteral("appearance/accent"), QStringLiteral("#ffd400")).toString();
+    const int current = accent->findData(savedAccent);
+    accent->setCurrentIndex(current >= 0 ? current : 0);
+
+    auto *reducedMotion = new QCheckBox(QStringLiteral("Уменьшить анимацию"), dialog);
+    reducedMotion->setChecked(settings.value(QStringLiteral("appearance/reduced-motion"), false).toBool());
+    form->addRow(QStringLiteral("Акцент оболочки"), accent);
+    form->addRow(QStringLiteral("Доступность"), reducedMotion);
+    layout->addLayout(form);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Close, dialog);
+    auto *importButton = buttons->addButton(QStringLiteral("Импорт…"), QDialogButtonBox::ActionRole);
+    auto *exportButton = buttons->addButton(QStringLiteral("Экспорт…"), QDialogButtonBox::ActionRole);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+
+    QObject::connect(exportButton, &QPushButton::clicked, dialog,
+        [accent, reducedMotion, dialog] {
+            const QString path = QFileDialog::getSaveFileName(
+                dialog, QStringLiteral("Экспорт настроек DAK"),
+                QStringLiteral("dak-native-preferences.json"),
+                QStringLiteral("JSON (*.json)"));
+            if (path.isEmpty()) return;
+
+            QJsonObject document;
+            document.insert(QStringLiteral("contract"), QStringLiteral("dak.native.preferences.v1"));
+            document.insert(QStringLiteral("version"), 1);
+            document.insert(QStringLiteral("accent"), accent->currentIndex());
+            document.insert(QStringLiteral("reducedMotion"), reducedMotion->isChecked());
+            const QByteArray payload = QJsonDocument(document).toJson(QJsonDocument::Indented);
+            if (payload.size() > 64 * 1024) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Экспорт отклонён: размер настроек превышает 64 КиБ."));
+                return;
+            }
+
+            QSaveFile output(path);
+            if (!output.open(QIODevice::WriteOnly)
+                || output.write(payload) != payload.size()
+                || !output.commit()) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Не удалось сохранить настройки: %1").arg(output.errorString()));
+                return;
+            }
+            QMessageBox::information(dialog, QStringLiteral("SetupUP"),
+                QStringLiteral("Резервная копия настроек создана."));
+        });
+
+    QObject::connect(importButton, &QPushButton::clicked, dialog,
+        [accent, reducedMotion, dialog] {
+            const QString path = QFileDialog::getOpenFileName(
+                dialog, QStringLiteral("Импорт настроек DAK"), QDir::homePath(),
+                QStringLiteral("JSON (*.json)"));
+            if (path.isEmpty()) return;
+
+            QFile input(path);
+            if (!input.open(QIODevice::ReadOnly) || input.size() > 64 * 1024) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: файл недоступен или превышает 64 КиБ."));
+                return;
+            }
+
+            QJsonParseError parseError;
+            const QJsonDocument parsed = QJsonDocument::fromJson(input.readAll(), &parseError);
+            if (parseError.error != QJsonParseError::NoError || !parsed.isObject()) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: некорректный JSON."));
+                return;
+            }
+
+            const QJsonObject object = parsed.object();
+            const QJsonValue versionValue = object.value(QStringLiteral("version"));
+            const QJsonValue accentValue = object.value(QStringLiteral("accent"));
+            const QJsonValue motionValue = object.value(QStringLiteral("reducedMotion"));
+            if (object.value(QStringLiteral("contract")).toString()
+                    != QStringLiteral("dak.native.preferences.v1")
+                || !versionValue.isDouble() || versionValue.toInt(-1) != 1
+                || !accentValue.isDouble() || accentValue.toInt(-1) < 0
+                || accentValue.toInt(-1) > 2
+                || accentValue.toDouble() != static_cast<double>(accentValue.toInt(-1))
+                || !motionValue.isBool()) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: версия или значения не поддерживаются."));
+                return;
+            }
+
+            dak_desktop_preferences_v1 preferences{};
+            dak_desktop_preferences_default(&preferences);
+            preferences.accent = static_cast<uint32_t>(accentValue.toInt());
+            preferences.flags = motionValue.toBool()
+                ? static_cast<uint32_t>(DAK_DESKTOP_PREF_REDUCED_MOTION) : 0u;
+            if (!dak_desktop_preferences_validate(&preferences)) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: запись настроек не прошла проверку."));
+                return;
+            }
+
+            accent->setCurrentIndex(static_cast<int>(preferences.accent));
+            reducedMotion->setChecked(
+                (preferences.flags & DAK_DESKTOP_PREF_REDUCED_MOTION) != 0u);
+            QMessageBox::information(dialog, QStringLiteral("SetupUP"),
+                QStringLiteral("Настройки загружены в форму. Нажмите «Сохранить», чтобы применить их."));
+        });
+
+    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog,
+        [accent, reducedMotion, dialog] {
+            dak_desktop_preferences_v1 preferences{};
+            dak_desktop_preferences_default(&preferences);
+            preferences.accent = static_cast<uint32_t>(accent->currentIndex());
+            preferences.flags = reducedMotion->isChecked()
+                ? static_cast<uint32_t>(DAK_DESKTOP_PREF_REDUCED_MOTION) : 0u;
+            if (!dak_desktop_preferences_validate(&preferences)) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Настройки отклонены: недопустимое значение."));
+                return;
+            }
+
+            QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+            output.setValue(QStringLiteral("appearance/accent"), accent->currentData().toString());
+            output.setValue(QStringLiteral("appearance/reduced-motion"),
+                            (preferences.flags & DAK_DESKTOP_PREF_REDUCED_MOTION) != 0u);
+            output.setValue(QStringLiteral("appearance/schema-version"),
+                            static_cast<int>(preferences.version));
+            QMessageBox::information(dialog, QStringLiteral("SetupUP"),
+                QStringLiteral("Настройки сохранены в профиле этого пользователя. Перезапусти оболочку, чтобы обновить акцент."));
+        });
+
+    layout->addWidget(buttons);
+    dialog->show();
+}
+
+void NativeApps::showFileManager(QWidget *parent)
+{
+    DakFileWorkbench::show(parent);
+}
+
+
+void NativeApps::showExecutableInspector(QWidget *parent)
+{
+    const QString path = QFileDialog::getOpenFileName(parent,
+        QStringLiteral("Выбрать PE или ELF для безопасной инспекции"), QDir::homePath());
+    if (path.isEmpty()) return;
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(parent, QStringLiteral("EXEdotEXE"), file.errorString());
+        return;
+    }
+    if (file.size() < 20) {
+        QMessageBox::information(parent, QStringLiteral("EXEdotEXE"), QStringLiteral("Файл слишком мал для PE/ELF заголовка."));
+        return;
+    }
+
+    QByteArray header = file.read(64);
+    QString format = QStringLiteral("Unknown");
+    QString architecture = QStringLiteral("Unknown");
+    QString bitness = QStringLiteral("Unknown");
+    QString detail = QStringLiteral("No supported PE/ELF signature was found.");
+
+    const auto byteAt = [](const QByteArray &bytes, qsizetype index) -> quint8 {
+        return static_cast<quint8>(static_cast<unsigned char>(bytes.at(index)));
+    };
+    const auto little16 = [&byteAt](const QByteArray &bytes, qsizetype index) -> quint16 {
+        return static_cast<quint16>(byteAt(bytes, index))
+            | static_cast<quint16>(static_cast<quint16>(byteAt(bytes, index + 1)) << 8U);
+    };
+
+    if (header.size() >= 64 && header.startsWith("MZ")) {
+        const quint32 peOffset = static_cast<quint32>(byteAt(header, 0x3c))
+            | (static_cast<quint32>(byteAt(header, 0x3d)) << 8U)
+            | (static_cast<quint32>(byteAt(header, 0x3e)) << 16U)
+            | (static_cast<quint32>(byteAt(header, 0x3f)) << 24U);
+        if (peOffset <= static_cast<quint64>(file.size()) - 6U
+            && file.seek(static_cast<qint64>(peOffset))) {
+            const QByteArray pe = file.read(6);
+            if (pe.size() == 6 && pe.at(0) == 'P' && pe.at(1) == 'E' && pe.at(2) == 0 && pe.at(3) == 0) {
+                format = QStringLiteral("PE");
+                const quint16 machine = little16(pe, 4);
+                switch (machine) {
+                case 0x014c: architecture = QStringLiteral("x86"); bitness = QStringLiteral("32-bit"); break;
+                case 0x8664: architecture = QStringLiteral("x86-64"); bitness = QStringLiteral("64-bit"); break;
+                case 0xaa64: architecture = QStringLiteral("ARM64"); bitness = QStringLiteral("64-bit"); break;
+                default: architecture = QStringLiteral("Unknown machine 0x%1").arg(machine, 4, 16, QLatin1Char('0')); break;
+                }
+                detail = QStringLiteral("PE/COFF machine header parsed. Imports, relocations, ABI and runtime support are not executed or inferred.");
+            }
+        }
+    } else if (header.size() >= 20
+        && static_cast<unsigned char>(header.at(0)) == 0x7f
+        && header.mid(1, 3) == "ELF") {
+        format = QStringLiteral("ELF");
+        const quint8 elfClass = byteAt(header, 4);
+        const quint8 data = byteAt(header, 5);
+        bitness = elfClass == 1 ? QStringLiteral("32-bit") : elfClass == 2 ? QStringLiteral("64-bit") : QStringLiteral("Unknown");
+        const quint16 machine = data == 1
+            ? little16(header, 18)
+            : data == 2
+                ? static_cast<quint16>((static_cast<quint16>(byteAt(header, 18)) << 8U) | byteAt(header, 19))
+                : 0;
+        switch (machine) {
+        case 3: architecture = QStringLiteral("x86"); break;
+        case 62: architecture = QStringLiteral("x86-64"); break;
+        case 40: architecture = QStringLiteral("ARM"); break;
+        case 183: architecture = QStringLiteral("ARM64"); break;
+        case 243: architecture = QStringLiteral("RISC-V"); break;
+        default: architecture = QStringLiteral("Unknown machine %1").arg(machine); break;
+        }
+        detail = QStringLiteral("ELF identification and machine header parsed. No program headers are mapped and no code is executed.");
+    }
+
+    const QString message = QStringLiteral(
+        "Файл: %1\\nРазмер: %2 байт\\nФормат: %3\\nРазрядность: %4\\nАрхитектура: %5\\n\\n%6\\n\\nФайл не запускался.")
+        .arg(QFileInfo(path).fileName()).arg(file.size()).arg(format).arg(bitness).arg(architecture).arg(detail);
+    QMessageBox::information(parent, QStringLiteral("EXEdotEXE · Read-only inspector"), message);
+}
+
+void NativeApps::showFileInspector(QWidget *parent, bool hashFile)
+{
+    const QString path = QFileDialog::getOpenFileName(parent,
+        hashFile ? QStringLiteral("Выбрать файл для SHA-256") : QStringLiteral("Инспекция метаданных"),
+        QDir::homePath());
+    if (path.isEmpty()) return;
+    const QFileInfo info(path);
+    QString message = QStringLiteral("Файл: %1\nРазмер: %2 байт\nТип: %3\nИзменён: %4\nПуть: %5")
+        .arg(info.fileName()).arg(info.size()).arg(info.suffix().isEmpty() ? QStringLiteral("unknown") : info.suffix())
+        .arg(info.lastModified().toString(Qt::ISODate)).arg(info.absoluteFilePath());
+    if (hashFile) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            QMessageBox::warning(parent, QStringLiteral("DAK"), file.errorString());
+            return;
+        }
+        QCryptographicHash hash(QCryptographicHash::Sha256);
+        while (!file.atEnd()) {
+            const QByteArray chunk = file.read(1024 * 1024);
+            if (chunk.isEmpty() && file.error() != QFileDevice::NoError) {
+                QMessageBox::warning(parent, QStringLiteral("DAK"), file.errorString());
+                return;
+            }
+            hash.addData(chunk);
+        }
+        message += QStringLiteral("\nSHA-256: %1").arg(QString::fromLatin1(hash.result().toHex()));
+    }
+    QMessageBox::information(parent, hashFile ? QStringLiteral("Proof · SHA-256") : QStringLiteral("Abriganza · File info"), message);
+}
+
+void NativeApps::showCalculator(QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("DuckOS Calculator"), parent);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *form = new QFormLayout;
+    auto *left = new QDoubleSpinBox(dialog);
+    auto *right = new QDoubleSpinBox(dialog);
+    left->setRange(-1.0e12, 1.0e12);
+    right->setRange(-1.0e12, 1.0e12);
+    left->setDecimals(6);
+    right->setDecimals(6);
+    auto *operation = new QComboBox(dialog);
+    operation->addItems({QStringLiteral("+"), QStringLiteral("−"), QStringLiteral("×"), QStringLiteral("÷")});
+    auto *result = new QLabel(QStringLiteral("0"), dialog);
+    QFont resultFont = result->font();
+    resultFont.setPixelSize(48);
+    resultFont.setWeight(QFont::Bold);
+    result->setFont(resultFont);
+    result->setWordWrap(true);
+    result->setStyleSheet(QStringLiteral("color:#ffd400;"));
+    form->addRow(QStringLiteral("Первое число"), left);
+    form->addRow(QStringLiteral("Действие"), operation);
+    form->addRow(QStringLiteral("Второе число"), right);
+    layout->addLayout(form);
+    layout->addWidget(result);
+    const auto calculate = [left, right, operation, result] {
+        const double a = left->value();
+        const double b = right->value();
+        const int op = operation->currentIndex();
+        if (op == 3 && qFuzzyIsNull(b)) {
+            result->setText(QStringLiteral("Деление на ноль"));
+            return;
+        }
+        double value = 0.0;
+        if (op == 0) value = a + b;
+        else if (op == 1) value = a - b;
+        else if (op == 2) value = a * b;
+        else value = a / b;
+        result->setText(QString::number(value, 'g', 12));
+    };
+    QObject::connect(left, &QDoubleSpinBox::valueChanged, dialog, calculate);
+    QObject::connect(right, &QDoubleSpinBox::valueChanged, dialog, calculate);
+    QObject::connect(operation, qOverload<int>(&QComboBox::currentIndexChanged), dialog, calculate);
+    dialog->show();
+}
+
+void NativeApps::showSystemOverview(QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("Sestem · DuckOS status"), parent);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *text = new QLabel(dialog);
+    text->setWordWrap(true);
+    text->setText(QStringLiteral(
+        "<b>DAK Native Desktop</b><br>"
+        "Mora is running as a native Qt Widgets application. No browser engine or WebView is loaded.<br><br>"
+        "<b>Host:</b> %1<br><b>Architecture:</b> %2<br><b>Qt:</b> %3<br>"
+        "<b>Kernel:</b> Stage 1 boot foundation; current kernel halts after the DUCKOS_BOOT_OK marker.<br>"
+        "<b>Process model:</b> host QProcess launcher with explicit per-app targets; not a DAK kernel process manager.")
+        .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(), QString::fromLatin1(qVersion())));
+    layout->addWidget(text);
+    dialog->show();
+}
+
+void NativeApps::showApplicationForge(QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("Application Forge"), parent);
+    dialog->resize(940, 720);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *form = new QFormLayout();
+
+    auto makePathRow = [dialog](QLineEdit **field, const QString &placeholder, bool directory) {
+        auto *row = new QWidget(dialog);
+        auto *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        auto *lineEdit = new QLineEdit(row);
+        lineEdit->setPlaceholderText(placeholder);
+        *field = lineEdit;
+        auto *browse = new QPushButton(QStringLiteral("Browse…"), row);
+        rowLayout->addWidget(lineEdit, 1);
+        rowLayout->addWidget(browse);
+        QObject::connect(browse, &QPushButton::clicked, row, [dialog, lineEdit, directory] {
+            const QString selected = directory
+                ? QFileDialog::getExistingDirectory(dialog, QStringLiteral("Select directory"))
+                : QFileDialog::getOpenFileName(dialog, QStringLiteral("Select JSON request"), {}, QStringLiteral("JSON files (*.json)"));
+            if (!selected.isEmpty()) lineEdit->setText(selected);
+        });
+        return row;
+    };
+
+    QLineEdit *requestPath = nullptr;
+    QLineEdit *workspaceRoot = nullptr;
+    QLineEdit *outputParent = nullptr;
+    QLineEdit *workspaceName = nullptr;
+    form->addRow(QStringLiteral("Request JSON"), makePathRow(&requestPath, QStringLiteral("Select an Application Forge request"), false));
+    form->addRow(QStringLiteral("Workspace to scan (optional)"), makePathRow(&workspaceRoot, QStringLiteral("Existing Git workspace"), true));
+    form->addRow(QStringLiteral("Output parent (optional)"), makePathRow(&outputParent, QStringLiteral("New workspace will be created here"), true));
+    workspaceName = new QLineEdit(dialog);
+    workspaceName->setPlaceholderText(QStringLiteral("Defaults to project ID"));
+    form->addRow(QStringLiteral("New workspace name"), workspaceName);
+    layout->addLayout(form);
+
+    auto *approval = new QCheckBox(
+        QStringLiteral("I understand that this writes a new generated workspace; do not execute generated code."),
+        dialog);
+    layout->addWidget(approval);
+    auto *run = new QPushButton(QStringLiteral("Analyze / Generate"), dialog);
+    auto *output = new QPlainTextEdit(dialog);
+    output->setReadOnly(true);
+    output->setPlaceholderText(QStringLiteral("Application Forge output and diagnostics appear here."));
+    layout->addWidget(run);
+    layout->addWidget(output, 1);
+
+    auto *process = new QProcess(dialog);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    auto *timeout = new QTimer(dialog);
+    timeout->setSingleShot(true);
+    QObject::connect(timeout, &QTimer::timeout, dialog, [process, output] {
+        if (process->state() != QProcess::NotRunning) {
+            output->appendPlainText(QStringLiteral("\n[DAK] Application Forge exceeded the 60-second desktop limit; stopping the CLI."));
+            process->kill();
+        }
+    });
+    QObject::connect(process, &QProcess::readyRead, dialog, [process, output] {
+        output->appendPlainText(QString::fromUtf8(process->readAll()));
+    });
+    QObject::connect(process,
+        qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+        dialog,
+        [run, timeout, output](int code, QProcess::ExitStatus status) {
+            timeout->stop();
+            run->setEnabled(true);
+            output->appendPlainText(status == QProcess::NormalExit
+                ? QStringLiteral("\n[DAK] Application Forge finished with exit code %1.").arg(code)
+                : QStringLiteral("\n[DAK] Application Forge terminated abnormally."));
+        });
+    QObject::connect(process, &QProcess::errorOccurred, dialog,
+        [run, timeout, output, process](QProcess::ProcessError error) {
+            Q_UNUSED(error);
+            if (process->state() == QProcess::NotRunning) {
+                timeout->stop();
+                run->setEnabled(true);
+                output->appendPlainText(QStringLiteral("\n[DAK] Could not start the dakos CLI: %1").arg(process->errorString()));
+            }
+        });
+
+    QObject::connect(run, &QPushButton::clicked, dialog,
+        [dialog, requestPath, workspaceRoot, outputParent, workspaceName, approval, run, output, process, timeout] {
+            const QString request = requestPath->text().trimmed();
+            if (request.isEmpty() || !QFileInfo(request).isFile()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("Select an existing Application Forge JSON request."));
+                return;
+            }
+            const QString destination = outputParent->text().trimmed();
+            const bool writeRequested = !destination.isEmpty();
+            if (writeRequested) {
+                if (!QFileInfo(destination).isDir() || !approval->isChecked()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("Choose an existing output parent and tick the explicit write approval."));
+                    return;
+                }
+                if (QMessageBox::question(dialog, QStringLiteral("Confirm generated workspace"),
+                    QStringLiteral("Write the verified scaffold into a new directory under:\n%1\n\nExisting files will not be replaced; generated code will not run. Continue?").arg(destination),
+                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+                    return;
+                }
+            }
+
+            QString program = QStandardPaths::findExecutable(QStringLiteral("dakos"));
+            if (program.isEmpty()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("The dakos CLI is not installed or is not available in PATH."));
+                return;
+            }
+            QStringList arguments{
+                QStringLiteral("reaper"), QStringLiteral("forge"),
+                QStringLiteral("--input"), request
+            };
+            const QString scanRoot = workspaceRoot->text().trimmed();
+            if (!scanRoot.isEmpty()) {
+                if (!QFileInfo(scanRoot).isDir()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("The workspace scan path must be an existing directory."));
+                    return;
+                }
+                arguments << QStringLiteral("--workspace-root") << scanRoot;
+            }
+            if (writeRequested) {
+                arguments << QStringLiteral("--write-to") << destination;
+                const QString name = workspaceName->text().trimmed();
+                if (!name.isEmpty()) arguments << QStringLiteral("--workspace-name") << name;
+                arguments << QStringLiteral("--approve-write");
+            }
+
+            output->clear();
+            output->appendPlainText(QStringLiteral("[DAK] Starting local Application Forge…"));
+            run->setEnabled(false);
+            process->setProgram(program);
+            process->setArguments(arguments);
+            process->setWorkingDirectory(QDir::currentPath());
+            process->start();
+            if (!process->waitForStarted(3000)) {
+                run->setEnabled(true);
+                timeout->stop();
+                output->appendPlainText(QStringLiteral("[DAK] Start failed: %1").arg(process->errorString()));
+                return;
+            }
+            timeout->start(60000);
+        });
+    dialog->show();
+}
+
+
+void NativeApps::showRhythmProfile(QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("Concrete Thump · Rhythm profile"), parent);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *form = new QFormLayout;
+    auto *bpm = new QDoubleSpinBox(dialog);
+    bpm->setRange(40.0, 240.0);
+    bpm->setValue(93.0);
+    bpm->setSuffix(QStringLiteral(" BPM"));
+    auto *swing = new QDoubleSpinBox(dialog);
+    swing->setRange(50.0, 75.0);
+    swing->setValue(58.0);
+    swing->setSuffix(QStringLiteral(" %"));
+    form->addRow(QStringLiteral("Темп"), bpm);
+    form->addRow(QStringLiteral("Swing"), swing);
+    layout->addLayout(form);
+    auto *save = new QPushButton(QStringLiteral("Сохранить профиль"), dialog);
+    QObject::connect(save, &QPushButton::clicked, dialog, [bpm, swing, dialog] {
+        QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+        settings.setValue(QStringLiteral("rhythm/bpm"), bpm->value());
+        settings.setValue(QStringLiteral("rhythm/swing"), swing->value());
+        QMessageBox::information(dialog, QStringLiteral("Concrete Thump"), QStringLiteral("Профиль сохранён локально. Audio engine ещё не подключён."));
+    });
+    layout->addWidget(save);
+    dialog->show();
+}
+
+
+void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId, QWidget *parent)
+{
+    QSettings stored(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Native Desktop"));
+    auto *dialog = makeDialog(QStringLiteral("DAK Gaming Center · Mora"), parent);
+    dialog->resize(1120, 780);
+    dialog->setMinimumSize(880, 640);
+    dialog->setStyleSheet(QStringLiteral(
+        "QDialog { background:#050505; color:#FFFFFF; }"
+        "QTabWidget::pane { border:1px solid #414141; }"
+        "QTabBar::tab { background:#151515; color:#E6E6E6; padding:10px 18px; border:1px solid #414141; }"
+        "QTabBar::tab:selected { background:#FFE600; color:#090909; font-weight:700; }"
+        "QFrame#gameCard { background:#111111; border:1px solid #44402D; border-radius:12px; }"
+        "QLabel#gameTitle { color:#FFFFFF; font-size:18px; font-weight:800; }"
+        "QLabel#gameStatus { color:#FFE600; font-size:11px; font-weight:700; }"
+        "QPushButton#gameLaunchDisabled { background:#222222; color:#888888; border:1px solid #3A3A3A; }"
+        "QLabel#mutedText { color:#B7B7B7; }"));
+
+    auto *layout = new QVBoxLayout(dialog);
+    auto *intro = new QLabel(
+        QStringLiteral("Единая библиотека игровых проектов DAK. Здесь собраны игры из основной ветки, "
+                       "открытых интеграций и текущих концептов; состояние каждой карточки показано явно."),
+        dialog);
+    intro->setWordWrap(true);
+    intro->setStyleSheet(QStringLiteral("color:#D4D4D4; padding:4px 2px 8px 2px;"));
+    layout->addWidget(intro);
+
+    auto *tabs = new QTabWidget(dialog);
+    layout->addWidget(tabs, 1);
+
+    auto *gamesPage = new QWidget(tabs);
+    auto *gamesLayout = new QVBoxLayout(gamesPage);
+    auto *catalogHeading = new QHBoxLayout;
+    auto *catalogTitle = new QLabel(QStringLiteral("БИБЛИОТЕКА ИГР"), gamesPage);
+    catalogTitle->setStyleSheet(QStringLiteral("color:#FFE600; font-size:12px; font-weight:800; letter-spacing:2px;"));
+    auto *catalogStatus = new QLabel(gamesPage);
+    catalogStatus->setObjectName(QStringLiteral("mutedText"));
+    catalogHeading->addWidget(catalogTitle);
+    catalogHeading->addStretch();
+    catalogHeading->addWidget(catalogStatus);
+    gamesLayout->addLayout(catalogHeading);
+
+    auto *search = new QLineEdit(gamesPage);
+    search->setPlaceholderText(QStringLiteral("Найти игру по названию, жанру или набору…"));
+    search->setClearButtonEnabled(true);
+    gamesLayout->addWidget(search);
+
+    auto *gameScroll = new QScrollArea(gamesPage);
+    gameScroll->setWidgetResizable(true);
+    gameScroll->setFrameShape(QFrame::NoFrame);
+    auto *gameGridHost = new QWidget(gameScroll);
+    auto *gameGrid = new QGridLayout(gameGridHost);
+    gameGrid->setContentsMargins(2, 8, 8, 8);
+    gameGrid->setHorizontalSpacing(12);
+    gameGrid->setVerticalSpacing(12);
+    gameGrid->setColumnStretch(0, 1);
+    gameGrid->setColumnStretch(1, 1);
+    gameScroll->setWidget(gameGridHost);
+    gamesLayout->addWidget(gameScroll, 1);
+
+    GameCatalog gameCatalog;
+    QString catalogueError;
+    QVector<QFrame *> gameCards;
+    if (!GameCatalog::load(QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json")),
+                           &gameCatalog, &catalogueError)) {
+        catalogStatus->setText(QStringLiteral("КАТАЛОГ НЕДОСТУПЕН"));
+        auto *problem = new QLabel(
+            QStringLiteral("Список игр не загружен. Каталог не подменён пустыми или выдуманными данными.\n%1")
+                .arg(catalogueError),
+            gameGridHost);
+        problem->setWordWrap(true);
+        problem->setStyleSheet(QStringLiteral("color:#E0BD62; padding:14px; border:1px solid #49402A;"));
+        gameGrid->addWidget(problem, 0, 0, 1, 2);
+    } else {
+        int launchableCount = 0;
+        int index = 0;
+        for (const GameCatalogEntry &entry : gameCatalog.games()) {
+            if (entry.launchable) ++launchableCount;
+
+            auto *card = new QFrame(gameGridHost);
+            card->setObjectName(QStringLiteral("gameCard"));
+            card->setMinimumHeight(220);
+            auto *cardLayout = new QVBoxLayout(card);
+            cardLayout->setContentsMargins(16, 14, 16, 14);
+            cardLayout->setSpacing(8);
+
+            auto *heading = new QHBoxLayout;
+            auto *name = new QLabel(entry.name, card);
+            name->setObjectName(QStringLiteral("gameTitle"));
+            name->setWordWrap(true);
+            auto *maturity = new QLabel(entry.statusLabel, card);
+            maturity->setObjectName(QStringLiteral("gameStatus"));
+            maturity->setWordWrap(true);
+            heading->addWidget(name, 1);
+            heading->addWidget(maturity, 0, Qt::AlignRight | Qt::AlignTop);
+            cardLayout->addLayout(heading);
+
+            auto *genre = new QLabel(entry.genre, card);
+            genre->setStyleSheet(QStringLiteral("color:#D9C66A; font-size:12px; font-weight:700;"));
+            genre->setWordWrap(true);
+            cardLayout->addWidget(genre);
+
+            auto *collection = new QLabel(entry.collection, card);
+            collection->setObjectName(QStringLiteral("mutedText"));
+            collection->setStyleSheet(QStringLiteral("color:#AFAFAF; font-size:11px;"));
+            collection->setWordWrap(true);
+            cardLayout->addWidget(collection);
+
+            auto *summary = new QLabel(entry.summary, card);
+            summary->setStyleSheet(QStringLiteral("color:#E2E2E2;"));
+            summary->setWordWrap(true);
+            cardLayout->addWidget(summary, 1);
+
+            auto *actions = new QHBoxLayout;
+            auto *launch = new QPushButton(QStringLiteral("Запуск не подключён"), card);
+            launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
+            launch->setEnabled(false);
+            launch->setToolTip(QStringLiteral("Для этой игры ещё нет подтверждённого установленного пакета и host-launch adapter."));
+            actions->addWidget(launch);
+
+            const auto addExternalLink = [dialog, card, actions](
+                const QString &label,
+                const QString &url,
+                const QString &tooltip) {
+                if (url.isEmpty()) return;
+                auto *button = new QPushButton(label, card);
+                button->setToolTip(tooltip);
+                QObject::connect(button, &QPushButton::clicked, dialog, [dialog, url] {
+                    const QUrl target(url);
+                    const bool trusted = target.isValid()
+                        && target.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0
+                        && target.host().compare(QStringLiteral("github.com"), Qt::CaseInsensitive) == 0
+                        && target.userInfo().isEmpty()
+                        && target.port(-1) == -1;
+                    if (!trusted || !QDesktopServices::openUrl(target)) {
+                        QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                            QStringLiteral("Не удалось открыть проверенную HTTPS-ссылку GitHub."));
+                    }
+                });
+                actions->addWidget(button);
+            };
+
+            addExternalLink(QStringLiteral("Исходники / diff"), entry.sourceUrl,
+                            QStringLiteral("Открыть исходные изменения игры на GitHub."));
+            addExternalLink(QStringLiteral("Статус проекта"), entry.trackingUrl,
+                            QStringLiteral("Открыть карточку PR или источник статуса проекта."));
+            if (entry.sourceUrl.isEmpty() && entry.trackingUrl.isEmpty()) {
+                auto *notPublished = new QLabel(QStringLiteral("Материалы ещё не опубликованы"), card);
+                notPublished->setObjectName(QStringLiteral("mutedText"));
+                actions->addWidget(notPublished, 1);
+            }
+            actions->addStretch();
+            cardLayout->addLayout(actions);
+
+            const QString searchText = QStringList{
+                entry.name, entry.genre, entry.collection, entry.statusLabel, entry.summary
+            }.join(QLatin1Char(' ')).toCaseFolded();
+            card->setProperty("gameSearchText", searchText);
+            gameCards.push_back(card);
+            gameGrid->addWidget(card, index / 2, index % 2);
+            ++index;
+        }
+
+        catalogStatus->setText(
+            QStringLiteral("%1 проектов · %2 готовы к запуску")
+                .arg(gameCatalog.games().size()).arg(launchableCount));
+        if (gameCatalog.games().isEmpty()) {
+            auto *empty = new QLabel(QStringLiteral("В каталоге пока нет игровых проектов."), gameGridHost);
+            gameGrid->addWidget(empty, 0, 0);
+        }
+        QObject::connect(search, &QLineEdit::textChanged, gamesPage,
+            [gameCards](const QString &query) {
+                const QString needle = query.trimmed().toCaseFolded();
+                for (QFrame *card : gameCards) {
+                    if (card == nullptr) continue;
+                    const QString haystack = card->property("gameSearchText").toString();
+                    card->setVisible(needle.isEmpty() || haystack.contains(needle));
+                }
+            });
+    }
+
+    tabs->addTab(gamesPage, QStringLiteral("Игры · Illidia"));
+
+    auto *profilePage = new QWidget(tabs);
+    auto *profileLayout = new QVBoxLayout(profilePage);
+    auto *profileIntro = new QLabel(
+        QStringLiteral("Локальные игровые предпочтения пользователя. Пока не подключены DAK-native провайдеры, "
+                       "эти значения хранятся в профиле и не меняют параметры ядра или оборудования."),
+        profilePage);
+    profileIntro->setWordWrap(true);
+    profileIntro->setStyleSheet(QStringLiteral("color:#B7B7B7; padding:8px;"));
+    profileLayout->addWidget(profileIntro);
+
+    auto *form = new QFormLayout;
+    auto *mode = new QComboBox(profilePage);
+    mode->addItem(QStringLiteral("Balanced"), QStringLiteral("balanced"));
+    mode->addItem(QStringLiteral("Performance"), QStringLiteral("performance"));
+    mode->addItem(QStringLiteral("Quiet"), QStringLiteral("quiet"));
+    mode->addItem(QStringLiteral("Handheld"), QStringLiteral("handheld"));
+    const QString savedMode = stored.value(QStringLiteral("gaming/mode"), QStringLiteral("balanced")).toString();
+    const int modeIndex = mode->findData(savedMode);
+    mode->setCurrentIndex(modeIndex >= 0 ? modeIndex : 0);
+
+    auto *fpsCap = new QSpinBox(profilePage);
+    fpsCap->setRange(0, 1000);
+    fpsCap->setSpecialValueText(QStringLiteral("Без ограничения"));
+    fpsCap->setSuffix(QStringLiteral(" FPS"));
+    fpsCap->setValue(stored.value(QStringLiteral("gaming/fps-cap"), 120).toInt());
+
+    auto *refresh = new QSpinBox(profilePage);
+    refresh->setRange(30, 1000);
+    refresh->setSuffix(QStringLiteral(" Hz"));
+    refresh->setValue(stored.value(QStringLiteral("gaming/display-refresh"), 144).toInt());
+
+    auto *renderScale = new QSpinBox(profilePage);
+    renderScale->setRange(50, 200);
+    renderScale->setSuffix(QStringLiteral(" %"));
+    renderScale->setValue(stored.value(QStringLiteral("gaming/render-scale-percent"), 100).toInt());
+
+    auto *backgroundBudget = new QSpinBox(profilePage);
+    backgroundBudget->setRange(0, 100);
+    backgroundBudget->setSuffix(QStringLiteral(" %"));
+    backgroundBudget->setValue(stored.value(QStringLiteral("gaming/background-budget-percent"), 25).toInt());
+
+    auto *overlay = new QCheckBox(QStringLiteral("Разрешить игровой overlay (предпочтение)"), profilePage);
+    overlay->setChecked(stored.value(QStringLiteral("gaming/overlay-enabled"), false).toBool());
+    auto *telemetry = new QCheckBox(QStringLiteral("Разрешить локальную игровую телеметрию"), profilePage);
+    telemetry->setChecked(stored.value(QStringLiteral("gaming/telemetry-opt-in"), false).toBool());
+    auto *restore = new QCheckBox(QStringLiteral("Восстанавливать профильные настройки после игровой сессии"), profilePage);
+    restore->setChecked(stored.value(QStringLiteral("gaming/restore-on-exit"), true).toBool());
+
+    form->addRow(QStringLiteral("Режим"), mode);
+    form->addRow(QStringLiteral("Ограничение кадров"), fpsCap);
+    form->addRow(QStringLiteral("Целевая частота дисплея"), refresh);
+    form->addRow(QStringLiteral("Масштаб рендеринга"), renderScale);
+    form->addRow(QStringLiteral("Бюджет фоновых задач"), backgroundBudget);
+    form->addRow(QString(), overlay);
+    form->addRow(QString(), telemetry);
+    form->addRow(QString(), restore);
+    profileLayout->addLayout(form);
+
+    auto *boundary = new QLabel(
+        QStringLiteral("Эти поля пока не управляют FPS limiter, scheduler, GPU selection, драйверами, TDP, частотами, "
+                       "напряжением, вентиляторами, VRR/HDR, аудиоустройствами или другими процессами. "
+                       "Телеметрия выключена по умолчанию; неизвестные значения не подменяются нулём."),
+        profilePage);
+    boundary->setWordWrap(true);
+    boundary->setStyleSheet(QStringLiteral("color:#E0BD62; padding:10px; border:1px solid #49402A;"));
+    profileLayout->addWidget(boundary);
+
+    auto *save = new QPushButton(QStringLiteral("Сохранить локальный профиль"), profilePage);
+    QObject::connect(save, &QPushButton::clicked, dialog,
+        [mode, fpsCap, refresh, renderScale, backgroundBudget, overlay, telemetry, restore, dialog] {
+            if (fpsCap->value() > 0 && fpsCap->value() > refresh->value()) {
+                QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                    QStringLiteral("Ограничение FPS не может превышать выбранную частоту дисплея."));
+                return;
+            }
+            QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Native Desktop"));
+            output.setValue(QStringLiteral("gaming/mode"), mode->currentData().toString());
+            output.setValue(QStringLiteral("gaming/fps-cap"), fpsCap->value());
+            output.setValue(QStringLiteral("gaming/display-refresh"), refresh->value());
+            output.setValue(QStringLiteral("gaming/render-scale-percent"), renderScale->value());
+            output.setValue(QStringLiteral("gaming/background-budget-percent"), backgroundBudget->value());
+            output.setValue(QStringLiteral("gaming/overlay-enabled"), overlay->isChecked());
+            output.setValue(QStringLiteral("gaming/telemetry-opt-in"), telemetry->isChecked());
+            output.setValue(QStringLiteral("gaming/restore-on-exit"), restore->isChecked());
+            output.sync();
+            if (output.status() != QSettings::NoError) {
+                QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                    QStringLiteral("Не удалось сохранить настройки в локальном профиле пользователя."));
+                return;
+            }
+            QMessageBox::information(dialog, QStringLiteral("DAK Gaming Center"),
+                QStringLiteral("Предпочтения сохранены локально. Аппаратные и системные параметры не изменялись."));
+        });
+    profileLayout->addWidget(save);
+    profileLayout->addStretch(1);
+    tabs->addTab(profilePage, QStringLiteral("Профиль · Mora Boost"));
+    tabs->setCurrentIndex(appId == QStringLiteral("mora-boost") ? 1 : 0);
+
+    dialog->show();
+}
+

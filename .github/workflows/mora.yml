@@ -1,0 +1,80 @@
+name: Mora desktop shell and Serein
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "mora/**"
+      - "ecosystem/mora/**"
+      - "mora_host.py"
+      - "tests/mora-contract.test.mjs"
+      - "tests/mora-ui-contract.test.mjs"
+      - "tests/mora-jora.test.mjs"
+      - "tests/jora-ui.test.mjs"
+      - "tests/test_mora_host.py"
+      - "native/**"
+      - "package.json"
+      - "CMakeLists.txt"
+      - ".github/workflows/mora.yml"
+  pull_request:
+    paths:
+      - "mora/**"
+      - "ecosystem/mora/**"
+      - "mora_host.py"
+      - "tests/mora-contract.test.mjs"
+      - "tests/mora-ui-contract.test.mjs"
+      - "tests/mora-jora.test.mjs"
+      - "tests/jora-ui.test.mjs"
+      - "tests/test_mora_host.py"
+      - "native/**"
+      - "package.json"
+      - "CMakeLists.txt"
+      - ".github/workflows/mora.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-contract:
+    name: Mora frontend contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        run: node --check ecosystem/mora/app.js
+
+      - name: Check Jora module syntax
+        run: node --check mora/jora.js
+
+      - name: Run MORA UI and Jora contract tests
+        run: npm test
+
+      - name: Check MORA host routing and shell assets
+        run: python -m unittest discover -s tests -p 'test_mora_host.py' -v
+
+  native-build:
+    name: Serein native build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Serein
+        run: cmake --build build --config Release --parallel
+
+      - name: Run native contract tests
+        run: ctest --test-dir build -C Release --output-on-failure

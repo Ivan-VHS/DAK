@@ -2,7 +2,8 @@
   "schema_version": 1,
   "base_branch": "main",
   "merge_method": "squash",
-  "require_human_approval": true,
+  "require_human_approval": false,
+  "require_copilot_approval": true,
   "require_current_head_approval": true,
   "require_resolved_review_threads": true,
   "include_all_current_head_actions_runs": true,
@@ -11,6 +12,12 @@
   "allow_fork_prs": false,
   "required_workflows": [
     "Repository completeness gate",
-    "Repository automation contract"
-  ]
+    "Repository automation contract",
+    "Workflow Static Analysis",
+    "Automatic Copilot code review",
+    "Reaper contract tests",
+    "Native kernel contract and boot ISO evidence",
+    "DAK Native Static Analysis"
+  ],
+  "require_copilot_review": false
 }

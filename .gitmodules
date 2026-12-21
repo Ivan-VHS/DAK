@@ -1,16 +1,12 @@
-[submodule "projects/pytyliki"]
-	path = projects/pytyliki
-	url = https://github.com/Ivan-VHS/Pytyliki.git
-	branch = main
-[submodule "projects/reaper"]
-	path = projects/reaper
-	url = https://github.com/Ivan-VHS/Reaper.git
-	branch = main
-[submodule "projects/oplague"]
-	path = projects/oplague
+[submodule "ecosystem/OPlague"]
+	path = ecosystem/OPlague
 	url = https://github.com/Ivan-VHS/OPlague.git
 	branch = main
-[submodule "projects/ventusample"]
-	path = projects/ventusample
+[submodule "ecosystem/Pytyliki"]
+	path = ecosystem/Pytyliki
+	url = https://github.com/Ivan-VHS/Pytyliki.git
+	branch = main
+[submodule "ecosystem/VentuSample"]
+	path = ecosystem/VentuSample
 	url = https://github.com/Ivan-VHS/VentuSample.git
 	branch = main

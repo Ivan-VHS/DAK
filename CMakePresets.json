@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "dak-stage1",
+      "displayName": "DAK Stage 1 — Linux x86-64",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/dak-stage1",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "ON",
+        "DAK_BUILD_NATIVE_DESKTOP": "OFF",
+        "DAK_ENABLE_SANITIZERS": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "dak-stage1-host",
+      "displayName": "Build DAK host contracts",
+      "configurePreset": "dak-stage1",
+      "jobs": 2
+    },
+    {
+      "name": "dak-stage1-iso",
+      "displayName": "Build DAK Stage 1 ISO",
+      "configurePreset": "dak-stage1",
+      "targets": [
+        "dak-boot-iso"
+      ],
+      "jobs": 2
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "dak-stage1-tests",
+      "displayName": "Run DAK host contract tests",
+      "configurePreset": "dak-stage1",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

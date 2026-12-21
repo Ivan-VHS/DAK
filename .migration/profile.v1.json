@@ -1,0 +1,55 @@
+{
+  "schema": "ivan-vhs.repository-migration-profile.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "role": "operating-system-and-release-coordinator",
+  "responsibilities": [
+    "Own kernel/user-space security boundaries and system policy.",
+    "Coordinate release trains using exact peer revisions and evidence.",
+    "Own Mora as a declarative host-side projection of approved backend state.",
+    "Own Portal as an evidence-linked documentation and release-status surface."
+  ],
+  "incoming": [
+    {
+      "from": "Ivan-VHS/Reaper",
+      "contract": "reaper.dak-system-contract.v1",
+      "maturity": "specified-only"
+    },
+    {
+      "from": "Ivan-VHS/Pytyliki",
+      "contract": "pytyliki.dak-diagnostic-profile.v1",
+      "maturity": "planned"
+    },
+    {
+      "from": "Ivan-VHS/OPlague",
+      "contract": "oplage.dak-device-evidence.v1",
+      "maturity": "planned"
+    },
+    {
+      "from": "Ivan-VHS/Kaskad",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    }
+  ],
+  "components": [
+    {
+      "id": "mora",
+      "path": "mora/",
+      "kind": "host-user-interface",
+      "rule": "Render typed, permission-filtered view models; never infer or mutate backend state."
+    },
+    {
+      "id": "portal",
+      "path": "portal/",
+      "kind": "documentation-and-evidence-index",
+      "rule": "Aggregate source-linked documentation, test runs and release evidence; show unknown or stale state explicitly."
+    }
+  ],
+  "release_policy": {
+    "prepare_all_target_prs": true,
+    "merge_sequentially": true,
+    "distributed_atomic_merge": false,
+    "publish_after_all_gates": true,
+    "no_direct_main_writes": true
+  }
+}

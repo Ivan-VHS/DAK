@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/dak.frame-telemetry.v1.schema.json",
+  "title": "DAK frame and latency telemetry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "version", "session_id", "captured_monotonic_us",
+    "frame_time_us", "p99_frametime_us", "p0_1_frametime_us",
+    "input_to_submit_us", "present_to_photon_est_us",
+    "audio_underrun_count", "vram_used_mb", "io_queue_depth",
+    "driver_restart_count", "active_compat_layer"
+  ],
+  "properties": {
+    "schema": { "const": "dak.frame-telemetry.v1" },
+    "version": { "const": 1 },
+    "session_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "captured_monotonic_us": { "type": "integer", "minimum": 0 },
+    "frame_time_us": { "type": "integer", "minimum": 0 },
+    "p99_frametime_us": { "type": "integer", "minimum": 0 },
+    "p0_1_frametime_us": { "type": "integer", "minimum": 0 },
+    "input_to_submit_us": { "type": "integer", "minimum": 0 },
+    "present_to_photon_est_us": { "type": ["integer", "null"], "minimum": 0 },
+    "present_to_photon_estimator": { "type": ["string", "null"], "maxLength": 128 },
+    "audio_underrun_count": { "type": "integer", "minimum": 0 },
+    "vram_used_mb": { "type": "integer", "minimum": 0 },
+    "io_queue_depth": { "type": "integer", "minimum": 0, "maximum": 1048576 },
+    "driver_restart_count": { "type": "integer", "minimum": 0 },
+    "active_compat_layer": { "enum": ["native", "compat-sandbox", "isolated-vm", "none"] }
+  }
+}

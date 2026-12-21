@@ -1,19 +1,10 @@
-# DAK engineering agreement
+# Duck engineering agreement
 
-DAK is built in small, verifiable layers. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
-
-## Language and architecture boundary
-
-- Reaper is the canonical language for DAK policy, service contracts, system configuration, user-space behavior, desktop/session logic, applications and orchestration.
-- Pytyliki is the only language/toolchain for native boot, kernel, memory, processor, driver, device, interrupt, storage, network and other hardware-facing mechanisms.
-- New executable DAK product logic and canonical tests must use Reaper or Pytyliki only. Do not add new Python, C/C++, Rust, JavaScript/TypeScript, HTML-based application logic, Lua, Java, Go, PowerShell or shell-program implementations.
-- Existing C/C++ boot and hardware sources, Python/JavaScript tooling and other non-target components are bootstrap/compatibility sources only. Keep them until an equivalent Reaper/Pytyliki replacement is built and passes parity checks; do not add new features to them except narrowly scoped bootstrap maintenance required to keep migration possible.
-- A source file is not migrated by changing its extension or adding a contract stub. The replacement must compile or execute in its target toolchain and preserve documented behavior, interfaces, safety and error handling.
-- Declarative workflow/build configuration, JSON schemas/data and documentation remain data/configuration. Do not hide third-language programs inside workflow steps or build scripts.
-- Reaper policy must never bypass Pytyliki native capability enforcement. Reaper describes the typed request and admission decision; Pytyliki implements the authorized mechanism.
+Duck is built in small, verifiable layers in the DAK repository. Keep the implementation understandable to the next person who has to debug a failed boot, a damaged image or an unexpected device boundary.
 
 ## Code and architecture
 
+- Prefer plain, idiomatic C, C++ and Python that follows the surrounding module's conventions.
 - Use names that communicate responsibility. Keep functions cohesive and control flow direct.
 - Add an abstraction when it represents a real boundary or removes meaningful duplication, not to make the architecture look larger.
 - Keep comments for invariants, hardware constraints, failure handling and decisions that are not obvious from the code.
@@ -39,7 +30,6 @@ DAK is built in small, verifiable layers. Keep the implementation understandable
 - Distinguish implemented, experimental, host-dependent, simulated and planned functionality in documentation.
 - Record the exact command and result when a capability claim depends on a local or CI run.
 - Keep generated images, manifests and reports reproducible where practical; verify hashes before trusting transported build inputs.
-- During migration, compare Reaper/Pytyliki replacements against the legacy baseline. Legacy-only tests are not migration evidence.
 
 ## Changes and review
 
@@ -51,6 +41,71 @@ DAK is built in small, verifiable layers. Keep the implementation understandable
 
 The goal is not maximum code volume. The goal is a boot path and system whose behavior can be explained, reproduced and checked.
 
-## Architectural naming
+## Ivan-VHS naming
 
-Apply [Infernal Style naming standard](docs/INFERNAL_NAMING_STANDARD.md) to code and repository structure. For every candidate rename, record the A/B/C alternatives, selected name, rationale, compatibility impact and verification. Preserve established language conventions, public contracts and repository-specific boundaries; do not rename for decoration.
+Apply the [Ivan-VHS Naming Standard v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_NAMING_STANDARD_V1.md) to code and repository structure. For each candidate rename, record A/B/C alternatives, the selected name, rationale, semantic invariant, compatibility impact, affected callers and verification. Preserve established language idioms, domain terminology, public contracts and repository-specific boundaries; do not rename for decoration.
+## VHS Language Fabric v1
+
+The authoritative ecosystem language contract is [VHS Language Fabric](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md); this repository's exact ownership and compatibility inventory is `.vhs/language-profile.v1.json`.
+
+- Duck is the operating-system product. The DAK repository owns its OS-specific architecture, source code, policy contracts, tests, documentation, integrations and release evidence, regardless of implementation language.
+- Reaper is a programming language and toolchain. Its repository owns the language specification, compiler, runtime, standard library, IDE/LSP/DAP and general developer tooling only. DAK may and should store OS-specific `.rpr` source in this repository; that source remains owned by DAK. Do not implement or move Duck operating-system subsystems into the Reaper repository.
+- Pytyliki provides bounded native mechanisms, target-specific operations, processor/host supervision and low-level execution services. The DAK repository owns their Duck operating-system integration and policy.
+- Duck engineering ownership is strict: Reaper supplies the language for portable policy and user-space orchestration; Pytyliki supplies qualified native mechanisms; Duck owns the OS architecture, system behavior, subsystem contracts and enforcement integration. Reaper policy must not bypass Pytyliki or Duck capability enforcement.
+- Existing bootstrap and compatibility sources may remain only under the repository's declared migration boundary. Do not add new third-language product logic or retire existing implementations without parity evidence.
+- Inspection and ingestion never auto-run imported source. An operator may separately launch user-mode foreign-language code as a child process through an explicitly selected, locally installed matching toolchain and a qualified supervisor with resource limits; this external-process path does not require a Reaper language adapter. A versioned adapter, semantic/source-map bridge and conformance evidence remain required for semantic import, IR lowering, cross-language calls or in-process execution.
+- A language catalogue entry, syntax parser, installed compiler or metadata validation does not by itself establish DAK-native or integrated execution support. External-process execution, semantic integration and native DAK execution are separate capabilities with separate evidence.
+- Preserve public interfaces, ABI, file formats, numeric semantics, resource bounds, provenance and existing evidence. Any migration must be incremental and independently verifiable.
+
+## Ivan-VHS Engineering Operating Profile (2026-12-04)
+
+This section translates the owner's durable engineering preferences into repository behavior. It supplements—not replaces—this repository's architecture, safety policy, language profile, contribution guide, and release gates. Local contracts take precedence whenever a general ecosystem ambition conflicts with verified repository reality.
+
+Choose one primary source language by actual artifact ownership, this repository's profile and the [VHS Language Work Router](https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md). Reaper owns OS policy, service contracts and orchestration; Pytyliki owns qualified bounded native mechanisms; Duck owns all OS-specific integration and product behavior. Add other languages only when required by concrete changed source files, tests, adapters or build integration.
+
+- Think in systems and interfaces: optimize the whole ecosystem while keeping each repository a bounded, independently testable component.
+- Favor depth, precision, craftsmanship, useful originality and durable capability over superficial feature count, code volume, branding changes or inflated claims.
+- Treat ambitious goals as a sequence of small, complete vertical slices. Every slice must have a concrete user/developer outcome, an owner, explicit inputs/outputs, a contract and an executable acceptance check.
+- Preserve context without bloating it: maintain concise architecture maps, decision records, current-state/evidence ledgers and next-action notes. Read the smallest authoritative sources needed for the task; do not reconstruct architecture from stale chat or assumptions.
+- Prefer automation, reproducible tooling, strong diagnostics, tests and documentation that reduce future cognitive load and make progress inspectable.
+
+### Execution and prioritization
+
+1. Inspect the real repository, working state, ownership map, dependency graph, contracts, tests and CI before editing.
+2. Rank work by user value, risk reduction, dependency leverage, maintainability and evidence—not by novelty or apparent size.
+3. Make the smallest semantically complete change that advances the larger roadmap. Avoid unrelated refactors, speculative frameworks and parallel edits to shared contracts.
+4. Complete a vertical slice end-to-end where feasible: implementation, negative/boundary tests, integration, docs and automated verification.
+5. When a broader capability is not yet supportable, implement and verify the strongest bounded slice; document the precise gap and next dependency rather than simulating completion.
+6. Use parallel contributors only for genuinely independent work with frozen interfaces, separate file ownership and an integration test. The coordinator owns contract reconciliation and final verification.
+7. Repair failures by root cause. After repeated attempts reveal an external or architectural blocker, stop looping, preserve logs and report the reproducible blocker and recovery path.
+
+### Quality and completion invariants
+
+- Every change must preserve or improve architectural clarity, reliability, security, reproducibility, modularity or developer efficiency; explain the trade-off when it cannot.
+- Keep public API/ABI, syscall, file-format, numerical, timing and hardware contracts versioned and regression-tested.
+- Distinguish implemented, tested, experimental, simulated, host-dependent and planned capabilities. Never infer production readiness from a manifest, mock, UI preview or successful metadata check.
+- No fake tests, empty handlers, unverified success claims, silent error swallowing, needless mass renames or generated-file edits without updating their source of truth.
+- Keep user data and existing repository changes safe; review the full diff and verify the resulting branch/PR/CI state before reporting.
+- A task is complete only when its stated acceptance criteria pass or the remaining blocker is precisely documented with evidence, impact and a concrete next step.
+
+### Ecosystem coherence
+
+The ecosystem roadmap (DAK, Pytyliki, Kaskad, OPlague/Oplag, Reaper and Ventu/VentuSample) is a strategic direction, not proof that every proposed subsystem or product name is already implemented. Follow the checked-in federation, language profile, ADRs and repository-specific ownership as the current source of truth. Cross-repository changes require explicit versioned contracts, compatibility evidence and coordinated tests; do not force a migration merely to make repositories look uniform.
+
+### Required completion note
+
+Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/AUTOFORGE_ECOSYSTEM_HARDENING_V1.md) as the cross-repository adoption map. Apply the DAK section only; Duck remains the owner of all OS-specific architecture and enforcement.
+
+- Use lifecycle, checked-arithmetic and transactional-state rules for kernel resources, boot data, IPC, capabilities, storage, packages and drivers.
+- Keep freestanding kernel, host tooling and user-space services separate. Host artifacts, browser previews and policy declarations are not kernel evidence.
+- Keep device and privileged operations capability-gated, bounded, auditable and read-only in ordinary tests. Require recovery plans for writes.
+- Extend existing boot, ABI, kernel and target workflows rather than adding a duplicate generic quality workflow.
+- State the exact firmware, architecture, image and test path behind every boot or hardware claim.
+
+## Portfolio alignment v1
+
+This repository participates in the Ivan-VHS portfolio under the [Reaper Ecosystem Repository Integration v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/ECOSYSTEM_REPOSITORY_INTEGRATION_V1.md) and the [machine-readable repository registry](https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/ecosystem-repository-registry.v1.json).
+
+Apply the shared [Ivan-VHS Code Style v1.1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md) together with this repository's existing language, domain, ABI, security and documentation standards. Local rules may refine the baseline but must not weaken it.
+
+Preserve native languages, product ownership, public APIs, ABIs, serialized formats, deterministic behavior, resource limits and existing safety boundaries. Reaper source files, a binding manifest or a layout-only CI gate are not proof of runtime integration; use the repository's recorded maturity and promote it only with executed adapter-level evidence. Keep changes focused: no mass renaming, blanket formatting or third-language runtime/tooling introduced solely for uniformity.

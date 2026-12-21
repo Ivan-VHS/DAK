@@ -1,0 +1,68 @@
+{
+  "schema": "ivhs.ecosystem-release-policy.v1",
+  "version": 1,
+  "owner": "Ivan-VHS",
+  "host_repository": "Ivan-VHS/DAK",
+  "host_integration_graph": "federation/integration-graph.v1.json",
+  "max_repository_pages": 20,
+  "required_repositories": [
+    "Ivan-VHS/DAK",
+    "Ivan-VHS/Reaper",
+    "Ivan-VHS/Pytyliki",
+    "Ivan-VHS/OPlague",
+    "Ivan-VHS/VentuSample",
+    "Ivan-VHS/Kaskad"
+  ],
+  "allowed_check_conclusions": ["success", "neutral", "skipped"],
+  "minimum_successful_check_runs": 1,
+  "require_migration_review": true,
+  "allow_prerelease_component_versions": false,
+  "allow_policy_only_contracts": true,
+  "excluded_repositories": [],
+  "repository_overrides": {
+    "Ivan-VHS/DAK": {
+      "project_id": "dak",
+      "role": "ecosystem-release-host",
+      "version_kind": "host-edition",
+      "contract_mode": "policy-only",
+      "contract_source": "federation/release-edition.v1.json",
+      "version_source": "federation/release-edition.v1.json",
+      "version_pointer": "version",
+      "dependency_scope": "host-federation",
+      "release_participant": true
+    },
+    "Ivan-VHS/Reaper": {
+      "project_id": "reaper",
+      "role": "language-and-toolchain",
+      "dependency_scope": "runtime-and-contracts",
+      "release_participant": true
+    },
+    "Ivan-VHS/Pytyliki": {
+      "project_id": "pytyliki",
+      "role": "native-workstation",
+      "dependency_scope": "runtime-and-contracts",
+      "release_participant": true
+    },
+    "Ivan-VHS/OPlague": {
+      "project_id": "oplague",
+      "role": "read-only-device-inspection",
+      "dependency_scope": "runtime-and-contracts",
+      "release_participant": true
+    },
+    "Ivan-VHS/VentuSample": {
+      "project_id": "ventusample",
+      "role": "offline-audio-and-dsp",
+      "dependency_scope": "runtime-and-contracts",
+      "release_participant": true
+    },
+    "Ivan-VHS/Kaskad": {
+      "project_id": "kaskad",
+      "role": "mathematical-research-corpus",
+      "version_kind": "specification",
+      "version_source": "project-contract.json",
+      "version_pointer": "theory.specification_version",
+      "dependency_scope": "mathematical-only",
+      "release_participant": true
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Ivan-VHS Unified Documentation and Semantics Standard
 
 **Document ID:** `IVAN-VHS-DOCS-STD-001`  
-**Version:** 1.0  
+**Version:** 1.2  
 **Scope:** all Ivan-VHS repositories, their documentation, machine-readable project contracts and cross-project integrations  
 **Normative language:** MUST, SHOULD and MAY are used in their ordinary standards-writing sense.
 
@@ -46,9 +46,9 @@ Use these terms consistently:
 
 Use **capability** for atomic status claims. Avoid assigning one maturity value to a broad product area when its constituent capabilities have different maturity.
 
-## 3. Keep four status dimensions separate
+## 3. Keep status dimensions separate
 
-A bare word such as “status” is ambiguous. New documentation SHOULD name the dimension explicitly: `maturity_status`, `runtime_state`, `verification_status` or `integration_policy`.
+A bare word such as “status” is ambiguous. New documentation SHOULD name the dimension explicitly: `maturity_status`, `runtime_state`, `verification_status`, `integration_policy` or `inventory_state`.
 
 ### 3.1 Implementation maturity
 
@@ -128,6 +128,28 @@ Describe current availability separately: available, unavailable in this environ
 Some existing project-contract v1 files use a generic `status` property in more than one object type. Interpret it according to that object's schema and context; do not infer that every `status` field means capability maturity.
 
 This standard does not silently change existing manifest schemas or field meanings. Any schema migration MUST be versioned, validated by the repository's contract checks and documented with a compatibility path. New schemas SHOULD use explicit property names for each status dimension.
+
+### 3.6 Repository completeness inventory state (RCS)
+
+Use the following five values only for the state of an item in a repository-completeness inventory. This is a separate axis from capability maturity, runtime state, verification result and integration policy.
+
+| Inventory state | Meaning | Minimum acceptance evidence |
+|---|---|---|
+| `DONE` | The in-scope item exists and all item-specific acceptance criteria are satisfied. | Source or authoritative artifact, linked tests/checks, exact revision and reproducible evidence. |
+| `PARTIAL` | A real subset exists, but one or more declared criteria remain unmet. | Evidence for the working subset plus explicit gaps and next acceptance criteria. |
+| `STUB` | Only a placeholder, scaffold, reserved identifier, mock, design-only artifact or non-operational shell exists. | Exact placeholder location and the missing behavior; never imply that it works. |
+| `MISSING` | No qualifying artifact or implementation exists in the audited scope. | Inventory/search scope and the unmet requirement; absence claims must state the checked revision and scope. |
+| `DEPRECATED` | The item is retained only for compatibility or has been superseded and must not be extended for new work. | Deprecation reason, replacement, compatibility boundary and migration/removal policy. |
+
+Rules:
+
+- `DONE` is not automatically equal to capability maturity `implemented` or verification result `passed`; the axes answer different questions. A RCS item may be DONE because the required documentation, design or inventory itself is complete while the product capability remains only `specified`.
+- `PARTIAL` must name the unmet criteria; it must not be used as a vague synonym for uncertain.
+- `STUB` must not be promoted to `PARTIAL` or `DONE` merely because its identifier, schema or UI shell exists.
+- `MISSING` is a scoped finding, not a claim that no such capability exists anywhere. Record repository, branch/revision, directories and search method.
+- `DEPRECATED` requires a migration path and must not erase historical evidence.
+- Every RCS row MUST carry a stable item ID, owner, scope, status, evidence references, acceptance criteria, reviewer/date and next action or an explicit no-action rationale.
+- The audit summary MUST report counts by state and identify unassessed or excluded areas; do not silently omit them.
 
 ## 4. Evidence and claims
 
@@ -216,6 +238,196 @@ Before merging a documentation change, check:
 
 A documentation-only change does not change implementation maturity. A source change that changes behavior MUST trigger a review of the affected README, feature matrix, architecture page, user guide, schema and localized documentation.
 
+
+## 9. Scientific corpus revision and semantic consolidation
+
+Every repository MUST apply the [Scientific Corpus Revision Standard v1](SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) to its complete inventoried scientific/theoretical corpus and to factual or measurable technical claims. This is the NTSR module of the КНФ-20 cascade. The twenty stages are distinct checks, not repeated copies of one generic review.
+
+The procedure requires provenance, epistemic classification, axiomatic and assumption audits, terminology/notation normalization, logical and proof checks, counterexample search, methodology/data/reproducibility review, computational-evidence boundaries, semantic deduplication and controlled compaction. Every reviewed item must retain its scope, evidence, uncertainty, limitations and source trace.
+
+A document may be shortened only when meaning and verifiability are preserved. Tests do not prove general mathematical claims; finite verification is limited to the enumerated domain; schemas establish structure, not implementation; simulations and models are not direct observations. Unique results, proofs, counterexamples, negative findings and caveats MUST NOT be removed as redundant.
+
+The procedure is domain-sensitive: Kaskad applies mathematical proof discipline; other repositories apply the relevant parts to formal semantics, hardware, kernel, security, DSP, measurements, performance and compatibility claims. Every excluded or not-applicable area must be recorded. Full completion requires a reconciled inventory and a revision-specific evidence report; a sampled review MUST be labelled sampled.
+
+## 10. Density-preserving documentation compaction
+
+**Goal:** increase useful information per line without changing behavior, contracts, evidence strength or reader decisions. Shorter is not automatically better; retain a document when further compression would reduce precision.
+
+### 10.1 Preserve the complete information set
+
+Before editing, record the document's functional inventory. Preserve:
+
+- exact commands, flags, identifiers, paths, environment variables, schema keys, error codes and version numbers;
+- inputs, outputs, defaults, side effects, ordering and state transitions;
+- prerequisites, applicability conditions, platform/toolchain requirements and compatibility limits;
+- resource bounds, timeouts, permissions, trust assumptions and safety warnings;
+- failure modes, diagnostics, recovery steps, rollback procedures and data-loss risks;
+- evidence links, provenance, citations, license notices and links to canonical contracts;
+- theorem assumptions, domains, quantifiers, definitions, proof dependencies, counterexamples and unresolved conditions in research documents.
+
+Do not paraphrase machine identifiers or infer missing values. When prose conflicts with source, tests, schemas or build configuration, record the mismatch and correct the lower-authority source of description only after checking the evidence.
+
+### 10.2 Remove only non-functional repetition
+
+Remove filler, generic introductions, repeated summaries, duplicated navigation entries and explanations that add no information beyond a nearby command or code sample. Merge repeated warnings only when scope and consequence are identical. Keep distinct exceptions, contexts and failure consequences separate.
+
+Do not delete unique rationale required to understand a design decision, negative findings, historical migration evidence, independent review, authorship, third-party attribution or legally required notices. Do not collapse separate maturity, runtime, verification and integration states into one vague status.
+
+### 10.3 Use dense, scannable structures
+
+Prefer a compact table when readers compare options, fields, limits, states or error classes. Use ordered steps for operations whose sequence matters; use bullets for independent requirements. Put shared prerequisites once above the applicable steps.
+
+For examples, keep one complete runnable baseline and state each variant's exact delta. Never omit a negative, boundary or recovery example when it defines a supported contract or safety limit.
+
+### 10.4 Progressive disclosure and canonical ownership
+
+Keep the primary path focused on purpose, prerequisites, common commands, key contracts, limits and common recovery. Move exhaustive field catalogs, rare cases and deep diagnostics to a named reference page or appendix, with a direct contextual link. Keep one canonical definition of each contract; other pages summarize it and link to the owner.
+
+Every moved detail MUST remain reachable. Update the source and destination links in the same change. Do not replace a working example, schema or full specification with a summary.
+
+### 10.5 Safe editing and acceptance
+
+For every edited document:
+
+1. Inventory facts, requirements, identifiers, conditions, warnings, examples, errors, rollback steps and links before editing.
+2. Remove only proven duplication or non-functional wording.
+3. Reformat comparisons and sequences without changing their meaning or order.
+4. Compare the revised document against the inventory item by item.
+5. Validate local links, heading anchors, code fences, tables, command names and paths.
+6. Check that a reader without author context can perform the task and recover from the documented failures.
+
+A compaction change is accepted only when every inventory item is preserved or has an explicit, working canonical destination. If equivalence cannot be established, keep the original wording and record the unresolved issue.
+
+### 10.6 Audit scope and reporting
+
+A documentation audit MUST record repository, branch, commit, inventory method, file scope, excluded paths, checks run, findings, edits and unresolved items. Distinguish `complete` from `sampled`; never describe a sampled review as a full-repository correction. Do not report links, commands, builds or tests as verified unless they were actually checked.
+
+
 ---
 
 **Attribution:** Preserve the authorship and copyright notices already present in each repository. Attribute Ivan-VHS as project author/developer where appropriate; do not replace the authorship of other contributors or third-party works.
+
+
+## 12. README and documentation publication standard
+
+This section adopts the repository's 50-point GitHub README checklist as the shared publication contract for all Ivan-VHS repositories. The local `docs/DOCUMENTATION_CONTROL.md` file supplies the checklist in each repository; the README and information map are the public entry points.
+
+### 12.1 First screen and repository identity
+
+A root README MUST begin with the canonical project name and a one-sentence technical description. A compact specification table MUST identify the repository, version or stage, development status, license state, supported runtime/desktop platforms and main toolchain. A missing value MUST be stated as undeclared rather than inferred from a package version. A real architecture diagram or product screenshot SHOULD appear near the top and MUST identify its actual environment and revision when known.
+
+### 12.2 History and release provenance
+
+Release chronology MUST be based on Git tags, published releases, migration files or other reviewable artifacts. Stable, nightly, experimental, archived, deprecated and EOL labels MUST NOT be invented. The README MUST distinguish repository-level product versions from library/package versions and component-specific protocol versions. Breaking changes MUST identify the affected contract, rationale and migration route.
+
+### 12.3 Architecture and implementation status
+
+Every multi-component product MUST document data flow, ownership, integration boundaries and meaningful design trade-offs. Normative specification, current implementation, partial implementation and planned work MUST be visibly separate. Use the canonical maturity identifiers from Section 3; `verified` requires an implemented capability plus test evidence tied to a named environment and revision. A catalogue, screenshot, prototype or roadmap MUST NOT upgrade maturity.
+
+### 12.4 Limitations, security and compatibility
+
+README and relevant technical documents MUST identify unsupported platforms/architectures, host and toolchain dependencies, privilege requirements, untrusted-input boundaries, resource limits, known integration gaps and material performance constraints. Security-sensitive claims MUST distinguish checksums from signatures, metadata from verification, candidate matching from certification, and policy validation from runtime enforcement. Breaking changes and data-loss risks MUST be prominent and accompanied by safe migration guidance where available.
+
+### 12.5 Evidence, metrics and third-party material
+
+Performance claims MUST link reproducible workloads, build configuration, processor/OS details, sample counts, statistical method and raw or derived artifacts. API, ABI, schemas, architecture, examples, RFCs and external standards SHOULD have separate navigation destinations. Audits and certifications require an issuer, scope, date and evidence link. External code, algorithms, assets and copied protocol headers MUST preserve attribution and license notices.
+
+### 12.6 Navigation, localization and change propagation
+
+A long or multi-subsystem README SHOULD include a table of contents. The information-architecture map MUST catalog all maintained documentation pages and provide contextual topic hubs; important contracts SHOULD have at least two meaningful inbound paths. Internal links MUST use valid repository-relative paths; cross-repository links MUST use canonical HTTPS URLs. Localized READMEs MUST preserve section order, commands, maturity, limits and legal status. Changes to CLI flags, environment variables, schemas, APIs, build instructions or support matrices MUST update the README and affected docs in the same pull request.
+
+### 12.7 Release readiness
+
+Before publication, maintainers MUST check each command in a clean environment or provide an explicit reason it cannot be exercised. They MUST verify all changed local links, release/version claims, license references, third-party notices, platform claims and locale parity. Do not claim a security review, CI pass, benchmark, production deployment or feature completion without its corresponding current evidence.
+
+
+## 13. Compression, monolithization and unification
+
+All Ivan-VHS repositories MUST apply these three complementary practices. They govern how information is maintained; they do not require identical product architectures, terminology, folder layouts or document counts.
+
+### 13.1 Compression — higher information density without loss
+
+Compression removes repetition, filler, stale summaries and ambiguous wording while preserving every unique fact needed to implement, operate, verify, maintain, recover or safely use the project.
+
+- State each normative rule once. Other pages link to the owner instead of paraphrasing it.
+- Prefer exact verbs, explicit subjects, measurable constraints and tables for comparable facts.
+- Keep exceptions, negative findings, units, versions, risks, prerequisites, failure behavior and evidence qualifiers.
+- Move detail only to a discoverable owner page; never make it disappear into an unlinked appendix.
+- Keep one canonical example and document only meaningful variations.
+- Do not shorten mathematical proofs, safety instructions, ABI contracts, recovery procedures, legal notices or research caveats by deleting necessary reasoning.
+
+### 13.2 Monolithization — complete topic modules, not giant files
+
+Monolithization consolidates fragmented information into complete, bounded modules. It does NOT mean merging an entire repository into one file or flattening distinct technical domains.
+
+A canonical topic module SHOULD contain the applicable elements: purpose and scope; terms and invariants; current behavior or governing rule; inputs/outputs and constraints; dependencies and ownership; failure modes and exceptions; verification/evidence; migration and compatibility; related links.
+
+- Select one canonical owner for every recurring subject: architecture, API/ABI, schema, workflow, feature status, release process, security boundary or terminology.
+- Merge duplicate fragments into that owner only after comparing them for unique constraints and provenance.
+- Keep distinct interfaces, languages, evidence classes, product surfaces and safety regimes separate when their semantics differ.
+- Preserve a short legacy notice or compatibility link when a file is superseded; do not leave two competing normative copies.
+- Create a topic hub where a subject needs multiple reference pages; the hub summarizes and routes, not duplicates their specifications.
+
+### 13.3 Unification — one editorial and semantic contract
+
+Use the canonical vocabulary in this standard for repository, project, component, capability, contract, evidence and status. Each project MUST also maintain its own approved domain glossary for terms that are not shared across the fleet.
+
+- Exact project names, API names, symbols, file extensions, schema IDs, enum values, units, error codes and version identifiers MUST be stable.
+- A concept has one canonical name and definition. Aliases are documented explicitly and are not treated as separate features.
+- Distinguish historical facts, current implementation, normative contracts, proposals, simulations and editorial interpretation.
+- A shared document template is a scaffold, not a form-filling obligation. Omit irrelevant headings rather than inventing content.
+- Localized documentation MUST preserve the same scope, caveats, commands, constraints and evidence strength.
+- Repository-native navigation may use docs/README.md, docs/INDEX.md, a MkDocs navigation tree or another maintained index. Use the native map that already serves the project; do not add competing indexes for appearance.
+
+### 13.4 Canonical document lifecycle
+
+Classify maintained documentation by role:
+
+| Role | Authority and maintenance rule |
+|---|---|
+| Normative contract | One canonical owner; changes require compatibility and dependent-reference review. |
+| Architecture / design decision | Records ownership, boundaries and rationale; implementation status remains separate. |
+| Operator / user guide | Describes a tested workflow, prerequisites, expected result and recovery. |
+| Feature or research catalogue | Indexes atomic items and evidence; does not replace contracts or proofs. |
+| Roadmap / proposal | Future intent only; cannot override current source or maturity. |
+| Audit / verification record | Revision- and environment-specific evidence; never presented as a timeless guarantee. |
+| Historical / superseded note | Retained only when provenance or migration history has value; clearly labelled and linked to its replacement. |
+
+When consolidating files, first inventory the candidate pages and their incoming links. Compare their unique statements, choose the owner, merge and verify meaning, update the topic hub and root README, then mark or remove the superseded material only after references are repaired. Record the reason and the affected subject in the commit message or change record.
+
+### 13.5 Consolidation workflow
+
+1. Inventory files, links, symbols, schemas, examples and evidence for the selected topic.
+2. Group material by subject and classify each item by document role and maturity.
+3. Identify the authoritative code, contract, proof, data or decision owner.
+4. Compare duplicate passages; preserve unique facts, counterexamples, caveats and provenance.
+5. Consolidate into a complete topic module and replace repeated copies with contextual links.
+6. Normalize naming, headings, metadata and status vocabulary without renaming public interfaces for decoration.
+7. Update the native documentation index, root README and affected locale pages in the same change.
+8. Verify paths, anchors, examples, commands, schemas and affected tests; inspect the complete diff.
+
+### 13.6 Acceptance criteria
+
+- [ ] Every repeated normative subject has one named owner.
+- [ ] Each important topic is a complete, bounded module rather than a disconnected fragment.
+- [ ] Duplicate pages are either merged, linked as summaries, or labelled historical/superseded with a replacement.
+- [ ] No unique behavior, proof, exception, safety restriction, attribution or evidence has been lost.
+- [ ] Project-specific terms remain precise and are not forced into another repository's vocabulary.
+- [ ] Root navigation and the repository-native documentation map resolve to the canonical owner.
+- [ ] Status and evidence claims are consistent across code, schemas, tests, docs and translations.
+- [ ] The consolidation can be reviewed through a focused diff and a clear commit record.
+
+This standard requires progressive, evidence-led consolidation. It does not authorize a blind repository-wide rewrite, automatic deletion of documents, mass renaming or a claim that an unaudited corpus is complete.
+
+
+## 14. Universal read/write application requirement
+
+The [Universal Application Access Policy v1](APPLICATION_ACCESS_POLICY_V1.md) is normative for every application in every Ivan-VHS repository. Every desktop, mobile, web, CLI, workbench, system utility and sub-application MUST provide working write operations for application-owned data. No application may be classified or shipped as globally `read-only`.
+
+Every application requires at least one tested end-to-end workflow that creates, updates, saves, appends, annotates, configures or exports useful application-owned state. Suitable resources include projects, workspaces, documents, preferences, presets, sessions, tasks, notes, progress, runbooks, evidence receipts, reports, histories and generated artifacts.
+
+The term `read-only` is permitted only for a particular non-mutating operation or data source, such as hardware inventory, sensor sampling, package inspection or static analysis. Such operations MUST coexist with writable product workflows.
+
+Application-owned writes and external/system mutations are separate capability domains. Ordinary writes remain scoped to application data. Operating-system, driver, firmware, hardware, other-user and production-service changes require typed, scoped authorization and audit/recovery controls; those boundaries do not justify a globally read-only application.
+
+If a write backend is not implemented, record that capability's actual maturity as `specified`, `planned`, `partial` or `missing`; never label the entire app read-only. A product is not complete/release-ready until at least one core write workflow passes persistence and failure-path tests. Existing schemas are migrated only through a new version.

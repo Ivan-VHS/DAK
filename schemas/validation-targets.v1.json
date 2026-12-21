@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "description": "Explicit first-party JSON profile to JSON Schema mappings. Each target is validated in the completeness workflow.",
+  "targets": [
+    {
+      "schema": "schemas/engineering-evolution.v1.schema.json",
+      "instance": "engineering-evolution.v1.json"
+    },
+    {
+      "schema": "schemas/neural-system-contract.v1.schema.json",
+      "instance": "neural-system-contract.v1.json"
+    },
+    {
+      "schema": "schemas/neural-system-contract.v1.schema.json",
+      "instance": "neural-system-catalog.v1.json"
+    },
+    {
+      "schema": "schemas/qwen-forge.project.v1.schema.json",
+      "instance": "qwen-forge.project.json"
+    },
+    {
+      "schema": "schemas/repository-layout.v1.schema.json",
+      "instance": ".architecture/repository-layout.v1.json"
+    },
+    {
+      "schema": "schemas/repository-federation.v1.schema.json",
+      "instance": "federation/repositories.v1.json"
+    },
+    {
+      "schema": "schemas/ecosystem-integration-graph.v1.schema.json",
+      "instance": "federation/integration-graph.v1.json"
+    },
+    {
+      "schema": "schemas/requirements-traceability.v1.schema.json",
+      "instance": "evidence/requirements.v1.json"
+    },
+    {
+      "schema": "schemas/nexus-system-services.v1.schema.json",
+      "instance": "catalogs/nexus-system-services.v1.json"
+    },
+    {
+      "schema": "schemas/preinstalled-applications.v1.schema.json",
+      "instance": "catalogs/preinstalled-applications.v1.json"
+    },
+    {
+      "schema": "schemas/early-math-content-pack.v1.schema.json",
+      "instance": "catalogs/early-mathematics-starter-pack.v1.json"
+    },
+    {
+      "schema": "schemas/software-taxonomy.v1.schema.json",
+      "instance": ".architecture/software-taxonomy.v1.json"
+    }
+  ]
+}

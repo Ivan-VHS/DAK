@@ -135,12 +135,72 @@ def link_targets(source: str):
         yield match.group(1), visible.count("\n", 0, match.start()) + 1
 
 
+
+def readme_structure_signature(source: str) -> tuple[tuple[int, ...], tuple[str, ...]]:
+    """Return locale-independent Markdown heading depth and literal code examples."""
+    visible = strip_code_blocks(source)
+    heading_depths = tuple(
+        len(match.group(1))
+        for line in visible.splitlines()
+        if (match := HEADING.match(line))
+    )
+    blocks: list[str] = []
+    active_marker: str | None = None
+    marker_length = 0
+    current: list[str] = []
+    for line in source.splitlines():
+        match = FENCE_OPEN.match(line)
+        if active_marker is None:
+            if match:
+                token = match.group(1)
+                active_marker = token[0]
+                marker_length = len(token)
+                current = []
+            continue
+        if match and match.group(1)[0] == active_marker and len(match.group(1)) >= marker_length:
+            blocks.append("\n".join(current))
+            active_marker = None
+            marker_length = 0
+            current = []
+        else:
+            current.append(line)
+    if active_marker is not None:
+        blocks.append("\n".join(current))
+    return heading_depths, tuple(blocks)
+
+
+def validate_readme_locale_parity(root: Path) -> list[str]:
+    """Require translated README files to preserve section depth and code examples."""
+    names = ("README.md", "README.ru.md", "README.uk.md", "README.zh-CN.md")
+    if not any((root / name).is_file() for name in names[1:]):
+        return []
+    missing = [name for name in names if not (root / name).is_file()]
+    if missing:
+        return ["localized README set is incomplete: " + ", ".join(missing)]
+    try:
+        baseline = readme_structure_signature((root / "README.md").read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"README.md: cannot read baseline README: {exc}"]
+    errors: list[str] = []
+    for name in names[1:]:
+        try:
+            signature = readme_structure_signature((root / name).read_text(encoding="utf-8-sig"))
+        except (OSError, UnicodeDecodeError) as exc:
+            errors.append(f"{name}: cannot read localized README: {exc}")
+            continue
+        if signature[0] != baseline[0]:
+            errors.append(f"{name}: heading hierarchy differs from README.md")
+        if signature[1] != baseline[1]:
+            errors.append(f"{name}: fenced command/code examples differ from README.md")
+    return errors
+
+
 def validate_repository(root: Path) -> tuple[int, int, list[str]]:
     root = root.resolve()
     paths = tracked_markdown_files(root)
     if not paths:
         return 0, 0, ["no tracked Markdown documents found"]
-    errors: list[str] = []
+    errors: list[str] = validate_readme_locale_parity(root)
     checked_links = 0
     for relative in paths:
         path = root / relative

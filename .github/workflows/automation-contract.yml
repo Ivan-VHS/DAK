@@ -18,15 +18,21 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate repository automation
-    runs-on: ubuntu-latest
+    name: Validate repository automation policy
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check out exact repository revision
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Validate OMEGA, Dependabot, Copilot review and branch-sync contracts
-        run: python3 .github/scripts/validate_automation_contract.py
-      - name: Compile automation validator
-        run: python3 -m py_compile .github/scripts/validate_automation_contract.py
+
+      - name: Validate shell syntax and repository automation contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n .github/auto-merge-omega.sh
+          bash -n .github/scripts/validate_automation_contract.sh
+          bash .github/scripts/validate_automation_contract.sh

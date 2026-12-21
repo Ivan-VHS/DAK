@@ -34,3 +34,14 @@ def test_visual_contract_requires_accessible_motion_and_targets():
     assert '"minimumInteractiveTargetPx": 44' in CONTRACT
     assert '"wcagTextContrastNormal": 4.5' in CONTRACT
     assert '"reducedMotion": "disable-nonessential"' in CONTRACT
+
+
+def test_revival_palette_restores_neutral_surfaces_and_semantic_danger():
+    assert "--mora-surface: #101010" in CSS
+    assert "--mora-elevated: #171717" in CSS
+    assert "--mora-secondary: #E5E5E5" in CSS
+    assert "--mora-muted: #A6A6A6" in CSS
+    assert "--mora-brand-hover: #FFE6A3" in CSS
+    assert "--mora-danger: rgba(227,93,91,1)" in CSS
+    assert "@media (max-width: 760px)" in CSS
+    assert ".dock-item { flex: 0 0 44px; }" in CSS

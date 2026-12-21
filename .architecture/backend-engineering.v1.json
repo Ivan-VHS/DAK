@@ -1,0 +1,221 @@
+{
+  "schema": "ivan-vhs.backend-engineering.v1",
+  "version": 1,
+  "project": "Duck",
+  "scope": "OS foundations, native user-space tools, module contracts, deployment planning, service interfaces and the Mora desktop boundary. Browser-shell preferences are not kernel enforcement.",
+  "standard": "docs/BACKEND_ENGINEERING_STANDARD.md",
+  "schema_file": ".architecture/backend-engineering.v1.schema.json",
+  "status_policy": {
+    "allowed_statuses": [
+      "implemented",
+      "partial",
+      "planned",
+      "not_applicable",
+      "not_assessed"
+    ],
+    "rule": "Use implemented or partial only when repository code and focused verification paths support the exact statement. Record limits explicitly. A design document, capability catalog or profile-validation job does not prove runtime behavior."
+  },
+  "controls": [
+    {
+      "id": "boundaries-contracts",
+      "title": "Module boundaries and versioned contracts",
+      "status": "partial",
+      "assessment": "The native C11 foundation now has independently buildable boot-info, frame allocator, kernel-invariant, IDT, GDT and event-journal libraries. The legacy boot umbrella remains an interface-only compatibility target; privileged mechanisms do not absorb desktop or host-runtime dependencies.",
+      "evidence": [
+        "CMakeLists.txt",
+        "foundation/boot_info.c",
+        "foundation/frame_allocator.c",
+        "kernel/core/invariants.c",
+        "foundation/idt.c",
+        "foundation/gdt_descriptor.c",
+        "foundation/event_journal.c"
+      ],
+      "verification": [
+        "tests/test_boot_info.c",
+        "tests/test_frame_allocator.c",
+        "tests/test_idt.c",
+        "tests/test_gdt.c"
+      ],
+      "limitations": [
+        "The ABI is a user-space integration contract; do not infer complete kernel isolation or service enforcement."
+      ]
+    },
+    {
+      "id": "input-validation-idempotency",
+      "title": "Input validation and idempotent state changes",
+      "status": "partial",
+      "assessment": "Deployment plans and versioned manifests use explicit validation and tests; system-wide idempotent servicing is not claimed.",
+      "evidence": [
+        "tools/compat/duckos/deployment.py",
+        "tools/compat/duckos/manifest.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "verification": [
+        "tests/test_deployment.py",
+        "tests/test_manifest.py"
+      ],
+      "limitations": [
+        "Planning and archive verification do not perform privileged installation or prove crash-safe OS updates."
+      ]
+    },
+    {
+      "id": "io-transport",
+      "title": "Low-level I/O and transport boundaries",
+      "status": "not_assessed",
+      "assessment": "IPC and zero-copy bus source files exist, but the repository has not established an executing native kernel transport or a production network stack.",
+      "evidence": [
+        "policy/specs/kernel/ipc.rpr",
+        "policy/specs/kernel/zero_copy_bus.rpr"
+      ],
+      "verification": [],
+      "limitations": [
+        "RPR source declarations are not evidence of an operational transport; do not claim network-server readiness."
+      ]
+    },
+    {
+      "id": "concurrency-backpressure",
+      "title": "Concurrency, scheduling and backpressure",
+      "status": "not_assessed",
+      "assessment": "A scheduler source module is present, but bounded runtime scheduling, queue backpressure and contention behavior have not been verified as a running kernel subsystem.",
+      "evidence": [
+        "policy/specs/kernel/scheduler.rpr"
+      ],
+      "verification": [],
+      "limitations": [
+        "No kernel load, saturation, race or recovery test currently establishes these behaviors."
+      ]
+    },
+    {
+      "id": "memory-resource-lifecycle",
+      "title": "Memory ownership and resource lifetime",
+      "status": "partial",
+      "assessment": "The early physical 4 KiB frame allocator builds free ranges transactionally from a sorted memory map, performs aligned contiguous allocation, tracks owned extents, supports partial release, rejects foreign/double frees and checks exact page conservation under host tests. It remains a single-core bootstrap allocator; virtual mapping and process isolation are separate incomplete layers.",
+      "evidence": [
+        "foundation/frame_allocator.c",
+        "foundation/frame_allocator.h",
+        "kernel/core/invariants.c"
+      ],
+      "verification": [
+        "tests/test_frame_allocator.c",
+        "tests/test_boot_info.c"
+      ],
+      "limitations": [
+        "The frame allocator manages physical page extents only; it does not construct page tables or provide virtual memory mapping.",
+        "The bootstrap allocator is single-core and does not yet provide SMP synchronization, per-process address-space isolation or firmware/ACPI reclaim policy."
+      ]
+    },
+    {
+      "id": "data-integrity-transactions",
+      "title": "Data integrity and transactions",
+      "status": "partial",
+      "assessment": "Versioned manifests, deterministic bundles and deployment plans have validation coverage; persistent system-state transactions and boot rollback are not claimed.",
+      "evidence": [
+        "tools/compat/duckos/manifest.py",
+        "tools/compat/duckos/deployment.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "verification": [
+        "tests/test_manifest.py",
+        "tests/test_deployment.py"
+      ],
+      "limitations": [
+        "A deployment plan is not an atomic update engine or tested physical-disk recovery path."
+      ]
+    },
+    {
+      "id": "failure-recovery-lifecycle",
+      "title": "Failure handling, recovery and lifecycle",
+      "status": "partial",
+      "assessment": "Bundle verification and non-destructive deployment planning are covered by tests; graceful lifecycle and A/B boot recovery are still incomplete.",
+      "evidence": [
+        "tools/compat/duckos/deployment.py",
+        "docs/DEPLOYMENT.md"
+      ],
+      "verification": [
+        "tests/test_deployment.py"
+      ],
+      "limitations": [
+        "Do not present archive verification or an A/B plan as boot rollback or service-supervisor enforcement."
+      ]
+    },
+    {
+      "id": "security-privilege-secrets",
+      "title": "Security, privileges and secret handling",
+      "status": "partial",
+      "assessment": "Mora capability preferences and native trust/capability source contracts exist; kernel-enforced per-process authorization and a complete secret service are not established.",
+      "evidence": [
+        "policy/specs/security/capabilities.rpr",
+        "policy/specs/security/trust.rpr",
+        "docs/MORA_INTEGRATION.md"
+      ],
+      "verification": [
+        "tests/test_capability_ledger.c",
+        "tests/test_desktop.py"
+      ],
+      "limitations": [
+        "Browser preferences and policy files are not OS privilege enforcement."
+      ]
+    },
+    {
+      "id": "observability-diagnostics",
+      "title": "Observability and diagnostics",
+      "status": "partial",
+      "assessment": "Read-only hardware inventory and diagnostic reporting are implemented; end-to-end kernel tracing and service latency telemetry are not established.",
+      "evidence": [
+        "tools/compat/duckos/hardware_inventory.py",
+        "policy/specs/system/telemetry.rpr"
+      ],
+      "verification": [
+        "tests/test_hardware_inventory.py"
+      ],
+      "limitations": [
+        "Hardware snapshots are not continuous monitoring or distributed tracing."
+      ]
+    },
+    {
+      "id": "performance-capacity",
+      "title": "Performance budgets and capacity",
+      "status": "not_assessed",
+      "assessment": "No verified kernel throughput, latency distribution, queue-capacity or horizontal service-scaling baseline is currently recorded.",
+      "evidence": [],
+      "verification": [],
+      "limitations": [
+        "Do not infer performance or scalability from modular source layout or architecture plans."
+      ]
+    },
+    {
+      "id": "configuration-extensibility",
+      "title": "Configuration, extensibility and integration",
+      "status": "partial",
+      "assessment": "The module ABI and commit-pinned repository federation provide explicit extension and source-integration boundaries.",
+      "evidence": [
+        "tools/compat/duckos/module_abi.py",
+        "docs/REPOSITORY_FEDERATION.md"
+      ],
+      "verification": [
+        "tests/test_module_abi.py",
+        "tests/test_repository_federation.py"
+      ],
+      "limitations": [
+        "Federated source checkouts do not automatically load, execute or grant privileges to external modules."
+      ]
+    },
+    {
+      "id": "verification-delivery",
+      "title": "Verification and delivery gate",
+      "status": "implemented",
+      "assessment": "This PR adds a machine-readable backend engineering profile, safe-path/status validator, negative self-tests and a dedicated CI gate.",
+      "evidence": [
+        "docs/BACKEND_ENGINEERING_STANDARD.md",
+        "tools/validate_backend_engineering.py",
+        ".github/workflows/backend-engineering.yml"
+      ],
+      "verification": [
+        ".github/workflows/backend-engineering.yml"
+      ],
+      "limitations": [
+        "The gate validates profile integrity and evidence paths; it does not certify OS readiness or runtime behavior."
+      ]
+    }
+  ]
+}

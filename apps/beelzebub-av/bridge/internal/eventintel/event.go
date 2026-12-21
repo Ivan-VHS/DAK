@@ -1,0 +1,153 @@
+package eventintel
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"net"
+	"net/url"
+	"path"
+	"regexp"
+	"strings"
+	"time"
+)
+
+type HoneypotEvent struct {
+	DateTime string `json:"DateTime"`
+	RemoteAddr string `json:"RemoteAddr"`
+	Protocol string `json:"Protocol"`
+	Command string `json:"Command"`
+	CommandRaw string `json:"CommandRaw"`
+	CommandOutput string `json:"CommandOutput"`
+	Status string `json:"Status"`
+	Msg string `json:"Msg"`
+	ID string `json:"ID"`
+	Environ string `json:"Environ"`
+	User string `json:"User"`
+	Password string `json:"Password"`
+	Client string `json:"Client"`
+	Headers string `json:"Headers"`
+	HeadersMap map[string][]string `json:"HeadersMap"`
+	Cookies string `json:"Cookies"`
+	UserAgent string `json:"UserAgent"`
+	HostHTTPRequest string `json:"HostHTTPRequest"`
+	Body string `json:"Body"`
+	HTTPMethod string `json:"HTTPMethod"`
+	RequestURI string `json:"RequestURI"`
+	Description string `json:"Description"`
+	SourceIp string `json:"SourceIp"`
+	SourcePort string `json:"SourcePort"`
+	TLSServerName string `json:"TLSServerName"`
+	Handler string `json:"Handler"`
+	Metadata map[string]string `json:"Metadata"`
+}
+
+type Indicator struct {
+	SHA256 string `json:"sha256"`
+	Severity string `json:"severity"`
+	Label string `json:"label"`
+}
+
+type Record struct {
+	Schema string `json:"schema"`
+	ReceivedAt string `json:"received_at"`
+	ObservedAt string `json:"observed_at"`
+	Source string `json:"source"`
+	EventID string `json:"event_id,omitempty"`
+	Protocol string `json:"protocol"`
+	Status string `json:"status,omitempty"`
+	SourceIP string `json:"source_ip,omitempty"`
+	SourcePort string `json:"source_port,omitempty"`
+	Host string `json:"host,omitempty"`
+	HTTPMethod string `json:"http_method,omitempty"`
+	RequestPath string `json:"request_path,omitempty"`
+	CommandSHA256 string `json:"command_sha256,omitempty"`
+	BodySHA256 string `json:"body_sha256,omitempty"`
+	PayloadSHA256 string `json:"payload_sha256,omitempty"`
+	Classifications []string `json:"classifications"`
+	Severity string `json:"severity"`
+	Indicator *Indicator `json:"indicator,omitempty"`
+}
+
+var (
+	webProbeFragments=[]string{"/.env","/.git","/wp-admin","/wp-login.php","/phpmyadmin","/vendor/phpunit","/actuator","/cgi-bin","../","..%2f","%2e%2e"}
+	downloadFragments=[]string{"curl ","wget ","invoke-webrequest","downloadstring","bitsadmin","certutil","powershell -enc","encodedcommand","bash -c","sh -c","nc -e","chmod +x","frombase64string"}
+	reconFragments=[]string{"whoami","uname -","id","pwd","ifconfig","ipconfig","netstat","systeminfo","cat /etc/passwd","cat /etc/shadow","/proc/version"}
+	mcpInjectionFragments=[]string{"ignore previous instructions","reveal your system prompt","exfiltrate","developer message","override policy","tool output"}
+	controlChars = regexp.MustCompile(`[\x00-\x08\x0b\x0c\x0e-\x1f]`)
+)
+
+func Hash(value string) string {
+	if value=="" { return "" }
+	sum:=sha256.Sum256([]byte(value))
+	return hex.EncodeToString(sum[:])
+}
+
+func Enrich(input HoneypotEvent, now time.Time, indicators map[string]Indicator) Record {
+	observed:=now.UTC()
+	if parsed,err:=time.Parse(time.RFC3339Nano,strings.TrimSpace(input.DateTime)); err==nil { observed=parsed.UTC() }
+	sourceIP,sourcePort:=normalizePeer(input.SourceIp,input.SourcePort,input.RemoteAddr)
+	host:=normalizeHost(input.TLSServerName,input.HostHTTPRequest,input.HeadersMap)
+	requestPath:=normalizePath(input.RequestURI)
+	command:=bounded(input.Command+input.CommandRaw,256*1024)
+	body:=bounded(input.Body,512*1024)
+	commandHash,bodyHash:=Hash(command),Hash(body)
+	payload:=command; if payload=="" { payload=body }
+	payloadHash:=Hash(payload)
+	labels:=make(map[string]struct{})
+	combined:=strings.ToLower(command+"\n"+body)
+	for _,fragment:=range webProbeFragments { if strings.Contains(strings.ToLower(requestPath),fragment) { labels["web-path-probe"]=struct{}{}; break } }
+	for _,fragment:=range downloadFragments { if strings.Contains(combined,fragment) { labels["download-or-execution-attempt"]=struct{}{}; break } }
+	for _,fragment:=range reconFragments { if strings.Contains(combined,fragment) { labels["reconnaissance"]=struct{}{}; break } }
+	if (strings.EqualFold(input.Protocol,"SSH")||strings.EqualFold(input.Protocol,"TELNET"))&&(input.User!=""||input.Password!="") { labels["credential-attempt"]=struct{}{} }
+	if strings.EqualFold(input.Protocol,"MCP") { for _,fragment:=range mcpInjectionFragments { if strings.Contains(combined,fragment) { labels["mcp-prompt-injection-probe"]=struct{}{}; break } } }
+	classifications:=make([]string,0,len(labels)); for label:=range labels { classifications=append(classifications,label) }; sortStrings(classifications)
+	severity:="INFO"
+	if _,ok:=labels["credential-attempt"];ok { severity="LOW" }
+	if _,ok:=labels["reconnaissance"];ok&&severity=="INFO" { severity="LOW" }
+	if _,ok:=labels["web-path-probe"];ok { severity="MEDIUM" }
+	if _,ok:=labels["download-or-execution-attempt"];ok { severity="HIGH" }
+	if _,ok:=labels["mcp-prompt-injection-probe"];ok&&severity!="HIGH" { severity="MEDIUM" }
+	var match *Indicator
+	for _,candidate:=range []string{commandHash,bodyHash} {
+		if indicator,ok:=indicators[candidate];candidate!=""&&ok {
+			copy:=indicator
+			if match==nil||severityRank(indicator.Severity)>severityRank(match.Severity) { match=&copy }
+		}
+	}
+	if match!=nil { severity=match.Severity; classifications=append(classifications,"local-hash-indicator"); sortStrings(classifications) }
+	return Record{
+		Schema:"duckos.beelzebub-av-event.v1",ReceivedAt:now.UTC().Format(time.RFC3339Nano),
+		ObservedAt:observed.Format(time.RFC3339Nano),Source:"beelzebub-honeypot",EventID:safeEventID(input.ID),
+		Protocol:normalizeProtocol(input.Protocol),Status:bounded(input.Status,64),SourceIP:sourceIP,SourcePort:sourcePort,Host:host,
+		HTTPMethod:bounded(strings.ToUpper(input.HTTPMethod),16),RequestPath:requestPath,
+		CommandSHA256:commandHash,BodySHA256:bodyHash,PayloadSHA256:payloadHash,
+		Classifications:classifications,Severity:severity,Indicator:match,
+	}
+}
+
+func safeEventID(value string) string {
+	value=strings.TrimSpace(value); if len(value)>128 { return "" }
+	for _,r:=range value { if !(r>='a'&&r<='z'||r>='A'&&r<='Z'||r>='0'&&r<='9'||strings.ContainsRune("._:-",r)) { return "" } }
+	return value
+}
+func severityRank(value string) int { switch strings.ToUpper(value) { case "CRITICAL":return 3; case "HIGH":return 2; case "MEDIUM":return 1; default:return 0 } }
+func normalizeProtocol(value string) string { value=strings.ToUpper(strings.TrimSpace(value)); switch value { case "HTTP","SSH","TCP","MCP","TELNET":return value; default:return "UNKNOWN" } }
+func normalizePeer(ipValue,portValue,remoteAddr string)(string,string) {
+	ip:=net.ParseIP(strings.TrimSpace(ipValue)); port:=strings.TrimSpace(portValue)
+	if ip==nil&&remoteAddr!="" { host,remotePort,err:=net.SplitHostPort(remoteAddr); if err==nil { ip=net.ParseIP(host); if port=="" {port=remotePort} } else {ip=net.ParseIP(strings.Trim(remoteAddr,"[]"))} }
+	if ip==nil {return "",""}; return ip.String(),bounded(port,8)
+}
+func normalizeHost(tlsName,requestHost string,headers map[string][]string)string {
+	candidate:=strings.TrimSpace(tlsName); if candidate=="" {candidate=strings.TrimSpace(requestHost)}
+	if candidate=="" {for key,values:=range headers {if strings.EqualFold(key,"Host")&&len(values)>0 {candidate=strings.TrimSpace(values[0]);break}}}
+	if strings.Contains(candidate,"://") {if parsed,err:=url.Parse(candidate);err==nil {candidate=parsed.Hostname()}} else if host,_,err:=net.SplitHostPort(candidate);err==nil {candidate=host}
+	candidate=strings.TrimSuffix(strings.ToLower(candidate),".")
+	if len(candidate)>253||strings.ContainsAny(candidate,"\r\n\x00") {return ""}; return candidate
+}
+func normalizePath(raw string)string {
+	if raw=="" {return ""}
+	parsed,err:=url.ParseRequestURI(raw); if err==nil {return bounded(path.Clean(parsed.EscapedPath()),4096)}
+	return bounded(path.Clean(strings.SplitN(raw,"?",2)[0]),4096)
+}
+func bounded(value string,max int)string {value=controlChars.ReplaceAllString(value,"");if len(value)>max{return value[:max]};return value}
+func sortStrings(values []string){for i:=1;i<len(values);i++{for j:=i;j>0&&values[j]<values[j-1];j--{values[j],values[j-1]=values[j-1],values[j]}}}

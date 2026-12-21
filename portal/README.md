@@ -1,31 +1,29 @@
-# Ivan-VHS ecosystem portal
+# Ivan-VHS Portal
 
-A dependency-free, responsive static website introducing the public Ivan-VHS repositories:
+The Portal is the DAK-owned, static, source-linked overview of the Ivan-VHS repository federation.
 
-- [DAK](https://github.com/Ivan-VHS/DAK) — experimental x86_64 operating-system foundation
-- [Reaper](https://github.com/Ivan-VHS/Reaper) — systems language, semantic specification and developer workbench
-- [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) — native C11 processor-systems workstation
-- [OPlague](https://github.com/Ivan-VHS/OPlague) — read-only device, driver-package and telemetry workbench
-- [VentuSample](https://github.com/Ivan-VHS/VentuSample) — procedural offline audio workstation
+## Ownership and authority
 
-## Local preview
+- The canonical topology, repository roles, components, contract edges, maturity labels, release stages and consistency policy live in [`federation/unified-flow.v1.json`](../federation/unified-flow.v1.json).
+- Package shape and safety invariants live in [`schemas/migration-package.v1.schema.json`](../schemas/migration-package.v1.schema.json).
+- Executable metadata validation lives in [`tools/validate_migration_flow.py`](../tools/validate_migration_flow.py).
+- Per-repository implementation and CI outcomes remain in their source repositories. The Portal links to those sources; it does not replace them.
+- Mora and Portal are DAK-owned components, not independent repositories.
 
-Open `index.html` directly in a modern browser. The page has no build step, package manager, remote font, analytics script or runtime dependency.
+## Publishing
 
-## Languages
+The GitHub Pages workflow at [`.github/workflows/portal-pages.yml`](../.github/workflows/portal-pages.yml) uploads this directory as the Pages artifact. The source is static HTML and CSS: no browser runtime, third-party script, external font, source-code import or backend credential is required.
 
-The interface supports English, Ukrainian, Russian and Simplified Chinese. The first visit follows the browser language; the selected language is stored locally in the browser when storage is available.
+## Status semantics
 
-## GitHub Pages
+The integration ledger on the landing page is a human-readable summary of the canonical graph. It is not a live CI dashboard and must not be interpreted as proof that a target's latest build is green. Use the repository Actions links for live run status.
 
-The workflow at `.github/workflows/portal-pages.yml` publishes this directory to GitHub Pages when changes reach `main`.
+When a contract changes, update the canonical graph first, then update the human-readable Portal summary in the same reviewed change. Keep these states distinct:
 
-Before deployment, open **DAK → Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The published URL is determined by the repository's Pages configuration; verify it in Settings after Pages is enabled.
+- **Documentation reference** — a source-linked evidence or research reference, not an executable dependency.
+- **Specified only** — a contract exists but end-to-end interoperability has not been demonstrated.
+- **Planned** — work is not yet implemented.
+- **Implemented interoperability** — the declared interface is implemented; check the target's current CI for the latest validation result.
+- **Partial** — only the explicitly documented part of the boundary is implemented.
 
-## Vercel
-
-The repository-root `vercel.json` sets `portal` as the static output directory. Import the DAK repository in Vercel and deploy from the repository root; no build command or framework is required.
-
-## Content policy
-
-The portal describes the repository state documented on the default branches. It distinguishes `DONE`, `PARTIAL`, `STUB`, `MISSING` and `DEPRECATED` work and does not imply that every peer project already runs natively inside DAK. Repository documentation remains the source of truth.
+Never invent metrics, infer health from documentation, or silently promote maturity because a PR exists.

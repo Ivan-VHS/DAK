@@ -1,0 +1,989 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ivan-vhs:repository-os:record:v1",
+  "title": "Ivan-VHS Repository OS entity record v1",
+  "description": "Common typed record envelope for engineering repositories, package repositories, packages, artifacts, indexes, signatures, keys, snapshots, channels, builds, publications and evidence.",
+  "allOf": [
+    {
+      "$ref": "#/$defs/base"
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "engineering_repository"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "repository",
+                "default_branch",
+                "domain",
+                "license"
+              ],
+              "properties": {
+                "repository": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+                },
+                "default_branch": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "domain": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "license": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "package_repository"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "name",
+                "format",
+                "root_uri",
+                "trust_policy"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "format": {
+                  "enum": [
+                    "apt",
+                    "rpm_yum",
+                    "oci",
+                    "custom"
+                  ]
+                },
+                "root_uri": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "trust_policy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "freshness_required": {
+                  "type": "boolean"
+                },
+                "by_hash_supported": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "package"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "name",
+                "domain"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "domain": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "package_version"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "package_id",
+                "version",
+                "architecture",
+                "dependencies",
+                "conflicts",
+                "provides"
+              ],
+              "properties": {
+                "package_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "architecture": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "abi_id": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "dependencies": {
+                  "type": "array",
+                  "maxItems": 2048,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "package",
+                      "constraint"
+                    ],
+                    "properties": {
+                      "package": {
+                        "type": "string"
+                      },
+                      "constraint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "conflicts": {
+                  "type": "array",
+                  "maxItems": 2048,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "provides": {
+                  "type": "array",
+                  "maxItems": 2048,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "artifact"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "file_name",
+                "media_type",
+                "size_bytes",
+                "digest",
+                "role"
+              ],
+              "properties": {
+                "file_name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "media_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "role": {
+                  "enum": [
+                    "package_payload",
+                    "source_archive",
+                    "index",
+                    "os_image",
+                    "driver_package",
+                    "audio_content",
+                    "tool",
+                    "other"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "repository_index"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "format",
+                "digest",
+                "entry_count",
+                "architectures",
+                "components"
+              ],
+              "properties": {
+                "format": {
+                  "enum": [
+                    "apt_packages",
+                    "apt_sources",
+                    "repomd_xml",
+                    "custom_json",
+                    "custom"
+                  ]
+                },
+                "digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "entry_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "architectures": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "components": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "by_hash_path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "signature"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "format",
+                "signing_key_id",
+                "subject_digest",
+                "signature_digest",
+                "verification"
+              ],
+              "properties": {
+                "format": {
+                  "enum": [
+                    "openpgp",
+                    "minisign",
+                    "sigstore",
+                    "x509",
+                    "other"
+                  ]
+                },
+                "signing_key_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject_digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "signature_digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "verification": {
+                  "enum": [
+                    "not_checked",
+                    "valid",
+                    "invalid",
+                    "unknown",
+                    "unavailable"
+                  ]
+                },
+                "verified_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "verifier": {
+                  "type": "string",
+                  "maxLength": 256
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "signing_key"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "fingerprint",
+                "algorithm",
+                "public_key_ref",
+                "trust_state"
+              ],
+              "properties": {
+                "fingerprint": {
+                  "type": "string",
+                  "minLength": 16,
+                  "maxLength": 128
+                },
+                "algorithm": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "public_key_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "trust_state": {
+                  "enum": [
+                    "pending",
+                    "trusted",
+                    "expired",
+                    "revoked",
+                    "rejected"
+                  ]
+                },
+                "valid_from": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "valid_until": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "revocation_ref": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "snapshot"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "repository_id",
+                "generation",
+                "parent_snapshot",
+                "content_hash",
+                "metadata_hash",
+                "index_digest",
+                "artifacts",
+                "valid_until"
+              ],
+              "properties": {
+                "repository_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "parent_snapshot": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "content_hash": {
+                  "$ref": "#/$defs/digest"
+                },
+                "metadata_hash": {
+                  "$ref": "#/$defs/digest"
+                },
+                "index_digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "artifacts": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "signature_ids": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "valid_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "source_commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$"
+                },
+                "channel_at_capture": {
+                  "enum": [
+                    "stable",
+                    "beta",
+                    "nightly"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "channel"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "name",
+                "generation",
+                "target_snapshot",
+                "promotion_policy"
+              ],
+              "properties": {
+                "name": {
+                  "enum": [
+                    "stable",
+                    "beta",
+                    "nightly"
+                  ]
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "target_snapshot": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "promotion_policy": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rollback_authorization_required": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "build"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "source_ref",
+                "builder",
+                "environment_digest",
+                "materials",
+                "outputs",
+                "reproducibility"
+              ],
+              "properties": {
+                "source_ref": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "ref"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "ref": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "builder": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "environment_digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "materials": {
+                  "type": "array",
+                  "maxItems": 4096,
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "outputs": {
+                  "type": "array",
+                  "maxItems": 1024,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reproducibility": {
+                  "enum": [
+                    "reproduced",
+                    "not_reproduced",
+                    "not_assessed",
+                    "non_reproducible"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "publication"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "repository_id",
+                "snapshot_id",
+                "transaction_id",
+                "publication_state"
+              ],
+              "properties": {
+                "repository_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "snapshot_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "transaction_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "publication_state": {
+                  "enum": [
+                    "staging",
+                    "verified",
+                    "published",
+                    "failed",
+                    "aborted"
+                  ]
+                },
+                "previous_snapshot": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "published_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "evidence"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "subject_id",
+                "claim",
+                "method",
+                "result",
+                "observed_at",
+                "limitations"
+              ],
+              "properties": {
+                "subject_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "claim": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "method": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "result": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "indeterminate",
+                    "partial",
+                    "not_checked"
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "source_ref": {
+                  "type": "object"
+                },
+                "content_digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "mirror"
+            },
+            "attributes": {
+              "type": "object",
+              "required": [
+                "name",
+                "upstream_repository_id",
+                "mirror_uri",
+                "sync_mode"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "upstream_repository_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mirror_uri": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "sync_mode": {
+                  "enum": [
+                    "pull",
+                    "push",
+                    "manual",
+                    "snapshot_import"
+                  ]
+                },
+                "upstream_snapshot": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "local_snapshot": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "last_compared_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "kind",
+        "version",
+        "created_at",
+        "state",
+        "provenance",
+        "relations",
+        "attributes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "ivan-vhs.repository-os.record.v1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "kind": {
+          "enum": [
+            "engineering_repository",
+            "package_repository",
+            "package",
+            "package_version",
+            "artifact",
+            "repository_index",
+            "signature",
+            "signing_key",
+            "snapshot",
+            "channel",
+            "build",
+            "publication",
+            "evidence",
+            "mirror"
+          ]
+        },
+        "version": {
+          "const": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "state": {
+          "enum": [
+            "planned",
+            "specified",
+            "staged",
+            "verified",
+            "published",
+            "active",
+            "revoked",
+            "expired",
+            "failed",
+            "superseded",
+            "rolled_back",
+            "not_applicable"
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "required": [
+            "producer",
+            "source_refs",
+            "evidence_refs"
+          ],
+          "properties": {
+            "producer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "source_refs": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "ref"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "git_commit",
+                      "repository",
+                      "package",
+                      "artifact",
+                      "uri"
+                    ]
+                  },
+                  "ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "digest": {
+                    "$ref": "#/$defs/digest"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "evidence_refs": {
+              "type": "array",
+              "maxItems": 1024,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "build_ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "created_by_policy": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "additionalProperties": false
+        },
+        "relations": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "target_id"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "depends_on",
+                  "pre_depends_on",
+                  "conflicts_with",
+                  "breaks",
+                  "provides",
+                  "replaces",
+                  "built_from",
+                  "derived_from",
+                  "published_to",
+                  "indexed_by",
+                  "signed_by",
+                  "parent_snapshot",
+                  "promoted_to",
+                  "produced_by",
+                  "mirrors",
+                  "mirrored_from",
+                  "compared_against"
+                ]
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "constraint": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "attributes": {
+          "type": "object"
+        }
+      },
+      "$defs": {
+        "digest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algorithm",
+            "hex"
+          ],
+          "properties": {
+            "algorithm": {
+              "const": "sha256"
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "hex"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

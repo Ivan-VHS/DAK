@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/gaming/dak.game-profile.v1.schema.json",
+  "title": "DAK game-loop scheduling profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile_id",
+    "target",
+    "frame_timing",
+    "scheduler",
+    "memory_and_io",
+    "input_and_net",
+    "lifecycle"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.game-profile.v1"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game_id",
+        "compat_mode"
+      ],
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        },
+        "compat_mode": {
+          "enum": [
+            "native",
+            "compatibility"
+          ]
+        }
+      }
+    },
+    "frame_timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_fps",
+        "frame_budget_us",
+        "max_p99_frametime_us",
+        "max_p0_1_frametime_us"
+      ],
+      "properties": {
+        "target_fps": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 1000
+        },
+        "frame_budget_us": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 33333
+        },
+        "max_p99_frametime_us": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1000000
+        },
+        "max_p0_1_frametime_us": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1000000
+        }
+      }
+    },
+    "scheduler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "critical_threads",
+        "pin_to_performance_cores",
+        "background_policy",
+        "background_cpu_cap_percent"
+      ],
+      "properties": {
+        "critical_threads": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "render",
+              "physics",
+              "input",
+              "audio"
+            ]
+          }
+        },
+        "pin_to_performance_cores": {
+          "type": "boolean"
+        },
+        "background_policy": {
+          "enum": [
+            "allow",
+            "cap-cpu",
+            "defer",
+            "idle-only"
+          ]
+        },
+        "background_cpu_cap_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "background_policy": {
+                "const": "cap-cpu"
+              }
+            },
+            "required": [
+              "background_policy"
+            ]
+          },
+          "then": {
+            "properties": {
+              "background_cpu_cap_percent": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "memory_and_io": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vram_prefetch_mb",
+        "direct_io_queues",
+        "interrupt_coalescing_us"
+      ],
+      "properties": {
+        "vram_prefetch_mb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "direct_io_queues": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "interrupt_coalescing_us": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      }
+    },
+    "input_and_net": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_polling_override_hz",
+        "net_qos_class"
+      ],
+      "properties": {
+        "input_polling_override_hz": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "net_qos_class": {
+          "enum": [
+            "default",
+            "interactive",
+            "realtime-game"
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "require_explicit_consent",
+        "restore_on_exit",
+        "fallback_mode"
+      ],
+      "properties": {
+        "require_explicit_consent": {
+          "const": true
+        },
+        "restore_on_exit": {
+          "const": true
+        },
+        "fallback_mode": {
+          "const": "workstation"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/dak.slot-release.v1.schema.json",
+  "title": "DAK atomic boot-slot release v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "slot_id", "build_id", "git_commit", "channel", "image_sha256", "signature_verified", "health_gates", "fallback_slot_id", "rollback_reason"],
+  "properties": {
+    "schema": { "const": "dak.slot-release.v1" },
+    "version": { "const": 1 },
+    "slot_id": { "enum": ["slot_a", "slot_b"] },
+    "build_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "git_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "channel": { "enum": ["stable", "game-preview", "nightly"] },
+    "image_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "signature_verified": { "type": "boolean" },
+    "health_gates": {
+      "type": "object", "additionalProperties": false,
+      "required": ["boot_smoke_passed", "contract_suite_passed", "driver_attestation_passed", "frame_telemetry_valid"],
+      "properties": {
+        "boot_smoke_passed": { "type": "boolean" },
+        "contract_suite_passed": { "type": "boolean" },
+        "driver_attestation_passed": { "type": "boolean" },
+        "frame_telemetry_valid": { "type": "boolean" }
+      }
+    },
+    "fallback_slot_id": { "enum": ["slot_a", "slot_b"] },
+    "rollback_reason": { "type": ["string", "null"], "maxLength": 512 }
+  },
+  "allOf": [
+    { "if": { "properties": { "slot_id": { "const": "slot_a" } } }, "then": { "properties": { "fallback_slot_id": { "const": "slot_b" } } } },
+    { "if": { "properties": { "slot_id": { "const": "slot_b" } } }, "then": { "properties": { "fallback_slot_id": { "const": "slot_a" } } } }
+  ]
+}

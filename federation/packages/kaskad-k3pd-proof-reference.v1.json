@@ -1,0 +1,65 @@
+{
+  "schema":"ivan-vhs.migration-package.v1",
+  "trigger":"[MIGRATE]",
+  "package_id":"kaskad-k3pd-proof-reference-2026-12",
+  "version":"1.0.0",
+  "source":{
+    "repository":"Ivan-VHS/Kaskad",
+    "commit":"b73f9c5d95064e03797ea5327c0dbd2f868f51f4",
+    "paths":[
+      "docs/K3_PRODUCT_DECOMPOSITION.md",
+      "docs/K3_REFERENCE_VECTORS.json",
+      "docs/VYUNENKO_THEORY.md"
+    ]
+  },
+  "artifact":{
+    "id":"k3pd-product-proof-reference",
+    "kind":"mathematical-evidence",
+    "contract":"kaskad.reaper.math-evidence.v1",
+    "contract_version":"1.0.0",
+    "summary":"Documentation-only mathematical evidence package for the K3 product-decomposition results. Reaper receives stable claim references and canonical vectors; it does not receive a Kaskad runtime, copied theory implementation or permission to promote a claim beyond its source status."
+  },
+  "targets":[
+    {
+      "repository":"Ivan-VHS/Reaper",
+      "interface":"kaskad.reaper.math-evidence.v1",
+      "version":"1.0.0",
+      "acceptance":[
+        "Preserve each claim identifier and link to its canonical Kaskad source.",
+        "Consume reference vectors only through a versioned, deterministic conformance adapter.",
+        "Keep mathematical proof status separate from Reaper test and implementation status.",
+        "Do not add Kaskad as a runtime or build dependency."
+      ]
+    }
+  ],
+  "evidence":{
+    "claims":["K3-PD-T1","K3-PD-T2","K3-PD-T3","K3-PD-T4","K3-PD-T5"],
+    "proof_references":[
+      "docs/K3_PRODUCT_DECOMPOSITION.md",
+      "docs/VYUNENKO_THEORY.md"
+    ],
+    "reference_vectors":["docs/K3_REFERENCE_VECTORS.json"],
+    "invariants":[
+      "Radix B is exactly 1000.",
+      "The k character is a group separator and is not a multiplier.",
+      "Normalization preserves the represented integer value.",
+      "Mathematical claim identity and source provenance remain stable across repository boundaries."
+    ],
+    "boundaries":[
+      "The source registry records mathematical statuses; this package does not independently re-prove those claims.",
+      "A passing consumer test is computational conformance evidence, not a mathematical proof.",
+      "No source code, runtime or licensing ownership is transferred."
+    ]
+  },
+  "compatibility":{
+    "breaking_change":false,
+    "requires_runtime_dependency":false
+  },
+  "policy":{
+    "source_code_transfer":false,
+    "source_execution":false,
+    "direct_main_write":false,
+    "draft_pr_only":true,
+    "preserve_license_notices":true
+  }
+}

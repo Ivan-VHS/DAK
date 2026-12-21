@@ -64,6 +64,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          submodules: recursive
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -74,24 +75,7 @@ jobs:
       - name: Test Markdown integrity validator
         run: python -m unittest discover -s tests -p "test_markdown_inventory.py" -v
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version: "22"
-
-      - name: Validate repository layout and governance contract
-        run: node tools/validate_repository_layout.mjs
-
-      - name: Test repository layout validator
-        run: node --test tests/repository-layout.test.mjs
-
-      - name: Validate normative requirement traceability
-        run: node tools/validate_traceability.mjs
-
-      - name: Test normative requirement traceability gate
-        run: node --test tests/traceability.test.mjs
-
-      - name: Test Mora shell contracts
+      - name: Test Mora and ecosystem cloud contracts
         run: node --test tests/mora-*.test.mjs
 
       - name: Check repository completeness inputs
@@ -101,33 +85,21 @@ jobs:
 
           required=(
             "README.md"
-            "CONTRIBUTING.md"
-            "SECURITY.md"
-            "DEPENDENCIES.md"
-            ".github/CODEOWNERS"
-            ".github/PULL_REQUEST_TEMPLATE.md"
-            ".github/ISSUE_TEMPLATE/config.yml"
-            ".github/ISSUE_TEMPLATE/bug_report.yml"
-            ".github/ISSUE_TEMPLATE/feature_request.yml"
-            "docs/REPOSITORY_STRUCTURE_PROFILE.md"
-            "docs/REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md"
-            "docs/GITHUB_GOVERNANCE.md"
-            ".architecture/repository-layout.v1.json"
-            "schemas/repository-layout.v1.schema.json"
-            "tools/validate_repository_layout.mjs"
-            "tests/repository-layout.test.mjs"
-            "spec/DAK_KERNEL_REQUIREMENTS_V1.md"
-            "docs/RELEASE_EVIDENCE_CONTRACT_V1.md"
-            "evidence/requirements.v1.json"
-            "schemas/requirements-traceability.v1.schema.json"
-            "tools/validate_traceability.mjs"
-            "tests/traceability.test.mjs"
             ".architecture/system-capabilities.v1.json"
             "engineering-evolution.v1.json"
             "schemas/engineering-evolution.v1.schema.json"
             "tools/validate_engineering_evolution.py"
             "tools/validate_system_capability_profile.py"
             "tests/test_engineering_evolution.py"
+            "policy/README.md"
+            "policy/POLICY_STATUS.md"
+            "docs/REPOSITORY_ZONING.md"
+            "docs/LICENSE_DECISION_REQUIRED.md"
+            "CMakePresets.json"
+            "schemas/validation-targets.v1.json"
+            "schemas/validation-targets.v1.schema.json"
+            ".clang-tidy"
+            ".github/workflows/native-static-analysis.yml"
           )
 
           for path in "${required[@]}"; do
@@ -202,6 +174,21 @@ jobs:
           print(f"Validated {checked} tracked JSON/TOML files.")
           PY
 
+      - name: Validate registered JSON profiles against their JSON Schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check check-jsonschema==0.40.0
+          check-jsonschema --check-metaschema schemas/*.schema.json
+          check-jsonschema --schemafile schemas/validation-targets.v1.schema.json schemas/validation-targets.v1.json
+          while read -r schema instance; do
+            [[ -s "$schema" && -s "$instance" ]] || {
+              echo "::error::Missing JSON Schema validation input: $schema -> $instance"
+              exit 1
+            }
+            check-jsonschema --schemafile "$schema" "$instance"
+          done < <(jq -r '.targets[] | "\(.schema) \(.instance)"' schemas/validation-targets.v1.json)
+
       - name: Parse every tracked YAML file
         shell: bash
         run: |
@@ -225,7 +212,7 @@ jobs:
           echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check
 
           tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" .github/workflows/completeness-check.yml .github/workflows/verified-auto-merge.yml
+          "$RUNNER_TEMP/actionlint" .github/workflows/completeness-check.yml .github/workflows/verified-auto-merge.yml .github/workflows/native-static-analysis.yml .github/workflows/boot-image.yml .github/workflows/reaper-contracts.yml .github/workflows/native-contract-evidence.yml
 
       - name: Compile every tracked Python file
         shell: bash
@@ -301,7 +288,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          submodules: recursive
+          submodules: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7

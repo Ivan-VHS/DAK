@@ -1,67 +1,140 @@
-![Ivan-VHS / DAK](assets/ivan-vhs-brand.svg)
-
 # DAK
 
-**An x86-64 OS foundation you can verify.**
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
 
-DAK is an experimental operating-system foundation built in explicit, testable layers. Its current kernel milestone is a real Stage 1 boot path: firmware handoff validation, early exception handling and physical-frame allocation, exercised in QEMU under BIOS and UEFI.
+[Mobile DAK](mobile-dak/README.md) · [Open Mora](mora/index.html) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
-**For:** systems programmers, kernel developers and OS researchers who want implementation evidence—not a desktop-OS promise.
+**Главный центр приложения:** [Mora Native Desktop](docs/DAK_DESKTOP.md) · [Карта системы](CONTROL_CENTER.md) · [HTML preview](control-center/).
 
-**Core loop:** `Boot → Verify → Extend`
 
-[Boot guide](docs/BOOTABLE_IMAGE.md) · [Kernel status](docs/IMPLEMENTATION_STATUS.md) · [Architecture](docs/README.md) · [Dependencies](DEPENDENCIES.md) · [Security](SECURITY.md)
+![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
-[English](README.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md)
+**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg) · [Screenshot Atlas](docs/screenshot-atlas/) — browser captures, repository snapshots and concepts with evidence labels.
 
----
 
-## What DAK does today
+**An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
 
-- **Boots a verified kernel stage.** The x86-64 Stage 1 path validates the Limine handoff and Boot Info v1, installs exception IDT entries for vectors 0–31 and allocates early 4 KiB physical frames.
-- **Tests the boot path.** The declared BIOS and UEFI configurations are exercised in QEMU.
-- **Defines system policy.** Reaper-based contracts describe planned subsystem behavior; native kernel enforcement remains separate work.
-- **Provides a host-side desktop surface.** The Qt 6 Widgets desktop is a native application running on the current operating system—not a session launched by the Stage 1 kernel.
-- **Keeps a visual reference separate.** The browser demo illustrates interface concepts; it is not a kernel compositor or live hardware telemetry.
+Duck is developed in the Ivan-VHS/DAK repository as a bootable kernel foundation, native platform contracts and the MORA desktop experience in distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
 
-## Implementation boundary
+[![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
+[![Native desktop](https://github.com/Ivan-VHS/DAK/actions/workflows/native-desktop.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/native-desktop.yml)
 
-| Available now | Not provided by the current kernel stage |
-|---|---|
-| x86-64 Stage 1 boot and Boot Info validation | Process isolation and user processes |
-| Exception IDT entries for vectors 0–31 | Scheduler and syscall ABI |
-| Bootstrap allocation of 4 KiB physical frames | Complete page-table and memory-management services |
-| QEMU BIOS/UEFI boot checks | Filesystem, driver loading and networking |
-| Host-native Qt desktop and reference policy contracts | Kernel-owned desktop session and production-ready OS |
+## Native desktop build
 
-**DAK is not yet a daily-driver operating system.** The host desktop, browser preview and policy specifications must not be confused with kernel capabilities. See [the implementation ledger](docs/IMPLEMENTATION_STATUS.md) for the current evidence and open work.
+[**Native desktop build workflow**](.github/workflows/native-desktop.yml) · [GitHub Releases](https://github.com/Ivan-VHS/DAK/releases)
 
-## Build the host desktop
+The native Qt host desktop runs under an existing host operating system; it is not a Duck kernel desktop session. The `native-desktop.yml` workflow builds and tests the native desktop and publishes `DAK-Native-Desktop-Windows-x64.zip` to a GitHub Release only for `v*` tags. The currently published Releases contain a source preview and a separate 4 GiB bootable ISO preview; no Windows native-desktop bundle is listed as of 2026-12-09.
 
-Requirements: CMake, a C++ toolchain and Qt 6 Widgets.
+- **MORA desktop shell.** A local desktop environment with an application catalogue, browser workspaces and system panels. The catalogue distinguishes browser modules, MORA tools and external native applications; listing an app does not mean every underlying service is complete.
+- **Native host application.** The optional Qt 6 Widgets target opens real top-level host-OS windows. It runs as a normal host application, not as a desktop launched by the DAK kernel.
+- **x86-64 boot foundation.** The Stage 1 image validates the Limine firmware handoff and Boot Info v1, allocates an early 4 KiB physical frame, reports the boot marker and halts. BIOS and UEFI boot checks have passed in QEMU.
+- **Reaper policy integration.** Reaper supplies reference policy contracts for system and application behavior. Reference-runtime success does not establish native kernel enforcement.
+- **Native capability ledger.** DAK includes a C11 kernel/core capability-ledger implementation with its own tests and sanitizer workflow. Integration with active process, syscall, scheduler and device paths remains incomplete.
+- **Federated workbenches.** Reaper, Pytyliki, OPlague and VentuSample are pinned as separate source projects with their own code, tests and license notices.
 
-```sh
-cmake -S . -B build/dak-native -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_DESKTOP=ON
-cmake --build build/dak-native --target dak_desktop_native --parallel
-ctest --test-dir build/dak-native --output-on-failure
-```
+## Two separate experiences: MORA and the kernel
 
-The desktop target is optional and is skipped when Qt 6 Widgets is unavailable. Kernel-image and QEMU instructions are maintained separately in the [boot guide](docs/BOOTABLE_IMAGE.md).
+| Part | What it provides | Current boundary |
+|---|---|---|
+| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
+| Windows hardware management | Hardware inventory, Driver Store export, selected Windows Update driver installation, and exact PnP enable/disable/restart/remove | Host-side admin operations with explicit confirmation and a local journal; not kernel-owned driver loading |
+| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
+| Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
+| Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
 ## Architecture
 
-DAK keeps four concerns distinct: boot and kernel execution, host-side applications, versioned policy contracts and reproducible source/build inputs. The repository's [system documentation](docs/README.md) and [federation map](federation/repositories.v1.json) describe the interfaces and dependencies.
+~~~text
+                        Duck
+                         |
+          +--------------+---------------+
+          |              |               |
+          v              v               v
+     x86_64 boot     native contracts   host surfaces
+          |              |            /      |      \\
+          v              v           v       v       v
+      early kernel   tested C APIs  MORA   browser   mobile PWA
+                                      desktop shell
+~~~
 
-## FAQ
+The host binds to loopback and serves the MORA desktop with its local application-discovery and allowlisted launch interface. Native project launches depend on the corresponding repository and its documented entry point or built executable being present.
 
-**Does DAK boot?** Its current x86-64 Stage 1 image is verified in the declared QEMU BIOS and UEFI configurations. That is not a complete OS session.
+For a browser-only reference preview:
 
-**Does DAK already have a usable desktop?** The Qt desktop is a host application. The kernel does not launch it.
+~~~sh
+python -m http.server 8000
+~~~
 
-**Can it run user applications or drivers?** Not in the current kernel stage. Process, syscall, filesystem and driver services remain open work.
+Open the local MORA page in your browser. This preview does not provide the native process bridge, so native launch controls remain unavailable.
+
+The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes. Windows hardware operations are provided only by the separately launched native agent/desktop.
+
+## Build and test
+
+The unified local check runs the repository's supported native, kernel, Python and browser test contours through one entry point. On Linux, install Python 3.10+, Node.js 18+, CMake 3.21+, a C11 compiler, Clang, LLD and Make, then run:
+
+~~~sh
+make check
+~~~
+
+This configures/builds the root native contract libraries and runs CTest, builds the experimental freestanding kernel and initramfs before the native kernel tests, runs the Python suite and repository validators, and executes the Mora browser-shell tests. It is a consolidated verification command, not a claim that DAK already provides a complete installable operating system.
+
+Build only the kernel and initramfs artifacts with:
+
+~~~sh
+make build-image
+~~~
+
+The Qt desktop remains an optional host application and is built separately from the kernel. Consult the current desktop build guide for Qt modules and platform-specific setup.
+## Kernel status
+
+[Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Release edition](docs/RELEASE_EDITION.md) · [Ecosystem integration](docs/ECOSYSTEM_INTEGRATION.md) · [System services](docs/DAK_SYSTEM_SERVICES_V1.md) · [Documentation index](docs/README.md)
+
+DAK now records **x86_64 as the primary target for Intel and AMD**. The architecture policy retains **Elbrus as a compatibility-preserved track**; this recognition does not claim that an Elbrus compiler backend, boot image or physical-hardware test matrix is already available. The x86_64 target is vendor-neutral and does not split Intel and AMD into incompatible code paths.
 
 ## Contribute
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [engineering governance standard](docs/ENGINEERING_GOVERNANCE_V1.md). Architecture changes require an ADR when they alter ownership, public contracts or system invariants. Report security issues through [SECURITY.md](SECURITY.md). Build inputs and host requirements are listed in [DEPENDENCIES.md](DEPENDENCIES.md).
 
-**License status:** a root project license has not yet been selected. Do not assume the repository is cleared for external redistribution.
+## HopeYouRise / HYR
+
+Duck includes a bounded C11 host-adapter contract for running HopeYouRise as an unprivileged user-space game. The adapter validates session authority, ordered input, fixed-step budgets and presentation surfaces; concrete input, process and compositor providers are still required. See [HYR User-Space Integration v1](docs/HYR_USER_SPACE_INTEGRATION_V1.md).
+
+## SAMBU Experimental Lab
+
+The SAMBU-era recovery workbench is now rooted at [workbench/experimental-lab](workbench/experimental-lab/README.md), with its canonical work register in [ecosystem/legacy-work-register.v1.json](ecosystem/legacy-work-register.v1.json). Unclassified source bundles are isolated in the [neutral recovery intake](workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md).
+
+## Engineering documentation
+
+- [Documentation index](docs/README.md) — system, kernel, service and integration catalog.
+- [Ivan-VHS portfolio delivery](distribution/PORTFOLIO_DELIVERY.md) — release, build, package, install-mode and stable-publication matrix for all ten repositories.
+- [Unified documentation standard](docs/UNIFIED_DOCUMENTATION_STANDARD.md) — shared terminology, evidence and consolidation rules.
+- [Documentation control](docs/DOCUMENTATION_CONTROL.md) — publication, evidence and naming rules.
+- [Documentation application matrix](docs/DOCUMENTATION_APPLICATION_MATRIX_V1.md) — canonical topic owners and consolidation boundaries across all ten Ivan-VHS repositories.
+- [Compression and integrity standard](docs/DOCUMENTATION_COMPRESSION_STANDARD.md) — lossless documentation maintenance.
+- [MORA Experience v1](docs/MORA_EXPERIENCE_V1.md) — implemented adaptive layouts, workspace profiles, accessible presentation and portable preferences.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+- [Native platform notes](native/README.md)
+- [Host hardware management v2](docs/DAK_HOST_HARDWARE_V2.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+
+The repository's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
+
+## Commercial 66 visual system
+
+This repository uses the shared [COMMERCIAL 66 palette](design-system/COMMERCIAL_66_COLOR_SYSTEM_V1.md) with [machine-readable tokens](design-system/commercial-66.json). Visual balance target: **60% neutral surfaces / 25% structural contrast / 10% primary accent / 5% supporting and status accents**. DAK identity accent: **Signal Yellow** (`#FFC928`). Boot stages, system-state signals and game data keep their semantic meaning and dedicated colors.
+## New contributor resources
+
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+
+## Production readiness (OS and applications)
+
+The 222-point production-readiness gate, C11 host CLI, Reaper policy layer and evidence-ledger format are documented in [docs/PRODUCTION_READINESS_222.md](docs/PRODUCTION_READINESS_222.md). The gate is profile-aware and does not mark checks as passed without recorded evidence.

@@ -1,0 +1,17 @@
+{
+  "schema": "dak.frame-telemetry.v1",
+  "version": 1,
+  "session_id": "session-2026-12-02-001",
+  "captured_monotonic_us": 123456789,
+  "frame_time_us": 6800,
+  "p99_frametime_us": 7100,
+  "p0_1_frametime_us": 9200,
+  "input_to_submit_us": 140,
+  "present_to_photon_est_us": null,
+  "present_to_photon_estimator": null,
+  "audio_underrun_count": 0,
+  "vram_used_mb": 6144,
+  "io_queue_depth": 3,
+  "driver_restart_count": 0,
+  "active_compat_layer": "native"
+}

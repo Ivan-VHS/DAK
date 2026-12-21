@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/dak.game-profile.v1.schema.json",
+  "title": "DAK game execution profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "version", "profile_id", "target_binary", "compat_mode",
+    "p_core_pinning", "background_throttle_policy", "frame_budget_us",
+    "vram_prefetch_mb", "direct_io_queues", "interrupt_coalescing_us",
+    "net_qos_class", "input_polling_override_hz", "overlay_profile"
+  ],
+  "properties": {
+    "schema": { "const": "dak.game-profile.v1" },
+    "version": { "const": 1 },
+    "profile_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "target_binary": { "type": "string", "minLength": 1, "maxLength": 2048 },
+    "launch_uri": { "type": ["string", "null"], "maxLength": 4096 },
+    "compat_mode": { "enum": ["native", "compat-sandbox", "isolated-vm"] },
+    "p_core_pinning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "roles"],
+      "properties": {
+        "policy": { "enum": ["prefer", "require", "off"] },
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "render": { "type": "array", "uniqueItems": true, "maxItems": 256, "items": { "type": "integer", "minimum": 0 } },
+            "simulation": { "type": "array", "uniqueItems": true, "maxItems": 256, "items": { "type": "integer", "minimum": 0 } },
+            "input": { "type": "array", "uniqueItems": true, "maxItems": 256, "items": { "type": "integer", "minimum": 0 } },
+            "audio": { "type": "array", "uniqueItems": true, "maxItems": 256, "items": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      }
+    },
+    "background_throttle_policy": { "enum": ["suspend", "cap-cpu", "defer-io", "adaptive"] },
+    "background_cpu_cap_percent": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "frame_budget_us": { "type": "integer", "minimum": 1000, "maximum": 33333 },
+    "vram_prefetch_mb": { "type": "integer", "minimum": 0, "maximum": 1048576 },
+    "direct_io_queues": { "type": "integer", "minimum": 0, "maximum": 256 },
+    "interrupt_coalescing_us": { "type": "integer", "minimum": 0, "maximum": 1000 },
+    "net_qos_class": { "enum": ["default", "interactive-game", "real-time-input"] },
+    "input_polling_override_hz": { "type": "integer", "minimum": 0, "maximum": 8000 },
+    "overlay_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "gpu_budget_us", "memory_mb", "independent_plane_required"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "gpu_budget_us": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "memory_mb": { "type": "integer", "minimum": 0, "maximum": 512 },
+        "independent_plane_required": { "type": "boolean" }
+      }
+    }
+  }
+}
