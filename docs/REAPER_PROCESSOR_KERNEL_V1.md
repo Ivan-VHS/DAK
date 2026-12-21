@@ -1,4 +1,4 @@
-# Reaper processor and kernel contracts for DuckOS
+# Reaper processor and kernel contracts for DAK
 
 **Status:** executable policy contracts validated by the Reaper reference runtime; not a native scheduler, interrupt controller, CPU hot-plug service or live patcher.  
 **Target:** x86-64 primary, AArch64 and Elbrus explicit architecture tracks.
@@ -7,10 +7,10 @@
 
 | Module | Contract surface | Native backend still required |
 |---|---|---|
-| duckos/kernel/processor.rpr | CPU descriptor/topology validation, ISA feature admission, affinity and deterministic least-loaded CPU selection | ACPI/firmware topology discovery, APIC bring-up, CPU online/offline, run-queue migration and real placement |
-| duckos/kernel/timing.rpr | u32 wrap-safe elapsed time, half-range ambiguity, jitter, monotonic deadlines, periodic release catch-up and IRQ budget decisions | Stable architecture timer, TSC/HPET/APIC source calibration, interrupt entry/exit accounting and timer programming |
-| duckos/kernel/telemetry.rpr | Saturating pressure score, safe response classification, cooperative quotas and bounded trace FIFO metadata | Atomic multi-core trace publication, scheduler wake/yield, hardware counters and deferred telemetry worker |
-| duckos/kernel/patch.rpr | Candidate descriptor validation, integrity/signature/ABI admission, quiescence gate and rollback decision | Trusted cryptographic verifier, protected key store, inactive image storage, executable page policy, atomic bank switch and recovery boot-control |
+| DAK/kernel/processor.rpr | CPU descriptor/topology validation, ISA feature admission, affinity and deterministic least-loaded CPU selection | ACPI/firmware topology discovery, APIC bring-up, CPU online/offline, run-queue migration and real placement |
+| DAK/kernel/timing.rpr | u32 wrap-safe elapsed time, half-range ambiguity, jitter, monotonic deadlines, periodic release catch-up and IRQ budget decisions | Stable architecture timer, TSC/HPET/APIC source calibration, interrupt entry/exit accounting and timer programming |
+| DAK/kernel/telemetry.rpr | Saturating pressure score, safe response classification, cooperative quotas and bounded trace FIFO metadata | Atomic multi-core trace publication, scheduler wake/yield, hardware counters and deferred telemetry worker |
+| DAK/kernel/patch.rpr | Candidate descriptor validation, integrity/signature/ABI admission, quiescence gate and rollback decision | Trusted cryptographic verifier, protected key store, inactive image storage, executable page policy, atomic bank switch and recovery boot-control |
 
 ## Core rules
 

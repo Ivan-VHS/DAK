@@ -1,0 +1,62 @@
+{
+  "id": "dak.anthem.shell",
+  "contract": "dak-anthem.mobile.v1",
+  "version": 1,
+  "capability": "system.session.status",
+  "adapter_kind": "touch-first-pwa-shell",
+  "source_of_truth": "DAK mobile-dak shell, manifest.webmanifest, service worker and the explicit DAKAnthemBridge allowlist",
+  "execution": "Browser/PWA interface with a bounded optional native-host bridge; the current repository preview is not a booted DAK kernel session",
+  "input": {
+    "type": "dak-anthem.session-query.v1",
+    "max_bytes": 4096
+  },
+  "output": {
+    "type": "dak-anthem.session-status.v1",
+    "must_include": [
+      "mode",
+      "connected",
+      "bridgeVersion",
+      "capabilities"
+    ]
+  },
+  "readiness": "host-preview",
+  "product": {
+    "name": "DAK ANTHEM",
+    "repository": "Ivan-VHS/DAK",
+    "role": "Primary mobile shell and ecosystem launcher"
+  },
+  "platforms": {
+    "dak_anthem": {
+      "status": "catalogue-only",
+      "delivery": "DAK ANTHEM shell catalogue; native host required for connected services"
+    },
+    "android": {
+      "status": "responsive-web-profile",
+      "delivery": "Browser/PWA surface; no Android system privileges"
+    },
+    "ios": {
+      "status": "responsive-web-profile",
+      "delivery": "Safari-compatible web surface where supported; no iOS entitlements"
+    },
+    "linux_mobile": {
+      "status": "responsive-web-profile",
+      "delivery": "Responsive browser surface; native integration is separate"
+    }
+  },
+  "permissions": [
+    "user-visible local storage for shell preferences",
+    "service-worker cache for static shell assets"
+  ],
+  "limits": {
+    "max_payload_bytes": 4096,
+    "default_network_sync": false,
+    "arbitrary_host_calls": false
+  },
+  "deny": [
+    "kernel or OS capability inferred from a browser preview",
+    "arbitrary shell commands",
+    "untrusted host calls",
+    "privileged syscall implied by a UI action",
+    "device controls represented only by local UI state"
+  ]
+}
