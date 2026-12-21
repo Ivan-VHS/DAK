@@ -199,6 +199,6 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
 
-## Human continuity research infrastructure
+## Compute and accelerator infrastructure
 
-- [HC-CRG Federation and Workbench v1](HC_CRG_FEDERATION_AND_WORKBENCH_V1.md) — six-repository ownership map, evidence maturity, human-governance invariants and specification-only local workbench boundary.
+- [DAK Compute Fabric v1](DAK_COMPUTE_FABRIC_V1.md) — device/provider ABI, deterministic selection, DMA admission, workload budgets and event journal.
