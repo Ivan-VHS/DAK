@@ -434,37 +434,41 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
-
-# Reaper owns deterministic image-layout policy; this C11 library is the
-# checked native arithmetic boundary used for independent ABI qualification.
-add_library(dak_image_layout_contract STATIC
-    native/image_layout/layout.c
-    include/dak/image_layout/layout.h
+# DAK Installer v1: shared policy engine and host-testable frontends.
+add_library(dak_installer_core STATIC
+    native/installer/installer.c
+    native/installer/storage_manager.c
+    native/installer/ui.c
 )
-target_include_directories(dak_image_layout_contract PUBLIC
+target_include_directories(dak_installer_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
-set_target_properties(dak_image_layout_contract PROPERTIES
+set_target_properties(dak_installer_core PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_image_layout_contract PRIVATE /W4 /sdl)
+    target_compile_options(dak_installer_core PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_image_layout_contract PRIVATE
+    target_compile_options(dak_installer_core PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_image_layout_contract PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_image_layout_contract INTERFACE
-        -fsanitize=address,undefined
-    )
+    target_compile_options(dak_installer_core PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
 endif()
 
+add_executable(dak-installer-tui native/installer/tui_main.c)
+target_link_libraries(dak-installer-tui PRIVATE dak_installer_core)
+set_target_properties(dak-installer-tui PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_link_options(dak-installer-tui PRIVATE -fsanitize=address,undefined)
+endif()
 
 include(CTest)
 
@@ -1013,6 +1017,26 @@ if(BUILD_TESTING)
     add_test(NAME dak-image-layout-native-contracts COMMAND dak_image_layout_contract_tests)
 
     add_test(NAME dakos-x86-64-gdt-tss COMMAND dakos_gdt_tests)
+    add_executable(dak_installer_tests native/installer/tests/test_installer.c)
+    target_link_libraries(dak_installer_tests PRIVATE dak_installer_core)
+    set_target_properties(dak_installer_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_installer_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_installer_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-installer-contracts COMMAND dak_installer_tests)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_installer_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_installer_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
