@@ -14,7 +14,8 @@ test("Mora v3 first-party system apps are registered", () => {
     "expedition",
     "system-monitor",
     "vhs-planet",
-    "dak-cloud"
+    "dak-cloud",
+    "dak-settings"
   ];
   for (const id of expected) {
     assert.ok(Object.hasOwn(MORA_V3_APP_DEFINITIONS, id), "missing app definition: " + id);
@@ -30,6 +31,7 @@ test("Mora v3 app panels expose their intended controls", () => {
   assert.match(moraV3PanelMarkup("kavun"), /data-gallery-files/);
   assert.match(moraV3PanelMarkup("vhs-planet"), /data-vhs-audio/);
   assert.match(moraV3PanelMarkup("dak-cloud"), /data-cloud-export/);
+  assert.match(moraV3PanelMarkup("dak-settings"), /data-settings-scale/);
 });
 
 test("the browser terminal advertises only bounded built-in commands", () => {
@@ -43,7 +45,7 @@ test("the browser terminal advertises only bounded built-in commands", () => {
 test("cloud backup UI is explicit about local-only storage", () => {
   const panel = moraV3PanelMarkup("dak-cloud");
   assert.match(panel, /локальный профиль/i);
-  assert.match(panel, /удалённая синхронизация не подключены/i);
+  assert.match(panel, /удалённая синхронизация пока не подключены/i);
 });
 
 test("unrecognized app ids do not produce an accidental v3 panel", () => {
