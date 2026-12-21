@@ -1,0 +1,19 @@
+{
+  "name": "DAK Desktop — Ivan-VHS",
+  "short_name": "DAK",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#FFD700",
+  "description": "Единый рабочий стол и системная оболочка DAK.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

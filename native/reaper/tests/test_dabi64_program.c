@@ -5,81 +5,61 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct {
-    uint8_t output[256];
-    uint64_t output_length;
-    int fail_writes;
+    size_t allocations;
+    size_t releases;
 } ProgramHost;
 
-static int32_t program_write(void *context, int64_t fd, const uint8_t *bytes,
-                             uint64_t length, uint64_t *written) {
-    ProgramHost *host = (ProgramHost *)context;
-    if (host->fail_writes || fd != 1) return -1;
-    uint64_t count = length > 5u ? 5u : length;
-    if (count > sizeof host->output - host->output_length) return -1;
-    memcpy(host->output + (size_t)host->output_length, bytes, (size_t)count);
-    host->output_length += count;
-    *written = count;
-    return 0;
+static void *program_allocate(void *context, uint64_t size, uint64_t alignment) {
+    ProgramHost *state = (ProgramHost *)context;
+    (void)alignment;
+    if (size == 0u || size > SIZE_MAX) return NULL;
+    void *memory = malloc((size_t)size);
+    if (memory != NULL) ++state->allocations;
+    return memory;
 }
 
-static void test_runtime_program_each(void) {
-    static const uint8_t red[] = "red";
-    static const uint8_t blue[] = "blue";
-    ProgramHost state = {0};
-    DakDabiHostV1 host = {
-        DAK_DABI64_VERSION, (uint32_t)sizeof(DakDabiHostV1),
-        &state, program_write, NULL, NULL, NULL
-    };
-    DakDabiRuntime runtime;
-    assert(dak_dabi_runtime_init(&runtime, &host, NULL) == DAK_DABI_OK);
-
-    const DakDabiInstruction code[] = {
-        {DAK_DABI_OP_CONST_STRING, 0u, 0u, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, DAK_DABI_PROGRAM_NO_SLOT, 0u, 0, red, 3u},
-        {DAK_DABI_OP_CONST_STRING, 0u, 1u, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, DAK_DABI_PROGRAM_NO_SLOT, 0u, 0, blue, 4u},
-        {DAK_DABI_OP_CALL, DAK_DABI_CALL_ARRAY_NEW, 2u,
-         DAK_DABI_PROGRAM_NO_SLOT, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 0u, 0, NULL, 0u},
-        {DAK_DABI_OP_CALL, DAK_DABI_CALL_ARRAY_PUSH, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 2u, 0u, 0u, 0, NULL, 0u},
-        {DAK_DABI_OP_CALL, DAK_DABI_CALL_ARRAY_PUSH, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 2u, 1u, 0u, 0, NULL, 0u},
-        {DAK_DABI_OP_CALL, DAK_DABI_CALL_ITER_BEGIN, 3u,
-         DAK_DABI_PROGRAM_NO_SLOT, 2u, DAK_DABI_PROGRAM_NO_SLOT, 0u, 0, NULL, 0u},
-        {DAK_DABI_OP_CALL, DAK_DABI_CALL_ITER_NEXT, 4u, 5u, 3u,
-         DAK_DABI_PROGRAM_NO_SLOT, 0u, 0, NULL, 0u},
-        {DAK_DABI_OP_JUMP_IF_FALSE, 0u, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 4u, DAK_DABI_PROGRAM_NO_SLOT, 10u, 0, NULL, 0u},
-        {DAK_DABI_OP_CALL, DAK_DABI_CALL_EMIT, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 5u, DAK_DABI_PROGRAM_NO_SLOT, 0u, 0, NULL, 0u},
-        {DAK_DABI_OP_JUMP, 0u, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 6u, 0, NULL, 0u},
-        {DAK_DABI_OP_RETURN, 0u, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 1u, DAK_DABI_PROGRAM_NO_SLOT, 0u, 0, NULL, 0u}
-    };
-    DakDabiProgram program = {code, 11u, 6u, 100u};
-    DakDabiProgramError error;
-    DakDabiValue result;
-    assert(dak_dabi_program_verify(&program, &error) == DAK_DABI_OK);
-    assert(dak_dabi_program_execute(&runtime, &program, &result, &error) == DAK_DABI_OK);
-    assert(result.tag == DAK_DABI_TAG_STRING);
-    assert(state.output_length == 9u);
-    assert(memcmp(state.output, "red\nblue\n", 9u) == 0);
-    dak_dabi_value_drop(&runtime, &result);
-    assert(runtime.live_objects == 0u);
-
-    state.fail_writes = 1;
-    assert(dak_dabi_program_execute(&runtime, &program, &result, &error) == DAK_DABI_IO_ERROR);
-    assert(runtime.live_objects == 0u);
-    assert(dak_dabi_runtime_destroy(&runtime) == DAK_DABI_OK);
+static void program_release(void *context, void *allocation) {
+    ProgramHost *state = (ProgramHost *)context;
+    if (allocation != NULL) {
+        ++state->releases;
+        free(allocation);
+    }
 }
 
-static void test_canonical_ir_lowering(void) {
+static void program_log(void *context, uint32_t level,
+                        const char *message, uint64_t length) {
+    (void)context;
+    (void)level;
+    (void)message;
+    (void)length;
+}
+
+static DakDabi64HostV1 make_host(ProgramHost *state) {
+    DakDabi64HostV1 host = {
+        DAK_DABI64_ABI_VERSION,
+        (uint32_t)sizeof(DakDabi64HostV1),
+        state,
+        program_allocate,
+        program_release,
+        program_log
+    };
+    return host;
+}
+
+static int64_t result_i64(const DakDabi64Value *value) {
+    int64_t result = 0;
+    assert(value != NULL);
+    assert(value->kind == DAK_DABI64_VALUE_I64);
+    assert(value->flags == 0u && value->length == 0u);
+    memcpy(&result, &value->payload, sizeof(result));
+    return result;
+}
+
+static void test_canonical_ir_lowering_and_execution(void) {
     const ReaperIrNode nodes[] = {
         {REAPER_IR_OP_CONST_I64, REAPER_IR_TYPE_I64,
          REAPER_IR_NO_VALUE, REAPER_IR_NO_VALUE, 19, 1u, 1u},
@@ -93,39 +73,97 @@ static void test_canonical_ir_lowering(void) {
     DakDabiInstruction instructions[4];
     DakDabiProgram program;
     DakDabiProgramError error;
-    DakDabiValue result;
-    ProgramHost host_state = {0};
-    DakDabiHostV1 host = {
-        DAK_DABI64_VERSION, (uint32_t)sizeof(DakDabiHostV1),
-        &host_state, program_write, NULL, NULL, NULL
-    };
-    DakDabiRuntime runtime;
+    DakDabi64Value result = {0};
+    ProgramHost state = {0};
+    const DakDabi64HostV1 host = make_host(&state);
 
-    assert(dak_dabi_runtime_init(&runtime, &host, NULL) == DAK_DABI_OK);
     assert(dak_dabi_lower_ir(&module, instructions, 4u, 40u,
-                                &program, &error) == DAK_DABI_OK);
-    assert(dak_dabi_program_execute(&runtime, &program, &result, &error) ==
-           DAK_DABI_OK);
-    assert(result.tag == DAK_DABI_TAG_I64 && result.payload.i64 == 42);
-    dak_dabi_value_drop(&runtime, &result);
-    assert(runtime.live_objects == 0u);
-    assert(dak_dabi_runtime_destroy(&runtime) == DAK_DABI_OK);
+                             &program, &error) == DAK_DABI64_OK);
+    assert(dak_dabi_program_verify(&program, &error) == DAK_DABI64_OK);
+    assert(dak_dabi_program_execute(&host, &program, &result, &error) ==
+           DAK_DABI64_OK);
+    assert(result_i64(&result) == 42);
+    assert(state.allocations == 1u && state.releases == 1u);
 }
 
-static void test_verifier_rejects_bad_control_flow(void) {
-    const DakDabiInstruction code[] = {
-        {DAK_DABI_OP_JUMP, 0u, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, DAK_DABI_PROGRAM_NO_SLOT,
-         DAK_DABI_PROGRAM_NO_SLOT, 99u, 0, NULL, 0u}
+static void test_overflow_and_division_are_checked(void) {
+    const DakDabiInstruction overflow_code[] = {
+        {DAK_DABI_OP_CONST_I64, 0u, DAK_DABI_PROGRAM_NO_SLOT,
+         DAK_DABI_PROGRAM_NO_SLOT, INT64_MAX},
+        {DAK_DABI_OP_CONST_I64, 1u, DAK_DABI_PROGRAM_NO_SLOT,
+         DAK_DABI_PROGRAM_NO_SLOT, 1},
+        {DAK_DABI_OP_ADD_I64, 2u, 0u, 1u, 0},
+        {DAK_DABI_OP_RETURN, DAK_DABI_PROGRAM_NO_SLOT, 2u,
+         DAK_DABI_PROGRAM_NO_SLOT, 0}
     };
-    DakDabiProgram program = {code, 1u, 1u, 20u};
-    assert(dak_dabi_program_verify(&program, NULL) == DAK_DABI_RANGE_ERROR);
+    const DakDabiInstruction divide_code[] = {
+        {DAK_DABI_OP_CONST_I64, 0u, DAK_DABI_PROGRAM_NO_SLOT,
+         DAK_DABI_PROGRAM_NO_SLOT, 10},
+        {DAK_DABI_OP_CONST_I64, 1u, DAK_DABI_PROGRAM_NO_SLOT,
+         DAK_DABI_PROGRAM_NO_SLOT, 0},
+        {DAK_DABI_OP_DIV_I64, 2u, 0u, 1u, 0},
+        {DAK_DABI_OP_RETURN, DAK_DABI_PROGRAM_NO_SLOT, 2u,
+         DAK_DABI_PROGRAM_NO_SLOT, 0}
+    };
+    const DakDabiProgram overflow = {overflow_code, 4u, 3u, 10u};
+    const DakDabiProgram divide = {divide_code, 4u, 3u, 10u};
+    ProgramHost state = {0};
+    const DakDabi64HostV1 host = make_host(&state);
+    DakDabiProgramError error;
+    DakDabi64Value result = {0};
+
+    assert(dak_dabi_program_execute(&host, &overflow, &result, &error) ==
+           DAK_DABI64_EXECUTION_ERROR);
+    assert(result.kind == DAK_DABI64_VALUE_UNIT);
+    assert(dak_dabi_program_execute(&host, &divide, &result, &error) ==
+           DAK_DABI64_EXECUTION_ERROR);
+    assert(result.kind == DAK_DABI64_VALUE_UNIT);
+    assert(state.allocations == state.releases);
+}
+
+static void test_verifier_rejects_invalid_programs(void) {
+    const DakDabiInstruction no_return_code[] = {
+        {DAK_DABI_OP_CONST_I64, 0u, DAK_DABI_PROGRAM_NO_SLOT,
+         DAK_DABI_PROGRAM_NO_SLOT, 7}
+    };
+    const DakDabiInstruction invalid_slot_code[] = {
+        {DAK_DABI_OP_ADD_I64, 2u, 0u, 1u, 0},
+        {DAK_DABI_OP_RETURN, DAK_DABI_PROGRAM_NO_SLOT, 2u,
+         DAK_DABI_PROGRAM_NO_SLOT, 0}
+    };
+    const DakDabiProgram no_return = {no_return_code, 1u, 1u, 10u};
+    const DakDabiProgram invalid_slot = {invalid_slot_code, 2u, 2u, 10u};
+    DakDabiProgramError error;
+
+    assert(dak_dabi_program_verify(&no_return, &error) ==
+           DAK_DABI64_INVALID_VALUE);
+    assert(dak_dabi_program_verify(&invalid_slot, &error) ==
+           DAK_DABI64_INVALID_VALUE);
+}
+
+static void test_step_limit(void) {
+    const DakDabiInstruction code[] = {
+        {DAK_DABI_OP_CONST_I64, 0u, DAK_DABI_PROGRAM_NO_SLOT,
+         DAK_DABI_PROGRAM_NO_SLOT, 42},
+        {DAK_DABI_OP_RETURN, DAK_DABI_PROGRAM_NO_SLOT, 0u,
+         DAK_DABI_PROGRAM_NO_SLOT, 0}
+    };
+    const DakDabiProgram program = {code, 2u, 1u, 1u};
+    ProgramHost state = {0};
+    const DakDabi64HostV1 host = make_host(&state);
+    DakDabiProgramError error;
+    DakDabi64Value result = {0};
+
+    assert(dak_dabi_program_execute(&host, &program, &result, &error) ==
+           DAK_DABI64_EXECUTION_ERROR);
+    assert(state.allocations == state.releases);
 }
 
 int main(void) {
-    test_runtime_program_each();
-    test_verifier_rejects_bad_control_flow();
-    test_canonical_ir_lowering();
-    puts("DABI64 runtime-call program tests passed");
+    test_canonical_ir_lowering_and_execution();
+    test_overflow_and_division_are_checked();
+    test_verifier_rejects_invalid_programs();
+    test_step_limit();
+    puts("DABI64 integer IR program tests passed");
     return 0;
 }

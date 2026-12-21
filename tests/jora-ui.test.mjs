@@ -175,3 +175,18 @@ test("Jora accepts all 21 registered packs within the bounded formula limit", ()
   });
   assert.equal(result.request.components.length, 21);
 });
+
+
+test("Jora accepts every topology and objective offered by the live UI", () => {
+  const base = { components: ["text.editor"], locales: ["en"] };
+  for (const topology of ["auto", "layered", "pipeline", "hub_spoke", "plugin_mesh", "event_driven", "hybrid"]) {
+    const result = composeJoraRequest({ ...base, graphTopology: topology });
+    assert.equal(result.request.graph.topology, topology);
+    assert.ok(result.graphPlan.topologyLabel);
+  }
+  for (const objective of ["balanced", "low_latency", "modularity", "extensibility", "minimal_complexity"]) {
+    const result = composeJoraRequest({ ...base, graphObjective: objective });
+    assert.equal(result.request.graph.objective, objective);
+    assert.ok(result.graphPlan.objectiveLabel);
+  }
+});
