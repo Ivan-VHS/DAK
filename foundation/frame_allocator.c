@@ -43,7 +43,8 @@ static int memory_type_is_managed_ram(uint32_t type) {
     return type == (uint32_t)DAK_MEMORY_USABLE ||
         type == (uint32_t)DAK_MEMORY_RESERVED ||
         type == (uint32_t)DAK_MEMORY_ACPI_RECLAIMABLE ||
-        type == (uint32_t)DAK_MEMORY_ACPI_NVS;
+        type == (uint32_t)DAK_MEMORY_ACPI_NVS ||
+        type == (uint32_t)DAK_MEMORY_RESERVED_MAPPED;
 }
 
 int DAK_frame_allocator_accounting_valid(
@@ -106,7 +107,7 @@ DAK_frame_allocator_status DAK_frame_allocator_init(
         uint64_t whole_pages = 0u;
 
         if (region->type < (uint32_t)DAK_MEMORY_USABLE ||
-            region->type > (uint32_t)DAK_MEMORY_BAD ||
+            region->type > (uint32_t)DAK_MEMORY_RESERVED_MAPPED ||
             !region_end(region, &end) ||
             (index != 0u && region->base < previous_end)) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;

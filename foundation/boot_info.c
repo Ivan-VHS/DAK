@@ -21,7 +21,7 @@ static int ranges_overlap(
 
 static int memory_type_valid(uint32_t type) {
     return type >= (uint32_t)DAK_MEMORY_USABLE &&
-        type <= (uint32_t)DAK_MEMORY_BAD;
+        type <= (uint32_t)DAK_MEMORY_RESERVED_MAPPED;
 }
 
 

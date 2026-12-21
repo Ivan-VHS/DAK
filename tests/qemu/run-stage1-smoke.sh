@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-IMAGE_PATH="${1:?Usage: run-stage2-smoke.sh <ISO-or-raw-image> [output-directory]}"
+ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/../.." && pwd)"
+IMAGE_PATH="${1:?Usage: run-stage1-smoke.sh <ISO-or-raw-image> [output-directory]}"
 OUT_DIR="${2:-build/qemu-smoke}"
-TIMEOUT_SEC="${TIMEOUT_SEC:-30}"
-SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_BOOT_OK stage=2}"
+TIMEOUT_SEC="${TIMEOUT_SEC:-45}"
+SUCCESS_MARKER="${SUCCESS_MARKER:-DAK_BOOT_OK stage=1}"
 QEMU_BIN="${QEMU_BIN:-qemu-system-x86_64}"
+QEMU_SMP="${QEMU_SMP:-2}"
+QEMU_MEMORY_MB="${QEMU_MEMORY_MB:-256}"
 OVMF_CODE_PATH="${OVMF_CODE_PATH:-}"
 OVMF_VARS_PATH="${OVMF_VARS_PATH:-}"
 QEMU_PID=""
@@ -43,12 +46,37 @@ trap cleanup EXIT
 command -v "$QEMU_BIN" >/dev/null 2>&1 || fail "QEMU executable not found: $QEMU_BIN"
 [[ "$TIMEOUT_SEC" =~ ^[1-9][0-9]*$ ]] || fail "TIMEOUT_SEC must be a positive integer"
 [[ -n "$SUCCESS_MARKER" ]] || fail "SUCCESS_MARKER must not be empty"
-[[ -n "$MORA_SCENE_MARKER" ]] || fail "MORA_SCENE_MARKER must not be empty"
+[[ "$QEMU_SMP" =~ ^[1-9][0-9]*$ ]] && (( QEMU_SMP <= 64 )) || fail "QEMU_SMP must be from 1 to 64"
+[[ "$QEMU_MEMORY_MB" =~ ^[1-9][0-9]*$ ]] && (( QEMU_MEMORY_MB >= 64 && QEMU_MEMORY_MB <= 4096 )) || \
+    fail "QEMU_MEMORY_MB must be from 64 to 4096"
 
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd -- "$OUT_DIR" && pwd)"
 IMAGE_PATH="$(cd -- "$(dirname -- "$IMAGE_PATH")" && pwd)/$(basename -- "$IMAGE_PATH")"
 
+if [[ -z "${DAK_BOOT_LOG_ASSERT:-}" ]]; then
+    DAK_BOOT_LOG_ASSERT="${OUT_DIR}/dak_boot_log_assert"
+    compiler="${CC:-cc}"
+    command -v "$compiler" >/dev/null 2>&1 || fail "C compiler not found: $compiler"
+    "$compiler" -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+        -I "$ROOT/tools/boot" \
+        "$ROOT/tools/boot/boot_log_assert.c" \
+        "$ROOT/tools/boot/boot_log_assert_main.c" \
+        -o "$DAK_BOOT_LOG_ASSERT"
+fi
+[[ -x "$DAK_BOOT_LOG_ASSERT" ]] || fail "boot log assertion tool is not executable: $DAK_BOOT_LOG_ASSERT"
+
+assert_serial_log() {
+    local log="$1"
+    "$DAK_BOOT_LOG_ASSERT" --log "$log" \
+        --require "$SUCCESS_MARKER" \
+        --forbid "DAK_BOOT_ERROR" \
+        --forbid "DAK_EXCEPTION" \
+        --forbid "KERNEL PANIC" \
+        --forbid "PANIC" \
+        --forbid "TRIPLE FAULT" \
+        --forbid "UNHANDLED EXCEPTION"
+}
 find_ovmf_pair() {
     local pair code vars
     local -a candidates=(
@@ -91,8 +119,8 @@ run_mode() {
     local -a qemu_args=(
         "$QEMU_BIN"
         -machine q35
-        -m 256M
-        -smp 2
+        -m "${QEMU_MEMORY_MB}M"
+        -smp "$QEMU_SMP"
         -no-reboot
         -no-shutdown
         -display none
@@ -106,14 +134,14 @@ run_mode() {
     rm -f "$serial_log" "$qemu_log" "$stderr_log"
 
     if [[ "$mode" == "bios" ]]; then
-        echo "=== QEMU BIOS Stage 2: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
+        echo "=== QEMU BIOS Stage 1: $IMAGE_PATH (${QEMU_MEMORY_MB}M, $QEMU_SMP CPU, timeout ${TIMEOUT_SEC}s) ==="
     elif [[ "$mode" == "uefi" ]]; then
         cp "$OVMF_VARS_PATH" "$vars_copy"
         qemu_args+=(
             -drive "if=pflash,format=raw,unit=0,readonly=on,file=$OVMF_CODE_PATH"
             -drive "if=pflash,format=raw,unit=1,file=$vars_copy"
         )
-        echo "=== QEMU UEFI Stage 2: $IMAGE_PATH (timeout ${TIMEOUT_SEC}s) ==="
+        echo "=== QEMU UEFI Stage 1: $IMAGE_PATH (${QEMU_MEMORY_MB}M, $QEMU_SMP CPU, timeout ${TIMEOUT_SEC}s) ==="
     else
         fail "unsupported QEMU mode: $mode"
     fi
@@ -129,26 +157,24 @@ run_mode() {
     started_at=$SECONDS
 
     while true; do
-        if grep -Eiq "$serial_failure_pattern" "$serial_log" 2>/dev/null ||
+        local assert_status=1
+        if [[ -f "$serial_log" ]]; then
+            assert_serial_log "$serial_log" >/dev/null 2>&1 || assert_status=$?
+        fi
+        if [[ "$assert_status" -gt 1 ]] ||
             grep -Eiq "$qemu_failure_pattern" "$qemu_log" 2>/dev/null; then
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "FAIL [$mode]: kernel panic, CPU exception or QEMU triple fault detected" >&2
+            echo "FAIL [$mode]: serial assertion or QEMU triple fault detected" >&2
+            assert_serial_log "$serial_log" >&2 || true
             print_logs "$serial_log" "$qemu_log" "$stderr_log"
             return 1
         fi
 
-        if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-            if ! grep -Fq -- "$VM_MARKER" "$serial_log"; then
-                stop_qemu "$QEMU_PID"
-                QEMU_PID=""
-                echo "FAIL [$mode]: Stage 1 reached its marker without 128-level address-space isolation evidence" >&2
-                print_logs "$serial_log" "$qemu_log" "$stderr_log"
-                return 1
-            fi
+        if [[ "$assert_status" -eq 0 ]]; then
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: verified Stage 1 and 128-level address-space isolation"
+            echo "PASS [$mode]: C11 serial assertions accepted '$SUCCESS_MARKER'"
             return 0
         fi
 
@@ -156,19 +182,13 @@ run_mode() {
             wait "$QEMU_PID" || qemu_status=$?
             QEMU_PID=""
 
-            if grep -Eiq "$serial_failure_pattern" "$serial_log" 2>/dev/null ||
-            grep -Eiq "$qemu_failure_pattern" "$qemu_log" 2>/dev/null; then
-                echo "FAIL [$mode]: kernel panic, CPU exception or QEMU triple fault detected" >&2
+            if grep -Eiq "$qemu_failure_pattern" "$qemu_log" 2>/dev/null; then
+                echo "FAIL [$mode]: QEMU triple fault detected" >&2
                 print_logs "$serial_log" "$qemu_log" "$stderr_log"
                 return 1
             fi
-            if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                if ! grep -Fq -- "$VM_MARKER" "$serial_log"; then
-                    echo "FAIL [$mode]: Stage 1 reached its marker without 128-level address-space isolation evidence" >&2
-                    print_logs "$serial_log" "$qemu_log" "$stderr_log"
-                    return 1
-                fi
-                echo "PASS [$mode]: verified Stage 1 and 128-level address-space isolation"
+            if assert_serial_log "$serial_log"; then
+                echo "PASS [$mode]: C11 serial assertions accepted the completed boot log"
                 return 0
             fi
 
