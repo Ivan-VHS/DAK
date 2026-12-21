@@ -1,0 +1,592 @@
+#include "innovation_hub.hpp"
+
+#include "chrono_vault.hpp"
+#include "innovation_core.h"
+
+#include <QApplication>
+#include <QClipboard>
+#include <QComboBox>
+#include <QDateTime>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QFormLayout>
+#include <QFrame>
+#include <QFont>
+#include <QGridLayout>
+#include <QGuiApplication>
+#include <QHBoxLayout>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QScreen>
+#include <QScroller>
+#include <QSaveFile>
+#include <QScrollArea>
+#include <QSettings>
+#include <QSpinBox>
+#include <QStringList>
+#include <QVBoxLayout>
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+
+namespace {
+QString hubStyle()
+{
+    return QStringLiteral(
+        "QDialog { background:#080808; color:#FFFFFF; }"
+        "QWidget { color:#FFFFFF; }"
+        "QFrame#hubCard { background:#141414; border:1px solid #424242; border-radius:14px; }"
+        "QFrame#hubCard:hover { border-color:#A18D22; }"
+        "QLabel#hero { color:#FFE600; font-size:22px; font-weight:800; }"
+        "QLabel#cardTitle { color:#FFFFFF; font-size:14px; font-weight:800; }"
+        "QLabel#muted { color:#BEBEBE; font-size:11px; }"
+        "QLabel#status { color:#FFE16A; font-size:11px; }"
+        "QPushButton { background:#252525; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:7px 10px; }"
+        "QPushButton:hover { border-color:#FFE600; background:#303030; }"
+        "QPushButton#primary { background:#FFE600; color:#080808; border:0; font-weight:800; }"
+        "QComboBox,QSpinBox,QListWidget { background:#101010; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:7px; padding:6px; }"
+        "QScrollArea { border:0; background:transparent; }"
+        "QScrollBar:vertical { background:#101010; width:12px; margin:2px; }"
+        "QScrollBar::handle:vertical { background:#555555; border-radius:5px; min-height:28px; }"
+        "QScrollBar::handle:vertical:hover { background:#FFE600; }");
+}
+
+QFrame *makeCard(const QString &title, const QString &maturity, const QString &description)
+{
+    auto *card = new QFrame;
+    card->setObjectName(QStringLiteral("hubCard"));
+    auto *layout = new QVBoxLayout(card);
+    layout->setContentsMargins(15, 13, 15, 13);
+    layout->setSpacing(8);
+    auto *header = new QHBoxLayout;
+    auto *name = new QLabel(title, card);
+    name->setObjectName(QStringLiteral("cardTitle"));
+    name->setWordWrap(true);
+    auto *state = new QLabel(maturity, card);
+    state->setStyleSheet(QStringLiteral("color:#FFE16A;font-size:10px;font-weight:700;"));
+    state->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    header->addWidget(name, 1);
+    header->addWidget(state);
+    layout->addLayout(header);
+    auto *body = new QLabel(description, card);
+    body->setObjectName(QStringLiteral("muted"));
+    body->setWordWrap(true);
+    layout->addWidget(body);
+    return card;
+}
+
+void setStatus(QLabel *label, const QString &text)
+{
+    if (!label) return;
+    label->setObjectName(QStringLiteral("status"));
+    label->setText(text);
+    label->setWordWrap(true);
+}
+
+QString resultName(mora_innovation_result result)
+{
+    switch (result) {
+    case MORA_INNOVATION_OK: return QStringLiteral("VALID");
+    case MORA_INNOVATION_INVALID_ARGUMENT: return QStringLiteral("INVALID INPUT");
+    case MORA_INNOVATION_LIMIT_EXCEEDED: return QStringLiteral("LIMIT EXCEEDED");
+    case MORA_INNOVATION_POLICY_DENIED: return QStringLiteral("POLICY DENIED");
+    case MORA_INNOVATION_EXPIRED: return QStringLiteral("EXPIRED");
+    }
+    return QStringLiteral("UNKNOWN");
+}
+
+QString clockText(qint64 milliseconds)
+{
+    const qint64 seconds = std::max<qint64>(0, milliseconds / 1000);
+    return QStringLiteral("%1:%2").arg(seconds / 60, 2, 10, QLatin1Char('0'))
+        .arg(seconds % 60, 2, 10, QLatin1Char('0'));
+}
+
+bool writeAtomically(const QString &path, const QByteArray &bytes, QString *error)
+{
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) {
+        if (error) *error = file.errorString();
+        return false;
+    }
+    if (file.write(bytes) != bytes.size()) {
+        if (error) *error = file.errorString();
+        file.cancelWriting();
+        return false;
+    }
+    if (!file.commit()) {
+        if (error) *error = file.errorString();
+        return false;
+    }
+    return true;
+}
+}
+
+MoraInnovationHub::MoraInnovationHub(QWidget *parent)
+    : QDialog(parent)
+{
+    setWindowTitle(QStringLiteral("Mora Innovation Hub · DAK"));
+    resize(1240, 850);
+    setMinimumSize(920, 640);
+    setModal(false);
+    setStyleSheet(hubStyle());
+    focusTick_.setInterval(250);
+    connect(&focusTick_, &QTimer::timeout, this, &MoraInnovationHub::updateFocusClock);
+    buildUi();
+    refreshChronoList();
+    updateFocusClock();
+}
+
+void MoraInnovationHub::buildUi()
+{
+    auto *root = new QVBoxLayout(this);
+    root->setContentsMargins(22, 18, 22, 18);
+    root->setSpacing(12);
+    auto *top = new QHBoxLayout;
+    auto *title = new QLabel(QStringLiteral("MORA  /  INNOVATION HUB"), this);
+    title->setObjectName(QStringLiteral("hero"));
+    auto *close = new QPushButton(QStringLiteral("Закрыть"), this);
+    connect(close, &QPushButton::clicked, this, &QDialog::hide);
+    top->addWidget(title, 1);
+    top->addWidget(close);
+    root->addLayout(top);
+    auto *sub = new QLabel(QStringLiteral("10 experimental systems · native Qt · local-first · explicit capability boundaries"), this);
+    sub->setObjectName(QStringLiteral("muted"));
+    root->addWidget(sub);
+
+    auto *scroll = new QScrollArea(this);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *content = new QWidget(scroll);
+    auto *grid = new QGridLayout(content);
+    grid->setContentsMargins(3, 3, 8, 12);
+    grid->setSpacing(12);
+
+    // 01 — sleep-like presentation is local to this Hub window, not system suspend.
+    auto *sleepCard = makeCard(QStringLiteral("01 · Тихий режим / морфология UI"), QStringLiteral("LOCAL UI"),
+        QStringLiteral("Awake / Quiet / Deep Focus. Changes only this panel's visual quietness; it does not suspend DAK or alter power policy."));
+    auto *sleepRow = new QHBoxLayout;
+    sleepProfile_ = new QComboBox(sleepCard);
+    sleepProfile_->addItems({QStringLiteral("Awake"), QStringLiteral("Quiet"), QStringLiteral("Deep Focus")});
+    auto *sleepButton = new QPushButton(QStringLiteral("Применить"), sleepCard);
+    sleepButton->setObjectName(QStringLiteral("primary"));
+    sleepRow->addWidget(sleepProfile_, 1);
+    sleepRow->addWidget(sleepButton);
+    qobject_cast<QVBoxLayout *>(sleepCard->layout())->addLayout(sleepRow);
+    connect(sleepButton, &QPushButton::clicked, this, [this] { applySleepProfile(sleepProfile_->currentIndex()); });
+    grid->addWidget(sleepCard, 0, 0);
+
+    // 02 — only explicit user-selected file snapshots; restore creates a recovery checkpoint first.
+    auto *chronoCard = makeCard(QStringLiteral("02 · Chrono Vault / Time Travel"), QStringLiteral("LOCAL FILE VAULT"),
+        QStringLiteral("Selected files only · maximum 8 MiB per snapshot · SHA-256 verification · atomic writes · backup before restore. No background file watching or sync."));
+    auto *chronoControls = new QHBoxLayout;
+    auto *chronoAdd = new QPushButton(QStringLiteral("Снимок…"), chronoCard);
+    chronoAdd->setObjectName(QStringLiteral("primary"));
+    auto *chronoRestore = new QPushButton(QStringLiteral("Восстановить"), chronoCard);
+    auto *chronoRemove = new QPushButton(QStringLiteral("Удалить запись"), chronoCard);
+    chronoControls->addWidget(chronoAdd);
+    chronoControls->addWidget(chronoRestore);
+    chronoControls->addWidget(chronoRemove);
+    qobject_cast<QVBoxLayout *>(chronoCard->layout())->addLayout(chronoControls);
+    chronoList_ = new QListWidget(chronoCard);
+    chronoList_->setMinimumHeight(78);
+    chronoList_->setMaximumHeight(125);
+    qobject_cast<QVBoxLayout *>(chronoCard->layout())->addWidget(chronoList_);
+    chronoStatus_ = new QLabel(chronoCard);
+    chronoStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(chronoCard->layout())->addWidget(chronoStatus_);
+    connect(chronoAdd, &QPushButton::clicked, this, &MoraInnovationHub::addChronoCheckpoint);
+    connect(chronoRestore, &QPushButton::clicked, this, &MoraInnovationHub::restoreChronoCheckpoint);
+    connect(chronoRemove, &QPushButton::clicked, this, &MoraInnovationHub::removeChronoCheckpoint);
+    grid->addWidget(chronoCard, 0, 1);
+
+    // 03 — a deterministic tile planner, not AI and not a compositor move operation.
+    auto *tiler = makeCard(QStringLiteral("03 · Dynamic Window Collaborator"), QStringLiteral("HEURISTIC PREVIEW"),
+        QStringLiteral("Calculates bounded placement geometry for up to eight windows. AI inference and compositor-owned window transactions are not connected."));
+    auto *tilerRow = new QHBoxLayout;
+    windowCount_ = new QSpinBox(tiler);
+    windowCount_->setRange(1, static_cast<int>(MORA_INNOVATION_MAX_WINDOWS));
+    windowCount_->setValue(4);
+    auto *tileButton = new QPushButton(QStringLiteral("Рассчитать раскладку"), tiler);
+    tilerRow->addWidget(new QLabel(QStringLiteral("Окон:"), tiler));
+    tilerRow->addWidget(windowCount_);
+    tilerRow->addWidget(tileButton, 1);
+    qobject_cast<QVBoxLayout *>(tiler->layout())->addLayout(tilerRow);
+    layoutStatus_ = new QLabel(QStringLiteral("План ещё не рассчитан."), tiler);
+    layoutStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(tiler->layout())->addWidget(layoutStatus_);
+    connect(tileButton, &QPushButton::clicked, this, &MoraInnovationHub::previewWindowLayout);
+    grid->addWidget(tiler, 1, 0);
+
+    // 04 — a local focus clock plus a transparent UI-density heuristic, not a human attention sensor.
+    auto *focus = makeCard(QStringLiteral("04 · Cognitive Focus / Energy"), QStringLiteral("LOCAL HEURISTIC"),
+        QStringLiteral("Focus timer and visible-window density heuristic. It does not infer a person's mental state or collect biometric data."));
+    focusClockLabel_ = new QLabel(QStringLiteral("25:00"), focus);
+    focusClockLabel_->setStyleSheet(QStringLiteral("font-size:29px;font-weight:800;color:#FFE600;"));
+    qobject_cast<QVBoxLayout *>(focus->layout())->addWidget(focusClockLabel_);
+    auto *focusButtons = new QHBoxLayout;
+    auto *focusStart = new QPushButton(QStringLiteral("Старт / продолжить"), focus);
+    auto *focusPause = new QPushButton(QStringLiteral("Пауза"), focus);
+    auto *focusReset = new QPushButton(QStringLiteral("Сброс"), focus);
+    focusButtons->addWidget(focusStart);
+    focusButtons->addWidget(focusPause);
+    focusButtons->addWidget(focusReset);
+    qobject_cast<QVBoxLayout *>(focus->layout())->addLayout(focusButtons);
+    attentionStatus_ = new QLabel(focus);
+    attentionStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(focus->layout())->addWidget(attentionStatus_);
+    connect(focusStart, &QPushButton::clicked, this, &MoraInnovationHub::startFocusClock);
+    connect(focusPause, &QPushButton::clicked, this, &MoraInnovationHub::pauseFocusClock);
+    connect(focusReset, &QPushButton::clicked, this, &MoraInnovationHub::resetFocusClock);
+    grid->addWidget(focus, 1, 1);
+
+    // 05 — coordinate validation only. No audio device is opened by DAK here.
+    auto *spatial = makeCard(QStringLiteral("05 · Acoustic 3D Space"), QStringLiteral("SCENE VALIDATOR"),
+        QStringLiteral("Validates normalized spatial-zone coordinates and unique IDs. A trusted spatial-audio provider is not connected; no sound is played."));
+    auto *spatialButton = new QPushButton(QStringLiteral("Проверить 3D-сцену"), spatial);
+    spatialStatus_ = new QLabel(spatial);
+    spatialStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(spatial->layout())->addWidget(spatialButton);
+    qobject_cast<QVBoxLayout *>(spatial->layout())->addWidget(spatialStatus_);
+    connect(spatialButton, &QPushButton::clicked, this, &MoraInnovationHub::validateSpatialScene);
+    grid->addWidget(spatial, 2, 0);
+
+    // 06 — quota validation only; process isolation remains a kernel/service integration gate.
+    auto *sandbox = makeCard(QStringLiteral("06 · Atomic Sandbox Containers"), QStringLiteral("POLICY DRY-RUN"),
+        QStringLiteral("Checks a proposed CPU/RAM/storage/process envelope. It does not create an isolated process, namespace, container or capability grant."));
+    auto *quotaForm = new QFormLayout;
+    cpuQuota_ = new QSpinBox(sandbox); cpuQuota_->setRange(1, 400); cpuQuota_->setValue(100); cpuQuota_->setSuffix(QStringLiteral(" %"));
+    memoryQuota_ = new QSpinBox(sandbox); memoryQuota_->setRange(0, 16384); memoryQuota_->setValue(512); memoryQuota_->setSuffix(QStringLiteral(" MiB"));
+    storageQuota_ = new QSpinBox(sandbox); storageQuota_->setRange(0, 65536); storageQuota_->setValue(2048); storageQuota_->setSuffix(QStringLiteral(" MiB"));
+    processQuota_ = new QSpinBox(sandbox); processQuota_->setRange(0, 16); processQuota_->setValue(4);
+    quotaForm->addRow(QStringLiteral("CPU"), cpuQuota_);
+    quotaForm->addRow(QStringLiteral("RAM"), memoryQuota_);
+    quotaForm->addRow(QStringLiteral("Storage"), storageQuota_);
+    quotaForm->addRow(QStringLiteral("Processes"), processQuota_);
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addLayout(quotaForm);
+    auto *sandboxButton = new QPushButton(QStringLiteral("Проверить квоты"), sandbox);
+    sandboxButton->setObjectName(QStringLiteral("primary"));
+    sandboxStatus_ = new QLabel(sandbox);
+    sandboxStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addWidget(sandboxButton);
+    qobject_cast<QVBoxLayout *>(sandbox->layout())->addWidget(sandboxStatus_);
+    connect(sandboxButton, &QPushButton::clicked, this, &MoraInnovationHub::validateSandboxEnvelope);
+    grid->addWidget(sandbox, 2, 1);
+
+    // 07 — actual Qt kinetic scrolling plus a bounded fixed-point motion sample.
+    auto *kinetic = makeCard(QStringLiteral("07 · Kinetic Gesture Memory"), QStringLiteral("LOCAL PHYSICS"),
+        QStringLiteral("This Hub scroll surface supports kinetic interaction. The C11 core also simulates one bounded inertia step."));
+    auto *kineticButton = new QPushButton(QStringLiteral("Вычислить шаг инерции"), kinetic);
+    kineticStatus_ = new QLabel(kinetic);
+    kineticStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(kinetic->layout())->addWidget(kineticButton);
+    qobject_cast<QVBoxLayout *>(kinetic->layout())->addWidget(kineticStatus_);
+    connect(kineticButton, &QPushButton::clicked, this, &MoraInnovationHub::previewKineticGesture);
+    grid->addWidget(kinetic, 3, 0);
+
+    // 08 — a validated, metadata-only envelope copied to the local clipboard; no model call.
+    auto *context = makeCard(QStringLiteral("08 · Cross-App Context Assistant"), QStringLiteral("METADATA ONLY"),
+        QStringLiteral("Creates a tiny context envelope from neutral app labels. No file contents, absolute paths, credentials or external AI request are included."));
+    auto *contextButton = new QPushButton(QStringLiteral("Скопировать контекстный пакет"), context);
+    contextButton->setObjectName(QStringLiteral("primary"));
+    contextStatus_ = new QLabel(context);
+    contextStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(context->layout())->addWidget(contextButton);
+    qobject_cast<QVBoxLayout *>(context->layout())->addWidget(contextStatus_);
+    connect(contextButton, &QPushButton::clicked, this, &MoraInnovationHub::copyContextEnvelope);
+    grid->addWidget(context, 3, 1);
+
+    // 09 — three fixed local density profiles retain DAK's semantic palette.
+    auto *chameleon = makeCard(QStringLiteral("09 · Interface Chameleon"), QStringLiteral("LOCAL PRESENTATION"),
+        QStringLiteral("Studio / Focus / Presentation adjusts the Hub's type scale. DAK black, white and yellow semantic colors remain unchanged."));
+    chameleonProfile_ = new QComboBox(chameleon);
+    chameleonProfile_->addItems({QStringLiteral("Studio"), QStringLiteral("Focus"), QStringLiteral("Presentation")});
+    qobject_cast<QVBoxLayout *>(chameleon->layout())->addWidget(chameleonProfile_);
+    connect(chameleonProfile_, qOverload<int>(&QComboBox::currentIndexChanged), this, &MoraInnovationHub::applyChameleonProfile);
+    grid->addWidget(chameleon, 4, 0);
+
+    // 10 — manual metadata export only. No discovery, pairing or network transport.
+    auto *swarm = makeCard(QStringLiteral("10 · Swarm OS / Network Symbiosis"), QStringLiteral("OFFLINE HANDOFF"),
+        QStringLiteral("Exports a small local handoff JSON. Peer discovery, device pairing, authentication and mesh transport are unavailable."));
+    auto *handoffButton = new QPushButton(QStringLiteral("Экспорт offline-пакета…"), swarm);
+    handoffButton->setObjectName(QStringLiteral("primary"));
+    peerStatus_ = new QLabel(swarm);
+    peerStatus_->setObjectName(QStringLiteral("muted"));
+    qobject_cast<QVBoxLayout *>(swarm->layout())->addWidget(handoffButton);
+    qobject_cast<QVBoxLayout *>(swarm->layout())->addWidget(peerStatus_);
+    connect(handoffButton, &QPushButton::clicked, this, &MoraInnovationHub::exportOfflineHandoff);
+    grid->addWidget(swarm, 4, 1);
+
+    grid->setColumnStretch(0, 1);
+    grid->setColumnStretch(1, 1);
+    scroll->setWidget(content);
+    QScroller::grabGesture(scroll->viewport(), QScroller::LeftMouseButtonGesture);
+    root->addWidget(scroll, 1);
+
+    QSettings settings;
+    sleepProfile_->setCurrentIndex(std::clamp(settings.value(QStringLiteral("innovationHub/sleepProfile"), 0).toInt(), 0, 2));
+    applySleepProfile(sleepProfile_->currentIndex());
+    chameleonProfile_->setCurrentIndex(std::clamp(settings.value(QStringLiteral("innovationHub/chameleonProfile"), 0).toInt(), 0, 2));
+    applyChameleonProfile(chameleonProfile_->currentIndex());
+}
+
+void MoraInnovationHub::applySleepProfile(int index)
+{
+    const int current = QSettings().value(QStringLiteral("innovationHub/sleepProfile"), 0).toInt();
+    const auto result = mora_sleep_transition_validate(static_cast<mora_sleep_profile>(current),
+        static_cast<mora_sleep_profile>(index), true);
+    if (result != MORA_INNOVATION_OK) return;
+    QSettings().setValue(QStringLiteral("innovationHub/sleepProfile"), index);
+    setWindowOpacity(index == 0 ? 1.0 : (index == 1 ? 0.96 : 0.92));
+}
+
+void MoraInnovationHub::applyChameleonProfile(int index)
+{
+    if (mora_chameleon_profile_validate(static_cast<mora_chameleon_profile>(index)) != MORA_INNOVATION_OK) return;
+    QSettings().setValue(QStringLiteral("innovationHub/chameleonProfile"), index);
+    QFont adjusted = font();
+    adjusted.setPointSize(index == 0 ? 10 : (index == 1 ? 11 : 13));
+    setFont(adjusted);
+    setStyleSheet(hubStyle());
+}
+
+void MoraInnovationHub::refreshChronoList()
+{
+    chronoList_->clear();
+    QString error;
+    const auto snapshots = ChronoVault::list(&error);
+    if (!error.isEmpty()) {
+        setStatus(chronoStatus_, QStringLiteral("Chrono Vault locked: %1").arg(error));
+        return;
+    }
+    for (const auto &snapshot : snapshots) {
+        const QString label = QStringLiteral("%1 · %2 · %3 bytes · SHA %4")
+            .arg(snapshot.displayName,
+                QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(snapshot.timestampMs)).toString(QStringLiteral("yyyy-MM-dd HH:mm")))
+            .arg(static_cast<qulonglong>(snapshot.sizeBytes)).arg(snapshot.sha256.left(12));
+        auto *item = new QListWidgetItem(label, chronoList_);
+        item->setData(Qt::UserRole, snapshot.id);
+    }
+    setStatus(chronoStatus_, QStringLiteral("%1 / %2 local snapshots · 8 MiB each · no background watcher.")
+        .arg(snapshots.size()).arg(ChronoVault::maximumSnapshots()));
+}
+
+void MoraInnovationHub::addChronoCheckpoint()
+{
+    const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Выбери файл для снимка"), QString(), QStringLiteral("Все файлы (*)"));
+    if (path.isEmpty()) return;
+    ChronoVault::Snapshot snapshot;
+    QString error;
+    if (!ChronoVault::create(path, &snapshot, &error)) {
+        QMessageBox::warning(this, QStringLiteral("Chrono Vault"), error);
+        return;
+    }
+    refreshChronoList();
+    setStatus(chronoStatus_, QStringLiteral("Снимок сохранён: %1 · SHA-256 verified.").arg(snapshot.displayName));
+}
+
+void MoraInnovationHub::restoreChronoCheckpoint()
+{
+    if (!chronoList_->currentItem()) {
+        QMessageBox::information(this, QStringLiteral("Chrono Vault"), QStringLiteral("Сначала выбери снимок."));
+        return;
+    }
+    const QString id = chronoList_->currentItem()->data(Qt::UserRole).toString();
+    const auto snapshots = ChronoVault::list();
+    const auto found = std::find_if(snapshots.cbegin(), snapshots.cend(), [&id](const auto &item) { return item.id == id; });
+    if (found == snapshots.cend()) { refreshChronoList(); return; }
+    const QString target = QFileDialog::getOpenFileName(this, QStringLiteral("Выбери исходный файл"),
+        QFileInfo(found->originalPath).absolutePath(), QStringLiteral("Все файлы (*)"));
+    if (target.isEmpty()) return;
+    if (QMessageBox::question(this, QStringLiteral("Подтвердить восстановление"),
+        QStringLiteral("Заменить «%1» выбранной версией? Текущая версия сначала сохранится отдельным снимком.")
+            .arg(found->displayName), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+    QString recoveryId, error;
+    if (!ChronoVault::restore(id, target, &recoveryId, &error)) {
+        QMessageBox::warning(this, QStringLiteral("Chrono Vault"),
+            QStringLiteral("Восстановление остановлено. Резервный снимок (если создан): %1\n%2").arg(recoveryId, error));
+        refreshChronoList();
+        return;
+    }
+    refreshChronoList();
+    setStatus(chronoStatus_, QStringLiteral("Restored. Previous version retained as recovery checkpoint %1.").arg(recoveryId));
+}
+
+void MoraInnovationHub::removeChronoCheckpoint()
+{
+    if (!chronoList_->currentItem()) return;
+    const QString id = chronoList_->currentItem()->data(Qt::UserRole).toString();
+    if (QMessageBox::question(this, QStringLiteral("Удалить снимок"),
+        QStringLiteral("Удалить выбранный снимок из локального Chrono Vault? Исходный файл не изменится."),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+    QString error;
+    if (!ChronoVault::remove(id, &error)) QMessageBox::warning(this, QStringLiteral("Chrono Vault"), error);
+    refreshChronoList();
+}
+
+void MoraInnovationHub::previewWindowLayout()
+{
+    const QScreen *screen = QGuiApplication::primaryScreen();
+    if (!screen) { setStatus(layoutStatus_, QStringLiteral("Display provider unavailable.")); return; }
+    const QRect area = screen->availableGeometry();
+    if (area.width() <= 0 || area.height() <= 0) { setStatus(layoutStatus_, QStringLiteral("Display geometry invalid.")); return; }
+    mora_tile_plan plan{};
+    const auto result = mora_plan_window_tiles(static_cast<uint32_t>(area.width()), static_cast<uint32_t>(area.height()),
+        static_cast<uint32_t>(windowCount_->value()), 12u, &plan);
+    if (result != MORA_INNOVATION_OK) { setStatus(layoutStatus_, resultName(result)); return; }
+    QStringList rows;
+    for (uint32_t i = 0u; i < plan.count; ++i) {
+        const auto &rect = plan.windows[i];
+        rows.push_back(QStringLiteral("Window %1 · %2×%3 at %4,%5").arg(i + 1u)
+            .arg(rect.width).arg(rect.height).arg(rect.x).arg(rect.y));
+    }
+    setStatus(layoutStatus_, rows.join(QStringLiteral("\n")) + QStringLiteral("\nGeometry preview only; no OS windows moved."));
+}
+
+void MoraInnovationHub::updateFocusClock()
+{
+    qint64 remaining = focusRemainingMs_;
+    if (focusRunning_) remaining = std::max<qint64>(0, focusStartedWithMs_ - focusClock_.elapsed());
+    focusClockLabel_->setText(clockText(remaining));
+    if (focusRunning_ && remaining == 0) {
+        focusRunning_ = false;
+        focusTick_.stop();
+        focusRemainingMs_ = 0;
+    }
+    uint32_t visible = 0u;
+    for (QWidget *widget : QApplication::topLevelWidgets())
+        if (widget && widget->isVisible() && visible < 1000u) ++visible;
+    const uint32_t density = mora_attention_density(visible, 0u, 0u);
+    setStatus(attentionStatus_, QStringLiteral("UI density heuristic: %1 / 100 · %2")
+        .arg(density).arg(focusRunning_ ? QStringLiteral("focus active") : QStringLiteral("timer paused")));
+}
+
+void MoraInnovationHub::startFocusClock()
+{
+    if (focusRemainingMs_ <= 0) focusRemainingMs_ = 25 * 60 * 1000;
+    if (focusRunning_) return;
+    focusStartedWithMs_ = focusRemainingMs_;
+    focusClock_.start();
+    focusRunning_ = true;
+    focusTick_.start();
+    updateFocusClock();
+}
+
+void MoraInnovationHub::pauseFocusClock()
+{
+    if (!focusRunning_) return;
+    focusRemainingMs_ = std::max<qint64>(0, focusStartedWithMs_ - focusClock_.elapsed());
+    focusRunning_ = false;
+    focusTick_.stop();
+    updateFocusClock();
+}
+
+void MoraInnovationHub::resetFocusClock()
+{
+    focusTick_.stop();
+    focusRunning_ = false;
+    focusRemainingMs_ = 25 * 60 * 1000;
+    focusStartedWithMs_ = focusRemainingMs_;
+    updateFocusClock();
+}
+
+void MoraInnovationHub::validateSpatialScene()
+{
+    const std::array<mora_spatial_zone, 3> zones{{{1u,-500,0,250},{2u,500,0,250},{3u,0,650,-250}}};
+    const auto result = mora_spatial_scene_validate(zones.data(), static_cast<uint32_t>(zones.size()));
+    setStatus(spatialStatus_, result == MORA_INNOVATION_OK
+        ? QStringLiteral("Scene valid: 3 unique normalized zones. Spatial audio provider: unavailable.")
+        : resultName(result));
+}
+
+void MoraInnovationHub::validateSandboxEnvelope()
+{
+    const mora_sandbox_request request{static_cast<uint32_t>(cpuQuota_->value()),
+        static_cast<uint32_t>(memoryQuota_->value()), static_cast<uint32_t>(storageQuota_->value()),
+        static_cast<uint32_t>(processQuota_->value())};
+    const auto result = mora_sandbox_validate(&request);
+    setStatus(sandboxStatus_, result == MORA_INNOVATION_OK
+        ? QStringLiteral("Valid envelope · %1% CPU · %2 MiB RAM · %3 MiB disk · %4 processes. Dry-run only.")
+            .arg(request.cpu_quota_percent).arg(request.memory_mib).arg(request.storage_mib).arg(request.process_limit)
+        : QStringLiteral("Rejected: %1. No process was created.").arg(resultName(result)));
+}
+
+void MoraInnovationHub::previewKineticGesture()
+{
+    int64_t position = 0, velocity = INT64_C(180000);
+    const auto result = mora_kinetic_step(&position, &velocity, 16u, 3600u);
+    setStatus(kineticStatus_, result == MORA_INNOVATION_OK
+        ? QStringLiteral("16 ms step · Δx %1 milli-px · v' %2 milli-px/s.").arg(position).arg(velocity)
+        : resultName(result));
+}
+
+void MoraInnovationHub::copyContextEnvelope()
+{
+    std::array<mora_context_item, 3> items{};
+    const std::array<QString, 3> ids{{QStringLiteral("mora-files"),QStringLiteral("mora-notes"),QStringLiteral("mora-focus")}};
+    const std::array<QString, 3> titles{{QStringLiteral("File workspace metadata"),QStringLiteral("Notes workspace metadata"),QStringLiteral("Focus session metadata")}};
+    QJsonArray entries;
+    for (size_t i = 0u; i < items.size(); ++i) {
+        const QByteArray id = ids[i].toLatin1(), title = titles[i].toUtf8();
+        std::copy(id.cbegin(), id.cend(), items[i].app_id);
+        items[i].app_id[static_cast<size_t>(id.size())] = '\0';
+        std::copy(title.cbegin(), title.cend(), items[i].title);
+        items[i].title[static_cast<size_t>(title.size())] = '\0';
+        items[i].metadata_bytes = 64u;
+        QJsonObject entry;
+        entry.insert(QStringLiteral("app_id"), ids[i]);
+        entry.insert(QStringLiteral("title"), titles[i]);
+        entry.insert(QStringLiteral("metadata_bytes"), 64);
+        entries.append(entry);
+    }
+    const auto result = mora_context_validate(items.data(), static_cast<uint32_t>(items.size()));
+    if (result != MORA_INNOVATION_OK || !QGuiApplication::clipboard()) {
+        setStatus(contextStatus_, QStringLiteral("Context validation or clipboard provider failed: %1.").arg(resultName(result)));
+        return;
+    }
+    QJsonObject root;
+    root.insert(QStringLiteral("schema"), QStringLiteral("dak.mora.context.v1"));
+    root.insert(QStringLiteral("created_at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
+    root.insert(QStringLiteral("items"), entries);
+    root.insert(QStringLiteral("file_contents_included"), false);
+    root.insert(QStringLiteral("absolute_paths_included"), false);
+    QGuiApplication::clipboard()->setText(QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Indented)));
+    setStatus(contextStatus_, QStringLiteral("Metadata-only context copied to local clipboard. AI inference is not connected."));
+}
+
+void MoraInnovationHub::exportOfflineHandoff()
+{
+    const QString target = QFileDialog::getSaveFileName(this, QStringLiteral("Сохранить offline handoff"),
+        QStringLiteral("mora-handoff.json"), QStringLiteral("JSON (*.json)"));
+    if (target.isEmpty()) return;
+    const qint64 focusLeft = std::max<qint64>(0, focusRunning_ ? focusStartedWithMs_ - focusClock_.elapsed() : focusRemainingMs_);
+    QJsonObject profile;
+    profile.insert(QStringLiteral("sleep_profile"), sleepProfile_->currentText());
+    profile.insert(QStringLiteral("chameleon_profile"), chameleonProfile_->currentText());
+    profile.insert(QStringLiteral("focus_remaining_seconds"), static_cast<double>(focusLeft / 1000));
+    QJsonObject root;
+    root.insert(QStringLiteral("schema"), QStringLiteral("dak.mora.offline-handoff.v1"));
+    root.insert(QStringLiteral("created_at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs));
+    root.insert(QStringLiteral("profile"), profile);
+    root.insert(QStringLiteral("transport"), QStringLiteral("manual-file-transfer-only"));
+    root.insert(QStringLiteral("peer_discovery"), false);
+    root.insert(QStringLiteral("files_included"), false);
+    root.insert(QStringLiteral("absolute_paths_included"), false);
+    const QByteArray bytes = QJsonDocument(root).toJson(QJsonDocument::Indented);
+    if (bytes.size() > static_cast<qsizetype>(MORA_INNOVATION_MAX_CONTEXT_BYTES)) {
+        setStatus(peerStatus_, QStringLiteral("Offline bundle exceeded the context limit; not saved."));
+        return;
+    }
+    QString error;
+    if (!writeAtomically(target, bytes, &error)) {
+        QMessageBox::warning(this, QStringLiteral("Offline handoff"), error);
+        return;
+    }
+    setStatus(peerStatus_, QStringLiteral("Offline bundle saved. No device discovery or network transfer occurred."));
+}
