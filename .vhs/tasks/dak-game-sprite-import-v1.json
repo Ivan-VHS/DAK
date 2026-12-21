@@ -1,0 +1,55 @@
+{
+  "schema": "vhs.task.v1",
+  "task_id": "dak-game-sprite-import-v1",
+  "repository": "Ivan-VHS/DAK",
+  "scope": "Connect user-space BMP/TGA and optional PNG/WebP decoding to the DAK asset registry, platform texture-provider callbacks and the existing CPU sprite render catalog.",
+  "ownership": {
+    "product": "DAK",
+    "source_decoding": "DAK C17 user-space import module",
+    "asset_lifecycle": "Existing DakGameAssetRegistry",
+    "render_catalog": "Existing DakGameRenderCatalog and dak_game_render_build_frame",
+    "texture_upload": "Host-provided platform texture provider",
+    "kernel_boundary": "No decoder, file access, heap allocation or GPU resource operation is added to freestanding kernel targets."
+  },
+  "languages": [
+    {
+      "name": "C17",
+      "role": "Bounded image decoding, premultiplied RGBA conversion, asset registration, catalog publication and native tests.",
+      "files": [
+        "include/dak/game/sprite_import.h",
+        "src/game_sprite_import.c",
+        "tests/test_game_sprite_import.c"
+      ]
+    },
+    {
+      "name": "CMake",
+      "role": "Build integration and optional libpng/libwebp dependencies.",
+      "files": ["CMakeLists.txt"]
+    },
+    {
+      "name": "Markdown / JSON",
+      "role": "Versioned contract, receipt schema and engineering evidence.",
+      "files": [
+        "docs/DAK_GAME_SPRITE_IMPORT_V1.md",
+        "schemas/dak.game-sprite-import.v1.schema.json",
+        "docs/engineering/next10/dak-game-sprite-import-v1.md"
+      ]
+    }
+  ],
+  "related_contracts": [
+    "dak.game-engine-command.v1",
+    "dak.game-sprite-import.v1",
+    "Reaper Unified Sprite Forge v1"
+  ],
+  "non_goals": [
+    "Freestanding kernel decoding or arbitrary kernel file I/O",
+    "Bundled third-party codec source",
+    "GPU driver implementation or swapchain/present backend",
+    "Semantic AI character redraw"
+  ],
+  "verification": {
+    "native_c17": "Pending GitHub Actions on the exact branch head.",
+    "sanitizers": "Pending GitHub Actions on the exact branch head.",
+    "gpu_backend": "Host callback boundary only; no real graphics backend is claimed."
+  }
+}
