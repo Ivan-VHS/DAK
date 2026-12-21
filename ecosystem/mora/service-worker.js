@@ -1,11 +1,4 @@
-import {
-  decidePwaRequest,
-  normalizeNooLanProfile
-} from "./noo-lan-policy.js";
-
-const CACHE = "mora-shell-v12-noo-lan";
-const POLICY_CACHE = "mora-noo-lan-policy-v1";
-const POLICY_URL = new URL("./__noo_lan_policy_v1__", self.location.href).href;
+const CACHE = "mora-shell-v12-system-app-suite";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,7 +6,7 @@ const ASSETS = [
   "./app.js",
   "./commons-catalog.js",
   "./continuity-panel.js",
-  "./core.js",
+  "./mora-v3-system-apps.js",
   "./local-store.js",
   "./apps.json",
   "./system-policy.json",

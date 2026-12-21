@@ -1,6 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
-#include "control_center_dialog.hpp"
+#include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
 #include "file_workbench.hpp"
 #include "game_catalog.hpp"
@@ -69,16 +69,8 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
                       const QString &repositoryRoot, QWidget *parent)
 {
-    if (action == QStringLiteral("control-center")) {
-        auto *dialog = new ControlCenterDialog(repositoryRoot, parent);
-        if (!dialog->isValid()) {
-            const QString error = dialog->errorString();
-            delete dialog;
-            QMessageBox::warning(parent, QStringLiteral("Mora Control Center"), error);
-            return;
-        }
-        dialog->show();
-    } else if (action == QStringLiteral("gaming-center")) {
+    if (MoraV3Panels::open(action, appId, appName, parent)) return;
+    if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(parent);
     } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
         || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")

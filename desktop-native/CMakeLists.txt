@@ -220,6 +220,8 @@ add_executable(duckos-desktop WIN32
     src/blackline_shell_services.cpp
     src/native_apps.cpp
     src/native_apps.hpp
+    src/mora_v3_panels.cpp
+    src/mora_v3_panels.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
     src/control_center_dialog.cpp

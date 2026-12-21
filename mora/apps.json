@@ -325,6 +325,78 @@
       "host_manifest": "projects/ponble/ponble-host-profile.v1.json",
       "execution_surface": "mora-panel",
       "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "dak-store",
+      "name": "DAK Store",
+      "category": "application_catalogue",
+      "panel": "ecosystem/mora/app.js#dak-store",
+      "maturity": "native_qt_catalog_no_package_installer",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
+    },
+    {
+      "id": "reaper-terminal",
+      "name": "Reaper Terminal",
+      "category": "system",
+      "panel": "ecosystem/mora/app.js#reaper-terminal",
+      "maturity": "safe_builtin_command_console_no_shell_execution",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "disabled"
+    },
+    {
+      "id": "workspaces",
+      "name": "Workspaces",
+      "category": "workspace",
+      "panel": "ecosystem/mora/app.js#workspaces",
+      "maturity": "persisted_workspace_profiles_no_kernel_virtual_desktops",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
+    },
+    {
+      "id": "expedition",
+      "name": "Экспедиция",
+      "category": "files",
+      "panel": "ecosystem/mora/app.js#expedition",
+      "maturity": "native_file_workbench_alias",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
+    },
+    {
+      "id": "system-monitor",
+      "name": "Mora Monitor",
+      "category": "system",
+      "panel": "ecosystem/mora/app.js#system-monitor",
+      "maturity": "host_cpu_memory_storage_metrics_read_only",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
+    },
+    {
+      "id": "vhs-planet",
+      "name": "VHS Planet Studio",
+      "category": "multimedia",
+      "panel": "ecosystem/mora/app.js#vhs-planet",
+      "maturity": "local_media_catalog_external_player_handoff",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
+    },
+    {
+      "id": "dak-cloud",
+      "name": "DAK Cloud",
+      "category": "backup",
+      "panel": "ecosystem/mora/app.js#dak-cloud",
+      "maturity": "local_settings_backup_no_remote_sync",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
+    },
+    {
+      "id": "dak-settings",
+      "name": "Settings",
+      "category": "system",
+      "panel": "ecosystem/mora/app.js#dak-settings",
+      "maturity": "native_qt_and_browser_local_preferences",
+      "execution_surface": "native-host-panel",
+      "native_process_launch": "not-applicable"
     }
   ],
   "browser_workbenches": [

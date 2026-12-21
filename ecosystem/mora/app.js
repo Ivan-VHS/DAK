@@ -1,17 +1,7 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-const categoryShellModule = await import("./category-shell.js").catch(() => null);
-const joraModule = await import("./jora.js").catch(() => null);
-const initializeMoraCategories =
-  typeof categoryShellModule?.initializeMoraCategories === "function"
-    ? categoryShellModule.initializeMoraCategories
-    : () => {};
-const JORA_COMPONENTS = joraModule?.COMPONENTS ?? Object.freeze({});
-const composeJoraRequest =
-  typeof joraModule?.composeJoraRequest === "function"
-    ? joraModule.composeJoraRequest
-    : () => { throw new Error("Jora composition module is not installed in this Mora build."); };
-import { advanceTick, createLedger, exportCapsule, fulfillLedgerPact, forgePact, importCapsule, ledgerScore, nextPactId, pactState, registerPact, sealLedgerPact, validateLedger } from "./seamvault.js";
+import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
+import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -64,10 +54,7 @@ const appDefinitions = {
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
   "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" },
-  "html-library": { name: "HTML Library", subtitle: "Встроенные страницы и инструменты", color: DAK_ACCENT, glyph: "▣", embedded: true },
-  newsroom: { name: "Вечерний курьер", subtitle: "Новости внутри Mora", color: DAK_ACCENT, glyph: "▤", embedded: true },
-  "hardware-suite": { name: "Hardware Suite", subtitle: "Аппаратные измерения и диагностика", color: DAK_ACCENT, glyph: "⌁", embedded: true },
-  "mobile-companion": { name: "DAK Mobile", subtitle: "Мобильная оболочка", color: DAK_ACCENT, glyph: "▧", embedded: true }
+  ...MORA_V3_APP_DEFINITIONS
 };
 
 const EMBEDDED_PAGE_DEFINITIONS = Object.freeze({
@@ -209,11 +196,11 @@ const BLADE_CHANNELS = Object.freeze({
     appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "seamvault", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
-  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "newsroom"] },
-  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe", "hardware-suite"] },
+  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "vhs-planet"] },
+  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "expedition", "seu-beu", "po-2", "exedotexe", "dak-store"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "html-library", "mobile-companion"]
+    appIds: ["sestem", "system-monitor", "setupup", "dak-settings", "reaper-terminal", "workspaces", "dak-cloud", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "dak-store", "expedition"]
   }
 });
 
@@ -1270,6 +1257,8 @@ function federatedProjectPanel(projectId) {
 }
 
 function panelMarkup(appId) {
+  const moraV3Markup = moraV3PanelMarkup(appId);
+  if (moraV3Markup) return moraV3Markup;
   switch (appId) {
     case "news":
       return '<p class="window-kicker">ВЕЧЕРНИЙ КУРЬЕР · RSS / ATOM</p>' +
@@ -1547,6 +1536,7 @@ function focusWindow(appWindow) {
 }
 
 function openApp(appId) {
+  if (!Object.prototype.hasOwnProperty.call(appDefinitions, appId)) return;
   const definition = appDefinitions[appId];
   if (!definition) return;
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
@@ -1582,6 +1572,8 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
+  initializeMoraV3Panel(appWindow, appId);
+  if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (definition.embedded) initializeEmbeddedPagePanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
@@ -1597,6 +1589,13 @@ function openApp(appId) {
   appWindow.querySelector(".window-close").focus();
   showToast(definition.name + " открыто");
 }
+
+windowLayer.addEventListener("mora-v3-open-app", (event) => {
+  const appId = event.detail && event.detail.appId;
+  if (typeof appId === "string" && Object.prototype.hasOwnProperty.call(appDefinitions, appId)) {
+    openApp(appId);
+  }
+});
 
 function initializeConcreteThumpPanel(owner) {
   sampleSession(owner);
@@ -1792,6 +1791,7 @@ function closeWindow(appWindow) {
   appWindow.setAttribute("aria-hidden", "true");
   restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
     updateActiveApp();
     return;
@@ -1801,6 +1801,7 @@ function closeWindow(appWindow) {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
     appWindow.removeEventListener("animationcancel", cancelClose);
+    disposeMoraV3Panel(appWindow);
     appWindow.remove();
     updateActiveApp();
   };
