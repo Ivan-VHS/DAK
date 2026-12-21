@@ -7,6 +7,7 @@ import ast
 import json
 import math
 import os
+import stat
 import re
 import subprocess
 import sys
@@ -159,6 +160,13 @@ def _tracked_paths(root: Path, excluded: set[str], max_files: int) -> list[Path]
     selected = []
     for rel in relative_paths:
         if any(part in excluded for part in rel.parts) or rel.as_posix().startswith(".git/"):
+            continue
+        candidate = root / rel
+        # Git records a submodule as a gitlink path, which is a directory in
+        # the worktree. Only regular tracked paths enter the file scanner.
+        # Symlinks remain in the result so the scanner can report them without
+        # following their targets.
+        if not candidate.is_symlink() and candidate.is_dir():
             continue
         selected.append(rel)
         if len(selected) > max_files:
@@ -369,7 +377,15 @@ def scan_repository(root: Path, policy_path: Path, base_ref: str | None = None) 
             if not resolved.is_relative_to(root):
                 add("M-09", name, None, "path resolves outside repository root")
                 continue
-            size = file_path.stat().st_size
+            metadata = file_path.stat()
+            if stat.S_ISDIR(metadata.st_mode):
+                # Git-index/policy inputs may include directory paths; file rules
+                # apply only to regular files, never to their parent directories.
+                continue
+            if not stat.S_ISREG(metadata.st_mode):
+                add("A-04", name, None, "tracked path is not a regular file")
+                continue
+            size = metadata.st_size
             file_count += 1
             total_bytes += size
             if total_bytes > int(limits["max_total_bytes"]):

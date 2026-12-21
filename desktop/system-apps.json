@@ -1,0 +1,92 @@
+{
+  "schema": "dak.mora.system-apps.v1",
+  "version": 1,
+  "extends": "mora/apps.json",
+  "runtime": "browser-desktop-panel",
+  "native_process_launch": "not-implemented",
+  "data_policy": "local-first; no privileged host operations; no remote provider implied",
+  "apps": [
+    {
+      "id": "dak-store",
+      "name": "DAK Store",
+      "category": "application-catalogue",
+      "description": "Каталог системных приложений и очередь запросов на подключение. Установка пакетов не реализована.",
+      "panel": "desktop/system-apps.js#dak-store",
+      "maturity": "browser-local-catalogue"
+    },
+    {
+      "id": "reaper-terminal",
+      "name": "Reaper Terminal",
+      "category": "development",
+      "description": "Командная палитра только с allow-list командами help, status, apps, open и clear; произвольный shell запрещён.",
+      "panel": "desktop/system-apps.js#reaper-terminal",
+      "maturity": "browser-command-palette"
+    },
+    {
+      "id": "mora-workspaces",
+      "name": "Рабочие пространства",
+      "category": "workspace",
+      "description": "Локальные профили задач, переключение и управление списком рабочих пространств.",
+      "panel": "desktop/system-apps.js#mora-workspaces",
+      "maturity": "local-browser-persistence"
+    },
+    {
+      "id": "mora-control-center",
+      "name": "Control Center",
+      "category": "system",
+      "description": "Обзор доступного браузеру состояния оболочки и системных предпочтений.",
+      "panel": "desktop/system-apps.js#mora-control-center",
+      "maturity": "host-browser-surface"
+    },
+    {
+      "id": "expedition",
+      "name": "Экспедиция",
+      "category": "files",
+      "description": "Выбор файлов и папок, метаданные и просмотр списка без изменения содержимого.",
+      "panel": "desktop/system-apps.js#expedition",
+      "maturity": "browser-file-picker-read-only"
+    },
+    {
+      "id": "mora-monitor",
+      "name": "Mora Monitor",
+      "category": "observability",
+      "description": "Реальные browser-exposed сигналы устройства, сети, дисплея и времени работы; недоступные показатели явно помечаются.",
+      "panel": "desktop/system-apps.js#mora-monitor",
+      "maturity": "browser-exposed-metrics-only"
+    },
+    {
+      "id": "kavun",
+      "name": "Kavun",
+      "category": "photos",
+      "description": "Адаптер существующего приложения Kavun: локальный просмотр изображений без загрузки оригиналов.",
+      "panel": "desktop/system-apps.js#kavun",
+      "canonical_id": "kavun",
+      "maturity": "local-image-viewer"
+    },
+    {
+      "id": "vhs-visual-studio",
+      "name": "VHS Visual Studio",
+      "category": "visual-media",
+      "description": "Локальная доска изображений и беззвучного предпросмотра видео; аудиофункции остаются в VentuSample.",
+      "panel": "desktop/system-apps.js#vhs-visual-studio",
+      "maturity": "local-visual-asset-board"
+    },
+    {
+      "id": "dak-cloud",
+      "name": "DAK Cloud",
+      "category": "backup",
+      "description": "Экспорт и импорт ограниченного JSON-снимка пользовательских предпочтений; удалённая синхронизация не подключена.",
+      "panel": "desktop/system-apps.js#dak-cloud",
+      "maturity": "local-snapshot-import-export"
+    },
+    {
+      "id": "setupup",
+      "name": "Настройки",
+      "category": "system",
+      "description": "Адаптер персонализации Mora: масштаб, высокий контраст и уменьшение движения.",
+      "panel": "desktop/system-apps.js#setupup",
+      "canonical_id": "setupup",
+      "maturity": "local-browser-preferences"
+    }
+  ]
+}

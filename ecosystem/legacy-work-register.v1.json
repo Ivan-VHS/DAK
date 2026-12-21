@@ -1,0 +1,605 @@
+{
+  "schema": "ivhs.legacy-work-register.v1",
+  "version": "1.0.0",
+  "destination": "Ivan-VHS/DAK",
+  "source_basis": "conversation_history_and_saved_project_notes",
+  "source_completeness": "summary_recovery_not_full_transcript_export",
+  "canonical_portfolio": [
+    {
+      "repo": "Ivan-VHS/DAK",
+      "owner": "os_kernel_mora_apps_games_integration"
+    },
+    {
+      "repo": "Ivan-VHS/Reaper",
+      "owner": "language_compiler_ide_runtime_policy"
+    },
+    {
+      "repo": "Ivan-VHS/Pytyliki",
+      "owner": "c11_win32_cli_diagnostics_system_utilities"
+    },
+    {
+      "repo": "Ivan-VHS/OPlague",
+      "owner": "read_only_device_driver_package_evidence"
+    },
+    {
+      "repo": "Ivan-VHS/VentuSample",
+      "owner": "exclusive_audio_dsp_sampling_stems_plugins"
+    },
+    {
+      "repo": "Ivan-VHS/Kaskad",
+      "owner": "mathematical_research_proofs_evidence"
+    },
+    {
+      "repo": "Ivan-VHS/Ynifed",
+      "owner": "decision_archive_federation_data_contracts"
+    },
+    {
+      "repo": "Ivan-VHS/MEMENTO",
+      "owner": "local_first_context_tasks_rift_lifecycle"
+    },
+    {
+      "repo": "Ivan-VHS/SAM",
+      "owner": "merge_policy_queue_planning_provider_adapters"
+    },
+    {
+      "repo": "Ivan-VHS/Kungen",
+      "owner": "karate_methodology_psychopassport_curriculum_identity"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "sambu",
+      "name": "SAMBU",
+      "legacy_status": "Experimental Alpha",
+      "target": "DAK",
+      "destination": "workbench/experimental-lab",
+      "state": "workbench_scaffold_added_source_recovery_pending",
+      "note": "Merged DAK PR #77 classifies SAMBU as an internal workstream, not a separate repository in the federation. The intended internal home workbench/experimental-lab is now restored with README and manifest. Original internal SAMBU source/features are not present in the accessible tree; only historical Experimental Alpha status and recovery context are established. Keep it distinct from SAM merge automation.",
+      "evidence_paths": [
+        "docs/CONTINUOUS_ECOSYSTEM_INTEGRATION.md",
+        "workbench/experimental-lab/README.md",
+        "workbench/experimental-lab/manifest.v1.json",
+        "docs/engineering/next10/sambu-era-recovery.md",
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
+    },
+    {
+      "id": "toolng",
+      "name": "ToolNG",
+      "legacy_status": "READ-ONLY DIAGNOSTICS",
+      "target": "Pytyliki",
+      "destination": "Ivan-VHS/Pytyliki → Pytyliki Workbench → Process Observatory / File Integrity / Memory Insights",
+      "state": "absorbed_into_pytyliki_workbench_eight_source_backed_ci_partial",
+      "note": "File Integrity and Memory Insights are integrated in Pytyliki Workbench. Eight of 96 primary capability IDs have source-backed existing/partial implementations; 88 are planned/disabled, four nested actions also disabled. Current head has six passing checks, seven completed failures and C11/other checks queued; do not promote the app until required gates are green.",
+      "evidence_paths": [
+        "catalogs/workbench-capabilities.v1.json",
+        "docs/WORKBENCH_CAPABILITIES_V1.md",
+        "docs/MEMORY_INSIGHTS.md",
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "tests/test_file_integrity.c",
+        "tools/memory_insights.py",
+        "tests/test_memory_insights.py",
+        "desktop/pytyliki_desktop.py"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
+    },
+    {
+      "id": "reapercripple",
+      "name": "ReaperCripple",
+      "legacy_status": "HOST-TESTED CORE",
+      "target": "Reaper",
+      "destination": "Ivan-VHS/Reaper → Reaper Developer Workbench",
+      "state": "absorbed_into_reaper_with_bounded_lsp_quickfixes_ci_action_required",
+      "note": "Language/compiler/diagnostics/editor/debugging are a single Reaper application. Bounded LSP code actions are implemented for one unmatched closing delimiter and one unambiguous unfinished opener; ambiguous cases produce no automatic edit. Full native compiler/DAP stage maturity remains partial and all exact-head checks require action approval.",
+      "evidence_paths": [
+        "reaper/diagnostic_catalog.py",
+        "reaper/diagnostics.py",
+        "reaper/source.py",
+        "reaper/language_service.py",
+        "reaper/lsp.py",
+        "reaper/dap.py",
+        "tests/test_diagnostics.py",
+        "tests/test_language_service.py",
+        "tests/test_dap.py",
+        "docs/REAPER_R7_R14_RECONCILIATION_V1.md"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Reaper/pull/990"
+    },
+    {
+      "id": "kloz",
+      "name": "Kloz",
+      "legacy_status": "Core Utilities",
+      "target": "Pytyliki",
+      "destination": "bounded native utility modules",
+      "state": "historical_utility_candidates_catalogued_pr_pending",
+      "note": "The utility names are candidate inventory; exact Kloz feature mapping still requires source recovery and deduplication.",
+      "evidence_paths": [
+        "docs/REPLACEMENT_TOOLS.md"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
+    },
+    {
+      "id": "co",
+      "name": "CO",
+      "legacy_status": "Common Objects / orchestration concept",
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-01",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
+    },
+    {
+      "id": "saintsi",
+      "name": "SaintSI",
+      "legacy_status": "HOST-TESTED C11 CORE",
+      "target": "DAK",
+      "destination": "foundation C11 contracts; selected host utilities to Pytyliki",
+      "state": "c11_owners_exist_historical_source_lineage_unverified",
+      "note": "Use current C11 native contracts and tests where behavior matches; original SaintSI source lineage needs exact artifact comparison.",
+      "evidence_paths": [
+        "CMakeLists.txt",
+        "include/",
+        "src/",
+        "tests/"
+      ]
+    },
+    {
+      "id": "klipot",
+      "name": "Klipot",
+      "legacy_status": "integrated local security orchestrator",
+      "target": "DAK",
+      "destination": "projects/klipot",
+      "state": "implemented_in_current_dak_main",
+      "note": "Existing source, schema, CLI and tests are the baseline; extend, do not recreate.",
+      "evidence_paths": [
+        "projects/klipot/README.md",
+        "projects/klipot/klipot/cli.py",
+        "projects/klipot/klipot/core.py",
+        "projects/klipot/schemas/center-status.v1.schema.json",
+        "projects/klipot/tests/test_core.py"
+      ]
+    },
+    {
+      "id": "nun",
+      "name": "NUN",
+      "legacy_status": "Early x86_64 Bring-Up",
+      "target": "DAK",
+      "destination": "kernel/ boot/ foundation/",
+      "state": "absorbed_into_dak_kernel_and_boot_in_progress",
+      "note": "DAK owns the x86_64 boot/kernel line. NUN is historical lineage, not a second OS identity.",
+      "evidence_paths": [
+        "boot/build-iso.sh",
+        "boot/limine.conf",
+        "kernel/boot/entry.c",
+        "foundation/boot_info.c",
+        "docs/REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md",
+        "contracts/reaper-os-heritage-import.v1.json"
+      ]
+    },
+    {
+      "id": "nunlauncher",
+      "name": "NUNLauncher",
+      "legacy_status": "Boot and development tools",
+      "target": "DAK",
+      "destination": "boot tools and Mora workbench",
+      "state": "boot_and_launcher_components_present_reconciliation_required",
+      "note": "Reconcile against current boot/recovery and safe-launch architecture.",
+      "evidence_paths": [
+        "boot/render-loader-menu.sh",
+        "boot/test-loader-menu.sh",
+        "catalogs/boot-loaders.v1.json",
+        "catalogs/native-launchers.v1.json"
+      ]
+    },
+    {
+      "id": "fragile-baby",
+      "name": "Fragile-Baby",
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-02",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
+    },
+    {
+      "id": "luci",
+      "name": "Luci",
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-03",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
+    },
+    {
+      "id": "hellduck",
+      "name": "Hellduck",
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-04",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
+    },
+    {
+      "id": "blopscore",
+      "name": "BlopScore",
+      "legacy_status": "Hardware console",
+      "target": "Pytyliki",
+      "destination": "measurement core + DAK Mora Hardware Panel",
+      "state": "measurement_ownership_mapped_current_host_tools",
+      "note": "Pytyliki owns measurement; Mora owns presentation. Live, simulated and unavailable values remain distinct.",
+      "evidence_paths": [
+        "mora/hardware/index.html",
+        "catalogs/hardware-performance-suite.v1.json"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665"
+    },
+    {
+      "id": "9circ",
+      "name": "9circ",
+      "target": "DAK",
+      "destination": "workbench/experimental-lab/recovery-intake.v1.json#unclassified-bundle-05",
+      "state": "recovery_intake_unresolved_no_behavior_inferred",
+      "note": "Quarantined in the internal recovery intake under a neutral bundle ID. No canonical product owner or function is inferred from the historical label. Original source/specification, license and callers are required before application routing.",
+      "evidence_paths": [
+        "workbench/experimental-lab/UNCLASSIFIED_SOURCE_RECOVERY.md",
+        "workbench/experimental-lab/recovery-intake.v1.json"
+      ]
+    },
+    {
+      "id": "jungelist-massive",
+      "name": "Jungelist-Massive",
+      "legacy_status": "Massive Jungle Catalog Workstream / SEED",
+      "target": "VentuSample",
+      "destination": "Ivan-VHS/VentuSample → CRATE Source Catalogue",
+      "state": "absorbed_into_crate_source_catalogue_seed_only",
+      "note": "The seed-only sample/loop catalogue work has been folded into CRATE Source Catalogue. Original asset collection, taxonomy, BPM/key metadata, rights and provenance remain unrecovered; no assets or licences are fabricated.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "docs/CRATE_STUDIO_RECONCILIATION_V1.md",
+        "ecosystem/legacy-work-adoption.v1.json"
+      ]
+    },
+    {
+      "id": "cineforge",
+      "name": "CineForge",
+      "legacy_status": "Hollywood Stem & Sample Engine",
+      "target": "VentuSample",
+      "destination": "offline stem and cohesive pack generation",
+      "state": "implemented_source_present_crosswalk_pr_pending",
+      "note": "Audio/DSP/source-pack ownership remains exclusively under VentuSample.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "src/cineforge.cpp",
+        "src/cineforge.hpp",
+        "src/cineforge_dialog.cpp",
+        "docs/CINEFORGE.md"
+      ]
+    },
+    {
+      "id": "sam",
+      "name": "SAM",
+      "legacy_status": "safe auto-merge policy and queue planning",
+      "target": "SAM",
+      "destination": "canonical merge policy and provider adapters",
+      "state": "already_integrated_in_ecosystem",
+      "note": "DAK exposes an operator surface; no immediate merge or branch-protection mutation."
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "legacy_status": "fighting game for DAK",
+      "target": "DAK",
+      "destination": "projects/potreby",
+      "state": "active_open_pull_request",
+      "source_ref": "https://github.com/Ivan-VHS/DAK/pull/659",
+      "branch": "feat/potreby-canonical-game",
+      "note": "Continue the canonical active branch; preserve separation of Reaper 60 Hz simulation and native C++20 host until an authority adapter is verified."
+    },
+    {
+      "id": "kungen-psychopassport",
+      "name": "KUNGEN Psycho-passport / CRIPPLE archetype",
+      "target": "Kungen",
+      "destination": "methodology, curriculum and identity system",
+      "state": "structured_profile_crosswalk_pr_pending",
+      "note": "Authored design metadata; not psychometric or clinical measurement. Current KUNGEN naming and Japanese-language rules take precedence.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Kungen/pull/110"
+    },
+    {
+      "id": "nike-kungen-wear",
+      "name": "NIKE × KUNGEN apparel concepts",
+      "target": "Kungen",
+      "destination": "apparel and gear design catalogue",
+      "state": "60_visual_concepts_catalogued_pr_pending",
+      "note": "Unofficial concept exploration only; not official Nike endorsement, production patterns, graded sizing or factory BOM.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Kungen/pull/110"
+    },
+    {
+      "id": "wardrobe-studio",
+      "name": "Photo-based wardrobe / virtual try-on",
+      "target": "DAK",
+      "destination": "Mora application catalogue",
+      "state": "local_wardrobe_and_fit_catalogue_present_tryon_not_implemented",
+      "note": "Mora Belle has wardrobe and fit entries; computer-vision garment mockup and fit prediction remain separate implementation gates.",
+      "evidence_paths": [
+        "catalogs/mora-belle-applications.v1.json"
+      ]
+    },
+    {
+      "id": "reaper-r7-r14",
+      "name": "Reaper R7-R14",
+      "target": "Reaper",
+      "destination": "Ivan-VHS/Reaper → Diagnostics / Language Service / Debug Adapter / Native Compiler",
+      "state": "adapted_eight_stage_map_lsp_quickfix_added_branch_diverged_ci_action_required",
+      "note": "The Reaper Developer Workbench is the canonical surface. Bounded delimiter quick fixes and tests are added; diagnostic/source/LSP/DAP/native compiler stages are documented with maturity. The review branch has diverged from main (18 commits on the integration branch and 1 commit on main) and current checks report action_required. Reconcile the branch before promotion; no force update.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Reaper/pull/990",
+      "evidence_paths": [
+        "docs/REAPER_R7_R14_RECONCILIATION_V1.md",
+        "reaper/diagnostic_catalog.py",
+        "reaper/diagnostics.py",
+        "reaper/source.py",
+        "reaper/language_service.py",
+        "reaper/lsp.py",
+        "reaper/dap.py",
+        "tests/test_language_service.py",
+        "CMakeLists.txt"
+      ]
+    },
+    {
+      "id": "pytyliki-p7-p14",
+      "name": "Pytyliki P7-P14",
+      "target": "Pytyliki",
+      "destination": "Ivan-VHS/Pytyliki → Pytyliki Workbench",
+      "state": "integrated_workbench_maturity_eight_source_backed_eighty_eight_planned_ci_pending",
+      "note": "Former separate utility labels/entry points removed from active workbench surface. Eight of 96 top-level capability IDs have source-backed existing/partial implementations, 88 remain planned/disabled, and four nested supplemental actions are also disabled. File Integrity and Memory Insights are integrated in the desktop app. Windows Desktop Build and Veelsevul AppGuard passed; Beelzebul is still failing and C11/repository checks are queued.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665",
+      "evidence_paths": [
+        "catalogs/workbench-capabilities.v1.json",
+        "docs/WORKBENCH_CAPABILITIES_V1.md",
+        "docs/MEMORY_INSIGHTS.md",
+        "src/file_integrity.h",
+        "src/file_integrity.c",
+        "src/workbench_cli.c",
+        "tests/test_file_integrity.c",
+        "tools/memory_insights.py",
+        "tests/test_memory_insights.py",
+        "desktop/pytyliki_desktop.py",
+        "tools/validate_workbench_capabilities.py",
+        "tests/test_workbench_capabilities.py"
+      ]
+    },
+    {
+      "id": "ventusample-v7-v14",
+      "name": "VentuSample V7-V14",
+      "target": "VentuSample",
+      "destination": "Ivan-VHS/VentuSample → CRATE Studio / Mix Booth",
+      "state": "crate_studio_mix_booth_analysis_ui_added_ci_pending",
+      "note": "CRATE Studio is the canonical destination. The read-only signal analyzer is integrated in Qt Mix Booth for bounded PCM16 WAV input; LUFS only for supported 48 kHz. Exact-head build/native audio/security workflows are queued/in progress; no full CI pass is claimed.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "docs/CRATE_STUDIO_RECONCILIATION_V1.md",
+        "src/mainwindow.hpp",
+        "src/mainwindow.cpp",
+        "src/analysis/signal_analysis_v1.h",
+        "src/analysis/signal_analysis_v1.c",
+        "src/analysis/genre_profile_v1.h",
+        "src/analysis/genre_profile_v1.c",
+        "tests/analysis/test_signal_analysis_v1.c",
+        "tests/analysis/test_genre_profile_v1.c",
+        "CMakeLists.txt"
+      ]
+    },
+    {
+      "id": "oplague-o7-o14",
+      "name": "OPlague O7-O14",
+      "target": "OPlague",
+      "destination": "Ivan-VHS/OPlague → Device Evidence Workbench",
+      "state": "device_evidence_pages_and_stage_map_added_ci_action_required",
+      "note": "Device Evidence Workbench pages are wired to read-only inventory/snapshot callbacks; package/latency/history providers disclose unavailable state. Desktop Rust/Slint build and exact-head workflows require re-run/approval after scoped lint change; no current green exact-head result is claimed.",
+      "adoption_pr": "https://github.com/Ivan-VHS/OPlague/pull/534",
+      "evidence_paths": [
+        "docs/DEVICE_EVIDENCE_WORKBENCH_V1.md",
+        "apps/desktop/ui/app.slint",
+        "apps/desktop/src/main.rs",
+        "apps/desktop/Cargo.toml",
+        "src/inventory/linux.rs",
+        "src/inventory/windows.rs",
+        "src/snapshot.rs",
+        "src/udrv.rs",
+        "tools/inf_catalog.py",
+        "tools/driver_compatibility.py",
+        "tools/device_registry.py",
+        "tools/dry_run.py",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md",
+        "docs/ROLLBACK_EVIDENCE_V1.md"
+      ]
+    },
+    {
+      "id": "beelzebul-66",
+      "name": "Beelzebul / 66-rule scanner and 666 guard-level concept",
+      "target": "DAK",
+      "destination": "existing Beelzebul scanner + Klipot report intake",
+      "state": "merge_without_duplicate_product",
+      "note": "A rule catalogue is not endpoint enforcement; preserve current read-only and provider-backed boundaries."
+    },
+    {
+      "id": "system-utility-catalogue",
+      "name": "Large system utility catalogue",
+      "target": "Pytyliki",
+      "destination": "Pytyliki Workbench / OPlague Device Evidence Workbench / Mora System Control Center / CRATE Studio as mapped by canonical capability owner",
+      "state": "96_primary_capability_map_eight_source_backed_eighty_eight_planned_ci_partial",
+      "note": "No standalone utility product/CLI catalogue remains active. Eight of 96 top-level current-app capabilities have evidence-backed existing/partial source, 88 planned/disabled; four nested supplemental actions disabled. Exact-head CI is not green.",
+      "adoption_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/665",
+      "evidence_paths": [
+        "catalogs/workbench-capabilities.v1.json",
+        "tools/validate_workbench_capabilities.py",
+        "tests/test_workbench_capabilities.py",
+        "docs/WORKBENCH_CAPABILITIES_V1.md",
+        "docs/engineering/next10/sambu-era-recovery.md"
+      ]
+    },
+    {
+      "id": "elbrus-e2k",
+      "name": "Elbrus E2K optimization profile",
+      "target": "Reaper",
+      "destination": "optional backend/architecture profile; DAK platform qualification",
+      "state": "optional_profile_exists_hardware_qualification_required",
+      "note": "Do not affect x86_64 defaults; require actual compiler and target-hardware evidence.",
+      "evidence_paths": [
+        "cmake/toolchains/elbrus-e2k.cmake",
+        "docs/ELBRUS_E2K.md"
+      ]
+    },
+    {
+      "id": "cineforge-plugins",
+      "name": "66/133 audio plugin catalogue",
+      "target": "VentuSample",
+      "destination": "plugin roadmap and offline DSP catalogue",
+      "state": "existing_catalogues_mapped_crosswalk_pr_pending",
+      "note": "Current catalogues distinguish 20 built-in plugins, 66 Audio Suite processors and 133 Quantum module identities.",
+      "adoption_pr": "https://github.com/Ivan-VHS/VentuSample/pull/500",
+      "evidence_paths": [
+        "docs/PLUGINS.md",
+        "src/builtin_plugins.cpp",
+        "src/audio_suite.cpp",
+        "src/audio_suite.hpp",
+        "docs/QUANTUM_AUDIO_ENGINE.md"
+      ]
+    },
+    {
+      "id": "ecosystem-contracts-dotnet9",
+      "name": "Ecosystem.Contracts / .NET 9 proposal",
+      "target": "DAK",
+      "destination": "review against current federation contracts",
+      "state": "compatibility_review",
+      "note": "Do not introduce .NET 9 as a mandatory cross-repo runtime; preserve only useful typed fields and atomic report semantics."
+    },
+    {
+      "id": "mora-visual-system",
+      "name": "Mora shell and cross-app visual system",
+      "target": "DAK",
+      "destination": "Mora canonical theme and native toolkit adapters",
+      "state": "reconcile_with_current_contract",
+      "note": "Respect current Warm Atelier / Infernal standards and preserve each app's own palette."
+    },
+    {
+      "id": "utochny-code-style",
+      "name": "Utochny / human-written code principles",
+      "target": "all",
+      "destination": "contribution and review guidelines",
+      "state": "adopt_as_guidance",
+      "note": "Readable names, direct flow, small functions, input guards, concise comments and useful tests."
+    },
+    {
+      "id": "dak-os-heritage-95",
+      "name": "DAK OS source heritage imported from Reaper",
+      "target": "DAK",
+      "destination": "native/reaper, boot/reaper-heritage, contracts/reaper-os-heritage-import.v1.json",
+      "state": "95_artifact_inventory_partially_migrated",
+      "evidence_paths": [
+        "contracts/reaper-os-heritage-import.v1.json",
+        "docs/REAPER_OS_SOURCE_OWNERSHIP_AUDIT_V1.md"
+      ],
+      "note": "DAK owns OS-specific artifacts; Reaper retains the general language/compiler/toolchain. Native build/test and QEMU gates remain separate."
+    },
+    {
+      "id": "mora-wardrobe",
+      "name": "Mora Belle wardrobe and fit surfaces",
+      "target": "DAK",
+      "destination": "catalogs/mora-belle-applications.v1.json",
+      "state": "catalogue_partial_prototype",
+      "evidence_paths": [
+        "catalogs/mora-belle-applications.v1.json"
+      ],
+      "note": "Wardrobe records and outfit guidance exist in the local browser prototype; computer-vision virtual try-on is not claimed."
+    },
+    {
+      "id": "memento-rift",
+      "name": "MEMENTO / RIFT local-first task and context system",
+      "target": "MEMENTO",
+      "destination": "rift/ and schemas",
+      "state": "existing_owner_repository",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/MEMENTO/blob/main/docs/RIFT_V2.md",
+        "https://github.com/Ivan-VHS/MEMENTO/tree/main/rift",
+        "https://github.com/Ivan-VHS/MEMENTO/tree/main/tests"
+      ],
+      "note": "Keep lifecycle, undo, local persistence and notification projections owned by MEMENTO."
+    },
+    {
+      "id": "ynifed-archive-data",
+      "name": "Ynifed decision archive, YNI and .ynq data language",
+      "target": "Ynifed",
+      "destination": "src/ynifed, src/ynifed_core, language and database",
+      "state": "existing_owner_repository",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/Ynifed/blob/main/docs/YNIFED_CORE_SPEC_V0_1.md",
+        "https://github.com/Ivan-VHS/Ynifed/blob/main/docs/YNIFED_DATA_LANGUAGE_V0_1.md"
+      ],
+      "note": "Keep archive storage, YNI and .ynq distinct from Reaper and MEMENTO."
+    },
+    {
+      "id": "kaskad-research",
+      "name": "Kaskad mathematical research and computational evidence",
+      "target": "Kaskad",
+      "destination": "docs, math, 08-computational-evidence",
+      "state": "existing_owner_repository",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/Kaskad/blob/main/docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+        "https://github.com/Ivan-VHS/Kaskad/blob/main/docs/08-computational-evidence/README.md"
+      ],
+      "note": "Definitions, conjectures, proofs and finite computational checks keep separate maturity states."
+    },
+    {
+      "id": "sam-merge-policy",
+      "name": "SAM merge queue and safe auto-merge policy",
+      "target": "SAM",
+      "destination": "policy/merge_queue_policy.rpr, contracts/merge_gate.v1.json, cmd/mq-orchestrator",
+      "state": "implemented_host_policy_prototype",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/SAM/blob/main/contracts/merge_gate.v1.json",
+        "https://github.com/Ivan-VHS/SAM/tree/main/cmd/mq-orchestrator",
+        "https://github.com/Ivan-VHS/SAM/blob/main/docs/POLYGLOT_ARCHITECTURE.md"
+      ],
+      "note": "Policy evaluation and queue planning are separate from immediate merge or branch-protection operations."
+    },
+    {
+      "id": "moontreach",
+      "name": "MoonTreach CI/CD acceleration and merge mediation",
+      "target": "SAM",
+      "destination": "canonical merge gate + speculative queue planning",
+      "state": "adapted_crosswalk_pr_pending",
+      "evidence_paths": [
+        "https://github.com/Ivan-VHS/SAM/blob/main/src/ts/merge-gate.ts",
+        "https://github.com/Ivan-VHS/SAM/blob/main/src/ts/speculative-queue.ts",
+        "https://github.com/Ivan-VHS/SAM/blob/main/policy/merge_queue_policy.rpr"
+      ],
+      "adoption_pr": "https://github.com/Ivan-VHS/SAM/pull/107",
+      "note": "Queue planning is present; predictive test impact remains an explicit evidence-gated backlog."
+    }
+  ],
+  "rules": {
+    "os_name": "DAK",
+    "language_name": "Reaper",
+    "audio_owner": "Ivan-VHS/VentuSample",
+    "migration_mode": "semantic_port_with_evidence",
+    "preserve_history": true,
+    "preserve_licenses_and_asset_provenance": true,
+    "never_overwrite_current_source_without_comparison": true,
+    "do_not_invent_unrecovered_scope": true,
+    "no_maturity_promotion_without_tests_and_ci": true
+  }
+}

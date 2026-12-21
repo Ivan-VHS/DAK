@@ -13,7 +13,7 @@ Reaper policy must never bypass the Pytyliki/DAK native capability boundary. Pyt
 
 ## Baseline tree
 
-The 2026-11-29 recursive `main` tree contains 407 entries, including 79 `.rpr`, 53 `.py`, 11 `.c`, 10 `.mjs`, 5 `.js`, 4 `.sh`, 2 `.s`, 2 `.sql`, plus HTML, JSON, YAML, CMake, package metadata, assets and documentation. The tree already has a substantial Reaper policy surface under `duckos/` and tests in `.rpr`, but also retains Python application modules, JS-based tooling, a browser demo and native boot code.
+The 2026-11-29 recursive `main` tree contains 407 entries, including 79 `.rpr`, 53 `.py`, 11 `.c`, 10 `.mjs`, 5 `.js`, 4 `.sh`, 2 `.s`, 2 `.sql`, plus HTML, JSON, YAML, CMake, package metadata, assets and documentation. The tree already has a substantial Reaper policy surface under `DAK/` and tests in `.rpr`, but also retains Python application modules, JS-based tooling, a browser demo and native boot code.
 
 These counts are file-extension inventory only. Each file must be classified by role before removal; generated outputs, vendored toolchain files, data and configuration must not be treated as application source.
 
@@ -21,8 +21,8 @@ These counts are file-extension inventory only. Each file must be classified by 
 
 | Current area | Target owner | Migration requirements |
 |---|---|---|
-| `duckos/**/*.rpr` kernel/service/security/platform contracts | Reaper | Keep canonical typed policy and explicit effect/capability semantics; expand tests against actual native enforcement |
-| Python `duckos` modules and CLI/services | Reaper or Pytyliki | Reaper for decisions/orchestration; Pytyliki for byte-level/native platform operations; no remaining Python runtime |
+| `DAK/**/*.rpr` kernel/service/security/platform contracts | Reaper | Keep canonical typed policy and explicit effect/capability semantics; expand tests against actual native enforcement |
+| Python `DAK` modules and CLI/services | Reaper or Pytyliki | Reaper for decisions/orchestration; Pytyliki for byte-level/native platform operations; no remaining Python runtime |
 | Boot, memory maps, allocators, paging, architecture entry | Pytyliki | Native target implementation with x86_64/ARM64/Elbrus profiles, DABI64 layout tests and reproducible boot evidence |
 | C and hand-authored assembly | Pytyliki | Port semantics and generate target code through Pytyliki toolchain; retain no independent C/ASM application layer after parity |
 | Process, scheduler, interrupts, timers and IPC | Pytyliki + Reaper | Pytyliki implements mechanisms; Reaper owns policy/requests and denial contracts |

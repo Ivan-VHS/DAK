@@ -1,0 +1,19 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-control-center-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "host-desktop-ui",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "cpp20",
+    "c11"
+  ],
+  "rationale": "DAK owns the operating-system desktop integration. The Control Center is implemented in the existing Qt 6/C++20 host desktop adapter; a real C11 repository-relative path policy provides the bounded native mechanism and regression contract. Reaper remains the canonical OS policy language and is not bypassed by this host-side visual catalogue.",
+  "execution_boundaries": {
+    "html": "retained as optional browser preview; not loaded or embedded by native desktop",
+    "host_scope": "host-side Qt application only; not a kernel-launched desktop session",
+    "filesystem": "read-only catalogue; local open requires C11 validation plus canonical root containment",
+    "remote_links": "HTTPS links restricted to github.com/Ivan-VHS/DAK"
+  }
+}
