@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdnoreturn.h>
 
-#include <limine.h>
+#include "../../../include/duck/limine_abi.h"
 
 #include "serial.h"
 #include "initramfs.h"

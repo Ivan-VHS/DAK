@@ -7,7 +7,7 @@
 #include "invariants.h"
 #include "capability_ledger.h"
 #include "event_journal.h"
-#include "limine.h"
+#include "duck/limine_abi.h"
 #include "interrupts.h"
 #include "../drivers/acpi_mcfg.h"
 #include "../drivers/acpi_madt.h"
