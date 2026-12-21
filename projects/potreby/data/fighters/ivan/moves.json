@@ -1,0 +1,14 @@
+{
+  "schema": "potreby.moves.v1",
+  "moves": [
+    {
+      "id": 1,
+      "name": "Heavy Jab",
+      "startup_frames": 5,
+      "active_frames": 3,
+      "recovery_frames": 10,
+      "damage": 8,
+      "hitbox_id": "jab"
+    }
+  ]
+}
