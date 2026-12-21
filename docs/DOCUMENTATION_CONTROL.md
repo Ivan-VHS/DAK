@@ -1,6 +1,6 @@
-# Documentation control
+# DAK documentation control
 
-**Scope:** Dak repository documentation, Markdown entry points, machine-readable contracts and cross-links.
+**Scope:** DAK repository documentation, Markdown entry points, machine-readable contracts and cross-links.
 
 This document defines the local publication gate. The canonical shared vocabulary and the broader README rules live in [Unified Documentation and Semantics Standard](UNIFIED_DOCUMENTATION_STANDARD.md).
 
@@ -82,7 +82,7 @@ This document defines the local publication gate. The canonical shared vocabular
 49. Update README with CLI, configuration, API, contract or build changes in the same change.
 50. Test all onboarding commands from a clean environment.
 
-See the [Dak documentation index](README.md) and [project overview](clusters/project-overview.md) for current navigation.
+See the [DAK documentation index](README.md) and [project overview](clusters/project-overview.md) for current navigation.
 
 ## Compression without semantic loss
 

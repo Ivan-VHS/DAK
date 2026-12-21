@@ -1,21 +1,17 @@
 # DAK documentation
 
-The root [README](../README.md) is the system entry point. It separates the kernel boot foundation, Reaper policy contracts, host-native applications and the federated source payload. The [visual gallery](../README.md#mora-and-ecosystem-ui-gallery) distinguishes legacy browser-preview images from peer workbench screenshots; it explicitly does not present those images as captures of the newer native Mora shell.
+## Shared ecosystem architecture
+
+- [Ivan-VHS ecosystem architecture v1](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_ECOSYSTEM_ARCHITECTURE_V1.md) — shared ownership, module boundaries, versioned contracts, compatibility and CI rules across the eight repositories.
+
+## Executable implementation
 
 ## Current state and evidence
 
 - [DAK Game Engine — Next-Level Subsystem Map v1](DAK_GAME_ENGINE_NEXT_LEVEL_V1.md)
 - [DAK Game Runtime Services v1](DAK_GAME_RUNTIME_SERVICES_V1.md) — bounded C17 ECS, 2D scene and skeletal animation, input/network/replay, asset lifecycle, render graph and UI-neutral editor model. — ownership, implementation maturity and acceptance gates for ECS, scene graph, physics, rendering, assets, animation, audio, input, networking, replay, scripting and editor.
 
-- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — including authenticated cross-repository evidence receipts. — SQLite archive, provenance/fixity, loopback API, observation ledger and scoped SASV evaluation.
-
-## Boot and kernel
-
-- [Bootable Stage 1 image](BOOTABLE_IMAGE.md) — firmware paths, image build, QEMU BIOS/UEFI checks and present kernel limits.
-- [Boot tooling](../boot/README.md) — build/test scripts and pinned bootloader toolchain.
-- [Native kernel contracts](NATIVE_KERNEL_CORE_V1.md) — current native contract scope and enforcement gaps.
-- [x86-64 exception handling](X86_64_EXCEPTION_HANDLING.md) — IDT and exception-entry progress.
-- [Mathematical invariants](../math/README.md) — selected kernel and computational invariants.
+- [Executable LCO + Digital Necropolis backend v1](EXECUTABLE_LCO_DN_BACKEND_V1.md) — SQLite observation ledger, content-addressed archive, fixity/restore, loopback API, authenticated cross-repository evidence receipts and research-only SASV evaluation.
 
 ## Desktop and host services
 
@@ -34,11 +30,22 @@ The root [README](../README.md) is the system entry point. It separates the kern
 
 ## Ecosystem and release
 
-- [Repository federation](REPOSITORY_FEDERATION.md) — pinned peer repositories, licenses and synchronization boundaries.
-- [Ecosystem integration](ECOSYSTEM_INTEGRATION.md) — inter-project interfaces and maturity.
-- [Release edition](RELEASE_EDITION.md) — packaged source, host tools, reproducible build evidence and preview limits.
-- [Licensing status](LICENSING_STATUS.md) — no root-level DAK license grant; peer projects retain independent licenses.
-- [Dependencies](../DEPENDENCIES.md) — host toolchain and pinned inputs.
+> **Psychoporter 666 documentation profile v1.0** · Reviewed 2026-11-25 (UTC)
+
+Start with the [project README](../README.md) for the current Stage 1 boot evidence, native DAK host application and release boundary. Read [the repository layout](REPOSITORY_LAYOUT_AND_GOVERNANCE_V1.md), [GitHub governance requirements](GITHUB_GOVERNANCE.md), [pinned dependencies](../DEPENDENCIES.md) and [security policy](../SECURITY.md) before changing repository infrastructure. The [documentation map](INFORMATION_ARCHITECTURE.md) links the full catalogue.
+
+- [DAK brand positioning](BRAND_POSITIONING_V1.md) — product naming, public category and kernel/host communication boundaries.
+- [Ivan-VHS Brand, Naming and Market Communication Standard v1](BRAND_MARKET_STANDARD_V1.md) — portfolio naming, terminology, identity, promotion and recognition measurement across six repositories.
+
+## Life Continuity Observatory (LCO)
+
+- [Digital Necropolis service and MORA board v2](DIGITAL_NECROPOLIS_SERVICE_V2.md) — archive registry, digital directives, storage ledger, disclosed persona sandbox, infrastructure and robotics observability.
+- [Digital Necropolis archive schema](../schemas/digital-necropolis-archive.v1.schema.json) — digital-estate, asset-provenance, directive and preservation manifest.
+- [Digital Necropolis agent schema](../schemas/digital-necropolis-agent.v1.schema.json) — disclosed derivative-agent model with least-privilege capabilities and mandatory sandbox constraints.
+
+- [Crystalline Pact Alpha-Genesis service integration](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md#crystalline-pact-alpha-genesis-integration) — MORA research panels and ethical/backend boundaries.
+- [SASV v1 schema](../schemas/crystalline-pact-sasv.v1.schema.json) — machine-readable sample chain, synchronized assays, calibrated evidence and scoped PASS/FAIL/INDETERMINATE verdict.
+- [Crystalline Pact concept ontology](https://github.com/Ivan-VHS/Kaskad/blob/main/docs/CRYSTALLINE_PACT_ALPHA_GENESIS_V1.md) — canonical conceptual and research specification.
 
 - [LCO service and MORA information board](LIFE_CONTINUITY_OBSERVATORY_SERVICE_V1.md) — proposed local-first climate-readiness and biological-preservation research dashboard with provenance-aware telemetry, six information panels and explicit evidence maturity.
 - [LCO Observation v1 schema](../schemas/lco-observation.v1.schema.json) — non-identifying, versioned observation envelope for synchronized environmental and research measurements.
@@ -169,9 +176,14 @@ Describe current behavior from the source, build configuration and tests. Mark d
 
 This index is a documentation entry point. It does not itself assert that any particular subsystem is implemented or absent.
 
+## Documentation quality
+
+- [Documentation compression and integrity standard](DOCUMENTATION_COMPRESSION_STANDARD.md) — Preserves commands, contracts, limits, warnings, diagnostics, rollback steps and evidence while removing repetition; required for documentation edits.
+- [Documentation control](DOCUMENTATION_CONTROL.md) — repository-specific publication and evidence gates.
+
 ## Windows application compatibility
 
-[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DuckBridge](DUCKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
+[Windows compatibility foundation](WINDOWS_COMPATIBILITY.md) documents PE inspection, isolated prefix profiles, CLI diagnostics and implementation status against the 66-point specification. [DAKBridge](DAKBRIDGE.md) adds local runtime inventory and structured dry-run plans for compatible backends; neither layer starts a target process.
 
 ## Capability completeness standard
 
@@ -183,8 +195,6 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Native implementation planning
 
-- [Native implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged gates from the host-tested boot handoff through firmware bring-up, memory, scheduling, process isolation, IPC, drivers, storage, native desktop and image qualification.
-- [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
 
 ## Human continuity research infrastructure
