@@ -10,13 +10,17 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 MAX_OUTPUT_CHARS = 1_000_000
+MAX_APPLICATION_INPUT_BYTES = 4 * 1024 * 1024
+MAX_APPLICATION_OUTPUT_BYTES = 16 * 1024 * 1024
 COMMAND_TIMEOUT_SECONDS = 30
 JORA_TIMEOUT_SECONDS = 120
 SOURCE_SUFFIXES = {".rpr", ".most"}
+APPLICATION_ID_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
 
 
 class ReaperIntegrationError(ValueError):
@@ -61,8 +65,18 @@ class ReaperWorkbench:
         if configured:
             return cls._validated_repository(configured)
 
-        package_root = Path(__file__).resolve().parents[2]
+        module_path = Path(__file__).resolve()
+        package_root = next(
+            (ancestor for ancestor in module_path.parents if (ancestor / ".gitmodules").is_file()),
+            module_path.parents[4] if len(module_path.parents) > 4 else module_path.parents[2],
+        )
         candidates = (
+            # Prefer the managed Reaper ecosystem checkout. The projects/reaper
+            # tree is a compatibility snapshot and may lag the live language.
+            package_root / "ecosystem" / "Reaper",
+            package_root / "federation" / "Reaper",
+            Path.cwd() / "ecosystem" / "Reaper",
+            Path.cwd() / "federation" / "Reaper",
             package_root / "projects" / "reaper",
             Path.cwd() / "projects" / "reaper",
             Path.cwd(),
@@ -159,7 +173,13 @@ class ReaperWorkbench:
             raise ReaperIntegrationError("select an existing .rpr or .most source file")
         return resolved
 
-    def _run(self, arguments: list[str], *, timeout: int = COMMAND_TIMEOUT_SECONDS) -> dict[str, Any]:
+    def _run(
+        self,
+        arguments: list[str],
+        *,
+        timeout: int = COMMAND_TIMEOUT_SECONDS,
+        input_text: str | None = None,
+    ) -> dict[str, Any]:
         root = self._require_repository()
         command = [self.python_executable, "-m", "reaper", *arguments]
         try:
@@ -167,6 +187,7 @@ class ReaperWorkbench:
                 command,
                 cwd=root,
                 capture_output=True,
+                input=input_text,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
@@ -213,82 +234,109 @@ class ReaperWorkbench:
             )
         return self._run(["typecheck", str(path), "--json"])
 
-    @staticmethod
-    def _project_path(project: str | Path) -> Path:
-        raw = Path(project).expanduser().absolute()
-        cursor = Path(raw.anchor)
-        for part in raw.parts[1:]:
-            cursor = cursor / part
-            if cursor.is_symlink():
-                raise ReaperIntegrationError("Jora project path must not traverse symbolic links")
+
+    def application_catalog(self) -> dict[str, Any]:
+        """Read the installed first-party app manifest without executing handlers."""
+        root = self._require_repository()
+        manifest_path = root / "reaper" / "apps" / "manifest.json"
+        if manifest_path.is_symlink():
+            raise ReaperIntegrationError("Reaper application manifest must not be a symbolic link")
         try:
-            resolved = raw.resolve(strict=True)
-        except OSError as error:
-            raise ReaperIntegrationError(f"cannot open Jora project directory: {error}") from error
-        if not resolved.is_dir():
-            raise ReaperIntegrationError("Jora project path must be an existing directory")
-        return resolved
+            if not manifest_path.is_file() or manifest_path.stat().st_size > MAX_APPLICATION_INPUT_BYTES:
+                raise ReaperIntegrationError("Reaper application manifest is missing or exceeds the size limit")
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            raise ReaperIntegrationError(f"cannot read Reaper application manifest: {error}") from error
+        if not isinstance(manifest, dict) or manifest.get("schema") != "reaper.application-suite.v1":
+            raise ReaperIntegrationError("Reaper application manifest has an unsupported schema")
+        applications = manifest.get("applications")
+        if not isinstance(applications, list):
+            raise ReaperIntegrationError("Reaper application manifest has no applications array")
+        identifiers: set[str] = set()
+        for item in applications:
+            if not isinstance(item, dict):
+                raise ReaperIntegrationError("Reaper application manifest contains an invalid record")
+            app_id = item.get("id")
+            if (
+                not isinstance(app_id, str)
+                or not app_id
+                or len(app_id) > 64
+                or any(char not in APPLICATION_ID_CHARS for char in app_id)
+                or app_id[0] not in "abcdefghijklmnopqrstuvwxyz"
+                or app_id in identifiers
+            ):
+                raise ReaperIntegrationError("Reaper application manifest contains an invalid or duplicate application id")
+            identifiers.add(app_id)
+        return manifest
 
-    @staticmethod
-    def _requirements_path(requirements: str | Path | None) -> Path | None:
-        if requirements is None:
-            return None
-        raw = Path(requirements).expanduser().absolute()
-        cursor = Path(raw.anchor)
-        for part in raw.parts[1:]:
-            cursor = cursor / part
-            if cursor.is_symlink():
-                raise ReaperIntegrationError("Jora requirements path must not traverse symbolic links")
+    def run_application(self, app_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """Run one registered Reaper JSON application through the bounded CLI bridge."""
+        if (
+            not isinstance(app_id, str)
+            or not app_id
+            or len(app_id) > 64
+            or any(char not in APPLICATION_ID_CHARS for char in app_id)
+            or app_id[0] not in "abcdefghijklmnopqrstuvwxyz"
+        ):
+            raise ReaperIntegrationError("application id has an invalid format")
+        manifest = self.application_catalog()
+        known_ids = {item["id"] for item in manifest["applications"]}
+        if app_id not in known_ids:
+            raise ReaperIntegrationError(f"Reaper application is not installed in this checkout: {app_id}")
+        if not isinstance(payload, dict) or any(not isinstance(key, str) for key in payload):
+            raise ReaperIntegrationError("application payload must be a JSON object with text keys")
         try:
-            resolved = raw.resolve(strict=True)
-            metadata = resolved.stat()
-        except OSError as error:
-            raise ReaperIntegrationError(f"cannot open Jora requirements file: {error}") from error
-        if not resolved.is_file() or metadata.st_size > 1_048_576:
-            raise ReaperIntegrationError("Jora requirements must be a regular JSON file no larger than 1 MiB")
-        if resolved.suffix.lower() != ".json":
-            raise ReaperIntegrationError("Jora requirements file must use the .json extension")
-        return resolved
-
-    def jora_audit(
-        self,
-        project: str | Path,
-        requirements: str | Path | None = None,
-    ) -> dict[str, Any]:
-        state = self.inspect()
-        if "jora_completeness_engine" not in state["capabilities"]:
+            encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ReaperIntegrationError(f"application payload is not valid finite JSON: {error}") from error
+        if len(encoded.encode("utf-8")) > MAX_APPLICATION_INPUT_BYTES:
             raise ReaperIntegrationError(
-                "this Reaper checkout does not contain the Jora completeness engine"
+                f"application payload exceeds {MAX_APPLICATION_INPUT_BYTES} bytes"
             )
-        project_path = self._project_path(project)
-        requirements_path = self._requirements_path(requirements)
-        arguments = ["jora", "audit", "--project", str(project_path)]
-        if requirements_path is not None:
-            arguments.extend(["--requirements", str(requirements_path)])
-        return self._run(arguments, timeout=JORA_TIMEOUT_SECONDS)
 
-    def jora_repair(
-        self,
-        project: str | Path,
-        requirements: str | Path | None = None,
-        *,
-        apply: bool = False,
-    ) -> dict[str, Any]:
-        if not isinstance(apply, bool):
-            raise ReaperIntegrationError("Jora repair apply flag must be boolean")
-        state = self.inspect()
-        if "jora_completeness_engine" not in state["capabilities"]:
-            raise ReaperIntegrationError(
-                "this Reaper checkout does not contain the Jora completeness engine"
+        # Keep potentially large application results out of the bounded stdout
+        # channel. Reaper's own CLI writes the result atomically to this private
+        # temporary file and prints only a small completion envelope.
+        with tempfile.TemporaryDirectory(prefix="dak-reaper-app-") as temporary:
+            output_path = Path(temporary) / "result.json"
+            response = self._run(
+                ["apps", "run", app_id, "--input", "-", "--output", str(output_path)],
+                input_text=encoded,
             )
-        project_path = self._project_path(project)
-        requirements_path = self._requirements_path(requirements)
-        arguments = ["jora", "repair", "--project", str(project_path)]
-        if requirements_path is not None:
-            arguments.extend(["--requirements", str(requirements_path)])
-        if apply:
-            arguments.append("--apply")
-        return self._run(arguments, timeout=JORA_TIMEOUT_SECONDS)
+            if not response["ok"]:
+                detail = response["stderr"].strip() or response["stdout"].strip() or "no diagnostic output"
+                raise ReaperIntegrationError(f"Reaper application {app_id} failed: {detail[:2000]}")
+            completion = response["result"]
+            if (
+                not isinstance(completion, dict)
+                or completion.get("ok") is not True
+                or completion.get("app_id") != app_id
+                or completion.get("written") != str(output_path.resolve())
+            ):
+                raise ReaperIntegrationError(f"Reaper application {app_id} returned an invalid CLI completion envelope")
+            if output_path.is_symlink() or not output_path.is_file():
+                raise ReaperIntegrationError(f"Reaper application {app_id} did not create its result file")
+            if output_path.stat().st_size > MAX_APPLICATION_OUTPUT_BYTES:
+                raise ReaperIntegrationError(
+                    f"Reaper application {app_id} result exceeds {MAX_APPLICATION_OUTPUT_BYTES} bytes"
+                )
+            try:
+                result = json.loads(output_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as error:
+                raise ReaperIntegrationError(f"Reaper application {app_id} returned invalid JSON: {error}") from error
+            if (
+                not isinstance(result, dict)
+                or result.get("schema") != "reaper.application-result.v1"
+                or result.get("app_id") != app_id
+                or result.get("ok") is not True
+                or not isinstance(result.get("result"), dict)
+            ):
+                raise ReaperIntegrationError(f"Reaper application {app_id} returned an invalid result envelope")
+            return result
+
+    def run_application_forge(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Invoke Application Forge; generated files are returned, never written by this bridge."""
+        return self.run_application("application_forge", payload)
 
     def open_studio(self) -> subprocess.Popen[str]:
         root = self._require_repository()
