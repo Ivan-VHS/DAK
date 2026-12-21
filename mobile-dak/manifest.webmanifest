@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Mobile DAK",
+  "short_name": "DAK Mobile",
+  "description": "Touch-first DAK shell companion preview",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101216",
+  "theme_color": "#111318",
+  "icons": [
+    {"src":"./assets/dak-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

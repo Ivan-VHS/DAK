@@ -1,0 +1,59 @@
+name: Delivery contracts and packaging tests
+on:
+  pull_request:
+    paths:
+      - "distribution/**"
+      - "schemas/**"
+      - "ops/delivery/**"
+      - "tools/create_delivery_manifest.py"
+      - "tools/delivery_tests/**"
+      - ".github/workflows/delivery-contracts.yml"
+  push:
+    branches: [main]
+    paths:
+      - "distribution/**"
+      - "schemas/**"
+      - "ops/delivery/**"
+      - "tools/create_delivery_manifest.py"
+      - "tools/delivery_tests/**"
+      - ".github/workflows/delivery-contracts.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema validation tooling
+        run: python -m pip install --disable-pip-version-check jsonschema
+      - name: Validate schemas and canonical delivery data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator, validate
+          root=Path(".")
+          schema_dir=root/"schemas"
+          schemas={}
+          for path in sorted(schema_dir.glob("*.schema.json")):
+              schema=json.loads(path.read_text(encoding="utf-8"))
+              Draft202012Validator.check_schema(schema)
+              schemas[path.name]=schema
+          catalog=json.loads((root/"distribution/ecosystem-delivery.v1.json").read_text(encoding="utf-8"))
+          validate(catalog,schemas["ecosystem-delivery.v1.schema.json"])
+          profile=json.loads((root/"distribution/delivery-profile.v1.json").read_text(encoding="utf-8"))
+          validate(profile,schemas["project-delivery-profile.v1.schema.json"])
+          flags=json.loads((root/"ops/observability/feature-flags.defaults.v1.json").read_text(encoding="utf-8"))
+          validate(flags,schemas["feature-flags.v1.schema.json"])
+          print(f"Validated {len(schemas)} JSON Schemas, delivery catalog, DAK profile and feature flags.")
+          PY
+      - name: Validate shell scripts and deterministic bundle tests
+        run: |
+          bash -n ops/delivery/publish-s3-mirrors.sh
+          bash -n ops/delivery/channel-control.sh
+          python -m unittest discover -s tools/delivery_tests -p 'test_*.py' -v

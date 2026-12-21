@@ -20,13 +20,21 @@
       "id": "boundaries-contracts",
       "title": "Module boundaries and versioned contracts",
       "status": "partial",
-      "assessment": "A native module ABI and foundation architecture are present; the current kernel/service boundaries still include declarative Reaper-language components and are not a complete running kernel contract.",
+      "assessment": "The native C11 foundation now has independently buildable boot-info, frame allocator, kernel-invariant, IDT, GDT and event-journal libraries. The legacy boot umbrella remains an interface-only compatibility target; privileged mechanisms do not absorb desktop or host-runtime dependencies.",
       "evidence": [
-        "docs/FOUNDATION_ARCHITECTURE.md",
-        "duckos/module_abi.py"
+        "CMakeLists.txt",
+        "foundation/boot_info.c",
+        "foundation/frame_allocator.c",
+        "kernel/core/invariants.c",
+        "foundation/idt.c",
+        "foundation/gdt_descriptor.c",
+        "foundation/event_journal.c"
       ],
       "verification": [
-        "tests/test_module_abi.py"
+        "tests/test_boot_info.c",
+        "tests/test_frame_allocator.c",
+        "tests/test_idt.c",
+        "tests/test_gdt.c"
       ],
       "limitations": [
         "The ABI is a user-space integration contract; do not infer complete kernel isolation or service enforcement."
@@ -80,15 +88,20 @@
     {
       "id": "memory-resource-lifecycle",
       "title": "Memory ownership and resource lifetime",
-      "status": "not_assessed",
-      "assessment": "Arena and memory subsystem source files exist; allocator ownership, reclamation, isolation and lifetime guarantees have not been independently verified.",
+      "status": "partial",
+      "assessment": "The early physical 4 KiB frame allocator builds free ranges transactionally from a sorted memory map, performs aligned contiguous allocation, tracks owned extents, supports partial release, rejects foreign/double frees and checks exact page conservation under host tests. It remains a single-core bootstrap allocator; virtual mapping and process isolation are separate incomplete layers.",
       "evidence": [
-        "duckos/kernel/arena.rpr",
-        "duckos/kernel/memory.rpr"
+        "foundation/frame_allocator.c",
+        "foundation/frame_allocator.h",
+        "kernel/core/invariants.c"
       ],
-      "verification": [],
+      "verification": [
+        "tests/test_frame_allocator.c",
+        "tests/test_boot_info.c"
+      ],
       "limitations": [
-        "Do not treat source presence as a working allocator or memory-protection boundary."
+        "The frame allocator manages physical page extents only; it does not construct page tables or provide virtual memory mapping.",
+        "The bootstrap allocator is single-core and does not yet provide SMP synchronization, per-process address-space isolation or firmware/ACPI reclaim policy."
       ]
     },
     {

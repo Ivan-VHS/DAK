@@ -1,0 +1,51 @@
+name: AETHER-PULSE privacy-safe contract
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "docs/AETHER_PULSE_ARCHITECTURE_V1.md"
+      - "schemas/aether-pulse.profile.v1.schema.json"
+      - "contracts/aether-pulse.profile.v1.json"
+      - "policy/specs/system/aether_pulse.rpr"
+      - "policy/tests/aether_pulse_tests.rpr"
+      - "tests/test_aether_pulse_contract.py"
+      - ".github/workflows/aether-pulse-contract.yml"
+  pull_request:
+    paths:
+      - "docs/AETHER_PULSE_ARCHITECTURE_V1.md"
+      - "schemas/aether-pulse.profile.v1.schema.json"
+      - "contracts/aether-pulse.profile.v1.json"
+      - "policy/specs/system/aether_pulse.rpr"
+      - "policy/tests/aether_pulse_tests.rpr"
+      - "tests/test_aether_pulse_contract.py"
+      - ".github/workflows/aether-pulse-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  profile-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate opt-in profile and negative privacy cases
+        run: python -m unittest discover -s tests -p "test_aether_pulse_contract.py" -v
+      - name: Reaper policy parser and VM conformance
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          python -m reaper --check policy/tests/aether_pulse_tests.rpr
+          python -m reaper policy/tests/aether_pulse_tests.rpr | tee aether-pulse-policy.txt
+          grep -qx "AETHER_PULSE_CONTRACTS_V1:PASS" aether-pulse-policy.txt
+          python -m reaper --engine vm policy/tests/aether_pulse_tests.rpr | tee aether-pulse-policy-vm.txt
+          grep -qx "AETHER_PULSE_CONTRACTS_V1:PASS" aether-pulse-policy-vm.txt
