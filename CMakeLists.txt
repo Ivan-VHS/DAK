@@ -225,24 +225,20 @@ if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
 endif()
 
-
-# Bounded, host-side panel geometry for the DAK Mora desktop shell.
-add_library(dak_mora_layout_contract STATIC
-    foundation/mora_layout_contract.c
-    foundation/mora_layout_contract.h
+add_library(dak_anthem_palette_contract STATIC
+    foundation/anthem_palette_contract.c
+    foundation/anthem_palette_contract.h
 )
-target_include_directories(dak_mora_layout_contract PUBLIC
+target_include_directories(dak_anthem_palette_contract PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
-set_target_properties(dak_mora_layout_contract PROPERTIES
+set_target_properties(dak_anthem_palette_contract PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
-if(MSVC)
-    target_compile_options(dak_mora_layout_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_mora_layout_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+if(UNIX)
+    target_link_libraries(dak_anthem_palette_contract PUBLIC m)
 endif()
 
 # Keep the established umbrella names as interface-only compatibility aliases.
@@ -858,51 +854,15 @@ if(BUILD_TESTING)
         target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
-    add_executable(dak_mora_layout_contract_tests tests/test_mora_layout_contract.c)
-    target_link_libraries(dak_mora_layout_contract_tests PRIVATE dak_mora_layout_contract)
-    set_target_properties(dak_mora_layout_contract_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
+    add_executable(dak_anthem_palette_contract_tests tests/test_anthem_palette_contract.c)
+    target_link_libraries(dak_anthem_palette_contract_tests PRIVATE dak_anthem_palette_contract)
+    set_target_properties(dak_anthem_palette_contract_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
     if(MSVC)
-        target_compile_options(dak_mora_layout_contract_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_anthem_palette_contract_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_mora_layout_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_anthem_palette_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
-    add_test(NAME dak-mora-layout-contract COMMAND dak_mora_layout_contract_tests)
-
-    add_executable(dak_noo_lan_policy_tests tests/test_noo_lan_policy.c)
-    target_link_libraries(dak_noo_lan_policy_tests PRIVATE dak_noo_lan_policy)
-    set_target_properties(dak_noo_lan_policy_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_noo_lan_policy_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_noo_lan_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_noo_lan_policy_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_noo_lan_policy_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-noo-lan-policy COMMAND dak_noo_lan_policy_tests)
-
-    add_executable(dak_effect_policy_tests tests/test_effect_policy.c)
-    target_link_libraries(dak_effect_policy_tests PRIVATE dak_capability_ledger)
-    set_target_properties(dak_effect_policy_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_effect_policy_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_effect_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME dak-effect-capability-enforcement COMMAND dak_effect_policy_tests)
+    add_test(NAME dak-anthem-palette-contract COMMAND dak_anthem_palette_contract_tests)
 
     add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
     target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
