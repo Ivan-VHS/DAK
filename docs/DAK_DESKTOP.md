@@ -65,3 +65,17 @@ This work applies the Ivan-VHS engineering style: explicit contracts, bounded in
 The separate `desktop-native/` target owns Windows host adapters for per-adapter DXGI process-memory budgets, PDH GPU/NPU engine counters, SetupAPI safe-class device state changes, XInput/DirectInput controller polling, MMDevice/WASAPI PCM routing, and local ONNX Runtime inference. The optional Windows build enables DirectML; ONNX Runtime 1.24+ plugin libraries can be user-selected for compatible GPU/NPU execution providers.
 
 These remain host OS services. The Reaper System Runtime and DABI64 codec now define distinct operations and capabilities for these features, and the in-memory queue has host tests, but DAK does not yet create a ring-3 desktop process or expose a kernel-attested desktop IPC endpoint. See [DAK Host Hardware Services v1](DAK_HOST_HARDWARE_V1.md) and [DABI64 Desktop Host v1](DABI64_DESKTOP_HOST_V1.md).
+
+
+## MORA visual layer
+
+The browser presentation is provided by desktop/mora-cinematic.css and
+desktop/mora-cinematic.js. Its assets and semantic palette are defined by
+desktop/wallpapers/wallpapers.v1.json and design-system/mora-visual-tokens.v1.json.
+The 13 wallpapers are local SVG files; tools/mora-art/ supplies the offline
+preview gallery, safe-area checks, SVG validator and template.
+
+The MORA canvas is a presentation layer over the existing browser app shell.
+It must continue to route app launches through the established application
+catalog and must not infer kernel compositor, virtual desktop, process, or
+hardware telemetry capabilities from browser-only state.
