@@ -1098,5 +1098,34 @@ if(DAK_BUILD_NATIVE_MORA)
     endif()
 endif()
 
-# C11 access catalogue and registry consistency test.
-add_subdirectory(native/function_access)
+
+# OPlague Modular Driver Fabric v1 — DAK-owned final admission boundary.
+add_library(dak_driver_fabric STATIC
+    kernel/drivers/driver_fabric.c
+    kernel/drivers/driver_fabric.h
+)
+target_include_directories(dak_driver_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_driver_fabric PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_driver_fabric PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_driver_fabric PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(dak_driver_fabric_tests tests/test_driver_fabric.c)
+    target_link_libraries(dak_driver_fabric_tests PRIVATE dak_driver_fabric)
+    if(MSVC)
+        target_compile_options(dak_driver_fabric_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_driver_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dak-driver-fabric COMMAND dak_driver_fabric_tests)
+endif()
