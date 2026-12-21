@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Local-first design-token, material, motion and shell-quality workbench for DAK.">
+  <title>UI Foundry — DAK</title>
+  <link rel="stylesheet" href="./foundry.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<div class="foundry-shell" id="foundryShell">
+  <header class="foundry-topbar">
+    <a class="brand" href="../../desktop/" aria-label="DAK Desktop">
+      <span class="brand-mark">F</span>
+      <span><strong>UI FOUNDRY</strong><small>DAK / VISUAL ENGINEERING</small></span>
+    </a>
+    <div class="topbar-meta">
+      <span class="runtime-indicator"><i></i> LOCAL WORKBENCH</span>
+      <label class="compact-select">Viewport
+        <select id="viewportPreset">
+          <option value="studio">Studio</option>
+          <option value="laptop">Laptop</option>
+          <option value="compact">Compact</option>
+          <option value="mobile">Mobile</option>
+        </select>
+      </label>
+      <label class="compact-select">Adaptive profile
+        <select id="profilePreset">
+          <option value="studio">Studio</option>
+          <option value="daylight">Daylight</option>
+          <option value="low-power">Low power</option>
+        </select>
+      </label>
+      <button class="top-action" id="exportCss">Export CSS</button>
+      <button class="top-action top-action-primary" id="exportQss">Export QSS</button>
+    </div>
+  </header>
+
+  <div class="workbench">
+    <aside class="tool-rail">
+      <div class="rail-label">WORKBENCHES</div>
+      <button class="rail-item is-active" data-tab="materials"><span>◈</span><b>Material Lab</b><small>01</small></button>
+      <button class="rail-item" data-tab="motion"><span>⌁</span><b>Motion Lab</b><small>02</small></button>
+      <button class="rail-item" data-tab="quality"><span>⌗</span><b>Quality Lab</b><small>03</small></button>
+      <button class="rail-item" data-tab="stress"><span>▦</span><b>Stress Lab</b><small>04</small></button>
+      <div class="rail-separator"></div>
+      <div class="rail-label">MATERIAL PRESETS</div>
+      <button class="material-choice is-active" data-material="graphite"><i class="swatch graphite"></i><span>Graphite<small>Mineral / matte</small></span></button>
+      <button class="material-choice" data-material="glass"><i class="swatch glass"></i><span>Frosted glass<small>Soft / refractive</small></span></button>
+      <button class="material-choice" data-material="paper"><i class="swatch paper"></i><span>Soft paper<small>Fibrous / warm</small></span></button>
+      <button class="material-choice" data-material="brass"><i class="swatch brass"></i><span>Brushed brass<small>Metal / directional</small></span></button>
+      <button class="material-choice" data-material="mesh"><i class="swatch mesh"></i><span>Precision mesh<small>Technical / restrained</small></span></button>
+      <div class="rail-bottom">
+        <span class="rail-version">FOUNDRY BUILD 01</span>
+        <button class="quiet-reset" id="resetFoundry">Reset workbench ↺</button>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-heading">
+        <div>
+          <div class="eyebrow"><span></span> MATERIAL / MOTION / MEASUREMENT</div>
+          <h1>Make the concept <em>real.</em></h1>
+          <p>One workshop for the surfaces, movement and rules behind a convincing shell.</p>
+        </div>
+        <div class="stage-actions">
+          <button class="quiet-button" id="exportJson">Export tokens</button>
+          <button class="quiet-button" id="exportMaterial">Bake material SVG</button>
+        </div>
+      </div>
+
+      <section class="preview-stage" aria-label="Live shell preview">
+        <div class="stage-caption"><span>LIVE PREVIEW</span><span class="capture-spec">HI-DPI · RESPONSIVE · LOCAL</span></div>
+        <div class="preview-window" id="previewWindow" data-material="graphite" data-lighting="studio">
+          <div class="preview-topbar">
+            <div class="preview-brand"><span class="mini-mark">D</span><span>DAK <small>WORKSPACE</small></span></div>
+            <div class="preview-top-context"><i></i> SYSTEM READY <span>·</span> 21 DEC</div>
+            <div class="preview-top-actions"><b>⌕</b><b>◐</b><b class="preview-avatar">IV</b></div>
+          </div>
+          <div class="preview-body">
+            <nav class="preview-sidebar" aria-label="Preview navigation">
+              <span class="preview-nav-label">WORKSPACE</span>
+              <span class="preview-nav-item active">◫ <b>Overview</b></span>
+              <span class="preview-nav-item">▤ <b>Projects</b></span>
+              <span class="preview-nav-item">⌘ <b>Tools</b></span>
+              <span class="preview-nav-item">◈ <b>System</b></span>
+              <div class="preview-sidebar-foot"><i></i> LOCAL SESSION</div>
+            </nav>
+            <div class="preview-content">
+              <div class="preview-welcome">
+                <div><span class="preview-kicker">MONOLITHIC WORKSPACE</span><h2>Build with intent.</h2><p>Material, rhythm and geometry — held together by a quiet system.</p></div>
+                <div class="preview-orb"><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div><div class="orb-core">DAK</div></div>
+              </div>
+              <div class="preview-metrics">
+                <article class="preview-metric"><small>COMPOSITION</small><strong>01 <i>STABLE</i></strong><span><b style="width:82%"></b></span></article>
+                <article class="preview-metric"><small>FRAME BUDGET</small><strong>16.6 <i>MS</i></strong><span><b style="width:68%"></b></span></article>
+                <article class="preview-metric"><small>CONTRAST</small><strong>AA <i>PASS</i></strong><span><b style="width:92%"></b></span></article>
+              </div>
+              <div class="preview-lower">
+                <article class="preview-panel">
+                  <div class="preview-panel-head"><div><small>ACTIVE WORKSPACES</small><strong>Recent surfaces</strong></div><span>•••</span></div>
+                  <div class="preview-row"><i class="file-glyph">◈</i><span><b>Mora / Home</b><small>Material composition · Local</small></span><strong>OPEN ↗</strong></div>
+                  <div class="preview-row"><i class="file-glyph yellow">⌁</i><span><b>VentuSample</b><small>Audio workstation · Desktop</small></span><strong>READY</strong></div>
+                  <div class="preview-row"><i class="file-glyph">⌘</i><span><b>Reaper Studio</b><small>Language tools · Development</small></span><strong>READY</strong></div>
+                </article>
+                <article class="preview-panel preview-side-panel">
+                  <div class="preview-panel-head"><div><small>QUICK CONTROLS</small><strong>Appearance</strong></div><span>◌</span></div>
+                  <div class="preview-toggle"><span>Ambient light</span><i class="toggle-on"></i></div>
+                  <div class="preview-toggle"><span>Reduced motion</span><i></i></div>
+                  <div class="preview-action">OPEN INSPECTOR <b>↗</b></div>
+                </article>
+              </div>
+              <div class="stress-grid" id="stressGrid" hidden></div>
+            </div>
+          </div>
+          <div class="preview-dock"><span class="dock-icon active">⌂</span><span class="dock-icon">▤</span><span class="dock-icon">◈</span><span class="dock-divider"></span><span class="dock-icon">V</span><span class="dock-icon">R</span><span class="dock-icon">P</span></div>
+        </div>
+        <div class="preview-foot"><span>PREVIEW SURFACE · <b id="previewMaterialName">GRAPHITE</b></span><span>CSS / QSS EXPORT · LIVE TOKENS</span></div>
+      </section>
+
+      <section class="bottom-insights">
+        <article class="insight-card"><div class="insight-label">CONTRAST CONTRACT</div><strong id="contrastAudit">Waiting for token validation</strong><small>WCAG normal-text baseline 4.5:1</small></article>
+        <article class="insight-card"><div class="insight-label">INTERACTION GEOMETRY</div><strong id="targetAudit">Measuring target sizes</strong><small>44 px minimum target rule</small></article>
+        <article class="insight-card"><div class="insight-label">COMPOSITING ESTIMATE</div><strong id="layerAudit">Inspecting layers</strong><small>DOM effects estimate, not a GPU counter</small></article>
+      </section>
+    </main>
+
+    <aside class="inspector">
+      <div class="inspector-heading"><span>INSPECTOR</span><span class="inspector-live"><i></i> LIVE</span></div>
+
+      <section class="tool-panel" data-panel="materials">
+        <div class="panel-title"><small>01 / MATERIAL ENGINE</small><h2>Surface response</h2></div>
+        <label class="field-label">Accent pigment <output id="accentName">#FFD700</output></label>
+        <input class="color-input" id="accentColor" type="color" value="#FFD700">
+        <label class="field-label">Light depth <output id="depthValue">68%</output></label>
+        <input type="range" id="surfaceDepth" min="0" max="100" value="68">
+        <label class="field-label">Corner radius <output id="radiusValue">20 px</output></label>
+        <input type="range" id="cornerRadius" min="8" max="32" value="20">
+        <label class="field-label">Surface grain <output id="grainValue">16%</output></label>
+        <input type="range" id="grainAmount" min="0" max="40" value="16">
+        <div class="material-note"><span class="note-shine">✦</span><p>Materials are progressive enhancements. Structure and contrast remain readable without texture or blur.</p></div>
+      </section>
+
+      <section class="tool-panel" data-panel="motion" hidden>
+        <div class="panel-title"><small>02 / MOTION SOLVER</small><h2>Weight & response</h2></div>
+        <label class="field-label">Mass <output id="massValue">1.0</output></label>
+        <input type="range" id="springMass" min="0.4" max="2.4" step="0.1" value="1">
+        <label class="field-label">Stiffness <output id="stiffnessValue">260</output></label>
+        <input type="range" id="springStiffness" min="80" max="600" step="10" value="260">
+        <label class="field-label">Damping <output id="dampingValue">25</output></label>
+        <input type="range" id="springDamping" min="5" max="60" step="1" value="25">
+        <div class="spring-chart"><svg viewBox="0 0 520 150" role="img" aria-label="Numerically sampled spring response curve"><path class="chart-grid" d="M16 20H504 M16 75H504 M16 136H504"/><path id="springPath" class="spring-line" d="M16 136L504 20"/></svg></div>
+        <div class="settle-row"><span>SETTLING TIME</span><strong id="settleMetric">—</strong></div>
+        <p class="panel-note" id="springSummary">A measured curve, not a guessed easing label.</p>
+        <div class="spring-demo" id="springPreview"><span></span><b>SPRING PREVIEW</b></div>
+      </section>
+
+      <section class="tool-panel" data-panel="quality" hidden>
+        <div class="panel-title"><small>03 / QUALITY CONTRACT</small><h2>Inspect the surface</h2></div>
+        <div class="quality-row"><span>Text contrast baseline</span><strong>AA ≥ 4.5:1</strong></div>
+        <div class="quality-row"><span>Minimum interaction area</span><strong>44 × 44 px</strong></div>
+        <div class="quality-row"><span>Motion profile</span><strong>120–320 ms</strong></div>
+        <div class="quality-row"><span>Blur behavior</span><strong>Progressive enhancement</strong></div>
+        <button class="wide-button" id="runQualityAudit">Run quality audit</button>
+        <button class="wide-button" id="copyLint">Run microcopy lint</button>
+        <p class="audit-output" id="copyAudit">Compact labels are checked against a 28-character budget.</p>
+      </section>
+
+      <section class="tool-panel" data-panel="stress" hidden>
+        <div class="panel-title"><small>04 / SYNTHETIC WORLD</small><h2>Stress the layout</h2></div>
+        <p class="panel-note">Long names, nested paths, mixed alphabets, status variation and dense content — deterministic seed, no live user files.</p>
+        <button class="wide-button" id="stressToggle">Generate stress data</button>
+        <div class="quality-row"><span>Fixture seed</span><strong>20261221</strong></div>
+        <div class="quality-row"><span>Generated cards</span><strong>12</strong></div>
+        <div class="quality-row"><span>Source</span><strong>Local synthetic</strong></div>
+      </section>
+
+      <div class="inspector-footer">
+        <div class="gesture-tools"><button class="small-button" id="gestureRecord">Record gesture</button><button class="small-button" id="gestureExport">Export trace</button></div>
+        <small id="gestureCount">0 events</small>
+        <p id="statusLine" role="status" aria-live="polite">Foundry ready · local-only session</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

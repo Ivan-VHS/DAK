@@ -12,18 +12,20 @@
 #endif
 
 #include "application_catalog.hpp"
-#include "desktop_window.hpp"
+#include "blackline_shell.hpp"
 
 #include <dak/continuum_state.h>
 
 #include <QApplication>
-#include <QFont>
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileInfo>
+#include <QFont>
+#include <QLabel>
 #include <QMessageBox>
-#include <QTimer>
 #include <QTextStream>
+#include <QTimer>
+#include <QToolButton>
 
 #ifndef DUCKOS_SOURCE_ROOT
 #define DUCKOS_SOURCE_ROOT "."
@@ -32,7 +34,8 @@
 namespace {
 QString discoverRoot(const QString &executablePath)
 {
-    const QString envRoot = qEnvironmentVariable("DUCKOS_ROOT");
+    QString envRoot = qEnvironmentVariable("DAK_ROOT");
+    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT"); // Compatibility with existing launch scripts.
     if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(envRoot).canonicalFilePath();
 
@@ -64,11 +67,20 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QFont interfaceFont = app.font();
-    interfaceFont.setPointSize(10);
+    // Keep the platform family, but do not inherit unusually tiny theme defaults.
+    interfaceFont.setPointSizeF(qMax(10.5, interfaceFont.pointSizeF()));
+    interfaceFont.setStyleHint(QFont::SansSerif);
     app.setFont(interfaceFont);
+    QSettings desktopSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+    const bool reducedMotion = desktopSettings.value(
+        QStringLiteral("appearance/reduced-motion"), false).toBool();
+    QApplication::setEffectEnabled(Qt::UI_AnimateMenu, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_FadeTooltip, !reducedMotion);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
-    QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
+    QApplication::setApplicationName(QStringLiteral("DAK Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Desktop"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DAK. It does not embed a browser or WebView."));
@@ -77,7 +89,7 @@ int main(int argc, char *argv[])
     QCommandLineOption rootOption({QStringLiteral("r"), QStringLiteral("root")},
         QStringLiteral("DAK package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
-    QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
+    QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and verify its essential controls."));
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
     parser.addOption(rootOption);
     parser.addOption(validateOption);
@@ -115,14 +127,27 @@ int main(int argc, char *argv[])
 
     dak_global_state_store *continuum = dak_global_state_create(1u);
     if (continuum == nullptr) {
-        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        QMessageBox::critical(nullptr, QStringLiteral("DAK BLACKLINE"), QStringLiteral("Не удалось создать нативное пространство состояния."));
         return 3;
     }
 
-    DesktopWindow window(std::move(catalog), continuum);
+    BlacklineShellWindow window(std::move(catalog), continuum);
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
-    if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
+    if (parser.isSet(smokeOption)) {
+        const bool chromeReady = window.findChild<QToolButton *>(QStringLiteral("startButton")) != nullptr
+            && window.findChild<QWidget *>(QStringLiteral("desktopCanvas")) != nullptr
+            && window.findChild<QWidget *>(QStringLiteral("desktopIconGrid")) != nullptr
+            && window.findChild<QLabel *>(QStringLiteral("clock")) != nullptr
+            && window.findChildren<QToolButton *>(QStringLiteral("workspaceButton")).size() == 4;
+        if (!chromeReady) {
+            QTextStream(stderr) << QStringLiteral("DAK desktop shell smoke: required shell controls are missing.") << Qt::endl;
+            dak_global_state_destroy(continuum);
+            return 4;
+        }
+        QTextStream(stdout) << QStringLiteral("DAK native desktop shell smoke: PASS") << Qt::endl;
+        QTimer::singleShot(250, &app, &QApplication::quit);
+    }
     const int exitCode = app.exec();
     dak_global_state_destroy(continuum);
     return exitCode;
