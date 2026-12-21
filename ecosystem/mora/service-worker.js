@@ -1,8 +1,9 @@
-const CACHE = "mora-shell-v12-system-app-suite";
+const CACHE = "mora-shell-v13-future-luminous";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "../../design-system/future-luminous-shell-v1.css",
   "./app.js",
   "./commons-catalog.js",
   "./continuity-panel.js",
@@ -16,6 +17,7 @@ const ASSETS = [
   "./noo-lan-policy.js"
 ];
 const SCOPE_PATH = new URL("./", self.location.href).pathname;
+const MATERIAL_STYLESHEET = new URL("../../design-system/future-luminous-shell-v1.css", self.location.href).pathname;
 
 function offlineMiss(message, status = 503) {
   return new Response(message, {
@@ -54,8 +56,11 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-self.addEventListener("message", (event) => {
-  if (!event.data || event.data.type !== "DAK_NOO_LAN_SET_V1") return;
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      (!url.pathname.startsWith(SCOPE_PATH) && url.pathname !== MATERIAL_STYLESHEET)) return;
 
   event.waitUntil((async () => {
     const profile = normalizeNooLanProfile(event.data.profile);

@@ -1,4 +1,5 @@
 @import url("../assets/identity/technical-atlas.tokens.css");
+@import url("../design-system/future-luminous-shell-v1.css");
 
 /* DAK browser reference shell — Technical Atlas adapter. */
 :root, .app-shell {
@@ -118,4 +119,84 @@ pre, code, .log, .terminal {
     margin: 0;
     border: 0;
   }
+}
+
+
+/* Future Luminous Functionalism — material finish.
+   The Technical Atlas palette and measured-data colors remain authoritative. */
+.app-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--fl-radius-shell);
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--atlas-accent) 9%, transparent), transparent 42%),
+    linear-gradient(145deg, rgba(255, 255, 255, .035), transparent 36%),
+    var(--atlas-canvas);
+  box-shadow: var(--fl-shell-shadow) !important;
+}
+.topbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .018)),
+              var(--atlas-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+.sidebar {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .045), transparent 48%),
+              var(--atlas-elevated);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .055) !important;
+}
+.app-tile, .widget-card, .panel, .card, .stat-card, .metric-card,
+.content-panel, .window, .modal, .surface {
+  border-color: var(--fl-surface-rim);
+  border-radius: var(--fl-radius-panel);
+  background: var(--fl-panel-wash), var(--atlas-surface);
+  box-shadow: var(--fl-surface-shadow) !important;
+  transition:
+    transform var(--fl-motion-feedback) ease,
+    border-color var(--fl-motion-feedback) ease,
+    box-shadow var(--fl-motion-feedback) ease;
+}
+.app-tile:hover, .widget-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--atlas-accent);
+  box-shadow: var(--fl-surface-shadow-raised) !important;
+}
+#shell .nav-item, #shell .project-item, #shell .icon-button,
+#shell .user-chip, #shell .dock-app {
+  border-radius: var(--fl-radius-control);
+}
+#shell .nav-item.active, #shell .project-item.active {
+  box-shadow: inset 3px 0 var(--atlas-accent), var(--fl-surface-shadow) !important;
+}
+#shell .dock {
+  border: 1px solid var(--fl-surface-rim);
+  border-radius: 24px;
+  background: var(--fl-glass-wash), var(--atlas-surface);
+  box-shadow: var(--fl-shell-shadow) !important;
+}
+#shell button:focus-visible, #shell a:focus-visible,
+#shell input:focus-visible, #shell select:focus-visible,
+#shell textarea:focus-visible {
+  outline-width: var(--fl-focus-width);
+  outline-offset: 3px;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, #shell .dock {
+    -webkit-backdrop-filter: blur(var(--fl-material-blur));
+    backdrop-filter: blur(var(--fl-material-blur));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, #shell .dock {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--atlas-surface);
+  }
+  .app-tile, .widget-card, .panel, .card, .stat-card, .metric-card,
+  .content-panel, .window, .modal, .surface {
+    background: var(--atlas-surface);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-tile:hover, .widget-card:hover { transform: none; }
+  .app-tile, .widget-card, #shell button { transition: none; }
 }

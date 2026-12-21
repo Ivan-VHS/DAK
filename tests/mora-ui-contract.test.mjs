@@ -75,3 +75,29 @@ test("standalone DAK mobile shell has safe-area, accessible targets and reduced-
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test("Future Luminous material tokens are shared without replacing product identity", async () => {
+  const [tokens, desktopCss, moraCss, mobileCss, moraSw, mobileSw] = await Promise.all([
+    read("../design-system/future-luminous-shell-v1.css"),
+    read("../desktop/technical-atlas.css"),
+    read("../ecosystem/mora/styles.css"),
+    read("../mobile-dak/styles.css"),
+    read("../ecosystem/mora/service-worker.js"),
+    read("../mobile-dak/sw.js")
+  ]);
+  assert.match(tokens, /--fl-shell-shadow/);
+  assert.match(tokens, /--fl-panel-wash/);
+  assert.match(tokens, /prefers-reduced-transparency/);
+  assert.match(tokens, /prefers-reduced-motion/);
+  assert.ok(desktopCss.includes("future-luminous-shell-v1.css"));
+  assert.ok(moraCss.includes("future-luminous-shell-v1.css"));
+  assert.ok(mobileCss.includes("future-luminous-shell-v1.css"));
+  assert.match(desktopCss, /--atlas-canvas/);
+  assert.match(moraCss, /--mora-brand:\s*#FFD700/);
+  assert.match(mobileCss, /--gold:#d6b16c/);
+  assert.match(moraSw, /mora-shell-v13-future-luminous/);
+  assert.match(moraSw, /MATERIAL_STYLESHEET/);
+  assert.match(mobileSw, /mobile-dak-shell-v2-future-luminous/);
+  assert.match(mobileSw, /future-luminous-shell-v1\.css/);
+});
