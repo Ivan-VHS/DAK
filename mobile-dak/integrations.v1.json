@@ -1,0 +1,148 @@
+{
+  "schema": "dak-anthem.ecosystem.v1",
+  "contract": "dak-anthem.mobile.v1",
+  "version": 1,
+  "primary_shell": "DAK ANTHEM",
+  "description": "Mobile ecosystem catalogue. Each project is listed with its adapter maturity and authority boundary; catalogue presence does not mean a native mobile implementation is shipped.",
+  "platforms": {
+    "dak_anthem": {
+      "delivery": "Primary touch-first PWA shell",
+      "status": "host-preview",
+      "notes": "The shell and catalogue run in the browser; kernel services require a trusted native host."
+    },
+    "android": {
+      "delivery": "Responsive browser / installable PWA where supported",
+      "status": "web-surface",
+      "notes": "No Android ROM, system service or privileged API is implied."
+    },
+    "ios": {
+      "delivery": "Responsive Safari web surface / web app where supported",
+      "status": "web-surface",
+      "notes": "No iOS entitlement, background guarantee or native extension is implied."
+    },
+    "linux_mobile": {
+      "delivery": "Responsive browser surface",
+      "status": "web-surface",
+      "notes": "Phosh/Plasma Mobile native integration is a separate future adapter."
+    }
+  },
+  "apps": [
+    {
+      "id": "reaper",
+      "name": "Reaper",
+      "category": "Developer",
+      "glyph": "R",
+      "tone": "icon-control",
+      "blacklineTone": "cyan",
+      "description": "Language policy and typed-effect contracts. Mobile source execution is deliberately not exposed.",
+      "capability": "reaper.policy.evaluate",
+      "status": "reference-contract-existing",
+      "repoUrl": "https://github.com/Ivan-VHS/Reaper",
+      "adapterUrl": "https://github.com/Ivan-VHS/Reaper/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki",
+      "category": "Diagnostics",
+      "glyph": "P",
+      "tone": "icon-proof",
+      "blacklineTone": "olive",
+      "description": "Read-only processor evidence and bounded benchmark reports; live hardware access needs a native host.",
+      "capability": "pytyliki.processor.snapshot",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/Pytyliki",
+      "adapterUrl": "https://github.com/Ivan-VHS/Pytyliki/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague",
+      "category": "Hardware evidence",
+      "glyph": "O",
+      "tone": "icon-proof",
+      "blacklineTone": "red",
+      "description": "Review exported device and driver evidence. No driver installation or device mutation from the handset.",
+      "capability": "oplague.evidence.inspect",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/OPlague",
+      "adapterUrl": "https://github.com/Ivan-VHS/OPlague/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample",
+      "category": "Creative",
+      "glyph": "V",
+      "tone": "icon-poi",
+      "blacklineTone": "amber",
+      "description": "Prepare and review deterministic offline render jobs; the native engine remains the renderer.",
+      "capability": "ventusample.asset.render",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/VentuSample",
+      "adapterUrl": "https://github.com/Ivan-VHS/VentuSample/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "kaskad",
+      "name": "Kaskad",
+      "category": "Research",
+      "glyph": "K",
+      "tone": "icon-proof",
+      "blacklineTone": "cyan",
+      "description": "Exact finite K3 calculations and research records; calculation output is not a proof.",
+      "capability": "kaskad.expression.evaluate",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/Kaskad",
+      "adapterUrl": "https://github.com/Ivan-VHS/Kaskad/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "ynifed",
+      "name": "Ynifed",
+      "category": "Knowledge",
+      "glyph": "Y",
+      "tone": "icon-files",
+      "blacklineTone": "olive",
+      "description": "Local decision capture and revision review with explicit import/export; no automatic cloud sync.",
+      "capability": "ynifed.decision.capture",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/Ynifed",
+      "adapterUrl": "https://github.com/Ivan-VHS/Ynifed/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "memento",
+      "name": "MEMENTO",
+      "category": "Knowledge",
+      "glyph": "M",
+      "tone": "icon-poi",
+      "blacklineTone": "amber",
+      "description": "Typed RIFT stickers, tasks, memos and alerts. Mobile local-first adapter contract; push delivery is separate.",
+      "capability": "memento.rift.workspace.local",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/MEMENTO",
+      "adapterUrl": "https://github.com/Ivan-VHS/MEMENTO/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "sam",
+      "name": "SAM",
+      "category": "Engineering",
+      "glyph": "S",
+      "tone": "icon-control",
+      "blacklineTone": "red",
+      "description": "Read-only merge-queue and CI evidence review. The mobile viewer has no merge authority.",
+      "capability": "sam.queue.inspect",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/SAM",
+      "adapterUrl": "https://github.com/Ivan-VHS/SAM/blob/main/integrations/dak-anthem/adapter.v1.json"
+    },
+    {
+      "id": "kungen",
+      "name": "Kungen",
+      "category": "Learning",
+      "glyph": "K",
+      "tone": "icon-files",
+      "blacklineTone": "olive",
+      "description": "Offline-friendly karate handbook and local practice notes, with safety guidance preserved.",
+      "capability": "kungen.library.read",
+      "status": "contract-defined",
+      "repoUrl": "https://github.com/Ivan-VHS/Kungen",
+      "adapterUrl": "https://github.com/Ivan-VHS/Kungen/blob/main/integrations/dak-anthem/adapter.v1.json"
+    }
+  ]
+}

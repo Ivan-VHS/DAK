@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. The browser demo is reference material, not the compositor. Keep the kernel, boot, driver and security layers outside GUI-only changes. Use Reaper `.rpr` for DAK policy and examples; Qt/C++ is reserved for the existing host-native shell.
+This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. The browser demo is reference material, not the compositor. Keep the kernel, boot, driver and security layers outside GUI-only changes. Use Reaper \`.rpr\` for DAK policy and examples; Qt/C++ is reserved for the existing host-native shell.
 
 ## Closed-loop engineering cycle
 
@@ -17,13 +17,10 @@ This profile covers DAK's Reaper policy layer and the host-native Qt 6 desktop. 
 
 ## Repository-specific surfaces
 
-- \`duckos/ui/live_shell.rpr\`
-- \`tests/reaper/live_shell_policy_tests.rpr\`
-- \`docs/MORA_LIVE_SHELL.md\`
-- \`duckos/ui/desktop.rpr\`
-- \`duckos/ui/accessibility.rpr\`
-- \`duckos/ui/theme.rpr\`
-- \`duckos/graphics/compositor.rpr\`
+- \`DAK/ui/desktop.rpr\`
+- \`DAK/ui/accessibility.rpr\`
+- \`DAK/ui/theme.rpr\`
+- \`DAK/graphics/compositor.rpr\`
 - \`mora/native/main.cpp\`
 - \`mora/theme.json\`
 - \`tests/test_desktop.py\`
@@ -69,7 +66,7 @@ Use explicit screen-state values and command outcomes. Every long-running action
 
 ## Allowed and protected scope
 
-The machine-readable source of truth is `gui-neuro-profile.v1.json`. Changes outside `allowed_write_paths` are rejected by the profile gate. `protected_write_paths` always win over allow rules.
+The machine-readable source of truth is \`gui-neuro-profile.v1.json\`. Changes outside \`allowed_write_paths\` are rejected by the profile gate. \`protected_write_paths\` always win over allow rules. If a future decomposition adds source files, update the allowlist and its validation tests in the same reviewed change.
 
 ## Acceptance gates
 
@@ -96,8 +93,8 @@ The machine-readable source of truth is `gui-neuro-profile.v1.json`. Changes out
 
 ## Running the gate
 
-```sh
+\`\`\`sh
 node tools/validate_gui_neuro_profile.mjs
-```
+\`\`\`
 
 For pull requests, CI also checks every changed path against the repository's allowlist and protected-path list.

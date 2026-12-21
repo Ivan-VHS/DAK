@@ -1,0 +1,57 @@
+{
+  "schema": "potreby.gdd-combat-profile.v1",
+  "version": "1.0.0",
+  "source_workbook": "Potreby_Full_GDD_66_Sheets-v2.xlsx",
+  "source_sheets": [5, 7, 8, 10, 11, 12, 13, 14, 15, 61, 64, 65],
+  "profile_kind": "compatibility-simulation",
+  "runtime_authority": "standalone-c17-profile; not the active 0.6.0 host ruleset",
+  "actions": {
+    "P": { "name": "hand-attack", "base_damage": 45, "priority_permille": 250 },
+    "K": { "name": "kick-attack", "base_damage": 75, "priority_permille": 200 },
+    "G": { "name": "guard", "blocks_all_attacks": true, "direct_damage": 0 }
+  },
+  "queue": { "standard_cells": 8, "extended_cells": 10, "extended_is_optional": true, "maximum_rounds": 10 },
+  "health": {
+    "base_hp": 1000, "finisher_slot_index_zero_based": 7, "finisher_minimum_combo_hits": 4,
+    "finisher_multiplier_numerator": 3, "finisher_multiplier_denominator": 2,
+    "fatigue_starts_round": 6, "fatigue_percent_per_round": 5
+  },
+  "static_prevention": {
+    "same_action_warning_streak": 3, "guard_strength_after_warning_permille": 800,
+    "guard_break_streak": 4, "counter_damage_percent": 135,
+    "counter_skips_opponent_next_slot": true, "idle_warning_streak": 3
+  },
+  "perfect_parry": {
+    "guard_action": "G", "peak_attack": "K", "slot_indices_zero_based": [3, 7],
+    "also_triggers_on_third_combo_hit": true, "slow_motion_ms": 350, "next_cell_priority_bonus": 2
+  },
+  "clash": {
+    "same_priority_same_action": true, "critical_slot_indices_zero_based": [3, 7],
+    "requires_both_fighters_in_flow": true, "critical_slow_motion_ms": 500, "critical_shockwave": true
+  },
+  "mobility_sequences": {
+    "short_dodge": ["G", "P|K"], "short_dodge_counter_damage_received_permille": 500,
+    "side_roll": ["K", "G", "P"], "high_jump": ["P", "K", "K"],
+    "high_jump_avoids_low_attacks": true, "clash_rebound": ["CLASH", "G"]
+  },
+  "priority_weights_percent": { "history": 40, "attack_type": 25, "inertia": 25, "mobility": 10 },
+  "performance_targets_ms_per_frame": {
+    "logic_and_ai": 1.5, "procedural_animation_and_ik": 2.5,
+    "particles_and_traces": 2.0, "shaders_and_post": 3.0, "headroom": 7.0
+  },
+  "compatibility_mapping": {
+    "P": "maps to an attack candidate in the active eight-cell tactical host",
+    "K": "maps to a heavy/special attack candidate in the active eight-cell tactical host",
+    "G": "maps to mobile guard in the active eight-cell tactical host",
+    "combo_mobility": "derived behavior; it does not add a fourth button"
+  },
+  "implementation_assumptions": {
+    "close_range_cutoff_units_for_hand_attack_bonus": 96,
+    "integer_damage_rounding": "floor-at-each-rational-scaling-step",
+    "guard_break_after_ignored_warning": "fourth-consecutive-identical-action"
+  },
+  "implementation_scope": {
+    "implemented_in_c17": ["queue validation", "priority exchange", "guard", "perfect parry", "static warning", "guard break", "combo mobility", "damage scaling", "clash", "counter slot skip", "10-round adjudication"],
+    "not_claimed": ["full 22-tech animation suite", "full GPU renderer", "rollback transport", "online PvP", "production audio engine", "60 FPS qualification on target hardware"]
+  }
+}

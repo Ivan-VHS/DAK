@@ -1,0 +1,60 @@
+{
+  "schema": "potreby.arenas.v1",
+  "count": 9,
+  "arenas": [
+    {
+      "id": "factory-yard",
+      "name": "Двор Завода",
+      "name_en": "Factory Yard",
+      "order": 1
+    },
+    {
+      "id": "night-bridge",
+      "name": "Ночной Мост",
+      "name_en": "Night Bridge",
+      "order": 2
+    },
+    {
+      "id": "arcade-hall",
+      "name": "Зал Аркад",
+      "name_en": "Arcade Hall",
+      "order": 3
+    },
+    {
+      "id": "harbor-crane",
+      "name": "Портовый Кран",
+      "name_en": "Harbor Crane",
+      "order": 4
+    },
+    {
+      "id": "underground-ring",
+      "name": "Подземный Ринг",
+      "name_en": "Underground Ring",
+      "order": 5
+    },
+    {
+      "id": "tower-rooftop",
+      "name": "Крыша Башни",
+      "name_en": "Tower Rooftop",
+      "order": 6
+    },
+    {
+      "id": "neon-dock",
+      "name": "Неоновый Док",
+      "name_en": "Neon Dock",
+      "order": 7
+    },
+    {
+      "id": "16-bit-rooftop",
+      "name": "Крыша 16-Бит",
+      "name_en": "16-Bit Rooftop",
+      "order": 8
+    },
+    {
+      "id": "metro-depot",
+      "name": "Метро Депо",
+      "name_en": "Metro Depot",
+      "order": 9
+    }
+  ]
+}

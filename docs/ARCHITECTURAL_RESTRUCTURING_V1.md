@@ -7,7 +7,7 @@
 
 DAK is the operating-system project. Reaper owns system policy and user-space behavior; Pytyliki owns native mechanisms. The repository must not let the current bootstrap implementation dictate the final ownership model.
 
-The present tree contains three different kinds of implementation inside and around the legacy `duckos/` package:
+The present tree contains three different kinds of implementation inside and around the legacy `DAK/` package:
 
 - Reaper-authored `.rpr` policy and subsystem contracts;
 - Python compatibility, inventory and host-tooling modules;
@@ -21,10 +21,10 @@ Those are different lifecycles and must become separately governed modules. This
 |---|---|---|---|
 | Firmware and image bootstrap | `boot/` | Pytyliki/native platform boundary | Firmware handoff, image construction and boot-stage transitions. Keep boot artifacts separate from OS policy. |
 | Native kernel mechanisms | `kernel/`, hardware-facing parts of `foundation/` | Pytyliki | Privileged instructions, interrupt entry, memory mechanisms and hardware enforcement. Reaper must not bypass these mechanisms. |
-| Stable boot/system contracts | `foundation/`, `schemas/`, selected `duckos/kernel/*.rpr` contracts | Versioned contracts; Reaper describes policy, Pytyliki validates native layouts | Keep wire layouts, ranges, ownership and ABI versions explicit. Never make policy descriptors masquerade as native enforcement. |
-| OS policy and services | Reaper `.rpr` files currently under `duckos/kernel/`, `drivers/`, `security/`, `services/`, `storage/`, `network/`, `system/` | Reaper | Declarative service behavior, admission decisions, scheduling policy, recovery logic and user-space orchestration. No direct privileged mechanism. |
-| Desktop and applications | `applications/`, `desktop/`, `mora/`, `portal/`, `duckos/ui/` | Reaper policy + separately owned host UI adapters | Keep native host-shell behavior separate from kernel/session enforcement. A browser preview is not a compositor. |
-| Compatibility and host inspection | Python modules currently under `duckos/` and selected `tools/` | Temporary bootstrap/host tooling | Read-only or migration-only. Do not grow this into a second product runtime; retire each unit only after target-language parity. |
+| Stable boot/system contracts | `foundation/`, `schemas/`, selected `DAK/kernel/*.rpr` contracts | Versioned contracts; Reaper describes policy, Pytyliki validates native layouts | Keep wire layouts, ranges, ownership and ABI versions explicit. Never make policy descriptors masquerade as native enforcement. |
+| OS policy and services | Reaper `.rpr` files currently under `DAK/kernel/`, `drivers/`, `security/`, `services/`, `storage/`, `network/`, `system/` | Reaper | Declarative service behavior, admission decisions, scheduling policy, recovery logic and user-space orchestration. No direct privileged mechanism. |
+| Desktop and applications | `applications/`, `desktop/`, `mora/`, `portal/`, `DAK/ui/` | Reaper policy + separately owned host UI adapters | Keep native host-shell behavior separate from kernel/session enforcement. A browser preview is not a compositor. |
+| Compatibility and host inspection | Python modules currently under `DAK/` and selected `tools/` | Temporary bootstrap/host tooling | Read-only or migration-only. Do not grow this into a second product runtime; retire each unit only after target-language parity. |
 | External contracts and evidence | `catalogs/`, `manifests/`, `schemas/`, `tests/`, `evidence/`, `docs/` | DAK repository | One source of truth per contract; tests and evidence must state exactly which implementation and platform they cover. |
 
 The machine-readable version is [`.architecture/module-boundaries.v1.json`](../.architecture/module-boundaries.v1.json).
@@ -38,7 +38,7 @@ The initial CMake extraction now builds four independently owned libraries:
 - `dak_frame_allocator` — frame accounting/allocator contract; depends on boot information and kernel invariants.
 - `dak_interrupt_tables` — x86_64 IDT and GDT/TSS descriptor construction.
 
-The existing `duckos_boot_contract` name remains as an **INTERFACE compatibility umbrella**. Existing consumers can keep their target name while focused tests link directly to the owning library. This is a real build-boundary extraction, not a file move. The boot protocol and public structure layouts are unchanged.
+The existing `DAK_boot_contract` name remains as an **INTERFACE compatibility umbrella**. Existing consumers can keep their target name while focused tests link directly to the owning library. This is a real build-boundary extraction, not a file move. The boot protocol and public structure layouts are unchanged.
 
 ## 3. Dependency direction
 

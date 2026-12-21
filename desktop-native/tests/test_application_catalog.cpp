@@ -7,8 +7,8 @@
 #include <QTemporaryDir>
 #include <iostream>
 
-#ifndef DUCKOS_SOURCE_ROOT
-#define DUCKOS_SOURCE_ROOT "."
+#ifndef DAK_SOURCE_ROOT
+#define DAK_SOURCE_ROOT "."
 #endif
 
 int main(int argc, char *argv[])
@@ -16,7 +16,7 @@ int main(int argc, char *argv[])
     QCoreApplication app(argc, argv);
     Q_UNUSED(app);
 
-    const QString root = QString::fromUtf8(DUCKOS_SOURCE_ROOT);
+    const QString root = QString::fromUtf8(DAK_SOURCE_ROOT);
     ApplicationCatalog catalog;
     QString error;
     if (!ApplicationCatalog::load(root, &catalog, &error)) {

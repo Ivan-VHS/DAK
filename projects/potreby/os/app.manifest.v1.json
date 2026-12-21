@@ -1,0 +1,12 @@
+{
+  "schema": "duck.game-module-manifest.v1",
+  "version": 1,
+  "app_id": "org.ivanhvs.potreby",
+  "display_name": "Potreby",
+  "module": {"runtime": "dak-game-host", "cmake_target": "dak_potreby_combat", "abi_major": 1, "abi_minor": 1},
+  "install": {"system_root": "%SYSTEM_APPS%/Potreby/", "user_data_root": "%USER_DATA%/Potreby/"},
+  "capabilities": ["controller.input", "render.snapshot", "audio.events"],
+  "file_associations": [{"extension": ".rpl", "operation": "replay.load"}],
+  "updates": {"container_format": "pak", "integrity": "sha256", "activation": "atomic-slot-switch", "rollback": true},
+  "scheduling": {"mode": "foreground-interactive-hint", "tick_rate_hz": 60, "elevate_privileges": false}
+}

@@ -1,11 +1,11 @@
 {
   "schema": "ivan-vhs.duckos-full-system-roadmap.v1",
   "version": 1,
-  "project": "DuckOS",
-  "updated": "2026-11-25",
+  "project": "Duck",
+  "updated": "2026-12-19",
   "baseline": {
     "branch": "main",
-    "commit": "e2fb3d1c3862da012552cb73055e1b8947c3cbaf",
+    "commit": "4b1e2047cd7cdff469b3c6df82656a5b7cdbedbc",
     "architecture": {
       "primary": "x86_64",
       "primary_vendors": [
@@ -31,11 +31,13 @@
       "number": 1,
       "title": "Physical and virtual memory",
       "maturity": "native_partially_verified",
-      "current_boundary": "Boot Info v1 memory-map validation and a monotonic 4 KiB frame allocator allocate and clear one early frame. No reusable free path, page tables, heap or process address spaces.",
+      "current_boundary": "The Limine Stage 1 path validates Boot Info v1, initializes the early 4 KiB frame allocator, clones and activates owned x86-64 page tables, protects kernel sections and verifies live map/protect/unmap operations. Per-process address spaces, demand paging, copy-on-write and SMP TLB shootdown are not implemented.",
       "current_evidence": [
         "foundation/boot_info.c",
         "foundation/frame_allocator.c",
-        "kernel/boot/entry.c"
+        "kernel/boot/entry.c",
+        "kernel/arch/x86_64/paging.c",
+        "kernel/arch/x86_64/virtual_memory.c"
       ],
       "verification": [
         "tests/test_boot_info.c",
@@ -56,13 +58,17 @@
       "number": 2,
       "title": "GDT, TSS, IDT, interrupt controllers, timers and scheduler",
       "maturity": "native_partially_verified",
-      "current_boundary": "Main has a 256-entry IDT and fatal handlers for CPU exceptions 0–31. External IRQs are disabled; owned GDT/TSS/IST, APIC/IOAPIC, timer routing and context-switch scheduler are not implemented.",
+      "current_boundary": "The active Limine Stage 1 installs an owned GDT/TSS with bootstrap RSP0 and IST stacks, loads exception IDT gates for vectors 0–31 and verifies the path in QEMU. External IRQs remain disabled; APIC/IOAPIC, timer routing, AP startup and a preemptive scheduler are not implemented. The separate cooperative kernel prototype is not part of this Limine Stage 1 execution path.",
       "current_evidence": [
+        "foundation/gdt_descriptor.c",
+        "kernel/arch/x86_64/gdt.c",
         "foundation/idt.c",
         "kernel/arch/x86_64/interrupts.c",
-        "kernel/arch/x86_64/exceptions.S"
+        "kernel/arch/x86_64/exceptions.S",
+        "kernel/boot/entry.c"
       ],
       "verification": [
+        "tests/test_gdt.c",
         "tests/test_idt.c",
         "boot/test-qemu.sh"
       ],
@@ -82,16 +88,16 @@
       "number": 3,
       "title": "Processes, threads, Ring 3 and DABI64",
       "maturity": "policy_only",
-      "current_boundary": "Reaper process, VM, IPC and scheduler policy modules exist; no native process creation, address-space switch, user-mode transition or syscall dispatcher is claimed.",
+      "current_boundary": "Reaper process, VM, IPC and scheduler policies are present under policy/specs; native Ring 3 process creation, per-process address-space switching, ELF loading, user-mode entry and a kernel DABI64 syscall dispatcher are not implemented. The separate kernel/src cooperative process/syscall prototype is not linked into the Limine Stage 1 image and is not user-mode isolation.",
       "current_evidence": [
-        "duckos/kernel/process.rpr",
-        "duckos/kernel/scheduler.rpr",
-        "duckos/kernel/vm.rpr",
-        "duckos/kernel/ipc.rpr"
+        "policy/specs/kernel/process.rpr",
+        "policy/specs/kernel/scheduler.rpr",
+        "policy/specs/kernel/vm.rpr",
+        "policy/specs/kernel/ipc.rpr"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -112,14 +118,14 @@
       "maturity": "policy_only",
       "current_boundary": "VFS/history/CRDT policy modules exist; there is no kernel-mounted persistent disk filesystem or reboot-persistent user session.",
       "current_evidence": [
-        "duckos/storage/vfs.rpr",
-        "duckos/storage/history.rpr",
-        "duckos/storage/crdt.rpr",
+        "policy/specs/storage/vfs.rpr",
+        "policy/specs/storage/history.rpr",
+        "policy/specs/storage/crdt.rpr",
         "docs/IMPLEMENTATION_STATUS.md"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -140,13 +146,13 @@
       "maturity": "policy_only",
       "current_boundary": "Driver ABI and resource-conflict policies exist; no native ACPI/PCI/USB enumeration, DMA isolation or driver loading is claimed.",
       "current_evidence": [
-        "duckos/drivers/abi.rpr",
-        "duckos/drivers/orchestrator.rpr",
+        "policy/specs/drivers/abi.rpr",
+        "policy/specs/drivers/orchestrator.rpr",
         "docs/ARCHITECTURE.md"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -165,15 +171,15 @@
       "number": 6,
       "title": "Freestanding Reaper Runtime and native services",
       "maturity": "host_only",
-      "current_boundary": "Reaper reference and partial native host tooling are federated separately; DuckOS Reaper policy contracts are not a freestanding runtime or kernel syscall dispatcher.",
+      "current_boundary": "Reaper reference and partial native host tooling are federated separately; Duck policy contracts are not a freestanding Reaper runtime or kernel syscall dispatcher. The Stage 1 kernel halts after boot validation and does not start PID 1.",
       "current_evidence": [
         "docs/REAPER_INTEGRATION.md",
-        "duckos/kernel/boot.rpr",
-        "contract_tests.rpr"
+        "policy/specs/kernel/boot.rpr",
+        "policy/tests/contract_tests.rpr"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "processes-ring3-dabi64",
@@ -192,16 +198,16 @@
       "number": 7,
       "title": "Native Duck Desktop, compositor and window system",
       "maturity": "host_only",
-      "current_boundary": "Mora is a host-browser shell. Reaper desktop policies and host-native UI prototypes do not provide a kernel-launched compositor or native DuckOS session.",
+      "current_boundary": "Mora has browser and host-native Qt surfaces, but no kernel-launched compositor, native Duck user session or DABI64 application launcher.",
       "current_evidence": [
-        "mora/index.html",
+        "ecosystem/mora/index.html",
         "docs/MORA_INTEGRATION.md",
-        "duckos/ui/desktop.rpr",
-        "duckos/graphics/compositor.rpr"
+        "policy/specs/ui/desktop.rpr",
+        "policy/specs/graphics/compositor.rpr"
       ],
       "verification": [
         "tests/test_desktop.py",
-        "tools/test_mora_browser.mjs"
+        "ecosystem/mora/tools/test_mora_browser.mjs"
       ],
       "depends_on": [
         "reaper-runtime-services",
@@ -223,14 +229,14 @@
       "maturity": "policy_only",
       "current_boundary": "Graphics/audio/network/platform Reaper modules are policy contracts, not GPU/audio/network drivers or power-management services.",
       "current_evidence": [
-        "duckos/graphics/compositor.rpr",
-        "duckos/audio/pipeline.rpr",
-        "duckos/network/stack.rpr",
-        "duckos/platform/targets.rpr"
+        "policy/specs/graphics/compositor.rpr",
+        "policy/specs/audio/pipeline.rpr",
+        "policy/specs/network/stack.rpr",
+        "policy/specs/platform/targets.rpr"
       ],
       "verification": [
-        "contract_tests.rpr",
-        "core_mvp_tests.rpr"
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
       ],
       "depends_on": [
         "memory-management",
@@ -252,15 +258,15 @@
       "maturity": "host_only",
       "current_boundary": "Package/catalogue, PE/ELF inspection, compatibility planning and BAV declarative contracts exist as host/policy foundations; no kernel-enforced package sandbox or endpoint scanner is claimed.",
       "current_evidence": [
-        "duckos/manifest.py",
-        "duckos/compat/bridge.py",
+        "tools/compat/duckos/manifest.py",
+        "tools/compat/duckos/compat/runtime.py",
         "docs/BAV_SECURITY_BUNDLE_V1.md",
         "catalogs/preinstalled-applications.v1.json"
       ],
       "verification": [
         "tests/test_manifest.py",
         "tests/test_windows_compat.py",
-        "contract_tests.rpr"
+        "policy/tests/contract_tests.rpr"
       ],
       "depends_on": [
         "reaper-runtime-services",
@@ -280,9 +286,9 @@
       "number": 10,
       "title": "Installer, Secure Boot, updates, recovery and rollback",
       "maturity": "host_only",
-      "current_boundary": "Release/deployment plans and archive/signature helpers exist, but the current ISO is not a disk installer, authenticated boot chain or A/B update system.",
+      "current_boundary": "Release/deployment plans and archive/signature helpers exist, but the current ISO is not a disk installer, authenticated boot chain or A/B update system. The deployment implementation is a host-side compatibility/tooling module.",
       "current_evidence": [
-        "duckos/deployment.py",
+        "tools/compat/duckos/deployment.py",
         "docs/DEPLOYMENT.md",
         "docs/BOOTABLE_IMAGE.md",
         "schemas/deployment-plan.v1.schema.json"

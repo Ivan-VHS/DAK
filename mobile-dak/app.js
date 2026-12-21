@@ -24,7 +24,7 @@ nav.forEach(n=>n.addEventListener("click",()=>screen(n.dataset.screen)));
 document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
 document.querySelector("#all-apps").addEventListener("click",()=>screen("apps"));
 document.querySelector("#back").addEventListener("click",()=>screen("apps"));
-document.querySelector("#app-search").addEventListener("input",e=>renderApps(e.target.value));
+document.querySelector("#app-search").addEventListener("input",event=>renderApps(event.target.value));
 document.querySelector("#profile").addEventListener("click",()=>showToast("DAK ANTHEM · local preview"));
 document.querySelector("#theme-toggle").addEventListener("click",e=>{const b=e.currentTarget,light=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(light));document.documentElement.dataset.theme=light?"light":"dark";showToast(light?"Light appearance enabled":"Noir appearance enabled")});
 function updateClock(){document.querySelector("#clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
