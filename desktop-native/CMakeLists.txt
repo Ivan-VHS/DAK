@@ -17,17 +17,14 @@ add_subdirectory(
     "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
 )
 
-add_library(dak-mora-layout-contract STATIC
-    ../foundation/mora_layout_contract.c
-    ../foundation/mora_layout_contract.h
+add_library(dak-blackline-profiles STATIC
+    ../foundation/blackline_desktop_profiles.c
 )
-target_include_directories(dak-mora-layout-contract PUBLIC
+target_include_directories(dak-blackline-profiles PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
-if(MSVC)
-    target_compile_options(dak-mora-layout-contract PRIVATE /W4)
-else()
-    target_compile_options(dak-mora-layout-contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+if(NOT MSVC)
+    target_link_libraries(dak-blackline-profiles PUBLIC m)
 endif()
 
 add_library(reaper-dabi64-host-abi STATIC
@@ -154,12 +151,18 @@ add_executable(duckos-desktop WIN32
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
+    src/blackline_shell.cpp
+    src/blackline_shell.hpp
+    src/blackline_shell_helpers.hpp
+    src/blackline_shell_pages.cpp
+    src/blackline_shell_modules.cpp
+    src/blackline_shell_services.cpp
     src/native_apps.cpp
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-mora-layout-contract Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-blackline-profiles Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -174,9 +177,9 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-mora-layout-contract-tests ../tests/test_mora_layout_contract.c)
-    target_link_libraries(dak-mora-layout-contract-tests PRIVATE dak-mora-layout-contract)
-    add_test(NAME mora-calm-layout-contract COMMAND dak-mora-layout-contract-tests)
+    add_executable(dak-blackline-profile-tests tests/test_blackline_desktop_profiles.c)
+    target_link_libraries(dak-blackline-profile-tests PRIVATE dak-blackline-profiles)
+    add_test(NAME blackline-profile-contract COMMAND dak-blackline-profile-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
