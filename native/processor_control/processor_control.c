@@ -85,8 +85,10 @@ DakProcessorStatus dak_processor_select_next(
      * gives deterministic round-robin fairness instead of letting a distant
      * deadline starve peers of the same priority. */
     int32_t best_priority = INT32_MIN;
-    uint64_t next_id = UINT64_MAX;
-    uint64_t wrap_id = UINT64_MAX;
+    uint64_t best_deadline = UINT64_MAX;
+    uint64_t best_id_after = UINT64_MAX;
+    uint64_t best_id_wrap = UINT64_MAX;
+    const int deadline_ordering = after_thread_id == 0U;
 
     for (size_t index = 0U; index < thread_count; ++index) {
         const DakProcessorThread *thread = &threads[index];
@@ -94,14 +96,19 @@ DakProcessorStatus dak_processor_select_next(
             thread->state != REAPER_THREAD_READY ||
             !dak_processor_affinity_contains(thread->affinity_mask, cpu_id)) {
             continue;
-        }
 
-        if (thread->priority > best_priority) {
+        const uint64_t deadline = effective_deadline(thread->deadline_ns);
+        if (thread->priority > best_priority ||
+            (deadline_ordering && thread->priority == best_priority &&
+             deadline < best_deadline)) {
+            selected = SIZE_MAX;
             best_priority = thread->priority;
-            next_id = UINT64_MAX;
-            wrap_id = UINT64_MAX;
+            best_deadline = deadline;
+            best_id_after = UINT64_MAX;
+            best_id_wrap = UINT64_MAX;
         }
-        if (thread->priority != best_priority) continue;
+        if (thread->priority != best_priority ||
+            (deadline_ordering && deadline != best_deadline)) continue;
 
         if (thread->thread_id > after_thread_id) {
             if (thread->thread_id < next_id) next_id = thread->thread_id;
