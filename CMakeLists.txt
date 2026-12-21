@@ -175,10 +175,12 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
-# Pure C11 NOO LAN admission policy; native enforcement is owned by the kernel network provider.
-add_library(dak_noo_lan_policy STATIC
-    foundation/noo_lan_policy.c
-    foundation/noo_lan_policy.h
+# Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
+add_library(dak_capability_ledger STATIC
+    kernel/core/capability_ledger.c
+    kernel/core/capability_ledger.h
+    kernel/core/effect_policy.c
+    kernel/core/effect_policy.h
 )
 target_include_directories(dak_noo_lan_policy PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
@@ -834,6 +836,20 @@ if(BUILD_TESTING)
         target_link_options(dak_noo_lan_policy_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-noo-lan-policy COMMAND dak_noo_lan_policy_tests)
+
+    add_executable(dak_effect_policy_tests tests/test_effect_policy.c)
+    target_link_libraries(dak_effect_policy_tests PRIVATE dak_capability_ledger)
+    set_target_properties(dak_effect_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_effect_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_effect_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-effect-capability-enforcement COMMAND dak_effect_policy_tests)
 
     add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
     target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
