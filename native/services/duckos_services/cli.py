@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 from typing import Any
 
 from .common import ServiceError
 from .gloverty import audit_palette
+from .identity import dispatch as dispatch_identity
 from .news import NewsService, serve_api
 from .kavun import compute_layout
 from .unify import PROFILES, DuckOSHub
+from .kvstore import KeyValueStore, parse_size, serve_kv
 
 
 def _print(value: Any) -> None:
@@ -29,6 +32,16 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("status", help="show subsystem availability")
+
+    identity = commands.add_parser(
+        "identity",
+        help="manage the shared DuckID provider identity",
+    )
+    identity.add_argument(
+        "identity_args",
+        nargs=argparse.REMAINDER,
+        help="DuckID arguments, e.g. status, whoami github, or configure github-app",
+    )
 
     audio = commands.add_parser("audio", help="inspect and manage PipeWire links")
     audio_commands = audio.add_subparsers(dest="audio_command", required=True)
@@ -94,6 +107,25 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8765)
 
+    kv = commands.add_parser("kv", help="run the DAK-KV RESP2 storage service")
+    kv_commands = kv.add_subparsers(dest="kv_command", required=True)
+    kv_serve = kv_commands.add_parser("serve", help="start the local RESP2 server")
+    kv_serve.add_argument("--host", default="127.0.0.1")
+    kv_serve.add_argument("--port", type=int, default=6379)
+    kv_serve.add_argument("--maxmemory", default="256MiB")
+    kv_serve.add_argument(
+        "--eviction-policy",
+        choices=tuple(sorted(KeyValueStore.POLICIES)),
+        default="noeviction",
+    )
+    kv_serve.add_argument(
+        "--durability", choices=("always", "everysec", "no"), default="everysec"
+    )
+    kv_serve.add_argument("--max-clients", type=int, default=256)
+    kv_serve.add_argument("--password-env", default="DAK_KV_PASSWORD")
+    kv_commands.add_parser("status", help="inspect local store and recovery state")
+    kv_commands.add_parser("save", help="write an atomic state snapshot")
+
     return parser
 
 
@@ -102,6 +134,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "identity":
+            return dispatch_identity(args.identity_args)
+
         if args.command == "news":
             news_service = NewsService(args.state_dir)
             if args.news_command == "status":
@@ -110,6 +145,32 @@ def main(argv: list[str] | None = None) -> int:
                 _print(news_service.refresh())
             else:
                 serve_api(news_service, args.host, args.port)
+            return 0
+
+        if args.command == "kv":
+            if args.kv_command == "serve":
+                store = KeyValueStore(
+                    args.state_dir / "kv",
+                    maxmemory=parse_size(args.maxmemory),
+                    eviction_policy=args.eviction_policy,
+                    durability=args.durability,
+                )
+                try:
+                    serve_kv(
+                        store,
+                        host=args.host,
+                        port=args.port,
+                        password=os.environ.get(args.password_env),
+                        max_clients=args.max_clients,
+                    )
+                finally:
+                    store.close()
+            else:
+                store = KeyValueStore(args.state_dir / "kv")
+                try:
+                    _print(store.status() if args.kv_command == "status" else store.save_snapshot())
+                finally:
+                    store.close()
             return 0
 
         if args.command == "theme":
