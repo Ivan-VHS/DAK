@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "supabase/**"
+      - "ecosystem/portal/supabase/**"
       - ".github/workflows/supabase-cloud-contract.yml"
   pull_request:
     paths:
       - "supabase/**"
+      - "ecosystem/portal/supabase/**"
       - ".github/workflows/supabase-cloud-contract.yml"
       - "federation/ecosystem-cloud.v1.json"
       - "schemas/ivan-vhs.ecosystem-cloud.v1.schema.json"

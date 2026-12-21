@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/digital-necropolis-archive.v1.schema.json",
+  "title": "Digital Necropolis Archive Manifest v1",
+  "description": "Provenance, directive and preservation metadata for authorized digital remains. Not a brain-state or consciousness-continuity record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "archive_id",
+    "lifecycle_state",
+    "directive",
+    "assets",
+    "preservation",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "digital-necropolis-archive.v1"
+    },
+    "archive_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "subject_reference": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Pseudonymous reference only; no direct identity fields."
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "directive_verified",
+        "ingesting",
+        "preserved",
+        "active_read_only",
+        "restricted",
+        "disputed",
+        "suspended",
+        "erased"
+      ]
+    },
+    "directive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "directive_id",
+        "version",
+        "status",
+        "permitted_purposes",
+        "prohibited_purposes",
+        "steward_reference"
+      ],
+      "properties": {
+        "directive_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_provided",
+            "draft",
+            "verified",
+            "disputed",
+            "revoked",
+            "expired",
+            "legally_held"
+          ]
+        },
+        "permitted_purposes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "prohibited_purposes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "permitted_modalities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "archive",
+              "text_persona",
+              "synthetic_voice",
+              "synthetic_image",
+              "synthetic_video",
+              "research_only"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "steward_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "executor_reference": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revocation_status": {
+          "type": "string",
+          "enum": [
+            "not_revoked",
+            "pending",
+            "revoked",
+            "unknown"
+          ]
+        },
+        "third_party_data_reviewed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "asset_type",
+          "source_format",
+          "ingest_method",
+          "integrity",
+          "rights_state",
+          "provenance"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "asset_type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "audio",
+              "video",
+              "document_scan",
+              "dataset",
+              "metadata",
+              "model_derivative",
+              "other"
+            ]
+          },
+          "source_format": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "preservation_format": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "ingest_method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "time_period": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "derivative_of": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "integrity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "algorithm",
+              "digest",
+              "status"
+            ],
+            "properties": {
+              "algorithm": {
+                "type": "string",
+                "enum": [
+                  "sha256",
+                  "sha384",
+                  "sha512"
+                ]
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[A-Fa-f0-9]+$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "mismatch",
+                  "not_checked",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "rights_state": {
+            "type": "string",
+            "enum": [
+              "authorized",
+              "restricted",
+              "third_party_review",
+              "disputed",
+              "unknown",
+              "excluded"
+            ]
+          },
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_reference",
+              "transformation_history"
+            ],
+            "properties": {
+              "source_reference": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "creator_reference": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "transformation_history": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              },
+              "capture_confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "storage_copy_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "uniqueItems": true
+          },
+          "retention_class": {
+            "type": "string",
+            "enum": [
+              "preserve",
+              "review",
+              "expire",
+              "legal_hold",
+              "pending_directive"
+            ]
+          }
+        }
+      }
+    },
+    "preservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixity_policy_id",
+        "last_verified_at",
+        "replica_count",
+        "restore_test_state"
+      ],
+      "properties": {
+        "fixity_policy_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "last_verified_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "replica_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "independent_failure_domains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "restore_test_state": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "not_run",
+            "unknown"
+          ]
+        },
+        "next_migration_review_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "persona_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "model_class": {
+          "type": "string",
+          "enum": [
+            "memorial_retrieval",
+            "persona_approximation",
+            "whole_brain_emulation_research"
+          ]
+        },
+        "continuity_claim": {
+          "const": "not_claimed"
+        },
+        "disclosure_required": {
+          "const": true
+        },
+        "source_asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recorded_by",
+        "created_at",
+        "record_version"
+      ],
+      "properties": {
+        "recorded_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "record_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}
