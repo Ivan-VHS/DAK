@@ -354,7 +354,7 @@ void DesktopWindow::openApplication(const QString &id)
 
 void DesktopWindow::openInnovationHub()
 {
-    if (!innovationHub_) innovationHub_ = new MoraInnovationHub(this);
+    if (!innovationHub_) innovationHub_ = new MoraInnovationHub(this, continuumStore_, catalog_.rootPath());
     innovationHub_->showNormal();
     innovationHub_->raise();
     innovationHub_->activateWindow();
