@@ -1,11 +1,14 @@
 #include "chrono_vault.hpp"
 
 #include <QCoreApplication>
-#include <QDir>
 #include <QFile>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QUuid>
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cstdio>
 
@@ -28,7 +31,7 @@ int main(int argc, char **argv)
 #endif
     QCoreApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("DAK"));
-    QCoreApplication::setApplicationName(QStringLiteral("MoraChronoVaultContractTests"));
+    QCoreApplication::setApplicationName(QStringLiteral("MoraChronoVaultContractTests-") + QUuid::createUuid().toString(QUuid::WithoutBraces));
     QStandardPaths::setTestModeEnabled(true);
 
     QString error;
