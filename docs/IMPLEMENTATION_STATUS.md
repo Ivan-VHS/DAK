@@ -1,16 +1,32 @@
+# DAK-KV RESP2 storage service v1 — 2026-12-09
+
+- [x] Added a host user-space RESP2 daemon under the existing native services package; default endpoint is loopback 127.0.0.1:6379.
+- [x] Implemented String, Hash, List, Set and ZSet value types with a bounded command surface, lazy/active TTL expiration and sampled maxmemory eviction policies.
+- [x] Added CRC32-framed write-ahead logging, snapshot checksums, atomic snapshot replacement and recovery that truncates incomplete/corrupt WAL tails.
+- [x] Added bounded RESP request/response sizes, connection count and idle timeout; non-loopback binding requires a shared password from an environment variable.
+- [x] Registered kv serve, kv status, and kv save in the native service CLI and exposed DAK-KV metadata through the Unify service registry.
+- [x] Added focused tests for data types, TTL, memory limits, WAL recovery, snapshots and RESP2 framing.
+- [ ] Run make -C native services-test and the complete native/root CI lanes on this branch; source addition is not passing test evidence.
+- [ ] Add native TLS/mTLS, per-user ACLs, RESP3, Streams/consumer groups, replication backlog, quorum failover and split-brain fencing.
+- [ ] Replace the Python reference runtime with a qualified C11 shared-nothing/sharded event-loop backend before making low-latency or high-throughput claims.
+- [ ] Connect process supervision and authenticated IPC after the DAK process, syscall and service lifecycle providers are implemented.
+
+**Maturity:** integrated host user-space service, not a kernel service and not a complete Redis/Valkey replacement. Replication, cluster management, Lua, Pub/Sub delivery guarantees and the omitted commands are not claimed.
+
 # DAK implementation status
 
-## Kavun Visual Web Search v1 — 2026-12-07
+## MORA native kernel scene v1 — 2026-12-07
 
-- [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
-- [x] Added a 4 MiB prepared-image limit, eight-result cap, HTTPS-only result validation, duplicate elimination and visual-match-first ordering.
-- [x] Added CTest coverage for consent, request encoding, capacity reporting, ABI and format rejection, result ordering, URL filtering, Unicode labels and malformed/no-result responses.
-- [x] Registered the C11 library and its tests in the root CMake build.
-- [ ] Obtain a passing DAK CMake/CTest and repository-quality run for this branch.
-- [ ] Implement Kavun's native photo viewer and the floating visual-match card.
-- [ ] Connect an asynchronous HTTPS adapter, DAK credential-vault access and a hardened remote-thumbnail loader.
+- [x] Added a freestanding C11 MORA renderer under `kernel/graphics`; no Qt, WebView, browser engine, heap allocation or host GUI API is used by the renderer.
+- [x] Added a bounded ARGB8888 render contract with 640×480 minimum, 1280×720 maximum, 2048-pixel stride cap, explicit capacity validation, address-overflow checks and untouched row padding.
+- [x] Added a warm linen/espresso desktop composition: persistent top bar, navigation rail, central workspace, compact Orbit context panel and dock; centered on wider scanout modes.
+- [x] Wired the renderer into the Stage 1 framebuffer surface initialized by the boot-console integration branch. The existing text console remains available as a framebuffer fallback for smaller modes and as a serial diagnostic fallback.
+- [x] Added the renderer to the freestanding ISO object graph and the root CMake/CTest graph.
+- [x] Added host contract tests for full/compact layouts, palette output, stride padding, invalid geometry, short buffers and failure atomicity.
+- [ ] Confirm the new renderer and updated BIOS/UEFI Stage 1 image pass strict-C, CMake/CTest and QEMU CI on this branch before calling the slice verified.
+- [ ] Continue from boot presentation to owned page-backed surfaces, user address spaces, process generations, DABI64 window/surface capabilities, input routing, scheduler-driven presentation and a real user-mode MORA session.
 
-**Maturity:** partial host-side contract. No user-visible photo-search overlay, live network request or credential integration is shipped by this change.
+**Maturity:** native kernel-rendered MORA boot scene. This does not yet provide an interactive desktop, process-backed windows, pointer/keyboard input, application launch, user workspaces, GPU acceleration or a persistent user session. Stage 1 still halts after boot diagnostics.
 
 ## DAK Gaming Experience 133 — 2026-12-05
 
@@ -271,3 +287,18 @@ The existing implemented/partial boundary list above remains authoritative. This
 - [ ] Ring-3 isolation, AP startup, preemptive SMP scheduling, full virtual memory, VFS, network stack and native device drivers remain unimplemented.
 
 The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.
+
+
+## ClipVault Reaper-native subsystem — 2026-12-14
+
+- [x] Added Reaper .rpr kernel policy for bounded entries, profile ownership, generation checks, revisions, pinning, tombstones and deterministic unpinned-entry eviction.
+- [x] Added Reaper .rpr storage protocol for payload/prepare/commit flush ordering, append-journal validation, crash-recovery replay, checkpoint retention, quiescent compaction and safe tombstone reclamation.
+- [x] Added Reaper .rpr DABI64/IPC admission for trusted kernel-derived caller context, capabilities, sequence freshness, idempotent retries, bounded mailboxes and explicit backpressure.
+- [x] Added a Reaper .rpr MORA client/view-model contract for explicit text import, search, copy/pin/delete action mapping, draft preservation and disabled automatic clipboard capture.
+- [x] Added 512-entry / 16 KiB-per-entry / 8 MiB live-payload policy limits and reference/VM load-conformance fixtures.
+- [x] Added a dedicated GitHub Actions workflow that checks and runs the Reaper sources on both the reference runtime and Reaper VM.
+- [ ] Reaper native AOT does not yet compile the collection/module/effect features used by these contracts or emit a kernel ELF object; the current active kernel does not execute these .rpr modules.
+- [ ] Writable block-device and filesystem drivers, durable kernel VFS integration, real DABI64 syscall/IPC transport, authenticated process handles and MORA host renderer binding are not implemented by this Reaper-only increment.
+- [ ] Run the dedicated ClipVault Reaper contracts workflow and require both reference-runtime and VM results before merging.
+
+**Evidence boundary:** these are executable Reaper reference/VM policy contracts and deterministic test fixtures. They specify what the future kernel, storage adapter and MORA host must enforce; they do not claim that data is already being written to physical media or that the current boot kernel provides a running ClipVault service. See [ClipVault v1](CLIPVAULT_V1.md).

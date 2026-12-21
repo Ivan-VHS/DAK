@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+/* Legacy default used by dakos_frame_allocator_init(); x86-64 Stage-1 profile. */
 #define DAK_FRAME_PAGE_SIZE 4096u
 #define DAK_FRAME_ALLOCATOR_MAX_RANGES (DAK_BOOT_MAX_MEMORY_REGIONS * 2u)
 #define DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS (DAK_BOOT_MAX_MEMORY_REGIONS * 4u)
@@ -37,6 +38,7 @@ typedef struct dakos_frame_allocator {
     uint64_t allocated_pages;
     uint64_t reserved_pages;
     uint64_t managed_pages;
+    uint64_t page_size;
     dakos_frame_range ranges[DAK_FRAME_ALLOCATOR_MAX_RANGES];
     dakos_frame_allocation allocations[DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS];
 } dakos_frame_allocator;
@@ -74,6 +76,19 @@ dakos_frame_allocator_status dakos_frame_allocator_init(
     uint32_t region_count,
     uint64_t min_address
 );
+/*
+ * Architecture-aware initializer. page_size must be a non-zero power of two
+ * reported as usable by the selected architecture/platform profile. The
+ * allocator does not bake a page-size ceiling into its arithmetic. The legacy
+ * initializer above remains a 4 KiB wrapper for the current x86-64 boot path.
+ */
+dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
+    dakos_frame_allocator *allocator,
+    const dakos_memory_region *regions,
+    uint32_t region_count,
+    uint64_t min_address,
+    uint64_t page_size
+);
 
 /* Exact conservation: free + allocated + reserved == managed. */
 int dakos_frame_allocator_accounting_valid(
@@ -83,7 +98,7 @@ int duckos_frame_allocator_accounting_valid(
     const dakos_frame_allocator *allocator
 );
 
-/* Returns one aligned 4 KiB physical page. */
+/* Returns one physical page aligned to allocator->page_size. */
 dakos_frame_allocator_status dakos_frame_allocator_allocate(
     dakos_frame_allocator *allocator,
     uint64_t *physical_address

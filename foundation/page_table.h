@@ -55,10 +55,14 @@ typedef struct duckos_page_table_space {
     uint8_t supports_nx;
     uint8_t active;
     uint8_t reserved;
+    /* Root entries borrowed from the immutable supervisor kernel map. */
+    uint64_t borrowed_root_entries[DUCKOS_PAGE_TABLE_ENTRIES / 64u];
     duckos_page_table_ops ops;
 } duckos_page_table_space;
 
-/* Four-level, 48-bit canonical x86_64 address-space operations. */
+/* Four-level, 48-bit canonical x86_64 hardware page-table operations.
+ * DAK's 128-level logical address descriptor is defined in
+ * dak_address_fabric.h and is not a CPU hardware page-table depth. */
 int duckos_page_table_is_canonical(uint64_t virtual_address);
 
 /* Create an empty PML4 or clone the currently active hierarchy into owned pages. */
@@ -75,6 +79,24 @@ duckos_page_table_status duckos_page_table_clone(
     uint8_t physical_address_bits,
     int supports_nx,
     const duckos_page_table_ops *ops
+);
+
+/* Copy the PML4 root and borrow supervisor-only kernel subtrees. Child-root
+ * map/protect/unmap calls cannot mutate borrowed branches. Reject templates
+ * with user-accessible root entries: copying PTE metadata alone would still
+ * alias the same data frames. Shared pages remain owned by the kernel root. */
+duckos_page_table_status duckos_page_table_clone_kernel_shared(
+    duckos_page_table_space *space,
+    uint64_t source_root_physical,
+    uint8_t physical_address_bits,
+    int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+/* True only when the PML4 slot used by virtual_address is currently empty. */
+int duckos_page_table_root_slot_available(
+    const duckos_page_table_space *space,
+    uint64_t virtual_address
 );
 
 /* Release owned page-table pages only after the space is inactive. This is a no-op while active != 0; mapped data frames are never released. */
