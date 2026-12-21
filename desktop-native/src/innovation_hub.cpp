@@ -8,6 +8,7 @@
 
 #include <QApplication>
 #include <QCheckBox>
+#include <QCloseEvent>
 #include <QClipboard>
 #include <QComboBox>
 #include <QDateTime>
@@ -47,7 +48,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <functional>
 #include <vector>
 #include <cstdint>
 #include <new>
@@ -176,6 +176,14 @@ MoraInnovationHub::MoraInnovationHub(QWidget *parent, dak_global_state_store *co
     updateFocusClock();
 }
 
+void MoraInnovationHub::closeEvent(QCloseEvent *event)
+{
+    stopSandboxProcess();
+    if (swarmService_) swarmService_->stopListening();
+    if (swarmListenButton_) swarmListenButton_->setText(QStringLiteral("Открыть порт (mTLS)"));
+    QDialog::closeEvent(event);
+}
+
 MoraInnovationHub::~MoraInnovationHub()
 {
     stopSandboxProcess();
@@ -191,7 +199,7 @@ void MoraInnovationHub::buildUi()
     auto *title = new QLabel(QStringLiteral("MORA  /  INNOVATION HUB"), this);
     title->setObjectName(QStringLiteral("hero"));
     auto *close = new QPushButton(QStringLiteral("Закрыть"), this);
-    connect(close, &QPushButton::clicked, this, [this] { hide(); });
+    connect(close, &QPushButton::clicked, this, [this] { close(); });
     top->addWidget(title, 1);
     top->addWidget(close);
     root->addLayout(top);
