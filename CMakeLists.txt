@@ -401,37 +401,22 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-# DAK-owned native execution, synchronization and deterministic compute primitives.
-add_library(dak_execution_fabric STATIC
-    native/reaper/src/execution_fabric.c
-)
-target_include_directories(dak_execution_fabric PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
-set_target_properties(dak_execution_fabric PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-if(MSVC)
-    target_compile_options(dak_execution_fabric PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_execution_fabric PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-# Bounded classical state-vector simulator. This is not a hardware quantum backend.
-add_library(dak_quantum_simulator STATIC
-    native/reaper/src/quantum_simulator.c
-)
-target_include_directories(dak_quantum_simulator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
-set_target_properties(dak_quantum_simulator PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-if(MSVC)
-    target_compile_options(dak_quantum_simulator PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_quantum_simulator PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
+# Bounded host-side CPU neural operators. This library is deliberately not
+# linked into the freestanding kernel image.
+add_library(dak_neuro_runtime STATIC native/reaper/src/neuro_runtime.c)
+target_include_directories(dak_neuro_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_neuro_runtime PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(UNIX)
-    target_link_libraries(dak_quantum_simulator PUBLIC m)
+    target_link_libraries(dak_neuro_runtime PUBLIC m)
 endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_execution_fabric PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_execution_fabric INTERFACE -fsanitize=address,undefined)
-    target_compile_options(dak_quantum_simulator PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_quantum_simulator INTERFACE -fsanitize=address,undefined)
+if(MSVC)
+    target_compile_options(dak_neuro_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_neuro_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+    target_compile_options(dak_neuro_runtime PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_neuro_runtime INTERFACE -fsanitize=address,undefined)
 endif()
 
 
@@ -1110,28 +1095,27 @@ if(BUILD_TESTING)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
 
-    add_executable(dak_execution_fabric_tests native/reaper/tests/test_execution_fabric.c)
-    target_link_libraries(dak_execution_fabric_tests PRIVATE dak_execution_fabric)
-    set_target_properties(dak_execution_fabric_tests PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    add_executable(dak_neuro_runtime_tests native/reaper/tests/test_neuro_runtime.c)
+    target_link_libraries(dak_neuro_runtime_tests PRIVATE dak_neuro_runtime)
+    set_target_properties(dak_neuro_runtime_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
     if(MSVC)
-        target_compile_options(dak_execution_fabric_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_neuro_runtime_tests PRIVATE /W4 /sdl /UNDEBUG)
     else()
-        target_compile_options(dak_execution_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        target_compile_options(dak_neuro_runtime_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+        )
     endif()
-    if(UNIX)
-        target_link_libraries(dak_execution_fabric_tests PRIVATE m)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        target_compile_options(dak_neuro_runtime_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_neuro_runtime_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-execution-fabric-contracts COMMAND dak_execution_fabric_tests)
-
-    add_executable(dak_quantum_simulator_tests native/reaper/tests/test_quantum_simulator.c)
-    target_link_libraries(dak_quantum_simulator_tests PRIVATE dak_quantum_simulator)
-    set_target_properties(dak_quantum_simulator_tests PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-    if(MSVC)
-        target_compile_options(dak_quantum_simulator_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_quantum_simulator_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME dak-quantum-simulator-contracts COMMAND dak_quantum_simulator_tests)
+    add_test(NAME dak-neuro-runtime-contracts COMMAND dak_neuro_runtime_tests)
 
     add_executable(dak_event_journal_tests tests/test_event_journal.c)
     target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
