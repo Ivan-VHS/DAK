@@ -1,0 +1,45 @@
+name: DAK Mobile OS policy core
+
+on:
+  push:
+    branches: [main, "feat/**", "work/**"]
+    paths:
+      - "mobile-os/**"
+      - ".github/workflows/dak-mobile-os-policy.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "mobile-os/**"
+      - ".github/workflows/dak-mobile-os-policy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-mobile-os-policy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-policy:
+    name: C11 policy contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure strict C11 policy core
+        run: cmake -S mobile-os/native -B build/dak-mobile-policy -DDAK_MOBILE_POLICY_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build policy library and regression tests
+        run: cmake --build build/dak-mobile-policy --parallel 2
+      - name: Run policy contract tests
+        run: ctest --test-dir build/dak-mobile-policy --output-on-failure
+      - name: Validate mobile system and task contracts
+        run: |
+          jq empty mobile-os/contracts/mobile-system.v1.json
+          jq empty .vhs/tasks/dak-mobile-os-foundation-v1.json
+      - name: Configure sanitizer build
+        run: cmake -S mobile-os/native -B build/dak-mobile-policy-sanitize -DDAK_MOBILE_POLICY_BUILD_TESTS=ON -DDAK_MOBILE_POLICY_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build and run ASan/UBSan tests
+        run: |
+          cmake --build build/dak-mobile-policy-sanitize --parallel 2
+          ctest --test-dir build/dak-mobile-policy-sanitize --output-on-failure
