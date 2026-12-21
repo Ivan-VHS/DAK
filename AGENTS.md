@@ -103,15 +103,9 @@ Use the [VHS AutoForge Ecosystem Hardening Standard](https://github.com/Ivan-VHS
 - Extend existing boot, ABI, kernel and target workflows rather than adding a duplicate generic quality workflow.
 - State the exact firmware, architecture, image and test path behind every boot or hardware claim.
 
-## Ivan-VHS implementation and documentation standard
 
-Read `IVAN_VHS_ENGINEERING_STANDARD.md` before making substantial changes in this repository.
+## Reciprocal repository-language evolution v1 (mandatory)
 
-- Keep the repository's own language, architecture and interface contracts. Do not force a shared stack or generic framework onto the project.
-- Prefer direct, readable, idiomatic code; short functions; early validation; explicit resource and permission boundaries; and comments that explain intent.
-- Work in bounded vertical slices. Record acceptance criteria, affected paths, dependencies, build/test commands and known limits before expanding scope.
-- Keep active work limited to one verifiable stage. Track later ideas separately as Now / Next / Later; do not turn every idea into an immediate dependency.
-- Update tests, manifests, examples and documentation together when behavior or public contracts change.
-- Documentation must reflect the current source. Separate implemented, tested, planned and unsupported behavior; never claim a feature is complete without evidence.
-- Give direct, reasoned feedback. State technical risks and failed checks plainly; do not replace verification with agreement or promotional language.
-- Use Ivan-VHS as author/maintainer identity only for work actually owned or maintained by Ivan-VHS. Preserve third-party credits, licenses and contribution history.
+Apply [the local reciprocal-evolution profile](docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md), the machine-readable policy at `.vhs/reciprocal-evolution.v1.json`, and the canonical [Reaper standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md) for every non-trivial task.
+
+Assess both directions: repository capabilities that should enrich the owning language, and mature language capabilities that should enrich this repository. Distill by purpose, ownership, maturity, compatibility and evidence; never copy blindly or duplicate ownership. When a missing language capability blocks safe native implementation, evolve that language in the same task where feasible, add native positive/negative/boundary tests, then use it. Record concrete no-transfer reasons. Preserve local language maturity, APIs, ABI, formats, provenance, resource bounds and security boundaries. Never claim compilation, execution, parity or hardware support without fresh evidence.
