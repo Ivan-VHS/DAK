@@ -5,9 +5,14 @@
 #include "idt.h"
 #include "frame_allocator.h"
 #include "invariants.h"
+#include "capability_ledger.h"
+#include "event_journal.h"
 #include "limine.h"
 #include "interrupts.h"
 #include "../graphics/framebuffer_compositor.h"
+#include "../console/text_console.h"
+#include "../console/framebuffer_console.h"
+#include "../graphics/mora_kernel_shell.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
 #include "../../foundation/rule_epoch.h"
@@ -15,6 +20,21 @@
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
+#define DAK_BOOT_AUDIT_RECORDS 32u
+#define DAK_BOOT_AUDIT_SUBSYSTEM 1u
+
+enum {
+    DAK_BOOT_EVENT_JOURNAL_READY = 1u,
+    DAK_BOOT_EVENT_LEDGER_READY = 2u,
+    DAK_BOOT_EVENT_GDT_READY = 3u,
+    DAK_BOOT_EVENT_IDT_READY = 4u,
+    DAK_BOOT_EVENT_INFO_VALIDATED = 5u,
+    DAK_BOOT_EVENT_MEMORY_READY = 6u,
+    DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
+    DAK_BOOT_EVENT_PAGING_READY = 8u,
+    DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_FAILURE = 255u
+};
 
 extern unsigned char __kernel_start[];
 extern unsigned char __kernel_end[];
@@ -87,6 +107,13 @@ static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
 
+/* Boot-only state: interrupts remain disabled and all storage is static. */
+static dak_event_journal boot_audit_journal;
+static dak_event_record boot_audit_storage[DAK_BOOT_AUDIT_RECORDS];
+static dak_capability_ledger boot_capabilities;
+static uint64_t boot_audit_tick;
+static int boot_audit_ready;
+
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
 static uint32_t boot_surface_pixels[BOOT_SURFACE_MAX_WIDTH * BOOT_SURFACE_MAX_HEIGHT];
@@ -94,6 +121,9 @@ static duckos_framebuffer_compositor boot_compositor;
 static uint32_t boot_surface_width;
 static uint32_t boot_surface_height;
 static int boot_surface_initialized;
+static int boot_mora_scene_rendered;
+static duckos_framebuffer_surface boot_surfaces[1];
+static dak_text_console boot_text_console;
 
 static inline void port_out8(uint16_t port, uint8_t value) {
     __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
@@ -226,46 +256,207 @@ static void draw_text(
     }
 }
 
-static void draw_centered(
-    uint64_t y,
-    const char *text,
-    uint64_t scale,
-    uint8_t r,
-    uint8_t g,
-    uint8_t b
-) {
-    if (boot_surface_width == 0u || text == NULL) return;
-    size_t length = 0u;
-    while (text[length] != '\0') ++length;
-    const uint64_t width = (uint64_t)length * 6u * scale;
-    const uint64_t x = boot_surface_width > width ?
-        (boot_surface_width - width) / 2u : 8u;
-    draw_text(x, y, text, scale, r, g, b);
-}
-
 static int present_boot_surface(void) {
     return duckos_framebuffer_compositor_present(&boot_compositor) ==
            DUCKOS_FRAMEBUFFER_OK;
 }
 
-static void draw_boot_screen(void) {
-    struct limine_framebuffer *fb = active_framebuffer;
-    draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
-    draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
-    draw_text(28u, 29u, "DAK OS", 4u, 7u, 7u, 7u);
-
-    const uint64_t body_y = boot_surface_height > 140u ?
-        boot_surface_height / 2u - 70u : 8u;
-    draw_centered(body_y, "NATIVE MEMORY READY", 3u, 255u, 215u, 0u);
-    draw_centered(body_y + 70u, "MEMORY MAP VALIDATED", 2u, 90u, 220u, 120u);
-    draw_centered(body_y + 112u, "FRAME ALLOCATOR READY", 2u, 255u, 215u, 0u);
-    if (boot_surface_width > 64u && boot_surface_height > 45u) {
-        draw_rect(32u, boot_surface_height - 42u,
-                  boot_surface_width - 64u, 3u, 255u, 215u, 0u);
+static int boot_console_write(const char *text) {
+    size_t length = 0u;
+    if (text == NULL) return 0;
+    while (text[length] != '\0' && length <= DAK_TEXT_CONSOLE_MAX_WRITE) {
+        ++length;
     }
+    if (length > DAK_TEXT_CONSOLE_MAX_WRITE) return 0;
+    return dak_text_console_write(&boot_text_console, text, length) ==
+           DAK_TEXT_CONSOLE_OK;
+}
+
+static void boot_console_write_number(uint64_t value, uint8_t radix) {
+    (void)dak_text_console_write_u64(&boot_text_console, value, radix);
+}
+
+static void boot_console_write_field(const char *label, uint64_t value, uint8_t radix) {
+    (void)boot_console_write(label);
+    boot_console_write_number(value, radix);
+    (void)boot_console_write("\n");
+}
+
+static void populate_boot_console(const dakos_boot_info_v1 *info) {
+    uint16_t sample_cell = 0u;
+    uint32_t cursor_row = 0u;
+    uint32_t cursor_column = 0u;
+
+    if (info == NULL ||
+        dak_text_console_clear(&boot_text_console) != DAK_TEXT_CONSOLE_OK) {
+        return;
+    }
+    (void)boot_console_write("DAK KERNEL BOOT\n");
+    (void)boot_console_write("PROTOCOL LIMINE\n");
+    (void)boot_console_write("BOOT INFO V1 VALIDATED\n");
+    boot_console_write_field("FIRMWARE TYPE=", info->flags, 10u);
+    boot_console_write_field("MEMORY REGIONS=", info->memory_region_count, 10u);
+    boot_console_write_field("KERNEL PHYS=0x", info->kernel_phys_base, 16u);
+    boot_console_write_field("KERNEL BYTES=", info->kernel_size, 10u);
+    if (info->framebuffer_width != 0u && info->framebuffer_height != 0u) {
+        (void)boot_console_write("FRAMEBUFFER ");
+        boot_console_write_number(info->framebuffer_width, 10u);
+        (void)boot_console_write("X");
+        boot_console_write_number(info->framebuffer_height, 10u);
+        (void)boot_console_write("X");
+        boot_console_write_number(info->framebuffer_bpp, 10u);
+        (void)boot_console_write("\n");
+    } else {
+        (void)boot_console_write("FRAMEBUFFER UNAVAILABLE\n");
+    }
+    if (dak_text_console_format_cell((uint8_t)'A', 10u, 0u, &sample_cell) ==
+        DAK_TEXT_CONSOLE_OK) {
+        (void)boot_console_write("SAMPLE CELL=0x0");
+        boot_console_write_number(sample_cell, 16u);
+        (void)boot_console_write("\n");
+    }
+    (void)dak_text_console_get_cursor(
+        &boot_text_console, &cursor_row, &cursor_column);
+    (void)boot_console_write("CURSOR POS ROW=");
+    boot_console_write_number(cursor_row, 10u);
+    (void)boot_console_write(" COL=");
+    boot_console_write_number(cursor_column, 10u);
+    (void)boot_console_write("\n");
+    (void)boot_console_write("DAK BOOT OK STAGE 1\n");
+}
+
+static void boot_console_dump_serial(void) {
+    uint32_t row;
+    uint16_t first_cell = 0u;
+    if (dak_text_console_get_cell(
+            &boot_text_console, 0u, 0u, &first_cell) != DAK_TEXT_CONSOLE_OK) {
+        return;
+    }
+    for (row = 0u; row < DAK_TEXT_CONSOLE_ROWS; ++row) {
+        uint32_t length = DAK_TEXT_CONSOLE_COLUMNS;
+        uint32_t column;
+        uint16_t cell = 0u;
+        while (length > 0u &&
+               dak_text_console_get_cell(
+                   &boot_text_console, row, length - 1u, &cell) ==
+                   DAK_TEXT_CONSOLE_OK &&
+               (uint8_t)(cell & UINT16_C(0x00ff)) == (uint8_t)' ') {
+            --length;
+        }
+        if (length == 0u) continue;
+        for (column = 0u; column < length; ++column) {
+            if (dak_text_console_get_cell(
+                    &boot_text_console, row, column, &cell) == DAK_TEXT_CONSOLE_OK) {
+                serial_putc((char)(uint8_t)(cell & UINT16_C(0x00ff)));
+            }
+        }
+        serial_write("\n");
+    }
+}
+
+static int initialize_boot_console_surface(void) {
+    struct limine_framebuffer *fb = active_framebuffer;
+    duckos_framebuffer_target target = {0};
+    duckos_framebuffer_surface surface = {0};
+    uint64_t mapped_bytes;
+
+    if (fb == NULL || fb->address == NULL ||
+        fb->memory_model != LIMINE_FRAMEBUFFER_RGB || fb->bpp != 32u ||
+        fb->width < 480u || fb->width > 8192u ||
+        fb->height < 200u || fb->height > 8192u ||
+        fb->pitch == 0u || fb->pitch > UINT32_MAX ||
+        fb->height > UINT64_MAX / fb->pitch) {
+        return 0;
+    }
+    mapped_bytes = fb->pitch * fb->height;
+    if (mapped_bytes > SIZE_MAX ||
+        mapped_bytes > (uint64_t)(UINTPTR_MAX - (uintptr_t)fb->address) ||
+        ((uintptr_t)fb->address & (uintptr_t)3u) != 0u) {
+        return 0;
+    }
+
+    target.pixels = (volatile uint32_t *)fb->address;
+    target.mapped_bytes = mapped_bytes;
+    target.width = (uint32_t)fb->width;
+    target.height = (uint32_t)fb->height;
+    target.pitch_bytes = (uint32_t)fb->pitch;
+    target.red_mask_size = fb->red_mask_size;
+    target.red_mask_shift = fb->red_mask_shift;
+    target.green_mask_size = fb->green_mask_size;
+    target.green_mask_shift = fb->green_mask_shift;
+    target.blue_mask_size = fb->blue_mask_size;
+    target.blue_mask_shift = fb->blue_mask_shift;
+
+    boot_surface_width = fb->width > BOOT_SURFACE_MAX_WIDTH ?
+        BOOT_SURFACE_MAX_WIDTH : (uint32_t)fb->width;
+    boot_surface_height = fb->height > BOOT_SURFACE_MAX_HEIGHT ?
+        BOOT_SURFACE_MAX_HEIGHT : (uint32_t)fb->height;
+
+    surface.id = 1u;
+    surface.pixels = boot_surface_pixels;
+    surface.buffer_bytes = sizeof(boot_surface_pixels);
+    surface.width = boot_surface_width;
+    surface.height = boot_surface_height;
+    surface.pitch_bytes = BOOT_SURFACE_MAX_WIDTH * 4u;
+    surface.x = (int32_t)((fb->width - boot_surface_width) / 2u);
+    surface.y = (int32_t)((fb->height - boot_surface_height) / 2u);
+    surface.z = 0;
+    surface.opacity = 255u;
+    surface.visible = 1u;
+
+    if (duckos_framebuffer_compositor_init(
+            &boot_compositor, &target, boot_surfaces, 1u,
+            UINT32_C(0xfff2eee6)) != DUCKOS_FRAMEBUFFER_OK) {
+        boot_surface_width = 0u;
+        boot_surface_height = 0u;
+        return 0;
+    }
+    if (duckos_framebuffer_surface_add(
+            &boot_compositor, &surface) != DUCKOS_FRAMEBUFFER_OK) {
+        boot_surface_width = 0u;
+        boot_surface_height = 0u;
+        return 0;
+    }
+    boot_surface_initialized = 1;
+    return 1;
+}
+
+static void draw_boot_screen(void) {
+    if (boot_surface_width >= DAK_MORA_KERNEL_MIN_WIDTH &&
+        boot_surface_height >= DAK_MORA_KERNEL_MIN_HEIGHT) {
+        const dak_mora_kernel_render_status mora_status =
+            dak_mora_kernel_shell_render(
+                boot_surface_pixels,
+                sizeof(boot_surface_pixels) / sizeof(boot_surface_pixels[0]),
+                boot_surface_width,
+                boot_surface_height,
+                BOOT_SURFACE_MAX_WIDTH
+            );
+        if (mora_status == DAK_MORA_KERNEL_RENDER_OK) {
+            boot_mora_scene_rendered = 1;
+        } else {
+            serial_write("MORA kernel renderer rejected framebuffer: ");
+            serial_write(dak_mora_kernel_render_status_name(mora_status));
+            serial_write("\n");
+        }
+    }
+
+    /* Keep the existing text console as the smaller-mode and diagnostic fallback. */
+    if (boot_mora_scene_rendered == 0 &&
+        dak_framebuffer_console_render_argb32(
+            &boot_text_console, boot_surface_pixels,
+            sizeof(boot_surface_pixels), boot_surface_width,
+            boot_surface_height, BOOT_SURFACE_MAX_WIDTH * 4u) !=
+        DAK_FRAMEBUFFER_CONSOLE_OK) {
+        serial_write("boot text renderer rejected framebuffer; serial console remains active\n");
+        boot_surface_initialized = 0;
+        return;
+    }
+
     if (!present_boot_surface()) {
         serial_write("framebuffer compositor present failed; serial console remains active\n");
         boot_surface_initialized = 0;
+        boot_mora_scene_rendered = 0;
     }
 }
 
@@ -543,23 +734,110 @@ static int verify_live_page_mapping(void) {
     return mapping_valid && unmapped == DUCKOS_PAGE_TABLE_OK && absent && released;
 }
 
-static int initialize_kernel_integrity_core(void) {
+static int append_boot_event(uint16_t code, uint8_t severity, const char *message) {
+    dak_event_input event = {0};
+    size_t length = 0u;
+
+    if (boot_audit_ready == 0 || message == NULL || boot_audit_tick == UINT64_MAX)
+        return 0;
+
+    /* Boot-local ordering only; no wall clock or calibrated timer is assumed. */
+    event.monotonic_ticks = boot_audit_tick;
+    event.subsystem = DAK_BOOT_AUDIT_SUBSYSTEM;
+    event.code = code;
+    event.severity = severity;
+
+    /* Reject truncation; the journal accepts only printable ASCII messages. */
+    while (length + 1u < sizeof(event.message) && message[length] != '\0') {
+        event.message[length] = message[length];
+        ++length;
+    }
+    if (message[length] != '\0') return 0;
+
+    if (dak_event_journal_append(&boot_audit_journal, &event, NULL) !=
+        DAK_EVENT_JOURNAL_OK) {
+        return 0;
+    }
+    ++boot_audit_tick;
+    return 1;
+}
+
+static int initialize_boot_security(void) {
+    const dak_capability_principal kernel_authority = {
+        UINT64_C(1), UINT64_C(1)
+    };
+
+    if (dak_event_journal_init(
+            &boot_audit_journal,
+            boot_audit_storage,
+            DAK_BOOT_AUDIT_RECORDS
+        ) != DAK_EVENT_JOURNAL_OK) {
+        return 0;
+    }
+    boot_audit_ready = 1;
+    if (!append_boot_event(
+            DAK_BOOT_EVENT_JOURNAL_READY,
+            DAK_EVENT_INFO,
+            "boot audit journal initialized")) {
+        return 0;
+    }
+
+    if (dak_capability_ledger_init(
+            &boot_capabilities,
+            UINT64_C(1),
+            kernel_authority,
+            NULL
+        ) != DAK_CAPABILITY_OK) {
+        (void)append_boot_event(
+            DAK_BOOT_EVENT_FAILURE,
+            DAK_EVENT_CRITICAL,
+            "capability ledger initialization failed");
+        return 0;
+    }
+    return append_boot_event(
+        DAK_BOOT_EVENT_LEDGER_READY,
+        DAK_EVENT_INFO,
+        "capability ledger initialized");
+}
+
+static void initialize_kernel_integrity_core(void) {
     /* No model is active at cold boot; install remains denied until verified publication. */
     dak_rule_registry_init(&active_rule_models);
     dak_predictor_init(&install_predictor);
-    return 1;
 }
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
+    if (boot_audit_ready != 0) {
+        (void)append_boot_event(
+            DAK_BOOT_EVENT_FAILURE,
+            DAK_EVENT_CRITICAL,
+            "boot halted; see serial diagnostic");
+    }
     serial_write("DAK_BOOT_ERROR ");
     serial_write(reason);
     serial_write("\n");
+    (void)boot_console_write("BOOT FAILURE: ");
+    (void)boot_console_write(reason);
+    (void)boot_console_write("\n");
     if (boot_surface_initialized != 0) {
-        draw_rect(0u, 0u, boot_surface_width, 12u, 180u, 30u, 30u);
-        (void)present_boot_surface();
+        if (dak_framebuffer_console_render_argb32(
+                &boot_text_console, boot_surface_pixels, sizeof(boot_surface_pixels),
+                boot_surface_width, boot_surface_height, BOOT_SURFACE_MAX_WIDTH * 4u) !=
+            DAK_FRAMEBUFFER_CONSOLE_OK) {
+            boot_surface_initialized = 0;
+        } else {
+            draw_rect(0u, 0u, boot_surface_width, 12u, 180u, 30u, 30u);
+            if (!present_boot_surface()) boot_surface_initialized = 0;
+        }
     }
+    if (boot_surface_initialized == 0) boot_console_dump_serial();
     halt_forever();
+}
+
+static void record_boot_milestone(uint16_t code, const char *message) {
+    if (!append_boot_event(code, DAK_EVENT_INFO, message))
+        boot_failure("boot audit journal rejected a milestone");
 }
 
 
@@ -618,14 +896,23 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
+    if (dak_text_console_init(
+            &boot_text_console, DAK_TEXT_LIGHT_GRAY, DAK_TEXT_BLACK) !=
+        DAK_TEXT_CONSOLE_OK) {
+        boot_failure("could not initialize bounded boot text console");
+    }
+    (void)boot_console_write("DAK KERNEL BOOT\n");
+    (void)boot_console_write("PROTOCOL LIMINE\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
+    record_boot_milestone(DAK_BOOT_EVENT_GDT_READY, "bootstrap GDT and TSS ready");
     serial_write("gdt=owned tss=loaded rsp0=bootstrap ist=df,nmi,pf\n");
     if (!dakos_x86_interrupts_init()) {
         boot_failure("could not install CPU exception IDT");
     }
     serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
+    record_boot_milestone(DAK_BOOT_EVENT_IDT_READY, "CPU exception IDT ready");
     serial_write("exception_ist=double-fault:1 nmi:2 page-fault:3\n");
     serial_write("\nDAK_BOOT begin protocol=limine base_revision=6\n");
 
@@ -659,10 +946,12 @@ void _start(void) {
         serial_write("\n");
         boot_failure("boot handoff validation rejected firmware state");
     }
+    (void)boot_console_write("BOOT INFO V1 VALIDATED\n");
 
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
+    (void)boot_console_write("EARLY FRAME ALLOCATOR READY\n");
     if (!initialize_kernel_integrity_core()) {
         boot_failure("native kernel-integrity core initialization failed");
     }
@@ -689,6 +978,9 @@ void _start(void) {
     serial_write(" nx=");
     serial_write(duckos_x86_paging_nx_enabled() ? "enabled" : "unavailable");
     serial_write(" write_protect=enabled vm=map-protect-unmap-verified\n");
+    record_boot_milestone(
+        DAK_BOOT_EVENT_PAGING_READY,
+        "owned page tables and live mapping checks passed");
 
     serial_write("firmware=");
     serial_decimal(info.flags);
@@ -716,19 +1008,30 @@ void _start(void) {
     serial_hex(first_frame_phys);
     serial_write(" reuse=verified\n");
 
-    if (active_framebuffer != NULL) {
+    populate_boot_console(&info);
+    if (active_framebuffer != NULL && initialize_boot_console_surface()) {
         draw_boot_screen();
-        serial_write("framebuffer=");
-        serial_decimal(info.framebuffer_width);
-        serial_putc('x');
-        serial_decimal(info.framebuffer_height);
-        serial_putc('x');
-        serial_decimal(info.framebuffer_bpp);
-        serial_write("\n");
     } else {
-        serial_write("framebuffer=unavailable; serial console remains active\n");
+        boot_surface_initialized = 0;
     }
 
+    if (boot_surface_initialized != 0) {
+        if (boot_mora_scene_rendered != 0) {
+            serial_write("mora=kernel-scene framebuffer=software-compositor input=pending session=pending\n");
+            serial_write("boot_console=80x25 logical=ready framebuffer_scene=mora\n");
+        } else {
+            serial_write("boot_console=80x25 backend=framebuffer present=ok\n");
+        }
+    } else {
+        serial_write("framebuffer=unavailable-or-unsupported; serial console remains active\n");
+        boot_console_dump_serial();
+        serial_write("boot_console=80x25 backend=serial\n");
+    }
+
+    record_boot_milestone(
+        DAK_BOOT_EVENT_STAGE1_READY,
+        "Stage 1 boot handoff ready");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
+    serial_write("DAK_STAGE1_SMOKE_OK\n");
     halt_forever();
 }
