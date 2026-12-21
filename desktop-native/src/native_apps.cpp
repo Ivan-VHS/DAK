@@ -2,6 +2,7 @@
 #include "native_apps.hpp"
 #include "native_hardware_panels.hpp"
 #include "file_workbench.hpp"
+#include "desktop_preferences.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -15,6 +16,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFileSystemModel>
+#include <QFont>
 #include <QFormLayout>
 #include <QLabel>
 #include <QListWidget>
@@ -23,10 +25,12 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonParseError>
+#include <QJsonObject>
 #include <QSaveFile>
 #include <QRegularExpression>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
@@ -72,6 +76,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showFileInspector(parent, false);
     } else if (action == QStringLiteral("file-verifier")) {
         showFileInspector(parent, true);
+    } else if (action == QStringLiteral("application-forge")) {
+        showApplicationForge(parent);
     } else if (action == QStringLiteral("notes")) {
         showNotes(appId, appName, parent);
     } else if (action == QStringLiteral("local-collection")) {
@@ -83,7 +89,12 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         auto *layout = new QVBoxLayout(dialog);
         auto *time = new QLabel(dialog);
         time->setAlignment(Qt::AlignCenter);
-        time->setStyleSheet(QStringLiteral("font-size:210px;font-weight:700;color:#ffd400;"));
+        time->setWordWrap(true);
+        QFont clockFont = time->font();
+        clockFont.setPixelSize(64);
+        clockFont.setWeight(QFont::Bold);
+        time->setFont(clockFont);
+        time->setStyleSheet(QStringLiteral("color:#ffd400;"));
         layout->addWidget(time);
         auto *timer = new QTimer(dialog);
         QObject::connect(timer, &QTimer::timeout, dialog, [time] {
@@ -246,21 +257,132 @@ void NativeApps::showSettings(QWidget *parent)
     accent->addItem(QStringLiteral("Imperial Gold"), QStringLiteral("#ffd400"));
     accent->addItem(QStringLiteral("Soft Gold"), QStringLiteral("#e7bd26"));
     accent->addItem(QStringLiteral("White"), QStringLiteral("#f3f3f3"));
-    const int current = accent->findData(settings.value(QStringLiteral("appearance/accent"), QStringLiteral("#ffd400")));
-    accent->setCurrentIndex(qMax(0, current));
+    const QString savedAccent = settings.value(QStringLiteral("appearance/accent"), QStringLiteral("#ffd400")).toString();
+    const int current = accent->findData(savedAccent);
+    accent->setCurrentIndex(current >= 0 ? current : 0);
+
     auto *reducedMotion = new QCheckBox(QStringLiteral("Уменьшить анимацию"), dialog);
     reducedMotion->setChecked(settings.value(QStringLiteral("appearance/reduced-motion"), false).toBool());
     form->addRow(QStringLiteral("Акцент оболочки"), accent);
     form->addRow(QStringLiteral("Доступность"), reducedMotion);
     layout->addLayout(form);
+
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Close, dialog);
+    auto *importButton = buttons->addButton(QStringLiteral("Импорт…"), QDialogButtonBox::ActionRole);
+    auto *exportButton = buttons->addButton(QStringLiteral("Экспорт…"), QDialogButtonBox::ActionRole);
     QObject::connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
-    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog, [accent, reducedMotion, dialog] {
-        QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
-        output.setValue(QStringLiteral("appearance/accent"), accent->currentData().toString());
-        output.setValue(QStringLiteral("appearance/reduced-motion"), reducedMotion->isChecked());
-        QMessageBox::information(dialog, QStringLiteral("SetupUP"), QStringLiteral("Настройки сохранены в профиле этого пользователя. Перезапусти оболочку, чтобы обновить акцент."));
-    });
+
+    QObject::connect(exportButton, &QPushButton::clicked, dialog,
+        [accent, reducedMotion, dialog] {
+            const QString path = QFileDialog::getSaveFileName(
+                dialog, QStringLiteral("Экспорт настроек DAK"),
+                QStringLiteral("dak-native-preferences.json"),
+                QStringLiteral("JSON (*.json)"));
+            if (path.isEmpty()) return;
+
+            QJsonObject document;
+            document.insert(QStringLiteral("contract"), QStringLiteral("dak.native.preferences.v1"));
+            document.insert(QStringLiteral("version"), 1);
+            document.insert(QStringLiteral("accent"), accent->currentIndex());
+            document.insert(QStringLiteral("reducedMotion"), reducedMotion->isChecked());
+            const QByteArray payload = QJsonDocument(document).toJson(QJsonDocument::Indented);
+            if (payload.size() > 64 * 1024) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Экспорт отклонён: размер настроек превышает 64 КиБ."));
+                return;
+            }
+
+            QSaveFile output(path);
+            if (!output.open(QIODevice::WriteOnly)
+                || output.write(payload) != payload.size()
+                || !output.commit()) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Не удалось сохранить настройки: %1").arg(output.errorString()));
+                return;
+            }
+            QMessageBox::information(dialog, QStringLiteral("SetupUP"),
+                QStringLiteral("Резервная копия настроек создана."));
+        });
+
+    QObject::connect(importButton, &QPushButton::clicked, dialog,
+        [accent, reducedMotion, dialog] {
+            const QString path = QFileDialog::getOpenFileName(
+                dialog, QStringLiteral("Импорт настроек DAK"), QDir::homePath(),
+                QStringLiteral("JSON (*.json)"));
+            if (path.isEmpty()) return;
+
+            QFile input(path);
+            if (!input.open(QIODevice::ReadOnly) || input.size() > 64 * 1024) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: файл недоступен или превышает 64 КиБ."));
+                return;
+            }
+
+            QJsonParseError parseError;
+            const QJsonDocument parsed = QJsonDocument::fromJson(input.readAll(), &parseError);
+            if (parseError.error != QJsonParseError::NoError || !parsed.isObject()) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: некорректный JSON."));
+                return;
+            }
+
+            const QJsonObject object = parsed.object();
+            const QJsonValue versionValue = object.value(QStringLiteral("version"));
+            const QJsonValue accentValue = object.value(QStringLiteral("accent"));
+            const QJsonValue motionValue = object.value(QStringLiteral("reducedMotion"));
+            if (object.value(QStringLiteral("contract")).toString()
+                    != QStringLiteral("dak.native.preferences.v1")
+                || !versionValue.isDouble() || versionValue.toInt(-1) != 1
+                || !accentValue.isDouble() || accentValue.toInt(-1) < 0
+                || accentValue.toInt(-1) > 2
+                || accentValue.toDouble() != static_cast<double>(accentValue.toInt(-1))
+                || !motionValue.isBool()) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: версия или значения не поддерживаются."));
+                return;
+            }
+
+            dak_desktop_preferences_v1 preferences{};
+            dak_desktop_preferences_default(&preferences);
+            preferences.accent = static_cast<uint32_t>(accentValue.toInt());
+            preferences.flags = motionValue.toBool()
+                ? static_cast<uint32_t>(DAK_DESKTOP_PREF_REDUCED_MOTION) : 0u;
+            if (!dak_desktop_preferences_validate(&preferences)) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Импорт отклонён: запись настроек не прошла проверку."));
+                return;
+            }
+
+            accent->setCurrentIndex(static_cast<int>(preferences.accent));
+            reducedMotion->setChecked(
+                (preferences.flags & DAK_DESKTOP_PREF_REDUCED_MOTION) != 0u);
+            QMessageBox::information(dialog, QStringLiteral("SetupUP"),
+                QStringLiteral("Настройки загружены в форму. Нажмите «Сохранить», чтобы применить их."));
+        });
+
+    QObject::connect(buttons, &QDialogButtonBox::accepted, dialog,
+        [accent, reducedMotion, dialog] {
+            dak_desktop_preferences_v1 preferences{};
+            dak_desktop_preferences_default(&preferences);
+            preferences.accent = static_cast<uint32_t>(accent->currentIndex());
+            preferences.flags = reducedMotion->isChecked()
+                ? static_cast<uint32_t>(DAK_DESKTOP_PREF_REDUCED_MOTION) : 0u;
+            if (!dak_desktop_preferences_validate(&preferences)) {
+                QMessageBox::warning(dialog, QStringLiteral("SetupUP"),
+                    QStringLiteral("Настройки отклонены: недопустимое значение."));
+                return;
+            }
+
+            QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+            output.setValue(QStringLiteral("appearance/accent"), accent->currentData().toString());
+            output.setValue(QStringLiteral("appearance/reduced-motion"),
+                            (preferences.flags & DAK_DESKTOP_PREF_REDUCED_MOTION) != 0u);
+            output.setValue(QStringLiteral("appearance/schema-version"),
+                            static_cast<int>(preferences.version));
+            QMessageBox::information(dialog, QStringLiteral("SetupUP"),
+                QStringLiteral("Настройки сохранены в профиле этого пользователя. Перезапусти оболочку, чтобы обновить акцент."));
+        });
+
     layout->addWidget(buttons);
     dialog->show();
 }
@@ -394,7 +516,12 @@ void NativeApps::showCalculator(QWidget *parent)
     auto *operation = new QComboBox(dialog);
     operation->addItems({QStringLiteral("+"), QStringLiteral("−"), QStringLiteral("×"), QStringLiteral("÷")});
     auto *result = new QLabel(QStringLiteral("0"), dialog);
-    result->setStyleSheet(QStringLiteral("font-size:130px;font-weight:700;color:#ffd400;"));
+    QFont resultFont = result->font();
+    resultFont.setPixelSize(48);
+    resultFont.setWeight(QFont::Bold);
+    result->setFont(resultFont);
+    result->setWordWrap(true);
+    result->setStyleSheet(QStringLiteral("color:#ffd400;"));
     form->addRow(QStringLiteral("Первое число"), left);
     form->addRow(QStringLiteral("Действие"), operation);
     form->addRow(QStringLiteral("Второе число"), right);
@@ -437,6 +564,156 @@ void NativeApps::showSystemOverview(QWidget *parent)
     layout->addWidget(text);
     dialog->show();
 }
+
+void NativeApps::showApplicationForge(QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("Application Forge"), parent);
+    dialog->resize(940, 720);
+    auto *layout = new QVBoxLayout(dialog);
+    auto *form = new QFormLayout();
+
+    auto makePathRow = [dialog](QLineEdit **field, const QString &placeholder, bool directory) {
+        auto *row = new QWidget(dialog);
+        auto *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        auto *lineEdit = new QLineEdit(row);
+        lineEdit->setPlaceholderText(placeholder);
+        *field = lineEdit;
+        auto *browse = new QPushButton(QStringLiteral("Browse…"), row);
+        rowLayout->addWidget(lineEdit, 1);
+        rowLayout->addWidget(browse);
+        QObject::connect(browse, &QPushButton::clicked, row, [dialog, lineEdit, directory] {
+            const QString selected = directory
+                ? QFileDialog::getExistingDirectory(dialog, QStringLiteral("Select directory"))
+                : QFileDialog::getOpenFileName(dialog, QStringLiteral("Select JSON request"), {}, QStringLiteral("JSON files (*.json)"));
+            if (!selected.isEmpty()) lineEdit->setText(selected);
+        });
+        return row;
+    };
+
+    QLineEdit *requestPath = nullptr;
+    QLineEdit *workspaceRoot = nullptr;
+    QLineEdit *outputParent = nullptr;
+    QLineEdit *workspaceName = nullptr;
+    form->addRow(QStringLiteral("Request JSON"), makePathRow(&requestPath, QStringLiteral("Select an Application Forge request"), false));
+    form->addRow(QStringLiteral("Workspace to scan (optional)"), makePathRow(&workspaceRoot, QStringLiteral("Existing Git workspace"), true));
+    form->addRow(QStringLiteral("Output parent (optional)"), makePathRow(&outputParent, QStringLiteral("New workspace will be created here"), true));
+    workspaceName = new QLineEdit(dialog);
+    workspaceName->setPlaceholderText(QStringLiteral("Defaults to project ID"));
+    form->addRow(QStringLiteral("New workspace name"), workspaceName);
+    layout->addLayout(form);
+
+    auto *approval = new QCheckBox(
+        QStringLiteral("I understand that this writes a new generated workspace; do not execute generated code."),
+        dialog);
+    layout->addWidget(approval);
+    auto *run = new QPushButton(QStringLiteral("Analyze / Generate"), dialog);
+    auto *output = new QPlainTextEdit(dialog);
+    output->setReadOnly(true);
+    output->setPlaceholderText(QStringLiteral("Application Forge output and diagnostics appear here."));
+    layout->addWidget(run);
+    layout->addWidget(output, 1);
+
+    auto *process = new QProcess(dialog);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    auto *timeout = new QTimer(dialog);
+    timeout->setSingleShot(true);
+    QObject::connect(timeout, &QTimer::timeout, dialog, [process, output] {
+        if (process->state() != QProcess::NotRunning) {
+            output->appendPlainText(QStringLiteral("\n[DAK] Application Forge exceeded the 60-second desktop limit; stopping the CLI."));
+            process->kill();
+        }
+    });
+    QObject::connect(process, &QProcess::readyRead, dialog, [process, output] {
+        output->appendPlainText(QString::fromUtf8(process->readAll()));
+    });
+    QObject::connect(process,
+        qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+        dialog,
+        [run, timeout, output](int code, QProcess::ExitStatus status) {
+            timeout->stop();
+            run->setEnabled(true);
+            output->appendPlainText(status == QProcess::NormalExit
+                ? QStringLiteral("\n[DAK] Application Forge finished with exit code %1.").arg(code)
+                : QStringLiteral("\n[DAK] Application Forge terminated abnormally."));
+        });
+    QObject::connect(process, &QProcess::errorOccurred, dialog,
+        [run, timeout, output, process](QProcess::ProcessError error) {
+            Q_UNUSED(error);
+            if (process->state() == QProcess::NotRunning) {
+                timeout->stop();
+                run->setEnabled(true);
+                output->appendPlainText(QStringLiteral("\n[DAK] Could not start the dakos CLI: %1").arg(process->errorString()));
+            }
+        });
+
+    QObject::connect(run, &QPushButton::clicked, dialog,
+        [dialog, requestPath, workspaceRoot, outputParent, workspaceName, approval, run, output, process, timeout] {
+            const QString request = requestPath->text().trimmed();
+            if (request.isEmpty() || !QFileInfo(request).isFile()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("Select an existing Application Forge JSON request."));
+                return;
+            }
+            const QString destination = outputParent->text().trimmed();
+            const bool writeRequested = !destination.isEmpty();
+            if (writeRequested) {
+                if (!QFileInfo(destination).isDir() || !approval->isChecked()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("Choose an existing output parent and tick the explicit write approval."));
+                    return;
+                }
+                if (QMessageBox::question(dialog, QStringLiteral("Confirm generated workspace"),
+                    QStringLiteral("Write the verified scaffold into a new directory under:\n%1\n\nExisting files will not be replaced; generated code will not run. Continue?").arg(destination),
+                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+                    return;
+                }
+            }
+
+            QString program = QStandardPaths::findExecutable(QStringLiteral("dakos"));
+            if (program.isEmpty()) {
+                QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                    QStringLiteral("The dakos CLI is not installed or is not available in PATH."));
+                return;
+            }
+            QStringList arguments{
+                QStringLiteral("reaper"), QStringLiteral("forge"),
+                QStringLiteral("--input"), request
+            };
+            const QString scanRoot = workspaceRoot->text().trimmed();
+            if (!scanRoot.isEmpty()) {
+                if (!QFileInfo(scanRoot).isDir()) {
+                    QMessageBox::warning(dialog, QStringLiteral("Application Forge"),
+                        QStringLiteral("The workspace scan path must be an existing directory."));
+                    return;
+                }
+                arguments << QStringLiteral("--workspace-root") << scanRoot;
+            }
+            if (writeRequested) {
+                arguments << QStringLiteral("--write-to") << destination;
+                const QString name = workspaceName->text().trimmed();
+                if (!name.isEmpty()) arguments << QStringLiteral("--workspace-name") << name;
+                arguments << QStringLiteral("--approve-write");
+            }
+
+            output->clear();
+            output->appendPlainText(QStringLiteral("[DAK] Starting local Application Forge…"));
+            run->setEnabled(false);
+            process->setProgram(program);
+            process->setArguments(arguments);
+            process->setWorkingDirectory(QDir::currentPath());
+            process->start();
+            if (!process->waitForStarted(3000)) {
+                run->setEnabled(true);
+                timeout->stop();
+                output->appendPlainText(QStringLiteral("[DAK] Start failed: %1").arg(process->errorString()));
+                return;
+            }
+            timeout->start(60000);
+        });
+    dialog->show();
+}
+
 
 void NativeApps::showRhythmProfile(QWidget *parent)
 {
