@@ -1,4 +1,4 @@
-name: Build DuckOS Live image
+name: Build DAK Live image
 
 on:
   workflow_dispatch:
