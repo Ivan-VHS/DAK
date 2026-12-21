@@ -17,6 +17,7 @@
 - [Duck Polyglot Systems v1](DUCK_POLYGLOT_SYSTEMS_V1.md) — bounded HTML, SQL, JSON and Malbolge intake, Reaper policy, VHS-IR v2 integration boundary and native maturity.
 
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
+- [DuckOS Reaper System Manager v1](SYSTEM_MANAGER_V1.md) — generation-aware process control, DABI64 request composition, signed ELF launch admission, kernel/CPU gates and service supervision.
 
 - [DAK Game Engine — Next-Level Subsystem Map v1](DAK_GAME_ENGINE_NEXT_LEVEL_V1.md)
 - [DAK Game Runtime Services v1](DAK_GAME_RUNTIME_SERVICES_V1.md) — bounded C17 ECS, 2D scene and skeletal animation, input/network/replay, asset lifecycle, render graph and UI-neutral editor model. — ownership, implementation maturity and acceptance gates for ECS, scene graph, physics, rendering, assets, animation, audio, input, networking, replay, scripting and editor.
