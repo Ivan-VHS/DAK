@@ -1,9 +1,12 @@
 name: Verified Mainline Auto-Merge
 
 on:
-  schedule:
-    - cron: "17,47 * * * *"
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Open pull request number to verify"
+        required: true
+        type: number
   pull_request_review:
     types: [submitted, edited, dismissed]
   pull_request:
@@ -68,7 +71,14 @@ jobs:
         run: bash .github/scripts/validate_automation_contract.sh
 
   evaluate-and-enable:
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      (github.event_name == 'pull_request_review' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.pull_requests[0].base.ref == 'main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.pr_number != '')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -78,9 +88,9 @@ jobs:
       pull-requests: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-      EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-      REQUIRED_WORKFLOWS: '["Repository completeness gate","Repository automation contract","Workflow Static Analysis","Automatic Copilot code review","Reaper contract tests","Native kernel contract and boot ISO evidence","DAK Native Static Analysis"]'
+      PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || inputs.pr_number || '' }}
+      EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || '' }}
+      REQUIRED_WORKFLOWS: '["Dak CI","Dak bootstrap validation","CodeQL","Repository completeness gate","Reaper contract tests","Reaper system platform contracts","System capability profile","Prose quality"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
