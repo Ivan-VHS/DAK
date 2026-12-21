@@ -36,8 +36,8 @@ def validate_manifest(data: Any) -> list[str]:
         return ["repository registry must be a JSON object"]
     required = {
         "schema": SCHEMA, "version": 1, "owner": "Ivan-VHS",
-        "integration_host": "Dak", "checkout_strategy": "git-submodules",
-        "projects_root": "projects",
+        "integration_host": "DAKOS", "checkout_strategy": "git-submodules",
+        "projects_root": "ecosystem",
     }
     errors = [f"{key}: expected {value!r}, got {data.get(key)!r}"
               for key, value in required.items() if data.get(key) != value]
@@ -69,7 +69,8 @@ def validate_manifest(data: Any) -> list[str]:
             if item.get("license") != expected[1]:
                 errors.append(f"{project_id}: expected upstream license {expected[1]}")
 
-        expected_path = f"projects/{project_id}"
+        repository_name = expected[0].split("/", 1)[1] if expected else ""
+        expected_path = f"ecosystem/{repository_name}"
         path = item.get("path")
         if path != expected_path:
             errors.append(f"{project_id}: path must be {expected_path}")
@@ -80,6 +81,14 @@ def validate_manifest(data: Any) -> list[str]:
             parsed = PurePosixPath(path)
             if parsed.is_absolute() or ".." in parsed.parts or "\\" in path:
                 errors.append(f"{project_id}: submodule path is not safe relative text")
+        expected_mirror = f"federation/{repository_name}"
+        mirror_path = item.get("mirror_path")
+        if mirror_path != expected_mirror or mirror_path in seen_paths:
+            errors.append(f"{project_id}: mirror_path must be {expected_mirror}")
+        else:
+            seen_paths.add(mirror_path)
+        if not isinstance(item.get("mirror_pinned_commit"), str) or not PIN.fullmatch(item["mirror_pinned_commit"]):
+            errors.append(f"{project_id}: mirror_pinned_commit must be a 40-character lowercase Git SHA")
 
         expected_url = f"https://github.com/{expected[0]}.git" if expected else ""
         if item.get("url") != expected_url:
@@ -205,9 +214,12 @@ def validate_gitmodules(root: Path, projects: Sequence[Mapping[str, Any]]) -> li
     except FederationError as error:
         return [str(error)]
     errors = []
-    expected = {item["path"]: item for item in projects}
+    expected: dict[str, Mapping[str, Any]] = {}
+    for project in projects:
+        expected[project["path"]] = project
+        expected[project["mirror_path"]] = project
     if set(found) != set(expected):
-        errors.append(".gitmodules entries do not exactly match the pinned repository registry")
+        errors.append(".gitmodules entries do not exactly match the primary and mirror repository registry")
     for project_path, project in expected.items():
         entry = found.get(project_path)
         if entry is None:
@@ -244,21 +256,25 @@ def validate_gitlinks(root: Path, projects: Sequence[Mapping[str, Any]]) -> list
         return ["Dak source directory is not a Git working tree"]
     errors = []
     for project in projects:
-        result = _git(root, "ls-tree", "HEAD", project["path"], check=False)
-        if result.returncode:
-            errors.append(f"cannot inspect pinned Git entry for {project['path']}")
-            continue
-        fields = result.stdout.strip().split(None, 3)
-        if len(fields) < 4:
-            errors.append(f"missing submodule Git entry: {project['path']}")
-            continue
-        mode, object_type, sha, path = fields
-        if mode != "160000" or object_type != "commit":
-            errors.append(f"{project['path']} must be a Git submodule entry (mode 160000)")
-        if sha != project["pinned_commit"]:
-            errors.append(f"{project['path']} pin differs: registry={project['pinned_commit']} Git tree={sha}")
-        if path != project["path"]:
-            errors.append(f"unexpected Git tree path for {project['path']}")
+        for path, expected_sha in (
+            (project["path"], project["pinned_commit"]),
+            (project["mirror_path"], project["mirror_pinned_commit"]),
+        ):
+            result = _git(root, "ls-tree", "HEAD", path, check=False)
+            if result.returncode:
+                errors.append(f"cannot inspect pinned Git entry for {path}")
+                continue
+            fields = result.stdout.strip().split(None, 3)
+            if len(fields) < 4:
+                errors.append(f"missing submodule Git entry: {path}")
+                continue
+            mode, object_type, sha, found_path = fields
+            if mode != "160000" or object_type != "commit":
+                errors.append(f"{path} must be a Git submodule entry (mode 160000)")
+            if sha != expected_sha:
+                errors.append(f"{path} pin differs: registry={expected_sha} Git tree={sha}")
+            if found_path != path:
+                errors.append(f"unexpected Git tree path for {path}")
     return errors
 
 

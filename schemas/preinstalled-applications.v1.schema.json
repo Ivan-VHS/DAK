@@ -48,6 +48,10 @@
     "note": {
       "type": "string"
     },
+    "prototype": {
+      "type": "object",
+      "description": "Scope and evidence boundary for the separately versioned Mora browser prototype."
+    },
     "applications": {
       "type": "array",
       "minItems": 7,

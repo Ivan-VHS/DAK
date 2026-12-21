@@ -1,0 +1,100 @@
+{
+  "contract": "dak-anthem.adapters.v1",
+  "version": 1,
+  "adapters": [
+    {
+      "id": "reaper.policy",
+      "repository": "Ivan-VHS/Reaper",
+      "capability": "reaper.policy.evaluate",
+      "status": "bounded-native-i64-expression-adapter-implemented",
+      "implementation": "mobile-dak/native/src/repository_adapters.c",
+      "api": "reaper_v1_eval_i64",
+      "scope": [
+        "pure signed-i64 arithmetic expression parsing",
+        "lexer and expression parser",
+        "typed integer IR construction and verification",
+        "checked execution with overflow and division-by-zero errors",
+        "result event recorded in the GlobalState journal"
+      ],
+      "not_provided": [
+        "general .rpr program execution",
+        "file, network, shell or process effects",
+        "full native compiler/backend parity",
+        "Reaper UI-Gen"
+      ]
+    },
+    {
+      "id": "pytyliki.processor",
+      "repository": "Ivan-VHS/Pytyliki",
+      "capability": "pytyliki.processor.snapshot",
+      "status": "native-read-only-adapter-implemented",
+      "implementation": "mobile-dak/native/src/repository_adapters.c",
+      "scope": [
+        "logical CPU count",
+        "physical memory total",
+        "available system memory"
+      ],
+      "not_provided": [
+        "sampled CPU utilization",
+        "temperature sensor readings",
+        "benchmark execution in the UI path"
+      ]
+    },
+    {
+      "id": "oplague.evidence",
+      "repository": "Ivan-VHS/OPlague",
+      "capability": "oplague.evidence.inspect",
+      "status": "read-only-adapter-required"
+    },
+    {
+      "id": "ventusample.assets",
+      "repository": "Ivan-VHS/VentuSample",
+      "capability": "ventusample.asset.render",
+      "status": "bounded-native-offline-preview-adapter-implemented",
+      "implementation": "mobile-dak/native/src/ventusample_adapter.cpp",
+      "api": "ventu::render + ventu::measure",
+      "scope": [
+        "deterministic offline stereo PCM preview",
+        "bounded style, BPM, bar-count and sample-rate parameters",
+        "native PCM ownership behind an opaque token and generation",
+        "pinned direct-buffer access with explicit unpin",
+        "peak/RMS/frame metadata published to GlobalState",
+        "downsampled waveform rendered by the native Android client"
+      ],
+      "not_provided": [
+        "real-time audio callback or DAW host",
+        "VST/AU hosting",
+        "live hardware input/output routing",
+        "Metal/Vulkan/GPU DSP renderer",
+        "kernel-backed shared memory or audio IPC"
+      ]
+    },
+    {
+      "id": "kaskad.expression",
+      "repository": "Ivan-VHS/Kaskad",
+      "capability": "kaskad.expression.evaluate",
+      "status": "bounded-native-k3-int64-adapter-implemented",
+      "implementation": "mobile-dak/native/src/repository_adapters.c",
+      "source_port": "Ivan-VHS/Pytyliki/src/k3.c",
+      "mathematical_source_revision": "4bdd61024e8f719222d1cda4651294b9e16c23ec",
+      "scope": [
+        "strict canonical K3 integer parsing",
+        "canonical K3 formatting",
+        "exact signed int64 integer evaluation",
+        "K3 depth publication"
+      ],
+      "not_provided": [
+        "arbitrary precision",
+        "full Kaskad mathematical corpus execution",
+        "proof-assistant functionality"
+      ]
+    }
+  ],
+  "rules": [
+    "Manifest inclusion does not mean an adapter is implemented.",
+    "An implemented status is limited to the exact scope and evidence declared by that adapter.",
+    "Bind only public repository APIs and prove behavior with tests.",
+    "Host enforces authorization, quotas, provenance and revocation.",
+    "The current GlobalState store is process-local; kernel-backed cross-process IPC is not implemented."
+  ]
+}

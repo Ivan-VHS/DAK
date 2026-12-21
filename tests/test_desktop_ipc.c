@@ -82,5 +82,5 @@ static void test_rejection_and_close(void) {
 }
 int main(void) {
  test_delivery(); test_backpressure_and_sequence(); test_rejection_and_close();
- puts("DuckOS DABI64 IPC foundation tests passed"); return 0;
+ puts("DAK DABI64 IPC foundation tests passed"); return 0;
 }
