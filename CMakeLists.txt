@@ -1400,5 +1400,9 @@ if(DAK_BUILD_NATIVE_MORA)
 endif()
 
 
-install(TARGETS dak_compute_fabric ARCHIVE DESTINATION lib)
-install(FILES native/compute-fabric/include/dak_compute_fabric.h DESTINATION include/dak)
+# Host-side, evidence-gated OS/application production-readiness ledger.
+# This target never links into the freestanding kernel.
+option(DAK_BUILD_PRODUCTION_READINESS "Build the C11 production-readiness host tool" ON)
+if(DAK_BUILD_PRODUCTION_READINESS)
+    add_subdirectory(native/production_readiness)
+endif()
