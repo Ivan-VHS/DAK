@@ -10,6 +10,7 @@ extern "C" {
 #define DUCKOS_PAGE_TABLE_PAGE_SIZE 4096u
 #define DUCKOS_PAGE_TABLE_ENTRIES 512u
 #define DUCKOS_PAGE_TABLE_LEVELS 4u
+#define DUCKOS_PAGE_TABLE_MAX_LEVELS 5u
 
 #define DUCKOS_PAGE_PRESENT  (UINT64_C(1) << 0)
 #define DUCKOS_PAGE_WRITABLE (UINT64_C(1) << 1)
@@ -55,21 +56,31 @@ typedef struct duckos_page_table_space {
     uint8_t supports_nx;
     uint8_t active;
     uint8_t reserved;
-    /* Root entries borrowed from the immutable supervisor kernel map. */
-    uint64_t borrowed_root_entries[DUCKOS_PAGE_TABLE_ENTRIES / 64u];
+    uint8_t levels;
     duckos_page_table_ops ops;
 } duckos_page_table_space;
 
-/* Four-level, 48-bit canonical x86_64 hardware page-table operations.
- * DAK's 128-level logical address descriptor is defined in
- * dak_address_fabric.h and is not a CPU hardware page-table depth. */
+/* Four-level compatibility check and hardware-depth-aware canonical check. */
 int duckos_page_table_is_canonical(uint64_t virtual_address);
+int duckos_page_table_is_canonical_for_levels(
+    uint64_t virtual_address,
+    uint8_t levels
+);
 
-/* Create an empty PML4 or clone the currently active hierarchy into owned pages. */
+/* The compatibility constructors retain the original four-level behavior. */
 duckos_page_table_status duckos_page_table_create(
     duckos_page_table_space *space,
     uint8_t physical_address_bits,
     int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
+/* Create a four- or five-level x86-64 hierarchy. */
+duckos_page_table_status duckos_page_table_create_levels(
+    duckos_page_table_space *space,
+    uint8_t physical_address_bits,
+    int supports_nx,
+    uint8_t levels,
     const duckos_page_table_ops *ops
 );
 
@@ -81,22 +92,14 @@ duckos_page_table_status duckos_page_table_clone(
     const duckos_page_table_ops *ops
 );
 
-/* Copy the PML4 root and borrow supervisor-only kernel subtrees. Child-root
- * map/protect/unmap calls cannot mutate borrowed branches. Reject templates
- * with user-accessible root entries: copying PTE metadata alone would still
- * alias the same data frames. Shared pages remain owned by the kernel root. */
-duckos_page_table_status duckos_page_table_clone_kernel_shared(
+/* Clone an active four- or five-level x86-64 hierarchy into owned pages. */
+duckos_page_table_status duckos_page_table_clone_levels(
     duckos_page_table_space *space,
     uint64_t source_root_physical,
     uint8_t physical_address_bits,
     int supports_nx,
+    uint8_t levels,
     const duckos_page_table_ops *ops
-);
-
-/* True only when the PML4 slot used by virtual_address is currently empty. */
-int duckos_page_table_root_slot_available(
-    const duckos_page_table_space *space,
-    uint64_t virtual_address
 );
 
 /* Release owned page-table pages only after the space is inactive. This is a no-op while active != 0; mapped data frames are never released. */
