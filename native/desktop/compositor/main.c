@@ -60,7 +60,7 @@ struct duckos_server {
     struct wlr_scene *scene;
     struct wlr_xdg_shell *xdg_shell;
     struct wl_listener new_output;
-    struct wl_listener new_xdg_surface;
+    struct wl_listener new_xdg_toplevel;
     struct wl_list outputs;
     struct wl_list windows;
     mora_ai_model_v1 mora_ai;
@@ -181,11 +181,12 @@ static void window_destroy(struct wl_listener *listener, void *data)
     free(window);
 }
 
-static void new_xdg_surface(struct wl_listener *listener, void *data)
+static void new_xdg_toplevel(struct wl_listener *listener, void *data)
 {
     struct duckos_server *server =
-        wl_container_of(listener, server, new_xdg_surface);
-    struct wlr_xdg_surface *surface = data;
+        wl_container_of(listener, server, new_xdg_toplevel);
+    struct wlr_xdg_toplevel *toplevel = data;
+    struct wlr_xdg_surface *surface = toplevel->base;
     struct duckos_window *window = calloc(1u, sizeof(*window));
     if (window == NULL) {
         wlr_log(WLR_ERROR, "out of memory while tracking xdg surface");
@@ -365,8 +366,8 @@ static bool current_features(struct duckos_server *server,
     if (count == 0u || !screen_geometry(server, screen_width, screen_height)) return false;
 
     for (size_t i = 0u; i < count; ++i) {
-        const int raw_width = windows[i]->surface->surface->current.width;
-        const int raw_height = windows[i]->surface->surface->current.height;
+        const int raw_width = windows[i]->surface->current.geometry.width;
+        const int raw_height = windows[i]->surface->current.geometry.height;
         const uint32_t width = raw_width > 0 ? (uint32_t)raw_width : 640u;
         const uint32_t height = raw_height > 0 ? (uint32_t)raw_height : 480u;
         const uint64_t area = (uint64_t)width * (uint64_t)height;
@@ -676,8 +677,10 @@ static bool initialize_server(struct duckos_server *server)
     server->new_output.notify = new_output;
     wl_signal_add(&server->backend->events.new_output, &server->new_output);
 
-    server->new_xdg_surface.notify = new_xdg_surface;
-    wl_signal_add(&server->xdg_shell->events.new_surface, &server->new_xdg_surface);
+    server->new_xdg_toplevel.notify = new_xdg_toplevel;
+    /* wlroots 0.19 emits new_surface before a role is assigned. Wait for
+       new_toplevel so the scene tree and size requests are valid. */
+    wl_signal_add(&server->xdg_shell->events.new_toplevel, &server->new_xdg_toplevel);
 
     return true;
 }
