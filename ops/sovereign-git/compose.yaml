@@ -1,0 +1,101 @@
+name: ivhs-sovereign-git
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:?Set a verified digest-pinned PostgreSQL image in .env}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./state/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true
+
+  forgejo:
+    image: ${FORGEJO_IMAGE:?Set a verified digest-pinned Forgejo image in .env}
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      FORGEJO__database__DB_TYPE: postgres
+      FORGEJO__database__HOST: db:5432
+      FORGEJO__database__NAME: ${POSTGRES_DB:?}
+      FORGEJO__database__USER: ${POSTGRES_USER:?}
+      FORGEJO__database__PASSWD: ${POSTGRES_PASSWORD:?}
+      FORGEJO__server__DOMAIN: ${FORGEJO_DOMAIN:?}
+      FORGEJO__server__SSH_DOMAIN: ${FORGEJO_DOMAIN:?}
+      FORGEJO__server__ROOT_URL: ${FORGEJO_ROOT_URL:?}
+      FORGEJO__server__PROTOCOL: http
+      FORGEJO__server__HTTP_ADDR: 0.0.0.0
+      FORGEJO__server__HTTP_PORT: "3000"
+      FORGEJO__server__START_SSH_SERVER: "true"
+      FORGEJO__server__SSH_LISTEN_PORT: "2222"
+      FORGEJO__server__SSH_PORT: ${FORGEJO_SSH_PORT:-2222}
+      FORGEJO__server__LFS_START_SERVER: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__service__REQUIRE_SIGNIN_VIEW: "true"
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__security__COOKIE_SECURE: "true"
+      FORGEJO__security__REVERSE_PROXY_LIMIT: "1"
+      FORGEJO__security__REVERSE_PROXY_TRUSTED_PROXIES: "172.30.0.0/24"
+      FORGEJO__actions__ENABLED: "true"
+      FORGEJO__actions__DEFAULT_ACTIONS_URL: ${FORGEJO_ACTIONS_URL:?}
+      FORGEJO__repository__DEFAULT_BRANCH: main
+      FORGEJO__repository__ENABLE_PUSH_CREATE_USER: "false"
+      FORGEJO__repository__ENABLE_PUSH_CREATE_ORG: "false"
+    volumes:
+      - ./state/forgejo:/var/lib/gitea
+    ports:
+      - "${FORGEJO_SSH_BIND:-127.0.0.1:2222}:2222"
+    networks:
+      - edge
+      - backend
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: ${CADDY_IMAGE:?Set a verified digest-pinned Caddy image in .env}
+    restart: unless-stopped
+    depends_on:
+      - forgejo
+    environment:
+      FORGEJO_DOMAIN: ${FORGEJO_DOMAIN:?}
+    ports:
+      - "${FORGEJO_HTTP_BIND:-127.0.0.1:80}:80"
+      - "${FORGEJO_HTTPS_BIND:-127.0.0.1:443}:443"
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./state/caddy/data:/data
+      - ./state/caddy/config:/config
+    networks:
+      - edge
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24

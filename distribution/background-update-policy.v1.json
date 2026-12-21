@@ -1,0 +1,89 @@
+{
+  "schema": "ivan-vhs.background-update-policy.v1",
+  "version": 1,
+  "authority": "Ivan-VHS/DAK",
+  "intent": "Routine updates should require no maintenance work from the user, while remaining inspectable and respecting consent boundaries.",
+  "defaults": {
+    "channel": "stable",
+    "check_interval_hours": 24,
+    "schedule_jitter_percent": 20,
+    "silent_check": true,
+    "background_download": true,
+    "defer_on_metered_network": true,
+    "defer_on_battery_saver": true,
+    "max_parallel_downloads": 2,
+    "stage_before_activation": true,
+    "keep_last_known_good": true,
+    "fail_closed": true,
+    "never_force_application_restart": true,
+    "never_force_system_reboot": true,
+    "telemetry": "disabled"
+  },
+  "channels": {
+    "nightly": {
+      "opt_in": true,
+      "stability": "development",
+      "automatic_apply": false
+    },
+    "beta": {
+      "opt_in": true,
+      "stability": "pre-release",
+      "automatic_apply": false
+    },
+    "stable": {
+      "opt_in_by_default": true,
+      "stability": "production",
+      "automatic_apply": "only-at-project-safe-boundary"
+    },
+    "research": {
+      "opt_in": true,
+      "stability": "immutable-research-snapshot",
+      "automatic_apply": false
+    }
+  },
+  "trust": {
+    "transport": "HTTPS",
+    "artifact_hash": "SHA-256",
+    "artifact_signature": "Cosign",
+    "provenance": "GitHub Actions build provenance",
+    "feed_is_locator_not_authority": true,
+    "verify_signed_oci_digest_before_payload_use": true,
+    "verify_expected_repository_and_workflow_identity": true,
+    "reject_untrusted_or_unverifiable_artifacts": true,
+    "reject_downgrade_without_authorized_recovery": true,
+    "never_execute_remote_shell_or_update_instructions": true
+  },
+  "activation": {
+    "stage_to_temporary_location": true,
+    "verify_before_stage": true,
+    "atomic_activation": true,
+    "health_check_after_activation": true,
+    "automatic_rollback_on_health_failure": true,
+    "preserve_previous_known_good": true,
+    "defer_while_project_is_busy": true,
+    "require_user_action_for_privilege_escalation": true,
+    "require_user_action_for_system_reboot": true,
+    "require_user_action_for_destructive_data_migration": true
+  },
+  "user_controls": {
+    "pause_updates": true,
+    "defer_update": true,
+    "select_channel": true,
+    "disable_automatic_updates": true,
+    "inspect_update_history": true,
+    "inspect_version_and_release_notes": true,
+    "routine_check_notifications": false,
+    "show_security_or_failure_status": true
+  },
+  "data": {
+    "preserve_user_data": true,
+    "backup_before_schema_migration": true,
+    "destructive_migrations_never_run_silently": true,
+    "rollback_must_not_discard_newer_user_data": true
+  },
+  "scope_notes": [
+    "This policy is the target contract. A repository profile marked not-yet-integrated does not claim that a running updater already exists.",
+    "The existing DAK delivery plane publishes signed immutable artifacts and channel feeds; project clients must still implement verification and safe activation.",
+    "Kaskad research snapshots and KUNGEN documentation are not silently installed as application updates."
+  ]
+}
