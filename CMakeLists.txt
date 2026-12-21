@@ -59,27 +59,13 @@ target_include_directories(dak_event_journal PUBLIC
 
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
-    kernel/core/capability_ledger.c
-    kernel/core/capability_ledger.h
+    kernel/security/capability_ledger.c
+    kernel/security/capability_ledger.h
 )
 target_include_directories(dak_capability_ledger PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
 )
 set_target_properties(dak_capability_ledger PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-
-# Reaper-governed kernel desktop state core (bounded, allocation-free C11).
-add_library(dak_desktop_core STATIC
-    kernel/core/desktop_core.c
-    kernel/core/desktop_core.h
-)
-target_include_directories(dak_desktop_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
-)
-set_target_properties(dak_desktop_core PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
@@ -126,7 +112,6 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_interrupt_tables
     dak_event_journal
     dak_capability_ledger
-    dak_desktop_core
     dak_mora_theme_contract
 )
 
@@ -138,7 +123,6 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
-    dak_desktop_core
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -178,7 +162,6 @@ if(DAK_ENABLE_SANITIZERS)
             dak_gdt_descriptor
             dak_event_journal
             dak_capability_ledger
-            dak_desktop_core
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -235,31 +218,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
         PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/include
     )
     target_link_libraries(dak_reaper_dabi64_codegen PUBLIC dak_reaper_system_abi PRIVATE reaper_core)
-
-    # DAK-owned host-service broker; parser/VM mechanics remain in Reaper.
-    if(TARGET reaper_format_fabric)
-        add_library(dak_format_services STATIC
-            native/formats/format_service.c
-            include/dak/formats/format_service.h
-        )
-        target_include_directories(dak_format_services PUBLIC
-            ${CMAKE_CURRENT_SOURCE_DIR}/include
-        )
-        target_link_libraries(dak_format_services PUBLIC reaper_format_fabric)
-        set_target_properties(dak_format_services PROPERTIES
-            C_STANDARD 11
-            C_STANDARD_REQUIRED ON
-            C_EXTENSIONS OFF
-        )
-        if(MSVC)
-            target_compile_options(dak_format_services PRIVATE /W4 /sdl)
-        else()
-            target_compile_options(dak_format_services PRIVATE
-                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-            )
-        endif()
-    endif()
-
     set_target_properties(dak_reaper_dabi64_codegen PROPERTIES
         C_STANDARD 17
         C_STANDARD_REQUIRED ON
@@ -353,45 +311,10 @@ endif()
 
 include(CTest)
 
-# Moi local AI virtual-fitting request contract (host-side C11 metadata only).
-add_library(dak_moi_photo_contract STATIC
-    projects/vertical-wardrobe/native/photo_asset_contract.c
-    projects/vertical-wardrobe/native/photo_asset_contract.h
-)
-target_include_directories(dak_moi_photo_contract PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/projects/vertical-wardrobe/native
-)
-set_target_properties(dak_moi_photo_contract PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_moi_photo_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_moi_photo_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
-endif()
-
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
-
-    add_executable(dak_moi_photo_contract_tests
-        projects/vertical-wardrobe/native/tests/test_photo_asset_contract.c
-    )
-    target_link_libraries(dak_moi_photo_contract_tests PRIVATE dak_moi_photo_contract)
-    set_target_properties(dak_moi_photo_contract_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_moi_photo_contract_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_moi_photo_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
-    endif()
-    add_test(NAME dak-moi-photo-asset-contract COMMAND dak_moi_photo_contract_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
@@ -504,21 +427,7 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
 
-    add_executable(dak_desktop_core_tests tests/test_desktop_core.c)
-    target_link_libraries(dak_desktop_core_tests PRIVATE dak_desktop_core)
-    set_target_properties(dak_desktop_core_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_desktop_core_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_desktop_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME dak-desktop-core COMMAND dak_desktop_core_tests)
-
-    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    add_executable(dak_capability_ledger_tests tests/security/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
     if(MSVC)
         target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
