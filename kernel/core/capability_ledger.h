@@ -43,7 +43,29 @@ typedef enum dak_capability_resource_type {
     DAK_RESOURCE_AUDIO = 13u,
     DAK_RESOURCE_NETWORK = 14u,
     DAK_RESOURCE_POWER = 15u,
-    DAK_RESOURCE_EVENT_STREAM = 16u
+    DAK_RESOURCE_EVENT_STREAM = 16u,
+    DAK_RESOURCE_CLOCK = 17u,
+    DAK_RESOURCE_SERVICE = 18u,
+    DAK_RESOURCE_CONFIG = 19u,
+    DAK_RESOURCE_FIRMWARE = 20u,
+    DAK_RESOURCE_MODULE = 21u,
+    DAK_RESOURCE_DISPLAY = 22u,
+    DAK_RESOURCE_INPUT = 23u,
+    DAK_RESOURCE_CLIPBOARD = 24u,
+    DAK_RESOURCE_NOTIFICATION = 25u,
+    DAK_RESOURCE_SENSOR = 26u,
+    DAK_RESOURCE_PACKAGE = 27u,
+    DAK_RESOURCE_BACKUP = 28u,
+    DAK_RESOURCE_ACCESSIBILITY = 29u,
+    DAK_RESOURCE_BIOMETRIC = 30u,
+    DAK_RESOURCE_FONT = 31u,
+    DAK_RESOURCE_VIDEO = 32u,
+    DAK_RESOURCE_DEBUG = 33u,
+    DAK_RESOURCE_TELEMETRY = 34u,
+    DAK_RESOURCE_VIRTUAL_MACHINE = 35u,
+    DAK_RESOURCE_CONTAINER = 36u,
+    DAK_RESOURCE_SMARTCARD = 37u,
+    DAK_RESOURCE_CRYPTO = 38u
 } dak_capability_resource_type;
 
 typedef struct dak_capability_principal {
@@ -242,6 +264,23 @@ dak_capability_status dak_capability_abort(
     dak_capability_ledger *ledger,
     dak_capability_ticket ticket,
     dak_capability_principal caller
+);
+
+
+/* One-shot bounded use. The ticket sequence is still consumed at reserve time. */
+dak_capability_status dak_capability_consume(
+    dak_capability_ledger *ledger,
+    dak_capability_handle handle,
+    dak_capability_principal caller,
+    uint64_t required_rights,
+    uint32_t resource_type,
+    uint64_t object_id,
+    uint64_t object_generation,
+    uint64_t range_begin,
+    uint64_t reserved_bytes,
+    uint64_t actual_bytes,
+    uint64_t sequence,
+    uint64_t now
 );
 
 /* The owner may revoke its own capability; descendants are revoked atomically. */
