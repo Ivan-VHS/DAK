@@ -8,10 +8,8 @@ CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-mno-red-zone -mcmodel=kernel -mno-mmx -mno-sse -mno-sse2
 LDFLAGS := -nostdlib -static -no-pie -z max-page-size=0x1000 -T linker.ld
 
-SOURCES := src/kernel.c src/serial.c src/initramfs.c
-OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
-	$(BUILD_DIR)/resource-governor-core.o \
-	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o
+SOURCES := src/kernel.c src/serial.c src/initramfs.c src/device_registry.c src/boot_trace.c
+OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
