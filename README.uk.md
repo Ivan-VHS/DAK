@@ -1,109 +1,131 @@
-# DAK
+# DAK — архітектура операційної системи з пріоритетом Reaper
 
-**Експериментальна основа операційної системи x86_64 з окремими desktop- і mobile-інтерфейсами.**
+**Влада над машиною будується шарами. Кожна межа явна. Кожна можливість має бути підтверджена свідченнями.**
 
-DAK розвивається як кілька незалежних інженерних шарів: завантажувальна основа ядра, нативні системні контракти, host-native MORA desktop, браузерна оболонка та мобільний PWA. Наявність оболонки не означає, що ядро вже надає повноцінну користувацьку сесію.
+DAK — експериментальний проєкт операційної системи для x86-64. Він розділяє чотири сфери, які не можна змішувати: нативну завантажувальну основу та ядро, контракти політик Reaper, застосунки хостової ОС і відтворюваний екосистемний payload. Поточний образ демонструє перевірене завантаження Stage 1, а не повноцінну настільну операційну систему.
 
-[![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
+[Архітектура](docs/ARCHITECTURE.md) · [Архітектура ядра](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Статус реалізації](docs/IMPLEMENTATION_STATUS.md) · [Завантажувальний образ](docs/BOOTABLE_IMAGE.md) · [Дорожня карта](docs/IMPLEMENTATION_ROADMAP.md) · [Покажчик документації](docs/README.md)
 
-## Шари системи
+![Огляд архітектури DAK](assets/readme/dak-overview.svg)
 
-| Шар | Поточна область | Межа |
+## Система коротко
+
+- **Основа ядра:** Stage 1 для x86-64 на базі Limine перевіряє передачу керування від firmware та Boot Info v1, ініціалізує ранній шлях фізичних кадрів, виділяє й очищує кадр 4 КіБ, виводить `DAK_BOOT_OK stage=1` і зупиняється.
+- **Нативний реєстр можливостей:** реалізація C11 забезпечує прив’язані до поколінь дозволи ресурсів, делегування з обмеженням прав, резервування квот, захист від повторних запитів, відкликання піддерева й інвалідацію епохи. Це реалізована підсистема, але не доказ готовності процесів, syscall чи керування пристроями.
+- **Політики Reaper:** детерміновані довідкові контракти описують запуск, пам’ять, планування, обмежений IPC, capabilities, життєвий цикл сервісів та додаткові політики ядра. Успіх reference-політики не означає нативного виконання ядром.
+- **Робочий стіл Mora:** нативний host-застосунок на Qt 6 Widgets створює вікна, якими керує хостова ОС. Це не kernel compositor, не оболонка під керуванням ядра й не сесія, яку запускає поточне ядро Stage 1.
+- **Апаратні адаптери хоста:** необов’язкові нативні компоненти хостового середовища охоплюють телеметрію GPU у Windows, обмежене керування пристроями, введення з геймпадів, маршрутизацію WASAPI та окремі ONNX inference-провайдери. Вони працюють у застосунку хостової ОС, а не в режимі ядра.
+- **Reference preview:** локальна браузерна демонстрація залишається засобом огляду UI. Це не нативний compositor; браузерний код не виконує зовнішні команди.
+
+## Архітектура та повноваження
+
+| Шар | Відповідальність | Поточна межа |
 |---|---|---|
-| x86_64 boot path | Limine handoff, Boot Info validation, раннє виділення кадрів і serial diagnostics | Експериментальне раннє завантаження, без повної user session |
-| Native contracts | Boot metadata, memory invariants, descriptor tables, event journal і C API | Перевірені бібліотеки не дорівнюють готовим kernel services |
-| MORA host desktop | Нативний Qt 6 desktop/workbench | Працює під host OS, а не як compositor ядра DAK |
-| Browser desktop | Локальна web-оболонка та панелі застосунків | Не завантажує ядро й не виконує привілейовані операції |
-| Mobile shell | Touch-first PWA у mobile-dak/ | PWA, не native mobile OS і не Android ROM |
-| Reaper policy | Версіоновані reference contracts системних політик | Reference runtime не є native kernel enforcement |
+| Boot і kernel | Передача керування firmware, перевірка Boot Info, раннє виділення фізичних кадрів, низькорівневий стан машини | Лише Stage 1; ядро зупиняється до user mode |
+| Політики Reaper | Типізовані контракти, детерміновані рішення та conformance-набори | Reference runtime; без неявних привілейованих ефектів |
+| Нативні host-сервіси | Інтеграція з хостовою ОС, вікна застосунків та необов’язкові апаратні адаптери | Працюють як застосунки хостової ОС, поза ядром |
+| Ecosystem payload | Закріплені вихідні коди проєктів, документація, схеми, повідомлення та host-інструменти | Дистрибутив вихідних кодів та інструментів, а не бінарники ядра |
 
-## Запуск браузерного desktop
+Ядро задумане як єдиний власник апаратно видимого стану системи. Рішення policy саме по собі не є дозволом: допуск, резервування ресурсів, нативний ефект і свідчення завершення мають залишатися окремими стадіями.
 
-Потрібен Python 3. У корені репозиторію:
+## Збирання та перевірка
 
-~~~sh
-python -m http.server 4173 --bind 127.0.0.1
-~~~
+**Базові вимоги:** Linux x86-64 для ISO, CMake 3.21+, GCC/binutils та інструменти, перелічені в boot-скриптах. Для віртуального завантаження потрібен QEMU; для UEFI-перевірки додатково потрібні образи OVMF. Qt 6 Widgets необов’язковий для host-native Mora.
 
-Відкрийте [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Зупинити сервер можна через Ctrl+C.
+Збирання нативних C11-контрактів і тестів:
 
-Додатковий локальний newsroom service запускається окремо:
-
-~~~sh
-PYTHONPATH=native/services python -m duckos_services news serve
-~~~
-
-Він читає RSS/Atom feeds і використовує локальний cache. Без сервісу desktop залишається доступним і не повинен підставляти вигадані новини.
-
-## Запуск мобільного PWA
-
-~~~sh
-python -m http.server 8000
-~~~
-
-Відкрийте http://localhost:8000/mobile-dak/ на телефоні або комп’ютері. Для встановлення service worker потрібен HTTPS або localhost. Використайте дію браузера Add to Home Screen.
-
-PWA має сенсорну навігацію, пошук застосунків, локальні налаштування вигляду, reduced-motion, web app manifest та offline cache статичних ресурсів. Він не запускає процеси хоста.
-
-## Збирання та тестування
-
-Browser shell (Node.js 18+):
-
-~~~sh
-npm test
-~~~
-
-Експериментальні native kernel і service targets (Clang, LLD, Python 3, Make):
-
-~~~sh
-make -C native kernel initramfs test
-~~~
-
-Root native contract libraries (CMake 3.21+ і C11 compiler):
-
-~~~sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-~~~
+```
 
-Host-native Qt desktop збирається окремо від ядра. Вимоги Qt та платформні деталі наведені в документації desktop build.
+Збирання Stage 1 ISO:
 
-## Стан ядра
+```sh
+bash boot/build-iso.sh --work-dir build/dak-boot --output build/DAK-Stage1-x86_64.iso
+```
 
-Ранній boot path перевіряє boot information, ініціалізує ранні структури, виконує реалізовану частину роботи з пам’яттю, виводить діагностику й зупиняється. Він ще не запускає повноцінну user-space session.
+BIOS/UEFI smoke test QEMU (для UEFI вкажіть шляхи OVMF):
 
-Process isolation, повноцінний scheduler, syscall execution, повний lifecycle virtual memory і page tables, VFS, filesystem drivers, device enumeration, native networking, general driver loading і повний graphics stack не можна вважати реалізованими можливостями ядра без відповідних тестів та запису в implementation status.
+```sh
+bash boot/test-qemu.sh --iso build/DAK-Stage1-x86_64.iso
+```
 
-## Карта репозиторію
+Збирання екосистемного preview-образу:
 
-| Шлях | Призначення |
+```sh
+bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Release-x86_64.iso
+```
+
+Точні аргументи кожного скрипту доступні через `--help`; див. [завантажувальні інструменти](boot/README.md) та [свідчення bootable image](docs/BOOTABLE_IMAGE.md). Сам факт збирання ISO не доводить успішне завантаження — має пройти відповідний QEMU gate.
+
+## Що ще не реалізовано
+
+Поточне ядро Stage 1 не запускає процеси, supervisor служб, файлову систему, user mode, драйверний runtime або сесію Mora. Ще потрібно реалізувати чи кваліфікувати: повноцінне керування віртуальною пам’яттю та адресними просторами, модель процесів, syscall ABI, kernel-enforced перевірки capabilities, scheduler, timer/IRQ-маршрутизацію, ізоляцію пристроїв і драйверів, storage, network, графічний/аудіостек, інсталятор і desktop-сесію під керуванням ядра.
+
+Контракти Reaper для installer, package manager, updates і driver runtime поки ухвалюють рішення рівня plan-only. Вони не записують диски, не встановлюють пакети, не завантажують драйвери, не змінюють firmware, не виконують DMA й не перемикають boot slots. Виконання на хості не є виконанням ядром.
+
+Перша цільова архітектура — **x86-64 Intel/AMD**. Elbrus зберігається як сумісний напрям; це не означає наявності готового backend, завантажувального образу або фізичної матриці випробувань. Не заявляються Secure Boot, кваліфікація на фізичному обладнанні та повноцінна встановлювана desktop OS.
+
+## Візуальна галерея Mora та екосистеми
+
+У репозиторії є візуальні матеріали попередньої браузерної оболонки та чотирьох федеративних робочих середовищ. Зображення `duckos-*.webp` нижче — **знімки попереднього браузерного preview**, а не інтерфейсу нової нативної оболонки Mora на Qt 6. Перевірений знімок поточної нативної Mora ще не додано до репозиторію, тому старий preview не видається за новий інтерфейс.
+
+### Браузерний reference preview — попередня версія
+
+![Попередній браузерний desktop preview DAK](assets/readme/duckos-desktop.webp)
+
+![Попередній preview launcher DAK](assets/readme/duckos-launcher.webp)
+
+![Попередній preview швидких налаштувань DAK](assets/readme/duckos-quick-settings.webp)
+
+![Попередній preview вікна застосунку DAK](assets/readme/duckos-app-window.webp)
+
+### Інтерфейси федеративних робочих середовищ
+
+Це знімки застосунків суміжних проєктів, що працюють як інструменти хостової ОС; вони не є вікнами ядра чи свідченням наявності kernel-owned desktop session.
+
+![Інтерфейс Reaper Studio](projects/reaper/assets/screenshots/reaper-studio.png)
+
+![Інтерфейс робочої станції Pytyliki](projects/pytyliki/assets/screenshots/pytyliki-workstation.png)
+
+![Інтерфейс робочого середовища OPlague](projects/oplague/assets/screenshots/oplague-workbench.png)
+
+![Інтерфейс VentuSample Studio](projects/ventusample/assets/screenshots/ventusample-studio.png)
+
+## Федерація екосистеми
+
+Чотири суміжні проєкти закріплені точними Git-комітами в [маніфесті федерації](federation/repositories.v1.json). Вони зберігають незалежне володіння вихідним кодом, ліцензії та цикли випуску.
+
+| Проєкт | Роль | Межа |
+|---|---|---|
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Системна мова та контракти політик | Нативний компілятор/backend і привілейоване виконання залишаються частковими |
+| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Виявлення процесора, обмежені вимірювання та нативна інспекція | Host-workstation; апаратна інспекція лише для читання |
+| [OPlague](https://github.com/Ivan-VHS/OPlague) | Свідчення про пристрої та драйвери | User-space інспекція; без встановлення чи виконання драйверів |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Процедурні семпли та офлайн-обробка аудіо | Host-side offline audio |
+
+Закріплення версії вихідного коду не передає права власності. Під час розповсюдження зберігайте ліцензії та повідомлення кожного проєкту. Бінарники в release payload не є бінарниками ядра.
+
+## Мапа проєкту
+
+| Тема | Нормативний документ |
 |---|---|
-| kernel/ | Вихідний код раннього ядра та boot path |
-| foundation/ | Boot metadata і низькорівневі контракти |
-| native/ | Native kernel, initramfs, services і utilities |
-| desktop/ | Браузерний reference desktop |
-| desktop-native/ | Host-native Qt desktop |
-| mobile-dak/ | Mobile PWA та integration scaffolding |
-| projects/ | Інтегровані вихідні коди проєктів |
-| docs/ | Архітектура, статус реалізації та release records |
+| Системна архітектура та відповідальність | [Архітектура](docs/ARCHITECTURE.md) |
+| Інваріанти та межі ядра | [Архітектура ядра v2](docs/DAK_KERNEL_ARCHITECTURE_V2.md) |
+| Свідчення поточної реалізації | [Статус реалізації](docs/IMPLEMENTATION_STATUS.md) |
+| Збирання та QEMU-перевірка Stage 1 | [Завантажувальний образ](docs/BOOTABLE_IMAGE.md) · [Boot tooling](boot/README.md) |
+| Політики Reaper та нативні служби | [Системні служби v1](docs/DAK_SYSTEM_SERVICES_V1.md) |
+| Host-native desktop | [DAK Desktop](docs/DAK_DESKTOP.md) |
+| Інтерфейси та модель desktop-об’єктів | [Контракт DABI64 desktop](docs/DABI64_DESKTOP_HOST_V1.md) |
+| Закріплені інтеграції | [Manifest federation](federation/repositories.v1.json) |
+| Математичні інваріанти | [Математичний покажчик](math/README.md) |
+| Архітектурні рішення | [ADR](docs/adr/README.md) |
 
-## Документація та ліцензування
+## Участь і юридичний статус
 
-- [Архітектура](docs/ARCHITECTURE.md)
-- [Архітектура ядра](docs/DAK_KERNEL_ARCHITECTURE_V2.md)
-- [Статус реалізації](docs/IMPLEMENTATION_STATUS.md)
-- [План реалізації](docs/IMPLEMENTATION_ROADMAP.md)
-- [Посібник із boot image](docs/BOOTABLE_IMAGE.md)
-- [MORA desktop](docs/DAK_DESKTOP.md)
-- [Mobile shell](mobile-dak/README.md)
-- [Native platform](native/README.md)
-- [Участь](CONTRIBUTING.md) · [Безпека](SECURITY.md)
+Перед зміною архітектури, входів збирання або інтерфейсів прочитайте [CONTRIBUTING.md](CONTRIBUTING.md), [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) та [DEPENDENCIES.md](DEPENDENCIES.md). Про вразливості повідомляйте згідно з [SECURITY.md](SECURITY.md).
 
-Статус ліцензування DAK і notices сторонніх компонентів наведено в [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Не припускайте, що всі вбудовані компоненти мають однакові умови поширення.
+**Статус ліцензії:** у корені DAK немає файлу `LICENSE` і загальної ліцензії проєкту. Публічна видимість не надає прав на розповсюдження. Федеративні проєкти зберігають власні ліцензії; не можна змінювати їхні умови або поширювати матеріали поза відповідними дозволами. Див. [статус ліцензування](docs/LICENSING_STATUS.md).
 
-## Матеріали для нових учасників
-
-- [Початок роботи](GETTING_STARTED.uk.md)
-- [Поширені запитання](FAQ.uk.md)
+**Спочатку фундамент, потім видовищність. Політики окремо від виконання. Desktop хоста окремо від ядра.**
