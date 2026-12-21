@@ -22,7 +22,7 @@ static DakDabi64DesktopRequestV1 make_request(void) {
  DakDabi64DesktopRequestV1 r = {0};
  r.struct_size = (uint32_t)sizeof(r);
  r.abi_version = DAK_DABI64_DESKTOP_ABI_VERSION;
- r.operation = (uint16_t)DAK_SYSTEM_WINDOW_CREATE;
+ r.operation = (uint16_t)DAK_SYSTEM_DESKTOP_WINDOW_CREATE;
  r.request_id = 7U;
  r.sequence = 1U;
  return r;

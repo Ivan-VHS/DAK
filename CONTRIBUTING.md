@@ -19,7 +19,7 @@ Use [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) for documentatio
 
 ## Architecture decisions
 
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link only non-trivial algorithms and invariants to selective records in `math/`; tests do not replace mathematical proof.
+Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index only when a mathematical contract exists. Do not add theorem references to glue code; tests support implementation claims but do not prove universal mathematical statements.
 
 ## Local checks
 
@@ -38,10 +38,6 @@ npm test
 ```
 
 These checks do not qualify physical hardware, a native process model, a kernel service, or a production desktop. BIOS/UEFI and ISO claims require the repository's QEMU boot and release workflows.
-
-## Architecture decisions
-
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index; do not add theorem references to glue code or claim that tests prove universal mathematical statements.
 
 ## Pull request expectations
 
