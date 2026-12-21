@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "newcomer": {
+      "title": "Newcomer — understand the boot and kernel boundaries",
+      "steps": [
+        "overview",
+        "onboarding",
+        "architecture",
+        "kernel_architecture",
+        "knowledge_map"
+      ]
+    },
+    "contributor": {
+      "title": "Contributor — implement a bounded native contract",
+      "steps": [
+        "overview",
+        "architecture",
+        "kernel_architecture",
+        "documentation_standard",
+        "knowledge_map",
+        "completeness_profile",
+        "changelog"
+      ]
+    },
+    "maintainer": {
+      "title": "Maintainer — qualify platform stages and evidence",
+      "steps": [
+        "architecture",
+        "kernel_architecture",
+        "documentation_standard",
+        "completeness_profile",
+        "changelog"
+      ]
+    }
+  }
+}
