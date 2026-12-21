@@ -156,3 +156,20 @@ Use exact reviewed Reaper commits in DuckOS. Never advance a submodule to an unr
 "100% migrated" means all in-scope executable kernel, driver, service, filesystem, process, syscall and userland system code is built from Reaper for the selected target, and all retained non-Reaper code is listed as a narrow boot/assembly/firmware or web boundary with a technical reason. It additionally requires a bootable, reproducible image, end-to-end QEMU tests, negative/fault-injection coverage, native ABI conformance, no host runtime dependency in the kernel, and a documented recovery route.
 
 The current repository is at G0. No bootable image or Reaper-native kernel is claimed.
+
+
+## Incremental Reaper-first adoption — image layout tranche
+
+**Started:** 11 December 2026  
+**Branch:** `feat/reaper-primary-language-migration`  
+**Scope:** deterministic, side-effect-free image-layout planning.
+
+DAK now has a Reaper-owned policy implementation at `dak/system/image_layout.rpr`. Its canonical input is a bounded list of normalized component descriptors `[name, requested_size_bytes, optional_type]`; it returns the versioned `dak.image-layout.v1` plan record. The module validates partition count, identifiers, sector sizes, power-of-two alignment, duplicate names, range arithmetic, non-overlap, the 64 GiB limit and the explicit dry-run/no-boot-verification flags. It never opens, modifies or writes an image.
+
+The Reaper conformance file `tests/reaper/image_layout_tests.rpr` covers the successful plan plus duplicate names, invalid sector/alignment/name, size-limit, overlapping external plans and false write claims. The Reaper contracts workflow runs this file on both the reference runtime and VM.
+
+The native boundary is deliberately narrow: `native/image_layout/layout.c` and `include/dak/image_layout/layout.h` provide checked C11 alignment and sector-range operations. `tests/test_layout.c` exercises overflow, invalid inputs and unchanged output values on failure; CMake/CTest registers the target as `dak-image-layout-native-contracts`. This is not a substitute for the Reaper policy source and does not perform disk I/O.
+
+**Compatibility status:** the pre-existing Python planner and Python-facing CLI are retained for now. The new Reaper module is a parallel, executable policy implementation; the host CLI is not yet routed through it. The next gate is differential parity between Python and Reaper for accepted and rejected inputs, followed by a narrow process/serialization adapter. The Python reference must not be deleted until that adapter and regression suite pass.
+
+This tranche does **not** claim a repository-wide language conversion, a native Reaper compiler for the kernel, or permission to remove C/C++/assembly and host adapters. Freestanding boot and interrupt entry, processor/device mechanisms, native ABI code, web assets, release/build scripts and foreign application integrations remain at their declared ownership boundaries until each replacement has parity and target evidence.

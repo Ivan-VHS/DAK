@@ -12,6 +12,10 @@ import "../kernel/scheduler.rpr" as scheduler
 import "../kernel/storage.rpr" as storage
 import "../kernel/shell.rpr" as shell
 import "../kernel/clock.rpr" as clock
+import "../kernel/system.rpr" as system
+
+assert(system["name"]() == "DAK")
+assert(system["cycle_sentinel_report"]()[0] == "dak.cycle-sentinel.v1")
 
 make jobs := [
     process["create"](10, "worker-a", 10, "ready", 1024),
@@ -82,4 +86,4 @@ assert(clock["deadline_reached"](30, 30))
 assert(clock["elapsed_ticks"](10, 25) == 15)
 
 assert(catalog["target_count"]() == 87965)
-emit "DuckOS Reaper smoke tests passed."
+emit "DAK Reaper smoke tests passed."
