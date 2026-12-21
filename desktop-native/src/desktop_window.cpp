@@ -140,20 +140,13 @@ void DesktopWindow::buildUi()
     top->addSpacing(12);
     top->addWidget(publisher);
     top->addStretch();
-
-    continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), topBar_);
-    continuumStatus_->setObjectName(QStringLiteral("shellStatus"));
-    continuumStatus_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    auto *statusButton = new QToolButton(topBar_);
-    statusButton->setObjectName(QStringLiteral("statusButton"));
-    statusButton->setText(QStringLiteral("Строка\nсостояний"));
-    statusButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
-    statusButton->setCursor(Qt::PointingHandCursor);
-    connect(statusButton, &QToolButton::clicked, this, &DesktopWindow::showSystemOverview);
-    date_ = new QLabel(topBar_);
-    date_->setObjectName(QStringLiteral("date"));
-    clock_ = new QLabel(topBar_);
-    clock_->setObjectName(QStringLiteral("clock"));
+    auto *controlCenterButton = new QPushButton(QStringLiteral("SYSTEM CONTROL"), root);
+    controlCenterButton->setStyleSheet(QStringLiteral(
+        "QPushButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:7px; "
+        "padding:8px 12px; font-weight:800; }"));
+    connect(controlCenterButton, &QPushButton::clicked, this, [this] { openControlCenter(); });
+    top->addWidget(controlCenterButton);
+    top->addSpacing(14);
     top->addWidget(continuumStatus_);
     top->addWidget(date_);
     top->addWidget(clock_);
@@ -506,6 +499,15 @@ QString DesktopWindow::statusText(const ApplicationInfo &application) const
     return QStringLiteral("NOT PORTED · спецификация / прототип");
 }
 
+void DesktopWindow::openControlCenter()
+{
+    NativeApps::open(QStringLiteral("control-center"),
+                     QStringLiteral("control-center"),
+                     QStringLiteral("Mora System Control Center"),
+                     catalog_.rootPath(),
+                     this);
+}
+
 void DesktopWindow::openApplication(const QString &id)
 {
     const ApplicationInfo *application = catalog_.find(id);
@@ -536,7 +538,8 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     if (!application->nativeAction.isEmpty()) {
-        NativeApps::open(application->nativeAction, application->id, application->name, catalog_.rootPath(), this);
+        NativeApps::open(application->nativeAction, application->id, application->name,
+                          catalog_.rootPath(), this);
         return;
     }
     if (application->launchable) {

@@ -4,7 +4,7 @@
 
 > **Portfolio naming:** [Ivan-VHS Product Naming Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
+**Главный центр приложения:** [Mora Native Desktop](docs/DAK_DESKTOP.md) · [Карта системы](CONTROL_CENTER.md) · [HTML preview](control-center/).
 
 
 ![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)

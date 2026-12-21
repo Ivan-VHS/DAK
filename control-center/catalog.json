@@ -6,10 +6,10 @@
   "tagline": "Единая точка входа в системный фундамент, native services и desktop shell.",
   "description": "Центр показывает границы между boot path, kernel, DABI64, сервисами, desktop shell и host-side поверхностями. Host desktop и browser shell не выдаются за завершённую native OS session.",
   "mainApplication": {
-    "name": "Mora Desktop Shell",
-    "path": "desktop/index.html",
-    "role": "Главная host-side оболочка и навигация приложений; не доказывает готовность native kernel desktop session.",
-    "status": "partial"
+    "name": "Mora Native Desktop",
+    "path": "desktop-native/src/main.cpp",
+    "role": "Основная нативная host-side оболочка Qt 6; не доказывает готовность kernel-launched desktop session.",
+    "status": "host"
   },
   "groups": [
     {
@@ -47,16 +47,10 @@
           "status": "docs"
         },
         {
-          "name": "Mora Hardware Panel",
-          "path": "mora/hardware/index.html",
-          "detail": "Host-side панель аппаратной информации.",
-          "status": "partial"
-        },
-        {
-          "name": "HopeYouRise Game Workbench",
-          "path": "projects/reaper/applications/hope_you_rise/manifest.v1.json",
-          "detail": "HYR standalone engine with Reaper combat/presentation policy and a Duck user-space host-adapter boundary; native launch providers remain pending.",
-          "status": "partial"
+          "name": "Mora Hardware Panels",
+          "path": "desktop-native/src/native_hardware_panels.cpp",
+          "detail": "Native Qt 6 host panels for GPU/NPU, drivers, gamepad and local AI. The HTML surface is a visual preview.",
+          "status": "host"
         }
       ]
     },

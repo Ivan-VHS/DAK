@@ -165,6 +165,19 @@ else()
     target_compile_options(duckos-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-repository-path-policy STATIC
+    ../foundation/repository_path_policy.c
+    ../foundation/repository_path_policy.h
+)
+target_include_directories(dak-repository-path-policy PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+)
+if(MSVC)
+    target_compile_options(dak-repository-path-policy PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak-repository-path-policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(dak-file-workbench STATIC
     src/file_workbench.cpp
     src/file_workbench.hpp
@@ -209,8 +222,13 @@ add_executable(duckos-desktop WIN32
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
+    src/control_center_dialog.cpp
+    src/control_center_dialog.hpp
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-desktop-scene Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE
+    duckos-desktop-core dak-file-workbench dak-repository-path-policy
+    Qt6::Widgets Qt6::Concurrent
+)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -225,19 +243,9 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-desktop-scene-tests tests/test_desktop_scene.c)
-    target_link_libraries(dak-desktop-scene-tests PRIVATE dak-desktop-scene)
-    set_target_properties(dak-desktop-scene-tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak-desktop-scene-tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak-desktop-scene-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME native-desktop-scene-contract COMMAND dak-desktop-scene-tests)
+    add_executable(dak-repository-path-policy-tests tests/test_repository_path_policy.c)
+    target_link_libraries(dak-repository-path-policy-tests PRIVATE dak-repository-path-policy)
+    add_test(NAME native-repository-path-policy COMMAND dak-repository-path-policy-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
@@ -301,6 +309,13 @@ if(BUILD_TESTING)
     add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
     target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
     add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
+
+    add_test(NAME native-desktop-control-center-smoke
+        COMMAND duckos-desktop --control-center-smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    set_tests_properties(native-desktop-control-center-smoke PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 15
+    )
 
     add_test(NAME native-desktop-smoke
         COMMAND duckos-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
