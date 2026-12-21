@@ -31,6 +31,8 @@ set_target_properties(dak_page_table PROPERTIES
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
+    kernel/core/cycle_sentinel.c
+    kernel/core/cycle_sentinel.h
 )
 target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
@@ -930,13 +932,24 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-frame-allocator COMMAND dak_frame_allocator_tests)
 
-    add_executable(dakos_page_table_tests tests/test_page_table.c)
-    target_link_libraries(dakos_page_table_tests PRIVATE dak_page_table)
-    set_target_properties(dakos_page_table_tests PROPERTIES
+    add_executable(dak_cycle_sentinel_tests tests/test_cycle_sentinel.c)
+    target_link_libraries(dak_cycle_sentinel_tests PRIVATE dak_kernel_invariants)
+    set_target_properties(dak_cycle_sentinel_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
+    if(MSVC)
+        target_compile_options(dak_cycle_sentinel_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_cycle_sentinel_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-cycle-sentinel-contracts COMMAND dak_cycle_sentinel_tests)
+
+    add_executable(dakos_boot_info_tests tests/test_boot_info.c)
+    target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
         target_compile_options(dakos_page_table_tests PRIVATE /W4 /sdl)
     else()

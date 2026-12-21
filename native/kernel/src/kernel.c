@@ -8,7 +8,7 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
-#include "desktop_services.h"
+#include "cycle_sentinel.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -49,14 +49,41 @@ static volatile struct limine_module_request module_request = {
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
-/* Static registry: provider slots remain empty until trusted kernel services
- * register their native implementations. Empty means fail-closed, not emulated. */
-static DakDesktopRegistry desktop_services;
+static dak_cycle_sentinel cycle_sentinel;
+static uint64_t cycle_sentinel_logical_tick;
 
 static noreturn void halt_forever(void)
 {
     __asm__ volatile ("cli");
     for (;;) __asm__ volatile ("hlt");
+}
+
+static void cycle_sentinel_record(uint64_t subject_id, uint32_t event_code, uint32_t impact)
+{
+    dak_cycle_assessment assessment;
+    if (cycle_sentinel_logical_tick == UINT64_MAX) {
+        serial_write("[cycle-sentinel] logical event counter exhausted\n");
+        return;
+    }
+    ++cycle_sentinel_logical_tick;
+    const dak_cycle_status status = dak_cycle_sentinel_record(
+        &cycle_sentinel, cycle_sentinel_logical_tick, subject_id, event_code, impact
+    );
+
+    if (status != DAK_CYCLE_STATUS_OK) {
+        serial_write("[cycle-sentinel] event rejected; evidence state preserved\n");
+        return;
+    }
+    if (dak_cycle_sentinel_assess(&cycle_sentinel, &assessment) != DAK_CYCLE_STATUS_OK) {
+        serial_write("[cycle-sentinel] assessment unavailable\n");
+        return;
+    }
+
+    if (assessment.recommendation == DAK_CYCLE_RECOMMEND_REVIEW) {
+        serial_write("[cycle-sentinel] operator review recommended; no action taken\n");
+    } else if (assessment.recommendation == DAK_CYCLE_RECOMMEND_CONTAINMENT) {
+        serial_write("[cycle-sentinel] human-reviewed containment recommended; no action taken\n");
+    }
 }
 
 static void draw_boot_screen(void)
@@ -250,11 +277,19 @@ _Noreturn void kmain(void)
 
     duckos_kernel_security_init();
     serial_write("\nDAK kernel bring-up\n");
+    if (dak_cycle_sentinel_init(&cycle_sentinel) == DAK_CYCLE_STATUS_OK) {
+        cycle_sentinel_record(0u, DAK_CYCLE_EVENT_BOOT, 0u);
+        serial_write("[cycle-sentinel] passive bounded journal initialized\n");
+    } else {
+        serial_write("[cycle-sentinel] initialization failed; no policy decisions available\n");
+    }
+    serial_write("\nDuckOS kernel bring-up\n");
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
-    if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
-        serial_write("[desktop] Reaper service router initialisation failed\n");
+    if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
+        serial_write("[boot] unsupported Limine base revision\n");
+        cycle_sentinel_record(1u, DAK_CYCLE_EVENT_INTEGRITY_FAILURE, 1000u);
         halt_forever();
     }
     serial_write("[desktop] Reaper kernel router v1 ready; feature IDs: ");
@@ -329,8 +364,7 @@ _Noreturn void kmain(void)
                             trace_time++, "newc archive validated");
             } else {
                 serial_write("[initramfs] first module is not a valid newc archive\n");
-                record_boot("initramfs", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR,
-                            trace_time++, "first boot module failed archive validation");
+                cycle_sentinel_record(1u, DAK_CYCLE_EVENT_INTEGRITY_FAILURE, 1000u);
             }
         } else {
             serial_write("[initramfs] module list is empty\n");

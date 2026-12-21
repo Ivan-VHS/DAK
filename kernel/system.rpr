@@ -1,4 +1,5 @@
-# DAK identity and boot metadata.
+# DAK system identity and boot metadata.
+import "cycle_sentinel.rpr" as cycle_sentinel
 
 export craft name() {
     yield "DAK"
@@ -9,11 +10,15 @@ export craft version() {
 }
 
 export craft release_track() {
-    yield "Reaper native kernel service foundation"
+    yield "Reaper system policy and kernel contract layer"
 }
 
 export craft boot_report() {
     yield [name(), version(), release_track(), "ready"]
+}
+
+export craft cycle_sentinel_report() {
+    yield cycle_sentinel["boot_report"]()
 }
 
 export craft version_matches(required) {
