@@ -1,0 +1,40 @@
+name: Ivan-VHS eight-repository mesh contract
+
+on:
+  pull_request:
+    paths:
+      - "federation/ivan-vhs-ecosystem-mesh.v1.json"
+      - "schemas/ivan-vhs-ecosystem-mesh*.schema.json"
+      - "tools/validate_ivan_vhs_mesh.mjs"
+      - "tests/ivan-vhs-ecosystem-mesh.test.mjs"
+      - ".github/workflows/ivan-vhs-ecosystem-mesh.yml"
+  push:
+    branches: [main]
+    paths:
+      - "federation/ivan-vhs-ecosystem-mesh.v1.json"
+      - "schemas/ivan-vhs-ecosystem-mesh*.schema.json"
+      - "tools/validate_ivan_vhs_mesh.mjs"
+      - "tests/ivan-vhs-ecosystem-mesh.test.mjs"
+      - ".github/workflows/ivan-vhs-ecosystem-mesh.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivan-vhs-mesh-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Validate top-down mesh and bottom-up edges
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate the canonical mesh graph
+        run: node tools/validate_ivan_vhs_mesh.mjs
+      - name: Run positive, negative and boundary tests
+        run: node --test tests/ivan-vhs-ecosystem-mesh.test.mjs

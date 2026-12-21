@@ -1,4 +1,4 @@
-# DuckOS–Reaper migration matrix and implementation cards
+# DAK–Reaper migration matrix and implementation cards
 
 **Version:** 0.1.0  
 **Date:** 24 November 2026  
@@ -13,9 +13,9 @@ This companion turns the architecture blueprint into repository-level work packa
 
 ### A.1. Подробные карточки компонент
 
-#### DuckOS CLI — duckos/cli.py
+#### DAK CLI — DAK/cli.py
 
-**Текущее состояние.** Python dispatcher вызывает manifest validation, image planning, hardware inventory, compatibility inspection, DuckBridge, desktop tools и Reaper workbench.
+**Текущее состояние.** Python dispatcher вызывает manifest validation, image planning, hardware inventory, compatibility inspection, DAKBridge, desktop tools и Reaper workbench.
 
 **Целевая реализация.** Перенести семантику команд и argument contracts в Reaper CLI modules; временный Python launcher оставить только для bootstrap до native executable.
 
@@ -25,7 +25,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Deployment — duckos/deployment.py
+#### Deployment — DAK/deployment.py
 
 **Текущее состояние.** Python создаёт component bundles, проверяет digest, поддерживает optional signing и выдаёт dry-run deployment plans.
 
@@ -37,11 +37,11 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### System manifest — duckos/manifest.py
+#### System manifest — DAK/manifest.py
 
 **Текущее состояние.** Python validator проверяет обязательные bootloader/kernel/initramfs/rootfs, canonical relative paths, byte lengths и SHA-256.
 
-**Целевая реализация.** Сделать schema и validator семантику частью Reaper standard library и DuckOS build modules; JSON Schema оставить как interchange artifact.
+**Целевая реализация.** Сделать schema и validator семантику частью Reaper standard library и DAK build modules; JSON Schema оставить как interchange artifact.
 
 **Контракт.** Exact fields, schema version, canonical paths, size limits, supported architectures, kernel ABI, unique component names and digest semantics.
 
@@ -49,7 +49,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Driver ABI — duckos/module_abi.py
+#### Driver ABI — DAK/module_abi.py
 
 **Текущее состояние.** Python проверяет descriptor shape, architecture, kernel ABI, dependencies and capability IDs; module loading не выполняется.
 
@@ -61,7 +61,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### PE parser — duckos/compat/pe.py
+#### PE parser — DAK/compat/pe.py
 
 **Текущее состояние.** Bounded PE32/PE32+ header, section and import inspection выполняются read-only.
 
@@ -73,7 +73,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Compatibility prefix — duckos/compat/prefix.py
+#### Compatibility prefix — DAK/compat/prefix.py
 
 **Текущее состояние.** Создаёт и проверяет изолированные prefix directories; это подготовка среды, не Windows runtime.
 
@@ -85,7 +85,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### DuckBridge discovery — duckos/compat/bridge.py
+#### DAKBridge discovery — DAK/compat/bridge.py
 
 **Текущее состояние.** Python обнаруживает Wine, Proton, CrossOver, Bottles, Box64 и QEMU entrypoints и формирует argv launch plans без исполнения.
 
@@ -97,7 +97,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Compatibility diagnosis — duckos/compat/runtime.py
+#### Compatibility diagnosis — DAK/compat/runtime.py
 
 **Текущее состояние.** Диагностика исследует imports, prefix paths и architecture mismatch; native NT/Win32 runtime помечен unavailable.
 
@@ -109,9 +109,9 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Hardware inventory — duckos/hardware_inventory.py
+#### Hardware inventory — DAK/hardware_inventory.py
 
-**Текущее состояние.** DuckOS собирает read-only PCI/USB или Windows PnP inventory и JSON с privacy-preserving identity hashes.
+**Текущее состояние.** DAK собирает read-only PCI/USB или Windows PnP inventory и JSON с privacy-preserving identity hashes.
 
 **Целевая реализация.** Сделать data model и validation Reaper-native; platform enumeration — provider с явным read-only system effect.
 
@@ -121,7 +121,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Image layout — duckos/image_layout.py
+#### Image layout — DAK/image_layout.py
 
 **Текущее состояние.** Planner считает aligned, non-overlapping image regions и выдаёт metadata; диск не записывается.
 
@@ -133,7 +133,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Duck Desktop UI — duckos/desktop/native_ui.py
+#### DAK Desktop UI — DAK/desktop/native_ui.py
 
 **Текущее состояние.** Tk user-space window and tabs предоставляют maintenance controls; это не production compositor.
 
@@ -145,7 +145,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Desktop service — duckos/desktop/service.py
+#### Desktop service — DAK/desktop/service.py
 
 **Текущее состояние.** Python координирует read-only audits, cleanup hints и reversible user-level actions; некоторые операции меняют user startup settings.
 
@@ -157,7 +157,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Reaper launcher — duckos/desktop/reaper.py
+#### Reaper launcher — DAK/desktop/reaper.py
 
 **Текущее состояние.** Bridge запускает pinned Reaper Python CLI отдельным процессом, argv, shell=False, timeout и output limit.
 
@@ -169,7 +169,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Extended Terminal — duckos/terminal/service.py
+#### Extended Terminal — DAK/terminal/service.py
 
 **Текущее состояние.** Python реализует command registry, argument validation и bounded history; полномочия ограничены.
 
@@ -241,7 +241,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Kernel boot — duckos/kernel/boot.rpr
+#### Kernel boot — DAK/kernel/boot.rpr
 
 **Текущее состояние.** Reaper source проверяет startup phase order and transitions.
 
@@ -253,7 +253,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Memory and arena — duckos/kernel/memory.rpr,arena.rpr
+#### Memory and arena — DAK/kernel/memory.rpr,arena.rpr
 
 **Текущее состояние.** Контракты моделируют signed ranges, 64-byte arena generation и SoA sizing, не physical allocator.
 
@@ -265,7 +265,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Scheduler — duckos/kernel/scheduler.rpr,flock.rpr
+#### Scheduler — DAK/kernel/scheduler.rpr,flock.rpr
 
 **Текущее состояние.** Policies выбирают priority/deadline и least-loaded worker детерминированно.
 
@@ -277,7 +277,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### IPC — duckos/kernel/ipc.rpr,zero_copy_bus.rpr
+#### IPC — DAK/kernel/ipc.rpr,zero_copy_bus.rpr
 
 **Текущее состояние.** Контракты проверяют bounded queues, byte accounting and backpressure; shared memory ещё не mapped.
 
@@ -289,11 +289,11 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Security — duckos/security/*.rpr
+#### Security — DAK/security/*.rpr
 
 **Текущее состояние.** Reaper modules выражают capability membership, attenuation и trust-state transitions.
 
-**Целевая реализация.** Расширить typed registry/effect checker; DuckOS kernel broker enforce grants at runtime.
+**Целевая реализация.** Расширить typed registry/effect checker; DAK kernel broker enforce grants at runtime.
 
 **Контракт.** Capability ID, scope, operations, generation, delegation, provenance, revocation and audit code.
 
@@ -301,11 +301,11 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Driver policy — duckos/drivers/*.rpr
+#### Driver policy — DAK/drivers/*.rpr
 
 **Текущее состояние.** Descriptor policies проверяют ABI metadata и resource/IRQ conflicts; signature verifier и loader отсутствуют.
 
-**Целевая реализация.** Reaper владеет descriptors/policy; DuckOS — enumeration, verification, mapping, interrupt controller and isolated host.
+**Целевая реализация.** Reaper владеет descriptors/policy; DAK — enumeration, verification, mapping, interrupt controller and isolated host.
 
 **Контракт.** Device identity, bus, resources, IRQ, DMA, module ABI, signer and capability manifest.
 
@@ -313,7 +313,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Supervisor — duckos/services/supervisor.rpr
+#### Supervisor — DAK/services/supervisor.rpr
 
 **Текущее состояние.** Модель конечного restart budget не является process supervisor.
 
@@ -325,11 +325,11 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Storage — duckos/storage/*.rpr
+#### Storage — DAK/storage/*.rpr
 
 **Текущее состояние.** Контракты моделируют graph refs, dependency validation and deterministic LWW merge.
 
-**Целевая реализация.** Построить Reaper storage library поверх DuckOS VFS/journal; persistent graph и replication оформить отдельными спецификациями.
+**Целевая реализация.** Построить Reaper storage library поверх DAK VFS/journal; persistent graph и replication оформить отдельными спецификациями.
 
 **Контракт.** Content digest, node kind, dependency set, journal generation, actor, logical clock and durable commit marker.
 
@@ -337,7 +337,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### Telemetry — duckos/system/telemetry.rpr,three_media.rpr
+#### Telemetry — DAK/system/telemetry.rpr,three_media.rpr
 
 **Текущее состояние.** Модули классифицируют внешние samples и выбирают CPU/accelerator/node-mesh; sensor collection/GPU submission отсутствуют.
 
@@ -349,7 +349,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Правило перехода.** Старая реализация остаётся эталоном и способом восстановления до тех пор, пока новая реализация не прошла те же golden fixtures, граничные тесты, негативные сценарии и интеграционный профиль. При расхождении обе стороны блокируют продвижение релиза; нельзя исправлять тест простым удалением неудобного случая. Изменение поведения оформляется как ADR и версия контракта, а не маскируется под техническую миграцию. Диагностика должна содержать постоянный code, severity, source location или объектную идентичность, рекомендуемое действие и execution mode. Для компонентов, работающих с данными пользователя, отчёт не раскрывает секреты, приватные ключи и исходные аппаратные идентификаторы. В debug и production профилях должны быть разные уровни подробности, но одинаковые семантика и security invariants.
 
-#### UI policy — duckos/ui/*.rpr
+#### UI policy — DAK/ui/*.rpr
 
 **Текущее состояние.** Модули моделируют theme, reduced motion and frame budget; compositor/renderer отсутствуют.
 
@@ -449,7 +449,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 **Текущее состояние.** Есть explicit host interop and bounded resource/heap accounting; это не kernel privilege model.
 
-**Целевая реализация.** Разделить hosted FFI и DuckOS syscall/native module ABI; handles сделать typed/non-forgeable на OS boundary.
+**Целевая реализация.** Разделить hosted FFI и DAK syscall/native module ABI; handles сделать typed/non-forgeable на OS boundary.
 
 **Контракт.** Library identity, symbol type, convention, ownership, capability, close semantics and error state.
 
@@ -495,7 +495,7 @@ This companion turns the architecture blueprint into repository-level work packa
 
 #### Build and CI across both repos
 
-**Текущее состояние.** DuckOS checks .rpr and runs tree-walk/VM contracts; Reaper owns Python, C17 and project-contract CI.
+**Текущее состояние.** DAK checks .rpr and runs tree-walk/VM contracts; Reaper owns Python, C17 and project-contract CI.
 
 **Целевая реализация.** Добавлять gates по мере готовности, фиксировать pins/toolchains и собирать machine-readable evidence.
 
@@ -601,7 +601,7 @@ duckos/
     hardware/
 ~~~
 
-Reaper repo owns reusable compiler/runtime libraries, standard library, target descriptions and SDK. DuckOS tree contains only DuckOS-specific target modules and system implementation. Shared source is not copied into both repositories; cross-repository interfaces are published as versioned schemas and packages.
+Reaper repo owns reusable compiler/runtime libraries, standard library, target descriptions and SDK. DAK tree contains only DAK-specific target modules and system implementation. Shared source is not copied into both repositories; cross-repository interfaces are published as versioned schemas and packages.
 
 ## Appendix D. Required artifact types
 
@@ -611,7 +611,7 @@ The public release page must state which target was built, where it was executed
 
 ## Appendix E. Review checklist for each cross-repository PR
 
-1. Does the change affect Reaper language semantics, DuckOS semantics, both, or only documentation?
+1. Does the change affect Reaper language semantics, DAK semantics, both, or only documentation?
 2. Is the contract owner identified?
 3. Are source commit and dependency pin explicit?
 4. Are schema, ABI and language edition versions recorded?
@@ -629,9 +629,9 @@ The public release page must state which target was built, where it was executed
 
 ## Appendix F. Minimum issue decomposition for the first implementation wave
 
-The first wave should not attempt the physical kernel. It should deliver a reliable and synchronized contract baseline: reconcile DuckOS architecture/foundation documents; create one system-capability inventory with maturity/evidence; formalize the current .rpr subset used by every DuckOS module; add cross-runtime golden fixtures for policy modules; add a Reaper DuckOS target-profile manifest and validator; make DuckOS CI verify its checked-out Reaper pin against federation metadata; add a machine-readable report showing interpreter/VM coverage; document all remaining Python/JavaScript/C ownership boundaries; define the first x86_64 target ADR; define the first kernel ABI and module descriptor ADR; make no production claim about native kernel execution until the relevant target exists.
+The first wave should not attempt the physical kernel. It should deliver a reliable and synchronized contract baseline: reconcile DAK architecture/foundation documents; create one system-capability inventory with maturity/evidence; formalize the current .rpr subset used by every DAK module; add cross-runtime golden fixtures for policy modules; add a Reaper DAK target-profile manifest and validator; make DAK CI verify its checked-out Reaper pin against federation metadata; add a machine-readable report showing interpreter/VM coverage; document all remaining Python/JavaScript/C ownership boundaries; define the first x86_64 target ADR; define the first kernel ABI and module descriptor ADR; make no production claim about native kernel execution until the relevant target exists.
 
-The second wave may begin type/effect/ownership additions in Reaper. The third wave may expand native compilation. Only then should DuckOS begin moving boot-critical code to the new native target. This ordering reduces the risk of writing large quantities of OS code against an unstable compiler and later rewriting it when the type system or ABI changes.
+The second wave may begin type/effect/ownership additions in Reaper. The third wave may expand native compilation. Only then should DAK begin moving boot-critical code to the new native target. This ordering reduces the risk of writing large quantities of OS code against an unstable compiler and later rewriting it when the type system or ABI changes.
 
 ## Appendix G. Rollback and deprecation policy
 
@@ -645,24 +645,24 @@ For C and assembly, deprecation is based on native Reaper target coverage and au
 
 ## Appendix H. Required non-goals
 
-This initiative does not turn Reaper into a DuckOS-only language; embed arbitrary CPython into the kernel; grant source code direct kernel, physical memory or device access; claim that generating C17 equals native systems compiler parity; execute PE/ELF binaries merely because they can be parsed; treat a valid manifest as a verified signature; let browser Mora launch host programs; collapse all federated repositories into one repository; advance submodule pins without review; rewrite every file line-by-line without behavioral inventory; remove fallback tooling before reproducible replacement; claim hard real-time properties without worst-case evidence; equate a reference-runtime test with boot, driver, graphics or hardware proof.
+This initiative does not turn Reaper into a DAK-only language; embed arbitrary CPython into the kernel; grant source code direct kernel, physical memory or device access; claim that generating C17 equals native systems compiler parity; execute PE/ELF binaries merely because they can be parsed; treat a valid manifest as a verified signature; let browser Mora launch host programs; collapse all federated repositories into one repository; advance submodule pins without review; rewrite every file line-by-line without behavioral inventory; remove fallback tooling before reproducible replacement; claim hard real-time properties without worst-case evidence; equate a reference-runtime test with boot, driver, graphics or hardware proof.
 
 ## Appendix I. Final operating model
 
 After migration, the normal development loop is:
 
-1. A developer edits Reaper modules for a DuckOS target profile.
+1. A developer edits Reaper modules for a DAK target profile.
 2. Reaper Studio/LSP provides language, type, effect, ownership and target diagnostics.
 3. Reaper validates imports, capabilities, resource budgets and target restrictions.
 4. Native compiler emits deterministic target objects with debug/source metadata.
-5. DuckOS SDK links objects against versioned kernel/service ABI and validated system libraries.
+5. DAK SDK links objects against versioned kernel/service ABI and validated system libraries.
 6. System packager creates a signed component bundle and bootable image.
 7. Emulator tests exercise boot, syscalls, memory, IPC, service lifecycle and recovery.
 8. Qualified hardware tests verify real devices and performance.
 9. Runtime diagnostics report kernel/service/compiler/ABI versions and evidence.
 10. Release metadata preserves source pins, toolchain digest, tests, signatures and recovery method.
 
-Reaper remains useful on any supported host or target even when DuckOS is not installed. DuckOS remains a coherent OS repository and consumes Reaper through pinned SDK/toolchain and contracts. This is the desired relationship: one language platform, one operating-system implementation, explicit interfaces, independent release cycles and jointly validated integration.
+Reaper remains useful on any supported host or target even when DAK is not installed. DAK remains a coherent OS repository and consumes Reaper through pinned SDK/toolchain and contracts. This is the desired relationship: one language platform, one operating-system implementation, explicit interfaces, independent release cycles and jointly validated integration.
 
 ## Appendix J. Release engineering notes for component cards
 

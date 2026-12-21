@@ -10,8 +10,8 @@ on:
       - 'federation/ivhs-migration-registry.v1.json'
       - '.github/workflows/ivhs-ecosystem-release.yml'
       - '.github/workflows/experience-shell-federation.yml'
-      - 'federation/experience-shell-federation.v1.json'
-      - 'schemas/experience-shell-federation.v1.schema.json'
+      - 'federation/experience-shell-federation.v2.json'
+      - 'schemas/experience-shell-federation.v2.schema.json'
   push:
     branches: [main]
     paths:
@@ -20,8 +20,8 @@ on:
       - 'federation/ivhs-migration-registry.v1.json'
       - '.github/workflows/ivhs-ecosystem-release.yml'
       - '.github/workflows/experience-shell-federation.yml'
-      - 'federation/experience-shell-federation.v1.json'
-      - 'schemas/experience-shell-federation.v1.schema.json'
+      - 'federation/experience-shell-federation.v2.json'
+      - 'schemas/experience-shell-federation.v2.schema.json'
   workflow_dispatch:
     inputs:
       release_version:

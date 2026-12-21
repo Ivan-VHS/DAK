@@ -11,15 +11,17 @@ DAK is a Reaper-first operating-system project. Keep its native boot path, Reape
 - Version cross-repository contracts with an owner, schema version, limits, provenance, failure states, and maturity.
 - A catalog entry or policy validator is not proof of runtime implementation.
 
-## Source of truth
-
-Use [engineering governance](docs/ENGINEERING_GOVERNANCE_V1.md) for documentation ownership, ADRs, mathematical traceability and release evidence. CMake owns native targets; package.json owns Node commands; pyproject.toml owns Python package metadata. Update the owning file before synchronizing README and CI.
-
-## Architecture decisions
-
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link only non-trivial algorithms and invariants to selective records in `math/`; tests do not replace mathematical proof.
-
 ## Local checks
+
+Repository layout and governance contract:
+
+~~~sh
+node tools/validate_repository_layout.mjs
+node --test tests/repository-layout.test.mjs
+~~~
+
+The validator is read-only. It rejects missing required paths, duplicate layout identities, path traversal and paths that resolve outside the repository root.
+
 
 Native C11 boot-contract tests:
 
@@ -37,10 +39,6 @@ npm test
 
 These checks do not qualify physical hardware, a native process model, a kernel service, or a production desktop. BIOS/UEFI and ISO claims require the repository's QEMU boot and release workflows.
 
-## Architecture decisions
-
-Record changes to module ownership, privileged boundaries, public contracts or migration strategy as an ADR in `docs/adr/`. Link non-trivial algorithms and invariants to the selective `math/` index; do not add theorem references to glue code or claim that tests prove universal mathematical statements.
-
 ## Pull request expectations
 
 1. Keep each PR focused on one subsystem or contract.
@@ -52,6 +50,6 @@ Record changes to module ownership, privileged boundaries, public contracts or m
 
 Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/completeness-check.yml`.
 
-## Independent approval
+## Naming review
 
-All non-trivial changes follow the [PNO independent approval protocol](docs/INDEPENDENT_APPROVAL_PROTOCOL.md). Automated CI success is not independent approval. Reviews count only when they attest the exact current head SHA, declare conflicts and identify concrete evidence. Duck OS changes affecting boot, kernel, memory/process, interrupts, MMIO/DMA, ABI/IPC or security use the high-assurance path. Hosted, emulated and physical-device evidence are distinguished.
+For a naming change, follow [the Infernal naming standard](docs/INFERNAL_NAMING_STANDARD.md). Include the current name, A/B/C alternatives, selected canonical name (or a reason to retain the existing name), semantic rationale, compatibility impact and exact verification evidence in the PR. Keep naming-only changes focused and do not silently break public, persisted or cross-repository contracts.

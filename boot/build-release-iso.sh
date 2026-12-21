@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_DIR="$ROOT/build/release"
-OUTPUT="$ROOT/dist/Dak-Release-x86_64.iso"
+OUTPUT="$ROOT/dist/DAK-Release-x86_64.iso"
 
 while (($#)); do
     case "$1" in
@@ -77,7 +77,7 @@ echo "[6/8] Verify OPlague read-only user-space workbench"
 
 echo "[7/8] Assemble offline source, licenses, host tools and Mora"
 rm -rf "$PAYLOAD"
-mkdir -p "$PAYLOAD/dakos/release/bin" "$PAYLOAD/dakos/release/lib" "$PAYLOAD/dakos/release/evidence"
+mkdir -p "$PAYLOAD/DAK/release/bin" "$PAYLOAD/DAK/release/lib" "$PAYLOAD/DAK/release/evidence"
 
 # Keep full source and notices; exclude Git metadata and generated build caches.
 tar -C "$ROOT" \
@@ -87,12 +87,12 @@ tar -C "$ROOT" \
     --exclude='*/node_modules' --exclude='*/__pycache__' \
     --exclude='*/.pytest_cache' --exclude='*/.mypy_cache' \
     --exclude='*/.venv' --exclude='*/CMakeFiles' \
-    -cf - . | tar -C "$PAYLOAD/dakos" -xf -
+    -cf - . | tar -C "$PAYLOAD/DAK" -xf -
 
 copy_binary() {
     local source="$1" destination="$2"
     if [[ -f "$source" ]]; then
-        install -m 0755 "$source" "$PAYLOAD/dakos/release/bin/$destination"
+        install -m 0755 "$source" "$PAYLOAD/DAK/release/bin/$destination"
         echo "included host tool: $destination"
     fi
 }
@@ -103,7 +103,6 @@ for required in \
     "$BUILD_DIR/pytyliki/pytyliki-metrics" \
     "$BUILD_DIR/pytyliki/pytyliki-benchstats" \
     "$BUILD_DIR/pytyliki/pytyliki-qcs" \
-    "$BUILD_DIR/pytyliki/pytyliki-k3" \
     "$BUILD_DIR/ventusample/VentuSample"; do
     [[ -x "$required" ]] || {
         echo "expected host build output is missing: $required" >&2
@@ -116,57 +115,38 @@ copy_binary "$BUILD_DIR/pytyliki/pytyliki-apsia" "pytyliki-apsia"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-metrics" "pytyliki-metrics"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-benchstats" "pytyliki-benchstats"
 copy_binary "$BUILD_DIR/pytyliki/pytyliki-qcs" "pytyliki-qcs"
-copy_binary "$BUILD_DIR/pytyliki/pytyliki-k3" "pytyliki-k3"
 copy_binary "$BUILD_DIR/ventusample/VentuSample" "VentuSample"
-
-echo "[K3] Verify the copied host executable"
-K3_BIN="$PAYLOAD/duckos/release/bin/pytyliki-k3"
-K3_PARSE_RESULT="$("$K3_BIN" parse 50k0k)"
-K3_ADD_RESULT="$("$K3_BIN" add 999k999 1)"
-K3_MUL_RESULT="$("$K3_BIN" mul 50k0k 25)"
-printf '%s\n' "$K3_PARSE_RESULT" | grep -Fq '"word":"50k0k"'
-printf '%s\n' "$K3_ADD_RESULT" | grep -Fq '"word":"1k0k"'
-printf '%s\n' "$K3_MUL_RESULT" | grep -Fq '"word":"1k250k0k"'
-"$K3_BIN" --version
-echo "Kaskad K3 host CLI smoke tests: PASS"
 
 copy_library() {
     local source="$1" destination="$2"
     if [[ -f "$source" ]]; then
-        install -m 0644 "$source" "$PAYLOAD/dakos/release/lib/$destination"
+        install -m 0644 "$source" "$PAYLOAD/DAK/release/lib/$destination"
     fi
 }
 copy_library "$BUILD_DIR/reaper/libreaper_core.a" "libreaper_core.a"
-copy_library "$BUILD_DIR/reaper/libreaper_system.a" "libreaper_system.a"
-copy_library "$BUILD_DIR/reaper/libreaper_dabi64_desktop.a" "libreaper_dabi64_desktop.a"
 copy_library "$BUILD_DIR/reaper/libreaper_ffi.a" "libreaper_ffi.a"
 copy_library "$BUILD_DIR/pytyliki/libpytyliki_core.a" "libpytyliki_core.a"
-copy_library "$BUILD_DIR/pytyliki/libpytyliki_ffi.so" "libpytyliki_ffi.so"
+copy_library "$BUILD_DIR/pytyliki/libpytyliki_ffi.a" "libpytyliki_ffi.a"
 copy_library "$BUILD_DIR/ventusample/libventusample_core.a" "libventusample_core.a"
 copy_library "$BUILD_DIR/ventusample/libventusample_pytyliki_dsp.a" "libventusample_pytyliki_dsp.a"
 
-cat > "$PAYLOAD/dakos/release/BUILD-INFO.txt" <<EOF
-Dak Ecosystem Release Edition
+cat > "$PAYLOAD/DAK/release/BUILD-INFO.txt" <<EOF
+DAK Ecosystem Release Edition
 Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
-Dak source revision: $(git -C "$ROOT" rev-parse HEAD)
+DAK source revision: $(git -C "$ROOT" rev-parse HEAD)
 Reaper: $(git -C "$ROOT/projects/reaper" rev-parse HEAD)
 Pytyliki: $(git -C "$ROOT/projects/pytyliki" rev-parse HEAD)
-Kaskad K3: pytyliki-k3 (bounded signed-int64; radix 1000; strict canonical profile)
 OPlague: $(git -C "$ROOT/projects/oplague" rev-parse HEAD)
 VentuSample: $(git -C "$ROOT/projects/ventusample" rev-parse HEAD)
-Reaper artifacts: libreaper_core.a, libreaper_system.a, libreaper_dabi64_desktop.a, libreaper_ffi.a
-Pytyliki artifacts: libpytyliki_core.a, libpytyliki_ffi.so
-VentuSample artifacts: libventusample_core.a, libventusample_pytyliki_dsp.a
-All libraries above are Linux x86_64 host/user-space artifacts, not kernel modules.
 
 Mora: offline browser desktop shell with local application state.
-Host tools: Linux x86_64 builds, not Dak kernel executables.
+Host tools: Linux x86_64 builds, not DAK kernel executables.
 Kernel: experimental Stage 1; validates Boot Info v1, allocates and clears one early physical frame, prints DAK_BOOT_OK and halts.
 External application execution: disabled by default.
 EOF
 
 (
-    cd "$PAYLOAD/dakos"
+    cd "$PAYLOAD/DAK"
     find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
     sha256sum --check SHA256SUMS >/dev/null
 )
@@ -174,12 +154,12 @@ EOF
 echo "[8/8] Build hybrid BIOS/UEFI release ISO"
 bash "$ROOT/boot/build-iso.sh" \
     --work-dir "$BUILD_DIR/boot" \
-    --payload-dir "$PAYLOAD/dakos" \
+    --payload-dir "$PAYLOAD/DAK" \
     --volume-id DAK_RELEASE \
     --output "$OUTPUT"
 
 ISO_BYTES="$(wc -c < "$OUTPUT" | tr -d ' ')"
-echo "Dak Release ISO ready: $OUTPUT"
+echo "DAK Release ISO ready: $OUTPUT"
 echo "ISO size: $ISO_BYTES bytes (content-sized; no artificial 4 GiB padding)"
 echo "SHA-256: $(sha256sum "$OUTPUT" | awk '{print $1}')"
-echo "Payload checksums: $PAYLOAD/dakos/SHA256SUMS"
+echo "Payload checksums: $PAYLOAD/DAK/SHA256SUMS"

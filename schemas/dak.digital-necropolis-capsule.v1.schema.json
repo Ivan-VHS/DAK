@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/schemas/dak.digital-necropolis-capsule.v1.schema.json",
+  "title": "DAK Digital Necropolis Capsule Descriptor v1",
+  "description": "Canonical 16-field capsule tuple. Payload existence, byte digest and locator resolution require a trusted native provider.",
+  "type": "array",
+  "minItems": 16,
+  "maxItems": 16,
+  "prefixItems": [
+    {
+      "const": "dak.digital-necropolis.capsule.v1"
+    },
+    {
+      "type": "string",
+      "pattern": "^dn_[a-z0-9][a-z0-9._-]{7,119}$"
+    },
+    {
+      "type": "integer",
+      "minimum": 1
+    },
+    {
+      "enum": [
+        "machine-snapshot",
+        "device-evidence",
+        "driver-evidence",
+        "audio-asset",
+        "creative-session",
+        "system-image",
+        "service-state",
+        "language-artifact",
+        "execution-trace",
+        "research-claim",
+        "computational-experiment",
+        "worker-profile"
+      ]
+    },
+    {
+      "enum": [
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/OPlague",
+        "Ivan-VHS/VentuSample",
+        "Ivan-VHS/DAK",
+        "Ivan-VHS/Kaskad"
+      ]
+    },
+    {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967296
+    },
+    {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    {
+      "enum": [
+        "staged",
+        "verified",
+        "sealed",
+        "replicated",
+        "degraded",
+        "restore_pending",
+        "restored",
+        "quarantined",
+        "expired"
+      ]
+    },
+    {
+      "enum": [
+        "hot",
+        "warm",
+        "cold",
+        "offline"
+      ]
+    },
+    {
+      "type": "integer",
+      "minimum": 1
+    },
+    {
+      "type": "boolean"
+    },
+    {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^dn_[a-z0-9][a-z0-9._-]{7,119}$"
+      }
+    }
+  ],
+  "items": false
+}
