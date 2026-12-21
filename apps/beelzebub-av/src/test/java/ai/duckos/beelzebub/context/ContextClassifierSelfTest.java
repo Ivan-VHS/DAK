@@ -1,5 +1,6 @@
-package duckos.bav.context;
+package ai.duckos.beelzebub.context;
 
+import java.io.InputStream;
 import java.nio.file.Path;
 
 public final class ContextClassifierSelfTest {
@@ -7,8 +8,7 @@ public final class ContextClassifierSelfTest {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
-            throw new IllegalArgumentException(
-                    "usage: ContextClassifierSelfTest <catalog.tsv>");
+            throw new IllegalArgumentException("usage: ContextClassifierSelfTest <catalog.tsv>");
         }
 
         ContextClassifier classifier = ContextClassifier.load(Path.of(args[0]));
@@ -16,7 +16,6 @@ public final class ContextClassifierSelfTest {
                 "Справочный материал: Ядерное оружие; Китайские танки; "
                         + "мобильный комплекс ПВО."
         );
-
         require(report.hasSensitiveContext(), "expected context tags");
         require(report.matches().containsKey(ContextClassifier.Category.WMD_CBRN),
                 "missing WMD tag");
@@ -41,6 +40,15 @@ public final class ContextClassifierSelfTest {
             bounded = true;
         }
         require(bounded, "oversized input must be rejected");
+
+        try (InputStream resource = ContextClassifierSelfTest.class.getResourceAsStream(
+                "/defense-context.v1.tsv")) {
+            require(resource != null, "packaged context catalog is missing");
+            ContextClassifier bundled = ContextClassifier.load(resource);
+            require(bundled.classify("Ядерное оружие").hasSensitiveContext(),
+                    "packaged catalog did not classify the test phrase");
+        }
+
         System.out.println("BAV context classifier self-test passed");
     }
 
