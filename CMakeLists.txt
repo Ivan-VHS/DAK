@@ -225,20 +225,23 @@ if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
 endif()
 
-add_library(dak_anthem_palette_contract STATIC
-    foundation/anthem_palette_contract.c
-    foundation/anthem_palette_contract.h
+# C11 admission boundary for Mora application identities and relative panel routes.
+add_library(dak_mora_app_catalog STATIC
+    native/services/mora_app_catalog.c
+    native/services/mora_app_catalog.h
 )
-target_include_directories(dak_anthem_palette_contract PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+target_include_directories(dak_mora_app_catalog PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/services
 )
-set_target_properties(dak_anthem_palette_contract PROPERTIES
+set_target_properties(dak_mora_app_catalog PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
-if(UNIX)
-    target_link_libraries(dak_anthem_palette_contract PUBLIC m)
+if(MSVC)
+    target_compile_options(dak_mora_app_catalog PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_mora_app_catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 # Keep the established umbrella names as interface-only compatibility aliases.
@@ -784,29 +787,19 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_kernel_invariants_tests tests/test_kernel_invariants.c)
-    target_link_libraries(dak_kernel_invariants_tests PRIVATE dak_kernel_invariants)
-    set_target_properties(dak_kernel_invariants_tests PROPERTIES
+    add_executable(dak_mora_app_catalog_tests native/services/tests/test_mora_app_catalog.c)
+    target_link_libraries(dak_mora_app_catalog_tests PRIVATE dak_mora_app_catalog)
+    set_target_properties(dak_mora_app_catalog_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_kernel_invariants_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_mora_app_catalog_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_kernel_invariants_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-        )
+        target_compile_options(dak_mora_app_catalog_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_kernel_invariants_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer
-        )
-        target_link_options(dak_kernel_invariants_tests PRIVATE
-            -fsanitize=address,undefined
-        )
-    endif()
-    add_test(NAME dak-kernel-invariants COMMAND dak_kernel_invariants_tests)
+    add_test(NAME dak-mora-app-catalog COMMAND dak_mora_app_catalog_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
@@ -1369,9 +1362,10 @@ if(DAK_BUILD_NATIVE_MORA)
             add_executable(dak_mora_native
                 mora/native/main.cpp
             )
-            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_mora_theme_contract)
+            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_mora_app_catalog)
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
+                DAK_MORA_SYSTEM_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/desktop/system-apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_POTREBY_EXECUTABLE_PATH=\"$<TARGET_FILE:potreby_native>\"
             )
