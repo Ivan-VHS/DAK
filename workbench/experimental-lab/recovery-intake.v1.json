@@ -1,0 +1,111 @@
+{
+  "schema": "dak.sambu-recovery-intake.v1",
+  "version": 1,
+  "workbench": "workbench/experimental-lab",
+  "policy": {
+    "display_names": "neutral_bundle_ids",
+    "no_feature_inference_from_name": true,
+    "no_runtime_or_ui_entry_before_source_review": true,
+    "require_original_source_or_spec": true,
+    "require_license_and_provenance": true,
+    "require_canonical_owner_assignment": true,
+    "require_contract_tests_and_exact_head_ci": true
+  },
+  "items": [
+    {
+      "id": "unclassified-bundle-01",
+      "display_name": "Unclassified source bundle 01",
+      "historical_reference": "CO",
+      "status": "unresolved",
+      "owner": null,
+      "destination": null,
+      "known_requirements": [],
+      "known_source_paths": [],
+      "evidence_needed": [
+        "original repository URL or archive",
+        "README/specification",
+        "source tree and commit history",
+        "license and provenance",
+        "caller/dependency map"
+      ],
+      "next_gate": "identify original purpose and canonical owner"
+    },
+    {
+      "id": "unclassified-bundle-02",
+      "display_name": "Unclassified source bundle 02",
+      "historical_reference": "Fragile-Baby",
+      "status": "unresolved",
+      "owner": null,
+      "destination": null,
+      "known_requirements": [],
+      "known_source_paths": [],
+      "evidence_needed": [
+        "original repository URL or archive",
+        "README/specification",
+        "source tree and commit history",
+        "license and provenance",
+        "caller/dependency map"
+      ],
+      "next_gate": "identify original purpose and canonical owner"
+    },
+    {
+      "id": "unclassified-bundle-03",
+      "display_name": "Unclassified source bundle 03",
+      "historical_reference": "Luci",
+      "status": "unresolved",
+      "owner": null,
+      "destination": null,
+      "known_requirements": [],
+      "known_source_paths": [],
+      "evidence_needed": [
+        "original repository URL or archive",
+        "README/specification",
+        "source tree and commit history",
+        "license and provenance",
+        "caller/dependency map"
+      ],
+      "next_gate": "identify original purpose and canonical owner"
+    },
+    {
+      "id": "unclassified-bundle-04",
+      "display_name": "Unclassified source bundle 04",
+      "historical_reference": "Hellduck",
+      "status": "unresolved",
+      "owner": null,
+      "destination": null,
+      "known_requirements": [],
+      "known_source_paths": [],
+      "evidence_needed": [
+        "original repository URL or archive",
+        "README/specification",
+        "source tree and commit history",
+        "license and provenance",
+        "caller/dependency map"
+      ],
+      "next_gate": "identify original purpose and canonical owner"
+    },
+    {
+      "id": "unclassified-bundle-05",
+      "display_name": "Unclassified source bundle 05",
+      "historical_reference": "9circ",
+      "status": "unresolved",
+      "owner": null,
+      "destination": null,
+      "known_requirements": [],
+      "known_source_paths": [],
+      "evidence_needed": [
+        "original repository URL or archive",
+        "README/specification",
+        "source tree and commit history",
+        "license and provenance",
+        "caller/dependency map"
+      ],
+      "next_gate": "identify original purpose and canonical owner"
+    }
+  ],
+  "notes": [
+    "Historical references are audit provenance only; they are not product, app, command or module names.",
+    "The public GitHub name search produced only unrelated repositories for ambiguous names; none was accepted as original source.",
+    "No behavior, owner, architecture or implementation is inferred from the historical label alone."
+  ]
+}

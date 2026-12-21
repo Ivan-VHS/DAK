@@ -57,15 +57,15 @@ def main() -> int:
         expected_maturity = "partial" if app["id"] in {"jora", "beelzebub-av"} else "specified"
         if app["maturity_status"] != expected_maturity:
             raise SystemExit(
-                f"{app['id']}: expected maturity status {expected_maturity}"
+                f"{app['id']}: native app maturity must remain specified"
             )
         if app.get("prototype_status") != "partial":
             raise SystemExit(
                 f"{app['id']}: the browser prototype must remain explicitly marked partial"
             )
 
-    if len(catalog["workflows"]) != 10:
-        raise SystemExit("Expected four core, five extended and one security workflow")
+    if len(catalog["workflows"]) != 9:
+        raise SystemExit("Expected four core and five extended app workflows")
 
     for workflow in catalog["workflows"]:
         if workflow["source"] not in actual or workflow["target"] not in actual:

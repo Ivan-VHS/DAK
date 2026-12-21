@@ -1,10 +1,10 @@
 {
-  "schema": "dakos.preinstalled-applications.v1",
+  "schema": "DAK.preinstalled-applications.v1",
   "version": 1,
-  "operating_system": "DAKOS",
+  "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification only. The 22 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAKOS services or boot-image inclusion.",
+  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAK services or boot-image inclusion.",
   "applications": [
     {
       "id": "cockos",
@@ -22,7 +22,11 @@
         "Per-application control depends on host audio-session support",
         "Not specified as a professional DAW or hidden recorder"
       ],
-      "naming_review": "required_before_public_distribution"
+      "naming_review": "required_before_public_distribution",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
+      ]
     },
     {
       "id": "kavun",
@@ -43,6 +47,10 @@
         "Slices are logical groups and need not duplicate source files",
         "Location and image indexing are user-controllable",
         "Private media metadata requires privacy controls"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -62,6 +70,10 @@
         "Extracted values require user confirmation",
         "No payment execution or automatic transfers are specified",
         "Financial and family data require explicit access controls"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -80,6 +92,10 @@
         "Rules expose triggers actions scope and enabled state",
         "Privileged or destructive actions require permission and confirmation",
         "Loop prevention and failure behavior are required"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -97,6 +113,10 @@
         "Tracker protection is not anonymity",
         "Site permissions and private browsing state must be understandable",
         "Commands must be distinguishable from URLs and searches"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -116,6 +136,10 @@
         "Cloud saves require a compatible provider and conflict handling",
         "Clip capture and sharing require user control",
         "Do Not Disturb must be reversible"
+      ],
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "prototype/mora-home.html"
       ]
     },
     {
@@ -135,18 +159,6 @@
         "Pairing must be authenticated and revocable",
         "Sharing permissions are configurable per data type",
         "Lost-device discovery is not guaranteed live location tracking"
-      ]
-    },
-    {
-      "id": "jora",
-      "name": "Jora",
-      "domain": "application_store_and_source_synthesis",
-      "maturity_status": "partial",
-      "concepts": [
-        "formula_composition",
-        "reaper_first_codegen",
-        "bounded_polyglot_selection",
-        "local_app_catalog"
       ],
       "capabilities": [
         "component_formula_parser",
@@ -166,14 +178,14 @@
       "naming_review": "not_assessed"
     },
     {
-      "id": "abriganza",
-      "name": "Abriganza",
-      "domain": "archive_inspection",
+      "id": "sestem",
+      "name": "Sestem",
+      "domain": "system_overview",
       "maturity_status": "specified",
       "capabilities": [
-        "archive_metadata_selection",
-        "filename_and_size_report",
-        "bounded_file_selection"
+        "shell_health_summary",
+        "subsystem_maturity_view",
+        "shortcuts_to_system_tools"
       ],
       "boundaries": [
         "Reads selected file metadata only",
@@ -227,34 +239,50 @@
       "naming_review": "not_assessed"
     },
     {
-      "id": "gamecharager",
-      "name": "GameCharager",
-      "domain": "game_library",
+      "id": "setupup",
+      "name": "SetupUP",
+      "domain": "first_run_setup",
       "maturity_status": "specified",
       "capabilities": [
-        "local_game_profiles",
-        "executable_header_inspection",
-        "game_notes"
+        "theme_selection",
+        "workspace_preferences",
+        "setup_completion_marker"
       ],
       "boundaries": [
-        "Game entries and diagnostics remain local",
-        "Does not launch executables, install drivers or manage anti-cheat"
+        "Changes Mora browser-profile preferences only",
+        "Not an OS installer, disk partitioner or bootloader configurator"
       ],
       "naming_review": "not_assessed"
     },
     {
-      "id": "love-il",
-      "name": "Love-IL",
-      "domain": "private_journal",
+      "id": "orriganize",
+      "name": "Orriganize",
+      "domain": "projects_tasks",
       "maturity_status": "specified",
       "capabilities": [
-        "local_text_entries",
-        "entry_removal",
-        "profile_scoped_storage"
+        "local_project_lists",
+        "task_capture",
+        "manual_item_removal"
       ],
       "boundaries": [
-        "Journal text stays in the current Mora user-space data",
-        "No cloud sync, medical advice or secure-vault claim"
+        "Entries remain in the current browser profile",
+        "No OS scheduler, account sync or shared collaboration"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "abriganza",
+      "name": "Abriganza",
+      "domain": "archive_inspection",
+      "maturity_status": "specified",
+      "capabilities": [
+        "archive_metadata_selection",
+        "filename_and_size_report",
+        "bounded_file_selection"
+      ],
+      "boundaries": [
+        "Reads selected file metadata only",
+        "Does not extract archives, execute embedded files or scan for malware"
       ],
       "naming_review": "not_assessed"
     },
@@ -275,18 +303,18 @@
       "naming_review": "not_assessed"
     },
     {
-      "id": "orriganize",
-      "name": "Orriganize",
-      "domain": "projects_tasks",
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "domain": "rhythm_planning",
       "maturity_status": "specified",
       "capabilities": [
-        "local_project_lists",
-        "task_capture",
-        "manual_item_removal"
+        "bpm_selection",
+        "swing_selection",
+        "local_rhythm_profiles"
       ],
       "boundaries": [
-        "Entries remain in the current browser profile",
-        "No OS scheduler, account sync or shared collaboration"
+        "Saves rhythm metadata in Mora browser storage",
+        "Does not synthesize, record or route audio"
       ],
       "naming_review": "not_assessed"
     },
@@ -387,32 +415,18 @@
       "naming_review": "not_assessed"
     },
     {
-      "id": "beelzebub-av",
-      "name": "Beelzebub AV",
-      "domain": "endpoint_file_protection",
-      "maturity_status": "partial",
+      "id": "love-il",
+      "name": "Love-IL",
+      "domain": "private_journal",
+      "maturity_status": "specified",
       "capabilities": [
-        "on_demand_recursive_directory_scan",
-        "streaming_sha256_hashing",
-        "eicar_test_string_detection",
-        "local_sha256_indicator_import",
-        "conservative_script_pattern_heuristics",
-        "user_approved_file_quarantine",
-        "selected_directory_change_monitoring",
-        "local_beelzebub_event_ingestion",
-        "redacted_honeypot_behavior_telemetry",
-        "loopback_authenticated_event_bridge"
+        "local_text_entries",
+        "entry_removal",
+        "profile_scoped_storage"
       ],
       "boundaries": [
-        "Runs as a separate Java 17+ user-space process; it is not a kernel minifilter.",
-        "Detection is limited to the EICAR test string, imported SHA-256 indicators and conservative script heuristics; no maintained malware corpus is bundled.",
-        "WatchService observes only explicitly selected folders and cannot intercept every filesystem operation or guarantee real-time prevention.",
-        "No process blocking, memory, network or boot scanning, automatic disinfection, automatic deletion, cloud upload or automatic signature feed is implemented.",
-        "Quarantine is an explicit user-approved move; restoration verifies SHA-256 and refuses to overwrite an existing destination.",
-        "The Mora browser panel cannot access the host filesystem; native scanning is exposed through Duck Desktop and the DuckOS CLI.",
-        "Honeypot telemetry is behavioural evidence from a decoy, not proof of host infection.",
-        "The Go event bridge binds to loopback only, requires a bearer token and stores normalized metadata/hashes rather than raw credentials, commands, cookies, headers or request bodies.",
-        "Honeypot events never initiate filesystem scanning, quarantine, deletion or remediation."
+        "Journal text stays in the current browser profile",
+        "No cloud sync, medical advice or secure-vault claim"
       ],
       "naming_review": "not_assessed"
     }
@@ -498,15 +512,6 @@
       "action": "hand_off_bpm_and_swing_metadata",
       "maturity_status": "specified",
       "user_consent_required": true
-    },
-    {
-      "id": "security.executable-to-beelzebub-av.v1",
-      "source": "exedotexe",
-      "target": "beelzebub-av",
-      "trigger": "user_requests_a_scan_of_the_executable_parent_directory",
-      "action": "request_on_demand_directory_scan_in_native_beelzebub_av",
-      "maturity_status": "specified",
-      "user_consent_required": true
     }
   ],
   "integration_contract_requirements": [
@@ -526,7 +531,7 @@
       "localStorage",
       "IndexedDB"
     ],
-    "scope": "Interactive local prototype. It is not a native DAKOS system application or proof of integration with OS services.",
+    "scope": "Interactive local prototype. It is not a native DAK system application or proof of integration with OS services.",
     "app_boundaries": {
       "cockos": [
         "Microphone recording and local track import/mixdown are available where browser media APIs permit.",
@@ -594,12 +599,6 @@
       ],
       "exedotexe": [
         "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
-      ],
-      "beelzebub-av": [
-        "A separate Java 17+ native user-space scanner provides on-demand directory scans, local SHA-256 indicators, EICAR detection, bounded script heuristics, selected-folder WatchService monitoring and explicit quarantine.",
-        "Mora provides a discovery panel only; the native Duck Desktop adapter and CLI bridge to the Java process. Kernel-level and all-system real-time protection remain unimplemented.",
-        "An optional Go bridge ingests authenticated loopback-only events from an external Beelzebub v3 deception runtime and displays redacted behavioural telemetry in Honeypot Intel.",
-        "Honeypot event classifications are not host malware verdicts and are isolated from the file scanner's quarantine workflow; upstream Beelzebub requires the companion event-forwarder patch."
       ]
     }
   },
@@ -611,39 +610,7 @@
       "schema": "schemas/unify.transfer.v1.schema.json",
       "max_package_bytes": 20971520,
       "max_clip_bytes": 12582912,
-      "scope": "Manual export/import of selected tab metadata, user-selected clips and selected local settings; not live device synchronization."
+      "scope": "Manual export/import of selected browser tabs, user-selected clips and selected local settings; not live device synchronization."
     }
-  ],
-  "native_shell": {
-    "path": "tools/compat/duckos/desktop/native_ui.py",
-    "maturity_status": "implemented",
-    "runtime": "tkinter",
-    "storage": [
-      "versioned-packaged-json",
-      "atomic-per-user-preferences-file"
-    ],
-    "scope": "Native Tk user-space application running as a host process. It is not the DAK compositor, boot shell, window manager or kernel.",
-    "app_boundaries": {
-      "cockos": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "kavun": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "ka-bon": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "gloverty": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "po": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "illidia": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "unify": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "sestem": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "setupup": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "orriganize": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "abriganza": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "olaab": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "concrete-thump": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "seu-beu": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "love-il": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "poi": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "poi-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "po-2": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "gamecharager": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented.",
-      "exedotexe": "Native launcher catalogue entry only; dedicated application behavior and domain persistence are not yet implemented."
-    }
-  }
+  ]
 }

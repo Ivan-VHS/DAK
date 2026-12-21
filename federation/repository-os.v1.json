@@ -78,6 +78,46 @@
       "status": "specified",
       "role": "first reference package-repository driver",
       "trust_profile": "apt.archive-trust.v1"
+    },
+    {
+      "id": "repo.core.os",
+      "format": "custom",
+      "driver": "dak.reaper-os-package-index.v1",
+      "status": "specified",
+      "role": "Reaper OS signed core packages and kernel policy primitives",
+      "trust_profile": "dak-core-release-abi-v1x-blake3-wal.v1"
+    },
+    {
+      "id": "repo.drivers.hw",
+      "format": "custom",
+      "driver": "dak.reaper-os-package-index.v1",
+      "status": "specified",
+      "role": "Target-specific hardware polling, power and HAL adapters",
+      "trust_profile": "dak-hardware-kernel-compatibility.v1"
+    },
+    {
+      "id": "repo.snapshots.vault",
+      "format": "custom",
+      "driver": "dak.reaper-os-package-index.v1",
+      "status": "specified",
+      "role": "Sealed snapshots, archive deltas and synchronization metadata",
+      "trust_profile": "dak-snapshot-session-integrity.v1"
+    },
+    {
+      "id": "repo.ui.shells",
+      "format": "custom",
+      "driver": "dak.reaper-os-package-index.v1",
+      "status": "specified",
+      "role": "Desktop and Mobile shells, viewport components and bundled themes",
+      "trust_profile": "dak-ui-shell-viewport-command.v1"
+    },
+    {
+      "id": "repo.community.ext",
+      "format": "custom",
+      "driver": "dak.reaper-os-package-index.v1",
+      "status": "specified",
+      "role": "Optional sandboxed plugins and stream extensions",
+      "trust_profile": "dak-community-extension-sandbox.v1"
     }
   ],
   "channels": [
