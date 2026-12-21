@@ -726,6 +726,8 @@ import * as ExperienceShell from "./experience-shell.js";
       const note = button.querySelector('small');
       if (note) note.textContent = darkEnabled ? 'Midnight blue' : 'Светлая тема';
     });
+    // Keep the persisted shell-UX preference in sync with this legacy toggle.
+    shell.dispatchEvent(new CustomEvent('dak:themechange', { detail: { theme } }));
   }
 
   document.getElementById("undoAction").addEventListener("click", () => {
