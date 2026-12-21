@@ -21,15 +21,14 @@ def component(
     payload: int = 4096,
 ) -> Component:
     ports = []
-    if output:
-        ports.append(PortContract(
-            id="out",
-            direction="out",
-            data_type="audio.sample-block",
-            version=version,
-            max_payload_bytes=payload,
-            required_capabilities=("audio.read",) if "audio.read" in capabilities else (),
-        ))
+    ports.append(PortContract(
+        id="out",
+        direction="out",
+        data_type="audio.sample-block",
+        version=version,
+        max_payload_bytes=payload,
+        required_capabilities=("audio.read",) if output and "audio.read" in capabilities else (),
+    ))
     else:
         ports.append(PortContract(
             id="in",
