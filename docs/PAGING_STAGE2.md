@@ -1,6 +1,6 @@
 # DuckOS paging Stage 2 — PR #162
 
-**Status:** proposed implementation on `feat/x86_64-owned-page-tables-2026-11-25`; not merged and not yet QEMU-verified. The currently merged `main` image remains Stage 1.
+**Status:** native four-level page-table bootstrap is present in `main`. This increment adds host CTest registration and requires BIOS/UEFI QEMU to assert owned-CR3, kernel-section permissions and the live map/protect/unmap path. D2 remains partial: demand paging, process address spaces, COW and SMP-safe TLB maintenance are still absent.
 
 ## Scope
 
@@ -24,11 +24,13 @@ A boot-time smoke test attempts a live 4 KiB map, translate, permission change, 
 
 ## Verification gates
 
-The PR adds CTest coverage for canonical addresses, mapping, permissions, clone ownership, huge-page splitting, unmapping and allocator reuse. Its BIOS and UEFI QEMU gate requires:
+Host CTest covers canonical addresses, mapping, permissions, clone ownership, clone-failure cleanup, huge-page splitting, unmapping and invalid configuration. The BIOS and UEFI QEMU gate requires:
 - the CPU exception IDT marker;
 - an owned-CR3 marker;
 - a live map/protect/unmap marker;
-- `DUCKOS_BOOT_OK stage=2`.
+- `DAK_STAGE_OK stage=1` for the validated boot handoff and early frame allocator.
+- `DAK_STAGE_OK stage=2` for owned CR3 and kernel-section permission verification.
+- `DAK_BOOT_OK stage=2` after the live page-mapping probe.
 
 These are required checks, not evidence of a passed run until GitHub Actions reports success on the current PR head.
 

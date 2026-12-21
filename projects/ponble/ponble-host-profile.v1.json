@@ -1,0 +1,58 @@
+{
+  "schema": "dak.ponble-host-profile.v1",
+  "version": 1,
+  "game": {
+    "id": "ponble",
+    "name": "Ponble",
+    "upstream_version": "0.6.1-alpha",
+    "category": "fighting",
+    "license": "Apache-2.0"
+  },
+  "source_package": {
+    "archive": "Ponble_Source_0.6.1.zip",
+    "archive_bytes": 155753755,
+    "archive_sha256": "c110102a34326f4ea798545d8d1ee2ba01dba81f689064dfd4dd1bb021235cba",
+    "source_directory": "projects/ponble/vendor/ponble-0.6.1",
+    "vendored_in_git": false,
+    "reason": "The original source archive is larger than GitHub's regular 100 MB file limit; retain it as a verified release/build artifact rather than splitting or silently dropping assets."
+  },
+  "host_target": {
+    "operating_system": "Linux",
+    "architecture": "x86_64",
+    "display_backend": "X11",
+    "native_languages": {
+      "gameplay_and_renderer": "C++20",
+      "audio_writer": "C11"
+    },
+    "required_build_dependencies": [
+      "CMake 3.16 or newer",
+      "C++20 compiler",
+      "C11 compiler",
+      "X11 development headers and libraries",
+      "Python 3.8 or newer"
+    ],
+    "optional_host_tools": [
+      "ffplay",
+      "Node.js"
+    ]
+  },
+  "launch": {
+    "executable_basename": "ponble",
+    "working_directory": "installed_game_root",
+    "default_arguments": [],
+    "shell_interpretation": false,
+    "elevation": false,
+    "confirmation_required": true,
+    "launcher_adapter": "pending"
+  },
+  "reaper_policy": "policy/specs/gaming/ponble_host_profile_v1.rpr",
+  "maturity": {
+    "source_package_inspected": true,
+    "build_wrapper_added": true,
+    "catalogue_registered": true,
+    "host_binary_built_in_this_change": false,
+    "click_to_launch_from_mora": false,
+    "dak_kernel_runtime": false,
+    "dak_kernel_game_support": false
+  }
+}
