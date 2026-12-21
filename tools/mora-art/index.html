@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MORA Artboard · DAK</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0d11;--surface:#171a20;--raised:#20242c;--line:#353a43;--ink:#f4f1e8;--muted:#aaa79f;--gold:#e3b72f;--ui:"Segoe UI",Arial,sans-serif;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% -15%,#4c4020 0,transparent 43%),var(--bg);color:var(--ink);font:13px var(--ui)}
+button,select,input{font:inherit}button{cursor:pointer;color:inherit}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 24px;border-bottom:1px solid #ffffff16;background:#0b0d11ed;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#fff18c,var(--gold));color:#18150b;font-weight:900;box-shadow:0 5px 16px #e3b72f30}.brand strong{display:block;font:700 11px var(--mono);letter-spacing:.1em}.brand small{display:block;margin-top:2px;color:var(--muted);font:8px var(--mono);letter-spacing:.11em}
+header .meta{color:#aaa38f;font:8px var(--mono);letter-spacing:.12em}
+main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;max-width:1540px;margin:auto;padding:20px}
+aside{position:sticky;top:79px;align-self:start;max-height:calc(100vh - 99px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+aside h2{margin:3px 4px 12px;color:var(--muted);font:8px var(--mono);letter-spacing:.15em}
+.wallpaper-list{display:grid;gap:5px}.wallpaper-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px;border:1px solid transparent;border-radius:9px;background:transparent;text-align:left}.wallpaper-item:hover{background:#ffffff08}.wallpaper-item[aria-pressed=true]{border-color:#e3b72f70;background:#e3b72f12}.thumb{width:65px;aspect-ratio:16/9;border-radius:6px;border:1px solid #ffffff24;background-size:cover;background-position:center}.wallpaper-item span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.content{min-width:0}.heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:3px 1px 14px}.heading h1{margin:0;font-size:25px;letter-spacing:-.045em}.heading p{margin:5px 0 0;color:var(--muted);font-size:9px}.heading .status{color:#cdb35d;font:8px var(--mono);letter-spacing:.1em}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.control{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:9px}.control select{height:31px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--raised);color:var(--ink);font-size:9px}
+.control input[type=range]{width:90px;accent-color:var(--gold)}.control input[type=checkbox]{accent-color:var(--gold)}
+.action{height:31px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-size:9px}.action:hover{border-color:var(--gold)}.action.primary{border-color:#e3b72f;background:var(--gold);color:#161308;font-weight:700}
+.preview-wrap{padding:12px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#ffffff06,#00000015),var(--surface);box-shadow:0 20px 60px #0006}
+.preview{--aspect:16/9;position:relative;aspect-ratio:var(--aspect);min-height:240px;overflow:hidden;border-radius:10px;border:1px solid #ffffff27;background:#151a25 center/cover no-repeat;box-shadow:inset 0 0 0 1px #0004}
+.preview::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080a0db8,transparent 37%,#080a0d36 65%,#080a0d92),linear-gradient(0deg,#080a0dbb,transparent 25%,transparent 82%,#080a0d50);pointer-events:none}
+.safe{position:absolute;inset:7% 23% 13% 4%;border:1px dashed #fff9;border-radius:4px;opacity:0;pointer-events:none}.preview.show-safe .safe{opacity:1}
+.overlay{position:absolute;inset:0;background:#080a0d;opacity:.22;pointer-events:none}
+.mock-shortcuts{position:absolute;left:2.2%;top:7%;display:grid;grid-template-columns:repeat(3,54px);gap:12px 9px}
+.mock-shortcut{display:grid;justify-items:center;gap:4px;color:white;font-size:6px;text-shadow:0 2px 5px #000}.mock-shortcut i{display:grid;place-items:center;width:29px;height:29px;border:1px solid #ffffff55;border-radius:8px;background:linear-gradient(145deg,#ffffff54,#151920c9);font-style:normal;font-size:15px;box-shadow:0 4px 9px #0006}.mock-shortcut:first-child i{background:linear-gradient(145deg,#fff2a1,#dfb72e);color:#17140c}
+.mock-widgets{position:absolute;right:1.4%;top:2.5%;width:19%;display:grid;gap:5px}.mock-widget{padding:8px;border:1px solid #ffffff48;border-radius:9px;background:#161a22dc;color:#eee9dc;box-shadow:0 6px 16px #0005;backdrop-filter:blur(9px)}.mock-widget small{display:block;color:#c6b985;font:5px var(--mono);letter-spacing:.13em}.mock-widget strong{display:block;margin-top:5px;font-size:13px}.mock-widget p{margin:4px 0 0;color:#d1cdc3;font-size:6px}.mock-dock{position:absolute;left:50%;bottom:2%;display:flex;gap:5px;transform:translateX(-50%);padding:5px 9px;border:1px solid #ffffff45;border-radius:11px;background:#161a22e8;box-shadow:0 7px 20px #0007}.mock-dock i{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#ffffff12;color:white;font-style:normal;font-size:12px}.mock-dock i:first-child{background:var(--gold);color:#17140c}
+.preview-caption{display:flex;justify-content:space-between;gap:10px;margin-top:9px;color:var(--muted);font:8px var(--mono)}
+.grid-lines{position:absolute;inset:0;opacity:0;pointer-events:none;background-image:linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px);background-size:10% 10%}.preview.show-grid .grid-lines{opacity:1}
+.palette-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.swatch{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font:7px var(--mono)}.swatch i{width:10px;height:10px;border-radius:50%;background:var(--swatch);border:1px solid #ffffff30}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:12px}.wallpaper-list{grid-template-columns:repeat(2,minmax(0,1fr))}aside{position:static;max-height:250px}.heading h1{font-size:20px}}
+@media(max-width:520px){header{padding:10px 13px}.meta{display:none}main{gap:10px}.toolbar{gap:7px}.mock-widgets{width:25%}.mock-shortcuts{grid-template-columns:repeat(2,42px);gap:7px 3px}.mock-widget{padding:5px}.mock-widget strong{font-size:9px}.mock-dock{gap:2px;padding:3px}.mock-dock i{width:17px;height:18px}.preview{min-height:180px}}
+@media print{body{background:#fff;color:#000}header,aside,.toolbar,.heading p,.palette-row{display:none!important}main{display:block;padding:0}.preview-wrap{padding:0;border:0;background:white}.preview{border:0;border-radius:0;print-color-adjust:exact;aspect-ratio:16/9}.preview-caption{color:#222}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark">M</span><div><strong>MORA ARTBOARD</strong><small>DAK / LOCAL RENDERING WORKSHOP</small></div></div><span class="meta">SVG · 1920×1080 · NO REMOTE ASSETS</span></header>
+<main>
+<aside><h2>КОЛЛЕКЦИЯ · 13 СЦЕН</h2><div class="wallpaper-list" id="wallpaperList"><p>Загрузка каталога…</p></div></aside>
+<section class="content">
+<div class="heading"><div><h1 id="sceneTitle">MORA / Artboard</h1><p id="sceneDescription">Предпросмотр обоев в реальной компоновке оболочки.</p></div><span class="status">LOCAL / OFFLINE</span></div>
+<div class="toolbar">
+<label class="control">Формат <select id="aspect"><option value="16/9">16:9 · desktop</option><option value="21/9">21:9 · ultrawide</option><option value="4/3">4:3 · classic</option><option value="9/16">9:16 · portrait</option></select></label>
+<label class="control">Затемнение <input id="shade" type="range" min="0" max="75" value="22"><output id="shadeValue">22%</output></label>
+<label class="control"><input type="checkbox" id="safe"> Safe areas</label>
+<label class="control"><input type="checkbox" id="grid"> Сетка</label>
+<label class="control">Тема <select id="theme"><option value="dark">Graphite</option><option value="light">Ivory</option></select></label>
+<button class="action" id="reset">Сбросить</button><button class="action primary" id="print">Экспорт / печать</button>
+</div>
+<div class="preview-wrap"><div class="preview" id="preview"><div class="overlay" id="overlay"></div><div class="safe"></div><div class="grid-lines"></div>
+<div class="mock-shortcuts"><div class="mock-shortcut"><i>▤</i>Файлы</div><div class="mock-shortcut"><i>⌘</i>Reaper</div><div class="mock-shortcut"><i>♜</i>Игры</div><div class="mock-shortcut"><i>◫</i>Pytyliki</div><div class="mock-shortcut"><i>♫</i>VentuSample</div><div class="mock-shortcut"><i>∑</i>Kaskad</div></div>
+<div class="mock-widgets"><div class="mock-widget"><small>LOCAL TIME</small><strong id="time">--:--</strong><p>Рабочая сессия</p></div><div class="mock-widget"><small>DAK / STATUS</small><strong>Preview</strong><p>Без фиктивной телеметрии</p></div><div class="mock-widget"><small>WORKSPACE</small><strong>1 / 3</strong><p>Local UI state</p></div></div>
+<div class="mock-dock"><i>◉</i><i>▤</i><i>⌘</i><i>◫</i><i>♫</i><i>∑</i><i>⚙</i></div></div>
+<div class="preview-caption"><span id="fileLabel">00-mora-expedition.svg</span><span>UI SAFE ZONES · DOCK / WIDGETS / TOPBAR</span></div></div>
+<div class="palette-row"><span class="swatch"><i style="--swatch:#090A0D"></i>Canvas</span><span class="swatch"><i style="--swatch:#191C21"></i>Graphite</span><span class="swatch"><i style="--swatch:#F6F2E8"></i>Ivory</span><span class="swatch"><i style="--swatch:#E3B72F"></i>Signal Gold</span><span class="swatch"><i style="--swatch:#8CC9A6"></i>Success</span></div>
+</section>
+</main>
+<script type="module">
+const list=document.getElementById("wallpaperList"),preview=document.getElementById("preview");
+const manifestUrl=new URL("../../desktop/wallpapers/wallpapers.v1.json",location.href);
+const manifest=await fetch(manifestUrl).then(r=>{if(!r.ok)throw new Error("Wallpaper manifest unavailable");return r.json();});
+let selected=manifest.wallpapers.find(x=>x.id===manifest.default)||manifest.wallpapers[0];
+function asset(item){return new URL("../../desktop/"+item.file.replace(/^\.\//,""),location.href).href;}
+function choose(item){selected=item;preview.style.backgroundImage='url("'+asset(item)+'")';document.getElementById("sceneTitle").textContent=item.name;document.getElementById("sceneDescription").textContent=item.description||item.role||"Original MORA wallpaper";document.getElementById("fileLabel").textContent=item.file.split("/").at(-1);list.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===item.id)));}
+for(const item of manifest.wallpapers){const button=document.createElement("button");button.className="wallpaper-item";button.type="button";button.dataset.id=item.id;button.setAttribute("aria-pressed","false");const thumb=document.createElement("span");thumb.className="thumb";thumb.style.backgroundImage='url("'+asset(item)+'")';const name=document.createElement("span");name.textContent=item.name;button.append(thumb,name);button.addEventListener("click",()=>choose(item));list.append(button);}
+choose(selected);
+const aspect=document.getElementById("aspect");aspect.addEventListener("change",()=>preview.style.setProperty("--aspect",aspect.value));
+document.getElementById("shade").addEventListener("input",e=>{const value=Number(e.target.value);document.getElementById("overlay").style.opacity=String(value/100);document.getElementById("shadeValue").textContent=value+"%";});
+document.getElementById("safe").addEventListener("change",e=>preview.classList.toggle("show-safe",e.target.checked));
+document.getElementById("grid").addEventListener("change",e=>preview.classList.toggle("show-grid",e.target.checked));
+document.getElementById("theme").addEventListener("change",e=>document.body.dataset.theme=e.target.value);
+document.getElementById("reset").addEventListener("click",()=>{aspect.value="16/9";aspect.dispatchEvent(new Event("change"));document.getElementById("shade").value="22";document.getElementById("shade").dispatchEvent(new Event("input"));for(const id of ["safe","grid"])document.getElementById(id).checked=false;preview.classList.remove("show-safe","show-grid");});
+document.getElementById("print").addEventListener("click",()=>window.print());
+const updateTime=()=>document.getElementById("time").textContent=new Intl.DateTimeFormat("ru-RU",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit"}).format(new Date());
+updateTime();setInterval(updateTime,15000);
+</script>
+</body></html>
