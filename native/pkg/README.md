@@ -1,6 +1,6 @@
-# duckpkg
+# DAK package-store prototype
 
-`duckpkg.py` is a dependency-free first package-store implementation for DuckOS. It stores immutable package versions below `/opt/duckos/packages` and records installed files in `/var/lib/duckpkg/installed.json`.
+`duckpkg.py` is the historical command name for the first dependency-free package-store implementation. It stores immutable package versions below the legacy `/opt/duckos/packages` directory and records installed files in `/var/lib/duckpkg/installed.json`. These paths and identifiers remain for compatibility; they are not a project-wide DAK naming recommendation.
 
 ## Archive format
 
@@ -22,7 +22,7 @@ Example manifest:
 }
 ```
 
-The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. There are no package scripts, shell hooks or automatic privilege escalation.
+The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. Package scripts, shell hooks and automatic privilege escalation are not part of this prototype.
 
 ## Commands
 
@@ -35,4 +35,4 @@ python3 native/pkg/duckpkg.py --root ./rootfs remove hello 1.0.0
 
 ## Release limitation
 
-SHA-256 protects against accidental corruption and detects payload/manifest mismatches. It does **not** authenticate who published an archive when an attacker can replace both the archive and its manifest. Signed repository metadata, key rotation, dependency solving, version constraints, rollback policy, service activation and atomic system upgrades are not implemented yet. Do not use this prototype as a privileged production package manager.
+SHA-256 protects against accidental corruption and detects payload/manifest mismatches. It does **not** authenticate the publisher when an attacker can replace both archive and manifest. Signed repository metadata, key rotation, dependency solving, version constraints, rollback policy, service activation and atomic system upgrades are not implemented. Do not use this prototype as a privileged production package manager.
