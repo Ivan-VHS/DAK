@@ -1,6 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
-#include "mora_layout_contract.h"
+#include "desktop_palette.h"
 
 #include <algorithm>
 #include <QApplication>
@@ -39,69 +39,22 @@
 #include <QWidget>
 
 namespace {
-struct ShellPalette {
-    const char *page, *surface, *text, *muted, *border, *cta, *onCta, *hover;
-};
-constexpr std::array<ShellPalette, 9> kShellPalettes{{
-    {"#0A0B0E","#212225","#FFFFFF","#B6B6B7","#2F3033","#FFB800","#000000","#EBA900"},
-    {"#0D1B2A","#222F3E","#FFFFFF","#B6BBBF","#2F3B49","#FF6B35","#000000","#FF7745"},
-    {"#11221B","#283730","#FFFFFF","#B8BDBB","#36443D","#F2A900","#000000","#F3B014"},
-    {"#F8FAFC","#E1E3E7","#000000","#4A4B4C","#D3D6DA","#0066FF","#FFFFFF","#1472FF"},
-    {"#FAF6F0","#E4E0DB","#000000","#4B4A48","#D8D4CF","#D94E34","#000000","#DC5C44"},
-    {"#EEF4F2","#D8DFDE","#000000","#474949","#CBD3D3","#FF4F5E","#000000","#FF5D6B"},
-    {"#06121E","#1C2933","#FFFFFF","#B4B8BC","#2A3640","#00E5A8","#000000","#00D39B"},
-    {"#1B1026","#31273A","#FFFFFF","#BBB7BE","#3F3547","#F5B700","#000000","#E1A800"},
-    {"#0C0F0D","#232624","#FFFFFF","#B6B7B6","#313432","#A3E635","#000000","#96D431"}
-}};
-const ShellPalette &shellPalette(int index) {
-    const int safe = std::clamp(index, 0, static_cast<int>(kShellPalettes.size()) - 1);
-    return kShellPalettes[static_cast<std::size_t>(safe)];
-}
-QString cardStyle(int index) {
-    const auto &p = shellPalette(index);
-    return QStringLiteral(
-        "QFrame#appCard { background:#111315; border:1px solid #34373D; border-radius:12px; }"
-        "QFrame#appCard:hover { border:1px solid #665600; background:#1A1C20; }"
-        "QLabel#appName { color:#F5F5F5; font-size:14px; font-weight:700; }"
-        "QLabel#appState { color:#D8DADF; font-size:10px; }"
-        "QLabel#appState[availability=\"ready\"] { color:#66C58A; }"
-        "QLabel#appState[availability=\"planned\"] { color:#D8DADF; }"
-        "QLabel#appDescription { color:#B8BBC1; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFD700; color:#050505; border:0; border-radius:8px; padding:8px 14px; font-weight:700; min-height:20px; }"
-        "QPushButton#launchButton:hover { background:#FFE36A; }"
-        "QPushButton#launchButton:focus { border:2px solid #FFFFFF; }");
-}
-
-bool applicationBelongsToWorkspace(const ApplicationInfo &application, const QString &workspaceId)
+QString cardStyle()
 {
-    const QString category = application.category.toCaseFolded();
-    const QString id = application.id.toCaseFolded();
-
-    if (workspaceId == QStringLiteral("home")) return true;
-    if (workspaceId == QStringLiteral("studio")) {
-        return category == QStringLiteral("productivity")
-            || category == QStringLiteral("multimedia")
-            || category == QStringLiteral("developer tools")
-            || id.contains(QStringLiteral("reaper"))
-            || id.contains(QStringLiteral("pytyliki"))
-            || id.contains(QStringLiteral("oplague"))
-            || id.contains(QStringLiteral("ventusample"));
-    }
-    if (workspaceId == QStringLiteral("play")) {
-        return category == QStringLiteral("games")
-            || id.contains(QStringLiteral("illidia"))
-            || id.contains(QStringLiteral("game"));
-    }
-    if (workspaceId == QStringLiteral("system")) {
-        return category == QStringLiteral("system")
-            || category == QStringLiteral("tools")
-            || category == QStringLiteral("utilities")
-            || id.contains(QStringLiteral("security"))
-            || id.contains(QStringLiteral("hardware"))
-            || id.contains(QStringLiteral("driver"))
-            || id.contains(QStringLiteral("settings"));
-    }
-    return false;
+    const dak_desktop_palette *palette = dak_desktop_default_palette();
+    return QStringLiteral(
+        "QFrame#appCard { background:%1; border:2px solid %2; border-radius:2px; }"
+        "QFrame#appCard:hover { border:2px solid %3; background:%4; }"
+        "QLabel#appName { color:%5; font-size:15px; font-weight:800; }"
+        "QLabel#appState { color:%6; font-size:11px; }"
+        "QPushButton#launchButton { background:%3; color:%7; border:2px solid %2; border-radius:0; padding:8px 14px; font-weight:800; }")
+        .arg(QString::fromLatin1(palette->panel_background),
+             QString::fromLatin1(palette->border),
+             QString::fromLatin1(palette->accent),
+             QString::fromLatin1(palette->raised_background),
+             QString::fromLatin1(palette->foreground),
+             QString::fromLatin1(palette->muted_foreground),
+             QString::fromLatin1(palette->accent_foreground));
 }
 }
 
@@ -111,14 +64,21 @@ DesktopWindow::DesktopWindow(ApplicationCatalog catalog, dak_global_state_store 
     accentColor_ = configuredAccent();
     setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
-    setMinimumSize(720, 520);
+    setMinimumSize(960, 640);
+    const dak_desktop_palette *palette = dak_desktop_default_palette();
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:8px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#FFE600; }"
-        "QPushButton:checked { background:#2B2400; color:#FFE600; border-color:#FFE600; }"
-        "QScrollArea { border:0; }"));
+        "QMainWindow, QWidget { background:%1; color:%2; font-family:'Segoe UI'; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:%3; color:%2; border:2px solid %4; border-radius:0; padding:8px; selection-background-color:%5; }"
+        "QPushButton { background:%6; color:%2; border:2px solid %4; border-radius:0; padding:8px 12px; font-weight:700; }"
+        "QPushButton:hover { background:%5; color:%7; }"
+        "QScrollArea { border:0; background:transparent; }")
+        .arg(QString::fromLatin1(palette->window_background),
+             QString::fromLatin1(palette->foreground),
+             QString::fromLatin1(palette->panel_background),
+             QString::fromLatin1(palette->border),
+             QString::fromLatin1(palette->accent),
+             QString::fromLatin1(palette->raised_background),
+             QString::fromLatin1(palette->accent_foreground)));
     buildUi();
     QSettings settings;
     const QString savedTheme = settings.value(QStringLiteral("ui/natural-triad"),
