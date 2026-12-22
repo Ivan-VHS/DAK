@@ -69,7 +69,7 @@ QString cardStyle()
         QLabel#appDescription { color: @muted; font-size: 11px; }
         QPushButton#launchButton {
             background: @accentStrong;
-            color: @canvas;
+            color: @onAccent;
             border: 0;
             border-radius: @controlRadiuspx;
             min-height: @targetPx;
@@ -229,6 +229,7 @@ QString desktopStyle()
     style.replace(QStringLiteral("@accentStrong"), themeColor(theme->accent_strong));
     style.replace(QStringLiteral("@accentHover"), themeColor(theme->accent_hover));
     style.replace(QStringLiteral("@accent"), themeColor(theme->accent));
+    style.replace(QStringLiteral("@onAccent"), themeColor(theme->on_accent));
     style.replace(QStringLiteral("@selection"), themeColor(theme->selection));
     style.replace(QStringLiteral("@focus"), themeColor(theme->focus));
     style.replace(QStringLiteral("@success"), themeColor(theme->success));
