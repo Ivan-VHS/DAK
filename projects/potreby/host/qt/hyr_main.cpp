@@ -1,5 +1,6 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
+#include "potreby/hyr_ai.h"
 
 #include <QApplication>
 #include <QColor>
@@ -135,7 +136,9 @@ protected:
         painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 44.0,
                                 static_cast<qreal>(width()) - 48.0, 24.0),
             Qt::AlignCenter,
-            QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       R  RESET"));
+            cpu_opponent_
+                ? QStringLiteral("P1  A / D · F / G / H · S       CPU  DUELIST       C  LOCAL P2")
+                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU"));
 
         QFont hud = painter.font();
         hud.setPointSize(9);
@@ -166,6 +169,11 @@ protected:
     {
         if (event->key() == Qt::Key_R && !event->isAutoRepeat()) {
             reset_match();
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_C && !event->isAutoRepeat()) {
+            toggle_cpu_opponent();
             event->accept();
             return;
         }
@@ -283,11 +291,30 @@ private:
         }
 
         for (uint32_t step = 0U; step < clock_report.clock.steps; ++step) {
-            for (uint8_t player = 0U; player < POTREBY_FIGHTER_COUNT; ++player) {
-                const PotrebyStatus input_status = potreby_match_submit_input(
-                    &match_, player, input_sequences_[player]++, button_mask(pressed_keys_, player));
-                if (input_status != POTREBY_OK) {
-                    error_ = QString::fromLatin1(potreby_status_name(input_status));
+            const PotrebyStatus player_one_status = potreby_match_submit_input(
+                &match_, 0U, input_sequences_[0]++, button_mask(pressed_keys_, 0U));
+            if (player_one_status != POTREBY_OK) {
+                error_ = QString::fromLatin1(potreby_status_name(player_one_status));
+                timer_.stop();
+                update();
+                return;
+            }
+
+            if (cpu_opponent_) {
+                PotrebyHyrAiDecision decision{};
+                const PotrebyHyrAiStatus ai_status = potreby_hyr_ai_submit(
+                    &match_, &cpu_agent_, input_sequences_[1]++, &decision);
+                if (ai_status != POTREBY_HYR_AI_OK) {
+                    error_ = QString::fromLatin1(potreby_hyr_ai_status_name(ai_status));
+                    timer_.stop();
+                    update();
+                    return;
+                }
+            } else {
+                const PotrebyStatus player_two_status = potreby_match_submit_input(
+                    &match_, 1U, input_sequences_[1]++, button_mask(pressed_keys_, 1U));
+                if (player_two_status != POTREBY_OK) {
+                    error_ = QString::fromLatin1(potreby_status_name(player_two_status));
                     timer_.stop();
                     update();
                     return;
@@ -316,6 +343,21 @@ private:
         update();
     }
 
+    void toggle_cpu_opponent()
+    {
+        cpu_opponent_ = !cpu_opponent_;
+        input_sequences_[1] = match_.fighters[1].last_input_sequence + 1U;
+        if (cpu_opponent_) {
+            const PotrebyHyrAiStatus status = potreby_hyr_ai_init(
+                &cpu_agent_, 1U, POTREBY_HYR_AI_STYLE_DUELIST);
+            if (status != POTREBY_HYR_AI_OK) {
+                cpu_opponent_ = false;
+                error_ = QString::fromLatin1(potreby_hyr_ai_status_name(status));
+            }
+        }
+        update();
+    }
+
     void reset_match()
     {
         pressed_keys_.clear();
@@ -341,6 +383,16 @@ private:
             update();
             return;
         }
+        if (cpu_opponent_) {
+            const PotrebyHyrAiStatus ai_status = potreby_hyr_ai_init(
+                &cpu_agent_, 1U, POTREBY_HYR_AI_STYLE_DUELIST);
+            if (ai_status != POTREBY_HYR_AI_OK) {
+                error_ = QString::fromLatin1(potreby_hyr_ai_status_name(ai_status));
+                timer_.stop();
+                update();
+                return;
+            }
+        }
         error_.clear();
         if (!sync_hyr_world()) return;
         last_ns_ = clock_.nsecsElapsed();
@@ -351,6 +403,8 @@ private:
     PotrebyMatch match_{};
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
+    PotrebyHyrAiAgent cpu_agent_{};
+    bool cpu_opponent_ = false;
     QSet<int> pressed_keys_;
     QTimer timer_;
     QElapsedTimer clock_;
