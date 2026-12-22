@@ -15,14 +15,15 @@ Open:
 - `http://localhost:8000/apps/potreby/preview/playable-arena.html` — playable 1P-vs-CPU or local 2P match.
 - `http://localhost:8000/apps/potreby/preview/fighter-lab.html` — inspect each fighter's idle, walk, punch, kick, guard, hit and special clips.
 
-The first successful page load warms the service-worker cache with the game page, roster, technique data, all nine arena profiles and all fifteen SVG atlases. After that cache is ready, the match can be relaunched offline from the same origin. The page can also be installed as a small PWA in browsers that support installation. A local server or HTTPS is required for service workers; opening the HTML as a `file://` URL does not enable offline installation.
+The first successful page load warms a root-scoped service-worker cache with the game page, roster, technique data, all nine arena profiles and all fifteen SVG atlases. After that cache is ready, the match can be relaunched offline from the same origin. The page can also be installed as a small PWA in browsers that support installation. A local server or HTTPS is required for service workers; opening the HTML as a `file://` URL does not enable offline installation.
 
 ## Gameplay
 
 - Exactly 15 selectable fighters; no extra or duo slots.
 - CPU opponent or local 2-player keyboard match.
 - Nine distinct arena backdrops, shared Obelisk Drift / Tidal Lattice scenic motifs, and pixel-snapped 480×270 rendering.
-- Fighter-specific startup, active and recovery data, hit/hurt geometry, guard, jump, hitstop, combo, meter, signature special, best-of-three rounds and round results.
+- Fighter-specific startup, active and recovery data, hit/hurt geometry, guard, jump, hitstop, combo, meter and best-of-three rounds.
+- Individual signature and desperation input sequences come from each fighter profile. Enter P=punch, K=kick, G=guard in order inside the 12-frame input window. Signature costs 60 meter; desperation requires 100 meter and 25% health or less.
 - The forty-technique archive shows the individual mastery values inherited by each fighter.
 - Touch buttons, pause/resume, round restart, synthesized local sound, reduced-motion preference, bounded screen shake and hitbox debug view.
 
