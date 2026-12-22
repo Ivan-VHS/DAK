@@ -44,6 +44,7 @@ add_library(dak_potreby_hyr_engine STATIC
 )
 target_include_directories(dak_potreby_hyr_engine PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${PROJECT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/include
 )
 set_target_properties(dak_potreby_hyr_engine PROPERTIES
