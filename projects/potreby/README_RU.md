@@ -102,3 +102,12 @@ cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_
 cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
+
+
+## Игровой аудиодвижок v1
+
+Potreby подключён к общему аудиослою: Reaper задаёт cue-контракт, классы событий, приоритеты и маршрутизацию; DAK предоставляет bounded PCM16-микшер; Qt 6 Multimedia выводит стереопоток в офлайн-режиме. Звуковые события отправляются после завершения боевого шага и не входят в боевой resolver или replay payload.
+
+В пакет входят 15 голосовых клипов — по одному на каждого бойца — и три варианта удара: classic arcade, neo-digital и heavyweight cinematic. Все клипы представлены как 48 kHz mono PCM16. Профиль и содержимое банков находятся в `data/audio.v1.json` и `assets/audio/`.
+
+Qt 6 Multimedia подключается опционально. Если backend или устройство не поддерживает 48 kHz stereo PCM16, игра продолжает работать без звука; аудиосбой не влияет на результат матча. Подробная архитектура: [Game Audio Architecture v1](../game-audio/README.md).
