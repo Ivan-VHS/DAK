@@ -21,7 +21,8 @@ extern "C" {
 #define POTREBY_MAX_ROUND_SECONDS 999U
 #define POTREBY_MAX_HEALTH 10000U
 #define POTREBY_MAX_STUN_FRAMES 600U
-#define POTREBY_FIGHTER_COUNT 2U
+#define POTREBY_FIGHTER_COUNT 2U /* fighters participating in one match */
+#define POTREBY_ROSTER_COUNT 15U /* selectable canonical roster */
 #define POTREBY_MOVE_COUNT 3U
 #define POTREBY_MATCH_MAGIC UINT32_C(0x50545259)
 #define POTREBY_INTERPOLATION_ONE UINT32_C(65536)
@@ -185,6 +186,8 @@ typedef struct PotrebyMatchSnapshot {
     PotrebyFighterSnapshot fighters[POTREBY_FIGHTER_COUNT];
 } PotrebyMatchSnapshot;
 
+size_t potreby_fighter_roster_count(void);
+const PotrebyFighterDefinition *potreby_fighter_at(size_t index);
 const PotrebyFighterDefinition *potreby_fighter_find(const char *fighter_id);
 PotrebyStatus potreby_fighter_definition_validate(const PotrebyFighterDefinition *definition);
 PotrebyStatus potreby_match_init(
