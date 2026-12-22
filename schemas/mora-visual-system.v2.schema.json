@@ -3,36 +3,197 @@
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-visual-system.v2.schema.json",
   "title": "Mora Unified Visual System v2",
   "type": "object",
-  "required": ["schema", "version", "name", "canonical_sources", "palette", "geometry", "typography", "materials", "motion", "accessibility", "runtime", "ecosystem"],
+  "required": [
+    "schema",
+    "version",
+    "name",
+    "canonical_sources",
+    "palette",
+    "geometry",
+    "typography",
+    "materials",
+    "motion",
+    "accessibility",
+    "runtime",
+    "ecosystem"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "schema": { "const": "mora.visual-system.v2" },
-    "version": { "type": "string", "pattern": "^2\\.0\\.0$" },
-    "name": { "type": "string", "minLength": 1 },
-    "purpose": { "type": "string" },
-    "canonical_sources": { "type": "object", "required": ["shell_palette", "system_contract", "web_tokens", "native_qt_tokens"], "additionalProperties": { "type": "string" } },
-    "palette": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "mora.visual-system.v2"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^2\\.0\\.0$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "canonical_sources": {
       "type": "object",
-      "required": ["shell_source", "shell_roles", "status_roles", "ownership"],
-      "properties": {
-        "shell_source": { "type": "string" },
-        "shell_roles": { "type": "object", "required": ["page", "surface", "elevated", "text", "brand", "border", "focus"] },
-        "status_roles": { "type": "object", "required": ["success", "info", "warning", "danger"] },
-        "ownership": { "type": "object" },
-        "contrast_profiles": { "type": "object" }
+      "required": [
+        "shell_palette",
+        "system_contract",
+        "web_tokens",
+        "native_qt_tokens"
+      ],
+      "additionalProperties": {
+        "type": "string"
       }
     },
-    "geometry": { "type": "object", "required": ["spacing_px", "minimum_target_px", "window_radius_px", "panel_radius_px", "card_radius_px", "control_radius_px"] },
-    "typography": { "type": "object", "required": ["ui", "display", "code", "scale_px"] },
-    "materials": { "type": "object", "required": ["base", "surface_layers", "maximum_translucent_layers", "blur_fallback"] },
-    "motion": { "type": "object", "required": ["focus_ms", "panel_ms", "context_ms", "reduced_motion_ms"] },
-    "components": { "type": "object" },
-    "accessibility": { "type": "object", "required": ["normal_text_contrast_minimum", "keyboard_focus_visible", "minimum_interactive_target_px", "reduced_motion", "status_not_color_only"] },
-    "responsive": { "type": "object" },
-    "runtime": { "type": "object", "required": ["theme_assets", "remote_css", "remote_theme_fetch", "manifest_command_execution"] },
-    "renderers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-    "ecosystem": { "type": "object", "required": ["repository_owner", "repositories"], "properties": { "repository_owner": { "type": "string" }, "repositories": { "type": "array", "minItems": 10, "items": { "type": "object", "required": ["repository", "role", "surface"] } } } },
-    "compatibility": { "type": "object" }
+    "palette": {
+      "type": "object",
+      "required": [
+        "shell_source",
+        "shell_roles",
+        "status_roles",
+        "ownership"
+      ],
+      "properties": {
+        "shell_source": {
+          "type": "string"
+        },
+        "shell_roles": {
+          "type": "object",
+          "required": [
+            "page",
+            "surface",
+            "elevated",
+            "text",
+            "brand",
+            "border",
+            "focus"
+          ]
+        },
+        "status_roles": {
+          "type": "object",
+          "required": [
+            "success",
+            "info",
+            "warning",
+            "danger"
+          ]
+        },
+        "ownership": {
+          "type": "object"
+        },
+        "contrast_profiles": {
+          "type": "object"
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "required": [
+        "spacing_px",
+        "minimum_target_px",
+        "window_radius_px",
+        "panel_radius_px",
+        "card_radius_px",
+        "control_radius_px"
+      ]
+    },
+    "typography": {
+      "type": "object",
+      "required": [
+        "ui",
+        "display",
+        "code",
+        "scale_px"
+      ]
+    },
+    "materials": {
+      "type": "object",
+      "required": [
+        "base",
+        "surface_layers",
+        "maximum_translucent_layers",
+        "blur_fallback"
+      ]
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "focus_ms",
+        "panel_ms",
+        "context_ms",
+        "reduced_motion_ms"
+      ]
+    },
+    "components": {
+      "type": "object"
+    },
+    "accessibility": {
+      "type": "object",
+      "required": [
+        "normal_text_contrast_minimum",
+        "keyboard_focus_visible",
+        "minimum_interactive_target_px",
+        "reduced_motion",
+        "status_not_color_only"
+      ]
+    },
+    "responsive": {
+      "type": "object"
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "theme_assets",
+        "remote_css",
+        "remote_theme_fetch",
+        "manifest_command_execution"
+      ]
+    },
+    "renderers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "ecosystem": {
+      "type": "object",
+      "required": [
+        "repository_owner",
+        "repositories"
+      ],
+      "properties": {
+        "repository_owner": {
+          "type": "string"
+        },
+        "repositories": {
+          "type": "array",
+          "minItems": 10,
+          "items": {
+            "type": "object",
+            "required": [
+              "repository",
+              "role",
+              "surface"
+            ]
+          }
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object"
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "shell",
+        "platform",
+        "design_language",
+        "material_principles"
+      ]
+    }
   },
   "additionalProperties": false
 }
