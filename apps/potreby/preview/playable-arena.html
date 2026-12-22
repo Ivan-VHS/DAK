@@ -426,6 +426,20 @@ function advanceVertical(p){
  p.vy+=.36;
  if(p.y>=0){p.y=0;p.vy=0;p.onGround=true;}
 }
+function worldCombatRect(player,box){
+ const x=box?.x||0,y=box?.y||0,width=Math.max(1,box?.width||1),height=Math.max(1,box?.height||1);
+ const left=player.facing>0?player.x+x:player.x-x-width;
+ const top=218+player.y+y;
+ return {left,top,right:left+width,bottom:top+height,width,height};
+}
+function rectanglesOverlap(a,b){
+ return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+}
+function attackIntersects(attacker,defender,attack){
+ const hitbox=worldCombatRect(attacker,attack.hitbox);
+ const hurtbox=worldCombatRect(defender,defender.fighter.hurtbox);
+ return rectanglesOverlap(hitbox,hurtbox);
+}
 function tickPlayer(p,input,opponent){
  if(p.health<=0&&!p.attack)return;
  p.facing=opponent.x>=p.x?1:-1;
@@ -437,8 +451,7 @@ function tickPlayer(p,input,opponent){
  if(p.attack){
   const a=p.attack;a.age++;p.action=a.clip;p.animAge=a.age;
   if(!a.hit&&a.age>=a.startup&&a.age<a.startup+a.active){
-   const distance=Math.abs(opponent.x-p.x),height=Math.abs(p.y-opponent.y);
-   if(distance<=a.range&&height<36)resolveHit(p,opponent,a);
+   if(attackIntersects(p,opponent,a))resolveHit(p,opponent,a);
   }
   if(a.age>=a.startup+a.active+a.recovery){const whiff=!a.hit;p.attack=null;if(whiff)applyWhiffTechniqueEffects(p);if(p.action!=='guard'){p.action='idle';p.animAge=0;}}
   advanceVertical(p);return;
@@ -667,9 +680,16 @@ function drawEffects(){
  });
 }
 function drawDebug(){
- ctx.save();ctx.strokeStyle='#5cf0c6';ctx.lineWidth=1;
- game.players.forEach(p=>{ctx.strokeRect(p.x-13,218-58+ p.y,26,58);if(p.attack&&p.attack.age>=p.attack.startup&&p.attack.age<p.attack.startup+p.attack.active){ctx.strokeStyle='#ff5968';ctx.strokeRect(p.x+(p.facing>0?0:-p.attack.range),160,p.attack.range,30);ctx.strokeStyle='#5cf0c6';}});
- ctx.fillStyle='#f4f6f9';ctx.font='8px monospace';ctx.fillText('DEBUG · HITBOX / HURTBOX',8,260);ctx.restore();
+ ctx.save();ctx.lineWidth=1;
+ game.players.forEach(p=>{
+  const hurtbox=worldCombatRect(p,p.fighter.hurtbox);
+  ctx.strokeStyle='#5cf0c6';ctx.strokeRect(hurtbox.left,hurtbox.top,hurtbox.width,hurtbox.height);
+  if(p.attack&&p.attack.age>=p.attack.startup&&p.attack.age<p.attack.startup+p.attack.active){
+   const hitbox=worldCombatRect(p,p.attack.hitbox);
+   ctx.strokeStyle='#ff5968';ctx.strokeRect(hitbox.left,hitbox.top,hitbox.width,hitbox.height);
+  }
+ });
+ ctx.fillStyle='#f4f6f9';ctx.font='8px monospace';ctx.fillText('DEBUG · SOURCE HITBOX / HURTBOX',8,260);ctx.restore();
 }
 function loop(time){
  if(!game.raf)return;
