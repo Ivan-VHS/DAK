@@ -86,6 +86,15 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         page.locator("#start").click()
 
         page.wait_for_function("() => document.querySelector('#setup')?.classList.contains('hidden')")
+        page.evaluate("() => { game.players[0].meter = 60; }")
+        page.keyboard.press("f")
+        page.keyboard.press("f")
+        page.keyboard.press("g")
+        page.keyboard.press("g")
+        page.wait_for_function(
+            "() => game.players[0].lastTechnique === 'GLASS BREAK'",
+            timeout=5000,
+        )
         self.assertEqual(page.locator("#p1-name").inner_text(), "Kurt".upper())
         self.assertEqual(page.locator("#p2-name").inner_text(), "Mora".upper())
         self.assertTrue(page.locator("#p1-portrait").evaluate("el => el.style.backgroundImage.includes('ivan') === false"))
