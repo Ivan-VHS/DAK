@@ -88,7 +88,7 @@ QString cardStyle()
     style.replace(QStringLiteral("@text"), themeColor(theme->text));
     style.replace(QStringLiteral("@secondary"), themeColor(theme->secondary));
     style.replace(QStringLiteral("@muted"), themeColor(theme->muted));
-    style.replace(QStringLiteral("@canvas"), themeColor(theme->canvas));
+    style.replace(QStringLiteral("@onAccent"), themeColor(theme->on_accent));
     style.replace(QStringLiteral("@focus"), themeColor(theme->focus));
     style.replace(QStringLiteral("@panelRadius"), QString::number(theme->panel_radius_px));
     style.replace(QStringLiteral("@controlRadius"), QString::number(theme->control_radius_px));
