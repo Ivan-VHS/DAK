@@ -13,7 +13,9 @@
     "toggle": "F2",
     "loop": "per-track-configurable",
     "audio_affects_combat": false,
-    "decode_or_output_failure": "fail-silent-without-blocking-game-loop"
+    "decode_or_output_failure": "fail-silent-without-blocking-game-loop",
+    "default_track_id": "pixel_showdown_remastered",
+    "hotkey_behavior": "F2 toggles the selected track; off by default"
   },
   "legacy_tracks": [
     {
@@ -137,5 +139,31 @@
       }
     ]
   },
-  "asset_import_status": "manifest-imported; original-audio-binary-copy-pending"
+  "asset_import_status": "music-player-and-manifest-committed; source-wav-binary-drop-in-pending",
+  "user_uploaded_tracks": [
+    {
+      "id": "pixel_showdown_remastered",
+      "title": "Pixel Showdown (Remastered)",
+      "file": "assets/music/pixel_showdown_remastered.wav",
+      "format": "wav",
+      "duration_ms": 125600,
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "bit_depth": 16,
+      "bit_rate_bps": 1536000,
+      "sha256": "6b7c8958651328b2cc59c6a13574d20e0cc61911d224195ebfbdf6e9e4cc6a87",
+      "role": "default arcade match background",
+      "loop": true,
+      "source_upload": {
+        "file": "Pixel Showdown (Remastered).wav",
+        "format": "wav",
+        "duration_ms": 125600,
+        "sample_rate_hz": 48000,
+        "channels": 2,
+        "bit_depth": 16,
+        "sha256": "6b7c8958651328b2cc59c6a13574d20e0cc61911d224195ebfbdf6e9e4cc6a87"
+      },
+      "import_note": "Original PCM16 WAV is retained unchanged as the game runtime asset."
+    }
+  ]
 }
