@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/schemas/assets.v1.schema.json",
-  "title": "Potreby Fifteen-Fighter Animation Atlas Manifest v1",
+  "title": "Potreby Fifteen-Fighter 64-Frame Animation Atlas Manifest v2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -9,7 +9,8 @@
     "version",
     "grid",
     "sprites",
-    "palettes"
+    "palettes",
+    "animation_contract"
   ],
   "properties": {
     "schema": {
@@ -27,7 +28,10 @@
         "atlas_padding_max_px",
         "pivot",
         "palette_colors_min",
-        "palette_colors_max"
+        "palette_colors_max",
+        "columns",
+        "rows",
+        "frame_count"
       ],
       "properties": {
         "unit": {
@@ -47,6 +51,15 @@
         },
         "palette_colors_max": {
           "const": 32
+        },
+        "columns": {
+          "const": 8
+        },
+        "rows": {
+          "const": 8
+        },
+        "frame_count": {
+          "const": 64
         }
       }
     },
@@ -67,7 +80,9 @@
           "animations",
           "animation_style",
           "palette",
-          "silhouette_note"
+          "silhouette_note",
+          "signature_name",
+          "expanded"
         ],
         "properties": {
           "key": {
@@ -108,13 +123,13 @@
                 "const": 64
               },
               "columns": {
-                "const": 4
+                "const": 8
               },
               "rows": {
-                "const": 4
+                "const": 8
               },
               "frame_count": {
-                "const": 16
+                "const": 64
               },
               "pivot_x_px": {
                 "const": 32
@@ -131,22 +146,34 @@
             "additionalProperties": false,
             "required": [
               "idle",
+              "walk",
               "punch",
               "kick",
-              "guard"
+              "guard",
+              "hit",
+              "special"
             ],
             "properties": {
               "idle": {
-                "$ref": "#/$defs/clip"
+                "$ref": "#/$defs/clip8"
+              },
+              "walk": {
+                "$ref": "#/$defs/clip8"
               },
               "punch": {
-                "$ref": "#/$defs/clip"
+                "$ref": "#/$defs/clip12"
               },
               "kick": {
-                "$ref": "#/$defs/clip"
+                "$ref": "#/$defs/clip12"
               },
               "guard": {
-                "$ref": "#/$defs/clip"
+                "$ref": "#/$defs/clip8"
+              },
+              "hit": {
+                "$ref": "#/$defs/clip8"
+              },
+              "special": {
+                "$ref": "#/$defs/clip8"
               }
             }
           },
@@ -156,7 +183,10 @@
             "required": [
               "punch",
               "kick",
-              "guard"
+              "guard",
+              "locomotion",
+              "hit_reaction",
+              "special"
             ],
             "properties": {
               "punch": {
@@ -168,6 +198,18 @@
                 "minLength": 2
               },
               "guard": {
+                "type": "string",
+                "minLength": 2
+              },
+              "locomotion": {
+                "type": "string",
+                "minLength": 2
+              },
+              "hit_reaction": {
+                "type": "string",
+                "minLength": 2
+              },
+              "special": {
                 "type": "string",
                 "minLength": 2
               }
@@ -209,6 +251,34 @@
           "silhouette_note": {
             "type": "string",
             "minLength": 10
+          },
+          "signature_name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "expanded": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "previous_frames",
+              "new_frames",
+              "multiplier",
+              "unique_clip_count"
+            ],
+            "properties": {
+              "previous_frames": {
+                "const": 16
+              },
+              "new_frames": {
+                "const": 64
+              },
+              "multiplier": {
+                "const": 4
+              },
+              "unique_clip_count": {
+                "const": 7
+              }
+            }
           }
         }
       }
@@ -232,10 +302,75 @@
           }
         }
       }
+    },
+    "animation_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames_per_fighter",
+        "previous_frames_per_fighter",
+        "multiplier",
+        "clips",
+        "total_frames",
+        "simulation_hz"
+      ],
+      "properties": {
+        "frames_per_fighter": {
+          "const": 64
+        },
+        "previous_frames_per_fighter": {
+          "const": 16
+        },
+        "multiplier": {
+          "const": 4
+        },
+        "total_frames": {
+          "const": 960
+        },
+        "simulation_hz": {
+          "const": 60
+        },
+        "clips": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "idle",
+            "walk",
+            "punch",
+            "kick",
+            "guard",
+            "hit",
+            "special"
+          ],
+          "properties": {
+            "idle": {
+              "const": 8
+            },
+            "walk": {
+              "const": 8
+            },
+            "punch": {
+              "const": 12
+            },
+            "kick": {
+              "const": 12
+            },
+            "guard": {
+              "const": 8
+            },
+            "hit": {
+              "const": 8
+            },
+            "special": {
+              "const": 8
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
-    "clip": {
+    "clip8": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -246,18 +381,54 @@
       "properties": {
         "frames": {
           "type": "array",
-          "minItems": 4,
-          "maxItems": 4,
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
           "items": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 15
+            "maximum": 63
           }
         },
         "ticks": {
           "type": "array",
-          "minItems": 4,
-          "maxItems": 4,
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "loop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "clip12": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames",
+        "ticks",
+        "loop"
+      ],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        },
+        "ticks": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
           "items": {
             "type": "integer",
             "minimum": 1,
