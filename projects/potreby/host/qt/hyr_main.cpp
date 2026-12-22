@@ -1,8 +1,12 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
+#ifdef POTREBY_HAS_MULTIMEDIA
+#include "potreby_audio_output.hpp"
+#endif
 
 #include <QApplication>
+#include <QFile>
 #include <QColor>
 #include <QElapsedTimer>
 #include <QFont>
@@ -81,6 +85,14 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
+#ifdef POTREBY_HAS_MULTIMEDIA
+        QString audio_directory = QStringLiteral(POTREBY_AUDIO_ASSET_DIR);
+        if (!QFile::exists(audio_directory + QStringLiteral("/voice-bank.v1.json"))) {
+            audio_directory = QCoreApplication::applicationDirPath() +
+                QStringLiteral("/../share/potreby/audio");
+        }
+        (void)audio_output_.start(audio_directory);
+#endif
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -357,6 +369,10 @@ private:
                 }
             }
 
+            PotrebyFighter previous_fighters[POTREBY_FIGHTER_COUNT]{};
+            for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
+                previous_fighters[fighter_index] = match_.fighters[fighter_index];
+            }
             const PotrebyStatus step_status = potreby_match_step(&match_);
             if (step_status != POTREBY_OK) {
                 if (step_status != POTREBY_MATCH_FINISHED) {
@@ -365,6 +381,9 @@ private:
                 timer_.stop();
                 break;
             }
+#ifdef POTREBY_HAS_MULTIMEDIA
+            audio_output_.emit_match_transitions(previous_fighters, match_, match_.step_index);
+#endif
             if (match_.state != POTREBY_ROUND_FIGHTING) {
                 timer_.stop();
                 break;
@@ -436,6 +455,9 @@ private:
         update();
     }
 
+#ifdef POTREBY_HAS_MULTIMEDIA
+    PotrebyAudioOutput audio_output_;
+#endif
     PotrebyMatch match_{};
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
