@@ -89,9 +89,9 @@ The player remains completely offline. No server, matchmaking, network rollback,
 ## Build and verification
 
 \`\`\`sh
-cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --target dak_potreby_combat dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package --parallel
-ctest --test-dir build/potreby --output-on-failure -R "dak-potreby"
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core"
 \`\`\`
 
 The CMake project exposes \`dak_potreby_combat\` and \`dak_potreby_hyr_engine\` separately. The package target includes both static libraries, the versioned adapter profile/schema and the upstream license/provenance.
