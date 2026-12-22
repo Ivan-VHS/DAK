@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QElapsedTimer>
+#include <QFocusEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -282,6 +283,13 @@ protected:
         QWidget::keyReleaseEvent(event);
     }
 
+    void focusOutEvent(QFocusEvent *event) override
+    {
+        space_down_ = false;
+        hold_ticks_ = 0U;
+        QWidget::focusOutEvent(event);
+    }
+
     void mousePressEvent(QMouseEvent *event) override
     {
         if (event->button() == Qt::LeftButton) {
@@ -341,6 +349,7 @@ private:
         }
 
         run_state_ = RunState::Ready;
+        won_ = false;
         space_down_ = false;
         pending_press_ = false;
         hold_ticks_ = 0U;
