@@ -49,3 +49,4 @@ jobs:
           python3 tests/test_potreby_roster.py
           python3 tests/test_potreby_arsenal.py
           python3 tests/test_potreby_runtime_contract.py
+          python3 tests/test_potreby_sprite_assets.py
