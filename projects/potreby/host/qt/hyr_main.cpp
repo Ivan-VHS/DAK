@@ -52,7 +52,7 @@ public:
     explicit PotrebyWidget(bool start_timer, QWidget *parent = nullptr)
         : QWidget(parent)
     {
-        setWindowTitle(QStringLiteral("Potreby · HopeYouRise Engine"));
+        setWindowTitle(QStringLiteral("POTREBY: QUICK DUEL · HopeYouRise Engine"));
         setMinimumSize(960, 600);
         setFocusPolicy(Qt::StrongFocus);
         stage_image_ = QImage(
@@ -142,8 +142,8 @@ protected:
                                 static_cast<qreal>(width()) - 48.0, 24.0),
             Qt::AlignCenter,
             cpu_opponent_
-                ? QStringLiteral("P1  A / D · F / G / H · S       CPU  DUELIST       C  LOCAL P2")
-                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU"));
+                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
+                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE"));
 
         QFont hud = painter.font();
         hud.setPointSize(9);
@@ -155,6 +155,16 @@ protected:
                 .arg(static_cast<qulonglong>(hyr_report_.clock.tick))
                 .arg(static_cast<qulonglong>(hyr_report_.collision_pair_count))
                 .arg(static_cast<qulonglong>(hyr_report_.world_state_hash), 16, 16, QLatin1Char('0')));
+
+        if (paused_) {
+            painter.fillRect(stage_rect, QColor(8, 10, 14, 190));
+            QFont pause_font = painter.font();
+            pause_font.setPointSize(26);
+            pause_font.setBold(true);
+            painter.setFont(pause_font);
+            painter.setPen(QColor(QStringLiteral("#F2C94C")));
+            painter.drawText(stage_rect, Qt::AlignCenter, QStringLiteral("PAUSED  ·  PRESS P"));
+        }
 
         if (match_.state != POTREBY_ROUND_FIGHTING) {
             QFont title = painter.font();
