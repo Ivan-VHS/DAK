@@ -675,12 +675,12 @@ class Game{
  }
  void drawLogo(int y){
   center(y,"P O T R E B Y",{245,246,248});
-  text(115,y+28,"15 FIGHTERS     —     DUCK FIGHTING PROJECT",{255,230,0});
+  text(115,y+28,"30 FIGHTERS     —     DAK FIGHTING PROJECT",{255,230,0});
  }
  void drawHero(){rect(680,120,500,440,{17,20,26});rect(690,130,480,420,{9,12,18});drawScene(720,220,400,280,arena);drawFighterArt(830,450,0,true,1.8f);drawFighterArt(1030,450,1,false,1.7f);line(925,180,955,490,{255,230,0},2);}
  void drawTitle(){
   drawPaper();drawLogo(95);
-  text(115,240,"FIFTEEN FIGHTERS. NINE ARENAS.",{245,246,248});
+  text(115,240,"THIRTY FIGHTERS. NINE ARENAS.",{245,246,248});
   text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,230,0});
   text(115,333,"ATTACK. MANEUVER. MOBILE GUARD.",{176,182,191});
   text(115,362,"EIGHT CELLS. THREE CHOICES. A LIVE FIGHT.",{176,182,191});
@@ -692,7 +692,7 @@ class Game{
   text(142,600,"ENTER: START     ESC: QUIT",{255,230,0});
   drawHero();
   text(850,590,"WINS  "+std::to_string(wins)+"     LOSSES  "+std::to_string(losses),{245,246,248});
-  text(115,666,"ROSTER: 15 PLAYABLE FIGHTERS / 14 LIBRARY PORTRAITS",{176,182,191});
+  text(115,666,"ROSTER: 30 PLAYABLE FIGHTERS / 14 PORTRAITS / PROCEDURAL FULL-BODY FALLBACK",{176,182,191});
  }
  void drawSelect(){
   drawPaper();label(24,38,"FIGHTER SELECT / 30 CANONICAL FIGHTERS");
@@ -900,7 +900,7 @@ class Game{
  void drawTraining(){
   drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
   panel(50,100,1180,520);
-  text(90,153,"ALL 15 FIGHTERS SHARE A THREE-BUTTON CORE.",{245,246,248});
+  text(90,153,"ALL 30 FIGHTERS SHARE A THREE-CHOICE TACTICAL CORE.",{245,246,248});
   text(90,202,"P  ->  JAB / TWO-HIT RHYTHM",{255,230,0});
   text(90,245,"K  ->  LOW KICK / SWEEP & STRIKE",{177,145,255});
   text(90,288,"G  ->  GUARD / JUST-GUARD COUNTER",{245,246,248});
