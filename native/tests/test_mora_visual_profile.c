@@ -19,8 +19,10 @@ int main(void)
     assert(dark->profile_id == DAK_MORA_VISUAL_PROFILE_ID_2027);
     assert(dark->canvas == UINT32_C(0x090A0D));
     assert(dark->accent == UINT32_C(0xE3B72F));
+    assert(dark->on_accent == UINT32_C(0x090A0D));
     assert(dark->success == UINT32_C(0x8CC9A6));
     assert(light->page == UINT32_C(0xF6F4EE));
+    assert(light->on_accent == UINT32_C(0x171815));
     assert(light->danger == UINT32_C(0x803F49));
     assert(dark->minimum_target_px == 44U);
     assert(dark->max_elevation_levels == 3U && dark->glass_layers == 1U);
