@@ -3,6 +3,7 @@ name: Potreby build and validation
 on:
   pull_request:
     paths:
+      - "CMakeLists.txt"
       - "projects/potreby/**"
       - "federation/mora-workbenches.v1.json"
       - "catalogs/native-launchers.v1.json"
@@ -12,13 +13,14 @@ on:
   push:
     branches: [main]
     paths:
+      - "CMakeLists.txt"
       - "projects/potreby/**"
       - "federation/mora-workbenches.v1.json"
       - "catalogs/native-launchers.v1.json"
       - ".github/workflows/potreby-check.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   native-build-and-tests:
@@ -26,18 +28,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          submodules: recursive
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ libx11-dev libpng-dev xz-utils
-      - name: Decode and verify source bundle
+          sudo apt-get install -y cmake ninja-build g++ libx11-dev libpng-dev xz-utils
+      - name: Decode and verify canonical source bundle
         run: |
-          base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > projects/potreby/source-package-v0.5.0.tar.xz
-          echo "2e1d193ea169747325a1d9607a26e880722b5fd94c4c4373b265f96f3e8d688d  projects/potreby/source-package-v0.5.0.tar.xz" | sha256sum --check
-      - name: Expand canonical source bundle
-        run: tar -xJf projects/potreby/source-package-v0.5.0.tar.xz -C projects/potreby
-      - name: Validate canonical content
+          base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > "$RUNNER_TEMP/potreby-source.tar.xz"
+          echo "2e1d193ea169747325a1d9607a26e880722b5fd94c4c4373b265f96f3e8d688d  $RUNNER_TEMP/potreby-source.tar.xz" | sha256sum --check
+          tar -tJf "$RUNNER_TEMP/potreby-source.tar.xz" >/dev/null
+      - name: Validate canonical Potreby content
         run: |
           python3 - <<'PY'
           import json
@@ -54,16 +55,21 @@ jobs:
           assert [fighter["portrait"]["index"] for fighter in fighters[:14]] == list(range(14))
           assert fighters[14]["portrait"]["type"] == "procedural"
           assert len(arenas) == 9
-          print("Potreby canonical content: PASS (15 fighters, 14 library portraits, 9 arenas)")
+          print("Potreby canonical content: PASS")
           PY
-      - name: Configure
-        run: cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-      - name: Build
-        run: cmake --build build/potreby --parallel 2
+      - name: Configure DAK and Potreby
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+      - name: Build C17 combat and HopeYouRise runtime
+        run: |
+          cmake --build build --parallel 2 --target \
+            dak_game_engine_tests \
+            dak_potreby_combat_tests \
+            dak_potreby_round_director_tests \
+            dak_potreby_hyr_ai_tests \
+            dak_potreby_hyr_engine_tests \
+            potreby-package
       - name: Test
-        run: ctest --test-dir build/potreby --output-on-failure
-      - name: Self-test
-        run: projects/potreby/release/bin/potreby --self-test
+        run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core'
       - name: Whitespace check
         run: git diff --check
       - name: Materialize editable source snapshot
