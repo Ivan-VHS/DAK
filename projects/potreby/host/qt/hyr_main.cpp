@@ -1,6 +1,7 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
+#include "potreby_audio_output.hpp"
 
 #include <QApplication>
 #include <QColor>
@@ -8,8 +9,6 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QSoundEffect>
-#include <QUrl>
 #include <QFont>
 #include <QImage>
 #include <QKeyEvent>
@@ -87,7 +86,15 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
-        load_voice_effects();
+        QString audio_directory = QStringLiteral(POTREBY_AUDIO_ASSET_DIR);
+        if (!QFile::exists(audio_directory + QStringLiteral("/voice-bank.v1.json"))) {
+            const QString application_directory = QCoreApplication::applicationDirPath();
+            const QString package_assets = application_directory + QStringLiteral("/../assets/audio");
+            const QString installed_assets = application_directory + QStringLiteral("/../share/potreby/audio");
+            audio_directory = QFile::exists(package_assets + QStringLiteral("/voice-bank.v1.json"))
+                ? package_assets : installed_assets;
+        }
+        (void)audio_output_.start(audio_directory);
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -454,43 +461,6 @@ private:
         reset_match();
     }
 
-    void load_voice_effects()
-    {
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr) continue;
-            QSoundEffect &effect = voice_effects_[index];
-            effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
-                .arg(QString::fromLatin1(fighter->id))));
-            effect.setVolume(0.55);
-        }
-    }
-
-    void play_voice_transition(
-        uint8_t fighter_index,
-        PotrebyFighterState previous,
-        PotrebyFighterState current)
-    {
-        if (fighter_index >= POTREBY_FIGHTER_COUNT || previous == current) return;
-        if (current == POTREBY_STATE_ACTIVE ||
-            current == POTREBY_STATE_HITSTUN ||
-            current == POTREBY_STATE_BLOCKSTUN ||
-            current == POTREBY_STATE_KO) {
-            const char *fighter_id = match_.fighters[fighter_index].definition != nullptr
-                ? match_.fighters[fighter_index].definition->id : nullptr;
-            if (fighter_id == nullptr) return;
-            for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-                const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
-                if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
-                    QSoundEffect &effect = voice_effects_[index];
-                    effect.stop();
-                    effect.play();
-                    return;
-                }
-            }
-        }
-    }
-
     void advance_simulation()
     {
         const qint64 now = clock_.nsecsElapsed();
@@ -565,15 +535,12 @@ private:
                 }
             }
 
-            const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
-                match_.fighters[0].state, match_.fighters[1].state
+            PotrebyFighter previous_fighters[POTREBY_FIGHTER_COUNT] = {
+                match_.fighters[0], match_.fighters[1]
             };
             const PotrebyStatus step_status = potreby_match_step(&match_);
             if (step_status == POTREBY_OK) {
-                for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
-                    play_voice_transition(fighter_index, previous_states[fighter_index],
-                        match_.fighters[fighter_index].state);
-                }
+                audio_output_.emit_match_transitions(previous_fighters, match_, match_.step_index);
             }
             if (step_status != POTREBY_OK) {
                 if (step_status != POTREBY_MATCH_FINISHED) {
@@ -663,11 +630,11 @@ private:
         update();
     }
 
+    PotrebyAudioOutput audio_output_;
     PotrebyMatch match_{};
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
-    std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
     uint8_t selection_player_ = 0U;
