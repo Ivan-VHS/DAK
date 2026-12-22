@@ -65,11 +65,13 @@ export craft potreby_hyr_engine_profile_valid(tick_rate_hz, max_substeps, max_ba
 }
 
 export craft potreby_hyr_engine_modules_valid(modules) {
-    when kind(modules) != "list" or size(modules) != size(POTREBY_HYR_ENGINE_MODULES) { yield false }
-    vary index := 0
-    each module in modules {
-        when module != POTREBY_HYR_ENGINE_MODULES[index] { yield false }
-        change index := index + 1
-    }
-    yield true
+    when kind(modules) != "list" or size(modules) != 8 { yield false }
+    yield modules[0] == "world.identity" and
+        modules[1] == "entity.lifecycle" and
+        modules[2] == "simulation.fixed_tick" and
+        modules[3] == "physics.aabb_pairs" and
+        modules[4] == "world.state_hash" and
+        modules[5] == "render.software_argb8888" and
+        modules[6] == "render.sprite_atlas_argb8888" and
+        modules[7] == "animation.tick_clip_player"
 }
