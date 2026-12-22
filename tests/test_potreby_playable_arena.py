@@ -162,11 +162,12 @@ class PlayableArenaContractTests(unittest.TestCase):
     def test_offline_pwa_manifest_and_service_worker_cover_the_complete_game(self) -> None:
         preview = ROOT / "apps" / "potreby" / "preview"
         manifest = json.loads((preview / "manifest.webmanifest").read_text(encoding="utf-8"))
-        worker = (preview / "sw.js").read_text(encoding="utf-8")
+        worker = (ROOT / "potreby-sw.js").read_text(encoding="utf-8")
         self.assertEqual(manifest["name"], "DAK Potreby")
         self.assertEqual(manifest["display"], "standalone")
-        self.assertIn("serviceWorker.register('./sw.js'", self.html)
+        self.assertIn("serviceWorker.register('../../../potreby-sw.js'", self.html)
         self.assertIn("cache.addAll(CORE_ASSETS)", worker)
+        self.assertIn("const CORE_URLS = new Set(CORE_ASSETS)", worker)
         self.assertIn("playable-arena.html", worker)
         self.assertIn("fighters.v1.json", worker)
         self.assertIn("arenas.v1.json", worker)
@@ -183,6 +184,24 @@ class PlayableArenaContractTests(unittest.TestCase):
             "underground tube tunnel", "sakura and wet stone", "water tower",
         ):
             self.assertIn(token, renderer)
+
+
+    def test_every_fighter_has_a_valid_profile_command_pair(self) -> None:
+        for fighter in self.roster["fighters"]:
+            with self.subTest(fighter=fighter["id"]):
+                self.assertTrue(3 <= len(fighter["signature_input"]) <= 5)
+                self.assertTrue(3 <= len(fighter["desperation_input"]) <= 5)
+                self.assertTrue(set(fighter["signature_input"]) <= set("PKG"))
+                self.assertTrue(set(fighter["desperation_input"]) <= set("PKG"))
+                self.assertNotEqual(fighter["signature_input"], fighter["desperation_input"])
+        for token in (
+            "function recordCommandInput", "input_buffer_window_frames",
+            "signature_input", "desperation_input", "commandKind==='signature'",
+            "commandKind==='desperation'", "DESPERATION NEEDS 100 METER",
+            "SIGNATURE NEEDS 60 METER", "recordCommandInput(0,commandToken)",
+            "recordCommandInput(1,commandToken)",
+        ):
+            self.assertIn(token, self.html)
 
 
 if __name__ == "__main__":
