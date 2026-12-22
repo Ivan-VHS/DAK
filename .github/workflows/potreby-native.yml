@@ -36,7 +36,7 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build cmake g++ qt6-base-dev
+          sudo apt-get install -y ninja-build cmake g++ qt6-base-dev qt6-qpa-plugins
       - name: Configure DAK and native Potreby
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
       - name: Build combat, HYR runtime and native Potreby host
