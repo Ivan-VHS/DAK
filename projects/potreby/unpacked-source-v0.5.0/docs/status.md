@@ -23,7 +23,7 @@
 ## Важная граница между боевыми runtime
 
 - Native C++20/X11 host реализует текущий восьмиячеечный tactical match loop.
-- Reaper/C17 содержит отдельную детерминированную 60 Hz симуляцию и собственный CPU/runtime.
+- Reaper/C17 содержит отдельную детерминированную 60 Hz симуляцию и собственный CPU/runtime; текущая C17 roster schema подтверждает только два fighter profiles: Ivan и Mora.
 - Versioned adapter, который назначает Reaper единственным authoritative simulation и подключает host input/render к его state, ещё не подключён. Два execution path нельзя объявлять одним production runtime.
 - C17 replay имеет версионированный little-endian codec, CRC32 и проверку state digest; но native host не пишет и не проигрывает этот формат как authoritative match replay.
 
