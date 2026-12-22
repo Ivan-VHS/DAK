@@ -29,17 +29,17 @@ endif()
 
 # Pinned HopeYouRise v1 CPU sprite presentation leaf plus the Potreby snapshot adapter.
 # The separate HopeYouRise combat world is intentionally not compiled here.
-set(POTREBY_HYR_V1_ROOT "\${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/v1")
+set(POTREBY_HYR_V1_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/v1")
 add_library(dak_potreby_hyr_presentation STATIC
     integration/potreby_hyr_presentation_bridge.c
-    "\${POTREBY_HYR_V1_ROOT}/src/hope_you_rise_presentation.c"
+    "${POTREBY_HYR_V1_ROOT}/src/hope_you_rise_presentation.c"
     include/potreby/hyr_presentation_bridge.h
-    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_combat.h"
-    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_presentation.h"
+    "${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_combat.h"
+    "${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_presentation.h"
 )
 target_include_directories(dak_potreby_hyr_presentation PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/include
-    "\${POTREBY_HYR_V1_ROOT}/include"
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    "${POTREBY_HYR_V1_ROOT}/include"
 )
 target_link_libraries(dak_potreby_hyr_presentation PUBLIC dak_potreby_combat)
 set_target_properties(dak_potreby_hyr_presentation PROPERTIES
@@ -146,8 +146,8 @@ install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.jso
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json DESTINATION share/potreby)
 
 install(FILES
-    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_combat.h"
-    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_presentation.h"
+    "${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_combat.h"
+    "${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_presentation.h"
     DESTINATION include/reaper
 )
 install(FILES
