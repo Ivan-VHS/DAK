@@ -11,7 +11,8 @@
     "version": "2.0.0",
     "canonical_repository": "Ivan-VHS/DAK",
     "canonical_contract": "design-system/mora/mora-system.v2.json",
-    "canonical_palette": "mora/theme.json"
+    "canonical_palette": "mora/theme.json",
+    "reaper_policy_source": "dak/ui/mora_visual_policy_v1.rpr"
   },
   "inheritance": {
     "shell_chrome": "mora-owned",
@@ -33,7 +34,18 @@
     "status": "shared-semantic-roles-with-label-or-icon",
     "imported_content": "preserve-original-colors"
   },
-  "renderers": ["qt6-widgets", "qml", "web-reference"],
-  "runtime": { "local_assets_only": true, "remote_css": false, "remote_theme_fetch": false },
-  "maturity": { "status": "implementation-in-progress", "verification_status": "pending-native-and-browser-ci" }
+  "renderers": [
+    "qt6-widgets",
+    "qml",
+    "web-reference"
+  ],
+  "runtime": {
+    "local_assets_only": true,
+    "remote_css": false,
+    "remote_theme_fetch": false
+  },
+  "maturity": {
+    "status": "implementation-in-progress",
+    "verification_status": "pending-native-and-browser-ci"
+  }
 }
