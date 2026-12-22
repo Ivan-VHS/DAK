@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QFocusEvent>
+#include <QImage>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -156,7 +157,13 @@ public:
             restored_digest != digest) {
             return 14;
         }
-        return 0;
+
+        resize(960, 640);
+        QImage frame(size(), QImage::Format_ARGB32);
+        if (frame.isNull()) return 15;
+        frame.fill(QColor(8, 12, 22));
+        render(&frame);
+        return frame.isNull() ? 16 : 0;
     }
 
 protected:
