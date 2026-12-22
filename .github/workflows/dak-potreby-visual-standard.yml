@@ -22,6 +22,7 @@ on:
     branches: ["**"]
     paths:
       - "apps/potreby/**"
+      - "potreby-sw.js"
       - "policy/specs/gaming/potreby_visual_standard.rpr"
       - "policy/tests/potreby_visual_standard_v1.rpr"
       - "schemas/dak.potreby-visual-profile.v1.schema.json"
