@@ -239,7 +239,10 @@ function beginAttack(p,kind){
  p.attack={kind,age:0,hit:false,...spec};p.action=spec.clip;p.animAge=0;p.guarding=false;
 }
 function advanceVertical(p){
- advanceVertical(p);
+ if(p.onGround)return;
+ p.y+=p.vy;
+ p.vy+=.36;
+ if(p.y>=0){p.y=0;p.vy=0;p.onGround=true;}
 }
 function tickPlayer(p,input,opponent){
  if(p.health<=0)return;
