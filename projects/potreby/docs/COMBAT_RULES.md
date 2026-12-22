@@ -36,16 +36,25 @@
 
 ## Frame data baseline
 
-The canonical executable profiles are in `src/combat.c`; `data/fighters.v1.json` is the validated mod-kit mirror. `tests.test_potreby_roster` checks schema validity and verifies that the JSON values match the compiled defaults.
+The canonical executable profiles for exactly fifteen selectable fighters are in `src/combat.c`; `data/fighters.v1.json` is their validated mirror. `data/arsenal.v1.json` contains forty shared combat techniques inherited by every fighter. Each has character-specific mastery. The forty source profiles are not selectable entries and no pair/duo links exist. `POTREBY_FIGHTER_COUNT` remains two simultaneous match slots; `POTREBY_ROSTER_COUNT` is the fifteen selectable fighters.
 
-| Fighter | Move | Startup | Active | Recovery | Damage |
-|---|---|---:|---:|---:|---:|
-| Ivan | Light | 4 | 2 | 11 | 60 |
-| Ivan | Heavy | 9 | 3 | 20 | 115 |
-| Ivan | Special | 14 | 4 | 28 | 170 |
-| Mora | Light | 3 | 2 | 12 | 55 |
-| Mora | Heavy | 7 | 3 | 21 | 100 |
-| Mora | Special | 12 | 4 | 27 | 160 |
+| Fighter | Style | Signature |
+|---|---|---|
+| Ivan | Rhythm counter-boxer | Yellow Line |
+| Mora | Phase trickster / parry control | Violet Shift |
+| Kurt | Technical feint / rushdown | Glass Break |
+| Vita | Armoured counter / redirection | Blue Sentinel |
+| R-01 | Mechanical zoner / rail interrupt | Iron Pulse |
+| Blop | Power grappler / wall-splat | Gold Rush |
+| Shadow | Evasive assassin / concealed mix-up | Void Step |
+| Skech | Trap controller / range disruptor | Ink Trap |
+| Vera | Just-guard / counter tactician | Clean Answer |
+| Leia | Agile angle-breaker | Sidewind |
+| Marta | Combo technician / meter pressure | Red Circuit |
+| Nika | Mid-range whiff punisher | Silent Edge |
+| Boris | Endurance tank / anchor | Last Sip |
+| Max | Showman rushdown / trickster mix-up | Pink Mirage |
+| Shcherbaty | Counter thief / setup trap | Lost Fruit |
 
 These are provisional v1 balance values. The implementation provides the data and deterministic rules, not matchup certification or visual timing evidence from a final sprite atlas.
 
@@ -63,3 +72,8 @@ These are provisional v1 balance values. The implementation provides the data an
 - CMake target `potreby-package` creates a ZIP-compatible `.pak` module bundle and SHA-256 sidecar.
 - `os/app.manifest.v1.json` describes the Duck host contract and associates only `.rpl`; mod and palette extensions remain disabled until their validators exist.
 - The manifest does not implement a Duck shell registrar or a standalone game window. Those remain host-side release gates.
+
+
+## Shared forty-technique inheritance
+
+Each fighter has the complete forty-entry technique set in `data/arsenal.v1.json`: rhythm-link recovery, micro-dash, super-armour, extended range, just guard, priority inversion, impact control, finisher discipline, half-beat initiative, aerial low evade, charged guard, concealed choices, shield reflection, rail interrupt, critical-health routes, pattern reads, perfect guard, sidewind movement, resonance combos, first-low evade, anchor endurance, fake-outs, stance flow, open-palm redirection, offbeat rushdown, grappling, guard economy, repositioning, feint conversion, traps, long strings, load-bearing guard, evade counters, cold reads, low-profile punishes, calm-breath meter, guard tax, Yellow Line, Violet Shift and Row Ledger. Each fighter has a distinct mastery profile.
