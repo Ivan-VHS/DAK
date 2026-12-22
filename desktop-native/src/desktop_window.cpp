@@ -77,7 +77,7 @@ QString cardStyle()
             font-weight: 700;
         }
         QPushButton#launchButton:hover { background: @accentHover; }
-        QPushButton#launchButton:focus-visible { border: 2px solid @focus; }
+        QPushButton#launchButton:focus { border: 2px solid @focus; }
     )");
     style.replace(QStringLiteral("@raised"), themeColor(theme->raised));
     style.replace(QStringLiteral("@surface"), themeColor(theme->surface));
@@ -159,7 +159,7 @@ QString desktopStyle()
         }
         QPushButton:hover { background: @selection; border-color: @accent; }
         QPushButton:pressed { background: @surface; }
-        QPushButton:focus-visible { border: 2px solid @focus; }
+        QPushButton:focus { border: 2px solid @focus; }
         QPushButton#startButton, QPushButton#primaryButton {
             background: @accent;
             color: @canvas;
@@ -223,9 +223,9 @@ QString desktopStyle()
     style.replace(QStringLiteral("@secondary"), themeColor(theme->secondary));
     style.replace(QStringLiteral("@muted"), themeColor(theme->muted));
     style.replace(QStringLiteral("@border"), themeColor(theme->border));
-    style.replace(QStringLiteral("@accent"), themeColor(theme->accent));
     style.replace(QStringLiteral("@accentStrong"), themeColor(theme->accent_strong));
     style.replace(QStringLiteral("@accentHover"), themeColor(theme->accent_hover));
+    style.replace(QStringLiteral("@accent"), themeColor(theme->accent));
     style.replace(QStringLiteral("@selection"), themeColor(theme->selection));
     style.replace(QStringLiteral("@focus"), themeColor(theme->focus));
     style.replace(QStringLiteral("@success"), themeColor(theme->success));
