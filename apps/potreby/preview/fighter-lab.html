@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potreby — Fighter Motion Lab</title>
+<style>
+:root{color-scheme:dark;--ink:#090a0d;--panel:#15171c;--panel2:#20232a;--line:#3b3d43;--yellow:#ffe600;--white:#f4f1e8;--muted:#a8a8ad;--accent:#aaa}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 75% 5%,#23252c 0,#0c0d11 43%,#07080a 100%);color:var(--white);font-family:Inter,Segoe UI,Arial,sans-serif}
+header{padding:20px clamp(16px,4vw,48px) 16px;border-bottom:1px solid #36383e;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#0b0c0feF}
+.brand{font-weight:900;letter-spacing:.12em;font-style:italic}.brand b{color:var(--yellow)}.sub{color:var(--muted);font-size:11px;letter-spacing:.22em;margin-top:5px}
+.version{border:1px solid #5e5e51;padding:8px 12px;color:var(--yellow);font-size:11px;font-weight:800;letter-spacing:.14em}
+main{max-width:1440px;margin:0 auto;padding:24px clamp(16px,3vw,42px) 42px}
+.kicker{color:var(--yellow);font-size:11px;letter-spacing:.26em;font-weight:900}
+h1{font-size:clamp(26px,4vw,46px);letter-spacing:-.04em;margin:6px 0 4px;text-transform:uppercase}
+.intro{color:#b8bac1;font-size:14px;margin:0 0 20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:18px;align-items:stretch}
+.panel{background:linear-gradient(145deg,#1b1d23,#111216);border:1px solid #383a41;box-shadow:0 18px 46px #0008}
+.roster{padding:16px}
+.panel-title{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #35373c;padding:0 0 12px;margin-bottom:14px}
+.panel-title strong{font-size:12px;letter-spacing:.16em}.panel-title span{color:var(--yellow);font-size:11px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.fighter{position:relative;min-height:74px;padding:9px 9px 8px;background:#202229;border:1px solid #41434a;color:var(--white);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:border-color .12s,background .12s,transform .12s}
+.fighter:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fighter-accent,#ffe600)}
+.fighter:hover{background:#2a2d35;transform:translateY(-1px)}
+.fighter[aria-pressed=true]{border-color:var(--yellow);background:#34332a;box-shadow:inset 0 0 0 1px #ffe60055}
+.fighter .num{font-size:10px;color:#a2a4aa;letter-spacing:.14em}.fighter strong{font-size:14px;letter-spacing:.05em;text-transform:uppercase}.fighter .style{font-size:10px;color:#b5b7bf;line-height:1.35}
+.stage{padding:18px;display:flex;flex-direction:column;min-height:540px}
+.stage-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.name{font-size:25px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+.alias{font-size:11px;color:var(--muted);letter-spacing:.16em;margin-top:4px}
+.type{font-size:10px;letter-spacing:.14em;color:var(--yellow);border:1px solid #6e661d;padding:7px 9px;white-space:nowrap}
+.sprite-field{margin:16px 0 12px;min-height:290px;flex:1;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(180deg,#20232b 0%,#14161b 63%,#292b31 64%,#1b1c21 100%);border:1px solid #41434a}
+.sprite-field:before{content:"";position:absolute;left:4%;right:4%;bottom:20%;height:1px;background:#77756b}
+.sprite-field:after{content:"";position:absolute;bottom:12%;width:170px;height:15px;border-radius:50%;background:#05060888;filter:blur(2px)}
+.sprite{position:relative;z-index:1;width:256px;height:256px;background-repeat:no-repeat;background-size:400% 400%;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 12px 4px #0005)}
+.sprite.mirror{transform:scaleX(-1)}
+.clip-label{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#aeb0b7;letter-spacing:.13em;text-transform:uppercase}
+.clip-label strong{color:var(--yellow)}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 12px}
+.action{background:#272a31;border:1px solid #55565d;color:#e8e7e1;padding:11px 4px;font-weight:850;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.action:hover{border-color:var(--yellow);color:var(--yellow)}
+.action[aria-pressed=true]{background:var(--yellow);color:#101114;border-color:var(--yellow)}
+.detail{border-top:1px solid #36383e;padding-top:12px;display:grid;grid-template-columns:1fr auto;gap:10px}
+.detail p{margin:0;color:#b8bac1;font-size:12px;line-height:1.5}.detail b{color:#fff}
+.stats{display:flex;gap:8px;align-items:center;color:#9fa1a9;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.swatch{width:10px;height:10px;display:inline-block;border:1px solid #ffffff80;margin-right:3px}
+.note{color:#85878e;font-size:11px;line-height:1.5;margin-top:20px}
+kbd{font:inherit;color:var(--yellow);border:1px solid #5b561b;padding:2px 5px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stage{min-height:500px}.sprite-field{min-height:280px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{padding:12px}.actions{grid-template-columns:repeat(2,1fr)}.sprite{width:224px;height:224px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">DAK <b>///</b> POTREBY</div><div class="sub">FIGHTER MOTION LAB · 15 PLAYABLE CHARACTERS</div></div>
+ <div class="version">SPRITE SET V1 · 60 HZ</div>
+</header>
+<main>
+ <div class="kicker">CHARACTER ANIMATION PREVIEW</div>
+ <h1>Every fighter. Every move. Own silhouette.</h1>
+ <p class="intro">Fifteen individual pixel-art atlases. Four separate animation clips per fighter: idle, hand strike, kick and guard.</p>
+ <div class="layout">
+  <section class="panel roster">
+   <div class="panel-title"><strong>SELECT FIGHTER</strong><span id="roster-count">15 / 15</span></div>
+   <div class="grid" id="fighter-grid" aria-label="Fighter roster"></div>
+   <p class="note">Choose one character to inspect that fighter’s own pose set, clip timing and palette. No duo slots or extra characters.</p>
+  </section>
+  <section class="panel stage">
+   <div class="stage-head">
+    <div><div class="name" id="fighter-name">IVAN</div><div class="alias" id="fighter-alias">THE YELLOW STANDARD</div></div>
+    <div class="type" id="fighter-style">RHYTHM COUNTER-BOXER</div>
+   </div>
+   <div class="sprite-field"><div class="sprite" id="sprite" role="img" aria-label="Animated fighter sprite"></div></div>
+   <div class="clip-label"><span>ANIMATION <strong id="clip-name">IDLE</strong></span><span>FRAME <strong id="frame-number">01 / 04</strong></span><span><strong id="clip-ticks">9 TICKS</strong></span></div>
+   <div class="actions" role="group" aria-label="Preview animation">
+    <button class="action" data-clip="idle" aria-pressed="true">Stand</button>
+    <button class="action" data-clip="punch" aria-pressed="false">Punch</button>
+    <button class="action" data-clip="kick" aria-pressed="false">Kick</button>
+    <button class="action" data-clip="guard" aria-pressed="false">Guard</button>
+   </div>
+   <div class="detail"><p id="silhouette-note">Yellow sash and split knuckle tape.</p><div class="stats" id="palette-swatches"></div></div>
+  </section>
+ </div>
+ <p class="note">The atlas frames are presentation art. Combat hitboxes, hurtboxes and startup/active/recovery timing remain authoritative in the game data and C17 simulation. This lab previews sprite clips independently from combat state.</p>
+</main>
+<script>
+const root="../../../projects/potreby/";
+const rosterUrl=root+"data/fighters.v1.json";
+const assetsUrl=root+"assets/assets.v1.json";
+const grid=document.getElementById("fighter-grid");
+const spriteEl=document.getElementById("sprite");
+const buttons=[...document.querySelectorAll("[data-clip]")];
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let fighters=[],assets=[],selected=null,clipName="idle",clipFrame=0,clipElapsed=0,lastStamp=0,raf=0,activeClip=null;
+const nameEl=document.getElementById("fighter-name");
+const aliasEl=document.getElementById("fighter-alias");
+const styleEl=document.getElementById("fighter-style");
+const clipEl=document.getElementById("clip-name");
+const frameEl=document.getElementById("frame-number");
+const ticksEl=document.getElementById("clip-ticks");
+const noteEl=document.getElementById("silhouette-note");
+const swatchesEl=document.getElementById("palette-swatches");
+function updateFrame(){
+ if(!selected||!activeClip)return;
+ const frame=activeClip.frames[clipFrame];
+ const col=frame%4,row=Math.floor(frame/4);
+ const percentX=col*100/3,percentY=row*100/3;
+ spriteEl.style.backgroundPosition=percentX+"% "+percentY+"%";
+ frameEl.textContent=String(clipFrame+1).padStart(2,"0")+" / 04";
+ ticksEl.textContent=activeClip.ticks[clipFrame]+" TICKS";
+}
+function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;lastStamp=0;clipElapsed=0;}
+function playClip(name){
+ if(!selected)return;
+ stopLoop();
+ clipName=name;
+ activeClip=selected.asset.animations[name];
+ clipFrame=0;
+ clipEl.textContent=name.toUpperCase();
+ buttons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.clip===name)));
+ updateFrame();
+ if(reducedMotion||name==="idle"||name==="guard"||activeClip.loop===true){
+  raf=requestAnimationFrame(animate);
+ }else{
+  raf=requestAnimationFrame(animate);
+ }
+}
+function animate(stamp){
+ if(!selected||!activeClip)return;
+ if(!lastStamp)lastStamp=stamp;
+ const elapsed=Math.min(100,stamp-lastStamp);lastStamp=stamp;clipElapsed+=elapsed;
+ const duration=activeClip.ticks[clipFrame]*1000/60;
+ if(clipElapsed>=duration){
+  clipElapsed-=duration;
+  if(clipFrame+1<activeClip.frames.length){clipFrame++;}
+  else if(activeClip.loop){clipFrame=0;}
+  else if(clipName!=="idle"){playClip("idle");return;}
+  updateFrame();
+ }
+ raf=requestAnimationFrame(animate);
+}
+function selectFighter(id){
+ selected={fighter:fighters.find(f=>f.id===id),asset:assets.find(a=>a.fighter_id===id)};
+ if(!selected.fighter||!selected.asset)return;
+ nameEl.textContent=selected.fighter.name.toUpperCase();
+ aliasEl.textContent=selected.fighter.alias;
+ styleEl.textContent=selected.fighter.archetype.toUpperCase();
+ noteEl.textContent=selected.asset.silhouette_note;
+ spriteEl.style.backgroundImage='url("'+root+"assets/"+selected.asset.atlas+'")';
+ const colors=selected.asset.palette;
+ swatchesEl.innerHTML=["body","accent","trim","hair","skin"].map(k=>'<span class="swatch" title="'+k+'" style="background:'+colors[k]+'"></span>').join("");
+ document.querySelectorAll(".fighter").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.id===id)));
+ playClip("idle");
+}
+function buildRoster(){
+ fighters.forEach((fighter,index)=>{
+  const asset=assets.find(a=>a.fighter_id===fighter.id);
+  const button=document.createElement("button");
+  button.className="fighter";button.type="button";button.dataset.id=fighter.id;
+  button.style.setProperty("--fighter-accent",asset?.palette?.accent||"#ffe600");
+  button.setAttribute("aria-pressed","false");
+  const style=asset?asset.animation_style.kick+" kick · "+asset.animation_style.guard+" guard":"fighter";
+  button.innerHTML='<span class="num">'+String(index+1).padStart(2,"0")+'</span><strong>'+fighter.name+'</strong><span class="style">'+style+'</span>';
+  button.addEventListener("click",()=>selectFighter(fighter.id));
+  grid.appendChild(button);
+ });
+}
+async function boot(){
+ try{
+  const [rosterResponse,assetResponse]=await Promise.all([fetch(rosterUrl),fetch(assetsUrl)]);
+  if(!rosterResponse.ok||!assetResponse.ok)throw new Error("Open this page through the repository-root local web server.");
+  const rosterData=await rosterResponse.json(),assetData=await assetResponse.json();
+  fighters=rosterData.fighters;assets=assetData.sprites;
+  if(fighters.length!==15||assets.length!==15)throw new Error("The sprite lab expects exactly fifteen fighters and atlases.");
+  buildRoster();
+  document.getElementById("roster-count").textContent=fighters.length+" / "+assets.length;
+  selectFighter("ivan");
+ }catch(error){
+  grid.innerHTML='<p class="note">'+error.message+'</p>';
+  nameEl.textContent="SPRITE DATA UNAVAILABLE";
+ }
+}
+buttons.forEach(button=>button.addEventListener("click",()=>playClip(button.dataset.clip)));
+boot();
+</script>
+</body>
+</html>
