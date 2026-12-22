@@ -32,7 +32,7 @@ class PotrebyRuntimeContractTests(unittest.TestCase):
         self.assertEqual(manifest["animation_contract"]["multiplier"], 4)
         self.assertTrue(all(set(x["animations"]) == {"idle","walk","punch","kick","guard","hit","special"} for x in manifest["sprites"]))
 
-    def test_duck_manifest_registers_only_the_verified_replay_handler(self) -> None:
+    def test_dak_manifest_registers_only_the_verified_replay_handler(self) -> None:
         manifest = read_json(PROJECT / "os" / "app.manifest.v1.json")
         schema = read_json(PROJECT / "os" / "app.manifest.v1.schema.json")
         Draft202012Validator.check_schema(schema)
