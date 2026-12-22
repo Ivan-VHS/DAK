@@ -12,7 +12,7 @@
 - Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
 - Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
 - Native RNG переведён на PCG32; начальный seed включается в match trace.
-- Сохранены девять арен, Иванов rhythm/last stand и Морин phase shift/guard reflection.
+- The legacy native X11 source preserves nine arena definitions and a 30-entry legacy fighter table; Final Ray is a separate thirteen-arena browser-preview increment.
 
 ## Verification
 
@@ -52,3 +52,11 @@ This document records intended v0.5.0 checks. Build/test results are published o
 ## Roster boundary
 
 Only the 15 canonical fighters are selectable. All forty archived source technique systems are inherited by each fighter with individual mastery. Archived source profiles do not become extra slots and are not paired. Fifteen full-body SVG atlases now exist with idle/punch/kick/guard clips; native render-loop playback and screenshot regression remain pending.
+
+
+## Final Ray zone — current increment
+
+- `data/arenas.v1.json` contains thirteen Final Ray arenas, two combatants, one shared fighting plane, frozen backgrounds and no interactive hazards.
+- `apps/potreby/preview/playable-arena.html` loads all thirteen IDs and draws a distinct composition and palette per stage. It remains a separate JavaScript 1×1 prototype, not native simulation parity.
+- The legacy X11 source still contains nine hard-coded arenas and a 30-entry legacy fighter table. Native renderer integration, stage-catalog bridge, atlas playback and screenshot regression remain release gates.
+- Library provenance and inclusion decisions are recorded in `docs/library-ingestion.md`. No audio runtime or audio assets are imported into Potreby.
