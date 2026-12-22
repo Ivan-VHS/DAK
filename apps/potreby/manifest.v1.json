@@ -9,7 +9,10 @@
   "visual_standard": "visual/standard.v1.ru.md",
   "visual_profile": "visual/profile.v1.json",
   "roster": "data/roster.v1.json",
-  "fighters": ["ivan", "mora"],
+  "fighters": [
+    "ivan",
+    "mora"
+  ],
   "native_contract": "dak_game_visual_contract",
   "renderer_status": "not-integrated",
   "asset_pipeline_status": "svg-source-ready-raster-atlas-not-built",
@@ -20,11 +23,5 @@
     "art/ivan-axis-7.svg",
     "art/mora-loom-3.svg",
     "art/lineup.v1.svg"
-  ],
-  "optical_arena_pack": "data/optical-arenas.v1.json",
-  "optical_arena_schema": "../../schemas/potreby.optical-arena-pack.v1.schema.json",
-  "optical_authoring_resource": "visual/helios-industar-potreby.v1.rpr",
-  "optical_integration_notes": "visual/HELIOS_INDUSTAR_INTEGRATION_V1_RU.md",
-  "optical_runtime_status": "authoring-only-renderer-not-integrated",
-  "optical_authoring_bundle": "releases/Potreby_Helios_Industar_Adaptation_v1.zip"
+  ]
 }
