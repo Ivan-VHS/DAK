@@ -19,6 +19,7 @@
 #include <vector>
 #include <unordered_map>
 #include <stdexcept>
+#include <system_error>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -133,13 +134,34 @@ class Game{
  void center(int y,const std::string&s,Color c,int size=14){int width=(int)s.size()*8;text((W-width)/2,y,s,c,size);}
  void panel(int x,int y,int ww,int hh){rect(x+7,y+7,ww,hh,{3,4,6});rect(x,y,ww,hh,{19,22,27});rect(x,y,ww,hh,{255,230,0},false);}
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
+ std::filesystem::path findFighterAsset(const char* filename) const{
+  if(filename==nullptr||*filename=='\\0')return {};
+  std::vector<std::filesystem::path> roots;
+  if(const char* configured=std::getenv("POTREBY_ASSET_DIR");configured&&*configured)
+   roots.emplace_back(configured);
+  std::error_code error;
+  const auto executable=std::filesystem::read_symlink("/proc/self/exe",error);
+  if(!error){
+   const auto directory=executable.parent_path();
+   roots.push_back(directory/"../share/potreby/fighters");
+   roots.push_back(directory/"../../assets/fighters");
+  }
+#ifdef POTREBY_ASSET_DIR
+  roots.emplace_back(POTREBY_ASSET_DIR);
+#endif
+  roots.emplace_back("assets/fighters");
+  for(const auto& root:roots){
+   error.clear();
+   const auto candidate=root/filename;
+   if(std::filesystem::is_regular_file(candidate,error)&&!error)return candidate;
+  }
+  return {};
+ }
  void loadPortraitAtlas(){
   std::filesystem::path path;
   if(const char* explicitPath=std::getenv("POTREBY_FIGHTER_ATLAS");explicitPath&&*explicitPath)path=explicitPath;
-#ifdef POTREBY_ASSET_DIR
-  if(path.empty())path=std::filesystem::path(POTREBY_ASSET_DIR)/"fighters_atlas.png";
-#endif
-  if(path.empty())path="assets/fighters/fighters_atlas.png";
+  if(path.empty())path=findFighterAsset("fighters_atlas.png");
+  if(path.empty())return;
   png_image image{};image.version=PNG_IMAGE_VERSION;
   if(!png_image_begin_read_from_file(&image,path.string().c_str()))return;
   image.format=PNG_FORMAT_RGB;
@@ -183,12 +205,8 @@ class Game{
    return mask;
   };
   for(std::size_t index=0;index<names.size();++index){
-   std::filesystem::path path;
-#ifdef POTREBY_ASSET_DIR
-   path=std::filesystem::path(POTREBY_ASSET_DIR)/names[index];
-#else
-   path=std::filesystem::path("assets/fighters")/names[index];
-#endif
+   const std::filesystem::path path=findFighterAsset(names[index]);
+   if(path.empty())continue;
    png_image image{};image.version=PNG_IMAGE_VERSION;
    if(!png_image_begin_read_from_file(&image,path.string().c_str()))continue;
    image.format=PNG_FORMAT_RGBA;
