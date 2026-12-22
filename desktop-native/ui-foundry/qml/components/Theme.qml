@@ -2,6 +2,7 @@ import QtQuick 2.15
 
 QtObject {
     // Every token is read from the native C11 MORA profile through the Qt bridge.
+    readonly property bool darkMode: NativeMoraTheme.darkMode
     readonly property color canvas: NativeMoraTheme.canvas
     readonly property color page: NativeMoraTheme.page
     readonly property color surface: NativeMoraTheme.surface
