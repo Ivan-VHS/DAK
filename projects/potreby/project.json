@@ -3,7 +3,7 @@
   "version": "0.5.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -45,7 +45,7 @@
   "host_prototype": {
     "language": "C++20",
     "backend": "X11",
-    "mode": "legacy-tactical-presentation",
+    "mode": "deterministic C17 combat module; native 30-fighter C++20/X11 host tracked in unpacked-source-v0.5.0",
     "entrypoint": "source/main.cpp",
     "build_target": "potreby",
     "dependencies": [
