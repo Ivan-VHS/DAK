@@ -86,7 +86,7 @@ const std::array<Fighter,30> FIGHTERS={{
  {"Сефу","THE QUIET TEMPLE","focus / meter-economy defender","Tower Rooftop",1020,69,82,6,106,{27,30,38},{194,167,107},28,Passive::Sefu,"GGKPP","CALM BREATH",250,8,"Calm Breath: successful mobile guards grant extra meter; repeating the same guard line does not earn the bonus.","PKGPG"},
  {"Рейз","THE CHAIN BREAKER","anti-guard / pressure disruptor","Harbor Crane",990,80,83,8,93,{27,30,38},{197,76,76},29,Passive::Raze,"KPKPG","LOCK CRACK",270,9,"Lock Crack: signature strikes pressure mobile guard for a bounded meter and guard tax; they never become unblockable.","GPGGK"}
 }};
-const std::array<Arena,9> ARENAS={{
+const std::array<Arena,22> ARENAS={{
  {"FACTORY YARD","INDUSTRIAL / NIGHT",{18,22,28},{28,32,38},{255,230,0},"CRANE BREAK"},
  {"NIGHT BRIDGE","CITY / NIGHT",{18,24,40},{28,34,52},{177,145,255},"NEON RUSH"},
  {"ARCADE HALL","CITY / INDOOR",{12,28,32},{22,42,46},{65,225,224},"ARCADE SHOCK"},
@@ -95,7 +95,20 @@ const std::array<Arena,9> ARENAS={{
  {"TOWER ROOFTOP","ROOFTOP / WIND",{27,32,48},{38,43,60},{255,230,0},"SKYLINE BREAK"},
  {"NEON DOCK","HARBOR / RAIN",{15,25,36},{27,39,54},{90,170,255},"DOCKSIDE IMPACT"},
  {"16-BIT ROOFTOP","ARCADE / NIGHT",{26,21,43},{42,33,63},{177,145,255},"PIXEL CRASH"},
- {"METRO DEPOT","METRO / LATE",{21,27,33},{34,40,46},{255,230,0},"LAST TRAIN"}
+ {"METRO DEPOT","METRO / LATE",{21,27,33},{34,40,46},{255,230,0},"LAST TRAIN"},
+ {"POTREBY - SUBURB ZERO","FINAL RAY / DUSK",{45,24,43},{40,38,49},{255,154,112},"PLAYGROUND COLLAPSE"},
+ {"MARKET DISTRICT","FINAL RAY / MARKET",{43,25,38},{51,36,42},{255,183,83},"STALL BREAK"},
+ {"FACTORY HALT","FINAL RAY / INDUSTRIAL",{34,24,37},{43,35,42},{255,92,62},"FURNACE DROP"},
+ {"RAILWAY END","FINAL RAY / RAIL",{26,35,57},{38,42,55},{137,177,255},"LAST DEPARTURE"},
+ {"RIVER FREEZE","FINAL RAY / WINTER",{35,45,77},{48,62,83},{166,218,255},"ICE FRACTURE"},
+ {"MUSEUM OF TIME","FINAL RAY / MUSEUM",{47,35,61},{56,48,59},{255,194,99},"HOURGLASS BREAK"},
+ {"TV TOWER","FINAL RAY / BROADCAST",{41,28,72},{42,39,72},{223,132,255},"SIGNAL CRASH"},
+ {"ARCHIVE 404","FINAL RAY / ARCHIVE",{19,41,46},{29,47,51},{120,241,203},"INDEX FAILURE"},
+ {"SLEEPING CITY","FINAL RAY / SNOW",{26,39,63},{37,48,62},{255,205,132},"SILENT RUN"},
+ {"MIRROR ZONE","FINAL RAY / REFLECTION",{45,28,76},{46,38,73},{133,224,255},"DOUBLE IMAGE"},
+ {"MEMORY PLANT","FINAL RAY / MEMORY",{15,48,49},{26,58,59},{96,255,203},"CORE RELEASE"},
+ {"THE FINAL BLOCK","FINAL RAY / RUINS",{74,29,37},{55,35,41},{255,111,80},"BLOCK FALL"},
+ {"THE LAST RAY","FINAL RAY / ECLIPSE",{87,28,43},{48,32,43},{255,85,65},"THE LAST LIGHT"}
 }};
 
 class Game{
@@ -662,7 +675,7 @@ class Game{
  void drawHero(){rect(680,120,500,440,{17,20,26});rect(690,130,480,420,{9,12,18});drawScene(720,220,400,280,arena);drawFighterArt(830,450,0,true,1.8f);drawFighterArt(1030,450,1,false,1.7f);line(925,180,955,490,{255,230,0},2);}
  void drawTitle(){
   drawPaper();drawLogo(95);
-  text(115,240,"FIFTEEN FIGHTERS. NINE ARENAS.",{245,246,248});
+  text(115,240,"15 ACTIVE FIGHTERS. 15 CONCEPT ENTRIES. 22 ARENAS.",{245,246,248});
   text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,230,0});
   text(115,333,"ATTACK. MANEUVER. MOBILE GUARD.",{176,182,191});
   text(115,362,"EIGHT CELLS. THREE CHOICES. A LIVE FIGHT.",{176,182,191});
@@ -677,7 +690,7 @@ class Game{
   text(115,666,"ROSTER: 15 PLAYABLE FIGHTERS / 14 LIBRARY PORTRAITS",{176,182,191});
  }
  void drawSelect(){
-  drawPaper();label(24,38,"FIGHTER SELECT / 30 CANONICAL FIGHTERS");
+  drawPaper();label(24,38,"FIGHTER SELECT / 15 ACTIVE + 15 LIBRARY CONCEPTS");
   text(24,65,"P1: ARROWS OR A/D   P2: I/J/K/L   UP/DOWN: ROW   [ ]: ARENA   1-3: CPU   ENTER: LOCK IN",{190,196,205});
   text(24,91,"P1  "+std::string(FIGHTERS[p1].name),{255,230,0});
   text(230,91,"P2 / CPU  "+std::string(FIGHTERS[p2].name),{177,145,255});
@@ -700,7 +713,7 @@ class Game{
   text(600,591,nightPreset?"NIGHT PRESET":"DAY PRESET",{255,230,0});
   text(45,620,"P1 "+std::string(FIGHTERS[p1].signatureName)+"  ["+FIGHTERS[p1].signature+"]",FIGHTERS[p1].accent);
   text(650,620,"P2 "+std::string(FIGHTERS[p2].signatureName)+"  ["+FIGHTERS[p2].signature+"]",FIGHTERS[p2].accent);
-  text(45,650,"30 UNIQUE FIGHTER IDENTITIES  /  9 ARENAS  /  8 TACTICAL CELLS",{183,183,183});
+  text(45,650,"15 ACTIVE + 15 CONCEPTS  /  22 ARENAS  /  13 FINAL RAY STAGES",{183,183,183});
   text(45,675,"UP/DOWN MOVE BY SIX. LEFT/RIGHT MOVE ONE. P2 USE I/J/K/L.",{183,183,183});
  }
  void drawChoiceBoard(int x,int y,const std::array<char,8>&choices,int focus,Color tint){
@@ -756,6 +769,55 @@ class Game{
   if(id==6){for(int i=0;i<8;i++)line(x+i*ww/8,y+hh*3/4,x+i*ww/8+20,y+hh,{240,90,35},3);}
   if(id==7){for(int i=0;i<4;i++)circle(x+ww/5+i*ww/5,y+hh/2,22,{90,165,192},false);}
   if(id==8){for(int i=0;i<7;i++)line(x+i*ww/6,y+hh/3,x+ww/2,y+hh,{240,95,145},1);}
+  if(id>=9){
+   auto px=[&](int p){return x+(ww*p)/100;};
+   auto py=[&](int p){return y+(hh*p)/100;};
+   auto block=[&](int xp,int yp,int wp,int hp,Color c){rect(px(xp),py(yp),std::max(1,(ww*wp)/100),std::max(1,(hh*hp)/100),c);};
+   auto beam=[&](int x1,int y1,int x2,int y2,Color c,int width){line(px(x1),py(y1),px(x2),py(y2),c,width);};
+   auto pillar=[&](int xp,int yp,int hp,Color c){block(xp,yp,4,hp,c);block(xp-2,yp,8,2,c);block(xp-2,yp+hp-2,8,2,c);};
+   switch(id-9){
+    case 0: // Suburb Zero — apartment slab and abandoned playground.
+     for(int i=0;i<3;i++){block(4+i*31,13+(i%2)*8,24,58,{25,27,40});for(int r=0;r<4;r++)for(int c=0;c<3;c++)block(8+i*31+c*7,20+(i%2)*8+r*10,3,4,{255,163,118});}
+     beam(12,61,12,76,glow,3);beam(12,61,24,61,glow,3);beam(24,61,24,76,glow,3);beam(18,61,18,76,glow,2);beam(12,65,24,65,glow,2);
+     break;
+    case 1: // Market District — striped awnings and stacked produce crates.
+     for(int i=0;i<4;i++){block(5+i*24,47,20,18,{36,28,35});block(4+i*24,42,22,5,i%2?Color{218,73,67}:Color{255,191,93});beam(4+i*24,42,26+i*24,47,{255,220,157},2);for(int k=0;k<3;k++)block(7+i*24+k*5,55,4,6,{203,138,77});}
+     beam(4,39,96,39,glow,2);block(42,30,17,7,{25,22,29});break;
+    case 2: // Factory Halt — chimneys, furnace mouth and pipework.
+     for(int i=0;i<4;i++){block(8+i*23,16+(i%2)*8,11,54,{28,29,39});block(10+i*23,8+(i%2)*8,7,9,{48,43,52});circle(px(13+i*23),py(7+(i%2)*8),std::max(2,hh/45),{138,107,118},false);}
+     block(42,53,18,18,{22,23,30});block(47,59,8,12,{255,108,63});beam(5,48,95,48,glow,2);break;
+    case 3: // Railway End — stopped tram and converging rails.
+     block(8,43,47,20,{31,40,61});block(11,35,40,10,{47,62,83});for(int i=0;i<4;i++)block(14+i*9,38,6,7,{164,198,238});block(7,61,49,3,{13,17,25});beam(0,78,100,78,glow,2);beam(0,88,100,88,glow,2);for(int i=0;i<8;i++)beam(i*13,76,i*13+5,90,{98,110,134},2);break;
+    case 4: // River Freeze — frozen span and cracked ice.
+     beam(0,48,100,48,{130,177,221},3);beam(0,53,100,53,{79,125,181},2);for(int i=0;i<5;i++){beam(i*22,58,i*22+14,67,{194,229,255},2);beam(i*22+15,68,i*22+24,74,{194,229,255},2);}for(int i=0;i<6;i++)pillar(5+i*18,24,26,{55,72,104});break;
+    case 5: // Museum of Time — stone colonnade and hourglass.
+     for(int i=0;i<6;i++)pillar(7+i*17,22,51,{92,77,80});beam(0,20,100,20,{169,135,107},4);beam(43,32,57,32,glow,3);beam(43,32,50,48,glow,2);beam(57,32,50,48,glow,2);beam(50,48,43,64,glow,2);beam(50,48,57,64,glow,2);beam(43,64,57,64,glow,3);break;
+    case 6: // TV Tower — antenna spine and stacked monitor walls.
+     beam(50,8,50,78,glow,3);beam(50,15,24,48,glow,2);beam(50,15,76,48,glow,2);beam(24,48,76,48,glow,2);beam(33,31,67,31,glow,2);
+     for(int i=0;i<4;i++){block(5+i*24,50,19,20,{18,26,47});block(7+i*24,52,15,13,{81,107,168});block(9+i*24,55,10,2,{205,189,255});}break;
+    case 7: // Archive 404 — shelving, drawers and error sign.
+     for(int i=0;i<5;i++){block(4+i*19,15,15,62,{23,34,39});for(int r=0;r<4;r++)block(5+i*19,22+r*13,13,2,{91,125,119});}
+     block(72,26,22,18,{52,22,30});beam(74,28,92,42,{255,87,84},3);beam(92,28,74,42,{255,87,84},3);break;
+    case 8: // Sleeping City — snow, stopped bus and sodium lamps.
+     block(8,52,36,17,{39,48,61});block(11,47,29,8,{65,76,88});for(int i=0;i<4;i++)block(12+i*7,50,5,5,{255,199,120});for(int i=0;i<3;i++){beam(58+i*18,18,58+i*18,71,{103,116,142},2);circle(px(58+i*18),py(18),std::max(3,hh/35),{255,203,133});}
+     for(int i=0;i<18;i++)circle(px((i*37)%100),py((i*17)%67),std::max(1,hh/160),{220,235,255});break;
+    case 9: // Mirror Zone — repeating glass monoliths and fractured reflections.
+     for(int i=0;i<5;i++){block(5+i*19,12+(i%2)*9,12,65,{20,34,59});block(7+i*19,15+(i%2)*9,8,58,{91,125,173});beam(7+i*19,17,15+i*19,66,{190,223,255},2);}
+     beam(0,78,100,78,{142,133,214},2);beam(8,80,26,95,{104,124,198},2);beam(92,80,74,95,{104,124,198},2);break;
+    case 10: // Memory Plant — glass memory pods and luminous tubes.
+     beam(0,28,100,28,{38,102,97},3);beam(0,70,100,70,{38,102,97},3);
+     for(int i=0;i<4;i++){block(8+i*23,21,15,48,{20,59,58});rect(px(10+i*23),py(25),std::max(3,ww*11/100),std::max(4,hh*39/100),{40,136,122},false);circle(px(15+i*23),py(39),std::max(4,hh/24),{92,255,205},false);}
+     break;
+    case 11: // The Final Block — broken housing and a red sun.
+     circle(px(72),py(30),std::max(14,hh/7),{238,79,63});circle(px(72),py(30),std::max(10,hh/9),{255,151,84},false);
+     for(int i=0;i<5;i++){block(4+i*20,25+(i%3)*7,18,48,{31,26,37});for(int r=0;r<3;r++)block(7+i*20,31+(i%3)*7+r*10,4,4,{255,111,80});}
+     beam(0,75,100,75,{234,101,80},3);break;
+    case 12: // The Last Ray — eclipse, flooded ruins and broken columns.
+     circle(px(50),py(27),std::max(22,hh/4),{202,40,42});circle(px(50),py(27),std::max(17,hh/5),{105,25,40});
+     for(int i=0;i<6;i++){int lean=(i%2)?-5:5;beam(4+i*18,20,4+i*18+lean,74,{69,50,55},7);beam(1+i*18,20,7+i*18,20,{109,66,66},3);}
+     beam(0,76,100,76,{255,121,83},2);beam(0,85,100,85,{104,76,91},2);for(int i=0;i<15;i++)beam(i*7,88,i*7+4,94,{174,94,95},1);break;
+   }
+  }
  }
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale,int pose=0,float phase=0.0f,float lane=0.0f){
   x+=static_cast<int>(std::sin(phase*2.8f+static_cast<float>(idx))*2.0f);
@@ -878,11 +940,11 @@ class Game{
   text(920,105,"ATTACK / FOOTWORK / MOBILE GUARD",{245,246,248});if(cell>=6){rect(540,95,200,26,{184,47,39});text(560,114,"FINAL CELLS",{255,245,230});}if(Clock::now()<slowMoUntil){rect(440,130,400,36,{32,28,38});text(505,153,"JUST GUARD / 0.15x SLOW MOTION",{255,238,190});}panel(30,625,1220,62);for(int i=0;i<8;i++){int x=52+i*146;Color c=i==cell?Color{197,49,39}:i<cell?Color{172,195,149}:Color{224,213,192};rect(x,638,128,34,c);rect(x,638,128,34,{33,31,29},false);std::string leftCode=moves1[i].code;std::string rightCode=moves2[i].code;text(x+12,660,std::to_string(i+1)+"  "+leftCode+" / "+rightCode,i==cell?Color{255,255,245}:Color{34,33,31});}
   text(48,610,log.empty()?"RESOLVING...":log.back(),{255,255,255});if(paused){rect(400,270,480,145,{243,233,212});rect(400,270,480,145,{27,27,28},false);center(325,"PAUSED",{28,28,28});center(365,"ENTER OR ESC TO RESUME",{90,80,68});}}
  void bar(int x,int y,int ww,int hp,int max,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::max(0,hp)/max;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
- void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
+ void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / "+std::to_string(ARENAS.size()):"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
  void drawTraining(){
   drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
   panel(50,100,1180,520);
-  text(90,153,"ALL 15 FIGHTERS SHARE A THREE-BUTTON CORE.",{245,246,248});
+  text(90,153,"15 ACTIVE FIGHTERS; 15 CONCEPT ENTRIES IN THE ARCHIVE.",{245,246,248});
   text(90,202,"P  ->  JAB / TWO-HIT RHYTHM",{255,230,0});
   text(90,245,"K  ->  LOW KICK / SWEEP & STRIKE",{177,145,255});
   text(90,288,"G  ->  GUARD / JUST-GUARD COUNTER",{245,246,248});
@@ -896,7 +958,7 @@ class Game{
   text(90,580,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
  }
  void drawGallery(){
-  drawPaper();label(24,38,"CHARACTER ARCHIVE / 30 FIGHTERS");
+  drawPaper();label(24,38,"CHARACTER ARCHIVE / 30 LIBRARY ENTRIES");
   text(24,65,"UNIQUE SIGNATURES, PASSIVES AND COUNTERPLAY",{190,196,205});
   for(int i=0;i<static_cast<int>(FIGHTERS.size());++i){
    const int col=i%6,row=i/6,x=24+col*205,y=94+row*98;
@@ -920,8 +982,8 @@ class Game{
   else if(k==XK_l||k==XK_L)step(p2,1);
   else if(k==XK_i||k==XK_I)step(p2,-6);
   else if(k==XK_k||k==XK_K)step(p2,6);
-  else if(k==XK_bracketleft)arena=(arena+8)%9;
-  else if(k==XK_bracketright)arena=(arena+1)%9;
+  else if(k==XK_bracketleft)arena=(arena+static_cast<int>(ARENAS.size())-1)%static_cast<int>(ARENAS.size());
+  else if(k==XK_bracketright)arena=(arena+1)%static_cast<int>(ARENAS.size());
   else if(k==XK_1)cpuDifficulty=0;
   else if(k==XK_2)cpuDifficulty=1;
   else if(k==XK_3)cpuDifficulty=2;
@@ -950,18 +1012,18 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))assign(2,'M');
   else if(player2Local&&(k==XK_comma||k==XK_less))assign(2,'G');
  }
- void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
+ void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<static_cast<int>(ARENAS.size())-1){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
  bool running=true;
  void tick(){auto now=Clock::now();float dt=std::chrono::duration<float>(now-last).count();last=now;dt=std::clamp(dt,0.0f,0.05f);if(now<slowMoUntil)dt*=0.15f;anim+=dt;if(screen==Screen::Fight&&!paused){if(now>=hitFreezeUntil)updateCombatMovement(dt);if(now>=hitFreezeUntil&&std::chrono::duration<float>(now-fightClock).count()>(.78f)){resolveCell();fightClock=now;}}if(screen==Screen::Fight&&paused){panel(420,285,440,120);text(575,330,"PAUSED",{30,30,30});text(485,365,"ENTER: RESUME  /  ESC: RESUME",{80,70,60});}}
  public:
   int selfTest(){
-   if(FIGHTERS.size()!=30||ARENAS.size()!=9)return 1;
+   if(FIGHTERS.size()!=30||ARENAS.size()!=22)return 1;
    if(std::string(FIGHTERS[0].name)!="Ivan"||std::string(FIGHTERS[1].name)!="Mora"||std::string(FIGHTERS[14].name)!="Shcherbaty"||std::string(FIGHTERS[15].name)!="Кайро"||std::string(FIGHTERS[29].name)!="Рейз")return 2;
    for(std::size_t i=0;i<FIGHTERS.size();++i){
     for(std::size_t j=i+1;j<FIGHTERS.size();++j){if(std::string(FIGHTERS[i].name)==FIGHTERS[j].name||std::string(FIGHTERS[i].signature)==FIGHTERS[j].signature)return 21;}
     if(std::char_traits<char>::length(FIGHTERS[i].signature)<3||std::char_traits<char>::length(FIGHTERS[i].signature)>5||std::char_traits<char>::length(FIGHTERS[i].desperation)!=5)return 22;
    }
-   const char* expectedArenas[]={"FACTORY YARD","NIGHT BRIDGE","ARCADE HALL","HARBOR CRANE","UNDERGROUND RING","TOWER ROOFTOP","NEON DOCK","16-BIT ROOFTOP","METRO DEPOT"};
+   const char* expectedArenas[]={"FACTORY YARD","NIGHT BRIDGE","ARCADE HALL","HARBOR CRANE","UNDERGROUND RING","TOWER ROOFTOP","NEON DOCK","16-BIT ROOFTOP","METRO DEPOT","POTREBY - SUBURB ZERO","MARKET DISTRICT","FACTORY HALT","RAILWAY END","RIVER FREEZE","MUSEUM OF TIME","TV TOWER","ARCHIVE 404","SLEEPING CITY","MIRROR ZONE","MEMORY PLANT","THE FINAL BLOCK","THE LAST RAY"};
    for(std::size_t i=0;i<ARENAS.size();++i)if(std::string(ARENAS[i].name)!=expectedArenas[i])return 3;
    std::array<char,10>s={'P','K','P','K','G','K','P','P','K','G'};
    auto moves=resolve(s,0,FIGHTERS[0].hp);

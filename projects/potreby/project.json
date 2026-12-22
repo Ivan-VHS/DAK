@@ -3,7 +3,7 @@
   "version": "0.5.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -35,7 +35,7 @@
     "max",
     "shcherbaty"
   ],
-  "stage_count": 9,
+  "stage_count": 22,
   "canonical_runtime": {
     "language": "Reaper",
     "source_extension": ".rpr",
@@ -58,7 +58,8 @@
     "allow_workbook_placeholders_as_game_content": false,
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false
+    "final_sprite_assets_claimed": false,
+    "allow_online_pvp": false
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
@@ -75,17 +76,24 @@
     "procedural_fighter_portraits": [
       "shcherbaty"
     ],
-    "playable_fighters": 15
+    "playable_fighters": 15,
+    "sprite_atlas_sources": [
+      "Potreby Library: Potreby_Complete_Fighting_Library_v1.zip / Art/Processed-Fighter-Atlases/roster-01-15.png",
+      "Potreby Library: Potreby_Complete_Fighting_Library_v1.zip / Art/Processed-Fighter-Atlases/roster-16-30.png"
+    ],
+    "binary_import_status": "preserved-in-library; not-yet-bundled-in-this-branch",
+    "concept_poster_library": "Постер пиксельного файтинга «Последний луч».png"
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
     "art_sources": 8,
     "named_fighters": 15,
-    "arenas": 9,
+    "arenas": 22,
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
-    "original_additions": 1
+    "original_additions": 1,
+    "final_ray_zone_stages": 13
   },
   "animation_runtime": {
     "contract": "dak.game-animation-runtime/v1",
@@ -97,5 +105,9 @@
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
     "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
-  }
+  },
+  "base_stage_count": 9,
+  "arena_expansions": [
+    "data/final-ray-zone.v1.json"
+  ]
 }

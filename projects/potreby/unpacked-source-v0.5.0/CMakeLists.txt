@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Potreby VERSION 0.6.0 LANGUAGES CXX)
+project(Potreby VERSION 0.6.1 LANGUAGES CXX)
 
 include(CTest)
 find_package(X11 REQUIRED)
@@ -29,5 +29,19 @@ if(BUILD_TESTING)
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION bin)
-install(FILES assets/fighters/fighters_atlas.png DESTINATION share/potreby/fighters)
-install(FILES data/fighters.v1.json data/arenas.v1.json DESTINATION share/potreby/data)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighters_atlas.png")
+    install(FILES assets/fighters/fighters_atlas.png DESTINATION share/potreby/fighters)
+endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighter-sprite-atlas-1.png")
+    install(FILES
+        assets/fighters/fighter-sprite-atlas-1.png
+        assets/fighters/fighter-sprite-atlas-2.png
+        DESTINATION share/potreby/fighters
+        OPTIONAL)
+endif()
+install(FILES
+    data/fighters.v1.json
+    data/arenas.v1.json
+    data/final-ray-zone.v1.json
+    data/arena-campaign.v1.json
+    DESTINATION share/potreby/data)
