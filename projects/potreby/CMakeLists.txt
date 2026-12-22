@@ -171,28 +171,6 @@ if(BUILD_TESTING)
     add_test(NAME dak-potreby-hyr-engine COMMAND dak_potreby_hyr_engine_tests)
 endif()
 
-if(POTREBY_BUILD_NATIVE)
-    find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp)
-    target_link_libraries(potreby_native PRIVATE
-        Qt6::Widgets
-        dak_potreby_combat
-        dak_potreby_hyr_engine
-    )
-    target_compile_features(potreby_native PRIVATE cxx_std_17)
-    if(MSVC)
-        target_compile_options(potreby_native PRIVATE /W4 /permissive-)
-    else()
-        target_compile_options(potreby_native PRIVATE -Wall -Wextra -Wpedantic)
-    endif()
-    install(TARGETS potreby_native RUNTIME DESTINATION bin)
-    if(BUILD_TESTING)
-        add_test(NAME potreby-native-smoke COMMAND potreby_native --self-test)
-        set_tests_properties(potreby-native-smoke PROPERTIES
-            ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-    endif()
-endif()
-
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
 add_custom_target(potreby-package
     COMMAND ${CMAKE_COMMAND}
