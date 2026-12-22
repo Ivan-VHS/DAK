@@ -6,6 +6,7 @@ Mora is the single graphical system for the Ivan-VHS application family. DAK own
 
 - `mora/theme.json` — canonical DAK shell palette and base geometry.
 - `design-system/mora/mora-system.v2.json` — full visual, interaction, material, accessibility and repository-integration contract.
+- `dak/ui/mora_visual_policy_v1.rpr` — Reaper-owned semantic mapping for shell palette, materials, viewport behavior and bounded motion.
 - `design-system/mora/mora-system.css` — shared browser/reference primitives.
 - `design-system/mora/mora-native.qss` — shared Qt 6 Widgets theme, with values injected from `mora/theme.json`.
 - `desktop-native/src/mora_theme.hpp` — native loader used by the Qt desktop host.
@@ -27,6 +28,8 @@ Use a 4 px spacing scale (4/8/12/16/24/32), 44 px minimum interactive targets, v
 ## Native and browser renderers
 
 The Qt host loads `mora-native.qss` locally from the package root and substitutes palette values read from `mora/theme.json`. No theme or CSS is downloaded at runtime. The browser desktop remains a reference surface and loads `mora-system.css` after its product styles so shared rules are authoritative. QML/native adapters mirror the canonical token roles.
+
+The Reaper policy is the semantic source for its language-level view of these visual contracts. It does not itself draw pixels or prove that Qt, QML, browser or the kernel compositor has passed renderer qualification. Each renderer remains independently tested.
 
 ## Repository integration
 
