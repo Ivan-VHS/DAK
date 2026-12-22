@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Potreby visual showcase — a modern arcade-fighting interface study for DAK.">
+  <title>Potreby — Arcade Visual Showcase</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Potreby home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">POTREBY</span>
+        <span class="brand-divider"></span>
+        <span class="brand-edition">FIGHTING SYSTEMS</span>
+      </a>
+      <div class="topbar-meta">
+        <span class="live-dot"></span>
+        <span>VISUAL SHOWCASE <b>V2</b></span>
+        <span class="meta-divider"></span>
+        <span class="build-tag">DAK / USER SPACE</span>
+      </div>
+      <a class="topbar-link" href="../README.md">PROJECT NOTES <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="top">
+      <section class="intro-grid" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span>01</span> THE ART OF THE FIGHT</p>
+          <h1 id="page-title">CONTROL<br><em>THE</em> MOMENT.</h1>
+          <p class="intro-lede">A sharper, more deliberate arcade identity. Two impossible forms. One arena. Every move has a read.</p>
+          <div class="intro-actions">
+            <a class="button button-primary" href="#arena">ENTER THE ARENA <span aria-hidden="true">↘</span></a>
+            <a class="text-link" href="#fighters">MEET THE FIGHTERS <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <aside class="edition-card" aria-label="Showcase status">
+          <div class="edition-top"><span>DESIGN DIRECTIVE</span><span class="edition-index">№ 002</span></div>
+          <div class="edition-title">NEO<br>ARCADE<span>.</span></div>
+          <div class="edition-rule"></div>
+          <div class="edition-foot">
+            <div><small>LOGIC TARGET</small><strong>60 <small>HZ</small></strong></div>
+            <div><small>CANVAS</small><strong>480 × 270</strong></div>
+            <div><small>ROSTER</small><strong>02 <small>FORMS</small></strong></div>
+          </div>
+          <span class="edition-orbit" aria-hidden="true"></span>
+        </aside>
+      </section>
+
+      <section class="arena-section" id="arena" aria-labelledby="arena-title">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span>02</span> LIVE STAGE STUDY</p><h2 id="arena-title">THE <em>AFTERLIGHT</em> DOJO</h2></div>
+          <div class="stage-index"><span>STAGE 09</span><b>／</b><span>NOCTURNE DISTRICT</span></div>
+        </div>
+
+        <div class="arena-frame" id="arena-frame">
+          <div class="arena-topline">
+            <div class="fighter-hud fighter-hud-left">
+              <div class="hud-ident">
+                <span class="hud-symbol symbol-axis" aria-hidden="true">A</span>
+                <div><small>PLAYER 01 / MINERAL TYPE</small><strong>AXIS-7</strong></div>
+              </div>
+              <div class="health-track"><span class="health-fill health-axis"></span></div>
+              <div class="hud-subline"><span>INTEGRITY <b>100%</b></span><span>STANCE <b>OBELISK</b></span></div>
+            </div>
+            <div class="round-display"><small>ROUND</small><strong>01</strong><span>READY</span></div>
+            <div class="fighter-hud fighter-hud-right">
+              <div class="hud-ident">
+                <div><small>PLAYER 02 / REFRACTION TYPE</small><strong>LOOM-3</strong></div>
+                <span class="hud-symbol symbol-loom" aria-hidden="true">L</span>
+              </div>
+              <div class="health-track"><span class="health-fill health-loom"></span></div>
+              <div class="hud-subline"><span>STANCE <b>TIDAL</b></span><span><b>100%</b> INTEGRITY</span></div>
+            </div>
+          </div>
+
+          <div class="arena-sky" aria-hidden="true">
+            <div class="sky-moon"></div>
+            <div class="sky-halo"></div>
+            <div class="sky-grid"></div>
+            <div class="sky-architecture arch-left"><i></i><i></i><i></i><b></b></div>
+            <div class="sky-architecture arch-right"><i></i><i></i><i></i><b></b></div>
+            <div class="sky-ridge ridge-back"></div>
+            <div class="sky-ridge ridge-front"></div>
+            <div class="arena-sign">AFTERLIGHT <span>／</span> 09</div>
+            <div class="floor-line"></div>
+          </div>
+
+          <div class="combatants" aria-label="Abstract fighter silhouettes: AXIS-7 and LOOM-3">
+            <div class="combatant combatant-axis">
+              <svg class="fighter-art axis-art" viewBox="0 0 220 250" role="img" aria-labelledby="axis-title axis-desc">
+                <title id="axis-title">AXIS-7</title>
+                <desc id="axis-desc">Five asymmetric basalt and ceramic plates orbit an empty off-axis core. No human anatomy.</desc>
+                <defs>
+                  <linearGradient id="axis-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6e4e8"/><stop offset=".28" stop-color="#8299a5"/><stop offset="1" stop-color="#253747"/></linearGradient>
+                  <linearGradient id="axis-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0a0"/><stop offset="1" stop-color="#b77b31"/></linearGradient>
+                  <filter id="axis-glow"><feGaussianBlur stdDeviation="7"/></filter>
+                </defs>
+                <ellipse cx="109" cy="215" rx="65" ry="10" fill="#d7a65a" opacity=".16" filter="url(#axis-glow)"/>
+                <ellipse cx="110" cy="213" rx="51" ry="5" fill="none" stroke="#d7a65a" stroke-opacity=".65"/>
+                <g class="axis-orbit" fill="none" stroke="#d7a65a" stroke-opacity=".5" stroke-dasharray="3 7"><ellipse cx="110" cy="121" rx="80" ry="35" transform="rotate(-28 110 121)"/></g>
+                <g stroke="#14202a" stroke-width="4" stroke-linejoin="miter">
+                  <path d="M91 8 131 0 151 43 124 69 82 57 67 31Z" fill="url(#axis-metal)"/>
+                  <path d="M145 56 193 67 178 111 145 123 124 93Z" fill="#607d8c"/>
+                  <path d="M24 73 67 54 88 94 59 127 16 113Z" fill="#354d5d"/>
+                  <path d="M93 91 127 75 151 119 124 157 82 142Z" fill="url(#axis-metal)"/>
+                  <path d="M52 148 96 136 111 181 79 224 38 203Z" fill="#536b7a"/>
+                  <path d="m142 155 35-18 24 35-19 38-39-11Z" fill="#344a5a"/>
+                </g>
+                <g fill="none" stroke="#edf6f5" stroke-width="2" opacity=".76">
+                  <path d="m94 12 30-7 13 27M150 61l32 9-12 29M28 78l31-14M97 96l25-12M56 153l31-10"/>
+                </g>
+                <g fill="url(#axis-gold)">
+                  <path d="m133 46 9-12 8 14-9 11Z"/><path d="m75 123 8-12 7 14-8 10Z"/><path d="m116 176 8-12 8 13-9 11Z"/>
+                </g>
+              </svg>
+              <span class="fighter-ground"></span>
+              <span class="fighter-callout">PLATE SHEAR <i></i></span>
+            </div>
+
+            <div class="arena-center-mark" aria-hidden="true"><span>×</span><i></i></div>
+
+            <div class="combatant combatant-loom">
+              <svg class="fighter-art loom-art" viewBox="0 0 260 230" role="img" aria-labelledby="loom-title loom-desc">
+                <title id="loom-title">LOOM-3</title>
+                <desc id="loom-desc">A continuous opaline torus-knot ribbon and three orbiting prisms. No human anatomy.</desc>
+                <defs>
+                  <linearGradient id="loom-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2eaff"/><stop offset=".3" stop-color="#bda6d8"/><stop offset=".7" stop-color="#718fa9"/><stop offset="1" stop-color="#39495e"/></linearGradient>
+                  <linearGradient id="loom-prism" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d8ff"/><stop offset="1" stop-color="#7960a0"/></linearGradient>
+                  <filter id="loom-glow"><feGaussianBlur stdDeviation="8"/></filter>
+                </defs>
+                <ellipse cx="131" cy="190" rx="79" ry="10" fill="#bba0df" opacity=".2" filter="url(#loom-glow)"/>
+                <ellipse cx="130" cy="190" rx="65" ry="5" fill="none" stroke="#bba0df" stroke-opacity=".6"/>
+                <path d="M33 111 C23 50 77 21 119 55 C164 91 179 20 220 50 C260 80 235 139 194 145 C151 151 171 195 121 193 C72 191 79 144 48 156 C13 170 -1 137 33 111Z" fill="none" stroke="#172230" stroke-width="27" stroke-linejoin="round"/>
+                <path class="loom-ribbon" d="M33 111 C23 50 77 21 119 55 C164 91 179 20 220 50 C260 80 235 139 194 145 C151 151 171 195 121 193 C72 191 79 144 48 156 C13 170 -1 137 33 111Z" fill="none" stroke="url(#loom-glass)" stroke-width="17" stroke-linejoin="round"/>
+                <path d="M36 107 C43 66 74 49 106 72 C142 99 165 56 201 66" fill="none" stroke="#fff" stroke-opacity=".72" stroke-width="2.5"/>
+                <g class="loom-prisms" stroke="#172230" stroke-width="3" stroke-linejoin="miter">
+                  <path d="m25 24 20 8-8 23-22-9Z" fill="url(#loom-prism)"/>
+                  <path d="m215 9 25 13-12 25-25-12Z" fill="#8191b9"/>
+                  <path d="m117 166 24 9-11 24-24-10Z" fill="#d8b0df"/>
+                </g>
+              </svg>
+              <span class="fighter-ground"></span>
+              <span class="fighter-callout">PHASE INVERSION <i></i></span>
+            </div>
+          </div>
+
+          <div class="arena-bottomline">
+            <span><i class="small-indicator"></i> SIMULATION TARGET / 60 HZ</span>
+            <span>NOCTURNE DISTRICT <b>—</b> ENVIRONMENT STUDY 09</span>
+            <span>VISUAL ONLY <b>／</b> ENGINE NOT CONNECTED</span>
+          </div>
+          <div class="impact-flash" aria-hidden="true"></div>
+        </div>
+
+        <div class="arena-controls">
+          <div class="mode-switch" role="group" aria-label="Showcase modes">
+            <button class="mode-button is-active" type="button" data-mode="arcade" aria-pressed="true">ARCADE <span>01</span></button>
+            <button class="mode-button" type="button" data-mode="versus" aria-pressed="false">VERSUS <span>02</span></button>
+            <button class="mode-button" type="button" data-mode="dojo" aria-pressed="false">DOJO <span>03</span></button>
+          </div>
+          <div class="mode-description" id="mode-description" aria-live="polite">STORY ROUTE <b>／</b> NINE STAGES <b>／</b> ONE DESTINY</div>
+          <button class="impact-button" id="impact-button" type="button"><span aria-hidden="true">✦</span> PREVIEW IMPACT</button>
+        </div>
+        <p class="status-note" id="status-note" role="status">Visual effect preview only — combat simulation remains unchanged.</p>
+      </section>
+
+      <section class="fighters-section" id="fighters" aria-labelledby="fighters-title">
+        <div class="section-heading compact-heading">
+          <div><p class="eyebrow"><span>03</span> THE CANONICAL ROSTER</p><h2 id="fighters-title">TWO <em>FORMS.</em> ZERO LIMITS.</h2></div>
+          <p class="section-aside">IDENTITY IS SHAPE.<br>POWER IS MOTION.</p>
+        </div>
+        <div class="fighter-cards">
+          <article class="fighter-card card-axis">
+            <div class="fighter-card-art">
+              <span class="card-number">FIGHTER / 001</span>
+              <img src="../art/ivan-axis-7.svg" alt="Abstract mineral plate form for AXIS-7" loading="lazy">
+              <span class="card-coordinate">X-07 / BASALT</span>
+            </div>
+            <div class="fighter-card-info">
+              <div><p class="fighter-kind">MINERAL / OBELISK DRIFT</p><h3>AXIS-7</h3></div>
+              <p>Five asymmetric plates. One displaced axis. A defense that closes like a rotating fortress.</p>
+              <div class="fighter-tags"><span>PLATE SHEAR</span><span>CORE SHIFT</span><span>IMPACT PULSE</span></div>
+            </div>
+          </article>
+          <article class="fighter-card card-loom">
+            <div class="fighter-card-art">
+              <span class="card-number">FIGHTER / 002</span>
+              <img src="../art/mora-loom-3.svg" alt="Abstract torus-knot ribbon form for LOOM-3" loading="lazy">
+              <span class="card-coordinate">L-03 / OPALINE</span>
+            </div>
+            <div class="fighter-card-info">
+              <div><p class="fighter-kind">REFRACTION / TIDAL LATTICE</p><h3>LOOM-3</h3></div>
+              <p>A continuous folded ribbon and three orbiting prisms. A guard built from interference.</p>
+              <div class="fighter-tags"><span>RIBBON SNAP</span><span>PHASE GLIDE</span><span>LOOP COLLAPSE</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="system-strip" aria-label="Visual system specifications">
+        <div><span class="spec-kicker">PIXEL GRID</span><strong>480 × 270</strong><small>LOGICAL CANVAS</small></div>
+        <div><span class="spec-kicker">INTEGER SCALE</span><strong>3×</strong><small>CRISP RENDERING</small></div>
+        <div><span class="spec-kicker">FRAME LOGIC</span><strong>60 <small>HZ</small></strong><small>DETERMINISTIC TARGET</small></div>
+        <div><span class="spec-kicker">ART DIRECTION</span><strong>24 <small>COLORS</small></strong><small>PER FIGHTER BUDGET</small></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>POTREBY <b>／</b> A DAK FIGHTING-GAME PACKAGE</span>
+      <span>VISUAL CONCEPT V2.0 <b>·</b> NOT A GAMEPLAY BUILD</span>
+    </footer>
+  </div>
+</body>
+</html>
