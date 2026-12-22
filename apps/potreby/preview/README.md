@@ -1,19 +1,10 @@
-# Potreby preview tools
+# Potreby preview and playable host
 
-- `index.html` — Neo Arcade style showcase; a visual concept, not a gameplay build.
-- `fighter-lab.html` — interactive preview of the fifteen source sprite atlases with all seven clips: idle / walk / punch / kick / guard / hit / special.
+Potreby is an offline-first 1-v-1 fighting game prototype. The browser host uses the canonical 15-fighter roster, 40-technique inheritance catalogue, 960 source animation frames and nine arena profiles.
 
-Serve the repository root locally:
+## Run locally
 
-```sh
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000/apps/potreby/preview/fighter-lab.html`.
-
-The lab reads the canonical roster and atlas manifest from `projects/potreby/`. It previews presentation frames only; collision and combat simulation remain in the game core.
-
-## Playable arena
+From the repository root:
 
 ```sh
 python3 -m http.server 8000
@@ -21,21 +12,20 @@ python3 -m http.server 8000
 
 Open:
 
-- `http://localhost:8000/apps/potreby/preview/playable-arena.html` — selectable 1P-vs-CPU or local 2P match, fifteen canonical atlas-backed fighters, nine arena themes, round timer, health/meter HUD, attacks, guard, hitstop, combo counter, best-of-three rounds, pause, touch controls and hitbox debug view.
-- `http://localhost:8000/apps/potreby/preview/fighter-lab.html` — inspect the seven source animation clips fighter by fighter.
+- `http://localhost:8000/apps/potreby/preview/playable-arena.html` — playable 1P-vs-CPU or local 2P match.
+- `http://localhost:8000/apps/potreby/preview/fighter-lab.html` — inspect each fighter's idle, walk, punch, kick, guard, hit and special clips.
 
-The arena uses the source roster, arena list and SVG atlas manifest from `projects/potreby/`. The two abstract concept studies (Obelisk Drift / Tidal Lattice) are used as distant arena geometry motifs; they do not create extra selectable fighters.
+The first successful page load warms the service-worker cache with the game page, roster, technique data, all nine arena profiles and all fifteen SVG atlases. After that cache is ready, the match can be relaunched offline from the same origin. The page can also be installed as a small PWA in browsers that support installation. A local server or HTTPS is required for service workers; opening the HTML as a `file://` URL does not enable offline installation.
 
-**Host boundary:** this is a playable browser-host prototype with its own JavaScript combat loop. It does not yet call the C17 simulation through WebAssembly or the native DAK host. Native C17 combat remains the authoritative simulation contract; browser/native frame-data parity and visual-regression captures are still release gates.
+## Gameplay
 
-The playable host now also loads `data/arsenal.v1.json` and validates that every selectable fighter inherits exactly the same forty unique technique IDs with a personal mastery value. The **40 Techniques** drawer exposes each fighter's mastery table. Mastery-driven event hooks cover attack startup, defense, block, confirmed hit, whiff and passive/idle windows; effects are bounded by per-technique cooldowns and conditional triggers.
+- Exactly 15 selectable fighters; no extra or duo slots.
+- CPU opponent or local 2-player keyboard match.
+- Nine distinct arena backdrops, shared Obelisk Drift / Tidal Lattice scenic motifs, and pixel-snapped 480×270 rendering.
+- Fighter-specific startup, active and recovery data, hit/hurt geometry, guard, jump, hitstop, combo, meter, signature special, best-of-three rounds and round results.
+- The forty-technique archive shows the individual mastery values inherited by each fighter.
+- Touch buttons, pause/resume, round restart, synthesized local sound, reduced-motion preference, bounded screen shake and hitbox debug view.
 
-Attack startup/active/recovery, damage, hitstun/blockstun, hitstop, chip percentage, pushback and source hitbox geometry are read from each selected fighter's `moves` entries in `fighters.v1.json`, instead of assuming the same move numbers for the whole cast.
+## Host boundary
 
-The setup screen now includes a portrait-backed 15-slot character gallery with separate P1 and P2/CPU selection, and the arena selector previews the chosen venue behind the setup overlay. The match HUD uses the selected fighters' own atlas portraits and procedural, locally synthesized arcade cues (sound can be disabled).
-
-Combat contact is resolved by 2D intersection of the move's authored hitbox and the opponent's authored hurtbox. Both guard intents are prepared before either fighter advances, so first-frame guard timing is deterministic. KO/trade adjudication runs after both fighter updates, allowing simultaneous trades to resolve as a draw. Round restart clears hitstop, camera shake, flash and the transient effect state.
-
-CI also has a Playwright/Chromium browser smoke test. It opens the page from a repository-root local server, checks the fifteen-card roster and forty-technique archive, starts a local-versus match, verifies pause/sound controls and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact.
-
-The `neon-dock` arena now carries the signature DAK night-dojo direction: torii silhouette, central DAK sign, warm lanterns, sakura branches and deterministic drifting petals, with wet-floor reflection strips. The arena is live in the selector and rendered by the same canvas as the match.
+This is a playable browser-host prototype with a JavaScript combat loop. It is fully local and has no matchmaking, server dependency or online multiplayer. It does not yet call the C17 simulation through WebAssembly or the native DAK host. Native/browser simulation parity, native atlas playback, controller mapping, golden screenshots and target-hardware qualification remain release gates.
