@@ -84,15 +84,11 @@ projects/potreby/release/bin/potreby
 
 ## HopeYouRise как технологии Potreby
 
-В Potreby добавлен опциональный нативный адаптер **HopeYouRise Combat Decision Policy v1** для локального CPU-соперника: Q16.16-оценка дистанции, реакция на телеграф атаки, наказание за recovery и память повторяющихся действий.
+Potreby использует не только CPU policy, но и игровой C17 runtime HopeYouRise: fixed-step clock, поколенческие entity handles, Q16.16 world, AABB broad-phase, canonical state hash, software ARGB renderer, sprite-atlas renderer и tick-driven animation clips.
 
-**Граница владения:** HopeYouRise выбирает следующее действие, но не управляет миром Potreby. Позиции, 60-герцовый тик, хитбоксы, урон, станы, раунды и реплеи остаются за Potreby. Адаптер отправляет решения только через существующую шестикнопочную маску и штатную очередь ввода.
+Добавлен отдельный target `dak_potreby_hyr_engine` и адаптер `potreby/hyr_engine.h`, который синхронизирует два бойца из авторитетного состояния Potreby в HYR world, позволяет рендерить CPU fallback или ARGB8888 sprite atlases и выдаёт стабильную диагностическую hash-метку.
 
-Dodge здесь означает лишь движение в сторону и **не даёт неуязвимости**; Slide отключён; Feint пока не имеет отдельного состояния; Block использует существующий Guard; Ability соответствует Special. Скрытая выносливость или отдельная шкала суперприёмов не добавляются.
+Potreby продолжает управлять боевой логикой. HYR AABB пары — только broad-phase/diagnostic evidence, а не подтверждение попадания. HYR fixed-step accumulator выдаёт бюджет тиков, по которым хост выполняет реальные `potreby_match_step()`.
 
-Для AXIS-7 и LOOM-3 подготовлены семантические карты анимаций по существующему DAK Animation/Render API. Растровые атласы и покадровые клипы остаются отдельным этапом производства.
-
-Подробности: [HopeYouRise integration v1](docs/HOPE_YOU_RISE_INTEGRATION_RU.md). Профиль: [hope-you-rise-adapter.v1.json](data/hope-you-rise-adapter.v1.json).
-
-
-Проверка нового адаптера: `cmake --build build/potreby --target dak_potreby_hyr_ai_tests` и `ctest --test-dir build/potreby --output-on-failure -R dak-potreby-hyr-ai`. JSON-контракт: `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
+Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
+Проверка интеграции: `cmake --build build/potreby --target dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests` и `ctest --test-dir build/potreby --output-on-failure -R dak-potreby`. JSON-контракт: `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
