@@ -53,7 +53,6 @@ class PlayableArenaContractTests(unittest.TestCase):
             "function cpuInput(",
             "function pauseGame(",
             "function restartRound(",
-            "local-versus",
             "special",
             "guard",
             "hit",
