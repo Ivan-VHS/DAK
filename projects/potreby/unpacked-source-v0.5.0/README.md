@@ -52,7 +52,7 @@ Potreby 0.7.0 — тактический 2D-файтинг для DAK с 30 бо
 
 ## Честная граница runtime
 
-Native C++20/X11 host реализует обновлённый восьмиячеечный live-round ruleset. Reaper сохраняет отдельную детерминированную симуляцию с логическим тиком 60 Hz и получил контекстный CPU/footwork. Versioned adapter, объединяющий эти два execution paths в одну authoritative simulation, пока не подключён. Общий DAK animation/render API уже существует, но его GPU backend, асинхронный streaming и полные fighter animation sheets ещё не квалифицированы.
+Native C++20/X11 host реализует обновлённый восьмиячеечный live-round ruleset и содержит 30 бойцов. Отдельное C17/Reaper combat core сейчас имеет только два проверенных профиля — Ivan и Mora — и собственную детерминированную симуляцию 60 Hz. Это два разных runtime, не один сквозной бой. Versioned adapter, объединяющий эти два execution paths в одну authoritative simulation, пока не подключён. Общий DAK animation/render API уже существует, но его GPU backend, асинхронный streaming и полные fighter animation sheets ещё не квалифицированы.
 
 ## Assets, install and release gates
 
