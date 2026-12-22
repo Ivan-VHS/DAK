@@ -34,6 +34,16 @@ meson compile -C native/desktop/shell/build
 native/desktop/shell/build/duckos-shell
 ```
 
+## Shared native visual profile
+
+The kernel, Qt host desktop and EGL/GLES shell preview consume one immutable C11 MORA appearance contract from `foundation/mora_visual_profile.h`. It supplies the canonical dark/light palettes, spacing, interaction targets, radii, motion limits and a small material-depth budget. The boot framebuffer validates and paints with this profile; the host renderers apply the same tokens to their own surfaces.
+
+Run the platform-independent profile check with:
+
+    make -C native visual-profile-test
+
+The contract is freestanding and does not bring Qt, Wayland or GPU libraries into the kernel. It is a shared appearance API, not evidence of a complete kernel-owned desktop session.
+ 
 ## Platform boundary
 
 The live X11 path is a working host-backed desktop session, not a kernel-native desktop. The current kernel still lacks process loading, VFS, scheduling, DRM/KMS, input routing and GPU drivers. The wlroots/EGL path is an independent preview requiring a host with a suitable libseat/DRM or nested backend; it is not enabled as the default login session and does not imply that the DuckOS kernel provides GPU acceleration.
