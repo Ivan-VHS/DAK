@@ -55,6 +55,96 @@
       ]
     },
     {
+      "id": "product-core",
+      "title": "Основные подсистемы главного приложения",
+      "items": [
+        {
+          "name": "Mora Desktop Shell",
+          "path": "desktop-native/src/main.cpp",
+          "detail": "Главная рабочая поверхность, приложение-каталог, поиск, настройки и сессия. Следующий шаг: Завершить реальный lifecycle приложений, окон, сессий, восстановления и пользовательских настроек.",
+          "status": "host"
+        },
+        {
+          "name": "Window Manager and Session",
+          "path": "native/desktop/shell/main.c",
+          "detail": "Оконная модель, focus, workspaces и управление сессией. Следующий шаг: Утвердить window/session protocol, input/focus semantics и persistence.",
+          "status": "partial"
+        },
+        {
+          "name": "Native Compositor",
+          "path": "native/desktop/compositor/main.c",
+          "detail": "Композиция поверхностей и вывод на экран. Следующий шаг: Довести протокол surface/buffer/frame scheduling и GPU/fallback tests.",
+          "status": "partial"
+        },
+        {
+          "name": "Boot and Live Image",
+          "path": "native/boot/limine.conf",
+          "detail": "Загрузка, handoff и воспроизводимый системный образ. Следующий шаг: Покрыть boot stages, image validation, recovery boot и target matrix.",
+          "status": "partial"
+        },
+        {
+          "name": "Kernel Core",
+          "path": "native/kernel/src",
+          "detail": "Минимальное ядро и базовые архитектурные механизмы. Следующий шаг: Закрыть kernel acceptance tests по прерываниям, исключениям, таймеру и отказам.",
+          "status": "partial"
+        },
+        {
+          "name": "Memory Manager",
+          "path": "native/kernel/src",
+          "detail": "Физическая/виртуальная память, heap и mapping. Следующий шаг: Утвердить allocator invariants, bounds, reclamation и fault tests.",
+          "status": "partial"
+        },
+        {
+          "name": "Process and Scheduler",
+          "path": "native/kernel/src",
+          "detail": "Процессы, потоки, планирование и syscall entry. Следующий шаг: Добавить изоляцию address space, scheduler contract и process lifecycle tests.",
+          "status": "partial"
+        },
+        {
+          "name": "DABI64",
+          "path": "src/abi/dabi64.c",
+          "detail": "Нативный ABI между приложениями, runtime и ядром. Следующий шаг: Версионировать syscall/ABI structs, calling convention и compatibility tests.",
+          "status": "partial"
+        },
+        {
+          "name": "VFS and Storage",
+          "path": "native/kernel/src",
+          "detail": "Файловая модель и persistency для user space. Следующий шаг: Реализовать mount/file lifecycle, error recovery и power-failure tests.",
+          "status": "partial"
+        },
+        {
+          "name": "User Services and IPC",
+          "path": "native/services",
+          "detail": "Системные службы, события, IPC и capability mediation. Следующий шаг: Свести service discovery, request/reply, cancellation, quotas и audit в версионированные протоколы.",
+          "status": "partial"
+        },
+        {
+          "name": "Package Manager",
+          "path": "native/pkg/duckpkg.py",
+          "detail": "Установка, обновление, удаление и проверка пакетов. Следующий шаг: Добавить signed manifests, dependency resolution, rollback и atomic install.",
+          "status": "partial"
+        },
+        {
+          "name": "Security and Capability Sandbox",
+          "path": "native/security/duck-sandbox.py",
+          "detail": "Изоляция приложений и разграничение привилегий. Следующий шаг: Построить threat model, capability handles, policy tests и fail-closed behavior.",
+          "status": "partial"
+        },
+        {
+          "name": "Device and Driver Framework",
+          "path": "native",
+          "detail": "Обнаружение устройств и драйверные контракты. Следующий шаг: Определить driver ABI, lifecycle, resource ownership и host/mock parity.",
+          "status": "partial"
+        },
+        {
+          "name": "Compatibility and Game Bridge",
+          "path": "native/compat",
+          "detail": "Совместимость приложений и игр через отдельные runtime adapters. Следующий шаг: Сделать capability detection, prefix/profile management и explicit runtime selection; не выдавать за завершённую совместимость.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
       "id": "helpers",
       "title": "Вспомогательные приложения",
       "items": [
