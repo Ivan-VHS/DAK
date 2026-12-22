@@ -13,6 +13,7 @@ QtObject {
     readonly property color muted: NativeMoraTheme.muted
     readonly property color border: NativeMoraTheme.border
     readonly property color accent: NativeMoraTheme.accent
+    readonly property color onAccent: NativeMoraTheme.onAccent
     readonly property color accentStrong: NativeMoraTheme.accentStrong
     readonly property color accentHover: NativeMoraTheme.accentHover
     readonly property color selection: NativeMoraTheme.selection
