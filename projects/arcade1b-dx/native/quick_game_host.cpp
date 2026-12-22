@@ -271,8 +271,8 @@ protected:
         if (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return ||
             event->key() == Qt::Key_Enter) {
             if (space_down_ && GameKind == DAK_ARCADE1B_PENDULUM_LATCH) {
-                pending_press_ = true;
                 released_hold_ticks_ = hold_ticks_;
+                if (hold_ticks_ <= 3U) pending_press_ = true;
             }
             space_down_ = false;
             hold_ticks_ = 0U;
@@ -308,8 +308,8 @@ protected:
     {
         if (event->button() == Qt::LeftButton) {
             if (space_down_ && GameKind == DAK_ARCADE1B_PENDULUM_LATCH) {
-                pending_press_ = true;
                 released_hold_ticks_ = hold_ticks_;
+                if (hold_ticks_ <= 3U) pending_press_ = true;
             }
             space_down_ = false;
             hold_ticks_ = 0U;
