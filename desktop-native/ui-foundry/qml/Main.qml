@@ -81,7 +81,7 @@ Window {
             width: 31; height: 31; radius: 10
             anchors.verticalCenter: parent.verticalCenter
             color: theme.accent
-            Text { anchors.centerIn: parent; text: "D"; color: theme.canvas; font.pixelSize: 19; font.weight: Font.Black }
+            Text { anchors.centerIn: parent; text: "D"; color: theme.onAccent; font.pixelSize: 19; font.weight: Font.Black }
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
@@ -301,7 +301,7 @@ Window {
                     width: 42; height: 42; radius: 12
                     anchors.verticalCenter: parent.verticalCenter
                     color: theme.accent
-                    Text { anchors.centerIn: parent; text: "04"; color: theme.canvas; font.pixelSize: 13; font.weight: Font.Black }
+                    Text { anchors.centerIn: parent; text: "04"; color: theme.onAccent; font.pixelSize: 13; font.weight: Font.Black }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter; spacing: 4
