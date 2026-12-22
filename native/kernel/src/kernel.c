@@ -9,6 +9,7 @@
 #include "initramfs.h"
 #include "security_api.h"
 #include "cycle_sentinel.h"
+#include "mora_visual_profile.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -86,47 +87,97 @@ static void cycle_sentinel_record(uint64_t subject_id, uint32_t event_code, uint
     }
 }
 
+static uint32_t framebuffer_channel(uint32_t channel, uint8_t mask_size, uint8_t mask_shift)
+{
+    const uint32_t maximum = (UINT32_C(1) << mask_size) - UINT32_C(1);
+    return ((channel * maximum) / UINT32_C(255)) << mask_shift;
+}
+
+static uint32_t framebuffer_pack_color(const struct limine_framebuffer *fb, uint32_t color)
+{
+    return framebuffer_channel((color >> 16U) & UINT32_C(0xFF),
+                               fb->red_mask_size, fb->red_mask_shift)
+        | framebuffer_channel((color >> 8U) & UINT32_C(0xFF),
+                              fb->green_mask_size, fb->green_mask_shift)
+        | framebuffer_channel(color & UINT32_C(0xFF),
+                              fb->blue_mask_size, fb->blue_mask_shift);
+}
+
 static void draw_boot_screen(void)
 {
-    if (framebuffer_request.response == NULL ||
-        framebuffer_request.response->framebuffer_count == 0U) {
-        serial_write("[video] no framebuffer supplied\n");
+    const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
+    struct limine_framebuffer *fb;
+    volatile uint32_t *pixels;
+    uint64_t stride;
+    uint64_t stripe_height;
+    uint64_t y;
+
+    if (framebuffer_request.response == NULL
+        || framebuffer_request.response->framebuffer_count == 0U
+        || framebuffer_request.response->framebuffers == NULL) {
+        serial_write("[video] no framebuffer supplied\\n");
         return;
     }
 
-    struct limine_framebuffer *fb =
-        framebuffer_request.response->framebuffers[0];
-    if (fb == NULL || fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
-        fb->bpp != 32U || fb->address == NULL ||
-        fb->pitch < fb->width * sizeof(uint32_t)) {
-        serial_write("[video] unsupported framebuffer layout\n");
+    fb = framebuffer_request.response->framebuffers[0];
+    if (fb == NULL || fb->memory_model != LIMINE_FRAMEBUFFER_RGB
+        || fb->bpp != 32U || fb->address == NULL
+        || fb->width < 320U || fb->width > 16384U
+        || fb->height < 200U || fb->height > 16384U
+        || fb->pitch < fb->width * sizeof(uint32_t)
+        || (fb->pitch & UINT64_C(3)) != 0U
+        || fb->red_mask_size == 0U || fb->red_mask_size > 8U
+        || fb->green_mask_size == 0U || fb->green_mask_size > 8U
+        || fb->blue_mask_size == 0U || fb->blue_mask_size > 8U
+        || fb->red_mask_shift + fb->red_mask_size > 32U
+        || fb->green_mask_shift + fb->green_mask_size > 32U
+        || fb->blue_mask_shift + fb->blue_mask_size > 32U) {
+        serial_write("[video] unsupported framebuffer layout\\n");
         return;
     }
 
-    volatile uint32_t *pixels = fb->address;
-    const uint64_t stride = fb->pitch / sizeof(uint32_t);
-    for (uint64_t y = 0U; y < fb->height; ++y) {
-        for (uint64_t x = 0U; x < fb->width; ++x) {
-            const uint8_t red = (uint8_t)(7U + (x * 7U / (fb->width + 1U)));
-            const uint8_t green = (uint8_t)(18U + (y * 11U / (fb->height + 1U)));
-            const uint8_t blue = (uint8_t)(31U + ((x + y) * 17U /
-                (fb->width + fb->height + 1U)));
-            const uint32_t rmax = (1U << fb->red_mask_size) - 1U;
-            const uint32_t gmax = (1U << fb->green_mask_size) - 1U;
-            const uint32_t bmax = (1U << fb->blue_mask_size) - 1U;
-            const uint32_t pixel =
-                (((uint32_t)red * rmax / 255U) << fb->red_mask_shift) |
-                (((uint32_t)green * gmax / 255U) << fb->green_mask_shift) |
-                (((uint32_t)blue * bmax / 255U) << fb->blue_mask_shift);
-            pixels[y * stride + x] = pixel;
+    if (dak_mora_visual_profile_validate(theme) != 0U) {
+        serial_write("[video] MORA visual profile rejected; framebuffer left untouched\\n");
+        return;
+    }
+
+    pixels = fb->address;
+    stride = fb->pitch / sizeof(uint32_t);
+    stripe_height = fb->height / UINT64_C(240);
+    if (stripe_height < 3U) stripe_height = 3U;
+
+    for (y = 0U; y < fb->height; ++y) {
+        uint64_t x;
+        const uint32_t gradient_step = (uint32_t)((y * UINT64_C(100)) /
+                                                  (fb->height - UINT64_C(1)));
+        for (x = 0U; x < fb->width; ++x) {
+            uint32_t color = dak_mora_visual_blend(
+                theme->canvas, theme->page, (uint8_t)gradient_step
+            );
+
+            if (y < stripe_height) {
+                color = theme->accent_strong;
+            } else if (y == stripe_height + 2U && x < fb->width / UINT64_C(4)) {
+                color = theme->accent;
+            }
+
+            pixels[y * stride + x] = framebuffer_pack_color(fb, color);
         }
     }
-    serial_write("[video] boot framebuffer painted\n");
+
+    serial_write("[video] MORA 2027 native boot appearance painted from shared profile\\n");
 }
 
 static void initialize_desktop_state(void)
 {
     DakDesktopBounds bounds = {0, 0, 1024U, 768U};
+    const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
+    if (dak_mora_visual_profile_validate(theme) != 0U) {
+        serial_write("[desktop-core] MORA visual profile validation failed\\n");
+    } else {
+        serial_write("[desktop-core] MORA semantic palette, geometry and material limits validated\\n");
+    }
+
 
     if (framebuffer_request.response != NULL &&
         framebuffer_request.response->framebuffer_count > 0U &&
