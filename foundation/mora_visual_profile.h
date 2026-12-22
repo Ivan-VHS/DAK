@@ -40,6 +40,7 @@ typedef struct DakMoraVisualProfile {
     uint32_t border;
 
     uint32_t accent;
+    uint32_t on_accent;
     uint32_t accent_strong;
     uint32_t accent_hover;
     uint32_t selection;
