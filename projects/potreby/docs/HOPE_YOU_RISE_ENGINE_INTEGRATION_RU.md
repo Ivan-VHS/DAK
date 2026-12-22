@@ -50,7 +50,7 @@ if (potreby_hyr_engine_advance_clock(
         if (potreby_match_step(&match) != POTREBY_OK) {
             break;
         }
-        (void)potreby_hyr_engine_sync_match(&engine, &match, &report);
+        (void)potreby_hyr_engine_sync_match(&engine, &match, NULL);
     }
 }
 
