@@ -65,8 +65,8 @@
 
 ## 8. Гейты перед объявлением art-complete
 
-- 14 библиотечных бойцов имеют зафиксированные портреты в `assets/fighters/fighters_atlas.png`; Щербатый (fighter 15) использует отдельный процедурный портрет и силуэт. Полноразмерные turnaround/silhouette sheets и полный набор основных состояний остаются отдельным гейтом.
-- Для каждого удара существует frame-by-frame sprite sequence, связанный с move data.
+- Все 15 игровых бойцов имеют отдельные прозрачные SVG-атласы 4×4; каждый атлас содержит idle, punch, kick и guard по четыре кадра. Стиль стойки, направление удара, тип ноги, манера защиты и палитра различаются по персонажам. Портретный атлас остаётся отдельным ресурсом и не заменяет боевую анимацию.
+- Для базовых действий каждого бойца существует frame-by-frame sequence; текущие 16 кадров покрывают idle/punch/kick/guard. Специальные приёмы, hit-reaction, knockdown, KO, intro/victory и полный move-by-move timing atlas остаются следующими animation clips.
 - Для девяти арен есть отдельные foreground/background/parallax layers и единый lighting pass.
 - Atlas build, palette validation, animation lint, frame-data validation и visual regression проходят автоматические проверки.
 - Debug overlay показывает actual hit/hurt boxes поверх тех же кадров, что видит игрок.
