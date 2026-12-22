@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 #define POTREBY_ABI_MAJOR 1U
-#define POTREBY_ABI_MINOR 1U
+#define POTREBY_ABI_MINOR 2U
 #define POTREBY_FRAME_RATE_HZ 60U
 #define POTREBY_INPUT_BUFFER_CAPACITY 16U
 #define POTREBY_INPUT_BUFFER_WINDOW_FRAMES 12U
@@ -166,6 +166,9 @@ typedef struct PotrebyFighterSnapshot {
     uint16_t max_health;
     PotrebyFighterState state;
     uint16_t state_frames;
+    uint16_t current_move;
+    uint8_t is_guarding;
+    uint8_t is_moving;
     uint16_t combo_hits;
     PotrebyRect hurtbox;
     PotrebyRect pushbox;

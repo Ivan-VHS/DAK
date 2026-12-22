@@ -590,6 +590,10 @@ PotrebyStatus potreby_match_snapshot(const PotrebyMatch *match, PotrebyMatchSnap
         snapshot->max_health = fighter->definition->max_health;
         snapshot->state = fighter->state;
         snapshot->state_frames = fighter->state_frames;
+        snapshot->current_move = fighter->current_move;
+        snapshot->is_guarding =
+            (fighter->held_buttons & (uint16_t)POTREBY_BUTTON_GUARD) != 0U ? 1U : 0U;
+        snapshot->is_moving = fighter->x_px != fighter->previous_x_px ? 1U : 0U;
         snapshot->combo_hits = fighter->combo_hits;
         snapshot->hurtbox = fighter->definition->hurtbox;
         snapshot->pushbox = fighter->definition->pushbox;

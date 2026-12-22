@@ -578,3 +578,6 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+# Potreby is a DAK user-space game runtime; it stays out of kernel targets.
+add_subdirectory(projects/potreby)

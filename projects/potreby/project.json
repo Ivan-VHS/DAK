@@ -3,7 +3,7 @@
   "version": "0.5.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -97,5 +97,30 @@
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
     "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
+  },
+  "presentation_runtime": {
+    "contract": "hope-you-rise.presentation/v1",
+    "owner": "Reaper",
+    "consumer": "Potreby",
+    "native_target": "dak_potreby_hyr_presentation",
+    "authoritative_simulation": "dak_potreby_combat",
+    "tick_source": "PotrebyMatchSnapshot.frame_index",
+    "tick_rate_hz": 60,
+    "fighter_count": 2,
+    "motion_slots": [
+      "idle",
+      "walk",
+      "attack_light",
+      "attack_heavy",
+      "attack_special",
+      "guard",
+      "hit_reaction"
+    ],
+    "atlas_format": "ARGB8888-straight-alpha",
+    "allocation": "caller-owned-buffers-only",
+    "runtime_network": "none",
+    "status": "bridge-and-renderer-source-integrated",
+    "host_render_loop": "pending",
+    "svg_atlas_decode": "pending"
   }
 }

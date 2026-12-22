@@ -1,0 +1,62 @@
+name: Potreby / HopeYouRise presentation bridge
+
+on:
+  push:
+    paths:
+      - "CMakeLists.txt"
+      - "projects/potreby/**"
+      - ".github/workflows/potreby-hyr-presentation.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "projects/potreby/**"
+      - ".github/workflows/potreby-hyr-presentation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-c17:
+    name: C17 bridge, hitstop and CPU sprite rendering
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential
+
+      - name: Configure DAK and Potreby
+        run: >-
+          cmake -S . -B build/potreby-hyr -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DDAK_ENABLE_SANITIZERS=ON
+          -DDAK_BUILD_NATIVE_MORA=OFF
+
+      - name: Build combat, presentation and offline package
+        run: >-
+          cmake --build build/potreby-hyr
+          --target dak_potreby_combat_tests
+          dak_potreby_hyr_presentation_tests
+          dak_potreby_round_director_tests
+          potreby-package
+          --parallel 2
+
+      - name: Run focused regressions
+        run: >-
+          ctest --test-dir build/potreby-hyr --output-on-failure
+          -R "^(dak-potreby-combat|dak-potreby-hyr-presentation|dak-potreby-round-director)$"
+
+      - name: Verify packaged renderer and manifest
+        run: |
+          package_dir="build/potreby-hyr/projects/potreby/packages"
+          test -s "$package_dir/Potreby-v1.pak"
+          test -s "$package_dir/Potreby-v1.pak.sha256"
+          (cd "$package_dir" && sha256sum --check Potreby-v1.pak.sha256)
