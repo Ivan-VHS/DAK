@@ -99,7 +99,7 @@ PotrebyHyrEngineStatus potreby_hyr_engine_sync_match(
     PotrebyHyrEngine *engine,
     const PotrebyMatch *match,
     PotrebyHyrEngineReport *report_out) {
-    HyrPair pairs[HYR_MAX_PAIRS];
+    HyrPair pairs[1];
     size_t required_pairs = 0U;
     uint32_t index;
     HyrStatus status;
@@ -153,7 +153,7 @@ PotrebyHyrEngineStatus potreby_hyr_engine_sync_match(
         if (status != HYR_OK) return map_hyr_status(status);
     }
 
-    status = hyr_collide_aabb(&engine->world, pairs, HYR_MAX_PAIRS, &required_pairs);
+    status = hyr_collide_aabb(&engine->world, pairs, 1U, &required_pairs);
     if (status != HYR_OK) return map_hyr_status(status);
     engine->collision_pair_count = required_pairs;
     engine->last_match_step = match->step_index;
