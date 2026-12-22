@@ -34,9 +34,8 @@ else()
 endif()
 
 add_library(dak-desktop-core STATIC
-    src/application_catalog.cpp
+    src/application_services.cpp
     src/application_catalog.hpp
-    src/application_launcher.cpp
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
