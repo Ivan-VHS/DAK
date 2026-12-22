@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -16,11 +15,6 @@ ARSENAL_SCHEMA = json.loads((PROJECT / "schemas/arsenal.v1.schema.json").read_te
 SOURCE = (PROJECT / "src/combat.c").read_text(encoding="utf-8")
 HEADER = (PROJECT / "include/potreby/combat.h").read_text(encoding="utf-8")
 
-MOVE_PATTERN = re.compile(
-    r"\\{\\s*(\\d+)U,\\s*(\\d+)U,\\s*(\\d+)U,\\s*(\\d+)U,\\s*"
-    r"(\\d+)U,\\s*(\\d+)U,\\s*(\\d+)U,\\s*(\\d+)U,\\s*(\\d+)U,\\s*(-?\\d+),\\s*"
-    r"\\{\\s*(-?\\d+),\\s*(-?\\d+),\\s*(\\d+),\\s*(\\d+)\\s*\\}\\s*\\}"
-)
 EXPECTED = ["ivan","mora","kurt","vita","r01","blop","shadow","skech","vera","leya","marta","nika","boris","max","shcherbaty"]
 
 
@@ -66,18 +60,26 @@ class PotrebyRosterTests(unittest.TestCase):
         for fighter in ROSTER["fighters"]:
             with self.subTest(fighter=fighter["id"]):
                 start = SOURCE.index(f"static const PotrebyFighterDefinition fighter_{fighter['id']} = {{")
-                end = SOURCE.index("\\n};", start)
+                end = SOURCE.index("\n};", start)
                 block = SOURCE[start:end]
-                header = re.search(r'"([a-z0-9]+)",\\s*"([A-Za-z0-9-]+)",\\s*(\\d+)U,\\s*(\\d+)U,\\s*UINT32_C\\(0x([A-Fa-f0-9]+)\\)', block)
-                self.assertIsNotNone(header)
-                assert header is not None
-                self.assertEqual(header.group(1), fighter["id"])
-                self.assertEqual(header.group(2), fighter["name"])
-                self.assertEqual(int(header.group(3)), fighter["max_health"])
-                self.assertEqual(int(header.group(4)), fighter["walk_speed_px_per_frame"])
-                self.assertEqual(int(header.group(5),16), int(fighter["accent_argb"],16))
-                moves = [tuple(map(int,m.groups())) for m in MOVE_PATTERN.finditer(block)]
-                self.assertEqual(len(moves),3)
+                expected_header = (
+                    f'"{fighter["id"]}", "{fighter["name"]}", '
+                    f'{fighter["max_health"]}U, {fighter["walk_speed_px_per_frame"]}U, '
+                    f'UINT32_C(0x{fighter["accent_argb"]})'
+                )
+                self.assertIn(expected_header, block)
+                self.assertEqual(block.count("        {"), 4)
+                for move in fighter["moves"]:
+                    hitbox = move["hitbox"]
+                    expected_move = (
+                        f'{{{move["startup_frames"]}U, {move["active_frames"]}U, '
+                        f'{move["recovery_frames"]}U, {move["damage"]}U, '
+                        f'{move["hitstun_frames"]}U, {move["blockstun_frames"]}U, '
+                        f'{move["hitstop_frames"]}U, {move["chip_percent"]}U, 0U, '
+                        f'{move["pushback_px"]}, '
+                        f'{{{hitbox["x"]}, {hitbox["y"]}, {hitbox["width"]}, {hitbox["height"]}}}}}'
+                    )
+                    self.assertIn(expected_move, block)
 
 
 if __name__ == "__main__":
