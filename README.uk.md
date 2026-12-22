@@ -1,5 +1,7 @@
 # DAK — архітектура операційної системи з пріоритетом Reaper
 
+> Мапа проєктів: [єдиний каталог проєктів Ivan-VHS](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
+
 ![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
 **IVAN-VHS / IMPERIAL NOIR & GLASS.** Проєкт є частиною інженерного портфеля зі спільною візуальною оболонкою; межі ядра, завантаження, нативної системи та MORA у DAK залишаються визначальними. [Стандарт бренду портфеля](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
