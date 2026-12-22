@@ -51,7 +51,14 @@ class PotrebySpriteAssetTests(unittest.TestCase):
                     "width_px": 64, "height_px": 64, "columns": 8, "rows": 8,
                     "frame_count": 64, "pivot_x_px": 32, "pivot_y_px": 57,
                 })
-                element_ids = {node.attrib["id"] for node in root.iter() if "id" in node.attrib}
+                frame_groups = [node for node in root.iter() if node.tag.endswith("}g") and node.attrib.get("id")]
+                element_ids = {node.attrib["id"] for node in frame_groups}
+                self.assertEqual(len(frame_groups), 64)
+                frame_signatures = {
+                    "".join(ET.tostring(child, encoding="unicode") for child in list(node))
+                    for node in frame_groups
+                }
+                self.assertEqual(len(frame_signatures), 64)
                 all_frames = []
                 for clip, expected_frames in CLIPS.items():
                     clip_data = sprite["animations"][clip]
