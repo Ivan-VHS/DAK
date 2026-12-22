@@ -385,6 +385,7 @@ function newRound(){
 let lastTick=0;
 function recordCommandInput(playerIndex,token){
  if(!game.started||game.paused||game.roundWinner>=0)return;
+ if(playerIndex===1&&game.mode==='cpu')return;
  const player=game.players[playerIndex];if(!player||!['P','K','G'].includes(token))return;
  const windowFrames=game.matchProfile?.input_buffer_window_frames||12;
  player.commandBuffer.push({token,frame:game.frame});
@@ -398,10 +399,12 @@ function recordCommandInput(playerIndex,token){
  if(check('desperation',player.fighter.desperation_input)){
   player.commandReady={kind:'desperation',sequence:player.fighter.desperation_input};
   game.message='DESPERATION READY · '+player.fighter.name.toUpperCase();game.messageFrames=48;
+  player.commandBuffer=[];
   $('status').textContent='DESPERATION READY';
  }else if(check('signature',player.fighter.signature_input)){
   player.commandReady={kind:'signature',sequence:player.fighter.signature_input};
   game.message='SIGNATURE READY · '+player.fighter.signature_name.toUpperCase();game.messageFrames=48;
+  player.commandBuffer=[];
   $('status').textContent='SIGNATURE READY';
  }
 }
