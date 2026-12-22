@@ -99,6 +99,11 @@ Window {
         ScenePill { anchors.verticalCenter: parent.verticalCenter; text: "DPI AWARE"; accent: theme.secondary }
         PrismButton {
             anchors.verticalCenter: parent.verticalCenter
+            text: theme.darkMode ? "LIGHT MODE" : "DARK MODE"
+            onClicked: NativeMoraTheme.darkMode = !theme.darkMode
+        }
+        PrismButton {
+            anchors.verticalCenter: parent.verticalCenter
             text: "Reflow layout"
             primary: true
             onClicked: root.rebuildLayout()
