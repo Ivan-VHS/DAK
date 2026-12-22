@@ -188,7 +188,7 @@ Window {
             onPaint: {
                 var context = getContext("2d")
                 context.clearRect(0, 0, width, height)
-                context.strokeStyle = theme.border
+                context.strokeStyle = theme.border.toString()
                 context.lineWidth = 1
                 var step = 32
                 for (var x = 0; x < width; x += step) {
@@ -265,9 +265,9 @@ Window {
                         ctx.bezierCurveTo(width * 0.16, height - 8, width * 0.17, 4, width * 0.34, 12)
                         ctx.bezierCurveTo(width * 0.48, 19, width * 0.52, height - 4, width * 0.68, height - 9)
                         ctx.bezierCurveTo(width * 0.82, height - 14, width * 0.85, height - 8, width, height - 8)
-                        ctx.strokeStyle = theme.accentStrong; ctx.lineWidth = 2; ctx.stroke()
+                        ctx.strokeStyle = theme.accentStrong.toString(); ctx.lineWidth = 2; ctx.stroke()
                         ctx.beginPath(); ctx.moveTo(0, height - 7); ctx.lineTo(width, height - 7)
-                        ctx.strokeStyle = theme.border; ctx.lineWidth = 1; ctx.stroke()
+                        ctx.strokeStyle = theme.border.toString(); ctx.lineWidth = 1; ctx.stroke()
                     }
                 }
             }
