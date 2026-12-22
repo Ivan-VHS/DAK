@@ -1,7 +1,7 @@
 # Potreby preview tools
 
 - `index.html` — Neo Arcade style showcase; a visual concept, not a gameplay build.
-- `fighter-lab.html` — interactive preview of the fifteen source sprite atlases with idle / punch / kick / guard clips.
+- `fighter-lab.html` — interactive preview of the fifteen source sprite atlases with all seven clips: idle / walk / punch / kick / guard / hit / special.
 
 Serve the repository root locally:
 
