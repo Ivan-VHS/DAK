@@ -52,6 +52,17 @@ set_target_properties(dak_potreby_hyr_engine PROPERTIES
     C_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
 )
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json" POTREBY_HYR_PROFILE_JSON)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/schemas/hope-you-rise-adapter.v1.schema.json" POTREBY_HYR_SCHEMA_JSON)
+string(JSON POTREBY_HYR_PROFILE_ID ERROR_VARIABLE POTREBY_HYR_PROFILE_ERROR
+    GET "${POTREBY_HYR_PROFILE_JSON}" schema)
+string(JSON POTREBY_HYR_SCHEMA_DRAFT ERROR_VARIABLE POTREBY_HYR_SCHEMA_ERROR
+    GET "${POTREBY_HYR_SCHEMA_JSON}" "$schema")
+if(POTREBY_HYR_PROFILE_ERROR OR POTREBY_HYR_SCHEMA_ERROR OR
+   NOT POTREBY_HYR_PROFILE_ID STREQUAL "potreby.hope-you-rise-adapter.v1" OR
+   NOT POTREBY_HYR_SCHEMA_DRAFT STREQUAL "https://json-schema.org/draft/2020-12/schema")
+    message(FATAL_ERROR "Potreby HopeYouRise profile/schema JSON contract is invalid")
+endif()
 if(MSVC)
     target_compile_options(dak_potreby_hyr_engine PRIVATE /W4 /sdl)
 else()
