@@ -269,6 +269,10 @@ protected:
 
     void keyReleaseEvent(QKeyEvent *event) override
     {
+        if (event->isAutoRepeat()) {
+            event->accept();
+            return;
+        }
         if (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return ||
             event->key() == Qt::Key_Enter) {
             if (space_down_ && GameKind == DAK_ARCADE1B_PENDULUM_LATCH) {
