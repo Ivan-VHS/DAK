@@ -58,6 +58,13 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
 .small-btn{border:1px solid #535a69;background:#1a1e29;color:#d8dce5;padding:8px 10px;font-size:9px;letter-spacing:.1em;font-weight:800}
 .small-btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .status{font-size:10px;color:var(--gold);letter-spacing:.14em;min-width:95px;text-align:right}
+.technique-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px;max-height:42vh;overflow:auto;padding-right:4px}
+.tech-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 9px;background:#10131b;border:1px solid #343a48}
+.tech-name{font-weight:850;font-size:10px;letter-spacing:.04em}
+.tech-family{font-size:8px;color:#909bad;letter-spacing:.13em;text-transform:uppercase;margin-top:3px}
+.tech-mastery{color:var(--gold);font-size:11px;font-weight:950;font-variant-numeric:tabular-nums}
+.tech-row.active{border-color:#7e6b30;background:#191a1e}
+@media(max-width:680px){.technique-list{grid-template-columns:1fr;max-height:38vh}}
 .touch{display:none;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:#0e1017;border-top:1px solid #303542}
 .touch-side{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .touch button{min-width:44px;min-height:42px;background:#242835;border:1px solid #596174;color:white;font-weight:900}
@@ -108,10 +115,19 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
    <div class="overlay hidden" id="result">
     <section class="dialog"><div class="kicker">MATCH RESULT</div><h1 id="result-title">ROUND <span>WON</span></h1><p id="result-copy"></p><div class="button-row"><button class="primary" id="next-round">NEXT ROUND</button><button class="secondary" id="result-menu">FIGHTER SELECT</button></div></section>
    </div>
+   <div class="overlay hidden" id="technique-archive">
+    <section class="dialog">
+     <div class="dialog-top"><div><div class="kicker">SHARED COMBAT SYSTEMS</div><h1>THE <span>40-TECHNIQUE</span> ARCHIVE</h1></div><div class="build">ALL 15 · FULL INHERITANCE</div></div>
+     <p>Каждый выбранный боец наследует каталог из 40 техник. Уровень mastery индивидуален; триггеры запускаются по игровым событиям и ограничены кулдаунами.</p>
+     <div class="select-grid"><div class="field"><label for="archive-fighter">FIGHTER PROFILE</label><select id="archive-fighter"></select></div><div class="field"><label>INHERITANCE</label><div class="micro" id="archive-count">40 / 40 TECHNIQUES</div></div></div>
+     <div class="technique-list" id="technique-list"></div>
+     <div class="button-row"><button class="primary" id="close-archive">BACK TO MATCH</button></div>
+    </section>
+   </div>
   </div>
   <div class="controls">
    <div class="control-copy"><b>P1</b> A / D move · W jump · S guard · F punch · G kick · H special<br><b>P2</b> ← / → move · ↑ jump · ↓ guard · K punch · L kick · ; special · <b>ESC</b> pause · <b>R</b> restart</div>
-   <div class="control-actions"><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
+   <div class="control-actions"><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
   </div>
   <div class="touch" id="touch">
    <div class="touch-side"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="w">JUMP</button><button data-key="s">GUARD</button></div>
@@ -141,7 +157,7 @@ const palette={
 };
 const game={
  loaded:false,started:false,paused:false,debug:false,shake:true,flash:true,mode:'cpu',
- fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],timer:99*60,
+ fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),timer:99*60,
  round:1,wins:[0,0],hitstop:0,shakeFrames:0,shakePower:0,flashFrames:0,
  frame:0,lastTime:0,accumulator:0,raf:0,visualSeed:0x51f15e,
  message:'READY',messageFrames:0,superFlash:0,roundWinner:-1,matchWinner:-1
@@ -151,22 +167,27 @@ function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
 function fetchJson(path){return fetch(path).then(r=>{if(!r.ok)throw new Error('Cannot load '+path+' ('+r.status+')');return r.json();});}
 async function boot(){
  try{
-  const [roster,manifest,arenas]=await Promise.all([
+  const [roster,manifest,arenas,arsenal]=await Promise.all([
    fetchJson(ROOT+'data/fighters.v1.json'),
    fetchJson(ROOT+'assets/assets.v1.json'),
-   fetchJson(ROOT+'data/arenas.v1.json')
+   fetchJson(ROOT+'data/arenas.v1.json'),
+   fetchJson(ROOT+'data/arsenal.v1.json')
   ]);
   if(!Array.isArray(roster.fighters)||roster.fighters.length!==15)throw new Error('Canonical roster must contain exactly fifteen fighters.');
   if(!Array.isArray(manifest.sprites)||manifest.sprites.length!==15)throw new Error('Expected fifteen fighter atlases.');
-  game.fighters=roster.fighters;game.arenas=arenas.arenas;
+  if(!Array.isArray(arsenal.techniques)||arsenal.techniques.length!==40)throw new Error('Expected the complete forty-technique catalogue.');
+  const techniqueIds=arsenal.techniques.map(item=>item.id),techniqueSet=new Set(techniqueIds);
+  if(techniqueSet.size!==40)throw new Error('Technique catalogue contains duplicate identifiers.');
+  for(const fighter of roster.fighters){const inherited=fighter.technique_inheritance?.techniques||[];if(inherited.length!==40||new Set(inherited.map(item=>item.technique_id)).size!==40||inherited.some(item=>!techniqueSet.has(item.technique_id)))throw new Error('Incomplete forty-technique inheritance for '+fighter.id+'.');}
+  game.fighters=roster.fighters;game.arenas=arenas.arenas;game.techniques=arsenal.techniques;game.techniqueById=new Map(arsenal.techniques.map(item=>[item.id,item]));
   const imageJobs=manifest.sprites.map(item=>new Promise((resolve,reject)=>{
    const image=new Image();image.onload=()=>resolve([item.fighter_id,{item,image}]);
    image.onerror=()=>reject(new Error('Atlas load failed: '+item.atlas));
    image.src=ROOT+'assets/'+item.atlas;
   }));
   const loaded=await Promise.all(imageJobs);loaded.forEach(([id,value])=>game.assets.set(id,value));
-  populateSelects();game.loaded=true;game.message='SELECT YOUR FIGHTER';drawScene();
-  $('status').textContent='15 / 15 ATLASES READY';
+  populateSelects();populateArchive();game.loaded=true;game.message='SELECT YOUR FIGHTER';drawScene();
+  $('status').textContent='15 FIGHTERS · 40 TECHNIQUES · 9 ARENAS';
  }catch(error){$('status').textContent='ASSET ERROR';game.message=error.message;drawScene();console.error(error);}
 }
 function populateSelects(){
@@ -178,15 +199,30 @@ function populateSelects(){
  p1.value='ivan';p2.value='mora';
  game.arenas.forEach((item,index)=>{const option=document.createElement('option');option.value=item.id;option.textContent=String(index+1).padStart(2,'0')+'  '+item.name;arena.appendChild(option);});
  arena.value='neon-dock';
+ const archiveSelect=$('archive-fighter');
+ game.fighters.forEach(fighter=>{const option=document.createElement('option');option.value=fighter.id;option.textContent=fighter.name;archiveSelect.appendChild(option);});
+ archiveSelect.value='ivan';
+}
+function populateArchive(){renderTechniqueArchive($('archive-fighter').value||'ivan');$('archive-fighter').addEventListener('change',()=>renderTechniqueArchive($('archive-fighter').value));}
+function renderTechniqueArchive(fighterId){
+ const fighter=getFighter(fighterId);if(!fighter)return;
+ const mastery=new Map((fighter.technique_inheritance?.techniques||[]).map(item=>[item.technique_id,item.mastery]));
+ const list=$('technique-list');list.replaceChildren();
+ game.techniques.forEach(technique=>{const row=document.createElement('div');row.className='tech-row'+((mastery.get(technique.id)||0)>=75?' active':'');const copy=document.createElement('div'),name=document.createElement('div'),family=document.createElement('div'),value=document.createElement('div');name.className='tech-name';name.textContent=technique.name;family.className='tech-family';family.textContent=technique.family+' · '+technique.id;value.className='tech-mastery';value.textContent=String(mastery.get(technique.id)||0);copy.append(name,family);row.append(copy,value);list.appendChild(row);});
+ $('archive-count').textContent=mastery.size+' / 40 TECHNIQUES · '+fighter.name.toUpperCase();
 }
 function getFighter(id){return game.fighters.find(f=>f.id===id);}
 function getAsset(id){return game.assets.get(id);}
 function makePlayer(id,index){
  const fighter=getFighter(id),asset=getAsset(id);
  const max=fighter.max_health||1000;
+ const techniqueMastery=Object.fromEntries((fighter.technique_inheritance?.techniques||[]).map(item=>[item.technique_id,item.mastery]));
  return {id,fighter,asset,index,x:index===0?142:338,y:0,vx:0,vy:0,onGround:true,facing:index===0?1:-1,
   health:max,maxHealth:max,meter:0,action:'idle',animAge:0,stun:0,attack:null,guarding:false,
-  combo:0,comboTimer:0,flash:0,aiCooldown:30,hitbox:null,walkSpeed:clamp((fighter.walk_speed_px_per_frame||4)*0.42,.8,2.5)};
+  combo:0,comboTimer:0,flash:0,aiCooldown:30,hitbox:null,techniqueMastery,techCooldown:{},techUsed:{},
+  lastTechnique:'',lastTechniqueFrames:0,lastAttackKind:'',previousAttackKind:'',rhythmCount:0,lastAttackFrame:-90,
+  guardAge:999,guardCharge:0,armorFrames:0,firstHitTaken:false,evadeUsed:false,rushFrames:0,pendingReflect:0,guardTax:0,concealedFrames:0,lastMoveFrame:-90,
+  walkSpeed:clamp((fighter.walk_speed_px_per_frame||4)*0.42,.8,2.5)};
 }
 function startMatch(){
  if(!game.loaded)return;
@@ -197,7 +233,7 @@ function startMatch(){
  game.hitstop=0;game.started=true;game.paused=false;game.matchWinner=-1;game.roundWinner=-1;
  $('setup').classList.add('hidden');$('pause').classList.add('hidden');$('result').classList.add('hidden');
  $('p1-name').textContent=getFighter(a).name;$('p2-name').textContent=getFighter(b).name;
- $('p1-sub').textContent='P1 · '+getFighter(a).signature_name;$('p2-sub').textContent=(game.mode==='cpu'?'CPU':'P2')+' · '+getFighter(b).signature_name;
+ $('p1-sub').textContent='P1 · '+getFighter(a).signature_name+' · 40/40';$('p2-sub').textContent=(game.mode==='cpu'?'CPU':'P2')+' · '+getFighter(b).signature_name+' · 40/40';
  $('status').textContent=game.mode==='cpu'?'1P VS CPU':'LOCAL VERSUS';
  updateHud();game.message='ROUND 1 · FIGHT!';game.messageFrames=90;lastTick=0;game.accumulator=0;
  if(!game.raf)game.raf=requestAnimationFrame(loop);
@@ -471,6 +507,8 @@ $('back-menu').addEventListener('click',returnToMenu);
 $('result-menu').addEventListener('click',returnToMenu);
 $('next-round').addEventListener('click',()=>{if(game.matchWinner>=0)returnToMenu();else newRound();});
 $('pause-button').addEventListener('click',()=>game.paused?resumeGame():pauseGame());
+$('archive-button').addEventListener('click',()=>{renderTechniqueArchive($('p1-select').value||'ivan');$('technique-archive').classList.remove('hidden');game.paused=game.started;});
+$('close-archive').addEventListener('click',()=>{$('technique-archive').classList.add('hidden');if(game.started){game.paused=false;lastTick=0;}});
 $('debug').addEventListener('click',()=>{game.debug=!game.debug;$('debug').setAttribute('aria-pressed',String(game.debug));});
 $('shake').addEventListener('click',()=>{game.shake=!game.shake;$('shake').setAttribute('aria-pressed',String(game.shake));$('shake').textContent='SHAKE '+(game.shake?'ON':'OFF');});
 $('flash').addEventListener('click',()=>{game.flash=!game.flash;$('flash').setAttribute('aria-pressed',String(game.flash));$('flash').textContent='FLASH '+(game.flash?'ON':'OFF');});
