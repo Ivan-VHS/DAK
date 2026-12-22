@@ -96,7 +96,7 @@ static void test_software_fallback_renderer(void) {
     uint32_t pixels[640U * 200U];
     HyrSurface surface = {pixels, sizeof(pixels), 640U, 200U, 640U};
     HyrCamera camera = {
-        310 * HYR_Q16_ONE,
+        150 * HYR_Q16_ONE,
         -32 * HYR_Q16_ONE,
         HYR_Q16_ONE
     };
