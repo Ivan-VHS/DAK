@@ -1,6 +1,6 @@
 # Potreby — deterministic combat module
 
-Potreby is a DAK-owned fighting-game module. The playable roster is intentionally limited to **Ivan** and **Mora**. Canonical source location: `projects/potreby/`.
+Potreby is a DAK-owned fighting-game module. Its playable roster contains **exactly 15 independent fighters**. Every fighter inherits the same forty-source combat toolkit with personal mastery ratings, frame data, signature and counterplay. The forty archived source profiles are not selectable slots; there are no pair or duo characters. Canonical source location: `projects/potreby/`.
 
 ## Implemented in this increment
 
@@ -9,7 +9,9 @@ Potreby is a DAK-owned fighting-game module. The playable roster is intentionall
 - Seeded PCG32 random stream included in the deterministic state digest.
 - Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
-- Strict fighter/asset/host manifests and Reaper input/replay policy.
+- Strict fifteen-fighter roster, shared forty-technique arsenal and asset/host manifests.
+- Every one of the fifteen fighters inherits all forty techniques with character-specific mastery.
+- Native roster enumeration (`potreby_fighter_count()` / `potreby_fighter_at()`). The active match still has two simultaneous player slots.
 - CMake install rules and a `.pak` + SHA-256 package target.
 - **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
 
@@ -45,13 +47,13 @@ The procedural director exposes a stable plan digest, but the `.rpl` v1 event fo
 
 ## Assets and Duck integration
 
-The asset manifest declares the two logical sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. No approved Ivan/Mora sprite sources were present, so both entries remain `awaiting_source_art`; no artwork has been fabricated.
+The asset manifest declares exactly 15 fighter sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. The existing portraits remain reference material; all fifteen full-body animation sheets remain `awaiting_fullbody_art` until exported and verified.
 
 The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
 ## Remaining release gates
 
-- Approved Ivan and Mora sprite art, animation frame data, atlas packing, LUT palettes and visual regression.
+- Approved full-body art and animation clips for all 15 fighters, atlas packing, LUT palettes and visual regression.
 - Host animation/camera/audio consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
 - Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
 - Actual Duck shell registrar and playable window host consuming the manifest.
