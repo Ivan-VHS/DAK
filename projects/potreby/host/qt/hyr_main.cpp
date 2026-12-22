@@ -5,6 +5,11 @@
 #include <QApplication>
 #include <QColor>
 #include <QElapsedTimer>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSoundEffect>
+#include <QUrl>
 #include <QFont>
 #include <QImage>
 #include <QKeyEvent>
@@ -14,6 +19,7 @@
 #include <QTimer>
 #include <QWidget>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -81,11 +87,12 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
+        load_voice_effects();
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
         connect(&timer_, &QTimer::timeout, this, [this]() { advance_simulation(); });
-        if (start_timer) timer_.start(16);
+        if (start_timer && !selecting_) timer_.start(16);
     }
 
     bool valid() const noexcept { return error_.isEmpty(); }
@@ -107,6 +114,10 @@ protected:
         if (!valid()) {
             painter.setPen(Qt::white);
             painter.drawText(rect(), Qt::AlignCenter, error_);
+            return;
+        }
+        if (selecting_) {
+            paint_roster_select(painter);
             return;
         }
 
@@ -182,6 +193,44 @@ protected:
 
     void keyPressEvent(QKeyEvent *event) override
     {
+        if (selecting_ && !event->isAutoRepeat()) {
+            if (event->key() == Qt::Key_C) {
+                cpu_opponent_ = !cpu_opponent_;
+                update();
+                event->accept();
+                return;
+            }
+            if (event->key() == Qt::Key_Tab) {
+                const uint8_t next_player = static_cast<uint8_t>(1U - selection_player_);
+                if (!selection_locked_[next_player]) selection_player_ = next_player;
+                update();
+                event->accept();
+                return;
+            }
+            if (event->key() == Qt::Key_A || event->key() == Qt::Key_Left) {
+                cycle_selected_fighter(-1);
+                event->accept();
+                return;
+            }
+            if (event->key() == Qt::Key_D || event->key() == Qt::Key_Right) {
+                cycle_selected_fighter(1);
+                event->accept();
+                return;
+            }
+            if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+                confirm_selected_fighter();
+                event->accept();
+                return;
+            }
+            if (event->key() == Qt::Key_Escape) {
+                selection_player_ = 0U;
+                selection_locked_ = {{false, false}};
+                selected_fighters_ = {{0, 1}};
+                update();
+                event->accept();
+                return;
+            }
+        }
         if (event->key() == Qt::Key_R && !event->isAutoRepeat()) {
             reset_match();
             event->accept();
@@ -283,6 +332,165 @@ private:
             right_aligned ? Qt::AlignRight : Qt::AlignLeft, label.toUpper());
     }
 
+    void paint_roster_select(QPainter &painter)
+    {
+        painter.fillRect(rect(), QColor(QStringLiteral("#0B0D11")));
+        painter.setPen(QColor(QStringLiteral("#F2C94C")));
+        QFont heading = painter.font();
+        heading.setPointSize(24);
+        heading.setBold(true);
+        painter.setFont(heading);
+        painter.drawText(QRectF(24.0, 20.0, static_cast<qreal>(width()) - 48.0, 44.0),
+            Qt::AlignCenter, QStringLiteral("POTREBY  ·  FIGHTER SELECT  ·  15"));
+        QFont small = painter.font();
+        small.setPointSize(10);
+        small.setBold(false);
+        painter.setFont(small);
+        painter.setPen(QColor(QStringLiteral("#AEB8C4")));
+        const QString active = selection_player_ == 0U
+            ? QStringLiteral("PLAYER 1 PICK")
+            : QStringLiteral("PLAYER 2 PICK");
+        painter.drawText(QRectF(24.0, 66.0, static_cast<qreal>(width()) - 48.0, 24.0),
+            Qt::AlignCenter,
+            QStringLiteral("%1     ·     P2: %2")
+                .arg(active, cpu_opponent_ ? QStringLiteral("HOPE YOUR RISE CPU")
+                                           : QStringLiteral("LOCAL HUMAN")));
+        const qreal margin = 34.0;
+        const qreal gap = 10.0;
+        const qreal card_width = (static_cast<qreal>(width()) - 2.0 * margin - 4.0 * gap) / 5.0;
+        const qreal card_height = 100.0;
+        const qreal top = 112.0;
+        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
+            if (fighter == nullptr) continue;
+            const qreal x = margin + static_cast<qreal>(index % 5U) * (card_width + gap);
+            const qreal y = top + static_cast<qreal>(index / 5U) * (card_height + gap);
+            const QRectF card(x, y, card_width, card_height);
+            const QColor accent = QColor::fromRgba(fighter->accent_argb);
+            painter.fillRect(card, QColor(QStringLiteral("#171C24")));
+            painter.setPen(QPen(accent, (selected_fighters_[0] == static_cast<int>(index) ||
+                                          selected_fighters_[1] == static_cast<int>(index)) ? 3.0 : 1.0));
+            painter.drawRect(card);
+            painter.setPen(QColor(QStringLiteral("#F2C94C")));
+            painter.drawText(QRectF(x + 8.0, y + 6.0, card_width - 16.0, 18.0),
+                Qt::AlignLeft | Qt::AlignVCenter,
+                QStringLiteral("%1").arg(static_cast<int>(index + 1U), 2, 10, QLatin1Char('0')));
+            QFont name_font = painter.font();
+            name_font.setPointSize(14);
+            name_font.setBold(true);
+            painter.setFont(name_font);
+            painter.setPen(Qt::white);
+            painter.drawText(QRectF(x + 8.0, y + 28.0, card_width - 16.0, 28.0),
+                Qt::AlignCenter, QString::fromUtf8(fighter->display_name));
+            QFont stat_font = painter.font();
+            stat_font.setPointSize(8);
+            stat_font.setBold(false);
+            painter.setFont(stat_font);
+            painter.setPen(QColor(QStringLiteral("#AEB8C4")));
+            painter.drawText(QRectF(x + 8.0, y + 61.0, card_width - 16.0, 16.0),
+                Qt::AlignCenter,
+                QStringLiteral("HP %1  ·  SPD %2")
+                    .arg(fighter->max_health)
+                    .arg(fighter->walk_speed_px_per_frame));
+            if (selected_fighters_[0] == static_cast<int>(index)) {
+                painter.setPen(QColor(QStringLiteral("#F2C94C")));
+                painter.drawText(QRectF(x + 8.0, y + 80.0, card_width / 2.0 - 8.0, 16.0),
+                    Qt::AlignLeft, QStringLiteral("P1"));
+            }
+            if (selected_fighters_[1] == static_cast<int>(index)) {
+                painter.setPen(QColor(QStringLiteral("#9C8BFF")));
+                painter.drawText(QRectF(x + card_width / 2.0, y + 80.0, card_width / 2.0 - 8.0, 16.0),
+                    Qt::AlignRight, QStringLiteral("P2"));
+            }
+        }
+        QFont footer = painter.font();
+        footer.setPointSize(10);
+        footer.setBold(true);
+        painter.setFont(footer);
+        painter.setPen(QColor(QStringLiteral("#F2C94C")));
+        painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 74.0,
+                                static_cast<qreal>(width()) - 48.0, 22.0),
+            Qt::AlignCenter,
+            QStringLiteral("A / D OR  ← / →  CHOOSE     ·     TAB  SWITCH PLAYER     ·     ENTER  LOCK"));
+        painter.setPen(QColor(QStringLiteral("#AEB8C4")));
+        painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 46.0,
+                                static_cast<qreal>(width()) - 48.0, 20.0),
+            Qt::AlignCenter,
+            QStringLiteral("C  TOGGLE CPU / LOCAL P2     ·     ESC  RESET PICKS"));
+    }
+
+    void cycle_selected_fighter(int direction)
+    {
+        if (selection_locked_[selection_player_]) return;
+        int next = selected_fighters_[selection_player_];
+        const int roster_count = static_cast<int>(potreby_fighter_roster_count());
+        for (int attempt = 0; attempt < roster_count; ++attempt) {
+            next = (next + direction + roster_count) % roster_count;
+            if (selection_player_ == 0U || next != selected_fighters_[0]) break;
+        }
+        selected_fighters_[selection_player_] = next;
+        update();
+    }
+
+    void confirm_selected_fighter()
+    {
+        if (selection_locked_[selection_player_]) return;
+        if (selection_player_ == 0U) {
+            selection_locked_[0] = true;
+            selection_player_ = 1U;
+            if (selected_fighters_[1] == selected_fighters_[0]) {
+                selected_fighters_[1] = (selected_fighters_[1] + 1) %
+                    static_cast<int>(potreby_fighter_roster_count());
+            }
+            update();
+            return;
+        }
+        if (selected_fighters_[1] == selected_fighters_[0]) {
+            cycle_selected_fighter(1);
+            return;
+        }
+        selection_locked_[1] = true;
+        selecting_ = false;
+        reset_match();
+    }
+
+    void load_voice_effects()
+    {
+        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
+            if (fighter == nullptr) continue;
+            QSoundEffect &effect = voice_effects_[index];
+            effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
+                .arg(QString::fromLatin1(fighter->id))));
+            effect.setVolume(0.55);
+        }
+    }
+
+    void play_voice_transition(
+        uint8_t fighter_index,
+        PotrebyFighterState previous,
+        PotrebyFighterState current)
+    {
+        if (fighter_index >= POTREBY_FIGHTER_COUNT || previous == current) return;
+        if (current == POTREBY_STATE_ACTIVE ||
+            current == POTREBY_STATE_HITSTUN ||
+            current == POTREBY_STATE_BLOCKSTUN ||
+            current == POTREBY_STATE_KO) {
+            const char *fighter_id = match_.fighters[fighter_index].definition != nullptr
+                ? match_.fighters[fighter_index].definition->id : nullptr;
+            if (fighter_id == nullptr) return;
+            for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+                const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
+                if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
+                    QSoundEffect &effect = voice_effects_[index];
+                    effect.stop();
+                    effect.play();
+                    return;
+                }
+            }
+        }
+    }
+
     void advance_simulation()
     {
         const qint64 now = clock_.nsecsElapsed();
@@ -357,7 +565,16 @@ private:
                 }
             }
 
+            const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
+                match_.fighters[0].state, match_.fighters[1].state
+            };
             const PotrebyStatus step_status = potreby_match_step(&match_);
+            if (step_status == POTREBY_OK) {
+                for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
+                    play_voice_transition(fighter_index, previous_states[fighter_index],
+                        match_.fighters[fighter_index].state);
+                }
+            }
             if (step_status != POTREBY_OK) {
                 if (step_status != POTREBY_MATCH_FINISHED) {
                     error_ = QString::fromLatin1(potreby_status_name(step_status));
@@ -400,8 +617,18 @@ private:
         input_sequences_[0] = 1U;
         input_sequences_[1] = 1U;
 
+        const PotrebyFighterDefinition *player_one =
+            potreby_fighter_at(static_cast<size_t>(selected_fighters_[0]));
+        const PotrebyFighterDefinition *player_two =
+            potreby_fighter_at(static_cast<size_t>(selected_fighters_[1]));
+        if (player_one == nullptr || player_two == nullptr) {
+            error_ = QStringLiteral("Invalid fighter selection");
+            timer_.stop();
+            update();
+            return;
+        }
         const PotrebyStatus match_status = potreby_match_init_seeded(
-            &match_, "ivan", "mora", static_cast<uint16_t>(stage_width_px),
+            &match_, player_one->id, player_two->id, static_cast<uint16_t>(stage_width_px),
             POTREBY_DEFAULT_ROUND_SECONDS,
             UINT64_C(0x5054524542594859) + world_serial_ + 1U);
         if (match_status != POTREBY_OK) {
@@ -440,6 +667,11 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
+    std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
+    std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
+    std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
+    uint8_t selection_player_ = 0U;
+    bool selecting_ = true;
     bool cpu_opponent_ = true;
     bool paused_ = false;
     uint32_t space_hold_ticks_ = 0U;
