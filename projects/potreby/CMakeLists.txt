@@ -26,6 +26,41 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_potreby_combat INTERFACE -fsanitize=address,undefined)
 endif()
 
+
+# Pinned HopeYouRise v1 CPU sprite presentation leaf plus the Potreby snapshot adapter.
+# The separate HopeYouRise combat world is intentionally not compiled here.
+set(POTREBY_HYR_V1_ROOT "\${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/v1")
+add_library(dak_potreby_hyr_presentation STATIC
+    integration/potreby_hyr_presentation_bridge.c
+    "\${POTREBY_HYR_V1_ROOT}/src/hope_you_rise_presentation.c"
+    include/potreby/hyr_presentation_bridge.h
+    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_combat.h"
+    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_presentation.h"
+)
+target_include_directories(dak_potreby_hyr_presentation PUBLIC
+    \${CMAKE_CURRENT_SOURCE_DIR}/include
+    "\${POTREBY_HYR_V1_ROOT}/include"
+)
+target_link_libraries(dak_potreby_hyr_presentation PUBLIC dak_potreby_combat)
+set_target_properties(dak_potreby_hyr_presentation PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_potreby_hyr_presentation PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_potreby_hyr_presentation PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_potreby_hyr_presentation PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_potreby_hyr_presentation INTERFACE -fsanitize=address,undefined)
+endif()
+
 if(BUILD_TESTING)
     add_executable(dak_potreby_combat_tests tests/test_combat.c)
     target_link_libraries(dak_potreby_combat_tests PRIVATE dak_potreby_combat)
@@ -44,6 +79,30 @@ if(BUILD_TESTING)
         target_link_options(dak_potreby_combat_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-potreby-combat COMMAND dak_potreby_combat_tests)
+
+
+    add_executable(dak_potreby_hyr_presentation_tests tests/test_hyr_presentation_bridge.c)
+    target_link_libraries(dak_potreby_hyr_presentation_tests PRIVATE dak_potreby_hyr_presentation)
+    set_target_properties(dak_potreby_hyr_presentation_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_potreby_hyr_presentation_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_potreby_hyr_presentation_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_potreby_hyr_presentation_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_potreby_hyr_presentation_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-potreby-hyr-presentation COMMAND dak_potreby_hyr_presentation_tests)
+
 
     add_executable(dak_potreby_round_director_tests tests/test_round_director.c)
     target_link_libraries(dak_potreby_round_director_tests PRIVATE dak_potreby_combat)
@@ -75,11 +134,24 @@ add_custom_target(potreby-package
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
+        -DHYR_PRESENTATION_LIBRARY=$<TARGET_FILE:dak_potreby_hyr_presentation>
+        -DHYR_INTEGRATION_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/integration/hope-you-rise.v1.json
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
-    DEPENDS dak_potreby_combat
+    DEPENDS dak_potreby_combat dak_potreby_hyr_presentation
     VERBATIM
 )
-install(TARGETS dak_potreby_combat ARCHIVE DESTINATION lib)
+install(TARGETS dak_potreby_combat dak_potreby_hyr_presentation ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json DESTINATION share/potreby)
+
+install(FILES
+    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_combat.h"
+    "\${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_presentation.h"
+    DESTINATION include/reaper
+)
+install(FILES
+    integration/hope-you-rise.v1.json
+    integration/UPSTREAM.md
+    DESTINATION share/potreby/hope-you-rise
+)
