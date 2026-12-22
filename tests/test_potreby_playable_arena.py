@@ -57,10 +57,17 @@ class PlayableArenaContractTests(unittest.TestCase):
         self.assertIn("techniqueMastery", self.html)
         self.assertIn("40 / 40 TECHNIQUES", self.html)
 
+    def test_unique_fighter_move_data_drives_attack_timing(self) -> None:
+        for token in ("p.fighter.moves?.find(move=>move.kind===kind)",
+                      "startup_frames", "active_frames", "recovery_frames",
+                      "hitstun_frames", "blockstun_frames", "hitstop_frames",
+                      "chip_percent", "pushback_px", "hitbox"):
+            self.assertIn(token, self.html)
+
     def test_gravity_step_is_bounded_and_not_recursive(self) -> None:
         self.assertIn("function advanceVertical(p)", self.html)
         self.assertNotRegex(self.html, re.compile(
-            r"function advanceVertical\\(p\\)\\s*\\{\\s*advanceVertical\\(p\\);"
+            r"function advanceVertical\(p\)\s*\{\s*advanceVertical\(p\);"
         ))
 
     def test_all_nine_arenas_are_available_to_the_host(self) -> None:
