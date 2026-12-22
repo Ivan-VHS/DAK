@@ -1106,9 +1106,9 @@ class Game{
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
-int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--asset-audit"){Game dummy(true);return dummy.assetAudit();}if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
+int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--asset-audit"){Game dummy(true);return dummy.assetAudit();}if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --asset-audit verify installed fighter art lookup\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
   Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;for(auto&f:FIGHTERS)totalHp+=f.hp;if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
   std::cout<<"POTREBY SELF-TEST PASS\n"<<"fighters="<<count<<" arenas="<<ARENAS.size()<<" hp_checksum="<<totalHp<<"\n";
-  std::cout<<"mechanics: 30 fighter signatures and passives, eight 3-choice cells, adaptive CPU, live footwork, range checks, evasion counters, mobile guard, meter and sprite-backed action poses\n";return 0;
+  std::cout<<"mechanics: 30 fighter signatures and passives, eight 3-choice cells, adaptive CPU, live footwork, range checks, evasion counters, mobile guard, meter and portrait and procedural action poses\n";return 0;
  }
  try{Game game;return game.run();}catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}}
