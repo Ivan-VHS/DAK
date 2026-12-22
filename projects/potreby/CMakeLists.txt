@@ -75,6 +75,19 @@ if(POTREBY_FIGHTER_PRESENTATION_SCHEMA_ERROR OR POTREBY_FIGHTER_PRESENTATION_COU
    NOT POTREBY_FIGHTER_PRESENTATION_COUNT EQUAL 15)
     message(FATAL_ERROR "Potreby fighter presentation profile must declare exactly 15 fighters")
 endif()
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json" POTREBY_ASSET_MANIFEST_JSON)
+string(JSON POTREBY_ASSET_PRESENTATION_PROFILE ERROR_VARIABLE POTREBY_ASSET_PROFILE_ERROR
+    GET "${POTREBY_ASSET_MANIFEST_JSON}" presentation_profile)
+string(JSON POTREBY_ASSET_SPRITE_COUNT ERROR_VARIABLE POTREBY_ASSET_SPRITE_ERROR
+    LENGTH "${POTREBY_ASSET_MANIFEST_JSON}" sprites)
+string(JSON POTREBY_ASSET_PALETTE_COUNT ERROR_VARIABLE POTREBY_ASSET_PALETTE_ERROR
+    LENGTH "${POTREBY_ASSET_MANIFEST_JSON}" palettes)
+if(POTREBY_ASSET_PROFILE_ERROR OR POTREBY_ASSET_SPRITE_ERROR OR POTREBY_ASSET_PALETTE_ERROR OR
+   NOT POTREBY_ASSET_PRESENTATION_PROFILE STREQUAL "data/fighter-presentation.v1.json" OR
+   NOT POTREBY_ASSET_SPRITE_COUNT EQUAL 15 OR NOT POTREBY_ASSET_PALETTE_COUNT EQUAL 15)
+    message(FATAL_ERROR "Potreby asset manifest must bind 15 sprite and palette records to the presentation profile")
+endif()
 if(MSVC)
     target_compile_options(dak_potreby_hyr_engine PRIVATE /W4 /sdl)
 else()
@@ -199,6 +212,7 @@ add_custom_target(potreby-package
         -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
+        -DASSET_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/assets.v1.schema.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
@@ -219,7 +233,7 @@ install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
-    assets/audio/voice-bank.v1.json data/fighter-presentation.v1.json
+    assets/audio/voice-bank.v1.json data/fighter-presentation.v1.json schemas/assets.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
