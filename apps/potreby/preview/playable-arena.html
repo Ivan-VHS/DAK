@@ -170,7 +170,7 @@ const palette={
  'harbor-crane':['#111d27','#28414d','#62717a','#e3a94d','#f07852'],
  'underground-ring':['#17151b','#2d2834','#514755','#c66a45','#e6d5bc'],
  'tower-rooftop':['#13172c','#28375e','#57668e','#f3a25d','#e4d7bc'],
- 'neon-dock':['#0b1925','#173d49','#2b6470','#4be1cf','#e5a54d'],
+ 'neon-dock':['#0b1020','#222344','#514071','#d98fbd','#ffe45a'],
  '16-bit-rooftop':['#1b1734','#3a2c67','#715b9c','#f6d35c','#f17c98'],
  'metro-depot':['#131820','#28313d','#4c5964','#d4a65e','#8ab8c5']
 };
@@ -696,6 +696,32 @@ function drawArena(){
  else if(arenaId==='tower-rooftop'){ctx.fillStyle='#121a31';ctx.fillRect(220,34,42,122);ctx.fillStyle=p[3];ctx.fillRect(230,25,22,9);ctx.fillRect(0,150,480,4);}
  else if(arenaId==='16-bit-rooftop'){ctx.fillStyle=p[3];for(let i=0;i<5;i++)ctx.fillRect(50+i*88,68+(i%2)*12,22,22);ctx.fillStyle='#18132d';ctx.fillRect(0,146,480,10);}
  else if(arenaId==='metro-depot'){ctx.fillStyle='#0e151d';ctx.fillRect(0,82,480,77);ctx.strokeStyle=p[3];ctx.lineWidth=2;for(let x=35;x<480;x+=52){ctx.beginPath();ctx.moveTo(x,87);ctx.lineTo(x+20,157);ctx.stroke();}}
+ else if(arenaId==='neon-dock'){
+  // Signature DAK night dojo: torii, lanterns and sakura in the same pixel-art scale.
+  ctx.fillStyle='#171529';ctx.fillRect(0,72,480,87);
+  ctx.fillStyle='#2a2449';ctx.fillRect(24,103,432,54);
+  ctx.fillStyle='#120f20';ctx.fillRect(42,116,396,41);
+  ctx.fillStyle=p[2];ctx.fillRect(88,45,8,120);ctx.fillRect(384,45,8,120);
+  ctx.fillStyle=p[3];ctx.fillRect(67,39,346,9);ctx.fillRect(79,31,322,7);ctx.fillRect(99,53,282,4);
+  ctx.fillStyle=p[4];ctx.fillRect(82,48,316,3);ctx.fillRect(91,56,5,7);ctx.fillRect(384,56,5,7);
+  ctx.fillStyle='#0a0b12';ctx.fillRect(205,77,70,80);
+  ctx.fillStyle=p[4];ctx.fillRect(211,83,58,48);
+  ctx.fillStyle='#11111a';ctx.fillRect(215,87,50,40);
+  ctx.fillStyle=p[4];ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('DAK',240,116);
+  // Warm lanterns frame the ring.
+  [46,426].forEach(x=>{
+   ctx.fillStyle=p[4];ctx.fillRect(x,84,8,17);
+   ctx.fillStyle=p[3];ctx.fillRect(x-2,81,12,3);ctx.fillRect(x-2,101,12,3);
+   ctx.fillStyle='#fff0b8';ctx.globalAlpha=.65;ctx.fillRect(x+2,88,2,8);ctx.globalAlpha=1;
+  });
+  // Cherry-blossom branches stay behind the fighters.
+  [[27,91],[452,89]].forEach(([x,y],index)=>{
+   ctx.fillStyle='#171326';ctx.fillRect(x-3,y+8,6,63);ctx.fillRect(x-22,y+24,42,4);
+   ctx.fillStyle=p[3];
+   [[0,0],[8,-5],[-9,-6],[17,3],[-17,4],[0,10],[10,12],[-10,13]].forEach(([dx,dy])=>ctx.fillRect(x+dx-3,y+dy-3,7,7));
+   ctx.fillStyle=p[4];ctx.fillRect(x+(index?7:-8),y+1,3,3);
+  });
+ }
  else{ctx.fillStyle='#0c1721';ctx.fillRect(25,105,430,52);ctx.strokeStyle=p[3];ctx.lineWidth=2;ctx.strokeRect(42,75,396,82);}
  // The two older visual studies become arena language, not extra roster slots.
  ctx.save();ctx.globalAlpha=.58;
@@ -718,6 +744,22 @@ function drawArena(){
  for(let y=194;y<270;y+=13){ctx.fillStyle='#080b11';ctx.globalAlpha=.5;ctx.fillRect(0,y,480,1);ctx.globalAlpha=1;}
  for(let x=0;x<480;x+=48){ctx.fillStyle='#343642';ctx.fillRect(x,180,1,90);}
  ctx.fillStyle=p[3];ctx.globalAlpha=.2;ctx.fillRect(0,205,480,2);ctx.globalAlpha=1;
+ if(arenaId==='neon-dock'){
+  // Rain sheen and broken vertical reflections under the torii.
+  ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=p[3];
+  for(let x=94;x<400;x+=29)ctx.fillRect(x,182,4,58+(x%3)*12);
+  ctx.fillStyle=p[4];ctx.globalAlpha=.13;
+  for(let x=112;x<390;x+=47)ctx.fillRect(x,190,2,42);
+  ctx.restore();
+  // Frame-seeded petals: deterministic and cheap, not a runtime RNG dependency.
+  ctx.save();ctx.fillStyle=p[3];ctx.globalAlpha=.82;
+  for(let i=0;i<18;i++){
+   const x=(i*71+Math.floor(game.frame*(.12+(i%3)*.035)))%480;
+   const y=(i*29+Math.floor(game.frame*(.08+(i%4)*.02)))%166;
+   ctx.fillRect(x,y,2,2);if(i%4===0)ctx.fillRect(x+2,y+1,2,1);
+  }
+  ctx.restore();
+ }
  ctx.fillStyle='#080a10';ctx.fillRect(0,263,480,7);
 }
 function frameFor(p){
