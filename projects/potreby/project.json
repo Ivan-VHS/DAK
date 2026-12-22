@@ -86,19 +86,26 @@
         64
       ],
       "atlas_grid": [
-        4,
-        4
+        8,
+        8
       ],
-      "frames_per_fighter": 16,
-      "clips": [
-        "idle",
-        "punch",
-        "kick",
-        "guard"
-      ],
+      "frames_per_fighter": 64,
+      "previous_frames_per_fighter": 16,
+      "expansion_multiplier": 4,
+      "total_frames": 960,
+      "clips": {
+        "idle": 8,
+        "walk": 8,
+        "punch": 12,
+        "kick": 12,
+        "guard": 8,
+        "hit": 8,
+        "special": 8
+      },
       "palette_budget_max": 24,
       "index": "assets/assets.v1.json"
-    }
+    },
+    "animation_atlases_generation": "v2"
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
@@ -120,7 +127,8 @@
     "authoritative_tick_source": "Reaper/Potreby 60 Hz simulation",
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
-    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
+    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending",
+    "atlas_clip_contract": "Seven presentation clips, tick durations sourced from assets.v1.json; native X11 frame consumption remains pending."
   },
   "roster_policy": {
     "selectable_fighters": 15,
