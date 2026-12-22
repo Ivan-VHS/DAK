@@ -343,6 +343,11 @@ endif()
 include(CTest)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
+# Use the full pinned Reaper checkout as the canonical HopeYouRise runtime.
+if(TARGET hyr)
+    add_subdirectory(integrations/hope_you_rise)
+endif()
+
 add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
