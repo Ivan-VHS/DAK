@@ -543,6 +543,7 @@ function beginAttack(p,kind,opponent,commandKind=null){
   if(!commandKind&&p.meter<100)return false;
   const cost=commandKind==='signature'?60:100;
   p.meter=Math.max(0,p.meter-cost);
+  spec.meter=0;
   const multiplier=commandKind==='desperation'?1.38:commandKind==='signature'?1.18:1;
   spec.damage=Math.round(spec.damage*multiplier);
   spec.hitstun=Math.round(spec.hitstun*(commandKind==='desperation'?1.25:commandKind==='signature'?1.12:1));
