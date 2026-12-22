@@ -39,9 +39,14 @@ add_library(dak-desktop-core STATIC
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
+    ../foundation/mora_visual_profile.c
+    ../foundation/mora_visual_profile.h
 )
 target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
-target_include_directories(dak-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
+target_include_directories(dak-desktop-core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+)
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
         setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
@@ -152,6 +157,10 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-mora-visual-profile-tests ../native/tests/test_mora_visual_profile.c)
+    target_link_libraries(dak-mora-visual-profile-tests PRIVATE dak-desktop-core)
+    add_test(NAME native-mora-visual-profile COMMAND dak-mora-visual-profile-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
