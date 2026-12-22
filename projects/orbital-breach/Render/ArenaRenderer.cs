@@ -14,6 +14,8 @@ public sealed class ArenaRenderer
     private static readonly Color Lime = new(177, 236, 102, 255);
     private static readonly Color Cyan = new(75, 220, 240, 255);
     private static readonly Color Red = new(255, 75, 93, 255);
+    private static readonly string[] DraftLabels = ["A  PULSE LANCE", "K  TETHER / BOOST", "G  PHASE SHIELD"];
+    private static readonly Color[] DraftColors = [Amber, Lime, Cyan];
 
     private readonly Vector2[] _stars = new Vector2[112];
     private readonly CameraRig _camera = new();
@@ -35,34 +37,28 @@ public sealed class ArenaRenderer
         Raylib.DrawText("SECTOR LOADOUT // 8 ORBIT CELLS // CHOOSE ONE ACTION PER CELL", 48, 71, 16, Muted);
         Raylib.DrawText($"SEED  {seed:X16}", width - 270, 36, 16, Cyan);
 
-        string[] labels = ["A  PULSE LANCE", "K  TETHER / BOOST", "G  PHASE SHIELD"];
-        Color[] colors = [Amber, Lime, Cyan];
-        int cellWidth = (width - 64 - 36) / 4;
-        int cellGap = 12;
-
         for (int cell = 0; cell < SlotPlan.Length; cell++)
         {
-            int column = cell % 4;
-            int row = cell / 4;
-            int x = 32 + column * (cellWidth + cellGap);
-            int y = 128 + row * 255;
+            Rectangle card = GetDraftCellRect(width, height, cell);
+            Raylib.DrawRectangle((int)card.X, (int)card.Y, (int)card.Width, (int)card.Height, Panel);
+            Raylib.DrawRectangleLines((int)card.X, (int)card.Y, (int)card.Width, (int)card.Height,
+                new Color(45, 63, 88, 255));
+            Raylib.DrawText($"ORBIT CELL  {cell + 1:00}", (int)card.X + 15, (int)card.Y + 12, 18, White);
 
-            Raylib.DrawRectangle(x, y, cellWidth, 225, Panel);
-            Raylib.DrawRectangleLines(x, y, cellWidth, 225, new Color(45, 63, 88, 255));
-            Raylib.DrawText($"ORBIT CELL  {cell + 1:00}", x + 15, y + 12, 18, White);
-
-            for (int choice = 0; choice < 3; choice++)
+            for (int choice = 0; choice < DraftLabels.Length; choice++)
             {
-                int optionY = y + 48 + choice * 54;
+                Rectangle option = GetDraftOptionRect(card, choice);
                 bool selected = (int)plan.At(cell) == choice;
-                Color color = colors[choice];
-                Raylib.DrawRectangle(x + 10, optionY, cellWidth - 20, 44,
+                Color color = DraftColors[choice];
+                Raylib.DrawRectangle((int)option.X, (int)option.Y, (int)option.Width, (int)option.Height,
                     selected ? new Color(color.R, color.G, color.B, 62) : new Color(22, 31, 49, 255));
-                Raylib.DrawRectangleLines(x + 10, optionY, cellWidth - 20, 44,
+                Raylib.DrawRectangleLines((int)option.X, (int)option.Y, (int)option.Width, (int)option.Height,
                     selected ? color : new Color(45, 63, 88, 255));
-                Raylib.DrawText(labels[choice], x + 18, optionY + 12, 14, selected ? color : Muted);
+                int labelY = (int)(option.Y + (option.Height - 14f) * 0.5f);
+                Raylib.DrawText(DraftLabels[choice], (int)option.X + 8, labelY, 14, selected ? color : Muted);
                 if (selected)
-                    Raylib.DrawText("OK", x + cellWidth - 38, optionY + 13, 10, White);
+                    Raylib.DrawText("OK", (int)(option.X + option.Width - 34f), (int)(option.Y + (option.Height - 10f) * 0.5f),
+                        10, White);
             }
         }
 
@@ -88,19 +84,13 @@ public sealed class ArenaRenderer
             return true;
         }
 
-        int cellWidth = (width - 64 - 36) / 4;
-        int cellGap = 12;
         for (int cell = 0; cell < SlotPlan.Length; cell++)
         {
-            int column = cell % 4;
-            int row = cell / 4;
-            float x = 32 + column * (cellWidth + cellGap);
-            float y = 128 + row * 255;
-
-            for (int choice = 0; choice < 3; choice++)
+            Rectangle card = GetDraftCellRect(width, height, cell);
+            for (int choice = 0; choice < DraftLabels.Length; choice++)
             {
-                var rect = new Rectangle(x + 10, y + 48 + choice * 54, cellWidth - 20, 44);
-                if (!Raylib.CheckCollisionPointRec(mouse, rect))
+                Rectangle option = GetDraftOptionRect(card, choice);
+                if (!Raylib.CheckCollisionPointRec(mouse, option))
                     continue;
 
                 updated = plan.With(cell, (SlotKind)choice);
@@ -109,6 +99,41 @@ public sealed class ArenaRenderer
         }
 
         return false;
+    }
+
+    private static Rectangle GetDraftCellRect(int width, int height, int cell)
+    {
+        const float columnGap = 14f;
+        const float maximumGridWidth = 1480f;
+        const float minimumCardWidth = 180f;
+        const float headerBottom = 128f;
+
+        float sideMargin = Math.Clamp(width * 0.03f, 24f, 48f);
+        float minimumGridWidth = minimumCardWidth * 4f + columnGap * 3f;
+        float gridWidth = Math.Min(maximumGridWidth, Math.Max(minimumGridWidth, width - sideMargin * 2f));
+        float cardWidth = (gridWidth - columnGap * 3f) / 4f;
+        float cardHeight = Math.Clamp(height * 0.29f, 200f, 244f);
+        float rowGap = Math.Clamp(height * 0.025f, 14f, 24f);
+
+        int column = cell % 4;
+        int row = cell / 4;
+        float gridX = (width - gridWidth) * 0.5f;
+        return new Rectangle(
+            gridX + column * (cardWidth + columnGap),
+            headerBottom + row * (cardHeight + rowGap),
+            cardWidth,
+            cardHeight);
+    }
+
+    private static Rectangle GetDraftOptionRect(Rectangle card, int choice)
+    {
+        float optionHeight = Math.Clamp((card.Height - 66f) / 3f, 40f, 48f);
+        const float optionGap = 6f;
+        return new Rectangle(
+            card.X + 10f,
+            card.Y + 48f + choice * (optionHeight + optionGap),
+            card.Width - 20f,
+            optionHeight);
     }
 
     public void DrawFlight(Simulation simulation, float frameDt, bool buttonHeld)
