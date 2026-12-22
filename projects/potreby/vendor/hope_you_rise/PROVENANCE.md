@@ -4,7 +4,7 @@ This directory contains the HopeYouRise C17 game-runtime, combat-policy and
 sprite-presentation code vendored for Potreby.
 
 - Upstream repository: https://github.com/Ivan-VHS/Reaper
-- Pinned upstream commit: dbb58c87842de138f8ffad817e0806491649899b
+- Pinned upstream commit: 7e9274adf9e640d64cf07c048aad2afc80a6ea84
 - License: Apache-2.0; see \`LICENSE\`.
 
 ## Vendored upstream files
@@ -12,12 +12,15 @@ sprite-presentation code vendored for Potreby.
 - \`hyr/include/hyr/hyr.h\`
 - \`hyr/src/hyr.c\`
 - \`hyr/src/render.c\`
+- \`hyr/include/hyr/audio.h\`
+- \`hyr/src/audio.c\`
+- \`hyr/tests/test_audio.c\`
 - \`include/reaper/hope_you_rise_combat.h\`
 - \`src/hope_you_rise_combat.c\`
 - \`include/reaper/hope_you_rise_presentation.h\`
 - \`src/hope_you_rise_presentation.c\`
 
-The HYR world runtime, software renderer, combat policy and presentation C
+The HYR world runtime, software renderer, real-time audio mixer, combat policy and presentation C
 implementation are vendored from the pinned revision. The presentation header
 contains a Potreby compatibility shim for \`HyrCombatFighterView\`,
 \`HyrFacing\` and \`HYR_COMBAT_MAX_FIGHTERS\`, because the pinned upstream
