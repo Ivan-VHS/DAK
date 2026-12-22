@@ -75,3 +75,9 @@ This is a playable presentation prototype, not the native DAK runtime and not ye
 The browser host validates the complete forty-technique catalogue and each fighter's exact 40/40 inheritance. The in-game archive displays each technique family and the fighter's individual mastery. A bounded event layer connects the inherited systems to attack startup, defense, blocks, confirmed hits, whiffs and passive windows; per-technique cooldowns prevent repeated free procs.
 
 The browser match reads startup/active/recovery frames, damage, hitstun, blockstun, hitstop, chip percentage, pushback and hitbox source geometry from the selected fighter's own `moves` array in `data/fighters.v1.json`. This unifies authored move data between the prototype and project catalogues. The JavaScript tick remains separate from the C17 deterministic core, so actual simulation parity still requires a shared WebAssembly/native adapter and snapshot comparison tests.
+
+### Fighter selection and combat feedback
+
+The setup screen includes a portrait-backed gallery for the exact fifteen fighters, independent P1 and P2/CPU slots and a live arena preview. Match HUD portraits use the source atlas; locally synthesized WebAudio cues can be muted.
+
+The browser host now resolves contact using a two-dimensional intersection between the selected move's authored hitbox and the opponent's hurtbox. Both players' guard intent is prepared before either fighter advances; KO and trade decisions happen after both fighter steps so committed attacks can trade on the same frame. Restart clears the round's hitstop, shake, flash and transient effects.
