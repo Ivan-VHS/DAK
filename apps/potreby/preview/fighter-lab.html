@@ -34,7 +34,7 @@ h1{font-size:clamp(26px,4vw,46px);letter-spacing:-.04em;margin:6px 0 4px;text-tr
 .sprite-field{margin:16px 0 12px;min-height:290px;flex:1;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(180deg,#20232b 0%,#14161b 63%,#292b31 64%,#1b1c21 100%);border:1px solid #41434a}
 .sprite-field:before{content:"";position:absolute;left:4%;right:4%;bottom:20%;height:1px;background:#77756b}
 .sprite-field:after{content:"";position:absolute;bottom:12%;width:170px;height:15px;border-radius:50%;background:#05060888;filter:blur(2px)}
-.sprite{position:relative;z-index:1;width:256px;height:256px;background-repeat:no-repeat;background-size:400% 400%;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 12px 4px #0005)}
+.sprite{position:relative;z-index:1;width:256px;height:256px;background-repeat:no-repeat;background-size:800% 800%;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 12px 4px #0005)}
 .sprite.mirror{transform:scaleX(-1)}
 .clip-label{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#aeb0b7;letter-spacing:.13em;text-transform:uppercase}
 .clip-label strong{color:var(--yellow)}
@@ -56,12 +56,12 @@ kbd{font:inherit;color:var(--yellow);border:1px solid #5b561b;padding:2px 5px}
 <body>
 <header>
  <div><div class="brand">DAK <b>///</b> POTREBY</div><div class="sub">FIGHTER MOTION LAB · 15 PLAYABLE CHARACTERS</div></div>
- <div class="version">SPRITE SET V1 · 60 HZ</div>
+ <div class="version">SPRITE SET V2 · 4× FRAMES · 60 HZ</div>
 </header>
 <main>
  <div class="kicker">CHARACTER ANIMATION PREVIEW</div>
  <h1>Every fighter. Every move. Own silhouette.</h1>
- <p class="intro">Fifteen individual pixel-art atlases. Four separate animation clips per fighter: idle, hand strike, kick and guard.</p>
+ <p class="intro">Fifteen individual pixel-art atlases. Sixty-four frames per fighter across seven clips: idle, walk, punch, kick, guard, hit reaction and signature special.</p>
  <div class="layout">
   <section class="panel roster">
    <div class="panel-title"><strong>SELECT FIGHTER</strong><span id="roster-count">15 / 15</span></div>
@@ -76,10 +76,13 @@ kbd{font:inherit;color:var(--yellow);border:1px solid #5b561b;padding:2px 5px}
    <div class="sprite-field"><div class="sprite" id="sprite" role="img" aria-label="Animated fighter sprite"></div></div>
    <div class="clip-label"><span>ANIMATION <strong id="clip-name">IDLE</strong></span><span>FRAME <strong id="frame-number">01 / 04</strong></span><span><strong id="clip-ticks">9 TICKS</strong></span></div>
    <div class="actions" role="group" aria-label="Preview animation">
-    <button class="action" data-clip="idle" aria-pressed="true">Stand</button>
+    <button class="action" data-clip="idle" aria-pressed="true">Idle</button>
+    <button class="action" data-clip="walk" aria-pressed="false">Walk</button>
     <button class="action" data-clip="punch" aria-pressed="false">Punch</button>
     <button class="action" data-clip="kick" aria-pressed="false">Kick</button>
     <button class="action" data-clip="guard" aria-pressed="false">Guard</button>
+    <button class="action" data-clip="hit" aria-pressed="false">Hit</button>
+    <button class="action" data-clip="special" aria-pressed="false">Special</button>
    </div>
    <div class="detail"><p id="silhouette-note">Yellow sash and split knuckle tape.</p><div class="stats" id="palette-swatches"></div></div>
   </section>
@@ -106,10 +109,10 @@ const swatchesEl=document.getElementById("palette-swatches");
 function updateFrame(){
  if(!selected||!activeClip)return;
  const frame=activeClip.frames[clipFrame];
- const col=frame%4,row=Math.floor(frame/4);
- const percentX=col*100/3,percentY=row*100/3;
+ const col=frame%8,row=Math.floor(frame/8);
+ const percentX=col*100/7,percentY=row*100/7;
  spriteEl.style.backgroundPosition=percentX+"% "+percentY+"%";
- frameEl.textContent=String(clipFrame+1).padStart(2,"0")+" / 04";
+ frameEl.textContent=String(clipFrame+1).padStart(2,"0")+" / "+String(activeClip.frames.length).padStart(2,"0");
  ticksEl.textContent=activeClip.ticks[clipFrame]+" TICKS";
 }
 function stopLoop(){if(raf)cancelAnimationFrame(raf);raf=0;lastStamp=0;clipElapsed=0;}
@@ -176,7 +179,7 @@ async function boot(){
   fighters=rosterData.fighters;assets=assetData.sprites;
   if(fighters.length!==15||assets.length!==15)throw new Error("The sprite lab expects exactly fifteen fighters and atlases.");
   buildRoster();
-  document.getElementById("roster-count").textContent=fighters.length+" / "+assets.length;
+  document.getElementById("roster-count").textContent=fighters.length+" FIGHTERS · "+assets.reduce((sum,item)=>sum+item.frame.frame_count,0)+" FRAMES";
   selectFighter("ivan");
  }catch(error){
   grid.innerHTML='<p class="note">'+error.message+'</p>';
