@@ -239,7 +239,7 @@ private:
     QString locate_music_file() const
     {
         const QString relative_path =
-            QStringLiteral("assets/music/pixel_showdown_remastered.mp3");
+            QStringLiteral("assets/music/pixel_showdown_remastered.wav");
         const QStringList candidates = {
             QDir(QCoreApplication::applicationDirPath()).filePath(relative_path),
             QDir(QCoreApplication::applicationDirPath()).filePath(
