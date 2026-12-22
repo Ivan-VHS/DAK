@@ -20,20 +20,7 @@
   },
   "roster": [
     "ivan",
-    "mora",
-    "kurt",
-    "vita",
-    "r01",
-    "blop",
-    "shadow",
-    "skech",
-    "vera",
-    "leya",
-    "marta",
-    "nika",
-    "boris",
-    "max",
-    "shcherbaty"
+    "mora"
   ],
   "stage_count": 9,
   "canonical_runtime": {
@@ -45,13 +32,15 @@
   "host_prototype": {
     "language": "C++20",
     "backend": "X11",
-    "mode": "deterministic C17 combat module; native 30-fighter C++20/X11 host tracked in unpacked-source-v0.5.0",
-    "entrypoint": "source/main.cpp",
+    "mode": "separate 30-fighter eight-cell C++20/X11 local fighting host; not yet authoritative Reaper runtime",
+    "entrypoint": "unpacked-source-v0.5.0/source/main.cpp",
     "build_target": "potreby",
     "dependencies": [
       "X11",
       "libpng"
-    ]
+    ],
+    "version": "0.7.0",
+    "integration_status": "standalone playable host; Reaper authority adapter pending"
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
@@ -61,8 +50,8 @@
     "final_sprite_assets_claimed": false
   },
   "artwork": {
-    "portrait_atlas": "assets/fighters/fighters_atlas.png",
-    "portrait_index": "assets/fighters/fighter-art-index.json",
+    "portrait_atlas": "unpacked-source-v0.5.0/assets/fighters/fighters_atlas.png",
+    "portrait_index": "unpacked-source-v0.5.0/assets/fighters/fighter-art-index.json",
     "portrait_count": 14,
     "tile_size": [
       64,
@@ -75,17 +64,18 @@
     "procedural_fighter_portraits": [
       "shcherbaty"
     ],
-    "playable_fighters": 15
+    "playable_fighters": 2
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
     "art_sources": 8,
-    "named_fighters": 15,
+    "named_fighters": 2,
     "arenas": 9,
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
-    "original_additions": 1
+    "original_additions": 1,
+    "playable_fighters": 2
   },
   "animation_runtime": {
     "contract": "dak.game-animation-runtime/v1",
@@ -97,5 +87,17 @@
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
     "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
+  },
+  "native_host": {
+    "version": "0.7.0",
+    "source": "unpacked-source-v0.5.0/",
+    "runtime": "C++20/X11",
+    "playable_fighters": 30,
+    "arenas": 9,
+    "shipped_portraits": 14,
+    "shipped_full_body_sprites": 0,
+    "full_body_art_status": "missing_from_repository",
+    "rendering_fallback": "procedural",
+    "production_status": "blocked_pending_release_gates"
   }
 }
