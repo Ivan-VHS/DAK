@@ -15,6 +15,19 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 - A native C17 validator for the measured numeric render profile, with regression coverage.
 - CI checks for Reaper's reference runtime and VM, JSON profile data and native C17 tests.
 
+## Helios / Industar optical arena add-on
+
+The optional authoring pack adds **15 new stage concepts** and **9 lens profiles** inspired by the characteristic rendering vocabulary of Soviet Helios and Industar optics. It is adapted to the existing two-fighter Potreby identity rather than importing the source pack's placeholder fighter names:
+
+- **AXIS-7** uses the source's angular, compressed and high-impact attack language, expressed through mineral-plate shear, sharp center highlights and restrained amber edge bloom.
+- **LOOM-3** uses the source's curved, refractive and ribbon-like language, expressed through loop snaps, prism refraction and controlled peripheral swirl.
+- Helios-style swirl/bokeh is restricted to distant background and selected atmosphere layers. Fighters, collision/debug geometry, projectiles, stage floor contact and HUD remain crisp nearest-neighbor pixels.
+- The add-on is for **offline local 1×1 play**. It adds no matchmaking, server, online dependency, or system-wide audio module. The existing nine arena definitions and authoritative fighter/combat data are unchanged.
+
+The complete source bundle is published at `releases/Potreby_Helios_Industar_Adaptation_v1.zip`. Extract it at the repository root to place `data/optical-arenas.v1.json`, the RPR authoring resource, the Russian integration note, strict JSON schema, and regression test into their canonical locations. The pack has dedicated regression tests in `tests/test_potreby_optical_pack.py`; `SHA256SUMS.json` inside the bundle records hashes for its contents.
+
+**Integration boundary:** these are stage concepts, lens/material prompts and authoring metadata—not 15 shipped raster backgrounds or a running lens shader. `renderer_status` remains `not-integrated`; optical emulation remains disabled until the renderer, nearest-neighbor pipeline and golden-frame visual tests are qualified.
+
 ## Verification
 
 ```sh
@@ -36,4 +49,4 @@ Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 
 ## Delivery boundary
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create raster sprite atlases, arenas, animation frames, a HUD renderer, hitboxes, move data or a playable match. The two original vector creature sources are present, but the renderer and atlas pipeline are still not integrated. Pixel-level checks, atlas import/build, golden frames, visual diffs and real-match qualification remain later stages.
+DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create raster sprite atlases, final arena backgrounds, animation frames, a HUD renderer, or a running lens shader. The optical add-on is authoring-ready and regression-checked, but runtime rendering remains a separate integration gate.
