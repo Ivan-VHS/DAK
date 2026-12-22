@@ -22,6 +22,8 @@ class PotrebyHostReleaseContractTests(unittest.TestCase):
         cls.cmake = (HOST / "CMakeLists.txt").read_text(encoding="utf-8")
         cls.source = (HOST / "source" / "main.cpp").read_text(encoding="utf-8")
         cls.readme = (HOST / "README.md").read_text(encoding="utf-8")
+        cls.module_project = read_json(ROOT / "projects" / "potreby" / "project.json")
+        cls.game_manifest = read_json(ROOT / "projects" / "potreby" / "potreby.game.v1.json")
 
     def test_host_version_is_one_contract(self) -> None:
         cmake_version = re.search(r"project\(Potreby VERSION ([0-9]+\.[0-9]+\.[0-9]+)", self.cmake)
@@ -35,6 +37,17 @@ class PotrebyHostReleaseContractTests(unittest.TestCase):
         self.assertEqual(cmake_version.group(1), expected)
         self.assertEqual(source_version.group(1), expected)
         self.assertEqual(window_version.group(1), expected)
+
+    def test_dak_manifest_separates_native_host_from_two_fighter_core(self) -> None:
+        self.assertEqual(self.module_project["product"], "DAK")
+        self.assertEqual(self.module_project["roster"], ["ivan", "mora"])
+        self.assertEqual(self.module_project["native_host"]["version"], self.project["version"])
+        self.assertEqual(self.module_project["native_host"]["playable_fighters"], 30)
+        self.assertEqual(self.game_manifest["gameplay"]["fighters"], [
+            fighter["display_name_en"] for fighter in self.roster["fighters"]
+        ])
+        self.assertEqual(self.game_manifest["release_readiness"]["status"], "blocked")
+        self.assertEqual(self.game_manifest["dak"]["app_manifest"], "os/app.manifest.v1.json")
 
     def test_all_thirty_stable_fighter_ids_are_represented(self) -> None:
         fighters = self.roster["fighters"]
