@@ -8,24 +8,26 @@
 class NativeMoraTheme final : public QObject {
     Q_OBJECT
 
-    Q_PROPERTY(QColor canvas READ canvas CONSTANT)
-    Q_PROPERTY(QColor page READ page CONSTANT)
-    Q_PROPERTY(QColor surface READ surface CONSTANT)
-    Q_PROPERTY(QColor elevated READ elevated CONSTANT)
-    Q_PROPERTY(QColor raised READ raised CONSTANT)
-    Q_PROPERTY(QColor text READ text CONSTANT)
-    Q_PROPERTY(QColor secondary READ secondary CONSTANT)
-    Q_PROPERTY(QColor muted READ muted CONSTANT)
-    Q_PROPERTY(QColor border READ border CONSTANT)
-    Q_PROPERTY(QColor accent READ accent CONSTANT)
-    Q_PROPERTY(QColor accentStrong READ accentStrong CONSTANT)
-    Q_PROPERTY(QColor accentHover READ accentHover CONSTANT)
-    Q_PROPERTY(QColor selection READ selection CONSTANT)
-    Q_PROPERTY(QColor focus READ focus CONSTANT)
-    Q_PROPERTY(QColor success READ success CONSTANT)
-    Q_PROPERTY(QColor warning READ warning CONSTANT)
-    Q_PROPERTY(QColor danger READ danger CONSTANT)
-    Q_PROPERTY(QColor info READ info CONSTANT)
+    Q_PROPERTY(bool darkMode READ darkMode WRITE setDarkMode NOTIFY themeChanged)
+
+    Q_PROPERTY(QColor canvas READ canvas NOTIFY themeChanged)
+    Q_PROPERTY(QColor page READ page NOTIFY themeChanged)
+    Q_PROPERTY(QColor surface READ surface NOTIFY themeChanged)
+    Q_PROPERTY(QColor elevated READ elevated NOTIFY themeChanged)
+    Q_PROPERTY(QColor raised READ raised NOTIFY themeChanged)
+    Q_PROPERTY(QColor text READ text NOTIFY themeChanged)
+    Q_PROPERTY(QColor secondary READ secondary NOTIFY themeChanged)
+    Q_PROPERTY(QColor muted READ muted NOTIFY themeChanged)
+    Q_PROPERTY(QColor border READ border NOTIFY themeChanged)
+    Q_PROPERTY(QColor accent READ accent NOTIFY themeChanged)
+    Q_PROPERTY(QColor accentStrong READ accentStrong NOTIFY themeChanged)
+    Q_PROPERTY(QColor accentHover READ accentHover NOTIFY themeChanged)
+    Q_PROPERTY(QColor selection READ selection NOTIFY themeChanged)
+    Q_PROPERTY(QColor focus READ focus NOTIFY themeChanged)
+    Q_PROPERTY(QColor success READ success NOTIFY themeChanged)
+    Q_PROPERTY(QColor warning READ warning NOTIFY themeChanged)
+    Q_PROPERTY(QColor danger READ danger NOTIFY themeChanged)
+    Q_PROPERTY(QColor info READ info NOTIFY themeChanged)
 
     Q_PROPERTY(int minimumTargetPx READ minimumTargetPx CONSTANT)
     Q_PROPERTY(int topBarHeightPx READ topBarHeightPx CONSTANT)
@@ -46,6 +48,8 @@ class NativeMoraTheme final : public QObject {
 
 public:
     explicit NativeMoraTheme(QObject *parent = nullptr);
+    bool darkMode() const;
+    void setDarkMode(bool dark);
 
     QColor canvas() const;
     QColor page() const;
@@ -82,6 +86,9 @@ public:
     int reducedMotionMs() const;
     qreal topHighlightOpacity() const;
     qreal shadowOpacity() const;
+
+signals:
+    void themeChanged();
 
 private:
     static QColor toColor(uint32_t rgb);
