@@ -3,8 +3,9 @@
 - Канонический selectable roster содержит ровно 15 самостоятельных бойцов; отдельные исходные профили не создают игровых слотов.
 - Каждый из 15 наследует все 40 общих боевых систем с индивидуальными mastery weights.
 - `POTREBY_ROSTER_COUNT=15` обозначает размер ростера, `POTREBY_FIGHTER_COUNT=2` — число одновременных участников боя.
-- Созданы 15 индивидуальных прозрачных SVG-атласов 256×256, каждый содержит 16 кадров 64×64: idle, punch, kick, guard.
-- В `assets.v1.json` зарегистрированы уникальные позы/стили, палитры, pivot и tick-duration для каждого клипа.
+- Обновлены 15 индивидуальных SVG-атласов до 512×512, по 64 кадра 64×64 на бойца — в четыре раза больше прежних 16; суммарно 960 кадров.
+- На каждом бойце семь клипов: idle (8), walk (8), punch (12), kick (12), guard (8), hit reaction (8), signature special (8).
+- В `assets.v1.json` зарегистрированы индивидуальные стили, палитры, pivot, frame IDs и tick-duration всех семи клипов; лаборатория предпросмотра обновлена.
 - Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
 - `data/arsenal.v1.json` фиксирует сорок источников наработок; каждый боец получает полный набор без пар, дуо и partner-полей.
 - C17 registry перечисляет все 15 ID через `potreby_fighter_count()` и `potreby_fighter_at()`.
@@ -23,7 +24,7 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Native host: C++20/X11 tactical presentation and input; shared DAK animation C ABI, a C++20 host adapter and a backend-neutral sprite packet builder are present.
 - The adapter can expand a composed animation pose into renderer draw records. The packet builder resolves atlas/page metadata, texture-array layers, UVs, sampler/alpha compatibility, stable sorting and batches, plus a resident fallback for streaming misses.
 - The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
-- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, complete fighter atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
+- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, native playback of the 64-frame atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
 
 ## Shared animation runtime increment
 
