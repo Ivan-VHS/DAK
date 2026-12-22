@@ -28,6 +28,10 @@ on:
       - "include/dak/game/visual_contract.h"
       - "tests/test_game_visual_contract.c"
       - "tests/test_potreby_visual_profile.py"
+      - "tests/test_potreby_playable_arena.py"
+      - "tests/test_potreby_playable_arena_browser.py"
+      - "projects/potreby/data/**"
+      - "projects/potreby/assets/**"
       - "CMakeLists.txt"
       - ".github/workflows/dak-potreby-visual-standard.yml"
   workflow_dispatch:
