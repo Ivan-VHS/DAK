@@ -20,9 +20,8 @@
 #include <QPen>
 #include <QSet>
 #include <QTimer>
-#include <QWidget>
 #include <QRandomGenerator>
-#include <QUrl>
+#include <QWidget>
 
 #include <array>
 #include <cstddef>
