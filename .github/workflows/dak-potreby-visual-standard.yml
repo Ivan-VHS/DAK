@@ -48,6 +48,10 @@ jobs:
         run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
       - name: Validate Potreby profile and roster
         run: python -m unittest tests.test_potreby_visual_profile -v
+      - name: Check arcade showcase and local assets
+        run: |
+          python -m unittest tests.test_potreby_preview -v
+          node --check apps/potreby/preview/preview.js
       - name: Check Reaper source and tests
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
