@@ -88,6 +88,8 @@ set_target_properties(dak_capability_ledger PROPERTIES
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
     foundation/mora_theme_contract.h
+    foundation/mora_visual_profile.c
+    foundation/mora_visual_profile.h
 )
 target_include_directories(dak_mora_theme_contract PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
