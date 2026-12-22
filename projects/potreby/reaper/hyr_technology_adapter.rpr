@@ -42,3 +42,34 @@ export craft potreby_hyr_step_valid(step_index, previous_step, has_previous) {
     when has_previous and step_index <= previous_step { yield false }
     yield true
 }
+
+export make POTREBY_HYR_ENGINE_MODULES := [
+    "world.identity",
+    "entity.lifecycle",
+    "simulation.fixed_tick",
+    "physics.aabb_pairs",
+    "world.state_hash",
+    "render.software_argb8888",
+    "render.sprite_atlas_argb8888",
+    "animation.tick_clip_player"
+]
+export make POTREBY_HYR_ENGINE_MAX_SUBSTEPS := 64
+export make POTREBY_HYR_ENGINE_MAX_BACKLOG_TICKS := 64
+export make POTREBY_HYR_ENGINE_MAX_FRAME_DELTA_NS := 250000000
+
+export craft potreby_hyr_engine_profile_valid(tick_rate_hz, max_substeps, max_backlog_ticks, max_frame_delta_ns) {
+    yield tick_rate_hz == POTREBY_HYR_TICK_RATE_HZ and
+        potreby_hyr_integer_between(max_substeps, 1, POTREBY_HYR_ENGINE_MAX_SUBSTEPS) and
+        potreby_hyr_integer_between(max_backlog_ticks, 1, POTREBY_HYR_ENGINE_MAX_BACKLOG_TICKS) and
+        potreby_hyr_integer_between(max_frame_delta_ns, 1, POTREBY_HYR_ENGINE_MAX_FRAME_DELTA_NS)
+}
+
+export craft potreby_hyr_engine_modules_valid(modules) {
+    when kind(modules) != "list" or size(modules) != size(POTREBY_HYR_ENGINE_MODULES) { yield false }
+    vary index := 0
+    each module in modules {
+        when module != POTREBY_HYR_ENGINE_MODULES[index] { yield false }
+        change index := index + 1
+    }
+    yield true
+}
