@@ -16,6 +16,7 @@ get_filename_component(POTREBY_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 if(NOT EXISTS "${POTREBY_ROOT}/assets/fighters")
     message(FATAL_ERROR "Missing Potreby fighter sprite atlas directory")
 endif()
+file(COPY "${ASSET_MANIFEST}" DESTINATION "${STAGING_DIR}/assets")
 file(COPY "${POTREBY_ROOT}/assets/fighters/" DESTINATION "${STAGING_DIR}/assets/fighters")
 set(package_file "${OUTPUT_DIR}/Potreby-v1.pak")
 execute_process(
