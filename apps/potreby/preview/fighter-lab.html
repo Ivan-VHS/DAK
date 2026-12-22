@@ -129,7 +129,7 @@ function playClip(name){
  }
 }
 function animate(stamp){
- if(!selected||!activeClip)return;
+ if(!selected||!activeClip||reducedMotion){raf=0;return;}
  if(!lastStamp)lastStamp=stamp;
  const elapsed=Math.min(100,stamp-lastStamp);lastStamp=stamp;clipElapsed+=elapsed;
  const duration=activeClip.ticks[clipFrame]*1000/60;
