@@ -150,10 +150,11 @@ static void draw_boot_screen(void)
         uint64_t x;
         const uint32_t gradient_step = (uint32_t)((y * UINT64_C(100)) /
                                                   (fb->height - UINT64_C(1)));
+        const uint32_t row_color = dak_mora_visual_blend(
+            theme->canvas, theme->page, (uint8_t)gradient_step
+        );
         for (x = 0U; x < fb->width; ++x) {
-            uint32_t color = dak_mora_visual_blend(
-                theme->canvas, theme->page, (uint8_t)gradient_step
-            );
+            uint32_t color = row_color;
 
             if (y < stripe_height) {
                 color = theme->accent_strong;
