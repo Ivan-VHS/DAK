@@ -180,7 +180,7 @@ class PlayableArenaContractTests(unittest.TestCase):
             "factory-yard", "night-bridge", "arcade-hall", "harbor-crane",
             "underground-ring", "tower-rooftop", "neon-dock", "16-bit-rooftop",
             "metro-depot", "gantry crane", "fight-club ring", "signature night dojo",
-            "underground tube tunnel", "sakura branches", "water tower",
+            "underground tube tunnel", "sakura and wet stone", "water tower",
         ):
             self.assertIn(token, renderer)
 
