@@ -85,6 +85,33 @@ class PlayableArenaContractTests(unittest.TestCase):
         for sprite in self.assets["sprites"]:
             self.assertTrue((ROOT / "projects" / "potreby" / "assets" / sprite["atlas"]).is_file())
 
+    def test_match_uses_authored_two_dimensional_hit_and_hurt_boxes(self) -> None:
+        self.assertIn("function worldCombatRect", self.html)
+        self.assertIn("function rectanglesOverlap", self.html)
+        self.assertIn("function attackIntersects", self.html)
+        self.assertIn("attackIntersects(p,opponent,a)", self.html)
+        self.assertIn("p.fighter.hurtbox", self.html)
+        self.assertIn("attack.hitbox", self.html)
+        self.assertIn("function prepareGuard", self.html)
+        self.assertIn("prepareGuard(game.players[0],input1);prepareGuard(game.players[1],input2);", self.html)
+
+    def test_trade_round_restart_and_fighter_select_gallery_are_wired(self) -> None:
+        self.assertIn("playerOneDown&&playerTwoDown?-1:playerOneDown?1:0", self.html)
+        self.assertIn("function restartRound()", self.html)
+        self.assertIn("game.hitstop=0;game.shakeFrames=0;game.superFlash=0", self.html)
+        self.assertIn("function populateRosterPicker()", self.html)
+        self.assertIn('id="roster-picker"', self.html)
+        self.assertIn('id="pick-p1"', self.html)
+        self.assertIn('id="pick-p2"', self.html)
+
+    def test_fighter_portraits_and_local_synth_audio_are_available(self) -> None:
+        self.assertIn('id="p1-portrait"', self.html)
+        self.assertIn('id="p2-portrait"', self.html)
+        self.assertIn("function setHudPortrait", self.html)
+        self.assertIn("function playSfx", self.html)
+        self.assertIn("window.AudioContext", self.html)
+        self.assertIn('id="sound-button"', self.html)
+
     def test_playable_match_contract_is_present(self) -> None:
         for feature in (
             "1000/60",
