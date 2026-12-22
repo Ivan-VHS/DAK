@@ -99,7 +99,7 @@ if(DAK_ARCADE1B_BUILD_APPS)
         target_compile_features(${target} PRIVATE cxx_std_17)
         target_compile_definitions(${target} PRIVATE
             DAK_ARCADE1B_GAME_KIND=${game_kind}
-            "DAK_ARCADE1B_GAME_NAME=\\\"${game_title}\\\""
+            "DAK_ARCADE1B_GAME_NAME=\"${game_title}\""
         )
         if(MSVC)
             target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
