@@ -360,9 +360,11 @@ function beginAttack(p,kind,opponent){
  const specs={light:{startup:5,active:2,recovery:11,damage:53,range:62,clip:'punch',meter:8},
   heavy:{startup:9,active:3,recovery:22,damage:101,range:78,clip:'kick',meter:12},
   special:{startup:15,active:4,recovery:30,damage:159,range:118,clip:'special',meter:-100}};
- const spec=specs[kind];if(kind==='special'&&p.meter<100)return;
+ const spec={...specs[kind]};if(kind==='special'&&p.meter<100)return;
  if(kind==='special')p.meter=0;
- p.attack={kind,age:0,hit:false,...spec};p.action=spec.clip;p.animAge=0;p.guarding=false;
+ const attack={kind,age:0,hit:false,blockstun:kind==='light'?10:kind==='heavy'?14:18,...spec};
+ if(opponent)applyAttackTechniqueModifiers(p,opponent,attack);
+ p.attack=attack;p.action=spec.clip;p.animAge=0;p.guarding=false;p.guardAge=999;
 }
 function advanceVertical(p){
  if(p.onGround)return;
@@ -375,7 +377,7 @@ function tickPlayer(p,input,opponent){
  p.facing=opponent.x>=p.x?1:-1;
  if(p.comboTimer>0){p.comboTimer--;if(!p.comboTimer)p.combo=0;}
  if(p.flash>0)p.flash--;
- p.vx=0;
+ tickTechniqueState(p);p.vx=0;
  if(game.roundWinner>=0)return;
  if(p.stun>0){p.stun--;p.action='hit';p.animAge++;advanceVertical(p);return;}
  if(p.attack){
@@ -384,34 +386,59 @@ function tickPlayer(p,input,opponent){
    const distance=Math.abs(opponent.x-p.x),height=Math.abs(p.y-opponent.y);
    if(distance<=a.range&&height<36)resolveHit(p,opponent,a);
   }
-  if(a.age>=a.startup+a.active+a.recovery){p.attack=null;p.action='idle';p.animAge=0;}
+  if(a.age>=a.startup+a.active+a.recovery){const whiff=!a.hit;p.attack=null;if(whiff)applyWhiffTechniqueEffects(p);if(p.action!=='guard'){p.action='idle';p.animAge=0;}}
   advanceVertical(p);return;
  }
  p.guarding=!!input.guard;
- if(p.guarding){p.action='guard';p.animAge++;advanceVertical(p);return;}
- if(input.special){beginAttack(p,'special');return;}
- if(input.heavy){beginAttack(p,'heavy');return;}
- if(input.light){beginAttack(p,'light');return;}
+ if(p.guarding){if(p.guardAge>8)p.guardAge=0;p.action='guard';p.animAge++;advanceVertical(p);return;}
+ else p.guardAge=999;
+ if(input.special){beginAttack(p,'special',opponent);return;}
+ if(input.heavy){beginAttack(p,'heavy',opponent);return;}
+ if(input.light){beginAttack(p,'light',opponent);return;}
  if(input.jump&&p.onGround){p.vy=-6.8;p.onGround=false;}
  if(input.left!==input.right)p.vx=(input.right?1:-1)*p.walkSpeed;
- if(p.vx!==0){p.x+=p.vx;p.action='walk';p.animAge++;}
+ if(p.vx!==0){p.x+=p.vx*(p.rushFrames>0?1.12:1);p.lastMoveFrame=game.frame;p.action='walk';p.animAge++;}
  else{p.action='idle';p.animAge++;}
- if(!p.onGround){p.y+=p.vy;p.vy+=.36;if(p.y>=0){p.y=0;p.vy=0;p.onGround=true;}}
+ tickPassiveTechniqueEffects(p);
+ advanceVertical(p);
 }
 function resolveHit(attacker,defender,attack){
  attack.hit=true;
- const blocked=defender.guarding&&defender.facing===-attacker.facing;
+ let blocked=defender.guarding&&defender.facing===-attacker.facing;
  let damage=attack.damage*(attacker.fighter.signature_priority?(.92+attacker.fighter.signature_priority/1000):1);
  if(attacker.combo>1)damage*=Math.max(.5,1-.1*(attacker.combo-1));
- damage=Math.round(damage);
- if(blocked){damage=Math.max(1,Math.round(damage*.1));defender.action='guard';defender.stun=10;game.message='BLOCK';game.messageFrames=20;}
- else{defender.health=Math.max(0,defender.health-damage);defender.stun=attack.kind==='light'?16:attack.kind==='heavy'?24:32;defender.action='hit';defender.animAge=0;defender.combo=0;attacker.combo++;attacker.comboTimer=48;attacker.meter=clamp(attacker.meter+attack.meter,0,100);defender.flash=3;game.message=attacker.combo>1?attacker.combo+' HIT COMBO':'HIT CONFIRMED';game.messageFrames=34;}
- if(blocked)attacker.meter=clamp(attacker.meter+4,0,100);
- game.effects.push({x:(attacker.x+defender.x)/2,y:204-Math.abs(defender.y),life:13,max:13,color:blocked?'#b9a7ff':attack.kind==='special'?'#ffe45a':'#f4f6f9',big:attack.kind==='special'});
- game.hitstop=attack.kind==='special'?7:attack.kind==='heavy'?5:3;
+ const defense=applyDefenseTechniqueModifiers(defender,attacker,attack,blocked,Math.round(damage));
+ blocked=defense.blocked;damage=defense.damage;
+ if(blocked){
+  applyBlockedTechniqueEffects(defender,attacker,attack);
+  const chipPercent=clamp(10+(attacker.guardTax||0),0,15);
+  damage=Math.max(1,Math.round(attack.damage*chipPercent/100));
+  defender.action='guard';defender.stun=attack.blockstun||10;defender.meter=clamp(defender.meter+2,0,100);
+  game.message='BLOCK';game.messageFrames=20;
+  if(defense.reflect>0)attacker.health=Math.max(0,attacker.health-defense.reflect);
+ }else{
+  damage=Math.max(1,Math.round(damage));
+  defender.health=Math.max(0,defender.health-damage);defender.firstHitTaken=true;
+  defender.stun=attack.kind==='light'?16:attack.kind==='heavy'?24:32;
+  defender.action='hit';defender.animAge=0;defender.combo=0;
+  attacker.combo++;attacker.comboTimer=48;attacker.meter=clamp(attacker.meter+attack.meter,0,100);
+  defender.flash=3;applyHitTechniqueEffects(attacker,defender,attack);
+  game.message=attacker.combo>1?attacker.combo+' HIT COMBO':'HIT CONFIRMED';game.messageFrames=34;
+ }
+ if(blocked){
+  attacker.meter=clamp(attacker.meter+4,0,100);
+  if(defender.pendingReflect>0){attacker.health=Math.max(0,attacker.health-defender.pendingReflect);defender.pendingReflect=0;}
+ }else if(defense.reflect>0){
+  attacker.health=Math.max(0,attacker.health-defense.reflect);
+ }
+ if(attacker.health<=0)endRound(defender.index);
+ if(!blocked)attacker.guardTax=0;
+ const impactX=(attacker.x+defender.x)/2,impactY=204-Math.abs(defender.y);
+ game.effects.push({x:impactX,y:impactY,life:13,max:13,color:blocked?'#b9a7ff':attack.kind==='special'?'#ffe45a':'#f4f6f9',big:attack.kind==='special'});
+ game.hitstop=clamp((attack.kind==='special'?7:attack.kind==='heavy'?5:3)+(attack.hitstopBonus||0),2,10);
  if(game.shake){game.shakeFrames=attack.kind==='special'?9:5;game.shakePower=attack.kind==='special'?3:1.6;}
- if(attack.kind==='special'&&game.flash){game.superFlash=4;}
- if(defender.health<=0){endRound(attacker.index);}
+ if(attack.kind==='special'&&game.flash)game.superFlash=4;
+ if(defender.health<=0)endRound(attacker.index);
  updateHud();
 }
 function endRound(winner){
@@ -441,6 +468,12 @@ function tick(){
   const a=game.players[0].health,b=game.players[1].health;
   endRound(a===b?-1:a>b?0:1);
  }
+ game.effects.forEach(effect=>{
+  if(effect.trap&&effect.life===18&&game.players.length===2){
+   const target=game.players[effect.owner===0?1:0];
+   if(Math.abs(target.x-effect.x)<20){target.health=Math.max(0,target.health-4);effect.life=0;game.message='TRAP TRIGGERED';game.messageFrames=22;if(target.health===0)endRound(effect.owner);}
+  }
+ });
  game.effects=game.effects.filter(e=>{e.life--;return e.life>0;});
  if(game.shakeFrames>0)game.shakeFrames--;
  if(game.superFlash>0)game.superFlash--;
