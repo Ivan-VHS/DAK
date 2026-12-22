@@ -82,16 +82,25 @@ The current translation remains conservative:
 - Ability maps to the existing Special move.
 - No stamina meter or hidden gameplay resource is added.
 
-## Offline and host boundary
 
-The player remains completely offline. No server, matchmaking, network rollback, remote AI, network service, privileged device access, window creation, filesystem loading or GPU submission is performed by the HYR runtime library. The DAK host owns input acquisition, surface/window lifecycle, resource decoding, actual presentation and packaging.
+## Offline and native host
+
+Potreby remains fully offline. The HYR runtime itself performs no network, matchmaking, remote-AI, privileged-device, filesystem or GPU submission operations. The Qt host owns keyboard input, window/surface lifecycle and presentation.
+
+The current native entrypoint is `host/qt/hyr_main.cpp`, built as `potreby_native`. It uses HYR's 60 Hz fixed-step accumulator, submits every due input through the Potreby input queue, advances the authoritative Potreby match and synchronizes both fighters into the HYR world projection. HYR's ARGB8888 software renderer draws the stage surface. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU.
+
+The live host currently draws HYR software-rendered pushbox shapes. The sprite-atlas renderer and animation clip/event player are available through `PotrebyHyrAnimationTrack`, but approved fighter atlases and host-side atlas selection are still separate content gates. No GPU backend is claimed.
 
 ## Build and verification
 
-\`\`\`sh
-cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
-cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package --parallel
-ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core"
-\`\`\`
+Install Qt 6 Widgets and a C++17 compiler for the native window target, then configure from the DAK repository root:
 
-The CMake project exposes \`dak_potreby_combat\` and \`dak_potreby_hyr_engine\` separately. The package target includes both static libraries, the versioned adapter profile/schema and the upstream license/provenance.
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```
+
+For headless GCC/Clang qualification, set `POTREBY_BUILD_NATIVE=OFF`; the complete C17 combat and HYR runtime test targets remain available.
+
+The CMake project exposes `dak_potreby_combat` and `dak_potreby_hyr_engine` separately. The package target includes both static libraries, the versioned adapter profile/schema and the upstream license/provenance.
