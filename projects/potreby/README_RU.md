@@ -21,9 +21,9 @@ Potreby — самостоятельное игровое приложение �
 Требуются CMake 3.20+, компилятор C++20 и X11 development headers/libraries.
 
 ```sh
-cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
-ctest --test-dir build/potreby --output-on-failure
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
+ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
 ```
 
 CMake проверяет SHA-256 исходного архива, распаковывает его в каталог сборки и создаёт исполняемый файл:
