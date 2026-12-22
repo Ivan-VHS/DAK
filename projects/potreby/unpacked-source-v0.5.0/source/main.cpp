@@ -1,4 +1,4 @@
-// Potreby 0.6.0 — live tactical fighting runtime with eight 3-choice action cells.
+// Potreby 0.7.0 — live tactical fighting runtime with eight 3-choice action cells.
 // C++20 / X11 host with a shared pixel portrait atlas; Reaper remains the deterministic 60 Hz action target.
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -24,7 +24,7 @@
 #include <unistd.h>
 
 #ifndef POTREBY_VERSION
-#define POTREBY_VERSION "0.6.0"
+#define POTREBY_VERSION "0.7.0"
 #endif
 
 namespace potreby {
@@ -135,7 +135,7 @@ class Game{
  void panel(int x,int y,int ww,int hh){rect(x+7,y+7,ww,hh,{3,4,6});rect(x,y,ww,hh,{19,22,27});rect(x,y,ww,hh,{255,230,0},false);}
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
  std::filesystem::path findFighterAsset(const char* filename) const{
-  if(filename==nullptr||*filename=='\\0')return {};
+  if(filename==nullptr||*filename=='\0')return {};
   std::vector<std::filesystem::path> roots;
   if(const char* configured=std::getenv("POTREBY_ASSET_DIR");configured&&*configured)
    roots.emplace_back(configured);
