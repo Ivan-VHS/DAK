@@ -60,24 +60,23 @@ The Duck app manifest declares the host module ABI, system/user-data locations, 
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
 - Matchup and frame-data review of provisional v1 values.
 
-## HopeYouRise technology adapter
 
-Potreby includes an optional native C17 adapter for the HopeYouRise deterministic combat-decision policy. It provides a local CPU decision source with Q16.16 distance evaluation, threat-telegraph response, recovery punishes and anti-repeat memory.
+## HopeYouRise engine stack
 
-Potreby remains authoritative for the world, 60 Hz clock, hitboxes, contact, damage, stun, rounds and replays. HopeYouRise decisions are translated into the existing six-button input mask and enter through the normal bounded input queue.
+Potreby uses HopeYouRise as a native C17 game-engine technology stack, not only as a CPU decision policy. Integrated modules include the fixed-step clock, generation-checked entity world, Q16.16 transforms, layer-masked AABB broad-phase, canonical world hash, ARGB8888 software renderer, sprite-atlas renderer and deterministic animation clip/event player.
 
-The mapping is deliberately conservative: Dodge is ordinary directional movement without invulnerability, Slide is disabled, Feint is a no-op, Block uses the existing Guard, and Ability maps to the existing Special move. No hidden stamina meter, network service or second simulation world is added.
+The separate `dak_potreby_hyr_engine` library synchronizes Potreby's two authoritative fighters into a HYR world for presentation and diagnostics. Potreby remains the sole owner of combat simulation and hit confirmation; HYR AABB pairs never confirm hits or apply damage.
 
-AXIS-7 and LOOM-3 also have semantic animation mappings for the DAK animation/render pipeline; raster atlases and clip frames remain a separate content-production gate.
+The new `potreby_native` Qt 6 host uses the HYR tick budget, processes each due step through Potreby's combat runtime and displays the HYR software-rendered stage. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
 
-See [HopeYouRise integration v1](docs/HOPE_YOU_RISE_INTEGRATION_RU.md) and the [versioned adapter profile](data/hope-you-rise-adapter.v1.json).
+The sprite-atlas renderer and clip/event API are connected, but approved fighter atlases and host-side art selection are not yet packaged. No native GPU backend is claimed.
 
-Run the native adapter/runtime checks with `cmake --build build --target dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests` and `ctest --test-dir build --output-on-failure -R dak-potreby`. CMake also validates JSON syntax for the adapter profile and schema.
+See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
-## Full HopeYouRise engine stack
+To build the native host, install Qt 6 Widgets and a C++17 compiler, then run from the DAK repository root:
 
-Potreby now consumes more than the HopeYouRise CPU policy: the native C17 HYR world runtime, fixed-step accumulator, generation-checked entities, Q16.16 transforms, AABB broad-phase, canonical world hash, ARGB software fallback renderer, nearest-neighbour sprite-atlas renderer and deterministic animation clip player.
-
-The separate `dak_potreby_hyr_engine` target projects the two authoritative Potreby fighters into a HYR world for clock budgeting, diagnostics and rendering. Potreby remains the combat authority; HYR collision pairs are broad-phase evidence only and never confirm hits or apply damage.
-
-See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md). Build and test both HYR targets with `dak_potreby_hyr_ai_tests` and `dak_potreby_hyr_engine_tests`.
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```
