@@ -249,13 +249,20 @@ function populateRosterPicker(){
  $('pick-p2').addEventListener('click',()=>setPickSlot(1));
  $('p1-select').addEventListener('change',syncRosterPicker);
  $('p2-select').addEventListener('change',syncRosterPicker);
- syncRosterPicker();
+ $('mode-select').addEventListener('change',updateRosterModeLabel);
+ $('arena-select').addEventListener('change',()=>{game.arena=game.arenas.find(arena=>arena.id===$('arena-select').value)||game.arenas[0];drawScene();});
+ updateRosterModeLabel();syncRosterPicker();
 }
 function setPickSlot(index){
  game.pickSlot=index;
  $('pick-p1').setAttribute('aria-pressed',String(index===0));
  $('pick-p2').setAttribute('aria-pressed',String(index===1));
  syncRosterPicker();
+}
+function updateRosterModeLabel(){
+ const versus=$('mode-select').value==='versus';
+ $('pick-p2').textContent=versus?'P2 · CHOOSE FIGHTER':'CPU · CHOOSE OPPONENT';
+ document.querySelector('label[for="p2-select"]').textContent=versus?'PLAYER 2':'CPU OPPONENT';
 }
 function syncRosterPicker(){
  const ids=[$('p1-select').value,$('p2-select').value];
@@ -332,7 +339,7 @@ function setHudPortrait(slot,fighterId){
 function startMatch(){
  if(!game.loaded)return;
  let a=$('p1-select').value,b=$('p2-select').value;
- if(a===b){const idx=game.fighters.findIndex(f=>f.id===b);b=game.fighters[(idx+1)%game.fighters.length].id;$('p2-select').value=b;}
+ if(a===b){const idx=game.fighters.findIndex(f=>f.id===b);b=game.fighters[(idx+1)%game.fighters.length].id;$('p2-select').value=b;syncRosterPicker();}
  game.mode=$('mode-select').value;game.arena=game.arenas.find(a=>a.id===$('arena-select').value)||game.arenas[0];
  game.players=[makePlayer(a,0),makePlayer(b,1)];game.wins=[0,0];game.round=1;game.timer=99*60;game.frame=0;game.effects=[];
  game.hitstop=0;game.started=true;game.paused=false;game.matchWinner=-1;game.roundWinner=-1;
@@ -764,7 +771,11 @@ function loop(time){
 }
 function pauseGame(){if(!game.started||game.roundWinner>=0)return;game.paused=true;$('pause').classList.remove('hidden');$('status').textContent='PAUSED';}
 function resumeGame(){game.paused=false;$('pause').classList.add('hidden');lastTick=0;$('status').textContent=game.mode==='cpu'?'1P VS CPU':'LOCAL VERSUS';}
-function returnToMenu(){game.started=false;game.paused=false;game.players=[];$('pause').classList.add('hidden');$('result').classList.add('hidden');$('setup').classList.remove('hidden');$('status').textContent='READY';drawScene();}
+function returnToMenu(){
+ game.started=false;game.paused=false;game.players=[];
+ $('pause').classList.add('hidden');$('result').classList.add('hidden');$('setup').classList.remove('hidden');
+ $('status').textContent='READY';updateRosterModeLabel();syncRosterPicker();drawScene();
+}
 function restartRound(){
  if(game.players.length!==2)return;
  game.roundWinner=-1;game.matchWinner=-1;
