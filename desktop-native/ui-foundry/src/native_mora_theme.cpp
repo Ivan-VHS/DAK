@@ -22,6 +22,21 @@ QColor NativeMoraTheme::toColor(uint32_t rgb)
 #define DAK_MORA_COLOR_ACCESSOR(method, field) \
     QColor NativeMoraTheme::method() const { return toColor(profile_->field); }
 
+bool NativeMoraTheme::darkMode() const
+{
+    return profile_->mode == static_cast<uint32_t>(DAK_MORA_THEME_MODE_DARK);
+}
+
+void NativeMoraTheme::setDarkMode(bool dark)
+{
+    const DakMoraVisualProfile *next = dark
+        ? dak_mora_visual_profile_2027_dark()
+        : dak_mora_visual_profile_2027_light();
+    if (profile_ == next) return;
+    profile_ = next;
+    emit themeChanged();
+}
+
 DAK_MORA_COLOR_ACCESSOR(canvas, canvas)
 DAK_MORA_COLOR_ACCESSOR(page, page)
 DAK_MORA_COLOR_ACCESSOR(surface, surface)
