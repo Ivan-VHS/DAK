@@ -159,5 +159,30 @@ class PlayableArenaContractTests(unittest.TestCase):
         self.assertNotIn("https://", self.html)
 
 
+    def test_offline_pwa_manifest_and_service_worker_cover_the_complete_game(self) -> None:
+        preview = ROOT / "apps" / "potreby" / "preview"
+        manifest = json.loads((preview / "manifest.webmanifest").read_text(encoding="utf-8"))
+        worker = (preview / "sw.js").read_text(encoding="utf-8")
+        self.assertEqual(manifest["name"], "DAK Potreby")
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertIn("serviceWorker.register('./sw.js'", self.html)
+        self.assertIn("cache.addAll(CORE_ASSETS)", worker)
+        self.assertIn("playable-arena.html", worker)
+        self.assertIn("fighters.v1.json", worker)
+        self.assertIn("arenas.v1.json", worker)
+        self.assertIn("arsenal.v1.json", worker)
+        for fighter in self.roster["fighters"]:
+            self.assertIn(f"assets/fighters/{fighter['id']}.svg", worker)
+
+    def test_all_nine_arena_backdrops_have_distinct_concept_geometry(self) -> None:
+        for token in (
+            "factory-yard", "night-bridge", "arcade-hall", "harbor-crane",
+            "underground-ring", "tower-rooftop", "neon-dock", "16-bit-rooftop",
+            "metro-depot", "Gantry crane", "Fight-club ring", "Signature night dojo",
+            "Underground tube tunnel", "Cherry",
+        ):
+            self.assertIn(token, self.html)
+
+
 if __name__ == "__main__":
     unittest.main()
