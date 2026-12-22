@@ -292,7 +292,7 @@ function applyAttackTechniqueModifiers(p,opponent,attack){
  const distance=Math.abs(opponent.x-p.x);
  let power;
  if(p.combo>0&&(power=activateTechnique(p,'kaito',50)))attack.recovery=Math.max(6,attack.recovery-1-Math.round(power));
- if(attack.kind!=='light'&&(power=activateTechnique(p,'valkor',100)))p.armorFrames=Math.max(p.armorFrames,2+Math.round(power*2));
+ if(attack.kind!=='light'&&(power=activateTechnique(p,'valkor',100)))p.armorFrames=Math.max(p.armorFrames,5+Math.round(power*4));
  if((power=activateTechnique(p,'seira',80)))attack.range+=Math.round(4+power*7);
  if(p.lastAttackKind!==attack.kind&&(power=activateTechnique(p,'mira',60)))attack.startup=Math.max(2,attack.startup-1);
  if((power=activateTechnique(p,'drago',80)))attack.hitstopBonus=Math.min(2,Math.round(power*2));
@@ -445,7 +445,7 @@ function resolveHit(attacker,defender,attack){
  }
  if(attacker.health<=0)endRound(defender.index);
  if(!blocked)attacker.guardTax=0;
- const shove=(attack.pushback||0)*(blocked?.35:.75);
+ const shove=(attack.pushback||0)*((blocked ? 0.35 : 0.75));
  defender.x=clamp(defender.x+attacker.facing*shove,36,444);
  const impactX=(attacker.x+defender.x)/2,impactY=204-Math.abs(defender.y);
  game.effects.push({x:impactX,y:impactY,life:13,max:13,color:blocked?'#b9a7ff':attack.kind==='special'?'#ffe45a':'#f4f6f9',big:attack.kind==='special'});
