@@ -2,13 +2,6 @@ name: Verified Mainline Auto-Merge
 
 on:
   workflow_dispatch:
-    inputs:
-      pr_number:
-        description: "Open pull request number to verify"
-        required: true
-        type: number
-  pull_request_review:
-    types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
     paths:
@@ -18,19 +11,6 @@ on:
       - ".github/scripts/validate_automation_contract.sh"
       - ".github/workflows/automation-contract.yml"
       - ".github/workflows/**"
-
-
-  workflow_run:
-    workflows:
-      - "Dak CI"
-      - "Repository completeness gate"
-      - "Dak bootstrap validation"
-      - "Workflow Static Analysis"
-      - "Automatic Copilot code review"
-      - "Reaper contract tests"
-      - "Native kernel contract and boot ISO evidence"
-      - "DAK Native Static Analysis"
-    types: [completed]
 
 permissions:
   contents: read
