@@ -3,7 +3,7 @@
   "version": "0.7.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -60,7 +60,7 @@
   "host_prototype": {
     "language": "C++20",
     "backend": "X11",
-    "mode": "30-fighter eight-cell real-time tactical combat host with indexed full-body sprites",
+    "mode": "30-fighter eight-cell real-time tactical combat host with portrait atlas and procedural full-body fallback",
     "entrypoint": "source/main.cpp",
     "build_target": "potreby",
     "dependencies": [
@@ -95,12 +95,16 @@
       "assets/fighters/fighter-sprite-atlas-1.png",
       "assets/fighters/fighter-sprite-atlas-2.png"
     ],
-    "full_body_sprite_count": 30,
+    "full_body_sprite_count": 0,
     "full_body_sprite_cell": [
       256,
       288
     ],
-    "full_body_index": "assets/fighters/fighter-sprite-index.v1.json"
+    "full_body_index": "assets/fighters/fighter-sprite-index.v1.json",
+    "full_body_sprite_metadata_count": 30,
+    "full_body_atlas_status": "missing_from_repository",
+    "full_body_index_status": "missing_from_repository",
+    "full_body_sprite_fallback": "procedural"
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
@@ -112,7 +116,9 @@
     "library_artwork_fighters": 14,
     "original_additions": 1,
     "playable_fighters": 30,
-    "full_body_sprites": 30,
-    "sprite_atlases": 2
+    "full_body_sprites": 0,
+    "sprite_atlases": 0,
+    "full_body_sprite_metadata_entries": 30,
+    "expected_sprite_atlases": 2
   }
 }
