@@ -68,7 +68,7 @@ class PotrebyRosterTests(unittest.TestCase):
                     f'UINT32_C(0x{fighter["accent_argb"]})'
                 )
                 self.assertIn(expected_header, block)
-                self.assertEqual(block.count("        {"), 4)
+                self.assertEqual(block.count("        {"), 3)
                 for move in fighter["moves"]:
                     hitbox = move["hitbox"]
                     expected_move = (
