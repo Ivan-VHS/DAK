@@ -32,6 +32,7 @@ static void test_engine_clock_sync_hash_and_broadphase(void) {
         &engine, UINT64_C(16666667), 4U, &report) == POTREBY_HYR_ENGINE_OK);
     assert(report.clock.steps == 1U);
     assert(report.clock.tick == 1U);
+    assert(potreby_match_step(&match) == POTREBY_OK);
 
     match.fighters[0].x_px = 300;
     match.fighters[0].previous_x_px = 300;
@@ -68,14 +69,19 @@ static void test_clock_budget_and_stale_snapshot_guard(void) {
         &engine, UINT64_C(100000000), 4U, &report) == POTREBY_HYR_ENGINE_OK);
     assert(report.clock.steps == 4U);
     assert(report.clock.tick == 4U);
+    for (uint32_t tick = 0U; tick < report.clock.steps; ++tick) {
+        assert(potreby_match_step(&match) == POTREBY_OK);
+    }
 
     assert(potreby_hyr_engine_sync_match(&engine, &match, &report) ==
            POTREBY_HYR_ENGINE_OK);
     older = match;
-    match.step_index = 3U;
+    for (uint32_t tick = 0U; tick < 3U; ++tick) {
+        assert(potreby_match_step(&match) == POTREBY_OK);
+    }
     assert(potreby_hyr_engine_sync_match(&engine, &match, &report) ==
            POTREBY_HYR_ENGINE_OK);
-    older.step_index = 2U;
+    older.step_index += 1U;
     assert(potreby_hyr_engine_sync_match(&engine, &older, NULL) ==
            POTREBY_HYR_ENGINE_STALE_MATCH);
 
