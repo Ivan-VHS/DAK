@@ -24,7 +24,6 @@ constexpr uint32_t stage_height_px = 540U;
 constexpr int32_t floor_y_px = 385;
 constexpr uint64_t max_frame_delta_ns = UINT64_C(250000000);
 constexpr uint32_t max_steps_per_frame = 16U;
-constexpr uint32_t fixed_q16 = static_cast<uint32_t>(HYR_Q16_ONE);
 constexpr uint64_t world_id_prefix = UINT64_C(0x5054525948595200);
 
 uint16_t button_mask(const QSet<int> &keys, uint8_t player)
