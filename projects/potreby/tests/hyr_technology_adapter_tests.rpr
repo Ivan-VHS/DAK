@@ -15,3 +15,13 @@ assert(not hyr["potreby_hyr_step_valid"](9, 9, true))
 assert(hyr["potreby_hyr_step_valid"](0, 0, false))
 
 emit "Potreby HopeYouRise technology policy tests passed."
+
+assert(hyr["potreby_hyr_engine_profile_valid"](60, 8, 32, 250000000))
+assert(not hyr["potreby_hyr_engine_profile_valid"](59, 8, 32, 250000000))
+assert(not hyr["potreby_hyr_engine_profile_valid"](60, 65, 32, 250000000))
+assert(not hyr["potreby_hyr_engine_profile_valid"](60, 8, 32, 250000001))
+assert(hyr["potreby_hyr_engine_modules_valid"]([
+    "world.identity", "entity.lifecycle", "simulation.fixed_tick",
+    "physics.aabb_pairs", "world.state_hash", "render.software_argb8888",
+    "render.sprite_atlas_argb8888", "animation.tick_clip_player"
+]))
