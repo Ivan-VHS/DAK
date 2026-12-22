@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-service-recovery-guard-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": ["reaper", "c", "cmake"],
+  "rationale": "Reaper owns DAK service restart and recovery policy; the C11 library provides the DAK-owned native counterpart and regression tests. CMake registers the native contract. The increment does not claim process execution or privileged kernel enforcement."
+}
