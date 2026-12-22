@@ -24,7 +24,9 @@ class PotrebyRuntimeContractTests(unittest.TestCase):
         self.assertEqual({x["key"] for x in manifest["sprites"]}, {x["sprite_key"] for x in roster["fighters"]})
         self.assertEqual(len(manifest["sprites"]), 15)
         self.assertEqual({x["fighter_id"] for x in manifest["sprites"]}, {x["id"] for x in roster["fighters"]})
-        self.assertTrue(all(x["status"] == "awaiting_fullbody_art" for x in manifest["sprites"]))
+        self.assertTrue(all(x["status"] == "ready" for x in manifest["sprites"]))
+        self.assertEqual({x["atlas"] for x in manifest["sprites"]}, {f"fighters/{x[chr(105)+chr(100)]}.svg" for x in roster["fighters"]})
+        self.assertTrue(all(x["frame"]["frame_count"] == 16 for x in manifest["sprites"]))
 
     def test_duck_manifest_registers_only_the_verified_replay_handler(self) -> None:
         manifest = read_json(PROJECT / "os" / "app.manifest.v1.json")
