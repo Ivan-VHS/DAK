@@ -12,7 +12,7 @@
 
 ## Build
 
-Requires the .NET 8 SDK. The renderer uses [Raylib-cs 8.1.0](https://www.nuget.org/packages/Raylib-cs/8.1.0).
+Requires the .NET 10 SDK. The renderer uses [Raylib-cs 8.1.0](https://www.nuget.org/packages/Raylib-cs/8.1.0).
 
 ```sh
 dotnet restore OrbitalBreach.csproj
@@ -37,6 +37,10 @@ The game has no external art or audio assets. Its scene, particles, audio pulses
 | Results | Enter to return to the draft |
 
 The seed is displayed during flight and is reproducible. Each replay stores the initial seed, packed eight-cell plan, and fixed-tick button edges/held states.
+
+## Responsive presentation
+
+The draft grid is centered and width-capped on wide displays. Card geometry is shared by drawing and pointer hit-testing, so clickable regions stay aligned when the window is resized. The minimum supported desktop window remains 1024×720; high-DPI screenshot regression is still a release gate.
 
 ## Project boundaries
 
