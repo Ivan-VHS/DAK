@@ -59,3 +59,16 @@ The Duck app manifest declares the host module ABI, system/user-data locations, 
 - Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
 - Matchup and frame-data review of provisional v1 values.
+
+
+## HopeYouRise technology adapter
+
+Potreby includes an optional native C17 adapter for the HopeYouRise deterministic combat-decision policy. It provides a local CPU decision source with Q16.16 distance evaluation, threat-telegraph response, recovery punishes and anti-repeat memory.
+
+Potreby remains authoritative for the world, 60 Hz clock, hitboxes, contact, damage, stun, rounds and replays. HopeYouRise decisions are translated into the existing six-button input mask and enter through the normal bounded input queue.
+
+The mapping is deliberately conservative: Dodge is ordinary directional movement without invulnerability, Slide is disabled, Feint is a no-op, Block uses the existing Guard, and Ability maps to the existing Special move. No hidden stamina meter, network service or second simulation world is added.
+
+AXIS-7 and LOOM-3 also have semantic animation mappings for the DAK animation/render pipeline; raster atlases and clip frames remain a separate content-production gate.
+
+See [HopeYouRise integration v1](docs/HOPE_YOU_RISE_INTEGRATION_RU.md) and the [versioned adapter profile](data/hope-you-rise-adapter.v1.json).
