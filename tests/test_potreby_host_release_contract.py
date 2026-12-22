@@ -24,9 +24,9 @@ class PotrebyHostReleaseContractTests(unittest.TestCase):
         cls.readme = (HOST / "README.md").read_text(encoding="utf-8")
 
     def test_host_version_is_one_contract(self) -> None:
-        cmake_version = re.search(r"project\\(Potreby VERSION ([0-9]+\\.[0-9]+\\.[0-9]+)", self.cmake)
-        source_version = re.search(r'#define POTREBY_VERSION "([0-9]+\\.[0-9]+\\.[0-9]+)"', self.source)
-        window_version = re.search(r'XStoreName\\(d,w,"Potreby ([0-9]+\\.[0-9]+\\.[0-9]+)', self.source)
+        cmake_version = re.search(r"project\(Potreby VERSION ([0-9]+\.[0-9]+\.[0-9]+)", self.cmake)
+        source_version = re.search(r'#define POTREBY_VERSION "([0-9]+\.[0-9]+\.[0-9]+)"', self.source)
+        window_version = re.search(r'XStoreName\(d,w,"Potreby ([0-9]+\.[0-9]+\.[0-9]+)', self.source)
         self.assertIsNotNone(cmake_version)
         self.assertIsNotNone(source_version)
         self.assertIsNotNone(window_version)
