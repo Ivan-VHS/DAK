@@ -76,12 +76,27 @@ endif()
 
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
+    find_package(Qt6 6.4 COMPONENTS Multimedia QUIET)
     add_executable(potreby_native host/qt/hyr_main.cpp)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         dak_potreby_combat
         dak_potreby_hyr_engine
     )
+    if(TARGET Qt6::Multimedia)
+        target_sources(potreby_native PRIVATE
+            host/qt/potreby_audio_output.cpp
+            host/qt/potreby_audio_output.hpp
+        )
+        target_include_directories(potreby_native PRIVATE ${PROJECT_SOURCE_DIR}/include)
+        target_link_libraries(potreby_native PRIVATE dak_game_audio Qt6::Multimedia)
+        target_compile_definitions(potreby_native PRIVATE
+            POTREBY_HAS_MULTIMEDIA=1
+            POTREBY_AUDIO_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+        )
+    else()
+        message(STATUS "Qt 6 Multimedia not found; Potreby remains playable without audio output.")
+    endif()
     target_compile_features(potreby_native PRIVATE cxx_std_17)
     if(MSVC)
         target_compile_options(potreby_native PRIVATE /W4 /permissive-)
@@ -191,13 +206,16 @@ add_custom_target(potreby-package
     DEPENDS dak_potreby_combat dak_potreby_hyr_engine
     VERBATIM
 )
-install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION lib)
+install(TARGETS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
+    data/audio.v1.json
     DESTINATION share/potreby)
+install(FILES assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
+    DESTINATION share/potreby/audio)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
     DESTINATION share/potreby/third_party/hope_you_rise)
