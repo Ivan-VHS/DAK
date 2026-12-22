@@ -74,6 +74,28 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_potreby_hyr_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
+if(POTREBY_BUILD_NATIVE)
+    find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
+    add_executable(potreby_native host/qt/hyr_main.cpp)
+    target_link_libraries(potreby_native PRIVATE
+        Qt6::Widgets
+        dak_potreby_combat
+        dak_potreby_hyr_engine
+    )
+    target_compile_features(potreby_native PRIVATE cxx_std_17)
+    if(MSVC)
+        target_compile_options(potreby_native PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(potreby_native PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    install(TARGETS potreby_native RUNTIME DESTINATION bin)
+    if(BUILD_TESTING)
+        add_test(NAME potreby-native-smoke COMMAND potreby_native --self-test)
+        set_tests_properties(potreby-native-smoke PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endif()
+endif()
+
 if(BUILD_TESTING)
     add_executable(dak_potreby_combat_tests tests/test_combat.c)
     target_link_libraries(dak_potreby_combat_tests PRIVATE dak_potreby_combat)
