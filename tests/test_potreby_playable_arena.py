@@ -90,7 +90,7 @@ class PlayableArenaContractTests(unittest.TestCase):
         self.assertIn("function rectanglesOverlap", self.html)
         self.assertIn("function attackIntersects", self.html)
         self.assertIn("attackIntersects(p,opponent,a)", self.html)
-        self.assertIn("p.fighter.hurtbox", self.html)
+        self.assertIn("defender.fighter.hurtbox", self.html)
         self.assertIn("attack.hitbox", self.html)
         self.assertIn("function prepareGuard", self.html)
         self.assertIn("prepareGuard(game.players[0],input1);prepareGuard(game.players[1],input2);", self.html)
