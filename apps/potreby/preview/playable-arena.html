@@ -21,7 +21,9 @@ button{cursor:pointer}
 .canvas-wrap{position:relative;aspect-ratio:16/9;width:100%;background:#08090e}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:absolute;z-index:2;top:3.3%;left:3%;right:3%;display:grid;grid-template-columns:1fr 102px 1fr;gap:12px;pointer-events:none;text-shadow:0 2px 4px #000}
-.fighter-hud{min-width:0}.fighter-hud.right{text-align:right}
+.fighter-hud{position:relative;min-width:0;padding-left:44px}.fighter-hud.right{text-align:right;padding-left:0;padding-right:44px}
+.portrait{position:absolute;top:0;left:0;width:36px;height:38px;border:1px solid #777b89;background-color:#10131c;background-repeat:no-repeat;background-position:0 0;background-size:288px 288px;image-rendering:pixelated;box-shadow:0 2px 10px #0009}
+.fighter-hud.right .portrait{left:auto;right:0}
 .fighter-name{font-weight:950;font-size:clamp(12px,1.65vw,23px);letter-spacing:.09em;text-transform:uppercase}
 .fighter-sub{font-size:9px;letter-spacing:.16em;color:#c3c8d2;margin:2px 0 6px}
 .health-shell{height:15px;background:#191c25;border:2px solid #e9e9e9;transform:skewX(-13deg);overflow:hidden;box-shadow:0 2px 10px #0009}
@@ -70,7 +72,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
 .touch button{min-width:44px;min-height:42px;background:#242835;border:1px solid #596174;color:white;font-weight:900}
 .touch button:active,.touch button.down{background:var(--gold);color:#111}
 .foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:#7f8798;font-size:9px;letter-spacing:.08em}
-@media(max-width:680px){body{padding:8px}.topbar{margin-bottom:8px}.controls{align-items:flex-start;flex-direction:column}.control-actions{width:100%}.status{text-align:left}.touch{display:grid}.hud{grid-template-columns:1fr 64px 1fr;gap:5px}.fighter-sub{display:none}.health-shell{height:11px}.meter-shell{height:4px}.dialog{padding:14px}.select-grid{gap:7px}.build{font-size:8px;padding:6px}}
+@media(max-width:680px){body{padding:8px}.topbar{margin-bottom:8px}.controls{align-items:flex-start;flex-direction:column}.control-actions{width:100%}.status{text-align:left}.touch{display:grid}.hud{grid-template-columns:1fr 64px 1fr;gap:5px}.fighter-sub{display:none}.fighter-hud{padding-left:30px}.fighter-hud.right{padding-left:0;padding-right:30px}.portrait{width:25px;height:28px;background-size:200px 200px}.health-shell{height:11px}.meter-shell{height:4px}.dialog{padding:14px}.select-grid{gap:7px}.build{font-size:8px;padding:6px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -85,12 +87,14 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
    <canvas id="stage" width="480" height="270" aria-label="Potreby fighting match stage"></canvas>
    <div class="hud">
     <div class="fighter-hud">
+     <div class="portrait" id="p1-portrait" aria-hidden="true"></div>
      <div class="fighter-name" id="p1-name">PLAYER ONE</div><div class="fighter-sub" id="p1-sub">P1 · SELECT A FIGHTER</div>
      <div class="health-shell"><div class="health-fill" id="p1-health"></div></div>
      <div class="meter-shell"><div class="meter-fill" id="p1-meter"></div></div>
     </div>
     <div class="center-hud"><div class="timer" id="timer">99</div><div class="round-label" id="round-label">ROUND 1</div><div class="round-dots" id="round-dots"></div></div>
     <div class="fighter-hud right">
+     <div class="portrait" id="p2-portrait" aria-hidden="true"></div>
      <div class="fighter-name" id="p2-name">PLAYER TWO</div><div class="fighter-sub" id="p2-sub">CPU · SELECT A FIGHTER</div>
      <div class="health-shell"><div class="health-fill" id="p2-health"></div></div>
      <div class="meter-shell"><div class="meter-fill" id="p2-meter"></div></div>
@@ -127,7 +131,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
   </div>
   <div class="controls">
    <div class="control-copy"><b>P1</b> A / D move · W jump · S guard · F punch · G kick · H special<br><b>P2</b> ← / → move · ↑ jump · ↓ guard · K punch · L kick · ; special · <b>ESC</b> pause · <b>R</b> restart</div>
-   <div class="control-actions"><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
+   <div class="control-actions"><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="sound-button" aria-pressed="true">SOUND ON</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
   </div>
   <div class="touch" id="touch">
    <div class="touch-side"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="w">JUMP</button><button data-key="s">GUARD</button></div>
@@ -156,7 +160,7 @@ const palette={
  'metro-depot':['#131820','#28313d','#4c5964','#d4a65e','#8ab8c5']
 };
 const game={
- loaded:false,started:false,paused:false,debug:false,shake:true,flash:true,mode:'cpu',
+ loaded:false,started:false,paused:false,debug:false,shake:true,flash:true,sound:true,audioContext:null,mode:'cpu',
  fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),timer:99*60,
  round:1,wins:[0,0],hitstop:0,shakeFrames:0,shakePower:0,flashFrames:0,
  frame:0,lastTime:0,accumulator:0,raf:0,visualSeed:0x51f15e,
@@ -224,6 +228,46 @@ function makePlayer(id,index){
   guardAge:999,wasGuarding:false,fakeoutFrames:0,guardCharge:0,armorFrames:0,firstHitTaken:false,evadeUsed:false,rushFrames:0,pendingReflect:0,guardTax:0,concealedFrames:0,lastMoveFrame:-90,
   walkSpeed:clamp((fighter.walk_speed_px_per_frame||4)*0.42,.8,2.5)};
 }
+
+function playSfx(kind){
+ if(!game.sound)return;
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return;
+ try{
+  if(!game.audioContext)game.audioContext=new AudioContextClass();
+  const audio=game.audioContext;
+  if(audio.state==='suspended')audio.resume();
+  const now=audio.currentTime;
+  const patterns={
+   start:[[330,.08,'square'],[495,.09,'square'],[660,.14,'square']],
+   hit:[[150,.045,'square'],[82,.065,'triangle']],
+   block:[[310,.04,'triangle'],[205,.07,'triangle']],
+   special:[[180,.08,'sawtooth'],[360,.1,'square'],[720,.16,'square']],
+   win:[[440,.1,'square'],[554,.1,'square'],[659,.12,'square'],[880,.2,'square']],
+   draw:[[280,.12,'triangle'],[220,.18,'triangle']],
+   menu:[[580,.045,'square']]
+  };
+  const notes=patterns[kind]||patterns.menu;
+  notes.forEach((note,index)=>{
+   const [frequency,duration,wave]=note;
+   const oscillator=audio.createOscillator(),gain=audio.createGain();
+   oscillator.type=wave;oscillator.frequency.setValueAtTime(frequency,now+index*.075);
+   oscillator.frequency.exponentialRampToValueAtTime(Math.max(40,frequency*.72),now+index*.075+duration);
+   gain.gain.setValueAtTime(.0001,now+index*.075);
+   gain.gain.exponentialRampToValueAtTime(.065,now+index*.075+.008);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+index*.075+duration);
+   oscillator.connect(gain);gain.connect(audio.destination);
+   oscillator.start(now+index*.075);oscillator.stop(now+index*.075+duration+.01);
+  });
+ }catch(error){console.warn('Potreby sound disabled:',error);}
+}
+function setHudPortrait(slot,fighterId){
+ const asset=getAsset(fighterId);
+ if(!asset)return;
+ const portrait=$(slot+'-portrait');
+ portrait.style.backgroundImage='url("'+ROOT+'assets/'+asset.item.atlas+'")';
+}
+
 function startMatch(){
  if(!game.loaded)return;
  let a=$('p1-select').value,b=$('p2-select').value;
@@ -233,6 +277,7 @@ function startMatch(){
  game.hitstop=0;game.started=true;game.paused=false;game.matchWinner=-1;game.roundWinner=-1;
  $('setup').classList.add('hidden');$('pause').classList.add('hidden');$('result').classList.add('hidden');
  $('p1-name').textContent=getFighter(a).name;$('p2-name').textContent=getFighter(b).name;
+ setHudPortrait('p1',a);setHudPortrait('p2',b);playSfx('start');
  $('p1-sub').textContent='P1 · '+getFighter(a).signature_name+' · 40/40';$('p2-sub').textContent=(game.mode==='cpu'?'CPU':'P2')+' · '+getFighter(b).signature_name+' · 40/40';
  $('status').textContent=game.mode==='cpu'?'1P VS CPU':'LOCAL VERSUS';
  updateHud();game.message='ROUND 1 · FIGHT!';game.messageFrames=90;lastTick=0;game.accumulator=0;
@@ -421,6 +466,7 @@ function resolveHit(attacker,defender,attack){
  const defense=applyDefenseTechniqueModifiers(defender,attacker,attack,blocked,Math.round(damage));
  blocked=defense.blocked;damage=defense.damage;
  if(blocked){
+  playSfx('block');
   applyBlockedTechniqueEffects(defender,attacker,attack);
   const chipPercent=clamp((attack.chipPercent??10)+(attacker.guardTax||0),0,15);
   damage=Math.max(1,Math.round(attack.damage*chipPercent/100));
@@ -429,6 +475,7 @@ function resolveHit(attacker,defender,attack){
   game.message='BLOCK';game.messageFrames=20;
   if(defense.reflect>0)attacker.health=Math.max(0,attacker.health-defense.reflect);
  }else{
+  playSfx(attack.kind==='special'?'special':'hit');
   damage=Math.max(1,Math.round(damage));
   defender.health=Math.max(0,defender.health-damage);defender.firstHitTaken=true;
   defender.stun=attack.hitstun||16;
@@ -459,6 +506,7 @@ function endRound(winner){
  if(game.roundWinner>=0)return;
  game.roundWinner=winner<0?2:winner;
  if(winner>=0)game.wins[winner]++;
+ playSfx(winner<0?'draw':'win');
  game.message=winner<0?'TIME OVER · DRAW':winner===0?'PLAYER 1 WINS ROUND':'PLAYER 2 WINS ROUND';
  const matchWon=winner>=0&&game.wins[winner]>=2;game.matchWinner=matchWon?winner:-1;
  game.messageFrames=120;
@@ -658,6 +706,7 @@ $('close-archive').addEventListener('click',()=>{$('technique-archive').classLis
 $('debug').addEventListener('click',()=>{game.debug=!game.debug;$('debug').setAttribute('aria-pressed',String(game.debug));});
 $('shake').addEventListener('click',()=>{game.shake=!game.shake;$('shake').setAttribute('aria-pressed',String(game.shake));$('shake').textContent='SHAKE '+(game.shake?'ON':'OFF');});
 $('flash').addEventListener('click',()=>{game.flash=!game.flash;$('flash').setAttribute('aria-pressed',String(game.flash));$('flash').textContent='FLASH '+(game.flash?'ON':'OFF');});
+$('sound-button').addEventListener('click',()=>{game.sound=!game.sound;$('sound-button').setAttribute('aria-pressed',String(game.sound));$('sound-button').textContent='SOUND '+(game.sound?'ON':'OFF');if(game.sound)playSfx('menu');});
 ctx.fillStyle='#0b0d13';ctx.fillRect(0,0,480,270);ctx.fillStyle='#f4f6f9';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('LOADING POTREBY',240,138);
 boot();
 </script>
