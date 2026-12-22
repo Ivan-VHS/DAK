@@ -42,6 +42,21 @@ class PotrebyRuntimeContractTests(unittest.TestCase):
         self.assertTrue(manifest["updates"]["rollback"])
         self.assertFalse(manifest["scheduling"]["elevate_privileges"])
 
+    def test_dak_app_manifests_use_the_exact_fifteen_fighter_roster(self) -> None:
+        expected = [
+            "ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "skech",
+            "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty",
+        ]
+        app = read_json(PROJECT / "duckos.app.v1.json")
+        integration = read_json(PROJECT / "integration" / "app.manifest.json")
+        self.assertEqual(app["schema"], "dakos.app.v1")
+        self.assertEqual(app["capabilities"]["roster"], 15)
+        self.assertEqual(app["capabilities"]["selectable_fighters"], expected)
+        self.assertEqual(integration["app_id"], "org.dak.potreby")
+        self.assertEqual(integration["roster"], expected)
+        self.assertIn("%DAK_APPS%", integration["working_dir"])
+        self.assertIn("%DAK_USER_DATA%", integration["data_dir"])
+
     def test_unimplemented_mod_and_palette_importers_are_not_advertised(self) -> None:
         extensions = {x["extension"] for x in read_json(PROJECT / "os" / "app.manifest.v1.json")["file_associations"]}
         self.assertEqual(extensions, {".rpl"})
