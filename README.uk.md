@@ -78,17 +78,17 @@ bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Releas
 
 ## Візуальна галерея Mora та екосистеми
 
-У репозиторії є візуальні матеріали попередньої браузерної оболонки та чотирьох федеративних робочих середовищ. Зображення `duckos-*.webp` нижче — **знімки попереднього браузерного preview**, а не інтерфейсу нової нативної оболонки Mora на Qt 6. Перевірений знімок поточної нативної Mora ще не додано до репозиторію, тому старий preview не видається за новий інтерфейс.
+У репозиторії є візуальні матеріали попередньої браузерної оболонки та чотирьох федеративних робочих середовищ. Зображення `dak-*.webp` нижче — **знімки попереднього браузерного preview**, а не інтерфейсу нової нативної оболонки Mora на Qt 6. Перевірений знімок поточної нативної Mora ще не додано до репозиторію, тому старий preview не видається за новий інтерфейс.
 
 ### Браузерний reference preview — попередня версія
 
-![Попередній браузерний desktop preview DAK](assets/readme/duckos-desktop.webp)
+![Попередній браузерний desktop preview DAK](assets/readme/dak-desktop.webp)
 
-![Попередній preview launcher DAK](assets/readme/duckos-launcher.webp)
+![Попередній preview launcher DAK](assets/readme/dak-launcher.webp)
 
-![Попередній preview швидких налаштувань DAK](assets/readme/duckos-quick-settings.webp)
+![Попередній preview швидких налаштувань DAK](assets/readme/dak-quick-settings.webp)
 
-![Попередній preview вікна застосунку DAK](assets/readme/duckos-app-window.webp)
+![Попередній preview вікна застосунку DAK](assets/readme/dak-app-window.webp)
 
 ### Інтерфейси федеративних робочих середовищ
 
