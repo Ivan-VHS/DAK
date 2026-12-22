@@ -271,5 +271,97 @@
       ]
     }
   ],
-  "palettes": []
+  "palettes": [
+    {
+      "fighter_id": "ivan",
+      "palette_id": "potreby.palette.ivan",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "mora",
+      "palette_id": "potreby.palette.mora",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "kurt",
+      "palette_id": "potreby.palette.kurt",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "vita",
+      "palette_id": "potreby.palette.vita",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "r01",
+      "palette_id": "potreby.palette.r01",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "blop",
+      "palette_id": "potreby.palette.blop",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "shadow",
+      "palette_id": "potreby.palette.shadow",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "skech",
+      "palette_id": "potreby.palette.skech",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "vera",
+      "palette_id": "potreby.palette.vera",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "leya",
+      "palette_id": "potreby.palette.leya",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "marta",
+      "palette_id": "potreby.palette.marta",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "nika",
+      "palette_id": "potreby.palette.nika",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "boris",
+      "palette_id": "potreby.palette.boris",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "max",
+      "palette_id": "potreby.palette.max",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    },
+    {
+      "fighter_id": "shcherbaty",
+      "palette_id": "potreby.palette.shcherbaty",
+      "source": "data/fighter-presentation.v1.json",
+      "status": "concept_profile_only"
+    }
+  ],
+  "presentation_profile": "data/fighter-presentation.v1.json"
 }
