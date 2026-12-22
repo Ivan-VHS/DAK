@@ -59,7 +59,7 @@ The adapter does not perform file, process, network, window, device or privilege
 cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/potreby --target dak_potreby_combat dak_potreby_hyr_ai_tests potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby"
-python -m unittest tests.test_potreby_hyr_adapter -v
+python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v
 \`\`\`
 
 Reaper policy contract: \`projects/potreby/reaper/hyr_technology_adapter.rpr\`.
