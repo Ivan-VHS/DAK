@@ -238,6 +238,9 @@ function beginAttack(p,kind){
  if(kind==='special')p.meter=0;
  p.attack={kind,age:0,hit:false,...spec};p.action=spec.clip;p.animAge=0;p.guarding=false;
 }
+function advanceVertical(p){
+ advanceVertical(p);
+}
 function tickPlayer(p,input,opponent){
  if(p.health<=0)return;
  p.facing=opponent.x>=p.x?1:-1;
@@ -245,7 +248,7 @@ function tickPlayer(p,input,opponent){
  if(p.flash>0)p.flash--;
  p.vx=0;
  if(game.roundWinner>=0)return;
- if(p.stun>0){p.stun--;p.action='hit';p.animAge++;return;}
+ if(p.stun>0){p.stun--;p.action='hit';p.animAge++;advanceVertical(p);return;}
  if(p.attack){
   const a=p.attack;a.age++;p.action=a.clip;p.animAge=a.age;
   if(!a.hit&&a.age>=a.startup&&a.age<a.startup+a.active){
@@ -253,10 +256,10 @@ function tickPlayer(p,input,opponent){
    if(distance<=a.range&&height<36)resolveHit(p,opponent,a);
   }
   if(a.age>=a.startup+a.active+a.recovery){p.attack=null;p.action='idle';p.animAge=0;}
-  return;
+  advanceVertical(p);return;
  }
  p.guarding=!!input.guard;
- if(p.guarding){p.action='guard';p.animAge++;return;}
+ if(p.guarding){p.action='guard';p.animAge++;advanceVertical(p);return;}
  if(input.special){beginAttack(p,'special');return;}
  if(input.heavy){beginAttack(p,'heavy');return;}
  if(input.light){beginAttack(p,'light');return;}
