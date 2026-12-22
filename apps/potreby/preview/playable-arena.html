@@ -337,7 +337,7 @@ function applyAttackTechniqueModifiers(p,opponent,attack){
  const distance=Math.abs(opponent.x-p.x);
  let power;
  if(p.combo>0&&(power=activateTechnique(p,'kaito',50)))attack.recovery=Math.max(6,attack.recovery-1-Math.round(power));
- if(attack.kind!=='light'&&(power=activateTechnique(p,'valkor',100)))p.armorFrames=Math.max(p.armorFrames,5+Math.round(power*4));
+ if(attack.kind!=='light'&&(power=activateTechnique(p,'valkor',100)))p.armorFrames=Math.max(p.armorFrames,attack.startup+attack.active+2);
  if((power=activateTechnique(p,'seira',80)))attack.range+=Math.round(4+power*7);
  if(p.lastAttackKind!==attack.kind&&(power=activateTechnique(p,'mira',60)))attack.startup=Math.max(2,attack.startup-1);
  if((power=activateTechnique(p,'drago',80)))attack.hitstopBonus=Math.min(2,Math.round(power*2));
@@ -388,7 +388,7 @@ function applyHitTechniqueEffects(attacker,defender,attack){
  if((power=activateTechnique(attacker,'marta',70)))attacker.meter=clamp(attacker.meter+Math.round(3+power*3),0,100);
  if((power=activateTechnique(attacker,'riff',120)))attacker.rushFrames=24+Math.round(power*16);
  if((power=activateTechnique(attacker,'quill',150)))game.effects.push({x:defender.x,y:200,life:35,max:35,color:'#64d9c9',big:false,trap:true,owner:attacker.index});
- if((power=activateTechnique(attacker,'mora',120))&&attack.kind==='special'){attacker.x=clamp(attacker.x+attacker.facing*(8+Math.round(power*8)),36,444);attacker.meter=clamp(attacker.meter+4,0,100);}
+ if(attack.kind==='special'&&(power=activateTechnique(attacker,'mora',120))){attacker.x=clamp(attacker.x+attacker.facing*(8+Math.round(power*8)),36,444);attacker.meter=clamp(attacker.meter+4,0,100);}
  if(attacker.combo>=4&&(power=activateTechnique(attacker,'renji',110)))attacker.meter=clamp(attacker.meter+Math.round(2+power*3),0,100);
 }
 function applyWhiffTechniqueEffects(p){
@@ -427,7 +427,7 @@ function advanceVertical(p){
  if(p.y>=0){p.y=0;p.vy=0;p.onGround=true;}
 }
 function tickPlayer(p,input,opponent){
- if(p.health<=0)return;
+ if(p.health<=0&&!p.attack)return;
  p.facing=opponent.x>=p.x?1:-1;
  if(p.comboTimer>0){p.comboTimer--;if(!p.comboTimer)p.combo=0;}
  if(p.flash>0)p.flash--;
@@ -443,11 +443,8 @@ function tickPlayer(p,input,opponent){
   if(a.age>=a.startup+a.active+a.recovery){const whiff=!a.hit;p.attack=null;if(whiff)applyWhiffTechniqueEffects(p);if(p.action!=='guard'){p.action='idle';p.animAge=0;}}
   advanceVertical(p);return;
  }
- const guardPressed=!!input.guard||p.fakeoutFrames>0;
- if(guardPressed&&!p.wasGuarding)p.guardAge=0;
- p.guarding=guardPressed;
- if(p.guarding){p.wasGuarding=true;p.action='guard';p.animAge++;advanceVertical(p);return;}
- else{p.wasGuarding=false;p.guardAge=999;}
+ if(p.guarding){p.action='guard';p.animAge++;advanceVertical(p);return;}
+ p.wasGuarding=false;p.guardAge=999;
  if(input.special){beginAttack(p,'special',opponent);return;}
  if(input.heavy){beginAttack(p,'heavy',opponent);return;}
  if(input.light){beginAttack(p,'light',opponent);return;}
@@ -490,7 +487,6 @@ function resolveHit(attacker,defender,attack){
  }else if(defense.reflect>0){
   attacker.health=Math.max(0,attacker.health-defense.reflect);
  }
- if(attacker.health<=0)endRound(defender.index);
  if(!blocked)attacker.guardTax=0;
  const shove=(attack.pushback||0)*((blocked ? 0.35 : 0.75));
  defender.x=clamp(defender.x+attacker.facing*shove,36,444);
@@ -499,7 +495,6 @@ function resolveHit(attacker,defender,attack){
  game.hitstop=clamp((attack.hitstop??(attack.kind==='special'?7:attack.kind==='heavy'?5:3))+(attack.hitstopBonus||0),2,10);
  if(game.shake){game.shakeFrames=attack.kind==='special'?9:5;game.shakePower=attack.kind==='special'?3:1.6;}
  if(attack.kind==='special'&&game.flash)game.superFlash=4;
- if(defender.health<=0)endRound(attacker.index);
  updateHud();
 }
 function endRound(winner){
@@ -517,23 +512,33 @@ function endRound(winner){
  $('result').classList.remove('hidden');
  $('status').textContent=matchWon?'MATCH COMPLETE':'ROUND COMPLETE';
 }
+function prepareGuard(p,input){
+ const pressed=!!input.guard||p.fakeoutFrames>0;
+ const eligible=pressed&&!p.attack&&p.stun===0&&p.health>0;
+ if(eligible&&!p.wasGuarding)p.guardAge=0;
+ p.guarding=eligible;
+ p.wasGuarding=eligible;
+ if(!eligible)p.guardAge=999;
+}
 function tick(){
  if(!game.started||game.paused||game.roundWinner>=0)return;
  if(game.hitstop>0){game.hitstop--;game.frame++;return;}
  const input1=inputsFor(0),input2=inputsFor(1);
- game.players[0].guarding=!!input1.guard&&!game.players[0].attack&&game.players[0].stun===0;
- game.players[1].guarding=!!input2.guard&&!game.players[1].attack&&game.players[1].stun===0;
+ prepareGuard(game.players[0],input1);prepareGuard(game.players[1],input2);
  tickPlayer(game.players[0],input1,game.players[1]);
  tickPlayer(game.players[1],input2,game.players[0]);
  separatePlayers();
- if(game.timer>0)game.timer--;else{
+ const playerOneDown=game.players[0].health<=0,playerTwoDown=game.players[1].health<=0;
+ if(playerOneDown||playerTwoDown){
+  endRound(playerOneDown&&playerTwoDown?-1:playerOneDown?1:0);
+ }else if(game.timer>0)game.timer--;else{
   const a=game.players[0].health,b=game.players[1].health;
   endRound(a===b?-1:a>b?0:1);
  }
  game.effects.forEach(effect=>{
   if(effect.trap&&effect.life===18&&game.players.length===2){
    const target=game.players[effect.owner===0?1:0];
-   if(Math.abs(target.x-effect.x)<20){target.health=Math.max(0,target.health-4);effect.life=0;game.message='TRAP TRIGGERED';game.messageFrames=22;if(target.health===0)endRound(effect.owner);}
+   if(Math.abs(target.x-effect.x)<20){target.health=Math.max(0,target.health-4);effect.life=0;game.message='TRAP TRIGGERED';game.messageFrames=22;}
   }
  });
  game.effects=game.effects.filter(e=>{e.life--;return e.life>0;});
@@ -679,7 +684,16 @@ function loop(time){
 function pauseGame(){if(!game.started||game.roundWinner>=0)return;game.paused=true;$('pause').classList.remove('hidden');$('status').textContent='PAUSED';}
 function resumeGame(){game.paused=false;$('pause').classList.add('hidden');lastTick=0;$('status').textContent=game.mode==='cpu'?'1P VS CPU':'LOCAL VERSUS';}
 function returnToMenu(){game.started=false;game.paused=false;game.players=[];$('pause').classList.add('hidden');$('result').classList.add('hidden');$('setup').classList.remove('hidden');$('status').textContent='READY';drawScene();}
-function restartRound(){if(game.players.length!==2)return;game.roundWinner=-1;game.players=game.players.map((p,i)=>makePlayer(p.id,i));game.timer=99*60;game.effects=[];game.paused=false;$('pause').classList.add('hidden');$('result').classList.add('hidden');lastTick=0;updateHud();}
+function restartRound(){
+ if(game.players.length!==2)return;
+ game.roundWinner=-1;game.matchWinner=-1;
+ game.players=game.players.map((p,i)=>makePlayer(p.id,i));
+ game.timer=99*60;game.effects=[];game.hitstop=0;game.shakeFrames=0;game.superFlash=0;
+ game.message='ROUND '+game.round+' · FIGHT!';game.messageFrames=72;
+ game.accumulator=0;game.paused=false;
+ $('pause').classList.add('hidden');$('result').classList.add('hidden');
+ lastTick=0;updateHud();
+}
 window.addEventListener('keydown',event=>{
  const key=event.key.length===1?event.key.toLowerCase():event.key;
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(event.key))event.preventDefault();
