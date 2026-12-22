@@ -90,6 +90,9 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         self.assertEqual(page.locator("#p2-name").inner_text(), "Mora".upper())
         self.assertTrue(page.locator("#p1-portrait").evaluate("el => el.style.backgroundImage.includes('ivan') === false"))
         self.assertGreater(len(page.locator("#stage").evaluate("el => el.toDataURL('image/png')")), 1000)
+        artifact_dir = ROOT / "build-artifacts"
+        artifact_dir.mkdir(exist_ok=True)
+        page.screenshot(path=artifact_dir / "potreby-browser-match.png", full_page=True)
 
         page.locator("#pause-button").click()
         self.assertTrue(page.locator("#pause").is_visible())
