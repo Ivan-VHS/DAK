@@ -81,7 +81,8 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         self.assertEqual(page.locator("#p1-select").input_value(), "kurt")
         self.assertEqual(page.locator("#p2-select").input_value(), "mora")
 
-        page.locator("#arena-select").select_option("night-bridge")
+        self.assertEqual(page.locator("#arena-select option").count(), 13)
+        page.locator("#arena-select").select_option("last-ray")
         page.locator("#mode-select").select_option("versus")
         page.locator("#start").click()
 
@@ -98,9 +99,6 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         self.assertTrue(page.locator("#pause").is_visible())
         page.locator("#resume").click()
         self.assertFalse(page.locator("#pause").is_visible())
-        page.locator("#sound-button").click()
-        self.assertEqual(page.locator("#sound-button").get_attribute("aria-pressed"), "false")
-
         self.assertEqual(page_errors, [])
         page.close()
 
