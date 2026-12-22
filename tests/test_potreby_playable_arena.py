@@ -10,6 +10,7 @@ PAGE = ROOT / "apps" / "potreby" / "preview" / "playable-arena.html"
 ROSTER = ROOT / "projects" / "potreby" / "data" / "fighters.v1.json"
 ASSETS = ROOT / "projects" / "potreby" / "assets" / "assets.v1.json"
 ARENAS = ROOT / "projects" / "potreby" / "data" / "arenas.v1.json"
+ARSENAL = ROOT / "projects" / "potreby" / "data" / "arsenal.v1.json"
 
 
 class PlayableArenaContractTests(unittest.TestCase):
@@ -19,6 +20,7 @@ class PlayableArenaContractTests(unittest.TestCase):
         cls.roster = json.loads(ROSTER.read_text(encoding="utf-8"))
         cls.assets = json.loads(ASSETS.read_text(encoding="utf-8"))
         cls.arenas = json.loads(ARENAS.read_text(encoding="utf-8"))
+        cls.arsenal = json.loads(ARSENAL.read_text(encoding="utf-8"))
 
     def test_playable_roster_is_exactly_the_canonical_fifteen(self) -> None:
         fighter_ids = [fighter["id"] for fighter in self.roster["fighters"]]
@@ -27,6 +29,39 @@ class PlayableArenaContractTests(unittest.TestCase):
         self.assertEqual(len(set(fighter_ids)), 15)
         self.assertEqual(fighter_ids, self.roster["roster_policy"]["selectable_ids"])
         self.assertEqual(set(fighter_ids), set(asset_ids))
+
+    def test_every_fighter_inherits_all_forty_runtime_techniques(self) -> None:
+        technique_ids = [technique["id"] for technique in self.arsenal["techniques"]]
+        self.assertEqual(40, len(technique_ids))
+        self.assertEqual(40, len(set(technique_ids)))
+        self.assertIn("data/arsenal.v1.json", self.html)
+        self.assertIn("Expected the complete forty-technique catalogue", self.html)
+        self.assertIn("applyAttackTechniqueModifiers", self.html)
+        self.assertIn("applyDefenseTechniqueModifiers", self.html)
+        self.assertIn("applyBlockedTechniqueEffects", self.html)
+        self.assertIn("applyHitTechniqueEffects", self.html)
+        self.assertIn("applyWhiffTechniqueEffects", self.html)
+        self.assertIn("tickPassiveTechniqueEffects", self.html)
+        for fighter in self.roster["fighters"]:
+            inherited = fighter["technique_inheritance"]["techniques"]
+            inherited_ids = [item["technique_id"] for item in inherited]
+            self.assertEqual(40, len(inherited_ids), fighter["id"])
+            self.assertEqual(40, len(set(inherited_ids)), fighter["id"])
+            self.assertEqual(set(technique_ids), set(inherited_ids), fighter["id"])
+            for technique_id in technique_ids:
+                self.assertIn("'" + technique_id + "'", self.html)
+
+    def test_technique_archive_displays_individual_mastery_values(self) -> None:
+        self.assertIn("THE <span>40-TECHNIQUE</span> ARCHIVE", self.html)
+        self.assertIn("renderTechniqueArchive", self.html)
+        self.assertIn("techniqueMastery", self.html)
+        self.assertIn("40 / 40 TECHNIQUES", self.html)
+
+    def test_gravity_step_is_bounded_and_not_recursive(self) -> None:
+        self.assertIn("function advanceVertical(p)", self.html)
+        self.assertNotRegex(self.html, re.compile(
+            r"function advanceVertical\\(p\\)\\s*\\{\\s*advanceVertical\\(p\\);"
+        ))
 
     def test_all_nine_arenas_are_available_to_the_host(self) -> None:
         arena_ids = [arena["id"] for arena in self.arenas["arenas"]]
