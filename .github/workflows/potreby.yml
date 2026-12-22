@@ -42,8 +42,8 @@ jobs:
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTING=ON \
-            -DDAK_BUILD_NATIVE_MORA=OFF \\
-            -DPOTREBY_BUILD_NATIVE=OFF \\
+            -DDAK_BUILD_NATIVE_MORA=OFF \
+            -DPOTREBY_BUILD_NATIVE=OFF \
             -DCMAKE_C_COMPILER=${{ matrix.c }}
       - name: Build Potreby and HopeYouRise targets
         run: |
