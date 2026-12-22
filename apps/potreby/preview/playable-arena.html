@@ -147,7 +147,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
    </div>
   </div>
   <div class="controls">
-   <div class="control-copy"><b>P1</b> A / D move · W jump · S guard · F punch · G kick · H special<br><b>P2</b> ← / → move · ↑ jump · ↓ guard · K punch · L kick · ; special · <b>ESC</b> pause · <b>R</b> restart</div>
+   <div class="control-copy"><b>P1</b> A / D move · W jump · S guard · F punch · G kick · H special<br><b>P2</b> ← / → move · ↑ jump · ↓ guard · K punch · L kick · ; special · <b>ESC</b> pause · <b>R</b> restart<br><b>SIGNATURE</b> enter your fighter's SIG code · <b>DESPERATION</b> DES code at ≤25% HP + full meter</div>
    <div class="control-actions"><button class="small-btn" id="install-button" hidden>INSTALL GAME</button><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="sound-button" aria-pressed="true">SOUND ON</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
   </div>
   <div class="touch" id="touch">
@@ -179,7 +179,7 @@ const palette={
 };
 const game={
  loaded:false,started:false,paused:false,debug:false,shake:true,flash:true,sound:true,audioContext:null,mode:'cpu',
- fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),pickSlot:0,timer:99*60,
+ fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),matchProfile:null,pickSlot:0,timer:99*60,
  round:1,wins:[0,0],hitstop:0,shakeFrames:0,shakePower:0,flashFrames:0,
  frame:0,lastTime:0,accumulator:0,raf:0,visualSeed:0x51f15e,
  message:'READY',messageFrames:0,superFlash:0,roundWinner:-1,matchWinner:-1
@@ -222,7 +222,7 @@ async function boot(){
   const techniqueIds=arsenal.techniques.map(item=>item.id),techniqueSet=new Set(techniqueIds);
   if(techniqueSet.size!==40)throw new Error('Technique catalogue contains duplicate identifiers.');
   for(const fighter of roster.fighters){const inherited=fighter.technique_inheritance?.techniques||[];if(inherited.length!==40||new Set(inherited.map(item=>item.technique_id)).size!==40||inherited.some(item=>!techniqueSet.has(item.technique_id)))throw new Error('Incomplete forty-technique inheritance for '+fighter.id+'.');}
-  game.fighters=roster.fighters;game.arenas=arenas.arenas;game.techniques=arsenal.techniques;game.techniqueById=new Map(arsenal.techniques.map(item=>[item.id,item]));
+  game.fighters=roster.fighters;game.arenas=arenas.arenas;game.techniques=arsenal.techniques;game.techniqueById=new Map(arsenal.techniques.map(item=>[item.id,item]));game.matchProfile=roster.match_profile;
   const imageJobs=manifest.sprites.map(item=>new Promise((resolve,reject)=>{
    const image=new Image();image.onload=()=>resolve([item.fighter_id,{item,image}]);
    image.onerror=()=>reject(new Error('Atlas load failed: '+item.atlas));
@@ -318,7 +318,7 @@ function makePlayer(id,index){
   combo:0,comboTimer:0,flash:0,aiCooldown:30,hitbox:null,techniqueMastery,techCooldown:{},techUsed:{},
   lastTechnique:'',lastTechniqueFrames:0,lastAttackKind:'',previousAttackKind:'',rhythmCount:0,lastAttackFrame:-90,
   guardAge:999,wasGuarding:false,fakeoutFrames:0,guardCharge:0,armorFrames:0,firstHitTaken:false,evadeUsed:false,rushFrames:0,pendingReflect:0,guardTax:0,concealedFrames:0,lastMoveFrame:-90,
-  walkSpeed:clamp((fighter.walk_speed_px_per_frame||4)*0.42,.8,2.5)};
+  commandBuffer:[],commandReady:null,walkSpeed:clamp((fighter.walk_speed_px_per_frame||4)*0.42,.8,2.5)};
 }
 
 function playSfx(kind){
@@ -370,7 +370,7 @@ function startMatch(){
  $('setup').classList.add('hidden');$('pause').classList.add('hidden');$('result').classList.add('hidden');
  $('p1-name').textContent=getFighter(a).name;$('p2-name').textContent=getFighter(b).name;
  setHudPortrait('p1',a);setHudPortrait('p2',b);playSfx('start');
- $('p1-sub').textContent='P1 · '+getFighter(a).signature_name+' · 40/40';$('p2-sub').textContent=(game.mode==='cpu'?'CPU':'P2')+' · '+getFighter(b).signature_name+' · 40/40';
+ $('p1-sub').textContent='P1 · SIG '+getFighter(a).signature_input+' · DES '+getFighter(a).desperation_input;$('p2-sub').textContent=(game.mode==='cpu'?'CPU':'P2')+' · SIG '+getFighter(b).signature_input+' · DES '+getFighter(b).desperation_input;
  $('status').textContent=game.mode==='cpu'?'1P VS CPU':'LOCAL VERSUS';
  updateHud();game.message='ROUND 1 · FIGHT!';game.messageFrames=90;lastTick=0;game.accumulator=0;
  if(!game.raf)game.raf=requestAnimationFrame(loop);
@@ -383,6 +383,32 @@ function newRound(){
  $('result').classList.add('hidden');game.message='ROUND '+game.round+' · FIGHT!';game.messageFrames=84;lastTick=0;game.accumulator=0;updateHud();
 }
 let lastTick=0;
+function recordCommandInput(playerIndex,token){
+ if(!game.started||game.paused||game.roundWinner>=0)return;
+ const player=game.players[playerIndex];if(!player||!['P','K','G'].includes(token))return;
+ const windowFrames=game.matchProfile?.input_buffer_window_frames||12;
+ player.commandBuffer.push({token,frame:game.frame});
+ player.commandBuffer=player.commandBuffer.filter(item=>game.frame-item.frame<=windowFrames);
+ const check=(kind,sequence)=>{
+  if(typeof sequence!=='string'||!sequence.length||player.commandBuffer.length<sequence.length)return false;
+  const tail=player.commandBuffer.slice(-sequence.length);
+  if(tail.map(item=>item.token).join('')!==sequence)return false;
+  return tail[tail.length-1].frame-tail[0].frame<=windowFrames;
+ };
+ if(check('desperation',player.fighter.desperation_input)){
+  player.commandReady={kind:'desperation',sequence:player.fighter.desperation_input};
+  game.message='DESPERATION READY · '+player.fighter.name.toUpperCase();game.messageFrames=48;
+  $('status').textContent='DESPERATION READY';
+ }else if(check('signature',player.fighter.signature_input)){
+  player.commandReady={kind:'signature',sequence:player.fighter.signature_input};
+  game.message='SIGNATURE READY · '+player.fighter.signature_name.toUpperCase();game.messageFrames=48;
+  $('status').textContent='SIGNATURE READY';
+ }
+}
+function commandLabel(player,kind){
+ return kind==='desperation'?(player.fighter.desperation_name||'DESPERATION'):(player.fighter.signature_name||'SIGNATURE');
+}
+
 function inputsFor(index){
  if(index===1&&game.mode==='cpu')return cpuInput();
  const p=game.players[index],left=index===0?'a':'ArrowLeft',right=index===0?'d':'ArrowRight';
@@ -494,9 +520,9 @@ function tickPassiveTechniqueEffects(p){
  if(!p.attack&&p.stun===0&&!p.guarding&&(power=activateTechnique(p,'sefu',120)))p.meter=clamp(p.meter+Math.max(1,Math.round(power*2)),0,100);
 }
 
-function beginAttack(p,kind,opponent){
- if(p.stun>0||p.attack||p.action==='hit'||p.health<=0)return;
- const sourceMove=p.fighter.moves?.find(move=>move.kind===kind);if(!sourceMove)return;
+function beginAttack(p,kind,opponent,commandKind=null){
+ if(p.stun>0||p.attack||p.action==='hit'||p.health<=0)return false;
+ const sourceMove=p.fighter.moves?.find(move=>move.kind===kind);if(!sourceMove)return false;
  const hitbox=sourceMove.hitbox||{};
  const clips={light:'punch',heavy:'kick',special:'special'};
  const spec={
@@ -507,11 +533,24 @@ function beginAttack(p,kind,opponent){
   hitstop:sourceMove.hitstop_frames,chipPercent:sourceMove.chip_percent,pushback:sourceMove.pushback_px,
   hitbox
  };
- if(kind==='special'&&p.meter<100)return;
- if(kind==='special')p.meter=0;
- const attack={kind,age:0,hit:false,...spec};
+ if(kind==='special'){
+  const hpRatio=p.health/p.maxHealth;
+  if(commandKind==='signature'&&p.meter<60)return false;
+  if(commandKind==='desperation'&&(p.meter<100||hpRatio>.25))return false;
+  if(!commandKind&&p.meter<100)return false;
+  const cost=commandKind==='signature'?60:100;
+  p.meter=Math.max(0,p.meter-cost);
+  const multiplier=commandKind==='desperation'?1.38:commandKind==='signature'?1.18:1;
+  spec.damage=Math.round(spec.damage*multiplier);
+  spec.hitstun=Math.round(spec.hitstun*(commandKind==='desperation'?1.25:commandKind==='signature'?1.12:1));
+  spec.hitstop=Math.min(10,spec.hitstop+(commandKind==='desperation'?3:commandKind==='signature'?2:0));
+ }
+ const attack={kind,age:0,hit:false,commandKind,...spec};
  if(opponent)applyAttackTechniqueModifiers(p,opponent,attack);
+ if(commandKind){p.lastTechnique=commandLabel(p,commandKind);p.lastTechniqueFrames=110;}
  p.attack=attack;p.action=spec.clip;p.stunAction='idle';p.animAge=0;p.guarding=false;p.wasGuarding=false;p.guardAge=999;
+ $('status').textContent=commandKind==='desperation'?'DESPERATION · '+p.fighter.name.toUpperCase():commandKind==='signature'?'SIGNATURE · '+p.fighter.name.toUpperCase():'SPECIAL';
+ return true;
 }
 function advanceVertical(p){
  if(p.onGround)return;
@@ -558,6 +597,12 @@ function tickPlayer(p,input,opponent){
  }
  if(p.guarding){p.action='guard';p.animAge++;advanceVertical(p);return;}
  p.wasGuarding=false;p.guardAge=999;
+ if(p.commandReady){
+  const command=p.commandReady;p.commandReady=null;
+  const started=beginAttack(p,'special',opponent,command.kind);
+  if(!started){game.message=command.kind==='desperation'?'DESPERATION NEEDS 100 METER · 25% HP':'SIGNATURE NEEDS 60 METER';game.messageFrames=54;$('status').textContent='COMMAND NEEDS METER';}
+  return;
+ }
  if(input.special){beginAttack(p,'special',opponent);return;}
  if(input.heavy){beginAttack(p,'heavy',opponent);return;}
  if(input.light){beginAttack(p,'light',opponent);return;}
@@ -935,12 +980,16 @@ window.addEventListener('keydown',event=>{
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(event.key))event.preventDefault();
  if(key==='Escape'){if(game.paused)resumeGame();else pauseGame();return;}
  if(key==='r'&&game.started){restartRound();return;}
+ if(!keys.has(key)){
+  const commandToken=key==='f'||key==='k'?'P':key==='g'||key==='l'?'K':key==='s'||key==='ArrowDown'?'G':null;
+  if(commandToken){if(key==='f'||key==='g'||key==='s')recordCommandInput(0,commandToken);else recordCommandInput(1,commandToken);}
+ }
  keys.add(key);
 });
 window.addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys.delete(key);});
 window.addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('[data-key]').forEach(button=>{
- const key=button.dataset.key;const down=e=>{e.preventDefault();keys.add(key);button.classList.add('down');};
+ const key=button.dataset.key;const down=e=>{e.preventDefault();if(!keys.has(key)){const token=key==='f'?'P':key==='g'?'K':key==='s'?'G':null;if(token)recordCommandInput(0,token);}keys.add(key);button.classList.add('down');};
  const up=e=>{e.preventDefault();keys.delete(key);button.classList.remove('down');};
  button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);button.addEventListener('pointerleave',up);button.addEventListener('pointercancel',up);
 });
