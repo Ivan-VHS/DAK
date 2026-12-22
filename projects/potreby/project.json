@@ -16,7 +16,9 @@
     "reaper_cpu": "reaper/source/potreby_ai.rpr",
     "reaper_campaign": "reaper/source/potreby_arcade.rpr",
     "visual_standard": "docs/visual-standard.md",
-    "implementation_status": "docs/status.md"
+    "implementation_status": "docs/status.md",
+    "combat_arsenal": "data/arsenal.v1.json",
+    "combat_arsenal_schema": "schemas/arsenal.v1.schema.json"
   },
   "roster": [
     "ivan",
@@ -85,7 +87,8 @@
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
-    "original_additions": 1
+    "original_additions": 1,
+    "archived_combat_sources": 40
   },
   "animation_runtime": {
     "contract": "dak.game-animation-runtime/v1",
@@ -97,5 +100,12 @@
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
     "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
+  },
+  "roster_policy": {
+    "selectable_fighters": 15,
+    "source_profiles": 40,
+    "technique_inheritance": "all-40-to-each-fighter",
+    "pairings": false,
+    "source_profiles_are_selectable": false
   }
 }
