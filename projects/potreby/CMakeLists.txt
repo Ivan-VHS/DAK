@@ -86,6 +86,9 @@ if(POTREBY_BUILD_NATIVE)
         dak_potreby_hyr_engine
         dak_game_audio
     )
+    target_compile_definitions(potreby_native PRIVATE
+        POTREBY_AUDIO_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+    )
     target_compile_features(potreby_native PRIVATE cxx_std_17)
     if(MSVC)
         target_compile_options(potreby_native PRIVATE /W4 /permissive-)
@@ -205,8 +208,9 @@ install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
-    assets/audio/voice-bank.v1.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
+install(FILES assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
+    DESTINATION share/potreby/audio)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
     DESTINATION share/potreby/third_party/hope_you_rise)
