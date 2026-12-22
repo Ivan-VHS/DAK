@@ -43,15 +43,18 @@
     "network_authority": "deterministic-local-simulation"
   },
   "host_prototype": {
-    "language": "C++20",
-    "backend": "X11",
-    "mode": "legacy-tactical-presentation",
-    "entrypoint": "source/main.cpp",
-    "build_target": "potreby",
+    "language": "C++17",
+    "backend": "Qt 6 Widgets + HopeYouRise HYR ARGB8888 software renderer",
+    "mode": "offline 1v1 combat with optional local CPU opponent",
+    "entrypoint": "host/qt/hyr_main.cpp",
+    "build_target": "potreby_native",
     "dependencies": [
-      "X11",
-      "libpng"
-    ]
+      "Qt6 Widgets",
+      "dak_potreby_combat",
+      "dak_potreby_hyr_engine"
+    ],
+    "cpu_toggle": "C",
+    "smoke_test": "potreby-native-smoke"
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
@@ -96,7 +99,7 @@
     "asset_catalog_owner": "Potreby host",
     "sampling": "nearest-neighbour ARGB8888",
     "streaming_policy": "host-owned decoded atlas memory; caller-owned bounded clip/event buffers",
-    "integration_status": "C17 runtime, software renderer, atlas renderer and clip player are integrated as targets; active window-host hookup and authored fighter atlases remain pending"
+    "integration_status": "HYR C17 fixed-step runtime, software fallback renderer and local CPU Duelist are wired into the native Qt host; atlas renderer and clip player APIs are present, while authored atlases and native GPU backend remain separate production gates"
   },
   "engine_stack": {
     "contract": "hope-you-rise.engine/v1",
@@ -127,7 +130,7 @@
     "release_boundaries": {
       "GPU_backend": "not-included",
       "authored_sprite_atlases": "not-yet-packaged",
-      "live_legacy_Qt_prototype_replacement": "pending"
+      "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
     }
   }
 }
