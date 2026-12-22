@@ -291,9 +291,11 @@ PotrebyHyrStatus potreby_hyr_presentation_render(
         view->health = (uint16_t)health_permille;
         view->stamina = HYR_COMBAT_STAMINA_MAX;
         view->action_elapsed_ticks = source->state_frames;
-        view->stun_ticks =
-            (source->state == POTREBY_STATE_HITSTUN ||
-             source->state == POTREBY_STATE_BLOCKSTUN) ? source->state_frames : 0U;
+        view->stun_ticks = 0U;
+        if (source->state == POTREBY_STATE_HITSTUN ||
+            source->state == POTREBY_STATE_BLOCKSTUN) {
+            view->stun_ticks = source->state_frames;
+        }
         view->invulnerability_ticks = 0U;
         view->faction = index;
         view->control = HYR_CONTROL_PLAYER;
