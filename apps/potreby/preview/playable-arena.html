@@ -284,11 +284,14 @@ function resolveHit(attacker,defender,attack){
 }
 function endRound(winner){
  if(game.roundWinner>=0)return;
- game.roundWinner=winner;game.wins[winner]++;game.message=winner===0?'PLAYER 1 WINS ROUND':'PLAYER 2 WINS ROUND';
- const matchWon=game.wins[winner]>=2;game.matchWinner=matchWon?winner:-1;
+ game.roundWinner=winner<0?2:winner;
+ if(winner>=0)game.wins[winner]++;
+ game.message=winner<0?'TIME OVER · DRAW':winner===0?'PLAYER 1 WINS ROUND':'PLAYER 2 WINS ROUND';
+ const matchWon=winner>=0&&game.wins[winner]>=2;game.matchWinner=matchWon?winner:-1;
  game.messageFrames=120;
- $('result-title').innerHTML=matchWon?'MATCH <span>WINNER</span>':'ROUND <span>COMPLETE</span>';
- $('result-copy').textContent=(winner===0?getFighter(game.players[0].id).name:getFighter(game.players[1].id).name)+' wins. Score '+game.wins[0]+' — '+game.wins[1]+'. '+(matchWon?'Матч завершён.':'Готовься к следующему раунду.');
+ $('result-title').innerHTML=matchWon?'MATCH <span>WINNER</span>':winner<0?'TIME <span>DRAW</span>':'ROUND <span>COMPLETE</span>';
+ const winnerName=winner<0?'Ничья':getFighter(game.players[winner].id).name+' wins';
+ $('result-copy').textContent=winnerName+'. Score '+game.wins[0]+' — '+game.wins[1]+'. '+(matchWon?'Матч завершён.':'Готовься к следующему раунду.');
  $('next-round').textContent=matchWon?'FIGHT AGAIN':'NEXT ROUND';
  $('result').classList.remove('hidden');
  $('status').textContent=matchWon?'MATCH COMPLETE':'ROUND COMPLETE';
@@ -297,6 +300,8 @@ function tick(){
  if(!game.started||game.paused||game.roundWinner>=0)return;
  if(game.hitstop>0){game.hitstop--;game.frame++;return;}
  const input1=inputsFor(0),input2=inputsFor(1);
+ game.players[0].guarding=!!input1.guard&&!game.players[0].attack&&game.players[0].stun===0;
+ game.players[1].guarding=!!input2.guard&&!game.players[1].attack&&game.players[1].stun===0;
  tickPlayer(game.players[0],input1,game.players[1]);
  tickPlayer(game.players[1],input2,game.players[0]);
  separatePlayers();
