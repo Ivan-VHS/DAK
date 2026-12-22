@@ -101,6 +101,22 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         page.locator("#sound-button").click()
         self.assertEqual(page.locator("#sound-button").get_attribute("aria-pressed"), "false")
 
+        page.wait_for_function(
+            "() => 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null",
+            timeout=10000,
+        )
+        page.evaluate("() => navigator.serviceWorker.ready.then(() => true)")
+        page.context.set_offline(True)
+        page.reload(wait_until="networkidle")
+        page.wait_for_function(
+            "() => document.querySelector('#status')?.textContent.includes('15 FIGHTERS')",
+            timeout=10000,
+        )
+        page.locator("#start").click()
+        page.wait_for_function("() => document.querySelector('#setup')?.classList.contains('hidden')")
+        self.assertEqual(page.locator("#p1-name").inner_text(), "IVAN")
+        page.context.set_offline(False)
+
         self.assertEqual(page_errors, [])
         page.close()
 
