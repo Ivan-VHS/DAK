@@ -18,7 +18,8 @@
     "decision_cadence": "at-most-once-per-potreby-host-step",
     "position_unit": "Q16.16",
     "q16_units_per_pixel": 1024,
-    "max_players": 2
+    "max_players": 2,
+    "engine_q16_units_per_pixel": 65536
   },
   "ownership": {
     "simulation_world": "Potreby",
@@ -68,7 +69,7 @@
     "ability": "existing-special-move"
   },
   "presentation_mapping": {
-    "renderer_owner": "DAK Game Animation and Render APIs",
+    "renderer_owner": "HopeYouRise HYR presentation renderer; DAK host owns surface presentation",
     "sampling": "nearest-neighbour",
     "public_fighter_ids": [
       "AXIS-7",
@@ -92,7 +93,7 @@
       "hitstun": "ribbon-phase-break-and-recovery",
       "knockout": "loop-unthreads-and-fades"
     },
-    "asset_status": "semantic-mapping-only-atlases-not-built"
+    "asset_status": "renderer-integrated-atlases-not-built"
   },
   "explicitly_not_adopted": [
     "second-authoritative-world",
@@ -113,7 +114,7 @@
     "CMake-package": "source-integrated",
     "reaper-contract": "source-integrated",
     "presentation-map": "authoring-integrated",
-    "sprite-atlas-consumption": "not-integrated",
+    "sprite-atlas-consumption": "API-integrated-host-provided-atlases",
     "hyr-world-runtime": "source-integrated",
     "sprite-atlas-animation": "source-integrated",
     "software-fallback-renderer": "source-integrated",
