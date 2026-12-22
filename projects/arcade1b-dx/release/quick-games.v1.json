@@ -1,0 +1,68 @@
+{
+  "schema": "dak.arcade1b.quick-games.v1",
+  "version": "1.0.0",
+  "core": {
+    "language": "C11",
+    "source": "src/arcade1b.c",
+    "tick_rate_hz": 60,
+    "deterministic": true,
+    "snapshot_version": 1
+  },
+  "build": {
+    "target_platform": "windows-x64",
+    "gui": "Qt 6 Widgets",
+    "cxx_standard": "C++17",
+    "self_contained_runtime": "Qt runtime deployed beside each executable",
+    "no_network": true,
+    "no_account": true
+  },
+  "games": [
+    {
+      "id": "pendulum-latch",
+      "title": "Pendulum Latch",
+      "game_kind": 1,
+      "target": "pendulum_latch",
+      "binary": "pendulum_latch.exe",
+      "primary_input": "Space",
+      "loop": "Charge the pendulum, then tap as the weight crosses the timing gate.",
+      "win_condition": "12 successful timing gates",
+      "self_test": "pendulum_latch --self-test"
+    },
+    {
+      "id": "phase-shift",
+      "title": "Phase Shift",
+      "game_kind": 2,
+      "target": "phase_shift",
+      "binary": "phase_shift.exe",
+      "primary_input": "Space",
+      "loop": "Switch between two lanes to pass alternating phase gates; a short hold activates ghost phase.",
+      "win_condition": "12 phase gates cleared",
+      "self_test": "phase_shift --self-test"
+    },
+    {
+      "id": "pulse-vault",
+      "title": "Pulse Vault",
+      "game_kind": 3,
+      "target": "pulse_vault",
+      "binary": "pulse_vault.exe",
+      "primary_input": "Space",
+      "loop": "Tap inside the beat window to collect four consecutive pulse latches.",
+      "win_condition": "Three seals opened / 12 clean beats",
+      "self_test": "pulse_vault --self-test"
+    }
+  ],
+  "verification": {
+    "core_test": "dak-arcade1b-dx-core",
+    "native_smoke_tests": [
+      "pendulum_latch-smoke",
+      "phase_shift-smoke",
+      "pulse_vault-smoke"
+    ],
+    "offscreen_smoke": true,
+    "sha256_sidecars": true
+  },
+  "rights": {
+    "dak_source_license": "No public reuse license granted; preserve repository notice.",
+    "qt": "Dynamically linked Qt 6 Widgets; preserve applicable Qt licensing and notices."
+  }
+}
