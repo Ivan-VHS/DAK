@@ -158,8 +158,19 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-mora-visual-profile-tests ../native/tests/test_mora_visual_profile.c)
-    target_link_libraries(dak-mora-visual-profile-tests PRIVATE dak-desktop-core)
+    add_executable(dak-mora-visual-profile-tests
+        ../native/tests/test_mora_visual_profile.c
+        ../foundation/mora_visual_profile.c
+        ../foundation/mora_visual_profile.h
+    )
+    target_include_directories(dak-mora-visual-profile-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+    )
+    set_target_properties(dak-mora-visual-profile-tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
     add_test(NAME native-mora-visual-profile COMMAND dak-mora-visual-profile-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
