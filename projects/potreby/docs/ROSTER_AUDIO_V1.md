@@ -1,41 +1,26 @@
-# Potreby roster and audio v1
+# Potreby roster audio v1
 
-## Canonical fighter order
+## Voice bank
 
-| Slot | Fighter | Audio assignment |
+The canonical audio bank contains one clip for every selectable fighter, in the roster order defined by `data/audio.v1.json`. Fighter clip asset IDs are stable in the range `1001–1015`.
+
+Source: `16-Bit Grunts.wav`, 48 kHz stereo PCM16, SHA-256:
+`18b414149c7f2efb5371004e00cacc1bc64818135380d1bcb64c5ab9f83138c4`.
+
+Preparation: split the source into 15 roster-ordered time windows, select the strongest 200 ms RMS segment in each interval, apply a character-specific pitch offset from −1.96 to +1.96 semitones, convert to 48 kHz mono PCM16 and apply 8 ms fades at both edges. The resulting voice clips are embedded in `assets/audio/voice-bank.v1.json`.
+
+## Effects bank
+
+Three short impact variants are bundled in `assets/audio/effect-bank.v1.json`:
+
+| Asset | Variant | Source |
 |---:|---|---|
-| 01 | Ivan | `potreby.audio.ivan` |
-| 02 | Mora | `potreby.audio.mora` |
-| 03 | Kurt | `potreby.audio.kurt` |
-| 04 | Vita | `potreby.audio.vita` |
-| 05 | R-01 | `potreby.audio.r01` |
-| 06 | Blop | `potreby.audio.blop` |
-| 07 | Shadow | `potreby.audio.shadow` |
-| 08 | Skech | `potreby.audio.skech` |
-| 09 | Vera | `potreby.audio.vera` |
-| 10 | Leya | `potreby.audio.leya` |
-| 11 | Marta | `potreby.audio.marta` |
-| 12 | Nika | `potreby.audio.nika` |
-| 13 | Boris | `potreby.audio.boris` |
-| 14 | Max | `potreby.audio.max` |
-| 15 | Shcherbaty (Щербатый) | `potreby.audio.shcherbaty` |
+| 2001 | Classic arcade impact | `hit_heavy_classic_arcade.wav` |
+| 2002 | Neo-digital impact | `hit_heavy_neo_digital.wav` |
+| 2003 | Heavyweight cinematic impact | `hit_heavy_heavyweight_cinematic.wav` |
 
-The first 14 identities match the saved Potreby art index. Shcherbaty is the fifteenth portrait visible in the 15-fighter select poster and is now explicitly assigned slot 15. No unnamed portraits are promoted into the roster.
+## Playback rules
 
-## Match size vs roster size
+The Qt host observes fighter state transitions only after `potreby_match_step()` has completed. Attack, block, damage and KO cues are submitted to the DAK mixer as audiovisual side effects. No audio operation is performed inside the combat resolver, replay writer or state digest. Device or asset failure never changes the outcome of an offline match.
 
-`POTREBY_ROSTER_COUNT` is 15 and controls the selectable fighters. `POTREBY_FIGHTER_COUNT` remains 2 and controls the number of fighters in one offline duel. These constants represent different contracts and must not be merged.
-
-## Combat profiles
-
-The runtime and `data/fighters.v1.json` provide each fighter with individual health, movement speed, accent color and Light / Heavy / Special frame data. `potreby_fighter_at()` exposes stable roster order; `potreby_fighter_find()` resolves the canonical id. All definitions are checked by the combat test target.
-
-## Character voice effects
-
-The source upload `16-Bit Grunts.wav` is 48 kHz, stereo, PCM-16 and 39.92 seconds. It was rendered into 15 short, character-specific, pitch-shaped 12 kHz mono PCM-16 WAV clips stored as base64 payloads in `assets/audio/voice-bank.v1.json`. The Qt host decodes them into its local cache and loads them through Qt Multimedia.
-
-The voice for each character plays on entry to Active (attack), Hitstun, Blockstun or KO. Playback is an audiovisual side effect only: it is outside `potreby_match_step()`, the state digest and `.rpl` replay stream. The game remains offline and does not access a sound server or network service beyond the native Qt Multimedia backend.
-
-## Art status
-
-`data/fighter-art-index.v1.json` preserves the 4×4 portrait tile order from the saved concept poster, including Shcherbaty at atlas index 14. The concept poster is not a production animation atlas. Sprite entries remain `awaiting_source_art` until approved full-body frame sheets are bundled and validated.
+The game uses a 48 kHz mono clip bank, rendered to stereo PCM16 by the shared DAK mixer. Qt 6 Multimedia is optional at configure time; when it is not installed, the game remains playable without audio.
