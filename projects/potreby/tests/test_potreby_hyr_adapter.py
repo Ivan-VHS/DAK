@@ -37,7 +37,7 @@ class PotrebyHopeYouRiseAdapterTests(unittest.TestCase):
     def test_nonhuman_callsigns_and_atlas_boundary(self) -> None:
         view = self.profile["presentation_mapping"]
         self.assertEqual(["AXIS-7", "LOOM-3"], view["public_fighter_ids"])
-        self.assertEqual("semantic-mapping-only-atlases-not-built", view["asset_status"])
+        self.assertEqual("renderer-integrated-atlases-not-built", view["asset_status"])
         self.assertIn("online-multiplayer", self.profile["explicitly_not_adopted"])
 
 
