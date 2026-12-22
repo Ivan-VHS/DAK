@@ -43,6 +43,7 @@ option(DAK_BUILD_UI_FOUNDRY_STUDIO "Build the optional Qt Quick native scene stu
 if(DAK_BUILD_UI_FOUNDRY_STUDIO)
     find_package(Qt6 6.4 QUIET COMPONENTS Core Gui Qml Quick QuickControls2 QuickShapes)
     if(Qt6_FOUND)
+        set(CMAKE_AUTOMOC ON)
         qt_add_executable(dak-ui-foundry-studio
             src/main.cpp
             src/foundry_layout_engine.cpp
