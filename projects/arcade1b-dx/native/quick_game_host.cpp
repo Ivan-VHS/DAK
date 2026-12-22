@@ -98,7 +98,7 @@ public:
         dak_arcade1b_legacy_profile(&profile);
         profile.regen_per_loop = 1U;
         profile.fuel_refill_units = 1U;
-        profile.ghost_burnout_ticks = 24U;
+        profile.ghost_burnout_ticks = 100U;
         profile.pulse_anti_spam_ticks = 20U;
         profile.pulse_lockout_ticks = 30U;
 
@@ -116,16 +116,16 @@ public:
             input.dt_ticks = 1U;
             if (tick == 24U || tick == 72U || tick == 120U || tick == 168U) {
                 input.pressed_this_frame = DAK_ARCADE1B_PRESS_ACTION;
-                if constexpr (GameKind == DAK_ARCADE1B_GAME_KIND_PULSE) {
+                if constexpr (GameKind == DAK_ARCADE1B_PULSE_VAULT) {
                     input.pressed_this_frame |= DAK_ARCADE1B_ON_BEAT;
                 }
             }
-            if constexpr (GameKind == DAK_ARCADE1B_GAME_KIND_PENDULUM) {
+            if constexpr (GameKind == DAK_ARCADE1B_PENDULUM_LATCH) {
                 if (tick >= 30U && tick < 42U) {
                     input.held = DAK_ARCADE1B_HELD_ACTION;
                     input.hold_duration_ticks = tick - 29U;
                 }
-            } else if constexpr (GameKind == DAK_ARCADE1B_GAME_KIND_PHASE) {
+            } else if constexpr (GameKind == DAK_ARCADE1B_PHASE_SHIFT) {
                 if (tick >= 30U && tick < 36U) {
                     input.held = DAK_ARCADE1B_HELD_GHOST;
                     input.hold_duration_ticks = tick - 29U;
@@ -307,7 +307,7 @@ private:
         dak_arcade1b_legacy_profile(&profile);
         profile.regen_per_loop = 1U;
         profile.fuel_refill_units = 1U;
-        profile.ghost_burnout_ticks = 24U;
+        profile.ghost_burnout_ticks = 100U;
         profile.pulse_anti_spam_ticks = 20U;
         profile.pulse_lockout_ticks = 30U;
 
@@ -327,7 +327,6 @@ private:
         hold_ticks_ = 0U;
         accumulator_ns_ = 0U;
         pendulum_angle_ = -0.85;
-        pendulum_hold_charge_ = 0U;
         pendulum_successes_ = 0U;
         hazard_tick_ = 0U;
         hazard_serial_ = 0U;
@@ -402,10 +401,16 @@ private:
             finish(won_);
             return;
         }
+        if constexpr (GameKind == DAK_ARCADE1B_PENDULUM_LATCH) {
+            if (won_) {
+                finish(true);
+                return;
+            }
+        }
 
-        if constexpr (GameKind == DAK_ARCADE1B_GAME_KIND_PHASE) {
+        if constexpr (GameKind == DAK_ARCADE1B_PHASE_SHIFT) {
             advance_phase_hazard();
-        } else if constexpr (GameKind == DAK_ARCADE1B_GAME_KIND_PULSE) {
+        } else if constexpr (GameKind == DAK_ARCADE1B_PULSE_VAULT) {
             ++pulse_tick_;
             if (state_.pulse_master_lock != 0U) {
                 won_ = true;
@@ -430,9 +435,6 @@ private:
                     state_.pendulum_direction = 1;
                 }
             }
-            if (space_down_ && hold_ticks_ < 14U) {
-                pendulum_hold_charge_ = hold_ticks_;
-            }
             return;
         }
 
@@ -444,7 +446,6 @@ private:
                 input.pressed_this_frame |= DAK_ARCADE1B_COMPLETE_LOOP;
             if (pendulum_successes_ >= PendulumTargetCount) {
                 won_ = true;
-                state_.status.game_over = 1U;
             }
         } else {
             if (state_.status.player_hp > 0) --state_.status.player_hp;
@@ -746,9 +747,6 @@ private:
 
     QSettings settings_;
     DakArcade1BState state_{};
-    DakArcade1BLoopModifiers modifiers_{
-        DAK_ARCADE1B_Q16_ONE, DAK_ARCADE1B_Q16_ONE, 0U, 0U
-    };
     QTimer timer_;
     QElapsedTimer clock_;
     qint64 last_ns_ = 0;
@@ -760,7 +758,6 @@ private:
     bool pending_press_ = false;
     bool won_ = false;
     uint32_t hold_ticks_ = 0U;
-    uint32_t pendulum_hold_charge_ = 0U;
     uint32_t pendulum_successes_ = 0U;
     uint32_t hazard_tick_ = 0U;
     uint32_t hazard_serial_ = 0U;
