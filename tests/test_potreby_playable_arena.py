@@ -175,13 +175,14 @@ class PlayableArenaContractTests(unittest.TestCase):
             self.assertIn(f"assets/fighters/{fighter['id']}.svg", worker)
 
     def test_all_nine_arena_backdrops_have_distinct_concept_geometry(self) -> None:
+        renderer = self.html.lower()
         for token in (
             "factory-yard", "night-bridge", "arcade-hall", "harbor-crane",
             "underground-ring", "tower-rooftop", "neon-dock", "16-bit-rooftop",
-            "metro-depot", "Gantry crane", "Fight-club ring", "Signature night dojo",
-            "Underground tube tunnel", "Cherry",
+            "metro-depot", "gantry crane", "fight-club ring", "signature night dojo",
+            "underground tube tunnel", "sakura branches", "water tower",
         ):
-            self.assertIn(token, self.html)
+            self.assertIn(token, renderer)
 
 
 if __name__ == "__main__":
