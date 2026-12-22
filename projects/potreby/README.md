@@ -51,6 +51,8 @@ The uploaded `16-Bit Grunts.wav` source was split and pitch-shaped into 15 disti
 
 The asset manifest declares all 15 logical sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. The roster artwork exists as concept references in the Library; production sprite atlases and animation frames are not yet bundled, so the 15 sprite entries remain `awaiting_source_art`.
 
+The v1 fighter art bible now locks a visual direction for every canonical roster ID in `data/fighter-presentation.v1.json`: distinct primary/VFX colors, per-fighter attack language, signature move, body-build notes, anatomy constraints and a shared 104-frame animation budget. The supplied 15-character concept image is mapped row-major as visual aliases only; gameplay IDs, displayed names, voice keys and combat parameters are unchanged. See `docs/FIGHTER_ART_PRODUCTION_V1_RU.md`. The profile is presentation-only and is copied into the Potreby package metadata; it does not claim that the 1,560 raster frames have been authored or integrated.
+
 The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
 ## Remaining release gates
