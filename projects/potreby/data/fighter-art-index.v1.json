@@ -1,0 +1,231 @@
+{
+  "schema": "potreby.fighter-art.v1",
+  "version": 1,
+  "portrait_source": "Library:Пиксельный интерфейс файтинга POTREBY v0.5.0.png",
+  "atlas": {
+    "columns": 4,
+    "rows": 4,
+    "tile_width": 64,
+    "tile_height": 64,
+    "atlas_width": 256,
+    "atlas_height": 256
+  },
+  "portrait_order": [
+    "ivan",
+    "mora",
+    "kurt",
+    "vita",
+    "r01",
+    "blop",
+    "shadow",
+    "skech",
+    "vera",
+    "leya",
+    "marta",
+    "nika",
+    "boris",
+    "max",
+    "shcherbaty"
+  ],
+  "fighters": [
+    {
+      "id": "ivan",
+      "name": "Ivan",
+      "fighter_id": 1,
+      "portrait": {
+        "atlas_index": 0,
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "mora",
+      "name": "Mora",
+      "fighter_id": 2,
+      "portrait": {
+        "atlas_index": 1,
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "kurt",
+      "name": "Kurt",
+      "fighter_id": 3,
+      "portrait": {
+        "atlas_index": 2,
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "vita",
+      "name": "Vita",
+      "fighter_id": 4,
+      "portrait": {
+        "atlas_index": 3,
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "r01",
+      "name": "R-01",
+      "fighter_id": 5,
+      "portrait": {
+        "atlas_index": 4,
+        "x": 0,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "blop",
+      "name": "Blop",
+      "fighter_id": 6,
+      "portrait": {
+        "atlas_index": 5,
+        "x": 64,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow",
+      "fighter_id": 7,
+      "portrait": {
+        "atlas_index": 6,
+        "x": 128,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "skech",
+      "name": "Skech",
+      "fighter_id": 8,
+      "portrait": {
+        "atlas_index": 7,
+        "x": 192,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "vera",
+      "name": "Vera",
+      "fighter_id": 9,
+      "portrait": {
+        "atlas_index": 8,
+        "x": 0,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "leya",
+      "name": "Leya",
+      "fighter_id": 10,
+      "portrait": {
+        "atlas_index": 9,
+        "x": 64,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "marta",
+      "name": "Marta",
+      "fighter_id": 11,
+      "portrait": {
+        "atlas_index": 10,
+        "x": 128,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "nika",
+      "name": "Nika",
+      "fighter_id": 12,
+      "portrait": {
+        "atlas_index": 11,
+        "x": 192,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "boris",
+      "name": "Boris",
+      "fighter_id": 13,
+      "portrait": {
+        "atlas_index": 12,
+        "x": 0,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "fighter_id": 14,
+      "portrait": {
+        "atlas_index": 13,
+        "x": 64,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    },
+    {
+      "id": "shcherbaty",
+      "name": "Shcherbaty",
+      "fighter_id": 15,
+      "portrait": {
+        "atlas_index": 14,
+        "x": 128,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "status": "concept_reference_only"
+    }
+  ],
+  "notes": [
+    "The 15th canonical portrait is Shcherbaty (Щербатый).",
+    "The source artwork is a concept roster reference; it is not yet a production animation atlas."
+  ]
+}
