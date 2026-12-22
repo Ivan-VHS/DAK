@@ -1,0 +1,57 @@
+name: DAK Reaper Application Runtime
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "DAK/system/app_runtime.rpr"
+      - "DAK/security/desktop_sandbox.rpr"
+      - "DAK/platform/targets.rpr"
+      - "tests/reaper/app_runtime_tests.rpr"
+      - "docs/DAK_REAPER_APPLICATION_RUNTIME_V1.md"
+      - ".github/workflows/dak-reaper-application-runtime.yml"
+      - "projects/reaper/**"
+  pull_request:
+    paths:
+      - "DAK/system/app_runtime.rpr"
+      - "DAK/security/desktop_sandbox.rpr"
+      - "DAK/platform/targets.rpr"
+      - "tests/reaper/app_runtime_tests.rpr"
+      - "docs/DAK_REAPER_APPLICATION_RUNTIME_V1.md"
+      - ".github/workflows/dak-reaper-application-runtime.yml"
+      - "projects/reaper/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-application-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout DAK and pinned Reaper
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Reaper source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: python -m reaper --check DAK/system/app_runtime.rpr
+
+      - name: Run reference runtime tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: python -m reaper tests/reaper/app_runtime_tests.rpr
+
+      - name: Run VM tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: python -m reaper --engine vm tests/reaper/app_runtime_tests.rpr
