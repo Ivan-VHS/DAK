@@ -27,3 +27,7 @@ Open:
 The arena uses the source roster, arena list and SVG atlas manifest from `projects/potreby/`. The two abstract concept studies (Obelisk Drift / Tidal Lattice) are used as distant arena geometry motifs; they do not create extra selectable fighters.
 
 **Host boundary:** this is a playable browser-host prototype with its own JavaScript combat loop. It does not yet call the C17 simulation through WebAssembly or the native DAK host. Native C17 combat remains the authoritative simulation contract; browser/native frame-data parity and visual-regression captures are still release gates.
+
+The playable host now also loads `data/arsenal.v1.json` and validates that every selectable fighter inherits exactly the same forty unique technique IDs with a personal mastery value. The **40 Techniques** drawer exposes each fighter's mastery table. Mastery-driven event hooks cover attack startup, defense, block, confirmed hit, whiff and passive/idle windows; effects are bounded by per-technique cooldowns and conditional triggers.
+
+Attack startup/active/recovery, damage, hitstun/blockstun, hitstop, chip percentage, pushback and source hitbox geometry are read from each selected fighter's `moves` entries in `fighters.v1.json`, instead of assuming the same move numbers for the whole cast.
