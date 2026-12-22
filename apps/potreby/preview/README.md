@@ -31,3 +31,7 @@ The arena uses the source roster, arena list and SVG atlas manifest from `projec
 The playable host now also loads `data/arsenal.v1.json` and validates that every selectable fighter inherits exactly the same forty unique technique IDs with a personal mastery value. The **40 Techniques** drawer exposes each fighter's mastery table. Mastery-driven event hooks cover attack startup, defense, block, confirmed hit, whiff and passive/idle windows; effects are bounded by per-technique cooldowns and conditional triggers.
 
 Attack startup/active/recovery, damage, hitstun/blockstun, hitstop, chip percentage, pushback and source hitbox geometry are read from each selected fighter's `moves` entries in `fighters.v1.json`, instead of assuming the same move numbers for the whole cast.
+
+The setup screen now includes a portrait-backed 15-slot character gallery with separate P1 and P2/CPU selection, and the arena selector previews the chosen venue behind the setup overlay. The match HUD uses the selected fighters' own atlas portraits and procedural, locally synthesized arcade cues (sound can be disabled).
+
+Combat contact is resolved by 2D intersection of the move's authored hitbox and the opponent's authored hurtbox. Both guard intents are prepared before either fighter advances, so first-frame guard timing is deterministic. KO/trade adjudication runs after both fighter updates, allowing simultaneous trades to resolve as a draw. Round restart clears hitstop, camera shake, flash and the transient effect state.
