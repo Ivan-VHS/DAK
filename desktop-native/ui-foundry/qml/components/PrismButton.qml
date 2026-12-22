@@ -8,24 +8,27 @@ FocusScope {
     signal clicked()
 
     implicitWidth: label.implicitWidth + 34
-    implicitHeight: 42
+    implicitHeight: NativeMoraTheme.minimumTargetPx
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: text
 
     Rectangle {
         anchors.fill: parent
-        radius: 11
+        radius: NativeMoraTheme.controlRadiusPx
         border.width: control.activeFocus ? 2 : 1
-        border.color: control.activeFocus ? "#F7FF00"
-                      : control.primary ? "#FFE600" : "#4A4A4A"
+        border.color: control.activeFocus ? NativeMoraTheme.focus
+                      : control.primary ? NativeMoraTheme.accent : NativeMoraTheme.border
         gradient: Gradient {
             GradientStop {
                 position: 0.0
-                color: control.primary ? "#FFF07A"
-                      : (hover.hovered ? "#2B2B2B" : "#202020")
+                color: control.primary ? NativeMoraTheme.accentStrong
+                      : (hover.hovered ? NativeMoraTheme.elevated : NativeMoraTheme.surface)
             }
-            GradientStop { position: 1.0; color: control.primary ? "#E6B900" : "#121212" }
+            GradientStop {
+                position: 1.0
+                color: control.primary ? NativeMoraTheme.accent : NativeMoraTheme.page
+            }
         }
         opacity: control.enabled ? 1.0 : 0.42
     }
@@ -33,7 +36,7 @@ FocusScope {
         id: label
         anchors.centerIn: parent
         text: control.text
-        color: control.primary ? "#111111" : "#F2F2F2"
+        color: control.primary ? NativeMoraTheme.canvas : NativeMoraTheme.text
         font.pixelSize: 12
         font.weight: Font.DemiBold
     }
