@@ -42,7 +42,7 @@ Run the platform-independent profile check with:
 
     make -C native visual-profile-test
 
-The contract is freestanding and does not bring Qt, Wayland or GPU libraries into the kernel. It is a shared appearance API, not evidence of a complete kernel-owned desktop session.
+The contract is freestanding and does not bring Qt, Wayland or GPU libraries into the kernel. It is a shared appearance API, not evidence of a complete kernel-owned desktop session. UI Foundry exposes it through the native Qt bridge; QML material controls and the dark/light switch do not maintain a separate palette.
  
 ## Platform boundary
 
