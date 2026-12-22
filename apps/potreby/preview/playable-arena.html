@@ -265,7 +265,97 @@ function cpuInput(){
  }
  return {guard:distance<74&&seeded()<.035};
 }
-function beginAttack(p,kind){
+
+function techniquePower(p,id){
+ const mastery=p.techniqueMastery?.[id]||0;
+ return mastery<55?0:clamp((mastery-55)/40,0,1);
+}
+function activateTechnique(p,id,cooldown=90,oncePerRound=false){
+ const power=techniquePower(p,id);
+ if(power<=0||(p.techCooldown[id]||0)>0||(oncePerRound&&p.techUsed[id]))return 0;
+ p.techCooldown[id]=cooldown;
+ if(oncePerRound)p.techUsed[id]=true;
+ const item=game.techniqueById.get(id);
+ p.lastTechnique=item?.name||id;p.lastTechniqueFrames=70;
+ return power;
+}
+function tickTechniqueState(p){
+ for(const id of Object.keys(p.techCooldown)){if(p.techCooldown[id]>0)p.techCooldown[id]--;}
+ if(p.lastTechniqueFrames>0)p.lastTechniqueFrames--;
+ if(p.guardAge<999)p.guardAge++;
+ if(p.armorFrames>0)p.armorFrames--;
+ if(p.rushFrames>0)p.rushFrames--;
+ if(p.concealedFrames>0)p.concealedFrames--;
+}
+function applyAttackTechniqueModifiers(p,opponent,attack){
+ const distance=Math.abs(opponent.x-p.x);
+ let power;
+ if(p.combo>0&&(power=activateTechnique(p,'kaito',50)))attack.recovery=Math.max(6,attack.recovery-1-Math.round(power));
+ if(attack.kind!=='light'&&(power=activateTechnique(p,'valkor',100)))p.armorFrames=Math.max(p.armorFrames,2+Math.round(power*2));
+ if((power=activateTechnique(p,'seira',80)))attack.range+=Math.round(4+power*7);
+ if(p.lastAttackKind!==attack.kind&&(power=activateTechnique(p,'mira',60)))attack.startup=Math.max(2,attack.startup-1);
+ if((power=activateTechnique(p,'drago',80)))attack.hitstopBonus=Math.min(2,Math.round(power*2));
+ if(opponent.health/opponent.maxHealth<.2&&(power=activateTechnique(p,'zero9',120,true)))attack.damage=Math.round(attack.damage*(1+.08*power));
+ if(game.frame-p.lastAttackFrame>36&&(power=activateTechnique(p,'chronos',90)))attack.startup=Math.max(2,attack.startup-1);
+ if(attack.kind==='special'&&p.guardCharge>0&&(power=activateTechnique(p,'iron-hans',120))){attack.damage+=Math.round(p.guardCharge*(.4+power*.4));p.guardCharge=0;}
+ if((power=activateTechnique(p,'nyx',90)))p.concealedFrames=12+Math.round(power*12);
+ if(opponent.attack&&opponent.attack.age<opponent.attack.startup&&(power=activateTechnique(p,'vector7',100)))attack.range+=Math.round(power*10);
+ if(p.health/p.maxHealth<.28&&(power=activateTechnique(p,'ignis',120)))attack.damage=Math.round(attack.damage*(1+.1*power));
+ if(opponent.lastAttackKind&&opponent.lastAttackKind===opponent.previousAttackKind&&(power=activateTechnique(p,'oracle',100)))attack.damage=Math.round(attack.damage*(1+.08*power));
+ if(p.rhythmCount>=2&&(power=activateTechnique(p,'kairo',65)))attack.startup=Math.max(2,attack.startup-1);
+ if(distance<56&&attack.kind==='special'&&(power=activateTechnique(p,'brakka',110)))attack.damage=Math.round(attack.damage*(1+.1*power));
+ if(p.combo>=2&&(power=activateTechnique(p,'marta',70)))attack.meter+=Math.round(2+power*3);
+ if(p.combo>=4&&(power=activateTechnique(p,'renji',110)))attack.damage=Math.round(attack.damage*(1+.06*power));
+ if(p.health<opponent.health&&(power=activateTechnique(p,'ivan',100)))attack.damage=Math.round(attack.damage*(1+.07*power));
+ if(opponent.attack&&opponent.attack.age>=opponent.attack.startup+opponent.attack.active&&(power=activateTechnique(p,'voss',90)))attack.damage=Math.round(attack.damage*(1+.05*power));
+ if(p.recoveryBonus>0){attack.recovery=Math.max(5,attack.recovery-p.recoveryBonus);p.recoveryBonus=0;}
+ p.previousAttackKind=p.lastAttackKind;p.lastAttackKind=attack.kind;p.lastAttackFrame=game.frame;
+ p.rhythmCount=p.previousAttackKind&&p.previousAttackKind!==attack.kind?Math.min(3,p.rhythmCount+1):Math.max(0,p.rhythmCount-1);
+}
+function applyDefenseTechniqueModifiers(defender,attacker,attack,blocked,damage){
+ const result={damage,blocked,reflect:0};
+ let power;
+ if(blocked&&defender.guardAge<=7&&(power=activateTechnique(defender,'ren',120))){result.blocked=true;result.reflect+=Math.round(8+power*8);}
+ if(blocked&&defender.guardAge<=8&&(power=activateTechnique(defender,'vera',100))){result.blocked=true;result.reflect+=Math.round(5+power*6);defender.meter=clamp(defender.meter+5,0,100);}
+ if(!defender.onGround&&defender.y< -12&&(power=activateTechnique(defender,'kaguya',100)))result.damage=Math.round(result.damage*(1-.15*power));
+ if(!defender.firstHitTaken&&attack.kind==='light'&&(power=activateTechnique(defender,'nika',180,true)))result.damage=Math.round(result.damage*(1-.18*power));
+ if(!defender.firstHitTaken&&(power=activateTechnique(defender,'boris',180,true)))result.damage=Math.round(result.damage*(1-.2*power));
+ if(defender.armorFrames>0){power=Math.max(techniquePower(defender,'titan'),techniquePower(defender,'valkor'));if(power>0)result.damage=Math.round(result.damage*(1-.12*power));}
+ if(defender.guarding&&defender.onGround&&(power=activateTechnique(defender,'pip',100)))result.damage=Math.round(result.damage*(1-.1*power));
+ if(!blocked&&attacker.attack?.kind==='special'&&(power=activateTechnique(defender,'vesper',150)))result.damage=Math.round(result.damage*(1-.16*power));
+ return result;
+}
+function applyBlockedTechniqueEffects(defender,attacker,attack){
+ let power;
+ if((power=activateTechnique(defender,'aurelia',100)))defender.pendingReflect=(defender.pendingReflect||0)+Math.round(5+power*7);
+ if((power=activateTechnique(defender,'iron-hans',90)))defender.guardCharge=clamp(defender.guardCharge+4+Math.round(power*4),0,24);
+ if((power=activateTechnique(defender,'masterro',55)))defender.meter=clamp(defender.meter+3+Math.round(power*4),0,100);
+ if((power=activateTechnique(defender,'suri',110))){defender.pendingReflect=(defender.pendingReflect||0)+Math.round(4+power*5);attack.blockstun=Math.max(6,attack.blockstun-2);}
+ if(game.frame-defender.lastMoveFrame<12&&(power=activateTechnique(defender,'zuri',90)))defender.pendingReflect=(defender.pendingReflect||0)+Math.round(4+power*5);
+ if((power=activateTechnique(attacker,'raze',90)))attacker.guardTax=clamp((attacker.guardTax||0)+Math.round(1+power*2),0,5);
+ if((power=activateTechnique(defender,'shcherbaty',100))){const stolen=Math.min(attacker.meter,Math.round(4+power*5));attacker.meter-=stolen;defender.meter=clamp(defender.meter+stolen,0,100);}
+}
+function applyHitTechniqueEffects(attacker,defender,attack){
+ let power;
+ if((power=activateTechnique(attacker,'akira',110)))attacker.x=clamp(attacker.x+attacker.facing*(3+Math.round(power*5)),36,444);
+ if((power=activateTechnique(attacker,'leya',100)))attacker.x=clamp(attacker.x+attacker.facing*(4+Math.round(power*7)),36,444);
+ if((power=activateTechnique(attacker,'marta',70)))attacker.meter=clamp(attacker.meter+Math.round(3+power*3),0,100);
+ if((power=activateTechnique(attacker,'riff',120)))attacker.rushFrames=24+Math.round(power*16);
+ if((power=activateTechnique(attacker,'quill',150)))game.effects.push({x:defender.x,y:200,life:35,max:35,color:'#64d9c9',big:false,trap:true,owner:attacker.index});
+ if((power=activateTechnique(attacker,'mora',120))&&attack.kind==='special'){attacker.x=clamp(attacker.x+attacker.facing*(8+Math.round(power*8)),36,444);attacker.meter=clamp(attacker.meter+4,0,100);}
+ if(attacker.combo>=4&&(power=activateTechnique(attacker,'renji',110)))attacker.meter=clamp(attacker.meter+Math.round(2+power*3),0,100);
+}
+function applyWhiffTechniqueEffects(p){
+ let power;
+ if((power=activateTechnique(p,'maks',120))){p.stun=0;p.attack=null;p.action='guard';p.guarding=true;}
+ if((power=activateTechnique(p,'riot',100))){p.attack=null;p.action='idle';p.recoveryBonus=Math.max(p.recoveryBonus||0,Math.round(1+power*2));}
+}
+function tickPassiveTechniqueEffects(p){
+ let power;
+ if(!p.attack&&p.stun===0&&!p.guarding&&(power=activateTechnique(p,'sefu',120)))p.meter=clamp(p.meter+Math.max(1,Math.round(power*2)),0,100);
+}
+
+function beginAttack(p,kind,opponent){
  if(p.stun>0||p.attack||p.action==='hit'||p.health<=0)return;
  const specs={light:{startup:5,active:2,recovery:11,damage:53,range:62,clip:'punch',meter:8},
   heavy:{startup:9,active:3,recovery:22,damage:101,range:78,clip:'kick',meter:12},
