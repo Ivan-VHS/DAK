@@ -35,3 +35,5 @@ Attack startup/active/recovery, damage, hitstun/blockstun, hitstop, chip percent
 The setup screen now includes a portrait-backed 15-slot character gallery with separate P1 and P2/CPU selection, and the arena selector previews the chosen venue behind the setup overlay. The match HUD uses the selected fighters' own atlas portraits and procedural, locally synthesized arcade cues (sound can be disabled).
 
 Combat contact is resolved by 2D intersection of the move's authored hitbox and the opponent's authored hurtbox. Both guard intents are prepared before either fighter advances, so first-frame guard timing is deterministic. KO/trade adjudication runs after both fighter updates, allowing simultaneous trades to resolve as a draw. Round restart clears hitstop, camera shake, flash and the transient effect state.
+
+CI also has a Playwright/Chromium browser smoke test. It opens the page from a repository-root local server, checks the fifteen-card roster and forty-technique archive, starts a local-versus match, verifies pause/sound controls and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact.
