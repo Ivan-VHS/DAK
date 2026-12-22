@@ -36,7 +36,7 @@ FocusScope {
         id: label
         anchors.centerIn: parent
         text: control.text
-        color: control.primary ? NativeMoraTheme.canvas : NativeMoraTheme.text
+        color: control.primary ? NativeMoraTheme.onAccent : NativeMoraTheme.text
         font.pixelSize: 12
         font.weight: Font.DemiBold
     }
