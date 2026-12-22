@@ -65,7 +65,7 @@ The native desktop continues to run as a host Qt 6 application. This integration
 
 `desktop-native/ui-foundry/src/native_mora_theme.cpp` exposes the same profile through the read-only `NativeMoraTheme` QObject. The QML engine receives that object as a context property; `Theme.qml`, `MaterialSurface`, `DepthCard`, `FoldSurface`, `PrismButton` and `ScenePill` read tokens and material metrics from it. The scene no longer owns a second collection of independent palette values.
 
-The bridge exposes semantic colors, spacing and geometry, minimum target size, motion durations, and neutral highlight/shadow opacity. Its test compares the Qt values with canonical profile tokens. This is still a native host-rendered Qt Quick application, not a kernel UI process.
+The bridge exposes semantic colors, spacing and geometry, minimum target size, motion durations, and neutral highlight/shadow opacity. Dark/light switching updates every bound QML token from the corresponding immutable native profile; the Foundry toolbar exposes this as a live theme control. Its test compares the Qt values with canonical profile tokens. This is still a native host-rendered Qt Quick application, not a kernel UI process.
 
 ### Wayland / EGL / GLES shell preview
 
