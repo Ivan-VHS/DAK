@@ -78,7 +78,7 @@ Reaper 中 installer、package manager、updates 和 driver runtime 契约目前
 
 ## Mora 与生态系统 UI 图集
 
-仓库包含此前浏览器桌面预览和四个联邦工作台的视觉素材。下方 `duckos-*.webp` 图片明确属于**旧版浏览器预览截图**，并非新版 Qt 6 原生 Mora shell 的截图。当前原生 Mora shell 的已验证截图尚未提交到仓库，因此这里不会伪造或错误标注旧截图。
+仓库包含此前浏览器桌面预览和四个联邦工作台的视觉素材。下方 `dak-*.webp` 图片明确属于**旧版浏览器预览截图**，并非新版 Qt 6 原生 Mora shell 的截图。当前原生 Mora shell 的已验证截图尚未提交到仓库，因此这里不会伪造或错误标注旧截图。
 
 ### 浏览器参考预览 — 旧版
 
