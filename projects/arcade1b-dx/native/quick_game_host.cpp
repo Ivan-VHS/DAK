@@ -618,7 +618,7 @@ private:
         painter.drawText(QRectF(area.left() + 24.0, area.bottom() - 92.0,
                                 area.width() - 48.0, 24.0),
             Qt::AlignCenter,
-            QStringLiteral("HOLD SPACE TO CHARGE  ·  RELEASE WHEN THE WEIGHT CROSSES THE GOLDEN GATE"));
+            QStringLiteral("BUILD MOMENTUM  ·  TAP + RELEASE WHEN THE WEIGHT CROSSES THE GOLDEN GATE"));
 
         draw_meter(painter, QRectF(area.left() + 80.0, area.bottom() - 52.0,
                                    area.width() - 160.0, 12.0),
