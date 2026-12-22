@@ -1,6 +1,6 @@
-# Potreby — файтинг Duck
+# Potreby — файтинг для DAK
 
-Potreby 0.6.0 — тактический 2D-файтинг Duck с 15 бойцами, девятью аренами и новым live-round runtime. Игрок до старта заполняет восемь тактических ячеек, выбирая в каждой Attack, Maneuver или Mobile Guard. Во время боя бойцы непрерывно работают ногами, меняют дистанцию, уклоняются, давят, отступают и подстраиваются под ситуацию.
+Potreby 0.6.1 — тактический 2D-файтинг для DAK: 15 утверждённых бойцов, 15 дополнительных библиотечных концептов, 22 арены и офлайн-дуэли 1×1 с новым live-round runtime. Игрок до старта заполняет восемь тактических ячеек, выбирая в каждой Attack, Maneuver или Mobile Guard. Во время боя бойцы непрерывно работают ногами, меняют дистанцию, уклоняются, давят, отступают и подстраиваются под ситуацию.
 
 Канонический проект: projects/potreby/ в Ivan-VHS/DAK. Активный нативный исходник: projects/potreby/unpacked-source-v0.5.0/.
 
@@ -15,7 +15,7 @@ Potreby 0.6.0 — тактический 2D-файтинг Duck с 15 бойца
 
 ## Ростер 0.6.0
 
-Все 15 бойцов и девять арен сохранены. Стабильные fighter IDs не меняются.
+15 утверждённых бойцов сохраняют стабильные fighter IDs. Ещё 15 библиотечных концептов доступны в native selector как исследовательские записи и не повышают канонический ростер до IP-проверки.
 
 | # | Боец | Архетип | Фирменный приём |
 |---:|---|---|---|
@@ -45,3 +45,26 @@ Native C++20/X11 host реализует обновлённый восьмияч
     cmake --build build/potreby --parallel 2
     ctest --test-dir build/potreby --output-on-failure
     projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test
+
+
+## Final Ray Zone — 13 additional 1v1 arenas
+
+The native offline 1v1 build now keeps the original nine arenas and appends a separate thirteen-stage Final Ray Zone. The complete route contains 22 arenas; the new stages are selectable from Fighter Select with the existing bracket keys and are appended to the single-player Arcade route.
+
+1. Potreby — Suburb Zero
+2. Market District
+3. Factory Halt
+4. Railway End
+5. River Freeze
+6. Museum of Time
+7. TV Tower
+8. Archive 404
+9. Sleeping City
+10. Mirror Zone
+11. Memory Plant
+12. The Final Block
+13. The Last Ray
+
+Each stage has a distinct procedural backdrop, palette, landmark silhouette and stage finisher. Arenas remain presentation-only: they do not add random damage, hazards or network dependencies to the local duel. The 13-arena poster is stored as a concept reference, not as a gameplay screenshot.
+
+The imported 5×3 fighter atlases are loaded by the native host for character presentation. Each 256×288 cell is a single full-body pose source, not a frame-complete animation sheet; combat state and timing remain controlled by the existing gameplay runtime.
