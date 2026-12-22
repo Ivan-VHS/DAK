@@ -1,0 +1,60 @@
+{
+  "schema": "dak.hyr-reaper-host-integration.v1",
+  "version": 1,
+  "source": {
+    "repository": "Ivan-VHS/Reaper",
+    "pinned_commit": "dbb58c87842de138f8ffad817e0806491649899b",
+    "engine_path": "hyr",
+    "engine_cmake_target": "hyr",
+    "engine_header": "hyr/include/hyr/hyr.h",
+    "application_manifest": "applications/hope_you_rise/manifest.v1.json",
+    "policy_targets": [
+      "reaper_hope_you_rise_combat",
+      "reaper_hope_you_rise_presentation"
+    ]
+  },
+  "dak": {
+    "host_api_contract": "contracts/hyr/host-api.v1.json",
+    "host_library": "dak_hyr_host",
+    "engine_adapter_library": "dak_hyr_engine_adapter",
+    "composition_target": "dak_hope_you_rise",
+    "optional_dak_world_projection": "dak_game_hope_you_rise_bridge"
+  },
+  "runtime": {
+    "boundary": "unprivileged-user-space",
+    "authoritative_world": "HYR",
+    "simulation": "fixed-step-Q16.16",
+    "fallback_renderer": "software-ARGB8888",
+    "platform_callbacks": [
+      "authorize",
+      "read_input_batch",
+      "submit_input_batch",
+      "acquire_surface",
+      "present",
+      "release_surface"
+    ],
+    "rights": [
+      "input",
+      "simulate",
+      "render",
+      "present"
+    ]
+  },
+  "policy": {
+    "kernel_loading": false,
+    "automatic_build": false,
+    "automatic_execution": false,
+    "imported_source_is_not_trusted_by_presence": true
+  },
+  "maturity": {
+    "upstream_engine": "native-C17-library",
+    "dak_host_adapter": "implemented",
+    "dak_engine_binding": "implemented",
+    "reaper_combat_and_presentation": "upstream-native-libraries",
+    "real_dak_capability_provider": "required",
+    "real_input_provider": "required",
+    "real_window_and_surface_provider": "required",
+    "mora_launch_and_package_delivery": "required",
+    "gpu_renderer": "not_implemented"
+  }
+}
