@@ -334,7 +334,7 @@ _Noreturn void kmain(void)
     } else {
         serial_write("[cycle-sentinel] initialization failed; no policy decisions available\n");
     }
-    serial_write("\nDuckOS kernel bring-up\n");
+    serial_write("\nDAK kernel bring-up\n");
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 
