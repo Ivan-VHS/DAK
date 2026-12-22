@@ -1,0 +1,82 @@
+{
+  "schema": "bav.ecosystem.consumer.v1",
+  "ecosystem": "Ivan-VHS",
+  "product": "BAV",
+  "repository": "Ivan-VHS/DAK",
+  "role": "endpoint_authority",
+  "owners": {
+    "endpoint_security": "Ivan-VHS/DAK",
+    "ecosystem_contract": "Ivan-VHS/Reaper",
+    "repository_policy": "Ivan-VHS/Reaper"
+  },
+  "contracts": {
+    "endpoint_bundle": "DAK.bav.security-bundle.v1",
+    "repository_report": "bav.security.report.v1",
+    "repository_policy": "beelzebul.security.v1",
+    "context_policy": "bav.red-sparrow-defender.v1"
+  },
+  "components": [
+    {
+      "id": "endpoint.quick-scan",
+      "surface": "Java 21 user-space quick scanner; bounded static inspection",
+      "state": "partial",
+      "mode": "read_only",
+      "evidence": "Foundation implemented; not a vendor-grade clean verdict."
+    },
+    {
+      "id": "endpoint.multi-engine",
+      "surface": "Immutable snapshot, signed SHA-256 feed verification, ClamAV INSTREAM and optional YARA-X",
+      "state": "implemented",
+      "mode": "read_only",
+      "evidence": "Implemented core; scanner availability and provenance remain explicit."
+    },
+    {
+      "id": "endpoint.quarantine",
+      "surface": "Encrypted user-space quarantine and restore workflow",
+      "state": "partial",
+      "mode": "human_approved",
+      "evidence": "Operator workflow exists; privileged native broker is not wired."
+    },
+    {
+      "id": "endpoint.on-access",
+      "surface": "Selected-directory WatchService observation",
+      "state": "partial",
+      "mode": "advisory",
+      "evidence": "Not a kernel filter and may miss events."
+    },
+    {
+      "id": "endpoint.bundle-activation",
+      "surface": "Signed .bav bundle verification and activation",
+      "state": "specified",
+      "mode": "read_only",
+      "evidence": "Format specified; signature verification and activation remain unimplemented."
+    },
+    {
+      "id": "endpoint.privileged-enforcement",
+      "surface": "Kernel/system-wide process and file enforcement",
+      "state": "specified",
+      "mode": "privileged_gated",
+      "evidence": "Not implemented."
+    },
+    {
+      "id": "context.review",
+      "surface": "Red Sparrow local context review taxonomy",
+      "state": "partial",
+      "mode": "advisory",
+      "evidence": "Informational only; never a malware verdict."
+    }
+  ],
+  "non_goals": [
+    "No claim of kernel on-access filtering or system-wide execution blocking until native services and tests exist.",
+    "No automatic deletion or silent quarantine.",
+    "No remote upload of local samples or reports by default."
+  ],
+  "forbidden_side_effects": [
+    "sample_upload",
+    "silent_delete",
+    "unapproved_quarantine",
+    "scanned_content_execution",
+    "covert_monitoring",
+    "secret_value_logging"
+  ]
+}
