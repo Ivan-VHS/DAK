@@ -12,7 +12,10 @@ class PotrebyArsenalTests(unittest.TestCase):
         roster=json.loads((PROJECT / "data/fighters.v1.json").read_text(encoding="utf-8"))
         arsenal=json.loads((PROJECT / "data/arsenal.v1.json").read_text(encoding="utf-8"))
         ids={item["id"] for item in arsenal["techniques"]}
+        source_ids={item["id"] for item in arsenal["sources"]}
         self.assertEqual(len(ids),40)
+        self.assertEqual(len(source_ids),40)
+        self.assertEqual(ids,source_ids)
         self.assertEqual(len(roster["fighters"]),15)
         for fighter in roster["fighters"]:
             with self.subTest(fighter=fighter["id"]):
