@@ -24,13 +24,13 @@ extern "C" {
 #define HYR_COMBAT_MAX_FIGHTERS 32u
 typedef enum HyrFacing {
     HYR_FACING_E = 0,
-    HYR_FACING_NE = 1,
-    HYR_FACING_N = 2,
-    HYR_FACING_NW = 3,
+    HYR_FACING_SE = 1,
+    HYR_FACING_S = 2,
+    HYR_FACING_SW = 3,
     HYR_FACING_W = 4,
-    HYR_FACING_SW = 5,
-    HYR_FACING_S = 6,
-    HYR_FACING_SE = 7
+    HYR_FACING_NW = 5,
+    HYR_FACING_N = 6,
+    HYR_FACING_NE = 7
 } HyrFacing;
 typedef struct HyrCombatEntityRef {
     uint32_t slot;
