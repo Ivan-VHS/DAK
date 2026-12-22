@@ -21,7 +21,7 @@ The director never overrides human input and never decides collision, hit confir
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests potreby-package --parallel
 ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director"
-python -m unittest tests.test_potreby_roster tests.test_potreby_runtime_contract -v
+
 ```
 
 Reaper policy checks and runtime parity:
@@ -60,7 +60,6 @@ The Duck app manifest declares the host module ABI, system/user-data locations, 
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
 - Matchup and frame-data review of provisional v1 values.
 
-
 ## HopeYouRise technology adapter
 
 Potreby includes an optional native C17 adapter for the HopeYouRise deterministic combat-decision policy. It provides a local CPU decision source with Q16.16 distance evaluation, threat-telegraph response, recovery punishes and anti-repeat memory.
@@ -73,9 +72,7 @@ AXIS-7 and LOOM-3 also have semantic animation mappings for the DAK animation/re
 
 See [HopeYouRise integration v1](docs/HOPE_YOU_RISE_INTEGRATION_RU.md) and the [versioned adapter profile](data/hope-you-rise-adapter.v1.json).
 
-
-Run the native adapter check with `cmake --build build/potreby --target dak_potreby_hyr_ai_tests` and `ctest --test-dir build/potreby --output-on-failure -R dak-potreby-hyr-ai`. Validate its JSON contract with `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
-
+Run the native adapter/runtime checks with `cmake --build build/potreby --target dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests` and `ctest --test-dir build/potreby --output-on-failure -R dak-potreby`. CMake also validates JSON syntax for the adapter profile and schema.
 
 ## Full HopeYouRise engine stack
 
