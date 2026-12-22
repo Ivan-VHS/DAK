@@ -19,9 +19,6 @@ on:
       - ".github/workflows/automation-contract.yml"
       - ".github/workflows/**"
 
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
   workflow_run:
     workflows:
