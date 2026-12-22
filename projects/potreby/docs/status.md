@@ -3,7 +3,8 @@
 - Канонический selectable roster содержит ровно 15 самостоятельных бойцов; отдельные исходные профили не создают игровых слотов.
 - Каждый из 15 наследует все 40 общих боевых систем с индивидуальными mastery weights.
 - `POTREBY_ROSTER_COUNT=15` обозначает размер ростера, `POTREBY_FIGHTER_COUNT=2` — число одновременных участников боя.
-- Существующие портреты остаются ссылочным материалом; финальные full-body animation atlases для 15 бойцов остаются отдельным арт-гейтом.
+- Созданы 15 индивидуальных прозрачных SVG-атласов 256×256, каждый содержит 16 кадров 64×64: idle, punch, kick, guard.
+- В `assets.v1.json` зарегистрированы уникальные позы/стили, палитры, pivot и tick-duration для каждого клипа.
 - Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
 - `data/arsenal.v1.json` фиксирует сорок источников наработок; каждый боец получает полный набор без пар, дуо и partner-полей.
 - C17 registry перечисляет все 15 ID через `potreby_fighter_count()` и `potreby_fighter_at()`.
@@ -44,9 +45,9 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Hitstop is represented by a zero visual time scale; the authoritative Reaper combat simulation and hitbox timing remain separate.
 - Premultiplied translucent sprites sort far-to-near per authored layer and keep stable source order at equal depth. Texture-set changes cannot reorder transparent sprites.
 - Tests cover the composition path, buffer retry, resolved frame asset, hitstop and equal-depth transparent texture-set conflicts.
-- The packaged X11 renderer, GPU resource backend, full fighter art sheets, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
+- The packaged X11 renderer, GPU resource backend, additional hit-reaction/KO/intro/victory clips, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
 
 
 ## Roster boundary
 
-Only the 15 canonical fighters are selectable. All forty archived source technique systems are inherited by each fighter with individual mastery. Archived source profiles do not become extra slots and are not paired. Full-body sprite and animation atlases are still pending.
+Only the 15 canonical fighters are selectable. All forty archived source technique systems are inherited by each fighter with individual mastery. Archived source profiles do not become extra slots and are not paired. Fifteen full-body SVG atlases now exist with idle/punch/kick/guard clips; native render-loop playback and screenshot regression remain pending.
