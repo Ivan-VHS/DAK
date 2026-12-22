@@ -89,3 +89,11 @@ CI includes a dedicated Playwright/Chromium smoke test. It serves the repository
 ### Neon-dojo arena implementation
 
 The Neon Dock concept is now a live arena renderer with a torii silhouette, central DAK sign, warm lanterns, sakura branches, frame-driven deterministic petals and reflective floor strips. It is selectable in the playable host rather than remaining a standalone concept image.
+
+
+### Individual command inputs and offline browser host
+
+The playable arena reads each fighter's own `signature_input` and `desperation_input` from the canonical roster. Command tokens are `P` (punch), `K` (kick) and `G` (guard), matched inside the roster's 12-frame input window. A signature consumes 60 meter; a desperation consumes the full 100 meter and is only accepted at 25% health or lower. The two command strings are unique per fighter profile and appear below each fighter's name in the match HUD.
+
+A root-scoped service worker caches only the Potreby launcher, Fighter Lab, manifest/icon, canonical fighter/arena/arsenal/asset data and the fifteen SVG atlases. It does not cache or intercept unrelated DAK resources. A local HTTP(S) host is required for the first load and service-worker installation; after the cache is warm, the game can be relaunched offline on the same origin.
+
