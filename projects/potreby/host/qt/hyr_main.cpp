@@ -3,7 +3,20 @@
 #include "potreby/hyr_ai.h"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QColor>
+#include <QDir>
+#include <QFileInfo>
+#include <QStringList>
+#include <QUrl>
+
+#ifndef POTREBY_WITH_QT_MULTIMEDIA
+#define POTREBY_WITH_QT_MULTIMEDIA 0
+#endif
+#if POTREBY_WITH_QT_MULTIMEDIA
+#include <QAudioOutput>
+#include <QMediaPlayer>
+#endif
 #include <QElapsedTimer>
 #include <QFont>
 #include <QImage>
@@ -81,6 +94,7 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
+        if (start_timer) initialize_music();
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -142,8 +156,8 @@ protected:
                                 static_cast<qreal>(width()) - 48.0, 24.0),
             Qt::AlignCenter,
             cpu_opponent_
-                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
-                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE"));
+                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE   ·   F2  MUSIC")
+                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE   ·   F2  MUSIC"));
 
         QFont hud = painter.font();
         hud.setPointSize(9);
@@ -151,10 +165,12 @@ protected:
         painter.setPen(QColor(QStringLiteral("#9AA6B2")));
         painter.drawText(QRectF(24.0, 78.0, static_cast<qreal>(width()) - 48.0, 20.0),
             Qt::AlignCenter,
-            QStringLiteral("HYR 60 Hz  ·  tick %1  ·  AABB pairs %2  ·  world %3")
+            QStringLiteral("HYR 60 Hz  ·  tick %1  ·  AABB pairs %2  ·  world %3  ·  music %4")
                 .arg(static_cast<qulonglong>(hyr_report_.clock.tick))
                 .arg(static_cast<qulonglong>(hyr_report_.collision_pair_count))
-                .arg(static_cast<qulonglong>(hyr_report_.world_state_hash), 16, 16, QLatin1Char('0')));
+                .arg(static_cast<qulonglong>(hyr_report_.world_state_hash), 16, 16, QLatin1Char('0'))
+                .arg(music_available_ ? (music_enabled_ ? QStringLiteral("ON") : QStringLiteral("OFF"))
+                                      : QStringLiteral("N/A")));
 
         if (paused_) {
             painter.fillRect(stage_rect, QColor(8, 10, 14, 190));
@@ -192,6 +208,11 @@ protected:
             event->accept();
             return;
         }
+        if (event->key() == Qt::Key_F2 && !event->isAutoRepeat()) {
+            toggle_music();
+            event->accept();
+            return;
+        }
         if (event->key() == Qt::Key_P && !event->isAutoRepeat()) {
             paused_ = !paused_;
             event->accept();
@@ -215,6 +236,61 @@ protected:
     }
 
 private:
+    QString locate_music_file() const
+    {
+        const QString relative_path =
+            QStringLiteral("assets/music/pixel_showdown_remastered.mp3");
+        const QStringList candidates = {
+            QDir(QCoreApplication::applicationDirPath()).filePath(relative_path),
+            QDir(QCoreApplication::applicationDirPath()).filePath(
+                QStringLiteral("../share/potreby/") + relative_path),
+            QDir::current().filePath(
+                QStringLiteral("projects/potreby/") + relative_path),
+            QDir::current().filePath(relative_path)
+        };
+        for (const QString &candidate : candidates) {
+            const QFileInfo file(candidate);
+            if (file.isFile() && file.isReadable()) return file.absoluteFilePath();
+        }
+        return {};
+    }
+
+    void initialize_music()
+    {
+#if POTREBY_WITH_QT_MULTIMEDIA
+        const QString path = locate_music_file();
+        if (path.isEmpty()) return;
+
+        music_output_ = new QAudioOutput(this);
+        music_output_->setVolume(0.32F);
+        music_player_ = new QMediaPlayer(this);
+        music_player_->setAudioOutput(music_output_);
+        music_player_->setLoops(QMediaPlayer::Infinite);
+        connect(music_player_, &QMediaPlayer::errorOccurred, this,
+            [this](QMediaPlayer::Error, const QString &) {
+                music_enabled_ = false;
+                music_available_ = false;
+                if (music_player_ != nullptr) music_player_->stop();
+            });
+        music_player_->setSource(QUrl::fromLocalFile(path));
+        music_available_ = true;
+#endif
+    }
+
+    void toggle_music()
+    {
+#if POTREBY_WITH_QT_MULTIMEDIA
+        if (!music_available_ || music_player_ == nullptr) return;
+        music_enabled_ = !music_enabled_;
+        if (music_enabled_) {
+            music_player_->play();
+        } else {
+            music_player_->stop();
+        }
+        update();
+#endif
+    }
+
     uint64_t next_world_id() noexcept
     {
         ++world_serial_;
@@ -436,6 +512,12 @@ private:
         update();
     }
 
+#if POTREBY_WITH_QT_MULTIMEDIA
+    QAudioOutput *music_output_ = nullptr;
+    QMediaPlayer *music_player_ = nullptr;
+#endif
+    bool music_available_ = false;
+    bool music_enabled_ = false;
     PotrebyMatch match_{};
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};

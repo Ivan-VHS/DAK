@@ -10,3 +10,10 @@ The canonical manifest separates:
 The manifest is metadata only. Import original files into this directory and verify hashes before packaging. The four legacy tracks remain separate until their original bytes are re-imported and hashed; do not assume differently named files are unique or identical.
 
 Music stays outside the combat resolver. Decode/output failure degrades to silence and never changes damage, priority, timing, stamina, match outcome or replay state.
+
+## In-game match music
+
+- **Pixel Showdown (Remastered)** is registered as the default arcade-match loop.
+- Press **F2** to start or stop it. Music is off by default and never affects combat simulation, replay state or match timing.
+- The uploaded source was 48 kHz, stereo, PCM16 WAV. The game-owned runtime copy is 48 kHz stereo MP3 (96 kbps) to match the existing music catalog.
+- The native host uses Qt Multimedia when available. Missing media support, a missing file or a decoder/output error degrades to silence without blocking the game loop.
