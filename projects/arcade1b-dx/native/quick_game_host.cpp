@@ -293,7 +293,8 @@ protected:
                 hold_ticks_ = 0U;
             } else if (run_state_ == RunState::Playing && !space_down_) {
                 space_down_ = true;
-                pending_press_ = true;
+                if constexpr (GameKind != DAK_ARCADE1B_PENDULUM_LATCH)
+                    pending_press_ = true;
                 hold_ticks_ = 0U;
             }
             update();
