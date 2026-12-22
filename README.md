@@ -25,11 +25,11 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 
 ![DAK mobile shell preview](assets/screenshots/dak-mobile.png)
 
-## Desktop application downloads
+## Desktop application and release status
 
-[**DAK Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
+[**GitHub Releases — no DAK Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
 
-The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a DAK kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
+The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable DAK desktop operating system. The Qt host desktop is a source-controlled host application, not a DAK kernel desktop session.
 
 
 ## System surfaces
