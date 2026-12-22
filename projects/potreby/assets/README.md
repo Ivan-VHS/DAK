@@ -9,13 +9,13 @@ The legacy `fighters_atlas.png` remains a 256×256 indexed 4×4 atlas with fourt
 The `fighters/` directory contains fifteen distinct transparent SVG sprite atlases, one per playable fighter.
 
 - Every page is 512×512 and contains sixty-four 64×64 frames (8 columns × 8 rows).
-- Row 0: eight idle / stance frames.
-- Row 1: eight walk / footwork frames.
-- Rows 2–3: twelve punch frames (wind-up, extension, contact, follow-through and recovery).
-- Rows 3–4: twelve kick frames (chamber, lift, extension, recoil and recovery).
-- Row 5: eight guard / parry frames.
-- Row 6: eight hit-reaction frames.
-- Row 7: eight character-specific signature-special frames.
+- Frames 0–7: eight idle / stance frames.
+- Frames 8–15: eight walk / footwork frames.
+- Frames 16–27: twelve punch frames (wind-up, extension, contact, follow-through and recovery).
+- Frames 28–39: twelve kick frames (chamber, lift, extension, recoil and recovery).
+- Frames 40–47: eight guard / parry frames.
+- Frames 48–55: eight hit-reaction frames.
+- Frames 56–63: eight character-specific signature-special frames.
 
 The manifest stores exact frame IDs and tick durations for each of the seven non-overlapping clips; total output is 960 frames across 15 fighters (4× the previous set).
 - Pivot is feet-centre (32,57); pixel sampling is nearest / crisp edges.
