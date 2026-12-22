@@ -37,7 +37,7 @@ The profile is sourced from `design-system/mora-visual-tokens.v1.json`. Its two 
 | Accent | `#E3B72F` | `#B78B13` |
 | Success / warning / danger / info | Product-specific semantic colors | Product-specific semantic colors |
 
-The geometry contract includes a 44 px minimum interaction target, 58 px top bar, 66 px dock, 260 px sidebar, 316 px widget rail, and panel/window/control radii of 18/22/12 px. Spacing is a shared 4 px-based scale.
+The semantic profile includes an explicit `on_accent` foreground for readable primary controls in both palettes. The geometry contract includes a 44 px minimum interaction target, 58 px top bar, 66 px dock, 260 px sidebar, 316 px widget rail, and panel/window/control radii of 18/22/12 px. Spacing is a shared 4 px-based scale.
 
 Material rendering is intentionally restrained:
 
