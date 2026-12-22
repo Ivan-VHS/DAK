@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
     if (!require(theme.page() == QColor::fromRgb(0x11, 0x13, 0x17), "page token")) return 1;
     if (!require(theme.surface() == QColor::fromRgb(0x19, 0x1C, 0x21), "surface token")) return 1;
     if (!require(theme.accent() == QColor::fromRgb(0xE3, 0xB7, 0x2F), "accent token")) return 1;
+    if (!require(theme.onAccent() == QColor::fromRgb(0x09, 0x0A, 0x0D), "dark on-accent token")) return 1;
     if (!require(theme.accentStrong() == QColor::fromRgb(0xFF, 0xE3, 0x6C), "strong accent token")) return 1;
     if (!require(theme.success() == QColor::fromRgb(0x8C, 0xC9, 0xA6), "success semantic token")) return 1;
     if (!require(theme.warning() == QColor::fromRgb(0xE4, 0xB3, 0x6B), "warning semantic token")) return 1;
@@ -54,6 +55,7 @@ int main(int argc, char *argv[])
     if (!require(theme.canvas() == QColor::fromRgb(0xE8, 0xE6, 0xDF), "light canvas token")) return 1;
     if (!require(theme.page() == QColor::fromRgb(0xF6, 0xF4, 0xEE), "light page token")) return 1;
     if (!require(theme.accent() == QColor::fromRgb(0xB7, 0x8B, 0x13), "light accent token")) return 1;
+    if (!require(theme.onAccent() == QColor::fromRgb(0x17, 0x18, 0x15), "light on-accent token")) return 1;
     if (!require(theme.success() == QColor::fromRgb(0x37, 0x62, 0x47), "light success token")) return 1;
 
     theme.setDarkMode(true);
