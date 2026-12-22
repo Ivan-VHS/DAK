@@ -88,8 +88,11 @@ public:
 #ifdef POTREBY_HAS_MULTIMEDIA
         QString audio_directory = QStringLiteral(POTREBY_AUDIO_ASSET_DIR);
         if (!QFile::exists(audio_directory + QStringLiteral("/voice-bank.v1.json"))) {
-            audio_directory = QCoreApplication::applicationDirPath() +
-                QStringLiteral("/../share/potreby/audio");
+            const QString application_directory = QCoreApplication::applicationDirPath();
+            const QString package_assets = application_directory + QStringLiteral("/../assets/audio");
+            const QString installed_assets = application_directory + QStringLiteral("/../share/potreby/audio");
+            audio_directory = QFile::exists(package_assets + QStringLiteral("/voice-bank.v1.json"))
+                ? package_assets : installed_assets;
         }
         (void)audio_output_.start(audio_directory);
 #endif
