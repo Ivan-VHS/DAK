@@ -1,0 +1,50 @@
+{
+  "schema": "potreby.hope-you-rise.presentation.v1",
+  "version": 1,
+  "upstream": {
+    "repository": "Ivan-VHS/Reaper",
+    "commit": "d40cdf697ecd63b4204ced4020289ef870442be5",
+    "contract": "hope-you-rise.presentation/v1"
+  },
+  "adapter": {
+    "target": "dak_potreby_hyr_presentation",
+    "abi_major": 1,
+    "abi_minor": 0,
+    "simulation_owner": "dak_potreby_combat",
+    "simulation_tick_source": "PotrebyMatchSnapshot.frame_index",
+    "simulation_tick_rate_hz": 60,
+    "fighter_count": 2,
+    "motion_slots": [
+      "idle",
+      "walk",
+      "attack_light",
+      "attack_heavy",
+      "attack_special",
+      "guard",
+      "hit_reaction"
+    ],
+    "presentation_only": true,
+    "host_render_loop": "pending",
+    "svg_atlas_decoder": "pending"
+  },
+  "memory": {
+    "atlas_format": "ARGB8888-straight-alpha",
+    "allocation": "caller-owned-buffers-only",
+    "frame_arrays": "caller-owned-immutable",
+    "destination_surface": "caller-owned",
+    "frame_events": "reserved-disabled-until-effect-router"
+  },
+  "runtime": {
+    "network": "none",
+    "filesystem": "none",
+    "audio": "none",
+    "device_access": "none",
+    "dynamic_allocation": false
+  },
+  "authority": {
+    "position_health_actions_hitboxes_damage_rounds_replay": "potreby",
+    "animation_clip_timing_and_pixel_raster": "hope-you-rise-v1-presentation",
+    "combat_state_writeback": false,
+    "second_combat_world": false
+  }
+}
