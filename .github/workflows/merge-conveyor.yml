@@ -9,6 +9,7 @@ on:
   workflow_run:
     workflows:
       - "Repository completeness gate"
+      - "Dak bootstrap validation"
       - "Repository automation contract"
       - "Workflow Static Analysis"
       - "Automatic Copilot code review"
