@@ -166,7 +166,9 @@ DAK's licensing status and third-party notices are described in [docs/LICENSING_
 
 ## Shared visual system
 
-This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLOR_SYSTEM_V1.md) and the product-owned [MORA visual tokens](design-system/mora-visual-tokens.v1.json). Validate the canonical 22-color token contract with `python design-system/validate_palette.py`.
+
+The native MORA palette, geometry, interaction target and material-depth budget are exposed through the freestanding C11 contract in `foundation/mora_visual_profile.h`. The early kernel boot framebuffer, Qt 6 MORA desktop and EGL/GLES shell preview consume that same profile. This gives native surfaces one visual source of truth without moving Qt, Wayland or GPU drivers into the kernel. See [MORA native visual core v1](docs/MORA_NATIVE_VISUAL_CORE_V1.md) for implementation details and the remaining kernel-desktop gates.
 
 
 ## New contributor resources
