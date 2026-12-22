@@ -93,3 +93,6 @@ Dodge здесь означает лишь движение в сторону и
 Для AXIS-7 и LOOM-3 подготовлены семантические карты анимаций по существующему DAK Animation/Render API. Растровые атласы и покадровые клипы остаются отдельным этапом производства.
 
 Подробности: [HopeYouRise integration v1](docs/HOPE_YOU_RISE_INTEGRATION_RU.md). Профиль: [hope-you-rise-adapter.v1.json](data/hope-you-rise-adapter.v1.json).
+
+
+Проверка нового адаптера: `cmake --build build/potreby --target dak_potreby_hyr_ai_tests` и `ctest --test-dir build/potreby --output-on-failure -R dak-potreby-hyr-ai`. JSON-контракт: `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
