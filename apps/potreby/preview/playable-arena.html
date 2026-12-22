@@ -639,7 +639,7 @@ function tick(){
 }
 function separatePlayers(){
  const a=game.players[0],b=game.players[1];
- const min=28,dx=b.x-a.x;if(Math.abs(dx)<min){const push=(min-Math.abs(dx))/2;if(dx>=0){a.x-=push;b.x+=push;}else{a.x+=push;b.x-=push;}}
+ const min=32,dx=b.x-a.x; // C17 pushbox is 32 px wide.if(Math.abs(dx)<min){const push=(min-Math.abs(dx))/2;if(dx>=0){a.x-=push;b.x+=push;}else{a.x+=push;b.x-=push;}}
  a.x=clamp(a.x,42,438);b.x=clamp(b.x,42,438);
 }
 function updateHud(){
