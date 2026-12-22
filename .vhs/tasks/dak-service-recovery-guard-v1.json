@@ -6,5 +6,23 @@
   "primary_workstream": "domain-integration-engineering",
   "primary_language": "reaper",
   "selected_languages": ["reaper", "c", "cmake"],
-  "rationale": "Reaper owns DAK service restart and recovery policy; the C11 library provides the DAK-owned native counterpart and regression tests. CMake registers the native contract. The increment does not claim process execution or privileged kernel enforcement."
+  "rationale": "Reaper owns DAK service restart and recovery policy; the C11 library provides the DAK-owned native counterpart and regression tests. CMake registers the native contract. The increment does not claim process execution or privileged kernel enforcement.",
+  "changed_artifacts": [
+    "policy/specs/services/supervisor.rpr",
+    "tests/reaper/service_recovery_policy_tests.rpr",
+    "foundation/service_recovery.h",
+    "foundation/service_recovery.c",
+    "tests/test_service_recovery.c",
+    "CMakeLists.txt",
+    ".github/workflows/reaper-contracts.yml",
+    "docs/DAK_SERVICE_RECOVERY_POLICY_V1.md",
+    "docs/IMPLEMENTATION_STATUS.md",
+    "docs/README.md"
+  ],
+  "verification": {
+    "c11_strict_compile_and_regression_smoke": "passed locally with -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "address_and_undefined_behavior_sanitizers": "passed locally",
+    "reaper_reference_runtime_and_vm": "added to GitHub Actions; pending run on final PR head",
+    "full_repository_cmake_ctest_and_qemu": "pending GitHub Actions; no full native OS readiness claim"
+  }
 }
