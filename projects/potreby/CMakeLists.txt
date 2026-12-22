@@ -200,10 +200,14 @@ add_custom_target(potreby-package
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
         -DHYR_ADAPTER_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json
         -DHYR_ADAPTER_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/hope-you-rise-adapter.v1.schema.json
+        -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
+        -DVOICE_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
+        -DEFFECT_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/effect-bank.v1.json
         -DHYR_LICENSE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/LICENSE
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
-    DEPENDS dak_potreby_combat dak_potreby_hyr_engine
+    DEPENDS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio
+        data/audio.v1.json assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
     VERBATIM
 )
 install(TARGETS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio ARCHIVE DESTINATION lib)
