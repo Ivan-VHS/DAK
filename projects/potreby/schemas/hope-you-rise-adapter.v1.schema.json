@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Potreby HopeYouRise Adapter v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema","version","upstream","runtime","ownership","adapted_capabilities","styles","action_mapping","presentation_mapping","explicitly_not_adopted","maturity"],
+  "properties": {
+    "schema": {"const":"potreby.hope-you-rise-adapter.v1"},
+    "version": {"const":1},
+    "upstream": {
+      "type":"object","additionalProperties":false,
+      "required":["product","repository","source_commit","source_header","source_implementation","license"],
+      "properties": {
+        "product":{"const":"HopeYouRise"},
+        "repository":{"const":"Ivan-VHS/Reaper"},
+        "source_commit":{"type":"string","pattern":"^[0-9a-f]{40}$"},
+        "source_header":{"const":"include/reaper/hope_you_rise_combat.h"},
+        "source_implementation":{"const":"src/hope_you_rise_combat.c"},
+        "license":{"const":"Apache-2.0"}
+      }
+    },
+    "runtime": {
+      "type":"object","additionalProperties":false,
+      "required":["language","offline_only","network_required","authoritative_game","tick_rate_hz","decision_cadence","position_unit","q16_units_per_pixel","max_players"],
+      "properties": {
+        "language":{"const":"C17"},"offline_only":{"const":true},"network_required":{"const":false},
+        "authoritative_game":{"const":"Potreby"},"tick_rate_hz":{"const":60},
+        "decision_cadence":{"const":"at-most-once-per-potreby-host-step"},
+        "position_unit":{"const":"Q16.16"},"q16_units_per_pixel":{"const":1024},"max_players":{"const":2}
+      }
+    },
+    "ownership": {
+      "type":"object","additionalProperties":false,
+      "required":["simulation_world","combat_resolution","hitboxes_and_hurtboxes","damage_and_stun","round_and_replay_state","decision_policy","input_submission"],
+      "properties": {
+        "simulation_world":{"const":"Potreby"},"combat_resolution":{"const":"Potreby"},
+        "hitboxes_and_hurtboxes":{"const":"Potreby"},"damage_and_stun":{"const":"Potreby"},
+        "round_and_replay_state":{"const":"Potreby"},"decision_policy":{"const":"HopeYouRise"},
+        "input_submission":{"const":"Potreby"}
+      }
+    },
+    "adapted_capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string"}},
+    "styles":{"const":["aggressor","duelist","breaker"]},
+    "action_mapping":{"type":"object","additionalProperties":false,
+      "required":["wait","approach","strafe_left","strafe_right","backstep","dodge_left","dodge_right","slide","block","feint","attack_light","attack_heavy","ability"],
+      "properties":{
+        "wait":{"const":"no-input"},"approach":{"const":"facing-direction"},
+        "strafe_left":{"const":"world-left"},"strafe_right":{"const":"world-right"},
+        "backstep":{"const":"away-from-facing"},
+        "dodge_left":{"const":"world-left-only-no-invulnerability"},
+        "dodge_right":{"const":"world-right-only-no-invulnerability"},
+        "slide":{"const":"disabled-in-current-adapter"},"block":{"const":"existing-guard-button"},
+        "feint":{"const":"no-input-no-feint-state"},"attack_light":{"const":"existing-light-move"},
+        "attack_heavy":{"const":"existing-heavy-move"},"ability":{"const":"existing-special-move"}
+      }
+    },
+    "presentation_mapping":{"type":"object","additionalProperties":false,
+      "required":["renderer_owner","sampling","public_fighter_ids","AXIS-7","LOOM-3","asset_status"],
+      "properties":{
+        "renderer_owner":{"const":"DAK Game Animation and Render APIs"},
+        "sampling":{"const":"nearest-neighbour"},"public_fighter_ids":{"const":["AXIS-7","LOOM-3"]},
+        "AXIS-7":{"type":"object","additionalProperties":false,
+          "required":["idle","light","heavy","special","guard","hitstun","knockout"],
+          "properties":{"idle":{"type":"string"},"light":{"type":"string"},"heavy":{"type":"string"},
+            "special":{"type":"string"},"guard":{"type":"string"},"hitstun":{"type":"string"},"knockout":{"type":"string"}}},
+        "LOOM-3":{"type":"object","additionalProperties":false,
+          "required":["idle","light","heavy","special","guard","hitstun","knockout"],
+          "properties":{"idle":{"type":"string"},"light":{"type":"string"},"heavy":{"type":"string"},
+            "special":{"type":"string"},"guard":{"type":"string"},"hitstun":{"type":"string"},"knockout":{"type":"string"}}},
+        "asset_status":{"const":"semantic-mapping-only-atlases-not-built"}
+      }
+    },
+    "explicitly_not_adopted":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string"}},
+    "maturity":{"type":"object","additionalProperties":false,
+      "required":["native-cpu-policy","potreby-input-bridge","CMake-package","reaper-contract","presentation-map","sprite-atlas-consumption"],
+      "properties":{
+        "native-cpu-policy":{"const":"source-integrated"},"potreby-input-bridge":{"const":"source-integrated"},
+        "CMake-package":{"const":"source-integrated"},"reaper-contract":{"const":"source-integrated"},
+        "presentation-map":{"const":"authoring-integrated"},"sprite-atlas-consumption":{"const":"not-integrated"}
+      }
+    }
+  }
+}
