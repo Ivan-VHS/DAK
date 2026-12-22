@@ -7,6 +7,7 @@
 #include <QPainter>
 #include <QPen>
 #include <QRandomGenerator>
+#include <QVariant>
 #include <QSettings>
 #include <QTimer>
 #include <QWidget>
@@ -619,12 +620,20 @@ private:
             painter.drawEllipse(player, 32.0, 32.0);
         }
 
-        const QColor hazard = (safe_layer == 0U) ? QColor(255, 109, 120) : QColor(255, 183, 97);
+        const QColor hazard(255, 109, 120);
+        const QRectF top_lane(area.left() + 30.0, lane_top - 32.0,
+                              area.width() - 60.0, 64.0);
+        const QRectF bottom_lane(area.left() + 30.0, lane_bottom - 32.0,
+                                 area.width() - 60.0, 64.0);
+        const QRectF safe_lane = safe_layer == 1U ? top_lane : bottom_lane;
+        painter.setPen(QPen(QColor(accent.red(), accent.green(), accent.blue(), 130), 2.0));
+        painter.setBrush(QColor(accent.red(), accent.green(), accent.blue(), 24));
+        painter.drawRoundedRect(safe_lane, 12.0, 12.0);
+
         painter.setPen(QPen(hazard, 3.0));
-        painter.setBrush(QColor(hazard.red(), hazard.green(), hazard.blue(), 55));
-        painter.drawRoundedRect(QRectF(obstacle_x - 14.0, lane_top - 24.0,
-                                       28.0, 48.0), 8.0, 8.0);
-        painter.drawRoundedRect(QRectF(obstacle_x - 14.0, lane_bottom - 24.0,
+        painter.setBrush(QColor(hazard.red(), hazard.green(), hazard.blue(), 65));
+        const double blocked_y = safe_layer == 1U ? lane_bottom : lane_top;
+        painter.drawRoundedRect(QRectF(obstacle_x - 14.0, blocked_y - 24.0,
                                        28.0, 48.0), 8.0, 8.0);
 
         painter.setPen(QColor(185, 201, 224));
