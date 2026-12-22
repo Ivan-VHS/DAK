@@ -69,7 +69,8 @@
         "decision_cadence",
         "position_unit",
         "q16_units_per_pixel",
-        "max_players"
+        "max_players",
+        "engine_q16_units_per_pixel"
       ],
       "properties": {
         "language": {
@@ -98,6 +99,9 @@
         },
         "max_players": {
           "const": 2
+        },
+        "engine_q16_units_per_pixel": {
+          "const": 65536
         }
       }
     },
@@ -225,7 +229,7 @@
       ],
       "properties": {
         "renderer_owner": {
-          "const": "DAK Game Animation and Render APIs"
+          "const": "HopeYouRise HYR presentation renderer; DAK host owns surface presentation"
         },
         "sampling": {
           "const": "nearest-neighbour"
@@ -309,7 +313,7 @@
           }
         },
         "asset_status": {
-          "const": "semantic-mapping-only-atlases-not-built"
+          "const": "renderer-integrated-atlases-not-built"
         }
       }
     },
@@ -354,7 +358,7 @@
           "const": "authoring-integrated"
         },
         "sprite-atlas-consumption": {
-          "const": "not-integrated"
+          "const": "API-integrated-host-provided-atlases"
         },
         "hyr-world-runtime": {
           "const": "source-integrated"
