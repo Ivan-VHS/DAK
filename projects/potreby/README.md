@@ -81,3 +81,7 @@ The browser match reads startup/active/recovery frames, damage, hitstun, blockst
 The setup screen includes a portrait-backed gallery for the exact fifteen fighters, independent P1 and P2/CPU slots and a live arena preview. Match HUD portraits use the source atlas; locally synthesized WebAudio cues can be muted.
 
 The browser host now resolves contact using a two-dimensional intersection between the selected move's authored hitbox and the opponent's hurtbox. Both players' guard intent is prepared before either fighter advances; KO and trade decisions happen after both fighter steps so committed attacks can trade on the same frame. Restart clears the round's hitstop, shake, flash and transient effects.
+
+### Browser regression
+
+CI includes a dedicated Playwright/Chromium smoke test. It serves the repository locally, verifies the fifteen-card selector and forty-technique archive, starts a local-versus match, checks pause and sound controls, and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact. A configured test is not reported as passed until the corresponding workflow run returns a successful conclusion.
