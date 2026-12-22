@@ -39,3 +39,13 @@ Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 ## Delivery boundary
 
 DAK currently has a bounded deterministic 2D simulation core and source sprite-atlas assets, not a finished native fighting-game renderer. The 15 SVG atlases now contain 64 frames each across seven clips and are validated by atlas-structure tests; the browser lab previews all clips. The packaged native render loop still does not consume these atlas pages or synchronize clips with live combat state. Native playback, golden screenshots, frame-by-frame visual diffs and real-match qualification remain separate gates.
+
+## Playable match host
+
+The browser host at `preview/playable-arena.html` turns the fifteen canonical atlas assets into a playable match surface. It supports fifteen selectable fighters, nine arena themes, one-player versus CPU and local two-player modes, a fixed 60 Hz browser loop, round timer, hit/block resolution, light/heavy/signature attacks, meter, combo tracking, hitstop, bounded impact effects, best-of-three rounds, pause/restart, touch controls and a hitbox debug overlay.
+
+Run it from the repository root with `python3 -m http.server 8000`, then open `/apps/potreby/preview/playable-arena.html`.
+
+The Obelisk Drift and Tidal Lattice art studies are carried into distant arena geometry and special-effect motifs. They remain concept modules, not additional character slots; the playable roster stays exactly fifteen.
+
+This browser host is a first playable presentation path, not a claim of C17 parity. Its JavaScript match loop is separate from the deterministic native C17 combat library. The next integration gate is a shared C17/WebAssembly host adapter so the browser renderer and native DAK renderer consume the same authoritative snapshots and frame data. Native atlas playback, golden gameplay screenshots and frame-by-frame visual diffs remain required before release.
