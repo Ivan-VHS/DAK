@@ -150,7 +150,7 @@ Window {
     MaterialSurface {
         x: root.frame(4).x; y: root.frame(4).y
         width: root.frame(4).width; height: root.frame(4).height
-        material: "ink"; tint: theme.text; edge: theme.border; radius: 18
+        material: "ink"; tint: theme.page; edge: theme.border; radius: theme.radiusCard
     }
     Row {
         x: root.frame(6).x + 20; y: root.frame(6).y
