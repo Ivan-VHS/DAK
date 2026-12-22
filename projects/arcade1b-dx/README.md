@@ -6,7 +6,7 @@ Three small standalone arcade games built on the existing DAK C11 Arcade1B deter
 
 | Executable | Core mode | One-button loop |
 |---|---|---|
-| `pendulum_latch.exe` | Pendulum Latch | Hold briefly to charge the pendulum; tap when the weight crosses the timing gate. |
+| `pendulum_latch.exe` | Pendulum Latch | Hold Space briefly to build momentum, then make a short tap and release as the weight crosses the timing gate. |
 | `phase_shift.exe` | Phase Shift | Tap to switch lanes before the incoming barrier; holding briefly activates a phase ghost. |
 | `pulse_vault.exe` | Pulse Vault | Tap on the beat; four clean latches open each seal, and three seals open the vault. |
 
