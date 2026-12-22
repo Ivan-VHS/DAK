@@ -19,6 +19,36 @@ extern "C" {
 #define HYR_PRESENTATION_Q16_ONE INT32_C(65536)
 #define HYR_PRESENTATION_MAX_SCALE_Q16 (16 * HYR_PRESENTATION_Q16_ONE)
 
+/* Potreby compatibility shim: the pinned upstream presentation header
+ * used a combat-view type that its combat header does not export. */
+#define HYR_COMBAT_MAX_FIGHTERS 32u
+typedef enum HyrFacing {
+    HYR_FACING_E = 0,
+    HYR_FACING_NE = 1,
+    HYR_FACING_N = 2,
+    HYR_FACING_NW = 3,
+    HYR_FACING_W = 4,
+    HYR_FACING_SW = 5,
+    HYR_FACING_S = 6,
+    HYR_FACING_SE = 7
+} HyrFacing;
+typedef struct HyrCombatEntityRef {
+    uint32_t slot;
+    uint32_t generation;
+    uint32_t reserved;
+} HyrCombatEntityRef;
+typedef struct HyrCombatPosition {
+    int32_t x;
+    int32_t y;
+} HyrCombatPosition;
+typedef struct HyrCombatFighterView {
+    HyrCombatEntityRef handle;
+    HyrCombatPosition position;
+    HyrFacing facing;
+    uint8_t is_active;
+    uint8_t reserved[3];
+} HyrCombatFighterView;
+
 typedef enum {
     HYR_PRESENTATION_OK = 0,
     HYR_PRESENTATION_INVALID_ARGUMENT = 1,
