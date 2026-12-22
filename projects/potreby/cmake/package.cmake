@@ -3,7 +3,7 @@ foreach(required_var IN ITEMS LIBRARY HYR_ENGINE_LIBRARY STAGING_DIR OUTPUT_DIR 
         message(FATAL_ERROR "Missing Potreby package variable: ${required_var}")
     endif()
 endforeach()
-foreach(input IN ITEMS "${LIBRARY}" "${HYR_ENGINE_LIBRARY}" "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROSTER}" "${ROUND_PROFILE}" "${ROUND_PROFILE_SCHEMA}" "${HYR_ADAPTER_PROFILE}" "${HYR_ADAPTER_SCHEMA}" "${HYR_LICENSE}" "${HYR_PROVENANCE}")
+foreach(input IN ITEMS "${LIBRARY}" "${HYR_ENGINE_LIBRARY}" "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROSTER}" "${ROUND_PROFILE}" "${ROUND_PROFILE_SCHEMA}" "${HYR_ADAPTER_PROFILE}" "${HYR_ADAPTER_SCHEMA}" "${AUDIO_PROFILE}" "${VOICE_BANK}" "${EFFECT_BANK}" "${HYR_LICENSE}" "${HYR_PROVENANCE}")
     if(NOT EXISTS "${input}")
         message(FATAL_ERROR "Missing Potreby package input: ${input}")
     endif()
