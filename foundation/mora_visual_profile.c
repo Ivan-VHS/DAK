@@ -1,9 +1,10 @@
 #include "mora_visual_profile.h"
 
-#define PROFILE_BASE_FIELDS \
+#define PROFILE_BASE_FIELDS(theme_mode) \
     .abi_version = DAK_MORA_VISUAL_PROFILE_ABI, \
     .struct_size = (uint32_t)sizeof(DakMoraVisualProfile), \
     .profile_id = DAK_MORA_VISUAL_PROFILE_ID_2027, \
+    .mode = (uint32_t)(theme_mode), \
     .spacing_px = {4U, 8U, 12U, 16U, 20U, 28U, 36U}, \
     .minimum_target_px = 44U, \
     .top_bar_height_px = 58U, \
@@ -23,8 +24,7 @@
     .shadow_opacity_percent = 20U
 
 static const DakMoraVisualProfile mora_dark = {
-    PROFILE_BASE_FIELDS,
-    .mode = DAK_MORA_THEME_MODE_DARK,
+    PROFILE_BASE_FIELDS(DAK_MORA_THEME_MODE_DARK),
     .canvas = UINT32_C(0x090A0D),
     .page = UINT32_C(0x111317),
     .surface = UINT32_C(0x191C21),
@@ -46,8 +46,7 @@ static const DakMoraVisualProfile mora_dark = {
 };
 
 static const DakMoraVisualProfile mora_light = {
-    PROFILE_BASE_FIELDS,
-    .mode = DAK_MORA_THEME_MODE_LIGHT,
+    PROFILE_BASE_FIELDS(DAK_MORA_THEME_MODE_LIGHT),
     .canvas = UINT32_C(0xE8E6DF),
     .page = UINT32_C(0xF6F4EE),
     .surface = UINT32_C(0xFFFFFF),
@@ -119,8 +118,8 @@ uint32_t dak_mora_visual_profile_validate(const DakMoraVisualProfile *profile)
     if (profile->abi_version != DAK_MORA_VISUAL_PROFILE_ABI
         || profile->struct_size != (uint32_t)sizeof(DakMoraVisualProfile)
         || profile->profile_id != DAK_MORA_VISUAL_PROFILE_ID_2027
-        || (profile->mode != DAK_MORA_THEME_MODE_DARK
-            && profile->mode != DAK_MORA_THEME_MODE_LIGHT)) {
+        || (profile->mode != (uint32_t)DAK_MORA_THEME_MODE_DARK
+            && profile->mode != (uint32_t)DAK_MORA_THEME_MODE_LIGHT)) {
         issues |= UINT32_C(1) << 1;
     }
     if (!profile_colors_are_valid(profile)) issues |= UINT32_C(1) << 2;
