@@ -56,7 +56,7 @@ class GameCatalogueTests(unittest.TestCase):
             game = next(item for item in self.catalogue["games"] if item["id"] == game_id)
             self.assertEqual(game["status"], "in_review")
             self.assertIn("ARCADE1B_DX_INTEGRATION.md", game["source_url"])
-            self.assertIn("внешний", game["summary"])
+            self.assertIn("внешним", game["summary"])
             self.assertFalse(game["launchable"])
 
     def test_ponble_keeps_its_external_host_boundary(self) -> None:
