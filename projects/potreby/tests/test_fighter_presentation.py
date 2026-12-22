@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ROSTER_PATH = ROOT / "data" / "fighters.v1.json"
 PROFILE_PATH = ROOT / "data" / "fighter-presentation.v1.json"
+ASSET_MANIFEST_PATH = ROOT / "assets" / "assets.v1.json"
 HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -34,6 +35,7 @@ def load_json(path: Path) -> dict:
 def main() -> int:
     roster = load_json(ROSTER_PATH)
     profile = load_json(PROFILE_PATH)
+    asset_manifest = load_json(ASSET_MANIFEST_PATH)
 
     if profile.get("schema") != "potreby.fighter-presentation.v1":
         fail("unexpected profile schema")
@@ -53,6 +55,22 @@ def main() -> int:
     visual_ids = [fighter.get("id") for fighter in visual]
     if canonical_ids != visual_ids:
         fail("visual fighter IDs/order do not match fighters.v1.json")
+
+    sprite_entries = asset_manifest.get("sprites")
+    palette_entries = asset_manifest.get("palettes")
+    if asset_manifest.get("presentation_profile") != "data/fighter-presentation.v1.json":
+        fail("asset manifest must point to the presentation profile")
+    if not isinstance(sprite_entries, list) or len(sprite_entries) != 15:
+        fail("asset manifest must expose 15 sprite keys")
+    if [entry.get("fighter_id") for entry in sprite_entries] != canonical_ids:
+        fail("asset-manifest sprite order does not match the canonical roster")
+    if not isinstance(palette_entries, list) or len(palette_entries) != 15:
+        fail("asset manifest must expose 15 palette references")
+    if [entry.get("fighter_id") for entry in palette_entries] != canonical_ids:
+        fail("asset-manifest palette order does not match the canonical roster")
+    if any(entry.get("source") != "data/fighter-presentation.v1.json" or
+           entry.get("status") != "concept_profile_only" for entry in palette_entries):
+        fail("palette references must point to the locked concept profile, not claim raster readiness")
 
     aliases = [fighter.get("reference_alias") for fighter in visual]
     if any(not isinstance(alias, str) or not alias.strip() for alias in aliases):
