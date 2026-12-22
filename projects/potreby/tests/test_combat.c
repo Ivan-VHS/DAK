@@ -82,6 +82,8 @@ static void test_ivan_light_attack_uses_startup_active_recovery_and_hurtbox(void
     }
     assert(potreby_match_snapshot(&match, &snapshot) == POTREBY_OK);
     assert(snapshot.fighters[0].state == POTREBY_STATE_ACTIVE);
+    assert(snapshot.fighters[0].current_move == POTREBY_MOVE_LIGHT);
+    assert(snapshot.fighters[0].is_guarding == 0U);
     assert(snapshot.fighters[0].hitbox.width > 0);
     assert(snapshot.fighters[1].health == snapshot.fighters[1].max_health);
 
@@ -145,6 +147,7 @@ static void test_guard_uses_blockstun_and_nonlethal_chip_damage(void) {
     assert(potreby_match_snapshot(&match, &snapshot) == POTREBY_OK);
     assert(snapshot.fighters[1].health == 1U);
     assert(snapshot.fighters[1].state == POTREBY_STATE_BLOCKSTUN);
+    assert(snapshot.fighters[1].is_guarding == 1U);
     assert(match.fighters[0].combo_hits == 0U);
 }
 
@@ -335,7 +338,26 @@ static void test_digest_is_deterministic_for_same_input_stream(void) {
     assert(potreby_match_state_digest(&first) == potreby_match_state_digest(&second));
 }
 
+
+static void test_snapshot_exposes_walk_and_guard_flags(void) {
+    PotrebyMatch match;
+    PotrebyMatchSnapshot snapshot;
+
+    assert(potreby_match_init(&match, "ivan", "mora", 960U, 99U) == POTREBY_OK);
+    assert(potreby_match_submit_input(&match, 0U, 1U, POTREBY_BUTTON_RIGHT) == POTREBY_OK);
+    assert(potreby_match_step(&match) == POTREBY_OK);
+    assert(potreby_match_snapshot(&match, &snapshot) == POTREBY_OK);
+    assert(snapshot.fighters[0].is_moving == 1U);
+
+    assert(potreby_match_submit_input(
+        &match, 0U, 2U, (uint16_t)(POTREBY_BUTTON_RIGHT | POTREBY_BUTTON_GUARD)) == POTREBY_OK);
+    assert(potreby_match_step(&match) == POTREBY_OK);
+    assert(potreby_match_snapshot(&match, &snapshot) == POTREBY_OK);
+    assert(snapshot.fighters[0].is_guarding == 1U);
+}
+
 int main(void) {
+    test_snapshot_exposes_walk_and_guard_flags();
     test_roster_contains_only_ivan_and_mora();
     test_match_uses_fixed_60_hz_and_bounded_round_timer();
     test_invalid_arena_and_duplicate_fighters_are_rejected();
