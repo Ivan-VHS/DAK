@@ -82,13 +82,13 @@ Reaper 中 installer、package manager、updates 和 driver runtime 契约目前
 
 ### 浏览器参考预览 — 旧版
 
-![旧版 DAK 浏览器桌面预览](assets/readme/duckos-desktop.webp)
+![旧版 DAK 浏览器桌面预览](assets/readme/dak-desktop.webp)
 
-![旧版 DAK launcher 预览](assets/readme/duckos-launcher.webp)
+![旧版 DAK launcher 预览](assets/readme/dak-launcher.webp)
 
-![旧版 DAK 快速设置预览](assets/readme/duckos-quick-settings.webp)
+![旧版 DAK 快速设置预览](assets/readme/dak-quick-settings.webp)
 
-![旧版 DAK 应用窗口预览](assets/readme/duckos-app-window.webp)
+![旧版 DAK 应用窗口预览](assets/readme/dak-app-window.webp)
 
 ### 联邦工作台界面
 
