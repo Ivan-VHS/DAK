@@ -82,13 +82,23 @@ projects/potreby/release/bin/potreby
 В восстановленной версии 0.2.0 сохраняется исторический ростер из 16 бойцов. Иван и Мора зафиксированы как целевые кастомные бойцы следующего этапа; они не объявляются доступными в исполняемом файле до подготовки индивидуальных атласов, анимаций, параметров, боевой интеграции и регрессионных тестов.
 
 
+
 ## HopeYouRise как технологии Potreby
 
-Potreby использует не только CPU policy, но и игровой C17 runtime HopeYouRise: fixed-step clock, поколенческие entity handles, Q16.16 world, AABB broad-phase, canonical state hash, software ARGB renderer, sprite-atlas renderer и tick-driven animation clips.
+Potreby использует HopeYouRise как игровой C17 engine stack, а не только как CPU-политику. Подключены fixed-step clock, generation-checked entity world, Q16.16 transforms, AABB broad-phase, canonical state hash, ARGB8888 software renderer, sprite-atlas renderer и детерминированные animation clips/events.
 
-Добавлен отдельный target `dak_potreby_hyr_engine` и адаптер `potreby/hyr_engine.h`, который синхронизирует два бойца из авторитетного состояния Potreby в HYR world, позволяет рендерить CPU fallback или ARGB8888 sprite atlases и выдаёт стабильную диагностическую hash-метку.
+Отдельная библиотека `dak_potreby_hyr_engine` синхронизирует двух бойцов Potreby в HYR world для рендеринга и диагностики. Потrебy остаётся единственным владельцем боевой симуляции и подтверждения попаданий; HYR AABB-пары не наносят урон и не заменяют hitbox-проверку.
 
-Potreby продолжает управлять боевой логикой. HYR AABB пары — только broad-phase/diagnostic evidence, а не подтверждение попадания. HYR fixed-step accumulator выдаёт бюджет тиков, по которым хост выполняет реальные `potreby_match_step()`.
+Добавлен native host `potreby_native` на Qt 6. Он использует HYR fixed-step accumulator, выполняет каждый рассчитанный тик через Potreby и рисует арену через HYR software renderer. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн.
+
+Рендерер спрайтов и clip/event API подключены, но утверждённые атласы бойцов и выбор art clips в host ещё не поставлены. GPU backend не заявляется.
 
 Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
-Проверка интеграции: `cmake --build build/potreby --target dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests` и `ctest --test-dir build/potreby --output-on-failure -R dak-potreby`. CMake при конфигурации также проверяет JSON-синтаксис профиля и схемы HopeYouRise.
+
+Для native host установите Qt 6 Widgets и C++17 compiler, затем из корня DAK:
+
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```
