@@ -35,6 +35,7 @@ static const DakMoraVisualProfile mora_dark = {
     .muted = UINT32_C(0xAAA79F),
     .border = UINT32_C(0x4A4D52),
     .accent = UINT32_C(0xE3B72F),
+    .on_accent = UINT32_C(0x090A0D),
     .accent_strong = UINT32_C(0xFFE36C),
     .accent_hover = UINT32_C(0xF1C94C),
     .selection = UINT32_C(0x3B382C),
@@ -57,6 +58,7 @@ static const DakMoraVisualProfile mora_light = {
     .muted = UINT32_C(0x6E706B),
     .border = UINT32_C(0xCBC9C1),
     .accent = UINT32_C(0xB78B13),
+    .on_accent = UINT32_C(0x171815),
     .accent_strong = UINT32_C(0xDDB72A),
     .accent_hover = UINT32_C(0x9A7410),
     .selection = UINT32_C(0xFFF4BF),
@@ -99,6 +101,7 @@ static int profile_colors_are_valid(const DakMoraVisualProfile *profile)
         && color_is_valid(profile->muted)
         && color_is_valid(profile->border)
         && color_is_valid(profile->accent)
+        && color_is_valid(profile->on_accent)
         && color_is_valid(profile->accent_strong)
         && color_is_valid(profile->accent_hover)
         && color_is_valid(profile->selection)
@@ -156,7 +159,8 @@ uint32_t dak_mora_visual_profile_validate(const DakMoraVisualProfile *profile)
         || profile->success == profile->info || profile->warning == profile->danger
         || profile->warning == profile->info || profile->danger == profile->info
         || profile->accent == profile->success || profile->accent == profile->warning
-        || profile->accent == profile->danger || profile->accent == profile->info) {
+        || profile->accent == profile->danger || profile->accent == profile->info
+        || profile->on_accent == profile->accent) {
         issues |= UINT32_C(1) << 6;
     }
 
