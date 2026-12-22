@@ -123,6 +123,7 @@ else()
 endif()
 
 add_executable(dak-desktop WIN32
+    src/mora_theme.hpp
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -227,3 +228,8 @@ install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
 add_subdirectory(ui-foundry)
+
+
+# Ship Mora palette and native theme beside the installed package root.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../mora/theme.json" DESTINATION "mora")
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../design-system/mora/mora-native.qss" DESTINATION "design-system/mora")

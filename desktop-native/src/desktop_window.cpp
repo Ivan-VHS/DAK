@@ -42,17 +42,8 @@ constexpr uint32_t kGridGapDp = 16u;
 
 QString cardStyle()
 {
-    const MoraPalette &p = moraPalette();
-    return QStringLiteral(
-        "QFrame#appCard { background:#141414; border:1px solid #3B3B3A; border-radius:16px; }"
-        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
-        "QLabel#appName { color:#FFFFFF; font-size:16px; font-weight:700; }"
-        "QLabel#appState { color:#F5EED6; font-size:10px; font-weight:600; }"
-        "QLabel#appDescription { color:#D4D4D4; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:9px; min-height:36px; padding:7px 14px; font-weight:700; }"
-        "QPushButton#launchButton:hover { background:#E09F00; }"
-        "QPushButton#launchButton:focus { border:2px solid #F7FF00; }");
-}
+    // The QApplication-level Mora stylesheet owns card presentation.
+    return {};
 }
 
 QString desktopStyle()
@@ -215,17 +206,8 @@ DesktopWindow::DesktopWindow(
     setObjectName(QStringLiteral("moraDesktopWindow"));
     resize(1440, 900);
     setMinimumSize(960, 640);
-    setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; font-family:'Segoe UI'; font-size:10pt; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:9px; padding:8px 10px; min-height:32px; selection-background-color:#FFE600; selection-color:#0A0A0A; }"
-        "QComboBox::drop-down { border:0; width:28px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:9px; padding:8px 13px; min-height:30px; }"
-        "QPushButton:hover { border-color:#FFE600; background:#2E2E2E; }"
-        "QPushButton:focus { border:2px solid #F7FF00; }"
-        "QScrollArea { border:0; background:transparent; }"
-        "QLabel#emptyState { color:#D4D4D4; background:#141414; border:1px dashed #4A4A4A; border-radius:16px; padding:24px; font-size:13px; }"
-        "QPushButton#dockButton { background:#141414; border:1px solid #3B3B3A; border-radius:10px; min-height:38px; padding:8px 14px; font-weight:600; }"
-        "QPushButton#dockButton:hover { background:#1F1F1F; border-color:#FFE600; }"));
+    // The native host stylesheet is loaded once from the canonical Mora package theme.
+    setStyleSheet(QString());
     buildUi();
 }
 

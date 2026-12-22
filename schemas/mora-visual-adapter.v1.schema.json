@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-visual-adapter.v1.schema.json",
+  "title": "Mora Repository Visual Adapter v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "project",
+    "role",
+    "visual_system",
+    "inheritance",
+    "palette_ownership",
+    "runtime",
+    "maturity"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "mora.visual-adapter.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^Ivan-VHS/[A-Za-z0-9_.-]+$"
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visual_system": {
+      "type": "object",
+      "required": [
+        "name",
+        "schema",
+        "version",
+        "canonical_repository",
+        "canonical_contract",
+        "canonical_palette"
+      ],
+      "properties": {
+        "name": {
+          "const": "Mora Unified Graphical System"
+        },
+        "schema": {
+          "const": "mora.visual-system.v2"
+        },
+        "version": {
+          "const": "2.0.0"
+        },
+        "canonical_repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "canonical_contract": {
+          "type": "string"
+        },
+        "canonical_palette": {
+          "type": "string"
+        }
+      }
+    },
+    "inheritance": {
+      "type": "object"
+    },
+    "palette_ownership": {
+      "type": "object"
+    },
+    "window_profile": {
+      "type": "string"
+    },
+    "renderers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "local_assets_only",
+        "remote_css",
+        "remote_theme_fetch"
+      ]
+    },
+    "maturity": {
+      "type": "object",
+      "required": [
+        "status",
+        "verification_status"
+      ]
+    },
+    "application_ownership": {
+      "type": "object"
+    },
+    "native_adoption": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

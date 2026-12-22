@@ -1,6 +1,6 @@
 {
   "schema": "mora.theme.v1",
-  "name": "DAK Imperial Noir & Glass",
+  "name": "Mora Unified · Noir, White and Signal Yellow",
   "version": 3,
   "palettes": {
     "DAK": {
@@ -26,7 +26,7 @@
   },
   "shape": {
     "windowRadius": 22,
-    "cardRadius": 16,
+    "cardRadius": 14,
     "controlRadius": 10
   },
   "spacing": [
@@ -42,11 +42,11 @@
     "focusRingPx": 2
   },
   "motion": {
-    "fastMs": 140,
+    "fastMs": 120,
     "standardMs": 180,
-    "spatialMs": 220,
-    "reduceMotionMaxMs": 80,
-    "ecoVisualsMaxMs": 80
+    "spatialMs": 240,
+    "reduceMotionMaxMs": 0,
+    "ecoVisualsMaxMs": 0
   },
   "typography": {
     "ui": "Segoe UI",
