@@ -138,6 +138,16 @@ class PlayableArenaContractTests(unittest.TestCase):
         self.assertIn("LOCAL VERSUS", self.html)
         self.assertIn("ONE PLAYER", self.html)
 
+    def test_neon_dock_concept_is_rendered_as_a_distinct_playable_arena(self) -> None:
+        for token in ("Signature DAK night dojo", "torii", "Warm lanterns",
+                      "Cherry-blossom branches", "Rain sheen", "Frame-seeded petals",
+                      "'neon-dock':['#0b1020','#222344','#514071','#d98fbd','#ffe45a']"):
+            self.assertIn(token, self.html)
+
+    def test_native_pushbox_spacing_is_preserved(self) -> None:
+        self.assertIn("const min=32", self.html)
+        self.assertIn("C17 pushbox is 32 px wide", self.html)
+
     def test_visual_quality_and_accessibility_switches_are_available(self) -> None:
         for token in ("imageSmoothingEnabled=false", "HITBOX VIEW", "SHAKE ON", "FLASH ON",
                       "prefers-reduced-motion", "superFlash", "hitstop"):
