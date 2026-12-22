@@ -28,6 +28,21 @@ static void test_live_syscalls(void) {
     assert(dak_syscall_validate_arguments(5u, 0u, 0u, 0u,
         USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_OK);
 }
+static void test_transfer_range_edges(void) {
+    /* The final four bytes below USER_LIMIT are valid as a complete range. */
+    assert(dak_syscall_validate_arguments(1u, 0u, USER_LIMIT - 4u, 4u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_OK);
+    assert(dak_syscall_validate_arguments(2u, 0u, USER_LIMIT - 1u, 1u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_OK);
+
+    /* A transfer that crosses the boundary or wraps an address must fail closed. */
+    assert(dak_syscall_validate_arguments(1u, 0u, USER_LIMIT - 1u, 2u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
+    assert(dak_syscall_validate_arguments(2u, 0u, UINT64_MAX - 1u, 4u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
+    assert(dak_syscall_validate_arguments(1u, 0u, USER_LIMIT, 1u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
+}
 static void test_future_and_unknown_numbers_are_not_dispatched(void) {
     const dak_syscall_descriptor *planned = dak_syscall_lookup(10u);
     assert(planned != NULL && planned->maturity == DAK_SYSCALL_MATURITY_PLANNED);
@@ -40,6 +55,7 @@ static void test_future_and_unknown_numbers_are_not_dispatched(void) {
 }
 int main(void) {
     test_live_syscalls();
+    test_transfer_range_edges();
     test_future_and_unknown_numbers_are_not_dispatched();
     return 0;
 }
