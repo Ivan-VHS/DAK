@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a0e">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>DAK / Potreby — Playable Arena</title>
 <style>
 :root{color-scheme:dark;--ink:#090a0e;--panel:#12151d;--line:#414652;--white:#f4f6f9;--muted:#a5adbd;--gold:#ffe45a;--violet:#a78bfa;--red:#ff5d6c}
@@ -93,7 +95,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
 <div class="shell">
  <header class="topbar">
   <div><div class="brand">DAK <b>///</b> POTREBY</div><div class="kicker">ARCADE FIGHTING SYSTEM · PLAYABLE HOST PREVIEW</div></div>
-  <div class="build">15 FIGHTERS · 9 ARENAS · 60 HZ</div>
+  <div class="build" id="build-status">15 FIGHTERS · 9 ARENAS · 60 HZ</div>
  </header>
  <main class="frame">
   <div class="canvas-wrap">
@@ -146,7 +148,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
   </div>
   <div class="controls">
    <div class="control-copy"><b>P1</b> A / D move · W jump · S guard · F punch · G kick · H special<br><b>P2</b> ← / → move · ↑ jump · ↓ guard · K punch · L kick · ; special · <b>ESC</b> pause · <b>R</b> restart</div>
-   <div class="control-actions"><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="sound-button" aria-pressed="true">SOUND ON</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
+   <div class="control-actions"><button class="small-btn" id="install-button" hidden>INSTALL GAME</button><button class="small-btn" id="archive-button">40 TECHNIQUES</button><button class="small-btn" id="sound-button" aria-pressed="true">SOUND ON</button><button class="small-btn" id="debug" aria-pressed="false">HITBOX VIEW</button><button class="small-btn" id="shake" aria-pressed="true">SHAKE ON</button><button class="small-btn" id="flash" aria-pressed="true">FLASH ON</button><button class="small-btn" id="pause-button">PAUSE</button><span class="status" id="status">READY</span></div>
   </div>
   <div class="touch" id="touch">
    <div class="touch-side"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="w">JUMP</button><button data-key="s">GUARD</button></div>
@@ -162,6 +164,7 @@ const $=id=>document.getElementById(id);
 const canvas=$('stage'),ctx=canvas.getContext('2d',{alpha:false});
 ctx.imageSmoothingEnabled=false;
 const keys=new Set();
+let deferredInstallPrompt=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const palette={
  'factory-yard':['#111723','#263342','#495564','#e1a53b','#8a5731'],
@@ -183,6 +186,27 @@ const game={
 };
 function seeded(){game.visualSeed^=game.visualSeed<<13;game.visualSeed^=game.visualSeed>>>17;game.visualSeed^=game.visualSeed<<5;return (game.visualSeed>>>0)/4294967296;}
 function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+function registerOfflineHost(){
+ if(!('serviceWorker' in navigator)){ $('build-status').textContent='BROWSER MATCH · ONLINE CACHE N/A'; return; }
+ $('build-status').textContent='OFFLINE CACHE · WARMING';
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();deferredInstallPrompt=event;$('install-button').hidden=false;
+ });
+ $('install-button').addEventListener('click',async()=>{
+  if(!deferredInstallPrompt)return;
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;$('install-button').hidden=true;
+  if(choice?.outcome==='accepted')$('status').textContent='POTREBY INSTALLED';
+ });
+ window.addEventListener('online',()=>{$('build-status').textContent='OFFLINE READY · 15 FIGHTERS · 9 ARENAS';});
+ window.addEventListener('offline',()=>{$('build-status').textContent='OFFLINE MODE · LOCAL CACHE';});
+ navigator.serviceWorker.register('./sw.js',{scope:'./'})
+  .then(()=>navigator.serviceWorker.ready)
+  .then(()=>{$('build-status').textContent=navigator.onLine?'OFFLINE READY · 15 FIGHTERS · 9 ARENAS':'OFFLINE MODE · LOCAL CACHE';})
+  .catch(error=>{$('build-status').textContent='BROWSER MATCH · CACHE UNAVAILABLE';console.warn('Potreby offline cache:',error);});
+}
+
 function fetchJson(path){return fetch(path).then(r=>{if(!r.ok)throw new Error('Cannot load '+path+' ('+r.status+')');return r.json();});}
 async function boot(){
  try{
@@ -676,92 +700,162 @@ function drawScene(){
  if(!game.started&&!game.loaded){ctx.fillStyle='#f4f6f9';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('LOADING FIGHTER ATLASES…',240,140);}
 }
 function drawArena(){
- const p=palette[game.arena?.id]||palette['neon-dock'];
- ctx.fillStyle=p[0];ctx.fillRect(0,0,480,270);
- ctx.fillStyle=p[1];ctx.fillRect(0,94,480,104);
- ctx.fillStyle=p[2];
- for(let i=0;i<15;i++){
-  const x=i*34-5,w=20+(i*17%18),h=42+(i*29%58);
-  ctx.fillRect(x,138-h,w,h);
-  ctx.fillStyle=p[0];for(let y=145-h;y<136;y+=10)for(let xx=x+4;xx<x+w-3;xx+=8)ctx.fillRect(xx,y,3,4);
-  ctx.fillStyle=p[2];
+ const id=game.arena?.id||'neon-dock';
+ const p=palette[id]||palette['neon-dock'];
+ const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+ const line=(x1,y1,x2,y2,color,width=1)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+ const glow=(x,y,r,color,alpha=.18)=>{ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();};
+ const dark=['night-bridge','neon-dock','tower-rooftop','16-bit-rooftop'].includes(id);
+ const sky=ctx.createLinearGradient(0,0,0,178);
+ sky.addColorStop(0,p[0]);sky.addColorStop(.72,p[1]);sky.addColorStop(1,p[2]);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,480,178);
+ rect(0,150,480,28,p[0]);
+ for(let i=0;i<32;i++){
+  const x=(i*73+17)%480,y=(i*37+11)%142;
+  if((i%3)!==0||dark)rect(x,y,1+(i%2),1,p[4]);
  }
- ctx.fillStyle=p[3];ctx.fillRect(0,156,480,2);
- const arenaId=game.arena?.id||'neon-dock';
- if(arenaId==='factory-yard'){ctx.fillStyle='#10141a';ctx.fillRect(42,72,62,82);ctx.fillRect(365,80,72,75);ctx.fillStyle=p[3];ctx.fillRect(67,52,8,20);ctx.fillRect(390,57,8,23);}
- else if(arenaId==='night-bridge'){ctx.strokeStyle=p[3];ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,122);ctx.lineTo(480,122);ctx.stroke();ctx.fillStyle='#11172a';ctx.fillRect(65,94,5,65);ctx.fillRect(410,94,5,65);}
- else if(arenaId==='arcade-hall'){for(let i=0;i<6;i++){ctx.fillStyle=i%2?p[3]:'#6cf5e8';ctx.fillRect(32+i*73,80,42,55);ctx.fillStyle='#111321';ctx.fillRect(36+i*73,84,34,45);}}
- else if(arenaId==='harbor-crane'){ctx.strokeStyle=p[3];ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(90,30);ctx.lineTo(90,117);ctx.lineTo(185,117);ctx.moveTo(90,40);ctx.lineTo(145,40);ctx.stroke();}
- else if(arenaId==='underground-ring'){ctx.fillStyle='#0d0d12';ctx.fillRect(15,90,450,68);ctx.strokeStyle=p[3];ctx.lineWidth=3;for(let y=100;y<=142;y+=18){ctx.beginPath();ctx.moveTo(15,y);ctx.lineTo(465,y);ctx.stroke();}}
- else if(arenaId==='tower-rooftop'){ctx.fillStyle='#121a31';ctx.fillRect(220,34,42,122);ctx.fillStyle=p[3];ctx.fillRect(230,25,22,9);ctx.fillRect(0,150,480,4);}
- else if(arenaId==='16-bit-rooftop'){ctx.fillStyle=p[3];for(let i=0;i<5;i++)ctx.fillRect(50+i*88,68+(i%2)*12,22,22);ctx.fillStyle='#18132d';ctx.fillRect(0,146,480,10);}
- else if(arenaId==='metro-depot'){ctx.fillStyle='#0e151d';ctx.fillRect(0,82,480,77);ctx.strokeStyle=p[3];ctx.lineWidth=2;for(let x=35;x<480;x+=52){ctx.beginPath();ctx.moveTo(x,87);ctx.lineTo(x+20,157);ctx.stroke();}}
- else if(arenaId==='neon-dock'){
-  // Signature DAK night dojo: torii, lanterns and sakura in the same pixel-art scale.
-  ctx.fillStyle='#171529';ctx.fillRect(0,72,480,87);
-  ctx.fillStyle='#2a2449';ctx.fillRect(24,103,432,54);
-  ctx.fillStyle='#120f20';ctx.fillRect(42,116,396,41);
-  ctx.fillStyle=p[2];ctx.fillRect(88,45,8,120);ctx.fillRect(384,45,8,120);
-  ctx.fillStyle=p[3];ctx.fillRect(67,39,346,9);ctx.fillRect(79,31,322,7);ctx.fillRect(99,53,282,4);
-  ctx.fillStyle=p[4];ctx.fillRect(82,48,316,3);ctx.fillRect(91,56,5,7);ctx.fillRect(384,56,5,7);
-  ctx.fillStyle='#0a0b12';ctx.fillRect(205,77,70,80);
-  ctx.fillStyle=p[4];ctx.fillRect(211,83,58,48);
-  ctx.fillStyle='#11111a';ctx.fillRect(215,87,50,40);
-  ctx.fillStyle=p[4];ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('DAK',240,116);
-  // Warm lanterns frame the ring.
-  [46,426].forEach(x=>{
-   ctx.fillStyle=p[4];ctx.fillRect(x,84,8,17);
-   ctx.fillStyle=p[3];ctx.fillRect(x-2,81,12,3);ctx.fillRect(x-2,101,12,3);
-   ctx.fillStyle='#fff0b8';ctx.globalAlpha=.65;ctx.fillRect(x+2,88,2,8);ctx.globalAlpha=1;
-  });
-  // Cherry-blossom branches stay behind the fighters.
+ // Three skyline depths establish distance without competing with the fighters.
+ for(let layer=0;layer<3;layer++){
+  const base=145-layer*18,shift=layer*13;
+  for(let i=0;i<13;i++){
+   const x=i*41-12+shift,w=22+(i*11+layer*7)%19,h=27+(i*23+layer*17)%48;
+   rect(x,base-h,w,h,layer===0?p[2]:layer===1?p[1]:p[0]);
+   for(let wy=base-h+7;wy<base-4;wy+=9){
+    for(let wx=x+5;wx<x+w-3;wx+=8){
+     if(((wx+wy+i*3)%5)<3)rect(wx,wy,2,3,layer===0?p[4]:p[3]);
+    }
+   }
+  }
+ }
+ if(id==='factory-yard'){
+  // Heavy foundry silhouette, stacks, pipes and a warning-lit loading bay.
+  rect(25,82,112,76,'#18232d');rect(36,91,90,66,'#26333b');
+  for(let x=42;x<125;x+=18){rect(x,105,8,52,'#101923');rect(x+2,111,4,4,p[4]);}
+  rect(52,42,16,51,'#313d45');rect(48,38,24,5,p[3]);rect(82,56,13,37,'#3b4650');rect(79,51,19,5,p[4]);
+  line(68,42,68,24,p[3],3);line(91,55,91,31,p[3],2);
+  line(170,53,170,154,'#64717b',4);line(170,53,290,53,'#64717b',4);line(277,53,277,101,'#64717b',3);
+  line(184,59,264,112,p[4],1);line(264,59,184,112,p[4],1);
+  rect(337,94,102,64,'#222d37');rect(350,105,76,53,'#35404a');
+  for(let x=352;x<430;x+=12)rect(x,113,6,4,p[3]);
+  for(let x=0;x<480;x+=18){rect(x,168,9,4,p[4]);}
+  glow(60,113,34,p[3],.13);glow(392,113,28,p[3],.12);
+ }else if(id==='night-bridge'){
+  // Suspended bridge, cable geometry, moon and distant waterline.
+  glow(380,37,22,'#d9eeff',.13);rect(371,28,18,18,'#c3d8e7');
+  rect(0,110,480,48,'#0b1428');line(0,118,480,118,p[3],2);
+  line(0,75,480,75,'#7186a5',3);line(0,79,480,79,'#131d38',3);
+  for(let x=20;x<480;x+=38){line(x,79,x+18,118,'#7a91ad',1);rect(x+15,116,4,42,'#161e35');}
+  line(0,65,480,65,p[4],1);line(0,69,480,69,p[3],1);
+  for(let i=0;i<15;i++){const x=(i*47+game.frame*.6)%480;rect(x,132+(i%4)*5,16+(i%3)*5,1,p[3]);}
+  for(let i=0;i<8;i++){const x=i*62+15;glow(x,91,10,p[4],.12);rect(x-2,87,4,9,p[4]);}
+ }else if(id==='arcade-hall'){
+  // Rows of cabinets, marquee lamps and checkerboard floor.
+  rect(18,65,444,93,'#19132d');rect(27,74,426,76,'#302254');
+  for(let i=0;i<7;i++){
+   const x=32+i*60,col=i%2?p[3]:'#6cf5e8';
+   rect(x,78,43,73,'#111321');rect(x+3,81,37,7,col);rect(x+5,93,33,28,'#171a2c');
+   rect(x+8,97,27,20,i%2?'#4a326e':'#24515e');rect(x+8,124,27,4,p[4]);
+   rect(x+14,135,15,3,'#c2c7d8');glow(x+22,105,13,col,.14);
+  }
+  rect(0,154,480,5,p[3]);
+  for(let x=0;x<480;x+=32)line(x,158,x+16,178,'#5f4a82',1);
+ }else if(id==='harbor-crane'){
+  // Container port with a gantry crane, ship deck and sodium lamps.
+  rect(0,126,480,32,'#101e2b');rect(20,103,126,54,'#334650');rect(28,111,110,39,'#7d5a3a');
+  for(let x=30;x<140;x+=18){line(x,111,x,149,'#282d36',1);line(x,124,x+14,124,'#d7a05a',1);}
+  rect(318,119,145,39,'#253744');rect(330,108,117,14,'#53616b');
+  line(74,27,74,117,p[3],5);line(74,30,286,30,p[3],5);line(276,30,276,91,p[3],4);
+  line(87,39,252,105,p[4],2);line(252,39,87,105,p[4],2);
+  rect(260,90,36,32,'#394a58');rect(265,95,26,21,p[3]);
+  for(let x=40;x<460;x+=84){line(x,54,x,95,p[4],2);glow(x,58,12,p[4],.13);rect(x-3,54,6,7,p[4]);}
+  for(let i=0;i<16;i++){const x=(i*43+game.frame*.3)%480;rect(x,161+(i%3)*3,18,1,'#57a8b4');}
+ }else if(id==='underground-ring'){
+  // Fight-club ring, ropes, crowd blocks and overhead spotlights.
+  rect(14,82,452,76,'#17131d');rect(24,91,432,67,'#2b2532');
+  for(let i=0;i<45;i++){const x=18+i*10,h=4+(i%3)*3;rect(x,135-h,5,h,i%4===0?p[3]:p[4]);}
+  for(let y=105;y<=145;y+=17){line(14,y,466,y,y===105?p[4]:p[3],2);}
+  line(20,79,20,153,'#d3c1a9',3);line(460,79,460,153,'#d3c1a9',3);
+  for(let x=72;x<440;x+=112){glow(x,42,28,p[4],.16);ctx.save();ctx.globalAlpha=.5;ctx.fillStyle=p[4];ctx.beginPath();ctx.moveTo(x-5,43);ctx.lineTo(x+5,43);ctx.lineTo(x+36,153);ctx.lineTo(x-36,153);ctx.closePath();ctx.fill();ctx.restore();rect(x-4,26,8,12,'#d8d4cf');}
+  rect(0,158,480,4,p[4]);
+ }else if(id==='tower-rooftop'){
+  // High roofline, aerial mast, satellite dishes and distant skyline.
+  glow(395,34,20,'#d9e5ff',.12);rect(387,26,16,16,'#d9e5ff');
+  rect(206,42,68,116,'#1b2039');rect(214,52,52,106,'#2d3652');
+  for(let y=62;y<140;y+=16){rect(219,y,8,5,p[3]);rect(251,y,8,5,p[4]);}
+  line(240,43,240,12,p[3],2);line(228,20,252,20,p[4],2);glow(240,12,10,p[3],.2);
+  rect(54,120,62,37,'#171d32');rect(61,113,46,7,'#6c7892');line(83,113,83,94,p[4],2);
+  rect(352,126,75,31,'#1a2037');rect(361,119,58,7,p[3]);
+  for(let i=0;i<7;i++){const x=i*73+17;line(x,158,x+16,146,p[2],2);}
+ }else if(id==='neon-dock'){
+  // Signature night dojo: torii, central DAK crest, lanterns, sakura and wet stone.
+  rect(0,72,480,87,'#171529');rect(24,103,432,54,'#2a2449');rect(42,116,396,41,'#120f20');
+  rect(88,45,8,120,p[2]);rect(384,45,8,120,p[2]);
+  rect(67,39,346,9,p[3]);rect(79,31,322,7,p[3]);rect(99,53,282,4,p[3]);
+  rect(82,48,316,3,p[4]);rect(91,56,5,7,p[4]);rect(384,56,5,7,p[4]);
+  rect(205,77,70,80,'#0a0b12');rect(211,83,58,48,p[4]);rect(215,87,50,40,'#11111a');
+  ctx.save();ctx.fillStyle=p[4];ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('DAK',240,112);ctx.restore();
+  [46,426].forEach(x=>{glow(x+3,92,22,p[4],.18);rect(x,84,8,17,p[4]);rect(x-2,81,12,3,p[3]);rect(x-2,101,12,3,p[3]);rect(x+2,88,2,8,'#fff0b8');});
   [[27,91],[452,89]].forEach(([x,y],index)=>{
-   ctx.fillStyle='#171326';ctx.fillRect(x-3,y+8,6,63);ctx.fillRect(x-22,y+24,42,4);
-   ctx.fillStyle=p[3];
-   [[0,0],[8,-5],[-9,-6],[17,3],[-17,4],[0,10],[10,12],[-10,13]].forEach(([dx,dy])=>ctx.fillRect(x+dx-3,y+dy-3,7,7));
-   ctx.fillStyle=p[4];ctx.fillRect(x+(index?7:-8),y+1,3,3);
+   rect(x-3,y+8,6,63,'#171326');rect(x-22,y+24,42,4,'#171326');
+   [[0,0],[8,-5],[-9,-6],[17,3],[-17,4],[0,10],[10,12],[-10,13]].forEach(([dx,dy])=>rect(x+dx-3,y+dy-3,7,7,p[3]));
+   rect(x+(index?7:-8),y+1,3,3,p[4]);
   });
+  for(let i=0;i<18;i++){const x=(i*71+Math.floor(game.frame*(.12+(i%3)*.035)))%480;const y=(i*29+Math.floor(game.frame*(.08+(i%4)*.02)))%165;rect(x,y,2,2,p[3]);}
+ }else if(id==='16-bit-rooftop'){
+  // Warm sunset bands, chunky water tower, HVAC blocks and rooftop vents.
+  const sunset=ctx.createLinearGradient(0,20,0,155);sunset.addColorStop(0,'#31244c');sunset.addColorStop(.55,'#9c5967');sunset.addColorStop(1,'#df9860');
+  ctx.fillStyle=sunset;ctx.fillRect(0,30,480,124);
+  rect(45,70,390,72,'#32264d');rect(62,86,356,56,'#4b315d');
+  glow(378,53,23,'#f4d06b',.14);rect(366,42,24,22,'#f5d16a');
+  rect(68,48,64,36,'#1c1b30');rect(76,42,48,10,'#6c5066');rect(81,32,38,10,'#5e566b');
+  rect(228,86,75,61,'#191b2d');rect(237,94,57,50,'#435067');rect(246,101,38,35,'#19213b');
+  rect(16,131,88,27,'#2c2940');rect(372,128,92,30,'#27253a');
+  for(let x=0;x<480;x+=48){rect(x,149,24,3,p[3]);}
+ }else if(id==='metro-depot'){
+  // Underground tube tunnel, parked train, rails and signal beacons.
+  rect(0,66,480,94,'#111a24');
+  ctx.strokeStyle='#566575';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-20,150);ctx.lineTo(-20,108);ctx.quadraticCurveTo(240,-10,500,108);ctx.lineTo(500,150);ctx.stroke();
+  rect(36,99,408,59,'#303c49');rect(45,108,390,45,'#1b2937');
+  for(let x=55;x<430;x+=46){rect(x,112,34,26,'#43515e');rect(x+4,116,26,18,p[3]);rect(x+6,119,22,12,'#15202a');}
+  line(0,158,480,158,p[4],3);line(0,167,480,167,'#92918a',2);
+  for(let x=12;x<480;x+=36){line(x,168,x+18,178,'#66737c',1);}
+  [30,448].forEach(x=>{glow(x,79,17,p[3],.16);rect(x-3,70,6,17,p[3]);rect(x-1,74,2,7,'#ff6f66');});
  }
- else{ctx.fillStyle='#0c1721';ctx.fillRect(25,105,430,52);ctx.strokeStyle=p[3];ctx.lineWidth=2;ctx.strokeRect(42,75,396,82);}
- // The two older visual studies become arena language, not extra roster slots.
- ctx.save();ctx.globalAlpha=.58;
- if(['factory-yard','night-bridge','underground-ring','metro-depot'].includes(arenaId)){
+ // The two concept studies remain in the world as distant, non-playable set dressing.
+ ctx.save();ctx.globalAlpha=.52;
+ if(['factory-yard','night-bridge','underground-ring','metro-depot'].includes(id)){
   ctx.translate(240,111);ctx.fillStyle='#080b12';ctx.strokeStyle=p[3];ctx.lineWidth=2;
-  const plates=[[-28,-34,-16,-53,-4,-36],[-6,-48,8,-64,19,-43],[17,-28,34,-43,31,-18],[-33,-8,-48,-23,-36,7],[0,-7,13,-28,25,-4]];
-  plates.forEach(points=>{ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fill();ctx.stroke();});
-  ctx.strokeStyle=p[4];ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(0,19);ctx.stroke();
+  const shards=[[-28,-34,-16,-53,-4,-36],[-6,-48,8,-64,19,-43],[17,-28,34,-43,31,-18],[-33,-8,-48,-23,-36,7],[0,-7,13,-28,25,-4]];
+  shards.forEach(points=>{ctx.beginPath();ctx.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);ctx.closePath();ctx.fill();ctx.stroke();});
+  line(-0,-62,0,19,p[4],1);
  }else{
-  ctx.translate(240,111);ctx.strokeStyle=p[3];ctx.lineWidth=3;
-  ctx.beginPath();ctx.ellipse(0,0,46,16,-.25,0,Math.PI*2);ctx.stroke();
+  ctx.translate(240,111);ctx.strokeStyle=p[3];ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,46,16,-.25,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle=p[4];ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,29,10,.55,0,Math.PI*2);ctx.stroke();
   [[-36,-5],[25,-14],[8,19]].forEach(([x,y])=>{ctx.fillStyle=p[3];ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+5,y);ctx.lineTo(x,y+6);ctx.lineTo(x-5,y);ctx.closePath();ctx.fill();});
  }
  ctx.restore();
- // One controlled key light; atmosphere stays behind the fighters.
- ctx.fillStyle=p[3];ctx.globalAlpha=.16;ctx.fillRect(236,0,8,165);ctx.globalAlpha=1;
- ctx.fillStyle='#141721';ctx.fillRect(0,178,480,92);
- ctx.fillStyle=p[2];ctx.fillRect(0,178,480,2);
- for(let y=194;y<270;y+=13){ctx.fillStyle='#080b11';ctx.globalAlpha=.5;ctx.fillRect(0,y,480,1);ctx.globalAlpha=1;}
- for(let x=0;x<480;x+=48){ctx.fillStyle='#343642';ctx.fillRect(x,180,1,90);}
- ctx.fillStyle=p[3];ctx.globalAlpha=.2;ctx.fillRect(0,205,480,2);ctx.globalAlpha=1;
- if(arenaId==='neon-dock'){
-  // Rain sheen and broken vertical reflections under the torii.
-  ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=p[3];
-  for(let x=94;x<400;x+=29)ctx.fillRect(x,182,4,58+(x%3)*12);
-  ctx.fillStyle=p[4];ctx.globalAlpha=.13;
-  for(let x=112;x<390;x+=47)ctx.fillRect(x,190,2,42);
-  ctx.restore();
-  // Frame-seeded petals: deterministic and cheap, not a runtime RNG dependency.
-  ctx.save();ctx.fillStyle=p[3];ctx.globalAlpha=.82;
-  for(let i=0;i<18;i++){
-   const x=(i*71+Math.floor(game.frame*(.12+(i%3)*.035)))%480;
-   const y=(i*29+Math.floor(game.frame*(.08+(i%4)*.02)))%166;
-   ctx.fillRect(x,y,2,2);if(i%4===0)ctx.fillRect(x+2,y+1,2,1);
-  }
+ // A restrained atmospheric pass and a common readable combat floor.
+ ctx.save();ctx.globalAlpha=.12;ctx.fillStyle=p[3];ctx.fillRect(236,0,8,174);ctx.restore();
+ rect(0,178,480,92,'#141721');rect(0,178,480,2,p[2]);
+ rect(0,184,480,3,'#1b202a');
+ for(let y=194;y<270;y+=13){ctx.save();ctx.globalAlpha=.5;rect(0,y,480,1,'#080b11');ctx.restore();}
+ for(let x=0;x<480;x+=48){rect(x,180,1,90,'#343642');}
+ if(['night-bridge','harbor-crane','neon-dock'].includes(id)){
+  ctx.save();ctx.globalAlpha=.22;ctx.fillStyle=p[3];
+  for(let x=22;x<472;x+=29){rect(x,181,3,50+(x%4)*12,p[3]);}
+  ctx.globalAlpha=.13;ctx.fillStyle=p[4];for(let x=46;x<452;x+=47)rect(x,188,2,42,p[4]);
   ctx.restore();
  }
- ctx.fillStyle='#080a10';ctx.fillRect(0,263,480,7);
+ // Scattered floor glints and stage-specific edge markings.
+ for(let i=0;i<22;i++){const x=(i*61+game.frame*.22)%480;const y=185+(i*17%78);if(i%3===0)rect(x,y,3,1,p[3]);}
+ if(id==='factory-yard'||id==='underground-ring'){for(let x=4;x<480;x+=30){rect(x,264,14,3,p[4]);rect(x+14,264,14,3,'#171b23');}}
+ if(id==='arcade-hall'||id==='16-bit-rooftop'){for(let x=0;x<480;x+=24){line(x,180,x+18,270,'#373147',1);}}
+ rect(0,263,480,7,'#080a10');
+ // Tiny scene callout: the selector and fight share the same finished art direction.
+ ctx.save();ctx.font='bold 6px monospace';ctx.textAlign='left';ctx.fillStyle='#f4f6f9';ctx.globalAlpha=.55;
+ ctx.fillText((game.arena?.name_en||'NEON DOCK').toUpperCase(),8,174);ctx.restore();
 }
+
 function frameFor(p){
  const clip=p.action==='hit'?'hit':p.action;
  const data=p.asset.item.animations[clip]||p.asset.item.animations.idle;
@@ -864,6 +958,7 @@ $('shake').addEventListener('click',()=>{game.shake=!game.shake;$('shake').setAt
 $('flash').addEventListener('click',()=>{game.flash=!game.flash;$('flash').setAttribute('aria-pressed',String(game.flash));$('flash').textContent='FLASH '+(game.flash?'ON':'OFF');});
 $('sound-button').addEventListener('click',()=>{game.sound=!game.sound;$('sound-button').setAttribute('aria-pressed',String(game.sound));$('sound-button').textContent='SOUND '+(game.sound?'ON':'OFF');if(game.sound)playSfx('menu');});
 ctx.fillStyle='#0b0d13';ctx.fillRect(0,0,480,270);ctx.fillStyle='#f4f6f9';ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('LOADING POTREBY',240,138);
+registerOfflineHost();
 boot();
 </script>
 </body>
