@@ -247,8 +247,12 @@ protected:
             if (run_state_ == RunState::Won || run_state_ == RunState::Lost) {
                 reset_run();
             }
-            if (run_state_ == RunState::Ready) run_state_ = RunState::Playing;
-            if (run_state_ == RunState::Playing && !space_down_) {
+            if (run_state_ == RunState::Ready) {
+                run_state_ = RunState::Playing;
+                space_down_ = false;
+                pending_press_ = false;
+                hold_ticks_ = 0U;
+            } else if (run_state_ == RunState::Playing && !space_down_) {
                 space_down_ = true;
                 pending_press_ = true;
                 hold_ticks_ = 0U;
@@ -277,8 +281,12 @@ protected:
     {
         if (event->button() == Qt::LeftButton) {
             if (run_state_ == RunState::Won || run_state_ == RunState::Lost) reset_run();
-            if (run_state_ == RunState::Ready) run_state_ = RunState::Playing;
-            if (run_state_ == RunState::Playing && !space_down_) {
+            if (run_state_ == RunState::Ready) {
+                run_state_ = RunState::Playing;
+                space_down_ = false;
+                pending_press_ = false;
+                hold_ticks_ = 0U;
+            } else if (run_state_ == RunState::Playing && !space_down_) {
                 space_down_ = true;
                 pending_press_ = true;
                 hold_ticks_ = 0U;
