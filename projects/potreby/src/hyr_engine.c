@@ -44,7 +44,10 @@ static PotrebyHyrEngineStatus report_fill(
     PotrebyHyrEngineReport *out) {
     HyrStatus status;
     uint64_t hash = 0U;
-    HyrReport empty_clock = {0U, engine->world.tick, 0U};
+    HyrReport empty_clock = {
+        0U, engine->world.tick,
+        engine->world.accumulator / UINT64_C(1000000000)
+    };
     if (out == NULL) return POTREBY_HYR_ENGINE_OK;
     status = hyr_world_state_hash(&engine->world, &hash);
     if (status != HYR_OK) return map_hyr_status(status);
