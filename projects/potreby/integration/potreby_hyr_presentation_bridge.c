@@ -8,7 +8,7 @@ static int fighter_snapshot_valid(const PotrebyFighterSnapshot *fighter) {
     if (fighter == NULL || fighter->max_health == 0U ||
         fighter->health > fighter->max_health ||
         (fighter->facing != 1 && fighter->facing != -1) ||
-        fighter->state < POTREBY_STATE_IDLE || fighter->state > POTREBY_STATE_KO ||
+        (unsigned int)fighter->state > (unsigned int)POTREBY_STATE_KO ||
         fighter->is_guarding > 1U || fighter->is_moving > 1U) {
         return 0;
     }
@@ -26,8 +26,9 @@ static int fighter_snapshot_valid(const PotrebyFighterSnapshot *fighter) {
 static int match_snapshot_valid(const PotrebyMatchSnapshot *snapshot) {
     uint8_t index;
 
-    if (snapshot == NULL || snapshot->state > POTREBY_MATCH_OVER ||
-        snapshot->result > POTREBY_RESULT_DRAW) {
+    if (snapshot == NULL ||
+        (unsigned int)snapshot->state > (unsigned int)POTREBY_MATCH_OVER ||
+        (unsigned int)snapshot->result > (unsigned int)POTREBY_RESULT_DRAW) {
         return 0;
     }
 
@@ -104,7 +105,7 @@ PotrebyHyrMotion potreby_hyr_presentation_motion_for_fighter(
         return POTREBY_HYR_MOTION_HIT_REACTION;
     }
 
-    if (fighter->state == POTREBY_STATE_BLOCKSTUN || fighter->is_guarding != 0U) {
+    if (fighter->state == POTREBY_STATE_BLOCKSTUN) {
         return POTREBY_HYR_MOTION_GUARD;
     }
 
@@ -121,6 +122,10 @@ PotrebyHyrMotion potreby_hyr_presentation_motion_for_fighter(
             default:
                 return POTREBY_HYR_MOTION_INVALID;
         }
+    }
+
+    if (fighter->is_guarding != 0U) {
+        return POTREBY_HYR_MOTION_GUARD;
     }
 
     if (fighter->is_moving != 0U) {
