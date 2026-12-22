@@ -4,7 +4,6 @@ on:
   pull_request:
     branches: [main, native-mora-desktop]
     paths-ignore:
-      - ".github/workflows/ci.yml"
       - ".github/workflows/completeness-check.yml"
       - ".github/workflows/native.yml"
       - ".github/workflows/dak-game-engine.yml"
@@ -22,11 +21,9 @@ on:
       - "policy/tests/game_engine_commands_v1.rpr"
       - "docs/DAK_ARCADE_DX*"
       - ".vhs/tasks/arcade-dx-*.json"
-      - ".github/workflows/ci.yml"
   push:
     branches: [main, "feat/**"]
     paths-ignore:
-      - ".github/workflows/ci.yml"
       - ".github/workflows/completeness-check.yml"
       - ".github/workflows/native.yml"
       - ".github/workflows/dak-game-engine.yml"
@@ -44,7 +41,6 @@ on:
       - "policy/tests/game_engine_commands_v1.rpr"
       - "docs/DAK_ARCADE_DX*"
       - ".vhs/tasks/arcade-dx-*.json"
-      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:
