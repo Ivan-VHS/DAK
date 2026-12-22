@@ -85,3 +85,7 @@ The browser host now resolves contact using a two-dimensional intersection betwe
 ### Browser regression
 
 CI includes a dedicated Playwright/Chromium smoke test. It serves the repository locally, verifies the fifteen-card selector and forty-technique archive, starts a local-versus match, checks pause and sound controls, and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact. A configured test is not reported as passed until the corresponding workflow run returns a successful conclusion.
+
+### Neon-dojo arena implementation
+
+The Neon Dock concept is now a live arena renderer with a torii silhouette, central DAK sign, warm lanterns, sakura branches, frame-driven deterministic petals and reflective floor strips. It is selectable in the playable host rather than remaining a standalone concept image.
