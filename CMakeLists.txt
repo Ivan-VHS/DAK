@@ -327,6 +327,9 @@ endif()
 
 include(CTest)
 
+# Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
+add_subdirectory(projects/potreby)
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
