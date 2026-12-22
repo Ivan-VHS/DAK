@@ -12,7 +12,7 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 - Original geometric SVG source art is included in `art/`; `art/lineup.v1.svg` shows the two silhouettes. These are abstract vector creature sources, not yet rasterized sprite atlases.
 - Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
 - Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
-- Fifteen separate 16-frame pixel-art atlases in `projects/potreby/assets/fighters/`; each includes idle, punch, kick and guard clips with unique per-fighter timing and palette.
+- Fifteen separate 64-frame pixel-art atlases in `projects/potreby/assets/fighters/` (960 frames total); each includes idle, walk, punch, kick, guard, hit reaction and signature special clips with unique per-fighter timing and palette.
 - Interactive browser preview at `preview/fighter-lab.html` for inspecting all fifteen action sets.
 - A native C17 validator for the measured numeric render profile, with regression coverage.
 - CI checks for Reaper's reference runtime and VM, JSON profile data and native C17 tests.
@@ -38,4 +38,4 @@ Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 
 ## Delivery boundary
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create raster sprite atlases, arenas, animation frames, a HUD renderer, hitboxes, move data or a playable match. The two original vector creature sources are present, but the renderer and atlas pipeline are still not integrated. Pixel-level checks, atlas import/build, golden frames, visual diffs and real-match qualification remain later stages.
+DAK currently has a bounded deterministic 2D simulation core and source sprite-atlas assets, not a finished native fighting-game renderer. The 15 SVG atlases now contain 64 frames each across seven clips and are validated by atlas-structure tests; the browser lab previews all clips. The packaged native render loop still does not consume these atlas pages or synchronize clips with live combat state. Native playback, golden screenshots, frame-by-frame visual diffs and real-match qualification remain separate gates.
