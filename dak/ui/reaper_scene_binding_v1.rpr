@@ -1,8 +1,9 @@
 # DAK-to-Reaper native UI scene adapter.
-# Reaper owns component semantics, scene validation and authorization.
-# DAK owns native windows, input and the eventual Qt/Wayland rendering host.
+# Reaper owns component semantics, scene validation, visual policy and authorization.
+# DAK owns native windows, input and the Qt/Wayland rendering host.
 import "../../ecosystem/Reaper/frameworks/native_ui_scene_v1.rpr" as reaper_ui
 import "../../ecosystem/Reaper/frameworks/web_surface_migration_v1.rpr" as reaper_migration
+import "mora_visual_policy_v1.rpr" as mora_visual
 
 export make DAK_REAPER_UI_BINDING_SCHEMA := "dak.reaper.native-ui.binding.v1"
 export make DAK_REAPER_UI_BINDING_VERSION := 1
@@ -45,14 +46,35 @@ export craft dak_ui_action_gate(scene_id, action_id, granted_capabilities,
     )
 }
 
+export craft dak_ui_visual_contract_valid() {
+    yield mora_visual["mora_visual_contract_valid"]()
+}
+
+export craft dak_ui_visual_token(role) {
+    yield mora_visual["mora_visual_token"](role)
+}
+
+export craft dak_ui_visual_material_profile(name) {
+    yield mora_visual["mora_material_profile"](name)
+}
+
+export craft dak_ui_visual_layout(width, height, scale_milli) {
+    yield mora_visual["mora_visual_layout"](width, height, scale_milli)
+}
+
+export craft dak_ui_visual_motion_budget(requested_ms, reduced_motion, eco_mode) {
+    yield mora_visual["mora_visual_motion_budget"](requested_ms, reduced_motion, eco_mode)
+}
+
 export craft dak_ui_host_contract() {
     yield [
         DAK_REAPER_UI_BINDING_SCHEMA,
         DAK_REAPER_UI_BINDING_VERSION,
-        "Reaper: scene semantics, layout policy, action gate",
+        "Reaper: scene semantics, layout policy, visual tokens and action gate",
         "DAK: native window lifecycle, Wayland/Qt host, input and pixel rendering",
         "DABI64: versioned host boundary",
         "renderer_status: adapter_required",
-        "html_compatibility: retained_until_native_parity"
+        "html_compatibility: retained_until_native_parity",
+        "visual_policy_status: Reaper contract; renderer qualification remains separate"
     ]
 }
