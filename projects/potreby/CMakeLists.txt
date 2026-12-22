@@ -76,9 +76,8 @@ endif()
 
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc
+    add_executable(potreby_native host/qt/hyr_main.cpp
         host/qt/potreby_audio_output.cpp host/qt/potreby_audio_output.hpp)
-    set_target_properties(potreby_native PROPERTIES AUTORCC ON)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         Qt6::Multimedia
