@@ -23,7 +23,7 @@ The director never overrides human input and never decides collision, hit confir
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests potreby-package --parallel
 ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director"
-python -m unittest tests.test_potreby_roster tests.test_potreby_runtime_contract -v
+python -m unittest tests.test_potreby_roster tests.test_potreby_runtime_contract tests.test_potreby_sprite_assets -v
 ```
 
 Reaper policy checks and runtime parity:
