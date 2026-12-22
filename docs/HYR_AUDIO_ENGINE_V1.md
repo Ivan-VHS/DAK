@@ -1,6 +1,6 @@
 # DAK / HopeYouRise audio runtime v1
 
-The complete Reaper source is pinned in DAK under ecosystem/Reaper and federation/Reaper. HYR's canonical C17 audio mixer is owned by that Reaper revision. DAK builds a separate user-space host bridge; no game-audio DSP is placed in the kernel.
+The complete Reaper source is pinned in DAK under ecosystem/Reaper and federation/Reaper. Its public audio headers are consumable from C17 and C++17 when compiled with the same toolchain. HYR's canonical C17 audio mixer is owned by that Reaper revision. DAK builds a separate user-space host bridge; no game-audio DSP is placed in the kernel.
 
 ## Ownership
 

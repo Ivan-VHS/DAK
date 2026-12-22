@@ -3,7 +3,6 @@
 
 #include "hyr/audio.h"
 
-#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -57,12 +56,12 @@ typedef struct DakHyrAudioHost {
     DakHyrAudioHostConfig config;
     float *conversion_scratch;
     size_t conversion_scratch_samples;
-    atomic_uint state;
-    atomic_uint_fast64_t callbacks;
-    atomic_uint_fast64_t rendered_frames;
-    atomic_uint_fast64_t silent_frames;
-    atomic_uint_fast64_t stale_callbacks;
-    atomic_uint_fast64_t failed_callbacks;
+    HyrAtomicUint32 state;
+    HyrAtomicUint64 callbacks;
+    HyrAtomicUint64 rendered_frames;
+    HyrAtomicUint64 silent_frames;
+    HyrAtomicUint64 stale_callbacks;
+    HyrAtomicUint64 failed_callbacks;
 } DakHyrAudioHost;
 
 DakHyrAudioHostStatus dak_hyr_audio_host_init(
