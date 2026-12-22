@@ -11,35 +11,3704 @@
     "combo_proration_percent_per_hit": 10,
     "minimum_combo_damage_percent": 50
   },
+  "roster_policy": {
+    "playable_fighter_count": 15,
+    "source_profile_count": 40,
+    "technique_inheritance": "every-fighter-receives-all-40",
+    "separate_source_slots": false,
+    "pair_combinations": false,
+    "selectable_ids": [
+      "ivan",
+      "mora",
+      "kurt",
+      "vita",
+      "r01",
+      "blop",
+      "shadow",
+      "skech",
+      "vera",
+      "leya",
+      "marta",
+      "nika",
+      "boris",
+      "max",
+      "shcherbaty"
+    ]
+  },
   "fighters": [
     {
       "id": "ivan",
+      "fighter_id": 1,
       "name": "Ivan",
+      "alias": "THE YELLOW STANDARD",
+      "archetype": "rhythm counter-boxer / adaptive all-rounder",
       "max_health": 1000,
-      "walk_speed_px_per_frame": 3,
-      "accent_argb": "FFE6B84A",
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FFFFE600",
       "sprite_key": "potreby.ivan.body",
-      "hurtbox": {"x": -18, "y": -76, "width": 36, "height": 76},
-      "pushbox": {"x": -16, "y": -64, "width": 32, "height": 64},
+      "signature_name": "YELLOW LINE",
+      "signature_input": "PKP",
+      "signature_priority": 8,
+      "desperation_input": "PGKPK",
+      "passive_summary": "Rhythm routes, stance changes, guard reads and measured comeback pressure; bonuses are capped.",
+      "counterplay": "Break the rhythm with delayed guard, spacing changes and whiff punishment.",
+      "specialization_tags": [
+        "tempo",
+        "counter",
+        "combo",
+        "comeback"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 80
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 64
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 71
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 63
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 93
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 85
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 69
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 84
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 91
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 60
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 67
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 59
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 89
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 58
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 88
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 80
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 87
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 71
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 86
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 70
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 62
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 69
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 84
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 91
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 83
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 67
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 59
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 66
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 58
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 65
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 80
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 64
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 71
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 63
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 70
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 62
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 69
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 84
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 68
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 60
+          }
+        ]
+      },
       "moves": [
-        {"kind": "light", "startup_frames": 4, "active_frames": 2, "recovery_frames": 11, "damage": 60, "hitstun_frames": 17, "blockstun_frames": 10, "hitstop_frames": 3, "chip_percent": 10, "pushback_px": 8, "hitbox": {"x": 12, "y": -62, "width": 32, "height": 28}},
-        {"kind": "heavy", "startup_frames": 9, "active_frames": 3, "recovery_frames": 20, "damage": 115, "hitstun_frames": 24, "blockstun_frames": 14, "hitstop_frames": 5, "chip_percent": 10, "pushback_px": 14, "hitbox": {"x": 14, "y": -66, "width": 48, "height": 34}},
-        {"kind": "special", "startup_frames": 14, "active_frames": 4, "recovery_frames": 28, "damage": 170, "hitstun_frames": 32, "blockstun_frames": 18, "hitstop_frames": 7, "chip_percent": 10, "pushback_px": 22, "hitbox": {"x": 18, "y": -70, "width": 62, "height": 42}}
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 53,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 22,
+          "damage": 101,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 15,
+          "active_frames": 4,
+          "recovery_frames": 30,
+          "damage": 159,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
       ]
     },
     {
       "id": "mora",
+      "fighter_id": 2,
       "name": "Mora",
-      "max_health": 1000,
-      "walk_speed_px_per_frame": 4,
-      "accent_argb": "FF8D77D9",
+      "alias": "THE VIOLET SHIFT",
+      "archetype": "phase trickster / parry control",
+      "max_health": 960,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FFB191FF",
       "sprite_key": "potreby.mora.body",
-      "hurtbox": {"x": -18, "y": -76, "width": 36, "height": 76},
-      "pushbox": {"x": -16, "y": -64, "width": 32, "height": 64},
+      "signature_name": "VIOLET SHIFT",
+      "signature_input": "KPGK",
+      "signature_priority": 9,
+      "desperation_input": "GPKKP",
+      "passive_summary": "Phase movement, redirection, shield response and feint conversion; every evade has visible recovery.",
+      "counterplay": "Use feints, mixed attack levels and punish phase recovery.",
+      "specialization_tags": [
+        "phase",
+        "parry",
+        "evasion",
+        "meter"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 68
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 83
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 67
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 59
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 66
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 58
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 65
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 57
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 64
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 94
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 63
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 70
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 62
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 69
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 61
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 68
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 60
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 90
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 82
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 89
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 58
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 65
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 57
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 87
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 71
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 63
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 93
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 85
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 69
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 61
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 68
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 60
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 90
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 59
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 66
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 81
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 88
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 57
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 87
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 71
+          }
+        ]
+      },
       "moves": [
-        {"kind": "light", "startup_frames": 3, "active_frames": 2, "recovery_frames": 12, "damage": 55, "hitstun_frames": 16, "blockstun_frames": 10, "hitstop_frames": 3, "chip_percent": 10, "pushback_px": 7, "hitbox": {"x": 10, "y": -60, "width": 32, "height": 26}},
-        {"kind": "heavy", "startup_frames": 7, "active_frames": 3, "recovery_frames": 21, "damage": 100, "hitstun_frames": 22, "blockstun_frames": 14, "hitstop_frames": 5, "chip_percent": 10, "pushback_px": 13, "hitbox": {"x": 12, "y": -65, "width": 46, "height": 34}},
-        {"kind": "special", "startup_frames": 12, "active_frames": 4, "recovery_frames": 27, "damage": 160, "hitstun_frames": 30, "blockstun_frames": 18, "hitstop_frames": 7, "chip_percent": 10, "pushback_px": 20, "hitbox": {"x": 16, "y": -70, "width": 60, "height": 42}}
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 48,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 21,
+          "damage": 92,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 29,
+          "damage": 170,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "kurt",
+      "fighter_id": 3,
+      "name": "Kurt",
+      "alias": "THE GLASS CANNON",
+      "archetype": "technical feint / precision rushdown",
+      "max_health": 940,
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FF5EA5E6",
+      "sprite_key": "potreby.kurt.body",
+      "signature_name": "GLASS BREAK",
+      "signature_input": "PPKK",
+      "signature_priority": 8,
+      "desperation_input": "KPGPP",
+      "passive_summary": "Technical stance switches, offbeat strings and long-route scaling; low guard remains exposed.",
+      "counterplay": "Interrupt the approach early and punish overextended strings.",
+      "specialization_tags": [
+        "technical",
+        "feint",
+        "rushdown",
+        "tempo"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 87
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 71
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 63
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 70
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 62
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 92
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 61
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 68
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 83
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 67
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 59
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 66
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 58
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 65
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 57
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 64
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 71
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 63
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 70
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 62
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 69
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 61
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 91
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 60
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 90
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 59
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 66
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 58
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 88
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 57
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 64
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 71
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 63
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 70
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 62
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 69
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 61
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 91
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 60
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 67
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 58,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 22,
+          "damage": 110,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 15,
+          "active_frames": 4,
+          "recovery_frames": 30,
+          "damage": 153,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "vita",
+      "fighter_id": 4,
+      "name": "Vita",
+      "alias": "THE BLUE SENTINEL",
+      "archetype": "armoured counter / defensive redirection",
+      "max_health": 980,
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FF50AAFF",
+      "sprite_key": "potreby.vita.body",
+      "signature_name": "BLUE SENTINEL",
+      "signature_input": "KKPG",
+      "signature_priority": 8,
+      "desperation_input": "GPGKP",
+      "passive_summary": "Perfect guard, one bounded armour response and close shield reflection; no passive invulnerability.",
+      "counterplay": "Layer feints, vary timing and bait the single armour response.",
+      "specialization_tags": [
+        "guard",
+        "counter",
+        "armour",
+        "parry"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 60
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 67
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 82
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 66
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 81
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 65
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 57
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 64
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 71
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 63
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 93
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 62
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 92
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 61
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 68
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 83
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 90
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 59
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 66
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 58
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 65
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 57
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 64
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 94
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 63
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 70
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 85
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 69
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 61
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 68
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 60
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 90
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 59
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 66
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 58
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 88
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 57
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 64
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 94
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 63
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 51,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 21,
+          "damage": 98,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 29,
+          "damage": 158,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "r01",
+      "fighter_id": 5,
+      "name": "R-01",
+      "alias": "THE IRON PROTOCOL",
+      "archetype": "mechanical zoner / rail interrupt",
+      "max_health": 1080,
+      "walk_speed_px_per_frame": 2,
+      "accent_argb": "FFFFE04A",
+      "sprite_key": "potreby.r01.body",
+      "signature_name": "IRON PULSE",
+      "signature_input": "PGGKP",
+      "signature_priority": 9,
+      "desperation_input": "KGPKG",
+      "passive_summary": "Rail-lane interrupts, pushback and defensive plating; slow movement creates a flank weakness.",
+      "counterplay": "Change angle, close behind a feint and punish long startup.",
+      "specialization_tags": [
+        "zoning",
+        "range",
+        "interrupt",
+        "armour"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 71
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 63
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 93
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 85
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 69
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 61
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 68
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 60
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 67
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 59
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 89
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 58
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 65
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 80
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 64
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 71
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 63
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 70
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 62
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 69
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 61
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 68
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 60
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 67
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 59
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 66
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 58
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 65
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 57
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 64
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 71
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 86
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 70
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 62
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 69
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 61
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 68
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 60
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 67
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 59
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 6,
+          "active_frames": 2,
+          "recovery_frames": 14,
+          "damage": 61,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 10,
+          "active_frames": 3,
+          "recovery_frames": 25,
+          "damage": 115,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 16,
+          "active_frames": 4,
+          "recovery_frames": 32,
+          "damage": 176,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "blop",
+      "fighter_id": 6,
+      "name": "Blop",
+      "alias": "THE GOLDEN GRIN",
+      "archetype": "power grappler / wall-splat bruiser",
+      "max_health": 1030,
+      "walk_speed_px_per_frame": 3,
+      "accent_argb": "FFFFB540",
+      "sprite_key": "potreby.blop.body",
+      "signature_name": "GOLD RUSH",
+      "signature_input": "KKK",
+      "signature_priority": 8,
+      "desperation_input": "PKKGP",
+      "passive_summary": "Grapple pressure, wall-splat, armour breaks and critical-health power; throws remain readable.",
+      "counterplay": "Stay outside grapple range, bait heavy attacks and punish recovery.",
+      "specialization_tags": [
+        "power",
+        "grappler",
+        "wall",
+        "endurance"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 67
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 59
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 89
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 58
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 65
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 57
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 87
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 71
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 63
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 70
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 62
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 69
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 61
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 68
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 83
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 67
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 59
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 66
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 58
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 65
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 80
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 64
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 71
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 63
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 70
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 85
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 69
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 61
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 68
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 60
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 90
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 59
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 66
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 58
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 65
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 57
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 64
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 71
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 63
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 70
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 13,
+          "damage": 59,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 10,
+          "active_frames": 3,
+          "recovery_frames": 24,
+          "damage": 111,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 16,
+          "active_frames": 4,
+          "recovery_frames": 32,
+          "damage": 165,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "shadow",
+      "fighter_id": 7,
+      "name": "Shadow",
+      "alias": "THE BLACK VEIL",
+      "archetype": "evasive assassin / concealed mix-up",
+      "max_health": 930,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FFB191FF",
+      "sprite_key": "potreby.shadow.body",
+      "signature_name": "VOID STEP",
+      "signature_input": "GGPK",
+      "signature_priority": 9,
+      "desperation_input": "KPPGK",
+      "passive_summary": "Concealed choices, micro-dash, low evade and fake-out pressure; evasions consume a limited resource.",
+      "counterplay": "Use broad coverage and delayed attacks to catch evade recovery.",
+      "specialization_tags": [
+        "stealth",
+        "evasion",
+        "ambush",
+        "mixup"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 63
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 93
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 62
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 69
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 61
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 68
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 60
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 67
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 59
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 89
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 58
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 88
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 57
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 64
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 71
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 63
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 70
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 85
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 69
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 84
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 68
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 83
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 67
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 59
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 66
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 58
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 65
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 80
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 87
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 71
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 63
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 70
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 85
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 69
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 61
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 68
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 60
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 67
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 59
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 66
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 55,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 21,
+          "damage": 104,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 29,
+          "damage": 156,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "skech",
+      "fighter_id": 8,
+      "name": "Skech",
+      "alias": "THE NIGHT SKETCH",
+      "archetype": "trap controller / range disruptor",
+      "max_health": 1010,
+      "walk_speed_px_per_frame": 3,
+      "accent_argb": "FFD2DCF8",
+      "sprite_key": "potreby.skech.body",
+      "signature_name": "INK TRAP",
+      "signature_input": "GPK",
+      "signature_priority": 8,
+      "desperation_input": "PKPGG",
+      "passive_summary": "Ink-vector lanes, low-profile strikes, rail interrupts and spacing traps; chase speed stays low.",
+      "counterplay": "Approach with staggered movement and vary entry lanes.",
+      "specialization_tags": [
+        "trap",
+        "range",
+        "low-line",
+        "control"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 59
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 66
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 58
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 88
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 57
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 64
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 71
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 63
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 70
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 85
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 69
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 61
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 68
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 83
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 67
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 59
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 66
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 58
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 65
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 57
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 64
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 71
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 63
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 70
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 62
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 69
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 61
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 68
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 60
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 90
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 59
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 66
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 58
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 65
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 80
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 64
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 71
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 63
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 70
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 85
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 13,
+          "damage": 62,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 10,
+          "active_frames": 3,
+          "recovery_frames": 24,
+          "damage": 118,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 16,
+          "active_frames": 4,
+          "recovery_frames": 32,
+          "damage": 154,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "vera",
+      "fighter_id": 9,
+      "name": "Vera",
+      "alias": "THE CLEAN ANSWER",
+      "archetype": "just-guard specialist / counter tactician",
+      "max_health": 970,
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FFFFD34B",
+      "sprite_key": "potreby.vera.body",
+      "signature_name": "CLEAN ANSWER",
+      "signature_input": "PKGK",
+      "signature_priority": 9,
+      "desperation_input": "GPKPG",
+      "passive_summary": "Perfect-guard windows, mirror counters and pattern reads; bonuses require precise timing.",
+      "counterplay": "Vary timing and use feints to force ordinary guard.",
+      "specialization_tags": [
+        "just-guard",
+        "counter",
+        "precision",
+        "read"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 70
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 62
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 69
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 61
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 91
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 83
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 67
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 59
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 89
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 58
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 65
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 57
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 87
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 71
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 63
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 93
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 85
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 69
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 61
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 68
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 60
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 67
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 59
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 89
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 58
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 65
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 57
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 64
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 71
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 63
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 70
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 62
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 69
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 84
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 68
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 60
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 67
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 59
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 66
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 58
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 57,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 22,
+          "damage": 108,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 15,
+          "active_frames": 4,
+          "recovery_frames": 30,
+          "damage": 163,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "leya",
+      "fighter_id": 10,
+      "name": "Leia",
+      "alias": "THE SIDEWIND",
+      "archetype": "agile angle-breaker / evasive striker",
+      "max_health": 945,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FFDCC288",
+      "sprite_key": "potreby.leya.body",
+      "signature_name": "SIDEWIND",
+      "signature_input": "KPK",
+      "signature_priority": 8,
+      "desperation_input": "PGKKP",
+      "passive_summary": "Sidewind approach, crosswind evade counters and aerial low-line movement; lower raw power limits trades.",
+      "counterplay": "Hold space, use wide coverage and punish predictable approach angles.",
+      "specialization_tags": [
+        "mobility",
+        "evasion",
+        "angle",
+        "rushdown"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 66
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 81
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 65
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 57
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 64
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 71
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 63
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 70
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 62
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 92
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 61
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 68
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 60
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 67
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 59
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 66
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 58
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 88
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 57
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 87
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 71
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 63
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 70
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 62
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 92
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 61
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 68
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 83
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 67
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 59
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 66
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 58
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 88
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 57
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 64
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 71
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 63
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 70
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 62
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 69
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 47,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 8,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 89,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 28,
+          "damage": 149,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "marta",
+      "fighter_id": 11,
+      "name": "Marta",
+      "alias": "THE RED CIRCUIT",
+      "archetype": "combo technician / meter pressure",
+      "max_health": 950,
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FFF5814F",
+      "sprite_key": "potreby.marta.body",
+      "signature_name": "RED CIRCUIT",
+      "signature_input": "PKKG",
+      "signature_priority": 8,
+      "desperation_input": "GPPKG",
+      "passive_summary": "Resonance strings, rhythm priority and guard-pressure links; scaling prevents runaway damage.",
+      "counterplay": "Interrupt before the long string completes.",
+      "specialization_tags": [
+        "combo",
+        "meter",
+        "pressure",
+        "tempo"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 85
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 69
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 61
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 68
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 60
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 90
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 59
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 66
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 81
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 65
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 57
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 64
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 71
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 63
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 70
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 62
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 69
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 61
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 91
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 60
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 67
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 59
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 89
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 58
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 88
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 57
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 87
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 71
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 63
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 70
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 85
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 69
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 61
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 68
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 60
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 90
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 82
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 89
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 58
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 65
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 61,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 22,
+          "damage": 115,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 15,
+          "active_frames": 4,
+          "recovery_frames": 30,
+          "damage": 161,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "nika",
+      "fighter_id": 12,
+      "name": "Nika",
+      "alias": "THE SILENT EDGE",
+      "archetype": "mid-range whiff punisher / cold-read evasive",
+      "max_health": 980,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FFBBB4CD",
+      "sprite_key": "potreby.nika.body",
+      "signature_name": "SILENT EDGE",
+      "signature_input": "KGP",
+      "signature_priority": 9,
+      "desperation_input": "PKGKP",
+      "passive_summary": "Sidestep counters, first-low evade and precise range punishment; missed reads earn no bonus.",
+      "counterplay": "Vary attack lanes and delay follow-ups after a sidestep.",
+      "specialization_tags": [
+        "whiff",
+        "counter",
+        "evasion",
+        "read"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 58
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 88
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 57
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 64
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 94
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 86
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 70
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 62
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 92
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 84
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 68
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 60
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 90
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 59
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 66
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 81
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 88
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 80
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 64
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 94
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 63
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 70
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 62
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 92
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 61
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 68
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 60
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 90
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 59
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 66
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 58
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 65
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 80
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 87
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 94
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 63
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 70
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 62
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 69
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 61
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 55,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 21,
+          "damage": 105,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 29,
+          "damage": 158,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "boris",
+      "fighter_id": 13,
+      "name": "Boris",
+      "alias": "THE WHITE ANCHOR",
+      "archetype": "endurance tank / close-range breaker",
+      "max_health": 1080,
+      "walk_speed_px_per_frame": 3,
+      "accent_argb": "FFFFE600",
+      "sprite_key": "potreby.boris.body",
+      "signature_name": "LAST SIP",
+      "signature_input": "PPGK",
+      "signature_priority": 8,
+      "desperation_input": "GKKPG",
+      "passive_summary": "White-anchor mitigation, load-bearing guard and heavy punish routes; slow movement is the drawback.",
+      "counterplay": "Make heavy attacks whiff and avoid trading into the anchor window.",
+      "specialization_tags": [
+        "endurance",
+        "anchor",
+        "armour",
+        "power"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 69
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 61
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 91
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 60
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 67
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 59
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 89
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 58
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 65
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 57
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 87
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 71
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 63
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 70
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 85
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 69
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 61
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 68
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 60
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 67
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 82
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 66
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 58
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 65
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 57
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 87
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 71
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 63
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 70
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 62
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 92
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 84
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 68
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 60
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 67
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 59
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 66
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 58
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 65
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 57
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 6,
+          "active_frames": 2,
+          "recovery_frames": 14,
+          "damage": 64,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 10,
+          "active_frames": 3,
+          "recovery_frames": 25,
+          "damage": 121,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 16,
+          "active_frames": 4,
+          "recovery_frames": 32,
+          "damage": 171,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "max",
+      "fighter_id": 14,
+      "name": "Max",
+      "alias": "THE PINK MIRAGE",
+      "archetype": "showman rushdown / trickster mix-up",
+      "max_health": 930,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FFF450BC",
+      "sprite_key": "potreby.max.body",
+      "signature_name": "PINK MIRAGE",
+      "signature_input": "KKPGK",
+      "signature_priority": 9,
+      "desperation_input": "PPPKG",
+      "passive_summary": "Fake-outs, feints, phase mix-ups, offbeat chains and meter economy; fake-out conversion is limited.",
+      "counterplay": "Stay patient through feints and punish recovery.",
+      "specialization_tags": [
+        "fakeout",
+        "rushdown",
+        "mixup",
+        "resource"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 65
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 57
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 64
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 71
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 63
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 70
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 62
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 69
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 61
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 68
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 60
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 90
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 59
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 66
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 58
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 65
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 57
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 64
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 71
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 63
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 70
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 85
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 69
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 61
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 91
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 60
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 67
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 59
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 89
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 58
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 65
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 57
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 64
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 71
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 63
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 70
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 62
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 69
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 61
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 68
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 59,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 8,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 112,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 28,
+          "damage": 168,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "shcherbaty",
+      "fighter_id": 15,
+      "name": "Shcherbaty",
+      "alias": "GAPJACK / THE MISSING TOOTH",
+      "archetype": "counter thief / setup trap disruptor",
+      "max_health": 980,
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FFDA8E3D",
+      "sprite_key": "potreby.shcherbaty.body",
+      "signature_name": "LOST FRUIT",
+      "signature_input": "KPGPK",
+      "signature_priority": 9,
+      "desperation_input": "GPKPG",
+      "passive_summary": "Row-ledger initiative theft, guard tax, pickpocket reflection and capped meter steal.",
+      "counterplay": "Vary adjacent actions, evade instead of repeating guard.",
+      "specialization_tags": [
+        "anti-guard",
+        "trap",
+        "meter-theft",
+        "counter"
+      ],
+      "technique_inheritance": {
+        "source_profile_count": 40,
+        "coverage": "all-40",
+        "techniques": [
+          {
+            "technique_id": "kaito",
+            "mastery": 61
+          },
+          {
+            "technique_id": "akira",
+            "mastery": 68
+          },
+          {
+            "technique_id": "valkor",
+            "mastery": 60
+          },
+          {
+            "technique_id": "seira",
+            "mastery": 67
+          },
+          {
+            "technique_id": "ren",
+            "mastery": 82
+          },
+          {
+            "technique_id": "mira",
+            "mastery": 66
+          },
+          {
+            "technique_id": "drago",
+            "mastery": 58
+          },
+          {
+            "technique_id": "zero9",
+            "mastery": 65
+          },
+          {
+            "technique_id": "chronos",
+            "mastery": 57
+          },
+          {
+            "technique_id": "kaguya",
+            "mastery": 64
+          },
+          {
+            "technique_id": "iron-hans",
+            "mastery": 71
+          },
+          {
+            "technique_id": "nyx",
+            "mastery": 63
+          },
+          {
+            "technique_id": "aurelia",
+            "mastery": 93
+          },
+          {
+            "technique_id": "vector7",
+            "mastery": 62
+          },
+          {
+            "technique_id": "ignis",
+            "mastery": 69
+          },
+          {
+            "technique_id": "oracle",
+            "mastery": 84
+          },
+          {
+            "technique_id": "vera",
+            "mastery": 91
+          },
+          {
+            "technique_id": "leya",
+            "mastery": 60
+          },
+          {
+            "technique_id": "marta",
+            "mastery": 67
+          },
+          {
+            "technique_id": "nika",
+            "mastery": 59
+          },
+          {
+            "technique_id": "boris",
+            "mastery": 66
+          },
+          {
+            "technique_id": "maks",
+            "mastery": 58
+          },
+          {
+            "technique_id": "kairo",
+            "mastery": 65
+          },
+          {
+            "technique_id": "suri",
+            "mastery": 80
+          },
+          {
+            "technique_id": "riff",
+            "mastery": 64
+          },
+          {
+            "technique_id": "brakka",
+            "mastery": 71
+          },
+          {
+            "technique_id": "masterro",
+            "mastery": 63
+          },
+          {
+            "technique_id": "vesper",
+            "mastery": 70
+          },
+          {
+            "technique_id": "riot",
+            "mastery": 62
+          },
+          {
+            "technique_id": "quill",
+            "mastery": 92
+          },
+          {
+            "technique_id": "renji",
+            "mastery": 61
+          },
+          {
+            "technique_id": "titan",
+            "mastery": 68
+          },
+          {
+            "technique_id": "zuri",
+            "mastery": 60
+          },
+          {
+            "technique_id": "voss",
+            "mastery": 67
+          },
+          {
+            "technique_id": "pip",
+            "mastery": 59
+          },
+          {
+            "technique_id": "sefu",
+            "mastery": 66
+          },
+          {
+            "technique_id": "raze",
+            "mastery": 81
+          },
+          {
+            "technique_id": "ivan",
+            "mastery": 65
+          },
+          {
+            "technique_id": "mora",
+            "mastery": 57
+          },
+          {
+            "technique_id": "shcherbaty",
+            "mastery": 87
+          }
+        ]
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 55,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 21,
+          "damage": 104,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 29,
+          "damage": 181,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
       ]
     }
   ]
