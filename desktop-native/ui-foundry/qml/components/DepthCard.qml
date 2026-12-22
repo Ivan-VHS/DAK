@@ -3,10 +3,10 @@ import QtQuick 2.15
 Item {
     id: card
     property string material: "glass"
-    property color tint: "#181818"
-    property color edge: "#454545"
+    property color tint: NativeMoraTheme.surface
+    property color edge: NativeMoraTheme.border
     property real elevation: 12
-    property real cornerRadius: 18
+    property real cornerRadius: NativeMoraTheme.panelRadiusPx
     default property alias content: contentLayer.data
 
     Rectangle {
@@ -16,7 +16,7 @@ Item {
         anchors.rightMargin: -card.elevation * 0.12
         radius: card.cornerRadius + 2
         color: "#000000"
-        opacity: 0.18
+        opacity: NativeMoraTheme.shadowOpacity
     }
     Rectangle {
         anchors.fill: parent
@@ -25,7 +25,7 @@ Item {
         anchors.rightMargin: -card.elevation * 0.05
         radius: card.cornerRadius + 1
         color: "#000000"
-        opacity: 0.22
+        opacity: NativeMoraTheme.shadowOpacity * 0.65
     }
     MaterialSurface {
         anchors.fill: parent
@@ -33,7 +33,7 @@ Item {
         tint: card.tint
         edge: card.edge
         radius: card.cornerRadius
-        highlight: 0.15
+        highlight: NativeMoraTheme.topHighlightOpacity
     }
     Item {
         id: contentLayer
