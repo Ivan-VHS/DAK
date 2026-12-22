@@ -29,4 +29,4 @@ The first successful page load warms a root-scoped service-worker cache with the
 
 ## Host boundary
 
-This is a playable browser-host prototype with a JavaScript combat loop. It is fully local and has no matchmaking, server dependency or online multiplayer. It does not yet call the C17 simulation through WebAssembly or the native DAK host. Native/browser simulation parity, native atlas playback, controller mapping, golden screenshots and target-hardware qualification remain release gates.
+This is a playable browser-host prototype with a JavaScript combat loop. It is fully local: there is no game server, matchmaking or online multiplayer. A local HTTP server (or HTTPS host) is needed for the first load and service-worker installation; after the cache is warm, the game and its canonical data can be relaunched offline on the same origin. It does not yet call the C17 simulation through WebAssembly or the native DAK host. Native/browser simulation parity, native atlas playback, controller mapping, golden screenshots and target-hardware qualification remain release gates.
