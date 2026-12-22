@@ -45,18 +45,18 @@ The recorder uses caller-provided fixed-capacity storage. The host calls `potreb
 
 The procedural director exposes a stable plan digest, but the `.rpl` v1 event format has not yet been extended with director-decision events. Hosts must not describe those events as recorded until that format extension is implemented.
 
-## Assets and Duck integration
+## Assets and DAK OS integration
 
 The asset manifest now contains 15 unique transparent pixel-art SVG atlases with **64 frames per fighter (4× the previous 16)**, for 960 frames total. Each 8×8 atlas contains seven clips: idle (8), walk (8), punch (12), kick (12), guard (8), hit reaction (8) and signature special (8). Per-fighter clip timing, movement/strike/guard style, palette and feet-centre pivot are registered in `assets/assets.v1.json`. Gameplay hitboxes remain independent. The SVGs and browser preview are ready as source assets; native host playback and frame-data visual regression remain integration gates.
 
-The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
+The DAK app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a DAK shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
 ## Remaining release gates
 
 - Native renderer consumption of the new 15 SVG atlases, frame-by-frame screenshot regression, and additional hit-reaction / KO / intro / victory clips.
 - Host animation/camera/audio consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
 - Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
-- Actual Duck shell registrar and playable window host consuming the manifest.
+- Actual DAK shell registrar and playable window host consuming the manifest.
 - Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
 - Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
