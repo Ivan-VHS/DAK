@@ -37,6 +37,7 @@ if(BUILD_TESTING)
     add_test(NAME potreby.self-test COMMAND potreby --self-test)
     add_test(NAME potreby.cli-help COMMAND potreby --help)
     add_test(NAME potreby.cli-version COMMAND potreby --version)
+    add_test(NAME potreby.asset-audit COMMAND potreby --asset-audit)
 endif()
 
 install(TARGETS potreby RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
