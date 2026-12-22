@@ -42,11 +42,9 @@ add_library(dak_potreby_hyr_engine STATIC
     vendor/hope_you_rise/include/hyr/hyr.h
     vendor/hope_you_rise/include/reaper/hope_you_rise_presentation.h
 )
-target_include_directories(dak_potreby_hyr_engine
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-    PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/include
+target_include_directories(dak_potreby_hyr_engine PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/include
 )
 set_target_properties(dak_potreby_hyr_engine PROPERTIES
     C_STANDARD 17
@@ -161,6 +159,8 @@ add_custom_target(potreby-package
 )
 install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
+install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
