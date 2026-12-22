@@ -21,6 +21,7 @@
 #include <QSet>
 #include <QTimer>
 #include <QRandomGenerator>
+#include <QStringList>
 #include <QWidget>
 
 #include <array>
