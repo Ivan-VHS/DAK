@@ -9,7 +9,7 @@
       "collection": "Основные игры DAK",
       "status": "in_review",
       "status_label": "PR #659 влит · визуальные и runtime gates открыты",
-      "summary": "Potreby 0.6.0: 15 бойцов, 9 арен и восьмиячеечный live-tactical раунд (Attack/Maneuver/Mobile Guard) с непрерывным движением и адаптивным CPU. Native C++20/X11 host и Reaper 60 Hz ruleset пока остаются отдельными execution paths; общая authoritative simulation, полные sprite sheets, GPU backend и screenshot regression не квалифицированы.",
+      "summary": "Potreby 0.6.0: 15 бойцов, 9 арен и 8 ячеек live-tactical раунда (Attack/Maneuver/Mobile Guard) с непрерывным движением и адаптивным CPU. Native C++20/X11 host и Reaper 60 Hz ruleset пока остаются отдельными execution paths; общая authoritative simulation, полные sprite sheets, GPU backend и screenshot regression не квалифицированы.",
       "source_url": "https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby",
       "tracking_url": "https://github.com/Ivan-VHS/DAK/pull/659",
       "launchable": false
