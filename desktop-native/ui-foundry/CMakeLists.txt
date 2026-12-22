@@ -71,6 +71,7 @@ if(DAK_BUILD_UI_FOUNDRY_STUDIO)
         )
         target_include_directories(dak-ui-foundry-studio PRIVATE
             "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "\${CMAKE_CURRENT_SOURCE_DIR}/../../foundation"
         )
         if(MSVC)
             target_compile_options(dak-ui-foundry-studio PRIVATE /W4 /permissive- /EHsc)
