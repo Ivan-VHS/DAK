@@ -79,7 +79,7 @@ const DakMoraVisualProfile *dak_mora_visual_profile_default(void);
 /* Zero means valid; nonzero is a bitmask of malformed ABI, tokens or geometry. */
 uint32_t dak_mora_visual_profile_validate(const DakMoraVisualProfile *profile);
 
-/* Integer-only RGB interpolation. weight_percent is clamped by contract to 0..100. */
+/* Integer-only RGB interpolation. Values above 100 or invalid RGB input return zero. */
 uint32_t dak_mora_visual_blend(uint32_t from, uint32_t to, uint8_t weight_percent);
 
 #ifdef __cplusplus
