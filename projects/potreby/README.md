@@ -61,3 +61,11 @@ The Duck app manifest declares the host module ABI, system/user-data locations, 
 - Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
 - Matchup and frame-data review of provisional v1 values.
+
+## Playable browser host preview
+
+A playable browser-host prototype is available at `apps/potreby/preview/playable-arena.html`. It reads the canonical fifteen-fighter roster, all fifteen 64-frame SVG atlases and the nine-arena list. The current host provides CPU and local-versus matches, a fixed 60 Hz JavaScript loop, round timer, three attack classes, guard, combo/meter feedback, hitstop, round transitions, pause/restart and debug overlays.
+
+Start a repository-root static server with `python3 -m http.server 8000` and open `/apps/potreby/preview/playable-arena.html`.
+
+This is a playable presentation prototype, not the native DAK runtime and not yet frame-data-parity qualified against `dak_potreby_combat`. The browser loop is currently separate JavaScript. The native C17 simulation remains authoritative; a shared WebAssembly/native host adapter, runtime sprite dispatch, arena rendering in the native host, golden gameplay screenshots and browser/native deterministic parity remain release gates.
