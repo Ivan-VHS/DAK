@@ -115,7 +115,7 @@ static void draw_boot_screen(void)
     if (framebuffer_request.response == NULL
         || framebuffer_request.response->framebuffer_count == 0U
         || framebuffer_request.response->framebuffers == NULL) {
-        serial_write("[video] no framebuffer supplied\\n");
+        serial_write("[video] no framebuffer supplied\n");
         return;
     }
 
@@ -132,12 +132,12 @@ static void draw_boot_screen(void)
         || fb->red_mask_shift + fb->red_mask_size > 32U
         || fb->green_mask_shift + fb->green_mask_size > 32U
         || fb->blue_mask_shift + fb->blue_mask_size > 32U) {
-        serial_write("[video] unsupported framebuffer layout\\n");
+        serial_write("[video] unsupported framebuffer layout\n");
         return;
     }
 
     if (dak_mora_visual_profile_validate(theme) != 0U) {
-        serial_write("[video] MORA visual profile rejected; framebuffer left untouched\\n");
+        serial_write("[video] MORA visual profile rejected; framebuffer left untouched\n");
         return;
     }
 
@@ -165,7 +165,7 @@ static void draw_boot_screen(void)
         }
     }
 
-    serial_write("[video] MORA 2027 native boot appearance painted from shared profile\\n");
+    serial_write("[video] MORA 2027 native boot appearance painted from shared profile\n");
 }
 
 static void initialize_desktop_state(void)
@@ -173,9 +173,9 @@ static void initialize_desktop_state(void)
     DakDesktopBounds bounds = {0, 0, 1024U, 768U};
     const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
     if (dak_mora_visual_profile_validate(theme) != 0U) {
-        serial_write("[desktop-core] MORA visual profile validation failed\\n");
+        serial_write("[desktop-core] MORA visual profile validation failed\n");
     } else {
-        serial_write("[desktop-core] MORA semantic palette, geometry and material limits validated\\n");
+        serial_write("[desktop-core] MORA semantic palette, geometry and material limits validated\n");
     }
 
 
@@ -193,12 +193,12 @@ static void initialize_desktop_state(void)
 
     if (dak_desktop_core_init(&desktop_core, 1U, 1U, 4U, &bounds) !=
         DAK_DESKTOP_OK) {
-        serial_write("[desktop-core] state initialization failed\\n");
+        serial_write("[desktop-core] state initialization failed\n");
         return;
     }
 
-    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\\n");
-    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
+    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\n");
+    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\n");
 }
 
 static void report_memory_map(void)
