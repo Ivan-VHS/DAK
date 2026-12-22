@@ -406,14 +406,14 @@ function applyAttackTechniqueModifiers(p,opponent,attack){
  let power;
  if(p.combo>0&&(power=activateTechnique(p,'kaito',50)))attack.recovery=Math.max(6,attack.recovery-1-Math.round(power));
  if(attack.kind!=='light'&&(power=activateTechnique(p,'valkor',100)))p.armorFrames=Math.max(p.armorFrames,attack.startup+attack.active+2);
- if((power=activateTechnique(p,'seira',80)))attack.range+=Math.round(4+power*7);
+ if((power=activateTechnique(p,'seira',80))){const extension=Math.round(4+power*7);attack.range+=extension;attack.hitbox={...attack.hitbox,width:Math.min(128,attack.hitbox.width+extension)};}
  if(p.lastAttackKind!==attack.kind&&(power=activateTechnique(p,'mira',60)))attack.startup=Math.max(2,attack.startup-1);
  if((power=activateTechnique(p,'drago',80)))attack.hitstopBonus=Math.min(2,Math.round(power*2));
  if(opponent.health/opponent.maxHealth<.2&&(power=activateTechnique(p,'zero9',120,true)))attack.damage=Math.round(attack.damage*(1+.08*power));
  if(game.frame-p.lastAttackFrame>36&&(power=activateTechnique(p,'chronos',90)))attack.startup=Math.max(2,attack.startup-1);
  if(attack.kind==='special'&&p.guardCharge>0&&(power=activateTechnique(p,'iron-hans',120))){attack.damage+=Math.round(p.guardCharge*(.4+power*.4));p.guardCharge=0;}
  if((power=activateTechnique(p,'nyx',90)))p.concealedFrames=12+Math.round(power*12);
- if(opponent.attack&&opponent.attack.age<opponent.attack.startup&&(power=activateTechnique(p,'vector7',100)))attack.range+=Math.round(power*10);
+ if(opponent.attack&&opponent.attack.age<opponent.attack.startup&&(power=activateTechnique(p,'vector7',100))){const extension=Math.round(power*10);attack.range+=extension;attack.hitbox={...attack.hitbox,width:Math.min(128,attack.hitbox.width+extension)};}
  if(p.health/p.maxHealth<.28&&(power=activateTechnique(p,'ignis',120)))attack.damage=Math.round(attack.damage*(1+.1*power));
  if(opponent.lastAttackKind&&opponent.lastAttackKind===opponent.previousAttackKind&&(power=activateTechnique(p,'oracle',100)))attack.damage=Math.round(attack.damage*(1+.08*power));
  if(p.rhythmCount>=2&&(power=activateTechnique(p,'kairo',65)))attack.startup=Math.max(2,attack.startup-1);
@@ -460,9 +460,10 @@ function applyHitTechniqueEffects(attacker,defender,attack){
  if(attacker.combo>=4&&(power=activateTechnique(attacker,'renji',110)))attacker.meter=clamp(attacker.meter+Math.round(2+power*3),0,100);
 }
 function applyWhiffTechniqueEffects(p){
- let power;
- if((power=activateTechnique(p,'maks',120))){p.stun=0;p.attack=null;p.action='guard';p.guarding=true;p.fakeoutFrames=6;}
- if((power=activateTechnique(p,'riot',100))){p.attack=null;p.action='idle';p.recoveryBonus=Math.max(p.recoveryBonus||0,Math.round(1+power*2));}
+ let power,fakeout=false;
+ if((power=activateTechnique(p,'maks',120))){p.stun=0;p.attack=null;p.fakeoutFrames=6;fakeout=true;}
+ if((power=activateTechnique(p,'riot',100)))p.recoveryBonus=Math.max(p.recoveryBonus||0,Math.round(1+power*2));
+ if(fakeout){p.action='guard';p.guarding=true;}
 }
 function tickPassiveTechniqueEffects(p){
  let power;
