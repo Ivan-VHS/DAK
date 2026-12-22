@@ -93,6 +93,14 @@ class PotrebySpriteAssetTests(unittest.TestCase):
             self.assertEqual(set(sprite["animations"]), set(CLIPS))
             self.assertEqual(sprite["expanded"]["multiplier"], 4)
 
+    def test_release_package_includes_the_full_fighter_atlas_directory(self) -> None:
+        package_script = (PROJECT / "cmake" / "package.cmake").read_text(encoding="utf-8")
+        cmake_script = (PROJECT / "CMakeLists.txt").read_text(encoding="utf-8")
+        self.assertIn("POTREBY_ROOT", package_script)
+        self.assertIn("assets/fighters/", package_script)
+        self.assertIn("install(DIRECTORY assets/fighters/", cmake_script)
+        self.assertIn("install(FILES assets/assets.v1.json", cmake_script)
+
     def test_art_keeps_collision_geometry_outside_svg(self) -> None:
         for sprite in ASSETS["sprites"]:
             source = (PROJECT / "assets" / sprite["atlas"]).read_text(encoding="utf-8")
