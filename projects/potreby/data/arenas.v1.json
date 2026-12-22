@@ -1,60 +1,224 @@
 {
-  "schema": "potreby.arenas.v1",
-  "count": 9,
+  "schema": "potreby.final-ray-arenas.v1",
+  "version": 1,
+  "zone": "final-ray",
+  "count": 13,
+  "game_mode": "one-vs-one",
+  "world_state": "frozen",
+  "arena_contract": {
+    "combatants": 2,
+    "interactive_hazards": false,
+    "background_motion": false,
+    "ground_plane": "shared-flat-fighting-plane"
+  },
   "arenas": [
     {
-      "id": "factory-yard",
-      "name": "Двор Завода",
-      "name_en": "Factory Yard",
-      "order": 1
+      "id": "suburb-zero",
+      "name": "Нулевой пригород",
+      "name_en": "Suburb Zero",
+      "order": 1,
+      "biome": "abandoned-residential",
+      "palette": "suburb-zero",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "frozen-swing",
+      "visual_motif": [
+        "apartment blocks",
+        "motionless swing",
+        "rain held above asphalt"
+      ]
     },
     {
-      "id": "night-bridge",
-      "name": "Ночной Мост",
-      "name_en": "Night Bridge",
-      "order": 2
+      "id": "market-district",
+      "name": "Рыночный квартал",
+      "name_en": "Market District",
+      "order": 2,
+      "biome": "abandoned-market",
+      "palette": "market-district",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "suspended-fruit",
+      "visual_motif": [
+        "closed stalls",
+        "fruit suspended in air",
+        "dark awnings"
+      ]
     },
     {
-      "id": "arcade-hall",
-      "name": "Зал Аркад",
-      "name_en": "Arcade Hall",
-      "order": 3
+      "id": "factory-halt",
+      "name": "Остановка фабрики",
+      "name_en": "Factory Halt",
+      "order": 3,
+      "biome": "industrial-ruins",
+      "palette": "factory-halt",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "paused-sparks",
+      "visual_motif": [
+        "silent smokestacks",
+        "factory skeleton",
+        "frozen sparks"
+      ]
     },
     {
-      "id": "harbor-crane",
-      "name": "Портовый Кран",
-      "name_en": "Harbor Crane",
-      "order": 4
+      "id": "railway-end",
+      "name": "Конец железной дороги",
+      "name_en": "Railway End",
+      "order": 4,
+      "biome": "rail-yard",
+      "palette": "railway-end",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "stopped-train",
+      "visual_motif": [
+        "stopped passenger train",
+        "signal gantry",
+        "frozen platform lights"
+      ]
     },
     {
-      "id": "underground-ring",
-      "name": "Подземный Ринг",
-      "name_en": "Underground Ring",
-      "order": 5
+      "id": "river-freeze",
+      "name": "Замёрзшая река",
+      "name_en": "River Freeze",
+      "order": 5,
+      "biome": "frozen-river",
+      "palette": "river-freeze",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "frozen-wave",
+      "visual_motif": [
+        "bridge above glassy river",
+        "wave locked in ice",
+        "pale sun"
+      ]
     },
     {
-      "id": "tower-rooftop",
-      "name": "Крыша Башни",
-      "name_en": "Tower Rooftop",
-      "order": 6
+      "id": "museum-of-time",
+      "name": "Музей времени",
+      "name_en": "Museum of Time",
+      "order": 6,
+      "biome": "monumental-museum",
+      "palette": "museum-of-time",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "hourglass-flow",
+      "visual_motif": [
+        "stone colonnade",
+        "oversized hourglass",
+        "stopped sand"
+      ]
     },
     {
-      "id": "neon-dock",
-      "name": "Неоновый Док",
-      "name_en": "Neon Dock",
-      "order": 7
+      "id": "tv-tower",
+      "name": "Телебашня",
+      "name_en": "TV Tower",
+      "order": 7,
+      "biome": "broadcast-tower",
+      "palette": "tv-tower",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "broadcast-static",
+      "visual_motif": [
+        "broadcast mast",
+        "satellite dishes",
+        "frozen signal rings"
+      ]
     },
     {
-      "id": "16-bit-rooftop",
-      "name": "Крыша 16-Бит",
-      "name_en": "16-Bit Rooftop",
-      "order": 8
+      "id": "archive-404",
+      "name": "Архив 404",
+      "name_en": "Archive 404",
+      "order": 8,
+      "biome": "records-vault",
+      "palette": "archive-404",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "red-404",
+      "visual_motif": [
+        "endless filing cabinets",
+        "archive aisle",
+        "red 404 display"
+      ]
     },
     {
-      "id": "metro-depot",
-      "name": "Метро Депо",
-      "name_en": "Metro Depot",
-      "order": 9
+      "id": "sleeping-city",
+      "name": "Спящий город",
+      "name_en": "Sleeping City",
+      "order": 9,
+      "biome": "snowbound-city",
+      "palette": "sleeping-city",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "suspended-snow",
+      "visual_motif": [
+        "empty night bus",
+        "street lamps",
+        "suspended snow"
+      ]
+    },
+    {
+      "id": "mirror-zone",
+      "name": "Зона зеркал",
+      "name_en": "Mirror Zone",
+      "order": 10,
+      "biome": "mirror-labyrinth",
+      "palette": "mirror-zone",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "mirror-fracture",
+      "visual_motif": [
+        "mirror panels",
+        "infinite reflections",
+        "hanging glass shards"
+      ]
+    },
+    {
+      "id": "memory-plant",
+      "name": "Фабрика памяти",
+      "name_en": "Memory Plant",
+      "order": 11,
+      "biome": "memory-laboratory",
+      "palette": "memory-plant",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "memory-pods",
+      "visual_motif": [
+        "green memory capsules",
+        "suspended silhouettes",
+        "cable canopy"
+      ]
+    },
+    {
+      "id": "final-block",
+      "name": "Последний квартал",
+      "name_en": "The Final Block",
+      "order": 12,
+      "biome": "eclipse-ruins",
+      "palette": "final-block",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "red-eclipse",
+      "visual_motif": [
+        "broken skyline",
+        "red eclipse",
+        "flooded street"
+      ]
+    },
+    {
+      "id": "last-ray",
+      "name": "Последний луч",
+      "name_en": "The Last Ray",
+      "order": 13,
+      "biome": "final-wasteland",
+      "palette": "last-ray",
+      "world_state": "frozen",
+      "interaction_mode": "background_only",
+      "signature_event": "last-ray-shockwave",
+      "visual_motif": [
+        "flooded wasteland",
+        "broken columns",
+        "black-red eclipse"
+      ]
     }
   ]
 }
