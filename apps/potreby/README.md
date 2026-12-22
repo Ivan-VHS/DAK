@@ -53,3 +53,7 @@ This browser host is a first playable presentation path, not a claim of C17 pari
 The playable host now loads the shared forty-technique catalogue and validates exact 40/40 inheritance for every member of the fifteen-fighter roster. Its in-game archive lists each technique's family and the selected fighter's individual mastery. Event hooks use those mastery values during attack startup, defensive windows, blocks, hit confirmation, whiff conversion and passive meter gain, with per-technique cooldowns and bounded effects.
 
 Move timing and impact values are pulled from each fighter's own `moves` array: startup, active and recovery frames, damage, hitstun, blockstun, hitstop, chip percentage, pushback and hitbox dimensions. This keeps the browser host on the same authored fighter data as the C17 project, although the JavaScript combat step remains an independent host implementation until the shared C17/WebAssembly bridge is delivered.
+
+The setup flow also includes a 15-card portrait roster gallery with explicit P1 and P2/CPU slot selection, a live arena preview and responsive touch layout. Fighter portraits share the source atlases; all sounds are generated locally through WebAudio oscillators and can be switched off.
+
+The combat contact test now intersects each move's authored 2D hitbox with the opposing fighter's hurtbox. Both guard intents are prepared before the frame simulation, and round results are adjudicated after both fighter updates so committed simultaneous attacks can trade. Restart resets round-level transient effects and hitstop.
