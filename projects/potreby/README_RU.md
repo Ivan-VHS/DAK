@@ -91,4 +91,4 @@ Potreby использует не только CPU policy, но и игрово�
 Potreby продолжает управлять боевой логикой. HYR AABB пары — только broad-phase/diagnostic evidence, а не подтверждение попадания. HYR fixed-step accumulator выдаёт бюджет тиков, по которым хост выполняет реальные `potreby_match_step()`.
 
 Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
-Проверка интеграции: `cmake --build build/potreby --target dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests` и `ctest --test-dir build/potreby --output-on-failure -R dak-potreby`. JSON-контракт: `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
+Проверка интеграции: `cmake --build build/potreby --target dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests` и `ctest --test-dir build/potreby --output-on-failure -R dak-potreby`. CMake при конфигурации также проверяет JSON-синтаксис профиля и схемы HopeYouRise.
