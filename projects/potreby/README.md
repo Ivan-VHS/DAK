@@ -43,18 +43,54 @@ The recorder uses caller-provided fixed-capacity storage. The host calls `potreb
 
 The procedural director exposes a stable plan digest, but the `.rpl` v1 event format has not yet been extended with director-decision events. Hosts must not describe those events as recorded until that format extension is implemented.
 
-## Assets and Duck integration
+## Assets and DAK integration
 
 The asset manifest declares the two logical sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. No approved Ivan/Mora sprite sources were present, so both entries remain `awaiting_source_art`; no artwork has been fabricated.
 
-The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
+The DAK app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a DAK shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
+
+## HopeYouRise presentation bridge v1
+
+Potreby vendors the pinned HopeYouRise v1 CPU sprite renderer from Reaper and
+connects it through \`dak_potreby_hyr_presentation\`. The bridge consumes
+\`PotrebyMatchSnapshot\` values and maps the existing Potreby states to seven
+animation slots: idle, walk, light, heavy, special, guard and hit reaction.
+
+The Potreby C17 match remains the sole authority for its 60 Hz frame clock,
+position, input, hitboxes, damage, rounds and replay. The adapter interpolates
+only for drawing; it does not write back to combat state or create a second
+HopeYouRise combat world. Animation advances from \`frame_index\`, so Potreby's
+hitstop also freezes animation.
+
+The renderer accepts caller-owned straight-alpha ARGB8888 atlases and a
+caller-owned destination surface. It performs bounded CPU pixel rendering and
+does not access the filesystem, network, audio devices or window system.
+Potreby's offline package includes the static presentation library and the
+versioned integration manifest. Build and test it with:
+
+\`\`\`sh
+cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DBUILD_TESTING=ON
+cmake --build build --target dak_potreby_combat_tests dak_potreby_hyr_presentation_tests potreby-package
+ctest --test-dir build --output-on-failure -R "dak-potreby-combat|dak-potreby-hyr-presentation"
+\`\`\`
+
+**Integration boundary:** the adapter and CPU renderer are present and have a
+dedicated native regression target. The existing Potreby application host does
+not yet decode the shipped SVG atlases into ARGB8888 or invoke this bridge in
+its live window render loop. Native screenshot parity, authored frame catalogs,
+and an effect/audio event router remain separate release gates. The v1 bridge
+therefore rejects animation clips containing frame-event flags rather than
+silently dropping their effects. The runtime is fully offline; no online mode,
+matchmaking or server dependency is added.
+
+Source pin and ownership details: [integration/UPSTREAM.md](integration/UPSTREAM.md).
 
 ## Remaining release gates
 
 - Approved Ivan and Mora sprite art, animation frame data, atlas packing, LUT palettes and visual regression.
 - Host animation/camera/audio consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
 - Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
-- Actual Duck shell registrar and playable window host consuming the manifest.
+- Actual DAK shell registrar and playable window host consuming the manifest.
 - Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
 - Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
