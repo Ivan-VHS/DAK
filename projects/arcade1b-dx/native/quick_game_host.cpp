@@ -254,7 +254,8 @@ protected:
                 hold_ticks_ = 0U;
             } else if (run_state_ == RunState::Playing && !space_down_) {
                 space_down_ = true;
-                pending_press_ = true;
+                if constexpr (GameKind != DAK_ARCADE1B_PENDULUM_LATCH)
+                    pending_press_ = true;
                 hold_ticks_ = 0U;
             }
             update();
@@ -269,6 +270,10 @@ protected:
     {
         if (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return ||
             event->key() == Qt::Key_Enter) {
+            if (space_down_ && GameKind == DAK_ARCADE1B_PENDULUM_LATCH) {
+                pending_press_ = true;
+                released_hold_ticks_ = hold_ticks_;
+            }
             space_down_ = false;
             hold_ticks_ = 0U;
             event->accept();
@@ -301,6 +306,10 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override
     {
         if (event->button() == Qt::LeftButton) {
+            if (space_down_ && GameKind == DAK_ARCADE1B_PENDULUM_LATCH) {
+                pending_press_ = true;
+                released_hold_ticks_ = hold_ticks_;
+            }
             space_down_ = false;
             hold_ticks_ = 0U;
             event->accept();
@@ -334,6 +343,7 @@ private:
         space_down_ = false;
         pending_press_ = false;
         hold_ticks_ = 0U;
+        released_hold_ticks_ = 0U;
         accumulator_ns_ = 0U;
         pendulum_angle_ = -0.85;
         pendulum_successes_ = 0U;
@@ -383,6 +393,8 @@ private:
             if constexpr (GameKind == DAK_ARCADE1B_PHASE_SHIFT)
                 input.held |= DAK_ARCADE1B_HELD_GHOST;
         } else {
+            input.hold_duration_ticks = released_hold_ticks_;
+            released_hold_ticks_ = 0U;
             hold_ticks_ = 0U;
         }
 
@@ -585,7 +597,7 @@ private:
         painter.drawText(QRectF(area.left() + 24.0, area.bottom() - 92.0,
                                 area.width() - 48.0, 24.0),
             Qt::AlignCenter,
-            QStringLiteral("HOLD TO CHARGE  ·  TAP WHEN THE WEIGHT CROSSES THE GOLDEN GATE"));
+            QStringLiteral("HOLD SPACE TO CHARGE  ·  RELEASE WHEN THE WEIGHT CROSSES THE GOLDEN GATE"));
 
         draw_meter(painter, QRectF(area.left() + 80.0, area.bottom() - 52.0,
                                    area.width() - 160.0, 12.0),
@@ -775,6 +787,7 @@ private:
     bool pending_press_ = false;
     bool won_ = false;
     uint32_t hold_ticks_ = 0U;
+    uint32_t released_hold_ticks_ = 0U;
     uint32_t pendulum_successes_ = 0U;
     uint32_t hazard_tick_ = 0U;
     uint32_t hazard_serial_ = 0U;
