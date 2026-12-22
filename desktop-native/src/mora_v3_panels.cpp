@@ -68,22 +68,7 @@ QDialog *makePanel(const QString &title, QWidget *parent, const QSize &size = QS
     dialog->setWindowTitle(title);
     dialog->resize(size);
     dialog->setMinimumSize(680, 480);
-    dialog->setStyleSheet(QStringLiteral(
-        "QDialog,QWidget { background:#090909; color:#F4F4F4; }"
-        "QLineEdit,QComboBox,QSpinBox,QPlainTextEdit { background:#151515; color:#FFFFFF;"
-        " border:1px solid #454545; border-radius:8px; padding:8px; }"
-        "QListWidget { background:#101010; border:1px solid #383838; border-radius:12px;"
-        " padding:8px; alternate-background-color:#161616; }"
-        "QPushButton { background:#191919; color:#FFFFFF; border:1px solid #4A4A4A;"
-        " border-radius:8px; padding:9px 14px; }"
-        "QPushButton:hover { border-color:#FFE600; background:#24210B; }"
-        "QPushButton[primary=\"true\"] { background:#FFE600; color:#080808; border:0; font-weight:700; }"
-        "QLabel#panelHeading { font-size:24px; font-weight:700; color:#FFFFFF; }"
-        "QLabel#panelKicker { color:#FFE600; font-size:10px; font-weight:800; letter-spacing:2px; }"
-        "QLabel#muted { color:#A8A8A8; }"
-        "QProgressBar { background:#202020; border:1px solid #373737; border-radius:6px;"
-        " min-height:16px; text-align:center; color:#FFFFFF; }"
-        "QProgressBar::chunk { background:#FFE600; border-radius:5px; }"));
+    // Application-level Mora QSS styles native panels consistently.
     return dialog;
 }
 
