@@ -3,7 +3,7 @@
   "version": "0.5.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -18,7 +18,8 @@
     "visual_standard": "docs/visual-standard.md",
     "implementation_status": "docs/status.md",
     "combat_arsenal": "data/arsenal.v1.json",
-    "combat_arsenal_schema": "schemas/arsenal.v1.schema.json"
+    "combat_arsenal_schema": "schemas/arsenal.v1.schema.json",
+    "arena_schema": "schemas/final-ray-arenas.v1.schema.json"
   },
   "roster": [
     "ivan",
@@ -37,7 +38,7 @@
     "max",
     "shcherbaty"
   ],
-  "stage_count": 9,
+  "stage_count": 13,
   "canonical_runtime": {
     "language": "Reaper",
     "source_extension": ".rpr",
@@ -53,14 +54,19 @@
     "dependencies": [
       "X11",
       "libpng"
-    ]
+    ],
+    "legacy_native_roster_entries": 30,
+    "legacy_native_arena_count": 9,
+    "native_final_ray_integration": "pending",
+    "browser_preview": "apps/potreby/preview/playable-arena.html"
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
     "allow_workbook_placeholders_as_game_content": false,
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false
+    "final_sprite_assets_claimed": false,
+    "audio_assets_imported": false
   },
   "artwork": {
     "portrait_atlas": "assets/fighters/fighters_atlas.png",
@@ -136,5 +142,14 @@
     "technique_inheritance": "all-40-to-each-fighter",
     "pairings": false,
     "source_profiles_are_selectable": false
+  },
+  "arena_catalog": {
+    "zone": "final-ray",
+    "source": "data/arenas.v1.json",
+    "schema": "schemas/final-ray-arenas.v1.schema.json",
+    "canonical_stage_count": 13,
+    "browser_preview_stage_count": 13,
+    "legacy_native_stage_count": 9,
+    "native_scene_catalog_integration": "pending"
   }
 }
