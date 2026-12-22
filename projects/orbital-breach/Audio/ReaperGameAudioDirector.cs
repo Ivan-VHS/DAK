@@ -138,7 +138,7 @@ internal sealed class ReaperGameAudioDirector
         if (cue.Schema != CueSchema || cue.Sequence == 0 ||
             cue.TickIndex > 9_007_199_254_740_991UL || cue.AssetId == 0 ||
             cue.VolumePermille > 1000 || cue.PanPermille < -1000 || cue.PanPermille > 1000 ||
-            cue.Bus > GameAudioBus.Ui)
+            (byte)cue.Bus > (byte)GameAudioBus.Ui)
             return false;
 
         return cue.EntityIndex == NoEntity
