@@ -75,3 +75,12 @@ See [HopeYouRise integration v1](docs/HOPE_YOU_RISE_INTEGRATION_RU.md) and the [
 
 
 Run the native adapter check with `cmake --build build/potreby --target dak_potreby_hyr_ai_tests` and `ctest --test-dir build/potreby --output-on-failure -R dak-potreby-hyr-ai`. Validate its JSON contract with `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
+
+
+## Full HopeYouRise engine stack
+
+Potreby now consumes more than the HopeYouRise CPU policy: the native C17 HYR world runtime, fixed-step accumulator, generation-checked entities, Q16.16 transforms, AABB broad-phase, canonical world hash, ARGB software fallback renderer, nearest-neighbour sprite-atlas renderer and deterministic animation clip player.
+
+The separate `dak_potreby_hyr_engine` target projects the two authoritative Potreby fighters into a HYR world for clock budgeting, diagnostics and rendering. Potreby remains the combat authority; HYR collision pairs are broad-phase evidence only and never confirm hits or apply damage.
+
+See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md). Build and test both HYR targets with `dak_potreby_hyr_ai_tests` and `dak_potreby_hyr_engine_tests`.
