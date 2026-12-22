@@ -95,3 +95,6 @@ The host may create one `PotrebyHyrAiAgent` for the CPU-controlled player and ca
 Accepted AI inputs are ordinary Potreby inputs and should be recorded through the existing replay recorder. The policy makes no device, filesystem, process or network calls. Dodge does not grant invulnerability, Slide/jump physics are not added, and no stamina meter or online feature is introduced.
 
 The fighter presentation map binds HYR animation concepts to DAK Animation/Render APIs and the abstract AXIS-7 / LOOM-3 art direction. This is authoring metadata only; raster atlases and clip data are not included.
+
+
+The JSON adapter contract test is located under the Potreby project directory. Run it from the repository root with `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
