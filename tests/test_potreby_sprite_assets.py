@@ -16,20 +16,25 @@ EXPECTED_IDS = [
     "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty",
 ]
 CLIPS = {
-    "idle": (0, 1, 2, 3),
-    "punch": (4, 5, 6, 7),
-    "kick": (8, 9, 10, 11),
-    "guard": (12, 13, 14, 15),
+    "idle": list(range(0, 8)),
+    "walk": list(range(8, 16)),
+    "punch": list(range(16, 28)),
+    "kick": list(range(28, 40)),
+    "guard": list(range(40, 48)),
+    "hit": list(range(48, 56)),
+    "special": list(range(56, 64)),
 }
 
 
 class PotrebySpriteAssetTests(unittest.TestCase):
-    def test_fifteen_atlases_exist_and_are_individual(self) -> None:
+    def test_fifteen_atlases_expand_fourfold_and_are_individual(self) -> None:
         sprites = ASSETS["sprites"]
         self.assertEqual(len(sprites), 15)
         self.assertEqual([item["fighter_id"] for item in sprites], EXPECTED_IDS)
+        self.assertEqual(ASSETS["animation_contract"]["total_frames"], 960)
+        self.assertEqual(ASSETS["animation_contract"]["multiplier"], 4)
         hashes: set[str] = set()
-        style_profiles: set[tuple[str, str, str]] = set()
+        style_profiles: set[tuple[str, ...]] = set()
 
         for sprite in sprites:
             with self.subTest(fighter=sprite["fighter_id"]):
@@ -40,22 +45,23 @@ class PotrebySpriteAssetTests(unittest.TestCase):
                 hashes.add(hashlib.sha256(raw).hexdigest())
                 root = ET.fromstring(raw)
                 self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
-                self.assertEqual(root.attrib.get("viewBox"), "0 0 256 256")
+                self.assertEqual(root.attrib.get("viewBox"), "0 0 512 512")
                 self.assertEqual(sprite["status"], "ready")
                 self.assertEqual(sprite["frame"], {
-                    "width_px": 64, "height_px": 64, "columns": 4, "rows": 4,
-                    "frame_count": 16, "pivot_x_px": 32, "pivot_y_px": 57,
+                    "width_px": 64, "height_px": 64, "columns": 8, "rows": 8,
+                    "frame_count": 64, "pivot_x_px": 32, "pivot_y_px": 57,
                 })
-
                 element_ids = {node.attrib["id"] for node in root.iter() if "id" in node.attrib}
+                all_frames = []
                 for clip, expected_frames in CLIPS.items():
                     clip_data = sprite["animations"][clip]
-                    self.assertEqual(tuple(clip_data["frames"]), expected_frames)
-                    self.assertEqual(len(clip_data["ticks"]), 4)
+                    self.assertEqual(clip_data["frames"], expected_frames)
+                    self.assertEqual(len(clip_data["ticks"]), len(expected_frames))
                     self.assertTrue(all(1 <= ticks <= 30 for ticks in clip_data["ticks"]))
-                    for frame in range(4):
+                    all_frames.extend(clip_data["frames"])
+                    for frame in range(len(expected_frames)):
                         self.assertIn(f"{clip}_{frame}", element_ids)
-
+                self.assertEqual(sorted(all_frames), list(range(64)))
                 colors = set()
                 for node in root.iter():
                     for attr in ("fill", "stroke"):
@@ -63,12 +69,8 @@ class PotrebySpriteAssetTests(unittest.TestCase):
                         if value.startswith("#"):
                             colors.add(value.upper())
                 self.assertLessEqual(len(colors), 24)
-                style_profiles.add((
-                    sprite["animation_style"]["punch"],
-                    sprite["animation_style"]["kick"],
-                    sprite["animation_style"]["guard"],
-                ))
-
+                style_profiles.add(tuple(sprite["animation_style"][key] for key in
+                    ("punch","kick","guard","locomotion","hit_reaction","special")))
         self.assertEqual(len(hashes), 15)
         self.assertEqual(len(style_profiles), 15)
 
@@ -78,10 +80,15 @@ class PotrebySpriteAssetTests(unittest.TestCase):
         self.assertEqual(roster_keys, asset_keys)
         self.assertEqual(len(roster_keys), 15)
 
+    def test_every_fighter_has_seven_clips_and_unique_style(self) -> None:
+        self.assertEqual(len(ASSETS["sprites"]), 15)
+        for sprite in ASSETS["sprites"]:
+            self.assertEqual(set(sprite["animations"]), set(CLIPS))
+            self.assertEqual(sprite["expanded"]["multiplier"], 4)
+
     def test_art_keeps_collision_geometry_outside_svg(self) -> None:
         for sprite in ASSETS["sprites"]:
-            path = PROJECT / "assets" / sprite["atlas"]
-            source = path.read_text(encoding="utf-8")
+            source = (PROJECT / "assets" / sprite["atlas"]).read_text(encoding="utf-8")
             self.assertNotIn("hitbox", source.lower())
             self.assertNotIn("hurtbox", source.lower())
 
