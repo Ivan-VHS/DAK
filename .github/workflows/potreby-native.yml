@@ -37,9 +37,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build cmake g++ qt6-base-dev
-      - name: Configure DAK, Potreby and Mora native targets
+      - name: Configure DAK and native Potreby
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
-      - name: Build combat, HYR runtime and native Mora
+      - name: Build combat, HYR runtime and native Potreby host
         run: |
           cmake --build build --parallel 2 --target \
             dak_game_engine_tests \
@@ -49,5 +49,5 @@ jobs:
             dak_potreby_hyr_engine_tests \
             potreby_native \
             potreby-package
-      - name: Run Potreby and Mora smoke tests
+      - name: Run Potreby and HopeYouRise smoke tests
         run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core|potreby-native-smoke'
