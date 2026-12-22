@@ -98,3 +98,12 @@ The fighter presentation map binds HYR animation concepts to DAK Animation/Rende
 
 
 The JSON adapter contract test is located under the Potreby project directory. Run it from the repository root with `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
+
+
+## HopeYouRise full engine runtime
+
+The Potreby host can use `PotrebyHyrEngine` as its 60 Hz fixed-step budget provider. For every returned step, submit input through Potreby's queue and call `potreby_match_step()`; then synchronize the authoritative match into the HYR render/query projection.
+
+The engine target supplies the HYR 2D world, generation-checked entity lifecycle, Q16.16 transforms, AABB candidate pairs, canonical world hash, ARGB software fallback, sprite-atlas renderer and deterministic animation clip player. The public integration API is `potreby/hyr_engine.h`.
+
+The host still owns controller polling, surface/window lifecycle, asset decoding and presentation. HYR collision candidates are never trusted contact evidence, and the HYR world projection never writes combat state back into Potreby. See `docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md`.
