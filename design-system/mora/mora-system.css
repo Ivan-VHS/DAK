@@ -256,8 +256,6 @@ html, body {
   }
 }
 @supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
-  #shell .app-dialog,
-  #shell .command-dialog,
   #shell .quick-panel {
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
