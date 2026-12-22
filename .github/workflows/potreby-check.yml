@@ -58,7 +58,7 @@ jobs:
           print("Potreby canonical content: PASS")
           PY
       - name: Configure DAK and Potreby
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
       - name: Build C17 combat and HopeYouRise runtime
         run: |
           cmake --build build --parallel 2 --target \
