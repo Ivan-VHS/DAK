@@ -101,14 +101,15 @@ QString desktopStyle()
 {
     const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
     QString style = QStringLiteral(R"(
-        QMainWindow, QWidget#desktopRoot {
+        QMainWindow, QWidget#moraDesktopRoot {
             background: @page;
             color: @text;
             font-family: "Segoe UI", "Noto Sans", sans-serif;
             font-size: 10pt;
         }
-        QFrame#topSystemBar, QFrame#appRail, QFrame#orbitRail,
-        QFrame#heroCard, QFrame#recentCard, QFrame#orbitCard,
+        QFrame#topSystemBar, QFrame#appRail, QFrame#leftAppRail,
+        QFrame#orbitRail, QFrame#rightOrbitRail, QFrame#orbitCard,
+        QFrame#heroCard, QFrame#moraHeroPanel, QFrame#recentCard,
         QFrame#dockBar {
             background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
                 stop:0 @elevated, stop:1 @surface);
@@ -116,7 +117,7 @@ QString desktopStyle()
             border-radius: @panelRadiuspx;
         }
         QFrame#topSystemBar { border-radius: @controlRadiuspx; }
-        QFrame#heroCard {
+        QFrame#heroCard, QFrame#moraHeroPanel {
             background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
                 stop:0 @raised, stop:1 @elevated);
         }
@@ -127,7 +128,9 @@ QString desktopStyle()
         QLabel#mutedText { color: @muted; }
         QLabel#cardTitle { color: @text; font-size: 11pt; font-weight: 800; }
         QLabel#heroTitle { color: @text; font-size: 25pt; font-weight: 800; }
-        QLabel#heroCopy { color: @secondary; font-size: 10pt; }
+        QLabel#heroCopy, QLabel#heroText { color: @secondary; font-size: 10pt; }
+        QLabel#heroEyebrow { color: @accentStrong; font-size: 8pt; font-weight: 800; letter-spacing: 1.4px; }
+        QLabel#heroSeal { color: @accentStrong; background: @surface; border: 1px solid @border; border-radius: @controlRadiuspx; font-weight: 900; }
         QLabel#statusText { color: @success; font-size: 9pt; font-weight: 700; }
         QLabel#warningText { color: @warning; }
         QLabel#errorText { color: @danger; }
@@ -178,14 +181,14 @@ QString desktopStyle()
             font-size: 9pt;
             font-weight: 800;
         }
-        QPushButton#dockApp {
+        QPushButton#dockApp, QPushButton#dockButton {
             background: transparent;
             border: 1px solid transparent;
             border-radius: 9px;
             padding: 7px 10px;
             font-weight: 700;
         }
-        QPushButton#dockApp:hover { background: @selection; border-color: @border; }
+        QPushButton#dockApp:hover, QPushButton#dockButton:hover { background: @selection; border-color: @border; }
         QPushButton#quietButton {
             background: transparent;
             border: 1px solid transparent;
