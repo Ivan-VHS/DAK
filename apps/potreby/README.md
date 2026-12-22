@@ -6,9 +6,9 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 
 - The complete 100-rule source standard in `visual/standard.v1.ru.md`.
 - A machine-readable baseline in `visual/profile.v1.json`: 480×270 logical canvas, integer 3× scale, 24-color fighter palette budget, 800‰ background saturation, 60 Hz logic, one key light, and a readable HUD profile.
-- A roster containing only Ivan and Mora, redesigned as fully nonhuman entities. Public screenshots show callsigns only (`AXIS-7`, `LOOM-3`); internal roster names are not rendered.
-- Ivan is **Obelisk Drift**: five asymmetric basalt/ceramic plates orbit an empty offset axis; no head, face, limbs or torso.
-- Mora is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
+- This folder is a separate abstract-geometry visual study. AXIS-7 and LOOM-3 are two art-direction examples only; they are not the canonical playable roster. The authoritative game roster is the 15-fighter list in `projects/potreby/data/fighters.v1.json`, with the shared forty-technique arsenal in `projects/potreby/data/arsenal.v1.json`. Public screenshots show callsigns only (`AXIS-7`, `LOOM-3`); internal roster names are not rendered.
+- The first visual study is **Obelisk Drift**: five asymmetric basalt/ceramic plates orbit an empty offset axis; no head, face, limbs or torso.
+- The second visual study is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
 - Original geometric SVG source art is included in `art/`; `art/lineup.v1.svg` shows the two silhouettes. These are abstract vector creature sources, not yet rasterized sprite atlases.
 - Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
 - Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
