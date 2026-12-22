@@ -325,6 +325,7 @@ bool DesktopWindow::shellContractSatisfied() const
 
 void DesktopWindow::buildUi()
 {
+    const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
     auto *root = new QWidget(this);
     root->setObjectName(QStringLiteral("moraDesktopRoot"));
     auto *layout = new QVBoxLayout(root);
@@ -333,12 +334,12 @@ void DesktopWindow::buildUi()
 
     auto *top = new QHBoxLayout;
     auto *brand = new QLabel(QStringLiteral("MORA  /  DAK"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:15px; font-weight:800; letter-spacing:2px; color:#FFE600;"));
+    brand->setStyleSheet(QStringLiteral("font-size:15px; font-weight:800; letter-spacing:2px; color:%1;").arg(themeColor(theme->accent_strong)));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
-    continuumStatus_->setStyleSheet(QStringLiteral("font-size:8px; color:%1; background:%2; border:1px solid %3; border-radius:9px; padding:7px 10px;").arg(moraPalette().secondary, moraPalette().surface, moraPalette().border));
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:8px; color:%1; background:%2; border:1px solid %3; border-radius:9px; padding:7px 10px;").arg(themeColor(theme->secondary), themeColor(theme->surface), themeColor(theme->border)));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setStyleSheet(QStringLiteral("font-size:12px; color:%1; font-weight:650;").arg(moraPalette().text));
+    clock_->setStyleSheet(QStringLiteral("font-size:12px; color:%1; font-weight:650;").arg(themeColor(theme->text)));
     top->addWidget(brand);
     top->addStretch();
     top->addWidget(continuumStatus_);
@@ -347,9 +348,9 @@ void DesktopWindow::buildUi()
     layout->addLayout(top);
 
     auto *headline = new QLabel(QStringLiteral("Ваша рабочая среда."), root);
-    headline->setStyleSheet(QStringLiteral("font-size:25px; font-weight:750; color:#FFFFFF;"));
+    headline->setStyleSheet(QStringLiteral("font-size:25px; font-weight:750; color:%1;").arg(themeColor(theme->text)));
     auto *subtitle = new QLabel(QStringLiteral("Приложения, инструменты и рабочие пространства — в одном месте."), root);
-    subtitle->setStyleSheet(QStringLiteral("font-size:11px; color:#D4D4D4;"));
+    subtitle->setStyleSheet(QStringLiteral("font-size:11px; color:%1;").arg(themeColor(theme->secondary)));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
@@ -392,10 +393,10 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:10px; font-weight:850; letter-spacing:2px; color:%1;").arg(moraPalette().accent));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:10px; font-weight:850; letter-spacing:2px; color:%1;").arg(themeColor(theme->accent)));
     status_ = new QLabel(root);
     status_->setObjectName(QStringLiteral("appCount"));
-    status_->setStyleSheet(QStringLiteral("color:%1; font-size:8px;").arg(moraPalette().secondary));
+    status_->setStyleSheet(QStringLiteral("color:%1; font-size:8px;").arg(themeColor(theme->secondary)));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
@@ -548,7 +549,7 @@ void DesktopWindow::buildUi()
 
     auto *separator = new QFrame(dock);
     separator->setFrameShape(QFrame::VLine);
-    separator->setStyleSheet(QStringLiteral("color:#D9C9BA;"));
+    separator->setStyleSheet(QStringLiteral("color:%1;").arg(themeColor(theme->border)));
     dockLayout->addWidget(separator);
 
     const auto addDockButton = [this, dock, dockLayout](const QString &label, const QString &id) {
