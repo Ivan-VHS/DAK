@@ -74,6 +74,12 @@ public:
             error_ = QString::fromLatin1(potreby_hyr_engine_status_name(engine_status));
             return;
         }
+        const PotrebyHyrAiStatus cpu_status = potreby_hyr_ai_init(
+            &cpu_agent_, 1U, POTREBY_HYR_AI_STYLE_DUELIST);
+        if (cpu_status != POTREBY_HYR_AI_OK) {
+            error_ = QString::fromLatin1(potreby_hyr_ai_status_name(cpu_status));
+            return;
+        }
         if (!sync_hyr_world()) return;
 
         clock_.start();
@@ -174,6 +180,12 @@ protected:
         if (event->key() == Qt::Key_C && !event->isAutoRepeat()) {
             toggle_cpu_opponent();
             event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_P && !event->isAutoRepeat()) {
+            paused_ = !paused_;
+            event->accept();
+            update();
             return;
         }
         if (!event->isAutoRepeat()) pressed_keys_.insert(event->key());
@@ -277,6 +289,10 @@ private:
             update();
             return;
         }
+        if (paused_) {
+            update();
+            return;
+        }
         if (elapsed_ns > max_frame_delta_ns) elapsed_ns = max_frame_delta_ns;
 
         PotrebyHyrEngineReport clock_report{};
@@ -290,8 +306,19 @@ private:
         }
 
         for (uint32_t step = 0U; step < clock_report.clock.steps; ++step) {
+            uint16_t player_one_buttons = 0U;
+            if (pressed_keys_.contains(Qt::Key_Space)) {
+                if (space_hold_ticks_ == 0U) {
+                    player_one_buttons = POTREBY_BUTTON_LIGHT;
+                } else {
+                    player_one_buttons = POTREBY_BUTTON_GUARD;
+                }
+                if (space_hold_ticks_ < UINT32_MAX) ++space_hold_ticks_;
+            } else {
+                space_hold_ticks_ = 0U;
+            }
             const PotrebyStatus player_one_status = potreby_match_submit_input(
-                &match_, 0U, input_sequences_[0]++, button_mask(pressed_keys_, 0U));
+                &match_, 0U, input_sequences_[0]++, player_one_buttons);
             if (player_one_status != POTREBY_OK) {
                 error_ = QString::fromLatin1(potreby_status_name(player_one_status));
                 timer_.stop();
@@ -350,7 +377,7 @@ private:
             const PotrebyHyrAiStatus status = potreby_hyr_ai_init(
                 &cpu_agent_, 1U, POTREBY_HYR_AI_STYLE_DUELIST);
             if (status != POTREBY_HYR_AI_OK) {
-                cpu_opponent_ = false;
+                cpu_opponent_ = true;
                 error_ = QString::fromLatin1(potreby_hyr_ai_status_name(status));
             }
         }
@@ -403,7 +430,9 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
-    bool cpu_opponent_ = false;
+    bool cpu_opponent_ = true;
+    bool paused_ = false;
+    uint32_t space_hold_ticks_ = 0U;
     QSet<int> pressed_keys_;
     QTimer timer_;
     QElapsedTimer clock_;
