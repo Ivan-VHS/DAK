@@ -1089,12 +1089,24 @@ class Game{
    Game titanTest(true);titanTest.p1=0;titanTest.p2=24;titanTest.hp1=FIGHTERS[0].hp;titanTest.hp2=FIGHTERS[24].hp;titanTest.p1X=400;titanTest.p2X=500;titanTest.moves1.assign(8,Move{"P","JAB",100,5,1,1});titanTest.moves2.assign(8,Move{"—","WAIT",0,0,8,0});titanTest.resolveCell();if(titanTest.hp2>=FIGHTERS[24].hp)return 50;
    return 0;
   }
+  int assetAudit() const{
+   const auto path=findFighterAsset("fighters_atlas.png");
+   if(path.empty()){
+    std::cerr<<"POTREBY ASSET AUDIT FAIL: fighters_atlas.png not found\\n";
+    return 1;
+   }
+   std::error_code error;
+   auto resolved=std::filesystem::weakly_canonical(path,error);
+   if(error)resolved=path;
+   std::cout<<"POTREBY ASSET AUDIT PASS\\nportrait_atlas="<<resolved.string()<<"\\n";
+   return 0;
+  }
   explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby 0.7.0 — 30 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();loadFighterAtlases();XMapWindow(d,w);XFlush(d);}}
   ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);for(std::size_t i=0;i<2;++i){if(fighterAtlases[i])XDestroyImage(fighterAtlases[i]);if(fighterAtlasesFlipped[i])XDestroyImage(fighterAtlasesFlipped[i]);if(fighterMasks[i])XFreePixmap(d,fighterMasks[i]);if(fighterMasksFlipped[i])XFreePixmap(d,fighterMasksFlipped[i]);}if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
-int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
+int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--asset-audit"){Game dummy(true);return dummy.assetAudit();}if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
   Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;for(auto&f:FIGHTERS)totalHp+=f.hp;if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
   std::cout<<"POTREBY SELF-TEST PASS\n"<<"fighters="<<count<<" arenas="<<ARENAS.size()<<" hp_checksum="<<totalHp<<"\n";
   std::cout<<"mechanics: 30 fighter signatures and passives, eight 3-choice cells, adaptive CPU, live footwork, range checks, evasion counters, mobile guard, meter and sprite-backed action poses\n";return 0;
