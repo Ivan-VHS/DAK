@@ -16,7 +16,9 @@
     "reaper_cpu": "reaper/source/potreby_ai.rpr",
     "reaper_campaign": "reaper/source/potreby_arcade.rpr",
     "visual_standard": "docs/visual-standard.md",
-    "implementation_status": "docs/status.md"
+    "implementation_status": "docs/status.md",
+    "combat_arsenal": "data/arsenal.v1.json",
+    "combat_arsenal_schema": "schemas/arsenal.v1.schema.json"
   },
   "roster": [
     "ivan",
@@ -75,7 +77,35 @@
     "procedural_fighter_portraits": [
       "shcherbaty"
     ],
-    "playable_fighters": 15
+    "playable_fighters": 15,
+    "animation_atlases": {
+      "count": 15,
+      "format": "svg",
+      "frame_size_px": [
+        64,
+        64
+      ],
+      "atlas_grid": [
+        8,
+        8
+      ],
+      "frames_per_fighter": 64,
+      "previous_frames_per_fighter": 16,
+      "expansion_multiplier": 4,
+      "total_frames": 960,
+      "clips": {
+        "idle": 8,
+        "walk": 8,
+        "punch": 12,
+        "kick": 12,
+        "guard": 8,
+        "hit": 8,
+        "special": 8
+      },
+      "palette_budget_max": 24,
+      "index": "assets/assets.v1.json"
+    },
+    "animation_atlases_generation": "v2"
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
@@ -85,7 +115,8 @@
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
-    "original_additions": 1
+    "original_additions": 1,
+    "archived_combat_sources": 40
   },
   "animation_runtime": {
     "contract": "dak.game-animation-runtime/v1",
@@ -96,6 +127,14 @@
     "authoritative_tick_source": "Reaper/Potreby 60 Hz simulation",
     "asset_catalog_owner": "Potreby host",
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
-    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
+    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending",
+    "atlas_clip_contract": "Seven presentation clips, tick durations sourced from assets.v1.json; native X11 frame consumption remains pending."
+  },
+  "roster_policy": {
+    "selectable_fighters": 15,
+    "source_profiles": 40,
+    "technique_inheritance": "all-40-to-each-fighter",
+    "pairings": false,
+    "source_profiles_are_selectable": false
   }
 }

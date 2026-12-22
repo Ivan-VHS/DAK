@@ -6,17 +6,45 @@ on:
     paths:
       - "CMakeLists.txt"
       - "projects/potreby/**"
+      - "apps/potreby/preview/**"
+      - "tests/test_potreby_*.py"
       - ".github/workflows/potreby-native.yml"
   pull_request:
     paths:
       - "CMakeLists.txt"
       - "projects/potreby/**"
+      - "apps/potreby/preview/**"
+      - "tests/test_potreby_*.py"
       - ".github/workflows/potreby-native.yml"
 
 permissions:
   contents: read
 
 jobs:
+
+  browser-host-smoke:
+    name: Chromium playable arena smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create isolated browser-test environment
+        run: |
+          python3 -m venv /tmp/potreby-browser-venv
+          /tmp/potreby-browser-venv/bin/pip install --upgrade pip
+          /tmp/potreby-browser-venv/bin/pip install playwright
+      - name: Install Chromium and system dependencies
+        run: /tmp/potreby-browser-venv/bin/python -m playwright install --with-deps chromium
+      - name: Run real browser match smoke test
+        run: /tmp/potreby-browser-venv/bin/python tests/test_potreby_playable_arena_browser.py
+      - name: Upload browser gameplay screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-browser-match
+          path: build-artifacts/potreby-browser-match.png
+          if-no-files-found: ignore
+
   combat-core:
     name: C17 combat core and no-Python guard
     runs-on: ubuntu-latest
@@ -36,10 +64,17 @@ jobs:
       - name: Install Qt 6 Widgets and Ninja
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build qt6-base-dev
+          sudo apt-get install -y ninja-build qt6-base-dev python3-jsonschema
       - name: Configure native DAK and Mora build
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=ON
       - name: Build Potreby and Mora native applications
         run: cmake --build build --target potreby_combat_tests potreby_native dak_mora_native --parallel 2
       - name: Run Potreby and Mora smoke tests
         run: ctest --test-dir build --output-on-failure -R 'potreby|dak-mora-native-smoke'
+      - name: Validate the 15-fighter roster and shared 40-technique inheritance
+        run: |
+          python3 tests/test_potreby_roster.py
+          python3 tests/test_potreby_arsenal.py
+          python3 tests/test_potreby_runtime_contract.py
+          python3 tests/test_potreby_sprite_assets.py
+          python3 tests/test_potreby_playable_arena.py

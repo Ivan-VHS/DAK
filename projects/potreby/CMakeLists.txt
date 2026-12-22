@@ -81,5 +81,7 @@ add_custom_target(potreby-package
 )
 install(TARGETS dak_potreby_combat ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
-install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
+install(FILES os/app.manifest.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json DESTINATION share/potreby)
+install(FILES assets/assets.v1.json DESTINATION share/potreby/assets)
+install(DIRECTORY assets/fighters/ DESTINATION share/potreby/assets/fighters)

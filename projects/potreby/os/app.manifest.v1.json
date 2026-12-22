@@ -1,5 +1,5 @@
 {
-  "schema": "duck.game-module-manifest.v1",
+  "schema": "dak.game-module-manifest.v1",
   "version": 1,
   "app_id": "org.ivanhvs.potreby",
   "display_name": "Potreby",

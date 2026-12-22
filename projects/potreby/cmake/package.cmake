@@ -9,9 +9,15 @@ foreach(input IN ITEMS "${LIBRARY}" "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROS
     endif()
 endforeach()
 file(REMOVE_RECURSE "${STAGING_DIR}")
-file(MAKE_DIRECTORY "${STAGING_DIR}/lib" "${STAGING_DIR}/metadata" "${OUTPUT_DIR}")
+file(MAKE_DIRECTORY "${STAGING_DIR}/lib" "${STAGING_DIR}/metadata" "${STAGING_DIR}/assets/fighters" "${OUTPUT_DIR}")
 file(COPY "${LIBRARY}" DESTINATION "${STAGING_DIR}/lib")
 file(COPY "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROSTER}" "${ROUND_PROFILE}" "${ROUND_PROFILE_SCHEMA}" DESTINATION "${STAGING_DIR}/metadata")
+get_filename_component(POTREBY_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+if(NOT EXISTS "${POTREBY_ROOT}/assets/fighters")
+    message(FATAL_ERROR "Missing Potreby fighter sprite atlas directory")
+endif()
+file(COPY "${ASSET_MANIFEST}" DESTINATION "${STAGING_DIR}/assets")
+file(COPY "${POTREBY_ROOT}/assets/fighters/" DESTINATION "${STAGING_DIR}/assets/fighters")
 set(package_file "${OUTPUT_DIR}/Potreby-v1.pak")
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -E tar cf "${package_file}" --format=zip .

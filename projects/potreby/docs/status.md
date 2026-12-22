@@ -1,9 +1,14 @@
-# Potreby status — 0.5.0
+# Potreby status — fifteen fighters / forty shared techniques
 
-- Ростер открыт: 15 playable fighters; 14 портретов из Library `/Potreby/Character Art` + Щербатый/GAPJACK из уже существующей ветки проекта.
-- Все 14 library fighter IDs 1–14 сохранены без перестановки; Shcherbaty — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
+- Канонический selectable roster содержит ровно 15 самостоятельных бойцов; отдельные исходные профили не создают игровых слотов.
+- Каждый из 15 наследует все 40 общих боевых систем с индивидуальными mastery weights.
+- `POTREBY_ROSTER_COUNT=15` обозначает размер ростера, `POTREBY_FIGHTER_COUNT=2` — число одновременных участников боя.
+- Обновлены 15 индивидуальных SVG-атласов до 512×512, по 64 кадра 64×64 на бойца — в четыре раза больше прежних 16; суммарно 960 кадров.
+- На каждом бойце семь клипов: idle (8), walk (8), punch (12), kick (12), guard (8), hit reaction (8), signature special (8).
+- В `assets.v1.json` зарегистрированы индивидуальные стили, палитры, pivot, frame IDs и tick-duration всех семи клипов; лаборатория предпросмотра обновлена.
 - Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
-- Reaper fighter data и Arcade opponent rotation используют 15 именованных бойцов.
+- `data/arsenal.v1.json` фиксирует сорок источников наработок; каждый боец получает полный набор без пар, дуо и partner-полей.
+- C17 registry перечисляет все 15 ID через `potreby_fighter_count()` и `potreby_fighter_at()`.
 - Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
 - Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
 - Native RNG переведён на PCG32; начальный seed включается в match trace.
@@ -19,7 +24,7 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Native host: C++20/X11 tactical presentation and input; shared DAK animation C ABI, a C++20 host adapter and a backend-neutral sprite packet builder are present.
 - The adapter can expand a composed animation pose into renderer draw records. The packet builder resolves atlas/page metadata, texture-array layers, UVs, sampler/alpha compatibility, stable sorting and batches, plus a resident fallback for streaming misses.
 - The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
-- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, complete fighter atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
+- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, native playback of the 64-frame atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
 
 ## Shared animation runtime increment
 
@@ -41,4 +46,9 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Hitstop is represented by a zero visual time scale; the authoritative Reaper combat simulation and hitbox timing remain separate.
 - Premultiplied translucent sprites sort far-to-near per authored layer and keep stable source order at equal depth. Texture-set changes cannot reorder transparent sprites.
 - Tests cover the composition path, buffer retry, resolved frame asset, hitstop and equal-depth transparent texture-set conflicts.
-- The packaged X11 renderer, GPU resource backend, full fighter art sheets, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
+- The packaged X11 renderer, GPU resource backend, additional hit-reaction/KO/intro/victory clips, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
+
+
+## Roster boundary
+
+Only the 15 canonical fighters are selectable. All forty archived source technique systems are inherited by each fighter with individual mastery. Archived source profiles do not become extra slots and are not paired. Fifteen full-body SVG atlases now exist with idle/punch/kick/guard clips; native render-loop playback and screenshot regression remain pending.

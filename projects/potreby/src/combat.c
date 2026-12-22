@@ -11,23 +11,171 @@
 #define POTREBY_LAYER_BASE 100
 
 static const PotrebyFighterDefinition fighter_ivan = {
-    "ivan", "Ivan", 1000U, 3U, UINT32_C(0xFFE6B84A),
+    "ivan", "Ivan", 1000U, 4U, UINT32_C(0xFFFFE600),
     {-18, -76, 36, 76}, {-16, -64, 32, 64},
     {
-        {4U, 2U, 11U, 60U, 17U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
-        {9U, 3U, 20U, 115U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
-        {14U, 4U, 28U, 170U, 32U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+        {5U, 2U, 11U, 53U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 22U, 101U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {15U, 4U, 30U, 159U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
     }
 };
 
 static const PotrebyFighterDefinition fighter_mora = {
-    "mora", "Mora", 1000U, 4U, UINT32_C(0xFF8D77D9),
+    "mora", "Mora", 960U, 5U, UINT32_C(0xFFB191FF),
     {-18, -76, 36, 76}, {-16, -64, 32, 64},
     {
-        {3U, 2U, 12U, 55U, 16U, 10U, 3U, 10U, 0U, 7, {10, -60, 32, 26}},
-        {7U, 3U, 21U, 100U, 22U, 14U, 5U, 10U, 0U, 13, {12, -65, 46, 34}},
-        {12U, 4U, 27U, 160U, 30U, 18U, 7U, 10U, 0U, 20, {16, -70, 60, 42}}
+        {4U, 2U, 10U, 48U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 21U, 92U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {14U, 4U, 29U, 170U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
     }
+};
+
+static const PotrebyFighterDefinition fighter_kurt = {
+    "kurt", "Kurt", 940U, 4U, UINT32_C(0xFF5EA5E6),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {5U, 2U, 11U, 58U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 22U, 110U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {15U, 4U, 30U, 153U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_vita = {
+    "vita", "Vita", 980U, 4U, UINT32_C(0xFF50AAFF),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {4U, 2U, 10U, 51U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 21U, 98U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {14U, 4U, 29U, 158U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_r01 = {
+    "r01", "R-01", 1080U, 2U, UINT32_C(0xFFFFE04A),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {6U, 2U, 14U, 61U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {10U, 3U, 25U, 115U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {16U, 4U, 32U, 176U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_blop = {
+    "blop", "Blop", 1030U, 3U, UINT32_C(0xFFFFB540),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {5U, 2U, 13U, 59U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {10U, 3U, 24U, 111U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {16U, 4U, 32U, 165U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_shadow = {
+    "shadow", "Shadow", 930U, 5U, UINT32_C(0xFFB191FF),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {4U, 2U, 10U, 55U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 21U, 104U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {14U, 4U, 29U, 156U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_skech = {
+    "skech", "Skech", 1010U, 3U, UINT32_C(0xFFD2DCF8),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {5U, 2U, 13U, 62U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {10U, 3U, 24U, 118U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {16U, 4U, 32U, 154U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_vera = {
+    "vera", "Vera", 970U, 4U, UINT32_C(0xFFFFD34B),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {5U, 2U, 11U, 57U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 22U, 108U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {15U, 4U, 30U, 163U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_leya = {
+    "leya", "Leia", 945U, 5U, UINT32_C(0xFFDCC288),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {4U, 2U, 10U, 47U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {8U, 3U, 20U, 89U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {14U, 4U, 28U, 149U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_marta = {
+    "marta", "Marta", 950U, 4U, UINT32_C(0xFFF5814F),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {5U, 2U, 11U, 61U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 22U, 115U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {15U, 4U, 30U, 161U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_nika = {
+    "nika", "Nika", 980U, 5U, UINT32_C(0xFFBBB4CD),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {4U, 2U, 10U, 55U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 21U, 105U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {14U, 4U, 29U, 158U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_boris = {
+    "boris", "Boris", 1080U, 3U, UINT32_C(0xFFFFE600),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {6U, 2U, 14U, 64U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {10U, 3U, 25U, 121U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {16U, 4U, 32U, 171U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_max = {
+    "max", "Max", 930U, 5U, UINT32_C(0xFFF450BC),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {4U, 2U, 10U, 59U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {8U, 3U, 20U, 112U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {14U, 4U, 28U, 168U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition fighter_shcherbaty = {
+    "shcherbaty", "Shcherbaty", 980U, 4U, UINT32_C(0xFFDA8E3D),
+    {-18, -76, 36, 76}, {-16, -64, 32, 64},
+    {
+        {4U, 2U, 10U, 55U, 16U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
+        {9U, 3U, 21U, 104U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
+        {14U, 4U, 29U, 181U, 31U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
+    }
+};
+
+static const PotrebyFighterDefinition *const fighter_roster[POTREBY_ROSTER_COUNT] = {
+    &fighter_ivan,
+    &fighter_mora,
+    &fighter_kurt,
+    &fighter_vita,
+    &fighter_r01,
+    &fighter_blop,
+    &fighter_shadow,
+    &fighter_skech,
+    &fighter_vera,
+    &fighter_leya,
+    &fighter_marta,
+    &fighter_nika,
+    &fighter_boris,
+    &fighter_max,
+    &fighter_shcherbaty
 };
 
 typedef struct WorldRect {
@@ -49,9 +197,21 @@ static int rect_valid(PotrebyRect rect) {
            rect.y >= -256 && rect.y <= 64;
 }
 
+size_t potreby_fighter_count(void) {
+    return POTREBY_ROSTER_COUNT;
+}
+
+const PotrebyFighterDefinition *potreby_fighter_at(size_t index) {
+    if (index >= POTREBY_ROSTER_COUNT) return NULL;
+    return fighter_roster[index];
+}
+
 const PotrebyFighterDefinition *potreby_fighter_find(const char *fighter_id) {
-    if (string_equal(fighter_id, fighter_ivan.id)) return &fighter_ivan;
-    if (string_equal(fighter_id, fighter_mora.id)) return &fighter_mora;
+    if (fighter_id == NULL) return NULL;
+    for (size_t index = 0U; index < POTREBY_ROSTER_COUNT; ++index) {
+        const PotrebyFighterDefinition *fighter = fighter_roster[index];
+        if (string_equal(fighter_id, fighter->id)) return fighter;
+    }
     return NULL;
 }
 
