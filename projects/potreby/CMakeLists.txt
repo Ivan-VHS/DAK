@@ -33,6 +33,37 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_potreby_combat INTERFACE -fsanitize=address,undefined)
 endif()
 
+add_library(dak_potreby_hyr_engine STATIC
+    src/hyr_engine.c
+    vendor/hope_you_rise/hyr/hyr.c
+    vendor/hope_you_rise/hyr/render.c
+    vendor/hope_you_rise/presentation/hope_you_rise_presentation.c
+    include/potreby/hyr_engine.h
+    vendor/hope_you_rise/include/hyr/hyr.h
+    vendor/hope_you_rise/include/reaper/hope_you_rise_presentation.h
+)
+target_include_directories(dak_potreby_hyr_engine
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/include
+)
+set_target_properties(dak_potreby_hyr_engine PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_potreby_hyr_engine PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_potreby_hyr_engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_potreby_hyr_engine PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_potreby_hyr_engine INTERFACE -fsanitize=address,undefined)
+endif()
+
 if(BUILD_TESTING)
     add_executable(dak_potreby_combat_tests tests/test_combat.c)
     target_link_libraries(dak_potreby_combat_tests PRIVATE dak_potreby_combat)
@@ -87,12 +118,32 @@ if(BUILD_TESTING)
         target_link_options(dak_potreby_hyr_ai_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-potreby-hyr-ai COMMAND dak_potreby_hyr_ai_tests)
+
+    add_executable(dak_potreby_hyr_engine_tests tests/test_hyr_engine.c)
+    target_link_libraries(dak_potreby_hyr_engine_tests PRIVATE
+        dak_potreby_combat dak_potreby_hyr_engine)
+    set_target_properties(dak_potreby_hyr_engine_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_potreby_hyr_engine_tests PRIVATE /W4 /sdl /UNDEBUG)
+    else()
+        target_compile_options(dak_potreby_hyr_engine_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_potreby_hyr_engine_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_potreby_hyr_engine_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-potreby-hyr-engine COMMAND dak_potreby_hyr_engine_tests)
 endif()
 
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
 add_custom_target(potreby-package
     COMMAND ${CMAKE_COMMAND}
         -DLIBRARY=$<TARGET_FILE:dak_potreby_combat>
+        -DHYR_ENGINE_LIBRARY=$<TARGET_FILE:dak_potreby_hyr_engine>
         -DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/package-staging
         -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
@@ -105,10 +156,10 @@ add_custom_target(potreby-package
         -DHYR_LICENSE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/LICENSE
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
-    DEPENDS dak_potreby_combat
+    DEPENDS dak_potreby_combat dak_potreby_hyr_engine
     VERBATIM
 )
-install(TARGETS dak_potreby_combat ARCHIVE DESTINATION lib)
+install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json
