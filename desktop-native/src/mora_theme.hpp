@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QDir>
+#include <QHash>
 #include <QString>
 
 namespace MoraTheme {
