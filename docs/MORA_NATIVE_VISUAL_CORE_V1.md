@@ -61,6 +61,12 @@ This is appearance policy plus a boot-time framebuffer paint. It is not a window
 
 The native desktop continues to run as a host Qt 6 application. This integration does not move Qt into the kernel.
 
+### Qt Quick UI Foundry
+
+`desktop-native/ui-foundry/src/native_mora_theme.cpp` exposes the same profile through the read-only `NativeMoraTheme` QObject. The QML engine receives that object as a context property; `Theme.qml`, `MaterialSurface`, `DepthCard`, `FoldSurface`, `PrismButton` and `ScenePill` read tokens and material metrics from it. The scene no longer owns a second collection of independent palette values.
+
+The bridge exposes semantic colors, spacing and geometry, minimum target size, motion durations, and neutral highlight/shadow opacity. Its test compares the Qt values with canonical profile tokens. This is still a native host-rendered Qt Quick application, not a kernel UI process.
+
 ### Wayland / EGL / GLES shell preview
 
 `native/desktop/shell/main.c` reads the same profile for its canvas, sidebar, top bar, hero surface, cards, side panels and dock. Its native GLES preview draws a simple three-part material treatment: contact shadow, surface face and neutral upper bevel.
@@ -97,6 +103,14 @@ Native Qt desktop and tests:
 cmake -S desktop-native -B build/desktop-native -DBUILD_TESTING=ON
 cmake --build build/desktop-native --parallel
 ctest --test-dir build/desktop-native --output-on-failure
+```
+
+Standalone UI Foundry and native theme bridge:
+
+```sh
+cmake -S desktop-native/ui-foundry -B build/ui-foundry -DBUILD_TESTING=ON -DDAK_BUILD_UI_FOUNDRY_STUDIO=ON
+cmake --build build/ui-foundry --parallel
+ctest --test-dir build/ui-foundry --output-on-failure
 ```
 
 Standalone GLES shell preview:
