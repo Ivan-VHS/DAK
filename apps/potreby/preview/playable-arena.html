@@ -221,7 +221,7 @@ function makePlayer(id,index){
   health:max,maxHealth:max,meter:0,action:'idle',animAge:0,stun:0,attack:null,guarding:false,
   combo:0,comboTimer:0,flash:0,aiCooldown:30,hitbox:null,techniqueMastery,techCooldown:{},techUsed:{},
   lastTechnique:'',lastTechniqueFrames:0,lastAttackKind:'',previousAttackKind:'',rhythmCount:0,lastAttackFrame:-90,
-  guardAge:999,guardCharge:0,armorFrames:0,firstHitTaken:false,evadeUsed:false,rushFrames:0,pendingReflect:0,guardTax:0,concealedFrames:0,lastMoveFrame:-90,
+  guardAge:999,wasGuarding:false,fakeoutFrames:0,guardCharge:0,armorFrames:0,firstHitTaken:false,evadeUsed:false,rushFrames:0,pendingReflect:0,guardTax:0,concealedFrames:0,lastMoveFrame:-90,
   walkSpeed:clamp((fighter.walk_speed_px_per_frame||4)*0.42,.8,2.5)};
 }
 function startMatch(){
@@ -286,6 +286,7 @@ function tickTechniqueState(p){
  if(p.armorFrames>0)p.armorFrames--;
  if(p.rushFrames>0)p.rushFrames--;
  if(p.concealedFrames>0)p.concealedFrames--;
+ if(p.fakeoutFrames>0)p.fakeoutFrames--;
 }
 function applyAttackTechniqueModifiers(p,opponent,attack){
  const distance=Math.abs(opponent.x-p.x);
@@ -347,7 +348,7 @@ function applyHitTechniqueEffects(attacker,defender,attack){
 }
 function applyWhiffTechniqueEffects(p){
  let power;
- if((power=activateTechnique(p,'maks',120))){p.stun=0;p.attack=null;p.action='guard';p.guarding=true;}
+ if((power=activateTechnique(p,'maks',120))){p.stun=0;p.attack=null;p.action='guard';p.guarding=true;p.fakeoutFrames=6;}
  if((power=activateTechnique(p,'riot',100))){p.attack=null;p.action='idle';p.recoveryBonus=Math.max(p.recoveryBonus||0,Math.round(1+power*2));}
 }
 function tickPassiveTechniqueEffects(p){
@@ -364,7 +365,7 @@ function beginAttack(p,kind,opponent){
  if(kind==='special')p.meter=0;
  const attack={kind,age:0,hit:false,blockstun:kind==='light'?10:kind==='heavy'?14:18,...spec};
  if(opponent)applyAttackTechniqueModifiers(p,opponent,attack);
- p.attack=attack;p.action=spec.clip;p.animAge=0;p.guarding=false;p.guardAge=999;
+ p.attack=attack;p.action=spec.clip;p.animAge=0;p.guarding=false;p.wasGuarding=false;p.guardAge=999;
 }
 function advanceVertical(p){
  if(p.onGround)return;
@@ -379,7 +380,7 @@ function tickPlayer(p,input,opponent){
  if(p.flash>0)p.flash--;
  tickTechniqueState(p);p.vx=0;
  if(game.roundWinner>=0)return;
- if(p.stun>0){p.stun--;p.action='hit';p.animAge++;advanceVertical(p);return;}
+ if(p.stun>0){p.guarding=false;p.wasGuarding=false;p.guardAge=999;p.stun--;p.action='hit';p.animAge++;advanceVertical(p);return;}
  if(p.attack){
   const a=p.attack;a.age++;p.action=a.clip;p.animAge=a.age;
   if(!a.hit&&a.age>=a.startup&&a.age<a.startup+a.active){
@@ -389,9 +390,11 @@ function tickPlayer(p,input,opponent){
   if(a.age>=a.startup+a.active+a.recovery){const whiff=!a.hit;p.attack=null;if(whiff)applyWhiffTechniqueEffects(p);if(p.action!=='guard'){p.action='idle';p.animAge=0;}}
   advanceVertical(p);return;
  }
- p.guarding=!!input.guard;
- if(p.guarding){if(p.guardAge>8)p.guardAge=0;p.action='guard';p.animAge++;advanceVertical(p);return;}
- else p.guardAge=999;
+ const guardPressed=!!input.guard||p.fakeoutFrames>0;
+ if(guardPressed&&!p.wasGuarding)p.guardAge=0;
+ p.guarding=guardPressed;
+ if(p.guarding){p.wasGuarding=true;p.action='guard';p.animAge++;advanceVertical(p);return;}
+ else{p.wasGuarding=false;p.guardAge=999;}
  if(input.special){beginAttack(p,'special',opponent);return;}
  if(input.heavy){beginAttack(p,'heavy',opponent);return;}
  if(input.light){beginAttack(p,'light',opponent);return;}
@@ -413,6 +416,7 @@ function resolveHit(attacker,defender,attack){
   applyBlockedTechniqueEffects(defender,attacker,attack);
   const chipPercent=clamp(10+(attacker.guardTax||0),0,15);
   damage=Math.max(1,Math.round(attack.damage*chipPercent/100));
+  defender.health=Math.max(1,defender.health-damage);
   defender.action='guard';defender.stun=attack.blockstun||10;defender.meter=clamp(defender.meter+2,0,100);
   game.message='BLOCK';game.messageFrames=20;
   if(defense.reflect>0)attacker.health=Math.max(0,attacker.health-defense.reflect);
@@ -503,6 +507,15 @@ function drawScene(){
  }
  drawEffects();
  if(game.debug)drawDebug();
+ if(game.players.length===2){
+  game.players.forEach(p=>{
+   if(p.lastTechniqueFrames>0&&p.concealedFrames<=0){
+    ctx.save();ctx.font='bold 6px monospace';ctx.textBaseline='alphabetic';ctx.textAlign=p.index===0?'left':'right';
+    ctx.fillStyle=p.index===0?'#ffe45a':'#cdbdff';
+    ctx.fillText('SYSTEM / '+p.lastTechnique.toUpperCase(),p.index===0?8:472,254);ctx.restore();
+   }
+  });
+ }
  if(game.flash&&game.superFlash>0){ctx.fillStyle='rgba(255,238,148,'+(game.superFlash*.07)+')';ctx.fillRect(0,0,480,270);}
  if(game.messageFrames>0&&game.message){
   ctx.textAlign='center';ctx.font='bold 13px Arial';ctx.fillStyle='#0a0b10';ctx.fillText(game.message,242,117+1);
