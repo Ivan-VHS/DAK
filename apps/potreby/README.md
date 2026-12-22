@@ -12,6 +12,8 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 - Original geometric SVG source art is included in `art/`; `art/lineup.v1.svg` shows the two silhouettes. These are abstract vector creature sources, not yet rasterized sprite atlases.
 - Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
 - Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
+- Fifteen separate 16-frame pixel-art atlases in `projects/potreby/assets/fighters/`; each includes idle, punch, kick and guard clips with unique per-fighter timing and palette.
+- Interactive browser preview at `preview/fighter-lab.html` for inspecting all fifteen action sets.
 - A native C17 validator for the measured numeric render profile, with regression coverage.
 - CI checks for Reaper's reference runtime and VM, JSON profile data and native C17 tests.
 
