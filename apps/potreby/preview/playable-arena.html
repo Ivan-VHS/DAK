@@ -40,7 +40,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .round-dot.won{background:var(--gold);border-color:var(--gold)}
 .overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:linear-gradient(90deg,#080a10df,#111321d9,#080a10df);backdrop-filter:blur(3px)}
 .overlay.hidden{display:none}
-.dialog{width:min(700px,100%);border:1px solid #555b6b;background:linear-gradient(145deg,#1b1e29f5,#0d0f16f5);box-shadow:0 18px 60px #000b;padding:clamp(16px,3vw,28px)}
+.dialog{width:min(860px,100%);max-height:88vh;overflow:auto;border:1px solid #555b6b;background:linear-gradient(145deg,#1b1e29f5,#0d0f16f5);box-shadow:0 18px 60px #000b;padding:clamp(16px,3vw,28px)}
 .dialog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .dialog h1{font-size:clamp(25px,5vw,46px);line-height:.96;margin:0;text-transform:uppercase;font-style:italic;letter-spacing:-.05em}
 .dialog h1 span{color:var(--gold)}
@@ -49,6 +49,19 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .field label{display:block;font-size:9px;letter-spacing:.17em;color:#c1c7d3;margin:0 0 5px}
 select{width:100%;background:#10131c;color:var(--white);border:1px solid #535b6c;padding:10px 11px;outline:none}
 select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pickbar{display:flex;gap:7px;align-items:center;margin:14px 0 8px}
+.pick-slot{flex:1;border:1px solid #535b6c;background:#10131b;color:#bac2d0;padding:9px 10px;font-size:10px;font-weight:900;letter-spacing:.14em}
+.pick-slot[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#242318}
+.roster-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.roster-card{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:7px;border:1px solid #42495a;background:linear-gradient(135deg,#202431,#11141d);color:#f4f6f9;text-align:left}
+.roster-card:hover{border-color:#aeb7c8;background:#282d3c}
+.roster-card.selected-p1{border-color:var(--gold);box-shadow:inset 0 0 0 1px #ffe45a55}
+.roster-card.selected-p2{border-color:#bba3ff;box-shadow:inset 0 0 0 1px #bba3ff55}
+.roster-card .roster-sprite{width:40px;height:46px;background-repeat:no-repeat;background-size:320px 320px;background-position:0 0;image-rendering:pixelated;background-color:#0c0e14;border:1px solid #3b4150}
+.roster-card .roster-name{display:block;font-size:10px;font-weight:950;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-card .roster-role{display:block;font-size:8px;color:#aab2c1;line-height:1.3;margin-top:3px}
+.roster-card .slot-tags{position:absolute;right:5px;top:3px;display:flex;gap:3px;font-size:7px;font-weight:950}
+.slot-p1{color:var(--gold)}.slot-p2{color:#c7b5ff}
 .button-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
 .primary,.secondary{border:1px solid #e5c94c;padding:11px 18px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;font-size:11px}
 .primary{background:var(--gold);color:#111}.secondary{background:#202330;color:#f2f3f7;border-color:#606779}
@@ -72,7 +85,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
 .touch button{min-width:44px;min-height:42px;background:#242835;border:1px solid #596174;color:white;font-weight:900}
 .touch button:active,.touch button.down{background:var(--gold);color:#111}
 .foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:#7f8798;font-size:9px;letter-spacing:.08em}
-@media(max-width:680px){body{padding:8px}.topbar{margin-bottom:8px}.controls{align-items:flex-start;flex-direction:column}.control-actions{width:100%}.status{text-align:left}.touch{display:grid}.hud{grid-template-columns:1fr 64px 1fr;gap:5px}.fighter-sub{display:none}.fighter-hud{padding-left:30px}.fighter-hud.right{padding-left:0;padding-right:30px}.portrait{width:25px;height:28px;background-size:200px 200px}.health-shell{height:11px}.meter-shell{height:4px}.dialog{padding:14px}.select-grid{gap:7px}.build{font-size:8px;padding:6px}}
+@media(max-width:680px){body{padding:8px}.topbar{margin-bottom:8px}.controls{align-items:flex-start;flex-direction:column}.control-actions{width:100%}.status{text-align:left}.touch{display:grid}.hud{grid-template-columns:1fr 64px 1fr;gap:5px}.fighter-sub{display:none}.fighter-hud{padding-left:30px}.fighter-hud.right{padding-left:0;padding-right:30px}.portrait{width:25px;height:28px;background-size:200px 200px}.health-shell{height:11px}.meter-shell{height:4px}.dialog{padding:14px}.select-grid{gap:7px}.roster-picker{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.roster-card{grid-template-columns:30px minmax(0,1fr);gap:5px;padding:5px}.roster-card .roster-sprite{width:30px;height:36px;background-size:240px 240px}.roster-card .roster-name{font-size:9px}.roster-card .roster-role{font-size:7px}.build{font-size:8px;padding:6px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -110,6 +123,8 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-
       <div class="field"><label for="arena-select">ARENA</label><select id="arena-select"></select></div>
       <div class="field"><label for="mode-select">MATCH MODE</label><select id="mode-select"><option value="cpu">ONE PLAYER · CPU</option><option value="versus">LOCAL VERSUS · 2P</option></select></div>
      </div>
+     <div class="pickbar"><button class="pick-slot" id="pick-p1" aria-pressed="true">P1 · CHOOSE FIGHTER</button><button class="pick-slot" id="pick-p2" aria-pressed="false">P2 / CPU · CHOOSE FIGHTER</button></div>
+     <div class="roster-picker" id="roster-picker" aria-label="Fifteen fighter roster"></div>
      <div class="button-row"><button class="primary" id="start">START MATCH</button><span class="micro">P1: A/D move · W jump · S guard · F light · G heavy · H special</span></div>
     </section>
    </div>
@@ -161,7 +176,7 @@ const palette={
 };
 const game={
  loaded:false,started:false,paused:false,debug:false,shake:true,flash:true,sound:true,audioContext:null,mode:'cpu',
- fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),timer:99*60,
+ fighters:[],assets:new Map(),arenas:[],arena:null,players:[],effects:[],techniques:[],techniqueById:new Map(),pickSlot:0,timer:99*60,
  round:1,wins:[0,0],hitstop:0,shakeFrames:0,shakePower:0,flashFrames:0,
  frame:0,lastTime:0,accumulator:0,raf:0,visualSeed:0x51f15e,
  message:'READY',messageFrames:0,superFlash:0,roundWinner:-1,matchWinner:-1
@@ -190,7 +205,7 @@ async function boot(){
    image.src=ROOT+'assets/'+item.atlas;
   }));
   const loaded=await Promise.all(imageJobs);loaded.forEach(([id,value])=>game.assets.set(id,value));
-  populateSelects();populateArchive();game.loaded=true;game.message='SELECT YOUR FIGHTER';drawScene();
+  populateSelects();populateArchive();populateRosterPicker();game.loaded=true;game.message='SELECT YOUR FIGHTER';drawScene();
   $('status').textContent='15 FIGHTERS · 40 TECHNIQUES · 9 ARENAS';
  }catch(error){$('status').textContent='ASSET ERROR';game.message=error.message;drawScene();console.error(error);}
 }
@@ -206,6 +221,52 @@ function populateSelects(){
  const archiveSelect=$('archive-fighter');
  game.fighters.forEach(fighter=>{const option=document.createElement('option');option.value=fighter.id;option.textContent=fighter.name;archiveSelect.appendChild(option);});
  archiveSelect.value='ivan';
+}
+function populateRosterPicker(){
+ const picker=$('roster-picker');
+ picker.replaceChildren();
+ game.fighters.forEach((fighter,index)=>{
+  const asset=getAsset(fighter.id);
+  const card=document.createElement('button');card.type='button';card.className='roster-card';card.dataset.fighter=fighter.id;
+  card.setAttribute('aria-label',String(index+1)+'. '+fighter.name+' — '+fighter.alias);
+  const image=document.createElement('span');image.className='roster-sprite';
+  image.style.backgroundImage='url("'+ROOT+'assets/'+asset.item.atlas+'")';
+  const copy=document.createElement('span');
+  const name=document.createElement('span');name.className='roster-name';name.textContent=fighter.name;
+  const role=document.createElement('span');role.className='roster-role';role.textContent=fighter.archetype;
+  const tags=document.createElement('span');tags.className='slot-tags';
+  copy.append(name,role);card.append(image,copy,tags);
+  card.addEventListener('click',()=>{
+   const selected=$('p'+(game.pickSlot+1)+'-select'),other=$('p'+(game.pickSlot===0?2:1)+'-select');
+   if(selected.value===fighter.id)return;
+   if(other.value===fighter.id)other.value=selected.value;
+   selected.value=fighter.id;
+   syncRosterPicker();
+  });
+  picker.appendChild(card);
+ });
+ $('pick-p1').addEventListener('click',()=>setPickSlot(0));
+ $('pick-p2').addEventListener('click',()=>setPickSlot(1));
+ $('p1-select').addEventListener('change',syncRosterPicker);
+ $('p2-select').addEventListener('change',syncRosterPicker);
+ syncRosterPicker();
+}
+function setPickSlot(index){
+ game.pickSlot=index;
+ $('pick-p1').setAttribute('aria-pressed',String(index===0));
+ $('pick-p2').setAttribute('aria-pressed',String(index===1));
+ syncRosterPicker();
+}
+function syncRosterPicker(){
+ const ids=[$('p1-select').value,$('p2-select').value];
+ document.querySelectorAll('.roster-card').forEach(card=>{
+  const id=card.dataset.fighter,one=id===ids[0],two=id===ids[1];
+  card.classList.toggle('selected-p1',one);card.classList.toggle('selected-p2',two);
+  const tags=card.querySelector('.slot-tags');tags.replaceChildren();
+  if(one){const tag=document.createElement('span');tag.className='slot-p1';tag.textContent='P1';tags.appendChild(tag);}
+  if(two){const tag=document.createElement('span');tag.className='slot-p2';tag.textContent='P2';tags.appendChild(tag);}
+  card.setAttribute('aria-pressed',String(one||two));
+ });
 }
 function populateArchive(){renderTechniqueArchive($('archive-fighter').value||'ivan');$('archive-fighter').addEventListener('change',()=>renderTechniqueArchive($('archive-fighter').value));}
 function renderTechniqueArchive(fighterId){
