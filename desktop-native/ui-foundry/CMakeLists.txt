@@ -44,6 +44,10 @@ if(DAK_BUILD_UI_FOUNDRY_STUDIO)
             src/main.cpp
             src/foundry_layout_engine.cpp
             src/foundry_layout_engine.hpp
+            src/native_mora_theme.cpp
+            src/native_mora_theme.hpp
+            ../../foundation/mora_visual_profile.c
+            ../../foundation/mora_visual_profile.h
         )
         qt_add_resources(dak-ui-foundry-studio dak-ui-foundry-qml
             PREFIX "/"
