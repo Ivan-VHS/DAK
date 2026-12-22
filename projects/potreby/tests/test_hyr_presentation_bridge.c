@@ -178,6 +178,7 @@ static void test_invalid_clips_and_bad_motion_are_rejected(void) {
     assert(potreby_hyr_presentation_init(&bridge, assets, &snapshot) ==
            POTREBY_HYR_INVALID_ASSET);
 
+    make_assets(assets);
     snapshot.fighters[0].current_move = POTREBY_MOVE_COUNT;
     snapshot.fighters[0].state = POTREBY_STATE_ACTIVE;
     assert(potreby_hyr_presentation_init(&bridge, assets, &snapshot) ==
