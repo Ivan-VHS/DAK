@@ -82,13 +82,13 @@ bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Releas
 
 ### Браузерный reference preview — прежняя версия
 
-![Прежний браузерный desktop preview DAK](assets/readme/duckos-desktop.webp)
+![Прежний браузерный desktop preview DAK](assets/readme/dak-desktop.webp)
 
-![Прежний preview launcher DAK](assets/readme/duckos-launcher.webp)
+![Прежний preview launcher DAK](assets/readme/dak-launcher.webp)
 
-![Прежний preview быстрых настроек DAK](assets/readme/duckos-quick-settings.webp)
+![Прежний preview быстрых настроек DAK](assets/readme/dak-quick-settings.webp)
 
-![Прежний preview окна приложения DAK](assets/readme/duckos-app-window.webp)
+![Прежний preview окна приложения DAK](assets/readme/dak-app-window.webp)
 
 ### Интерфейсы федеративных рабочих сред
 
