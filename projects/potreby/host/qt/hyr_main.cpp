@@ -4,6 +4,7 @@
 #include "potreby_audio_output.hpp"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QColor>
 #include <QElapsedTimer>
 #include <QFile>
