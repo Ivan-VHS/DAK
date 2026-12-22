@@ -98,6 +98,7 @@ class PotrebySpriteAssetTests(unittest.TestCase):
         cmake_script = (PROJECT / "CMakeLists.txt").read_text(encoding="utf-8")
         self.assertIn("POTREBY_ROOT", package_script)
         self.assertIn("assets/fighters/", package_script)
+        self.assertIn('file(COPY "${ASSET_MANIFEST}" DESTINATION "${STAGING_DIR}/assets")', package_script)
         self.assertIn("install(DIRECTORY assets/fighters/", cmake_script)
         self.assertIn("install(FILES assets/assets.v1.json", cmake_script)
 
