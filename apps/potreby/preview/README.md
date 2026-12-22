@@ -21,7 +21,7 @@ python3 -m http.server 8000
 
 Open:
 
-- `http://localhost:8000/apps/potreby/preview/playable-arena.html` — selectable 1P-vs-CPU or local 2P match, fifteen canonical atlas-backed fighters, nine arena themes, round timer, health/meter HUD, attacks, guard, hitstop, combo counter, best-of-three rounds, pause, touch controls and hitbox debug view.
+- `http://localhost:8000/apps/potreby/preview/playable-arena.html` — selectable 1P-vs-CPU or local 2P match, fifteen canonical atlas-backed fighters, thirteen Final Ray arena themes, round timer, health/meter HUD, attacks, guard, hitstop, combo counter, best-of-three rounds, pause, touch controls and hitbox debug view.
 - `http://localhost:8000/apps/potreby/preview/fighter-lab.html` — inspect the seven source animation clips fighter by fighter.
 
 The arena uses the source roster, arena list and SVG atlas manifest from `projects/potreby/`. The two abstract concept studies (Obelisk Drift / Tidal Lattice) are used as distant arena geometry motifs; they do not create extra selectable fighters.
@@ -37,3 +37,8 @@ The setup screen now includes a portrait-backed 15-slot character gallery with s
 Combat contact is resolved by 2D intersection of the move's authored hitbox and the opponent's authored hurtbox. Both guard intents are prepared before either fighter advances, so first-frame guard timing is deterministic. KO/trade adjudication runs after both fighter updates, allowing simultaneous trades to resolve as a draw. Round restart clears hitstop, camera shake, flash and the transient effect state.
 
 CI also has a Playwright/Chromium browser smoke test. It opens the page from a repository-root local server, checks the fifteen-card roster and forty-technique archive, starts a local-versus match, verifies pause/sound controls and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact.
+
+
+## Final Ray zone
+
+The playable 1×1 preview loads thirteen Final Ray arenas with distinct static pixel-art scenes. Both fighters share one combat plane; the world remains still while match simulation and HUD stay live. This is a browser JavaScript host, not the native DAK renderer. X11 stage integration and C17 parity remain pending. Audio playback and archive audio assets are excluded.
