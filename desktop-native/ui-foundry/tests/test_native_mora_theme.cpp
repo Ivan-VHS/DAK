@@ -19,6 +19,7 @@ bool require(bool condition, const char *message)
 int main(int argc, char *argv[])
 {
     QCoreApplication application(argc, argv);
+    Q_UNUSED(application);
     NativeMoraTheme theme;
     const DakMoraVisualProfile *profile = dak_mora_visual_profile_default();
 
