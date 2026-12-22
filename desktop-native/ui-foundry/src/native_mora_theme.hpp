@@ -20,6 +20,7 @@ class NativeMoraTheme final : public QObject {
     Q_PROPERTY(QColor muted READ muted NOTIFY themeChanged)
     Q_PROPERTY(QColor border READ border NOTIFY themeChanged)
     Q_PROPERTY(QColor accent READ accent NOTIFY themeChanged)
+    Q_PROPERTY(QColor onAccent READ onAccent NOTIFY themeChanged)
     Q_PROPERTY(QColor accentStrong READ accentStrong NOTIFY themeChanged)
     Q_PROPERTY(QColor accentHover READ accentHover NOTIFY themeChanged)
     Q_PROPERTY(QColor selection READ selection NOTIFY themeChanged)
@@ -61,6 +62,7 @@ public:
     QColor muted() const;
     QColor border() const;
     QColor accent() const;
+    QColor onAccent() const;
     QColor accentStrong() const;
     QColor accentHover() const;
     QColor selection() const;
