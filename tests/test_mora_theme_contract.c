@@ -55,6 +55,7 @@ int main(void)
     assert(mora_dark->surface == dak_mora_visual_profile_2027_dark()->surface);
     assert(mora_dark->text == dak_mora_visual_profile_2027_dark()->text);
     assert(mora_dark->brand == dak_mora_visual_profile_2027_dark()->accent);
+    assert(mora_dark->on_brand == dak_mora_visual_profile_2027_dark()->on_accent);
     assert(mora_dark->success == dak_mora_visual_profile_2027_dark()->success);
     assert(mora_dark->warning == dak_mora_visual_profile_2027_dark()->warning);
     assert(mora_dark->danger == dak_mora_visual_profile_2027_dark()->danger);
@@ -62,6 +63,7 @@ int main(void)
     assert(mora_light->surface == dak_mora_visual_profile_2027_light()->surface);
     assert(mora_light->text == dak_mora_visual_profile_2027_light()->text);
     assert(mora_light->brand == dak_mora_visual_profile_2027_light()->accent);
+    assert(mora_light->on_brand == dak_mora_visual_profile_2027_light()->on_accent);
     assert(mora_light->success == dak_mora_visual_profile_2027_light()->success);
     assert(mora_light->warning == dak_mora_visual_profile_2027_light()->warning);
     assert(mora_light->danger == dak_mora_visual_profile_2027_light()->danger);
