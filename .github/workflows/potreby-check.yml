@@ -35,11 +35,7 @@ jobs:
       - name: Install pinned JSON Schema validator
         run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
       - name: Validate all Potreby content contracts
-        run: |
-          python -m unittest \
-            tests.test_potreby_roster \
-            tests.test_potreby_runtime_contract \
-            tests.test_potreby_host_release_contract -v
+        run: python -m unittest discover -s tests -p 'test_potreby*.py' -v
 
   native-combat-and-package:
     name: C17 combat, replay, director and package (ASan + UBSan)
