@@ -78,6 +78,27 @@ if(DAK_BUILD_UI_FOUNDRY_STUDIO)
         else()
             target_compile_options(dak-ui-foundry-studio PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
         endif()
+        if(BUILD_TESTING)
+            add_executable(dak-ui-foundry-theme-tests
+                tests/test_native_mora_theme.cpp
+                src/native_mora_theme.cpp
+                src/native_mora_theme.hpp
+                ../../foundation/mora_visual_profile.c
+                ../../foundation/mora_visual_profile.h
+            )
+            target_link_libraries(dak-ui-foundry-theme-tests PRIVATE Qt6::Core Qt6::Gui)
+            target_include_directories(dak-ui-foundry-theme-tests PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/src"
+                "${CMAKE_CURRENT_SOURCE_DIR}/../../foundation"
+            )
+            if(MSVC)
+                target_compile_options(dak-ui-foundry-theme-tests PRIVATE /W4 /permissive- /EHsc)
+            else()
+                target_compile_options(dak-ui-foundry-theme-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+            endif()
+            add_test(NAME dak-ui-foundry-native-mora-theme COMMAND dak-ui-foundry-theme-tests)
+        endif()
+
         install(TARGETS dak-ui-foundry-studio RUNTIME DESTINATION release/bin)
     else()
         message(STATUS "DAK UI Foundry: Qt Quick + Quick Controls + Quick Shapes not found; building the portable C11 layout core only.")
