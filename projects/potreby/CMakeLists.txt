@@ -76,13 +76,15 @@ endif()
 
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc)
+    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc
+        host/qt/potreby_audio_output.cpp host/qt/potreby_audio_output.hpp)
     set_target_properties(potreby_native PROPERTIES AUTORCC ON)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         Qt6::Multimedia
         dak_potreby_combat
         dak_potreby_hyr_engine
+        dak_game_audio
     )
     target_compile_features(potreby_native PRIVATE cxx_std_17)
     if(MSVC)
@@ -191,11 +193,13 @@ add_custom_target(potreby-package
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
         -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
+        -DEFFECT_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/effect-bank.v1.json
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
-    DEPENDS dak_potreby_combat dak_potreby_hyr_engine
+    DEPENDS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio
+        data/audio.v1.json assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
     VERBATIM
 )
-install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION lib)
+install(TARGETS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
