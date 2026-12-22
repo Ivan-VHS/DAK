@@ -17,7 +17,8 @@ permissions:
 jobs:
   linux:
     name: ${{ matrix.compiler }} / C++20 / X11
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -29,22 +30,68 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Install build dependencies
+
+      - name: Install build and GUI-smoke dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build libx11-dev g++ clang xvfb x11-utils
-      - name: Configure
-        run: cmake -S projects/potreby -B build/potreby -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
-      - name: Build
-        run: cmake --build build/potreby --parallel
-      - name: Test
+          sudo apt-get install -y cmake ninja-build libx11-dev libpng-dev g++ clang xvfb x11-utils
+
+      - name: Configure native host
+        run: >
+          cmake -S projects/potreby/unpacked-source-v0.5.0
+          -B build/potreby -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+
+      - name: Build native host
+        run: cmake --build build/potreby --parallel 2
+
+      - name: Run self-test and CLI contracts
         run: ctest --test-dir build/potreby --output-on-failure
-      - name: GUI window smoke test
+
+      - name: Install into an isolated prefix
+        env:
+          POTREBY_STAGE: ${{ runner.temp }}/potreby-stage
         run: |
-          xvfb-run -a sh -c '
-            projects/potreby/release/bin/potreby >/tmp/potreby-gui.log 2>&1 &
+          cmake --install build/potreby --prefix "$POTREBY_STAGE"
+          test -x "$POTREBY_STAGE/bin/potreby"
+          test -s "$POTREBY_STAGE/share/potreby/fighters/fighters_atlas.png"
+          test -s "$POTREBY_STAGE/share/potreby/fighters/fighter-art-index.json"
+          test -s "$POTREBY_STAGE/share/potreby/fighters.v1.json"
+          test -s "$POTREBY_STAGE/share/potreby/arenas.v1.json"
+
+      - name: Verify installed executable resolves assets without source-tree working directory
+        env:
+          POTREBY_STAGE: ${{ runner.temp }}/potreby-stage
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          "$POTREBY_STAGE/bin/potreby" --asset-audit | tee "$RUNNER_TEMP/potreby-asset-audit.txt"
+          grep -F "/share/potreby/fighters/fighters_atlas.png" "$RUNNER_TEMP/potreby-asset-audit.txt"
+          "$POTREBY_STAGE/bin/potreby" --version | grep -Fx "Potreby 0.7.0"
+          "$POTREBY_STAGE/bin/potreby" --help | grep -F -- "--asset-audit"
+
+      - name: Installed GUI window smoke test
+        env:
+          POTREBY_STAGE: ${{ runner.temp }}/potreby-stage
+        run: |
+          xvfb-run -a bash -euo pipefail -c '
+            cd "$RUNNER_TEMP"
+            "$POTREBY_STAGE/bin/potreby" >"$RUNNER_TEMP/potreby-gui.log" 2>&1 &
             app_pid=$!
             trap "kill $app_pid 2>/dev/null || true" EXIT
-            sleep 1
-            xwininfo -root -tree | grep -F "Potreby — Tactical Manga Fighting Game"
+            for attempt in $(seq 1 40); do
+              if xwininfo -root -tree | grep -F "Potreby 0.7.0"; then
+                exit 0
+              fi
+              if ! kill -0 "$app_pid" 2>/dev/null; then
+                cat "$RUNNER_TEMP/potreby-gui.log"
+                exit 1
+              fi
+              sleep 0.25
+            done
+            cat "$RUNNER_TEMP/potreby-gui.log"
+            echo "Potreby window did not appear under Xvfb."
+            exit 1
           '

@@ -8,16 +8,15 @@
     "Pondl"
   ],
   "genre": "2d-tactical-fighting-game",
-  "product_status": "playable-recovered-compatibility-build; 0.5.0-alpha-upgrade-pending",
-  "documented_baseline": "0.5.0-alpha",
+  "product_status": "playable-native-host-0.7.0; production-release-blocked",
+  "documented_baseline": "0.7.0-native-host; 0.5.0-deterministic-C17-core",
   "source_provenance": {
-    "available_full_source": "Ponble 0.2.0 C++20/X11 source snapshot, recovered and included as a hash-pinned source archive",
-    "active_source_baseline": "Potreby 0.2.0-recovered",
-    "active_source_archive": "source/potreby-0.2.0-recovered.tar.gz",
-    "active_source_archive_sha256": "64f1760da65e6fa886112b922a2af0d9559691e6fa96113d183a537c6edf66fe",
-    "latest_documented_source": "0.5.0-alpha",
-    "latest_full_source_in_repository": false,
-    "build_status": "buildable-linux-x11; 0.5.0-alpha-source-restoration-pending"
+    "available_full_source": "Potreby 0.7.0 C++20/X11 host source and data are present in unpacked-source-v0.5.0; deterministic C17 combat module remains separate.",
+    "active_source_baseline": "0.7.0 native host with a separate 0.5.0 C17 combat/replay module",
+    "active_source_archive": "unpacked-source-v0.5.0/source/main.cpp",
+    "latest_documented_source": "0.7.0",
+    "latest_full_source_in_repository": true,
+    "build_status": "native-host-buildable-linux-x11; release CI qualification and production integration pending"
   },
   "gameplay": {
     "modes": [
@@ -28,44 +27,55 @@
       "fighter-gallery"
     ],
     "fighters": [
-      "Kaito",
-      "Akira",
-      "Valkor",
-      "Seira",
-      "Ren",
-      "Mira",
-      "Drago",
-      "Zero-9",
-      "Chronos",
-      "Kaguya",
-      "Iron Hans",
-      "Nyx",
-      "Aurelia",
-      "Vector-7",
-      "Ignis",
-      "Oracle"
+      "Ivan",
+      "Mora",
+      "Kurt",
+      "Vita",
+      "R-01",
+      "Blop",
+      "Shadow",
+      "Skech",
+      "Vera",
+      "Leia",
+      "Marta",
+      "Nika",
+      "Boris",
+      "Max",
+      "Shcherbaty",
+      "Kairo",
+      "Suri",
+      "Riff",
+      "Brakka",
+      "Master Ro",
+      "Vesper",
+      "Riot",
+      "Quill",
+      "Renji",
+      "Titan",
+      "Zuri",
+      "Voss",
+      "Pip",
+      "Sefu",
+      "Raze"
     ],
     "arenas": [
-      "Neon Tokyo",
-      "Kyoto Rooftops",
-      "Industrial Dock",
-      "Floating Temples",
-      "Roman Colosseum",
-      "Mars Wasteland",
-      "Forgotten Volcano",
-      "Helios Station",
-      "Time Fracture"
+      "Factory Yard",
+      "Night Bridge",
+      "Arcade Hall",
+      "Harbor Crane",
+      "Underground Ring",
+      "Tower Rooftop",
+      "Neon Dock",
+      "16-Bit Rooftop",
+      "Metro Depot"
     ],
     "day_night_palettes_per_arena": 2,
     "planned_inputs": [
-      "P",
-      "K",
-      "G",
-      "F",
-      "D",
-      "R"
+      "Attack",
+      "Maneuver",
+      "Mobile Guard"
     ],
-    "raw_inputs_per_plan": 10,
+    "raw_inputs_per_plan": 8,
     "resolved_cells_per_plan": 8,
     "stamina_start": 100,
     "momentum_overdrive_threshold": 100,
@@ -80,24 +90,27 @@
     ],
     "replay_schema": "potreby.match.v2",
     "active_code_baseline": {
+      "runtime": "C++20/X11 local match host; not yet unified with Reaper/C17 authority",
       "inputs": [
-        "P",
-        "K",
-        "G",
-        "F"
+        "Attack",
+        "Maneuver",
+        "Mobile Guard"
       ],
-      "raw_inputs_per_plan": 10,
-      "resolved_cells_per_plan": 8,
+      "plan_cells": 8,
       "modes": [
         "arcade",
-        "story",
         "local-versus",
         "training",
         "fighter-gallery"
       ],
-      "deterministic_resolver": true,
+      "native_host_fighter_count": 30,
+      "native_host_arena_count": 9,
+      "deterministic_resolver": false,
+      "native_host_replay": false,
+      "c17_core_replay": "potreby.rpl.v1 (separate two-fighter core)",
       "stamina_momentum_overdrive": false,
-      "dodge_parry": false,
+      "maneuver_evasion": true,
+      "parry": false,
       "perfect_guard": false,
       "clash": false,
       "arena_hazards": false
@@ -117,8 +130,8 @@
     ]
   },
   "presentation": {
-    "active_code_baseline": "procedural 2D presentation from recovered source",
-    "documented_target": "Inkbound 0.4.1",
+    "active_code_baseline": "Potreby 0.7.0 procedural 2D X11 renderer with 14 portrait assets and procedural full-body fallback",
+    "documented_target": "premium arcade presentation; source art and frame data still require final delivery",
     "hand_inked_fighters_restored": false,
     "cel_shaded_fallback_restored": false,
     "arenas_with_procedural_backgrounds": 9,
@@ -143,7 +156,9 @@
         "batgirl"
       ],
       "asset_scope": "concept-art-and-production-guidance",
-      "sprite_atlases_included": false
+      "sprite_atlases_included": false,
+      "full_body_sprite_atlases_included": false,
+      "full_body_sprite_atlas_status": "missing_from_repository"
     },
     "custom_fighters": {
       "target_ids": [
@@ -198,13 +213,41 @@
   },
   "dak": {
     "workbench_id": "potreby",
-    "app_manifest": "duckos.app.v1.json",
+    "app_manifest": "os/app.manifest.v1.json",
     "launcher_manifest": "../../catalogs/native-launchers.v1.json",
-    "executable_unix": "projects/potreby/release/bin/potreby",
+    "executable_unix": "bin/potreby",
     "launch_transport": "QProcess",
     "execution_policy": "user-initiated-package-contained-no-shell-no-elevation",
-    "current_state": "needs-build-until-package-binary-exists",
+    "current_state": "native-host-buildable-and-installable; DAK shell registration and package activation pending",
     "runtime_boundary": "native-user-space-application",
     "kernel_game_session_implemented": false
+  },
+  "release_readiness": {
+    "status": "blocked",
+    "verified_source_contracts": [
+      "30 stable host fighter IDs",
+      "9 host arenas",
+      "14 portrait assets",
+      "GCC/Clang build workflow",
+      "install-relative asset resolver",
+      "C17 combat/replay test targets"
+    ],
+    "blocking_gates": [
+      "green CI evidence on a release commit",
+      "one authoritative Reaper-to-host combat integration",
+      "delivery and qualification of 30 full-body fighter animations",
+      "renderer and screenshot visual-regression qualification",
+      "DAK shell registration and package update/rollback integration",
+      "controller, audio and supported-platform acceptance",
+      "seeded gameplay soak, balance review and target-hardware frame-time evidence"
+    ],
+    "not_claimed": [
+      "online PvP",
+      "rollback netcode",
+      "Windows support",
+      "macOS support",
+      "Wayland support",
+      "production audio runtime"
+    ]
   }
 }

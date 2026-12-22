@@ -25,11 +25,12 @@ class PotrebyRuntimeContractTests(unittest.TestCase):
         self.assertEqual({x["fighter_id"] for x in manifest["sprites"]}, {"ivan", "mora"})
         self.assertTrue(all(x["status"] == "awaiting_source_art" for x in manifest["sprites"]))
 
-    def test_duck_manifest_registers_only_the_verified_replay_handler(self) -> None:
+    def test_dak_manifest_registers_only_the_verified_replay_handler(self) -> None:
         manifest = read_json(PROJECT / "os" / "app.manifest.v1.json")
         schema = read_json(PROJECT / "os" / "app.manifest.v1.schema.json")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(manifest)
+        self.assertEqual(manifest["schema"], "dak.game-module-manifest.v1")
         self.assertEqual(manifest["file_associations"], [{"extension": ".rpl", "operation": "replay.load"}])
         self.assertEqual(manifest["updates"]["integrity"], "sha256")
         self.assertTrue(manifest["updates"]["rollback"])
