@@ -97,10 +97,13 @@ Accepted AI inputs are ordinary Potreby inputs and should be recorded through th
 The fighter presentation map binds HYR animation concepts to DAK Animation/Render APIs and the abstract AXIS-7 / LOOM-3 art direction. This is authoring metadata only; raster atlases and clip data are not included.
 
 
+
 ## HopeYouRise full engine runtime
 
-The Potreby host can use `PotrebyHyrEngine` as its 60 Hz fixed-step budget provider. For every returned step, submit input through Potreby's queue and call `potreby_match_step()`; then synchronize the authoritative match into the HYR render/query projection.
+The native Potreby entrypoint is `host/qt/hyr_main.cpp`, built as `potreby_native`. It links the C17 combat and HYR runtime libraries. The Qt host obtains a 60 Hz tick budget from HYR, submits human or CPU input through the normal Potreby queue, calls `potreby_match_step()` for each due tick, synchronizes the authoritative fighter snapshot into the HYR world and presents the HYR software-rendered ARGB8888 stage surface.
 
-The engine target supplies the HYR 2D world, generation-checked entity lifecycle, Q16.16 transforms, AABB candidate pairs, canonical world hash, ARGB software fallback, sprite-atlas renderer and deterministic animation clip player. The public integration API is `potreby/hyr_engine.h`.
+The **C** key switches player two between local keyboard input and the HopeYouRise Duelist CPU. The CPU uses the same Potreby button mask and queue as human input; it does not bypass combat state, collision confirmation or replay boundaries.
 
-The host still owns controller polling, surface/window lifecycle, asset decoding and presentation. HYR collision candidates are never trusted contact evidence, and the HYR world projection never writes combat state back into Potreby. See `docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md`.
+The engine library supplies the HYR 2D world, generation-checked entity lifecycle, Q16.16 transforms, AABB candidate pairs, canonical world hash, software fallback, sprite-atlas renderer and deterministic animation clip player. The public integration header is `potreby/hyr_engine.h`.
+
+HYR collision candidates are broad-phase diagnostics only, and the HYR world is a render/query projection, not a second combat authority. The native host currently uses software pushbox rendering. Authored sprite atlases and a native GPU backend remain separate release gates. See `docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md`.
