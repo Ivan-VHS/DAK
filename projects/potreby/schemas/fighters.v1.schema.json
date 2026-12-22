@@ -243,10 +243,8 @@
       ],
       "properties": {
         "id": {
-          "enum": [
-            "ivan",
-            "mora"
-          ]
+          "type": "string",
+          "pattern": "^[a-z0-9]+$"
         },
         "name": {
           "type": "string",
