@@ -201,7 +201,7 @@ function registerOfflineHost(){
  });
  window.addEventListener('online',()=>{$('build-status').textContent='OFFLINE READY · 15 FIGHTERS · 9 ARENAS';});
  window.addEventListener('offline',()=>{$('build-status').textContent='OFFLINE MODE · LOCAL CACHE';});
- navigator.serviceWorker.register('./sw.js',{scope:'./'})
+ navigator.serviceWorker.register('../../../potreby-sw.js',{scope:'../../../'})
   .then(()=>navigator.serviceWorker.ready)
   .then(()=>{$('build-status').textContent=navigator.onLine?'OFFLINE READY · 15 FIGHTERS · 9 ARENAS':'OFFLINE MODE · LOCAL CACHE';})
   .catch(error=>{$('build-status').textContent='BROWSER MATCH · CACHE UNAVAILABLE';console.warn('Potreby offline cache:',error);});
