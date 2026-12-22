@@ -47,7 +47,7 @@ The procedural director exposes a stable plan digest, but the `.rpl` v1 event fo
 
 ## Assets and Duck integration
 
-The asset manifest now contains 15 unique transparent pixel-art SVG atlases. Every fighter has sixteen 64×64 frames: four idle, four punch, four kick and four guard frames. Per-character clip timing, pose style, palette and feet-centre pivot are registered in `assets/assets.v1.json`. The gameplay hitboxes remain independent of the art. The SVGs are ready as source assets; native host playback and frame-data visual regression are still integration gates.
+The asset manifest now contains 15 unique transparent pixel-art SVG atlases with **64 frames per fighter (4× the previous 16)**, for 960 frames total. Each 8×8 atlas contains seven clips: idle (8), walk (8), punch (12), kick (12), guard (8), hit reaction (8) and signature special (8). Per-fighter clip timing, movement/strike/guard style, palette and feet-centre pivot are registered in `assets/assets.v1.json`. Gameplay hitboxes remain independent. The SVGs and browser preview are ready as source assets; native host playback and frame-data visual regression remain integration gates.
 
 The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
