@@ -72,3 +72,6 @@ The mapping is deliberately conservative: Dodge is ordinary directional movement
 AXIS-7 and LOOM-3 also have semantic animation mappings for the DAK animation/render pipeline; raster atlases and clip frames remain a separate content-production gate.
 
 See [HopeYouRise integration v1](docs/HOPE_YOU_RISE_INTEGRATION_RU.md) and the [versioned adapter profile](data/hope-you-rise-adapter.v1.json).
+
+
+Run the native adapter check with `cmake --build build/potreby --target dak_potreby_hyr_ai_tests` and `ctest --test-dir build/potreby --output-on-failure -R dak-potreby-hyr-ai`. Validate its JSON contract with `python -m unittest discover -s projects/potreby/tests -p 'test_potreby_hyr_adapter.py' -v`.
