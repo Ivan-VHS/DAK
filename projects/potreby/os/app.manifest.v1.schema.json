@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/os/app.manifest.v1.schema.json",
-  "title": "Duck Game Module Manifest v1",
+  "title": "DAK Game Module Manifest v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "version", "app_id", "display_name", "module", "install", "capabilities", "file_associations", "updates", "scheduling"],
   "properties": {
-    "schema": {"const": "duck.game-module-manifest.v1"},
+    "schema": {"const": "dak.game-module-manifest.v1"},
     "version": {"const": 1},
     "app_id": {"const": "org.ivanhvs.potreby"},
     "display_name": {"const": "Potreby"},
