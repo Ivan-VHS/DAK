@@ -16,7 +16,10 @@
     --anthem-text: #FFFFFF;
     --anthem-secondary: #E5E5E5;
     --anthem-muted: #A6A6A6;
-    --anthem-brand: #FFD700;\n    --anthem-brand-strong: #FFE6A3;\n    --anthem-on-brand: #080808;\n    --anthem-red: var(--anthem-brand);
+    --anthem-brand: #FFD700;
+    --anthem-brand-strong: #FFE6A3;
+    --anthem-on-brand: #080808;
+    --anthem-red: var(--anthem-brand);
     --anthem-red-strong: var(--anthem-brand-strong);
     --anthem-olive: #4DBA83;
     --anthem-amber: var(--anthem-brand-strong);
@@ -53,7 +56,10 @@
     --anthem-text: #050505;
     --anthem-secondary: #282828;
     --anthem-muted: #666666;
-    --anthem-brand: #9A7600;\n    --anthem-brand-strong: #745900;\n    --anthem-on-brand: #FFFFFF;\n    --anthem-red: var(--anthem-brand);
+    --anthem-brand: #9A7600;
+    --anthem-brand-strong: #745900;
+    --anthem-on-brand: #FFFFFF;
+    --anthem-red: var(--anthem-brand);
     --anthem-red-strong: var(--anthem-brand-strong);
     --anthem-olive: #39704E;
     --anthem-amber: var(--anthem-brand-strong);
