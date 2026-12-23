@@ -41,6 +41,27 @@ class IPhoneCompatibilityTests(unittest.TestCase):
                 self.assertEqual(result["installer_decision"], "companion-only")
                 self.assertFalse(result["dual_boot_eligible"])
 
+    def test_model_coverage_includes_legacy_and_current_families(self):
+        models = {
+            model
+            for profile in self.registry["profiles"]
+            for model in profile["model_families"]
+        }
+        for model in (
+            "iPhone (1st generation)",
+            "iPhone 4",
+            "iPhone 4S",
+            "iPhone 7",
+            "iPhone XS",
+            "iPhone 11",
+            "iPhone 16e",
+            "iPhone 17e",
+            "iPhone Air",
+            "iPhone Duo",
+        ):
+            with self.subTest(model=model):
+                self.assertIn(model, models)
+
     def test_registry_never_claims_a_persistent_iphone_boot_menu(self):
         self.assertFalse(self.registry["policy"]["persistent_boot_selector_verified"])
         for method in self.registry["boot_methods"]:
