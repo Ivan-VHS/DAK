@@ -120,7 +120,11 @@
   document.querySelectorAll(".system-choice").forEach(button => {
     button.addEventListener("click", () => {
       selectedOs = button.dataset.os;
-      document.querySelectorAll(".system-choice").forEach(item => item.classList.toggle("selected", item === button));
+      document.querySelectorAll(".system-choice").forEach(item => {
+        const active = item === button;
+        item.classList.toggle("selected", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
       updateInstallGate();
     });
   });
