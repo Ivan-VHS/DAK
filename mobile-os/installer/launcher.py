@@ -8,6 +8,12 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from bundle import BundleError, BundleInfo, verify_bundle
+from download_manager import (
+    DownloadError as ReleaseDownloadError,
+    ReleaseAsset,
+    download_asset,
+    load_release_catalog,
+)
 from platform_tools import (
     DeviceError,
     DeviceInfo,
@@ -84,6 +90,7 @@ class AnthemInstaller(tk.Tk):
         tools_row = ttk.Frame(outer)
         tools_row.pack(fill="x", pady=(0, 14))
         ttk.Button(tools_row, text="REFRESH DEVICES", command=self.refresh_devices).pack(side="left")
+        ttk.Button(tools_row, text="DOWNLOAD DAK / ANTHEM", command=self.open_download_center).pack(side="left", padx=(8, 0))
         ttk.Button(tools_row, text="OPEN SIGNED BUNDLE", command=self.choose_bundle).pack(side="left", padx=(8, 0))
         ttk.Button(tools_row, text="ENTER FASTBOOT", command=self.enter_fastboot).pack(side="left", padx=(8, 0))
         self.tool_state = ttk.Label(tools_row, text=self._tool_summary(), style="Muted.TLabel")
@@ -128,6 +135,205 @@ class AnthemInstaller(tk.Tk):
         self.status = tk.StringVar(value="Ready. Connect an Android phone with USB debugging enabled.")
         status_bar = tk.Label(outer, textvariable=self.status, bg="#151618", fg=MUTED, anchor="w", padx=10, pady=8, font=("Consolas", 9))
         status_bar.pack(fill="x", pady=(12, 0))
+
+
+    def open_download_center(self) -> None:
+        window = tk.Toplevel(self)
+        window.title("DAK · RELEASE DOWNLOADS")
+        window.geometry("880x480")
+        window.minsize(680, 360)
+        window.configure(bg=BG)
+        self._download_window = window
+        self._download_assets: list[ReleaseAsset] = []
+
+        ttk.Label(
+            window,
+            text="OFFICIAL DAK RELEASES",
+            style="Title.TLabel",
+            font=("Segoe UI Semibold", 18, "bold"),
+        ).pack(anchor="w", padx=20, pady=(18, 4))
+        ttk.Label(
+            window,
+            text="Downloads only · SHA-256 verified · no disk or phone writes",
+            style="Muted.TLabel",
+        ).pack(anchor="w", padx=20, pady=(0, 12))
+
+        frame = ttk.Frame(window, style="Panel.TFrame", padding=10)
+        frame.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        tree = ttk.Treeview(
+            frame,
+            columns=("kind", "release", "size", "status"),
+            show="headings",
+            selectmode="browse",
+        )
+        tree.heading("kind", text="PRODUCT")
+        tree.heading("release", text="RELEASE")
+        tree.heading("size", text="SIZE")
+        tree.heading("status", text="CHANNEL")
+        tree.column("kind", width=190, stretch=False)
+        tree.column("release", width=300)
+        tree.column("size", width=110, anchor="e", stretch=False)
+        tree.column("status", width=130, stretch=False)
+        tree.pack(fill="both", expand=True)
+        self._download_tree = tree
+
+        self._download_status = tk.StringVar(
+            value="Reading the official GitHub Releases catalog…"
+        )
+        tk.Label(
+            window,
+            textvariable=self._download_status,
+            bg=BG,
+            fg=MUTED,
+            anchor="w",
+            justify="left",
+            wraplength=820,
+            padx=20,
+            pady=6,
+            font=("Consolas", 9),
+        ).pack(fill="x")
+
+        actions = ttk.Frame(window, padding=(20, 8, 20, 16))
+        actions.pack(fill="x")
+        ttk.Button(
+            actions,
+            text="REFRESH",
+            command=self._refresh_release_catalog,
+        ).pack(side="left")
+        self._download_button = ttk.Button(
+            actions,
+            text="DOWNLOAD SELECTED",
+            style="Accent.TButton",
+            command=self._download_selected_release,
+            state="disabled",
+        )
+        self._download_button.pack(side="right")
+        tree.bind("<<TreeviewSelect>>", self._on_release_selected)
+        self._refresh_release_catalog()
+
+    def _refresh_release_catalog(self) -> None:
+        if not hasattr(self, "_download_window") or not self._download_window.winfo_exists():
+            return
+        self._download_button.configure(state="disabled")
+        self._download_status.set("Reading the official GitHub Releases catalog…")
+
+        def worker() -> None:
+            try:
+                assets = load_release_catalog()
+            except ReleaseDownloadError as exc:
+                self.after(0, lambda: self._download_catalog_failed(str(exc)))
+                return
+            self.after(0, lambda: self._show_release_catalog(assets))
+
+        threading.Thread(
+            target=worker,
+            daemon=True,
+            name="dak-release-catalog",
+        ).start()
+
+    def _download_catalog_failed(self, reason: str) -> None:
+        self._download_assets = []
+        self._download_tree.delete(*self._download_tree.get_children())
+        self._download_status.set(f"Release catalog unavailable: {reason}")
+
+    def _show_release_catalog(self, assets: list[ReleaseAsset]) -> None:
+        self._download_assets = assets
+        self._download_tree.delete(*self._download_tree.get_children())
+        for index, asset in enumerate(assets):
+            size_mib = asset.size / (1024 * 1024)
+            status = "ARCHIVAL" if asset.archival else "LATEST"
+            label = (
+                "DAK desktop image" if asset.kind == "dak-desktop-image"
+                else "DAK ANTHEM Android bundle"
+            )
+            self._download_tree.insert(
+                "",
+                "end",
+                iid=str(index),
+                values=(
+                    label,
+                    asset.release_name,
+                    f"{size_mib:.1f} MiB",
+                    status,
+                ),
+            )
+        if not assets:
+            self._download_status.set(
+                "No downloadable DAK images are attached to published releases yet."
+            )
+        else:
+            archival_count = sum(1 for asset in assets if asset.archival)
+            self._download_status.set(
+                f"Found {len(assets)} asset(s). "
+                f"{archival_count} belong to older releases and require a separate confirmation."
+            )
+        self._download_button.configure(state="disabled")
+
+    def _on_release_selected(self, _event: object) -> None:
+        selected = self._download_tree.selection()
+        self._download_button.configure(
+            state="normal" if selected else "disabled"
+        )
+
+    def _download_selected_release(self) -> None:
+        selected = self._download_tree.selection()
+        if not selected:
+            return
+        try:
+            asset = self._download_assets[int(selected[0])]
+        except (IndexError, ValueError):
+            self._download_status.set("Selection changed. Refresh the release catalog.")
+            return
+
+        allow_archival = False
+        if asset.archival:
+            allow_archival = messagebox.askyesno(
+                "Older release asset",
+                f"{asset.name} belongs to older release {asset.tag_name}, not the newest published release.\n\n"
+                "Download this archival preview anyway? It is not presented as a current installer.",
+                icon="warning",
+                parent=self._download_window,
+            )
+            if not allow_archival:
+                return
+
+        destination = filedialog.askdirectory(
+            title="Choose a folder for the verified DAK download",
+            parent=self._download_window,
+        )
+        if not destination:
+            return
+
+        self._download_button.configure(state="disabled")
+        self._download_status.set(f"Downloading and verifying {asset.name}…")
+
+        def worker() -> None:
+            try:
+                saved = download_asset(
+                    asset,
+                    destination,
+                    allow_archival=allow_archival,
+                )
+            except ReleaseDownloadError as exc:
+                self.after(0, lambda: self._release_download_failed(str(exc)))
+            else:
+                self.after(0, lambda: self._release_download_succeeded(saved))
+
+        threading.Thread(
+            target=worker,
+            daemon=True,
+            name="dak-release-download",
+        ).start()
+
+    def _release_download_failed(self, reason: str) -> None:
+        self._download_status.set(f"Download rejected: {reason}")
+        self._download_button.configure(state="normal")
+
+    def _release_download_succeeded(self, saved: Path) -> None:
+        self._download_status.set(
+            f"Verified SHA-256 and saved {saved}. No disk or phone was modified."
+        )
+        self._download_button.configure(state="normal")
 
     def _tool_summary(self) -> str:
         adb_text = "ADB OK" if self.adb else "ADB MISSING"
