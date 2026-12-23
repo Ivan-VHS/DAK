@@ -38,4 +38,4 @@ This check parses and type-checks the complete import closure without executing 
 
 ## Merge dependency
 
-This DAK manifest depends on [Potreby offline-policy PR #880](https://github.com/Ivan-VHS/DAK/pull/880) and [Reaper PR #1126](https://github.com/Ivan-VHS/Reaper/pull/1126), which introduces `reaper project check`. Keep this PR in Draft until that command is merged and the project check is run against the DAK policy sources.
+This DAK manifest depends on [Potreby offline-policy PR #880](https://github.com/Ivan-VHS/DAK/pull/880), [Training Lab policy PR #885](https://github.com/Ivan-VHS/DAK/pull/885), and [Reaper PR #1126](https://github.com/Ivan-VHS/Reaper/pull/1126), which introduces `reaper project check`. Keep this PR in Draft until that command is merged and the project check is run against the DAK policy sources.
