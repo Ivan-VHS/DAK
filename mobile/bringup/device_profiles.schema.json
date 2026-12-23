@@ -70,5 +70,11 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "supported" } } },
+      "then": { "properties": { "manifest_public_key_sha256": { "type": "string" } } }
+    }
+  ]
 }
