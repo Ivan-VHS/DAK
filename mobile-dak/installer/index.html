@@ -81,12 +81,13 @@
         <div class="page-heading"><div class="eyebrow"><span class="yellow-dot"></span> STEP 01 / HARDWARE</div><h1>Device profile</h1><p>Record the identity of the phone you intend to prepare. This form stays in this browser and does not scan or modify the device.</p></div>
         <div class="two-column">
           <form class="panel form-panel" id="device-form">
-            <div class="panel-heading"><div><small>DEVICE IDENTITY</small><h2>Target phone</h2></div><span class="panel-index">01—04</span></div>
+            <div class="panel-heading"><div><small>DEVICE IDENTITY</small><h2>Target phone</h2></div><span class="panel-index">01—05</span></div>
             <label>Manufacturer<input id="manufacturer" name="manufacturer" autocomplete="organization" placeholder="e.g. Google, Samsung, Xiaomi" maxlength="80"></label>
             <label>Exact model<input id="model" name="model" placeholder="Model as printed in device settings" maxlength="100"></label>
             <label>Device codename<input id="codename" name="codename" placeholder="Exact platform codename" maxlength="80"></label>
+            <label>SoC / platform<input id="soc" name="soc" placeholder="Exact chipset / platform family" maxlength="100"></label>
             <div class="form-row">
-              <label>Android / firmware version<input id="firmware" name="firmware" placeholder="e.g. Android 15 / build ID" maxlength="100"></label>
+              <label>Vendor firmware baseline<input id="firmware" name="firmware" placeholder="Exact vendor build / firmware ID" maxlength="100"></label>
               <label>Bootloader state<select id="bootloader" name="bootloader"><option value="unknown">Unknown</option><option value="locked">Locked</option><option value="unlocked">Unlocked</option></select></label>
             </div>
             <div class="form-foot"><span>LOCAL PROFILE ONLY</span><button class="button button-primary" type="submit">Check profile <span>→</span></button></div>
