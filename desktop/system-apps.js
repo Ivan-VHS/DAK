@@ -122,12 +122,12 @@ function createOverlay(app) {
   overlay.innerHTML = `
     <section class="mora-system-window" role="dialog" aria-modal="true" aria-labelledby="mora-system-title">
       <header class="mora-system-head">
-        <div class="mora-system-brand"><span class="mora-system-mark">D</span><span>DAK <i>/</i> MORA <small>SYSTEM APPLICATIONS</small></span></div>
+        <div class="mora-system-brand"><span class="mora-system-mark">D</span><span>Duck <i>/</i> MORA <small>SYSTEM APPLICATIONS</small></span></div>
         <div class="mora-system-app-heading"><span class="mora-system-kicker">${escapeHTML(app.category)} · LOCAL HOST PANEL</span><h1 id="mora-system-title">${escapeHTML(app.name)}</h1><p>${escapeHTML(app.description)}</p></div>
         <button class="mora-system-close" type="button" data-system-close aria-label="Закрыть приложение">×</button>
       </header>
       <div class="mora-system-content" id="mora-system-content"></div>
-      <footer class="mora-system-foot"><span>DAK · MORA</span><span>Пользовательская панель · без привилегий ядра</span></footer>
+      <footer class="mora-system-foot"><span>Duck · MORA</span><span>Пользовательская панель · без привилегий ядра</span></footer>
     </section>`;
   document.body.append(overlay);
   overlay.addEventListener("click", (event) => {
@@ -181,14 +181,14 @@ function renderStore(target) {
   const apps = registryState.ready ? registryState.apps : SYSTEM_APPS;
   const requests = new Set(readJSON(REQUEST_KEY, []).filter((id) => SYSTEM_APP_IDS.includes(id)));
   target.innerHTML = `
-    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">APP DIRECTORY / 01</span><h2>Каталог приложений</h2><p>Локальные адаптеры Mora и системные панели DAK.</p></div><span class="mora-system-status">${registryState.ready ? "РЕЕСТР ПРОЧИТАН" : "ЛОКАЛЬНЫЙ РЕЖИМ"}</span></div>
+    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">APP DIRECTORY / 01</span><h2>Каталог приложений</h2><p>Локальные адаптеры Mora и системные панели Duck.</p></div><span class="mora-system-status">${registryState.ready ? "РЕЕСТР ПРОЧИТАН" : "ЛОКАЛЬНЫЙ РЕЖИМ"}</span></div>
     ${registryState.error ? '<div class="mora-system-notice warning"><strong>Реестр недоступен</strong><span>' + escapeHTML(registryState.error) + '</span></div>' : ""}
     <div class="mora-system-app-grid">${apps.map((app) => {
       const definition = APP_BY_ID.get(app.id);
       const queued = requests.has(app.id);
       return `<article class="mora-system-app-card">
         <div class="mora-system-app-icon">${escapeHTML(definition?.icon || "◇")}</div>
-        <div class="mora-system-app-copy"><span>${escapeHTML(app.category || definition?.category || "DAK")}</span><h3>${escapeHTML(app.name)}</h3><p>${escapeHTML(app.description || definition?.description || "")}</p></div>
+        <div class="mora-system-app-copy"><span>${escapeHTML(app.category || definition?.category || "Duck")}</span><h3>${escapeHTML(app.name)}</h3><p>${escapeHTML(app.description || definition?.description || "")}</p></div>
         <div class="mora-system-app-actions"><span class="mora-system-chip">${app.canonical_id ? "КАНОНИЧЕСКОЕ ПРИЛОЖЕНИЕ" : "BROWSER PANEL"}</span><button type="button" class="mora-system-button secondary" data-request="${escapeHTML(app.id)}" ${queued ? "disabled" : ""}>${queued ? "В очереди" : "Запросить подключение"}</button></div>
       </article>`;
     }).join("")}</div>
@@ -210,7 +210,7 @@ function renderTerminal(target) {
     <div class="mora-system-toolbar"><div><span class="mora-system-kicker">REAPER / COMMAND PALETTE</span><h2>Командная строка Mora</h2><p>Только разрешённые команды интерфейса. Произвольное выполнение отключено.</p></div><span class="mora-system-status">ALLOW-LIST</span></div>
     <section class="mora-terminal">
       <div class="mora-terminal-bar"><span></span><span></span><span></span><b>mora://user-session</b></div>
-      <div class="mora-terminal-output" id="mora-terminal-output"><p>DAK Reaper Terminal · browser command surface</p><p>Введите <b>help</b> для списка безопасных команд.</p></div>
+      <div class="mora-terminal-output" id="mora-terminal-output"><p>Duck Reaper Terminal · browser command surface</p><p>Введите <b>help</b> для списка безопасных команд.</p></div>
       <form class="mora-terminal-form" id="mora-terminal-form"><label for="mora-terminal-input">mora $</label><input id="mora-terminal-input" autocomplete="off" spellcheck="false" maxlength="240" aria-label="Команда"><button class="mora-system-button" type="submit">Выполнить</button></form>
     </section>
     <div class="mora-system-footer-note">Команды не запускают Bash, PowerShell, cmd.exe, процессы или интерпретатор Reaper. Терминал управляет только панелями этого интерфейса.</div>`;
@@ -248,7 +248,7 @@ function renderWorkspaces(target) {
           <span class="mora-workspace-orbit">${item.id === state.activeId ? "●" : "○"}</span><h3>${escapeHTML(item.name)}</h3><small>Создано ${new Date(item.createdAt).toLocaleDateString("ru-RU")}</small>
           <div><button class="mora-system-button secondary" type="button" data-switch="${item.id}" ${item.id === state.activeId ? "disabled" : ""}>${item.id === state.activeId ? "Активно" : "Переключить"}</button><button class="mora-system-icon-button" type="button" data-remove="${item.id}" aria-label="Удалить ${escapeHTML(item.name)}" ${state.workspaces.length === 1 ? "disabled" : ""}>×</button></div>
         </article>`).join("")}</div>
-      <form class="mora-system-inline-form" id="mora-workspace-create"><label for="mora-workspace-name">Новое пространство</label><input id="mora-workspace-name" name="name" maxlength="48" required placeholder="Например, Разработка DAK"><button class="mora-system-button" type="submit" ${state.workspaces.length >= 20 ? "disabled" : ""}>Создать</button></form>
+      <form class="mora-system-inline-form" id="mora-workspace-create"><label for="mora-workspace-name">Новое пространство</label><input id="mora-workspace-name" name="name" maxlength="48" required placeholder="Например, Разработка Duck"><button class="mora-system-button" type="submit" ${state.workspaces.length >= 20 ? "disabled" : ""}>Создать</button></form>
       <div class="mora-system-footer-note">Сохраняются только названия, идентификаторы и активный выбор. Окна и процессы между профилями не изолируются.</div>`;
     target.querySelectorAll("[data-switch]").forEach((button) => button.addEventListener("click", () => {
       state = { ...state, activeId: button.dataset.switch };
