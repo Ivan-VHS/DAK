@@ -23,8 +23,8 @@ jobs:
         run: |
           node --check mobile-dak/app.js
           node --check mobile-dak/scripts/verify-mobile-catalog.mjs
-      - run: node --test mobile-dak/bridge/anthem-host.test.mjs
-      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - run: node --test mobile-dak/bridge/anthem-host.test.mjs\n      - name: Verify iPhone installation contract\n        run: node --test mobile-dak/tests/ios-install-contract.test.mjs
+      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/adapter.v1.json','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
 
   native-core:
