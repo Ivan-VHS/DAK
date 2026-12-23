@@ -10,6 +10,8 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -126,7 +128,7 @@ def validate_profile(profile: Any) -> dict[str, Any]:
         raise BringupError("profile_must_be_object")
     _expect_keys(
         profile,
-        {"id", "status", "device", "boot", "partitions"},
+        {"id", "status", "device", "boot", "partitions", "manifest_public_key_sha256"},
         label="profile",
     )
     profile_id = _text(profile["id"], "profile.id")
@@ -135,6 +137,14 @@ def validate_profile(profile: Any) -> dict[str, Any]:
     status = _text(profile["status"], "profile.status")
     if status not in {"supported", "test-only"}:
         raise BringupError("profile_status_must_be_supported_or_test_only")
+    key_fingerprint = profile["manifest_public_key_sha256"]
+    if status == "supported":
+        if not isinstance(key_fingerprint, str) or not SHA256_RE.fullmatch(key_fingerprint):
+            raise BringupError("supported_profile_requires_pinned_manifest_public_key_sha256")
+    elif key_fingerprint is not None and (
+        not isinstance(key_fingerprint, str) or not SHA256_RE.fullmatch(key_fingerprint)
+    ):
+        raise BringupError("profile_manifest_public_key_fingerprint_invalid")
 
     device = _validate_device_identity(profile["device"], "profile.device")
     boot = profile["boot"]
@@ -172,6 +182,7 @@ def validate_profile(profile: Any) -> dict[str, Any]:
     return {
         "id": profile_id,
         "status": status,
+        "manifest_public_key_sha256": key_fingerprint,
         "device": device,
         "boot": {
             "requires_unlocked": boot["requires_unlocked"],
@@ -244,11 +255,70 @@ def _resolve_bundle_image(root: Path, relative_name: str) -> Path:
     return resolved
 
 
-def validate_bundle(manifest_path: Path, profile: dict[str, Any]) -> dict[str, Any]:
+def verify_manifest_signature(
+    manifest_path: Path,
+    profile: dict[str, Any],
+    public_key_path: Path | None,
+    signature_path: Path | None,
+) -> bool:
+    """Verify an Ed25519 detached signature using a profile-pinned PEM public key."""
+    if public_key_path is None and signature_path is None and profile["status"] == "test-only":
+        return False
+    if public_key_path is None or signature_path is None:
+        raise BringupError("manifest_signature_and_public_key_required")
+    fingerprint = profile["manifest_public_key_sha256"]
+    if not isinstance(fingerprint, str) or not SHA256_RE.fullmatch(fingerprint):
+        raise BringupError("profile_has_no_pinned_manifest_public_key")
+
+    if public_key_path.is_symlink() or signature_path.is_symlink():
+        raise BringupError("manifest_signature_input_symlink_forbidden")
+    try:
+        public_key = public_key_path.resolve(strict=True)
+        signature = signature_path.resolve(strict=True)
+    except OSError as exc:
+        raise BringupError("manifest_signature_input_missing") from exc
+    if not public_key.is_file() or not signature.is_file():
+        raise BringupError("manifest_signature_inputs_must_be_regular_files")
+    if _sha256_file(public_key) != fingerprint:
+        raise BringupError("manifest_public_key_fingerprint_mismatch")
+
+    openssl = shutil.which("openssl")
+    if openssl is None:
+        raise BringupError("openssl_required_for_signed_production_manifest")
+    try:
+        result = subprocess.run(
+            [
+                openssl, "pkeyutl", "-verify", "-pubin",
+                "-inkey", str(public_key), "-rawin",
+                "-in", str(manifest_path), "-sigfile", str(signature),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise BringupError("manifest_signature_verification_timeout") from exc
+    except OSError as exc:
+        raise BringupError("manifest_signature_verification_unavailable") from exc
+    if result.returncode != 0:
+        raise BringupError("manifest_signature_invalid")
+    return True
+
+
+def validate_bundle(
+    manifest_path: Path,
+    profile: dict[str, Any],
+    public_key_path: Path | None = None,
+    signature_path: Path | None = None,
+) -> dict[str, Any]:
     try:
         manifest_real = manifest_path.resolve(strict=True)
     except OSError as exc:
         raise BringupError("manifest_missing") from exc
+    signature_verified = verify_manifest_signature(
+        manifest_real, profile, public_key_path, signature_path
+    )
     manifest = load_json_object(manifest_real)
     _expect_keys(
         manifest,
@@ -332,6 +402,7 @@ def validate_bundle(manifest_path: Path, profile: dict[str, Any]) -> dict[str, A
         "build_id": build_id,
         "target_profile_id": profile["id"],
         "profile_status": profile["status"],
+        "manifest_signature_verified": signature_verified,
         "rollback_index": rollback_index,
         "manifest_sha256": _sha256_file(manifest_real),
         "images": verified,
@@ -457,6 +528,8 @@ def build_parser() -> argparse.ArgumentParser:
         command_parser.add_argument("--manifest", required=True, type=Path)
         command_parser.add_argument("--profiles", type=Path, default=default_profiles)
         command_parser.add_argument("--allow-test-profile", action="store_true")
+        command_parser.add_argument("--public-key", type=Path, help="pinned Ed25519 PEM public key")
+        command_parser.add_argument("--signature", type=Path, help="detached Ed25519 manifest signature")
 
     validate_parser = commands.add_parser("validate", help="verify manifest, target profile and image hashes")
     add_common(validate_parser)
@@ -474,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
         manifest_preview = load_json_object(args.manifest)
         target_profile_id = _text(manifest_preview.get("target_profile_id"), "manifest.target_profile_id")
         profile = load_profile(args.profiles, target_profile_id, args.allow_test_profile)
-        bundle = validate_bundle(args.manifest, profile)
+        bundle = validate_bundle(args.manifest, profile, args.public_key, args.signature)
 
         if args.command == "validate":
             result = {"status": "verified", "bundle": bundle}
