@@ -1,0 +1,614 @@
+{
+  "schema": "potreby.fighter-presentation.v1",
+  "version": 1,
+  "product": "Potreby",
+  "engine_stack": "HopeYouRise",
+  "authority": {
+    "presentation_only": true,
+    "combat_state_authority": "projects/potreby/data/fighters.v1.json",
+    "simulation_rate_hz": 60,
+    "visual_animation_must_not_change_combat_state": true,
+    "hitboxes_and_hurtboxes_are_separate_data": true,
+    "preserve_existing_fighter_ids": true
+  },
+  "reference_mapping": {
+    "source": "User-supplied 15-character concept roster image in this conversation",
+    "mapping_rule": "visual reference aliases are art-direction handles only; never replace canonical gameplay IDs or display names",
+    "order": "row-major, left-to-right, top-to-bottom"
+  },
+  "atlas_spec": {
+    "frame_width_px": 128,
+    "frame_height_px": 128,
+    "atlas_page_width_px": 1024,
+    "atlas_page_height_px": 1024,
+    "columns": 8,
+    "rows": 8,
+    "frames_per_page": 64,
+    "pages_per_fighter": 2,
+    "alpha": "straight_rgba8",
+    "transparent_background_required": true,
+    "pivot": "feet_center",
+    "padding_min_px": 2,
+    "padding_max_px": 4,
+    "palette_colors_min": 16,
+    "palette_colors_max": 32,
+    "sampler": "nearest",
+    "source_orientation": "faces_right; mirror_for_player_two",
+    "logic_rate_hz": 60,
+    "key_pose_sets": {
+      "idle": 6,
+      "walk": 8,
+      "punch_light": 6,
+      "punch_heavy": 8,
+      "kick_light": 6,
+      "kick_heavy": 8,
+      "block": 4,
+      "hit_light": 4,
+      "hit_heavy": 6,
+      "fall": 8,
+      "get_up": 6,
+      "special": 12,
+      "win": 8,
+      "lose": 6,
+      "taunt": 8
+    },
+    "frames_per_fighter": 104,
+    "total_frames_for_roster": 1560
+  },
+  "anatomy_rules": [
+    "Keep one stable per-character body rig across all states: head, neck, shoulder, elbow, wrist, pelvis, knee, ankle and foot landmarks must remain connected.",
+    "Human fighters use a readable 6.5–7.5-head stylized proportion range; preserve each fighter's own build rather than forcing one generic body shape.",
+    "R-01 uses a humanoid mechanical rig; segment lengths, hinge centers and armor plates remain stable across every pose.",
+    "Grounded poses keep a consistent feet_center pivot and plausible center of mass; airborne and knockdown poses may leave the floor only when the action requires it.",
+    "Punches and kicks follow a visible kinetic chain: foot pressure, hip rotation, torso rotation, shoulder/elbow or hip/knee extension, then recovery.",
+    "Do not duplicate, omit, fuse or stretch limbs, hands, feet or joints; preserve left/right limb identity and clear overlap ordering.",
+    "Costume, hair, hood, coat tails, belts, goggles and equipment are secondary layers attached to stable body landmarks.",
+    "Hitboxes, hurtboxes and pushboxes are authored as independent gameplay geometry; never infer them from transparent padding or VFX.",
+    "Separate character pixels and VFX layers; effects must not obscure contact points, silhouettes or active/recovery timing.",
+    "Reject checkerboard pixels, matte fringes, alpha halos, resampling blur, UV bleed, palette contamination and frame-to-frame anchor jitter."
+  ],
+  "animation": {
+    "fps_logic": 60,
+    "loops": [
+      "idle",
+      "walk"
+    ],
+    "clips": [
+      {
+        "id": "idle",
+        "loop": true,
+        "frames": 6
+      },
+      {
+        "id": "walk",
+        "loop": true,
+        "frames": 8
+      },
+      {
+        "id": "punch_light",
+        "loop": false,
+        "frames": 6
+      },
+      {
+        "id": "punch_heavy",
+        "loop": false,
+        "frames": 8
+      },
+      {
+        "id": "kick_light",
+        "loop": false,
+        "frames": 6
+      },
+      {
+        "id": "kick_heavy",
+        "loop": false,
+        "frames": 8
+      },
+      {
+        "id": "block",
+        "loop": true,
+        "frames": 4
+      },
+      {
+        "id": "hit_light",
+        "loop": false,
+        "frames": 4
+      },
+      {
+        "id": "hit_heavy",
+        "loop": false,
+        "frames": 6
+      },
+      {
+        "id": "fall",
+        "loop": false,
+        "frames": 8
+      },
+      {
+        "id": "get_up",
+        "loop": false,
+        "frames": 6
+      },
+      {
+        "id": "special",
+        "loop": false,
+        "frames": 12
+      },
+      {
+        "id": "win",
+        "loop": false,
+        "frames": 8
+      },
+      {
+        "id": "lose",
+        "loop": false,
+        "frames": 6
+      },
+      {
+        "id": "taunt",
+        "loop": false,
+        "frames": 8
+      }
+    ],
+    "synchronization": "clip events are presentation markers only; combat startup/active/recovery remains authoritative in fighter combat data",
+    "frame_event_markers": [
+      "anticipation",
+      "active_contact",
+      "impact",
+      "follow_through",
+      "recovery"
+    ]
+  },
+  "fighters": [
+    {
+      "id": "ivan",
+      "name": "Ivan",
+      "reference_alias": "SAMBO",
+      "palette": {
+        "primary": "#214D83",
+        "secondary": "#F0F0E8",
+        "accent": "#D83E43",
+        "shadow": "#17243C",
+        "fx": "#43A7FF"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "compact athletic sambo striker",
+        "head_units": 7,
+        "stance": "low sambo base; hips square; elbows tucked"
+      },
+      "attacks": {
+        "light": "short jab into straight cross",
+        "heavy": "loaded body hook with planted rear foot",
+        "kick": "low push kick used to check approach"
+      },
+      "special": {
+        "name": "Sambo Break",
+        "style": "clinch entry, shoulder turn and controlled throw",
+        "vfx": "#43A7FF",
+        "shape": "short blue impact arc with red motion streak"
+      },
+      "motion": "weight transfers through the rear foot, hip rotation leads the shoulder and fist; jacket belt follows with a delayed two-frame secondary motion"
+    },
+    {
+      "id": "mora",
+      "name": "Mora",
+      "reference_alias": "UTKA",
+      "palette": {
+        "primary": "#D5A51F",
+        "secondary": "#24242C",
+        "accent": "#F1D37B",
+        "shadow": "#4A3416",
+        "fx": "#FFC83D"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "lean athletic agile striker",
+        "head_units": 7.25,
+        "stance": "forward-ready stance; knees flexed; lead hand probing"
+      },
+      "attacks": {
+        "light": "quick palm jab and retracting backfist",
+        "heavy": "step-through cross with clear hip drive",
+        "kick": "high crescent kick with controlled recoil"
+      },
+      "special": {
+        "name": "Gold Step",
+        "style": "feinting dash into a rising crescent kick",
+        "vfx": "#FFC83D",
+        "shape": "thin golden crescent and two restrained afterimages"
+      },
+      "motion": "curly hair, beret and jacket tails trail the torso turn; pelvis stays level during footwork and planted foot remains grounded"
+    },
+    {
+      "id": "kurt",
+      "name": "Kurt",
+      "reference_alias": "KLOZ",
+      "palette": {
+        "primary": "#774B38",
+        "secondary": "#E9E0D5",
+        "accent": "#9D3441",
+        "shadow": "#30242A",
+        "fx": "#FF8753"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "slim technical counter striker",
+        "head_units": 7,
+        "stance": "upright compact guard; chin tucked; narrow base"
+      },
+      "attacks": {
+        "light": "fast straight-line jab",
+        "heavy": "short elbow counter from a tight shell",
+        "kick": "front snap kick aimed to interrupt"
+      },
+      "special": {
+        "name": "Precision Overload",
+        "style": "parry, pivot and three-hit straight-line counter",
+        "vfx": "#FF8753",
+        "shape": "copper angular shock lines, no oversized explosion"
+      },
+      "motion": "glasses, tie and vest remain attached to stable landmarks; forearm path stays aligned with shoulder and elbow through every strike"
+    },
+    {
+      "id": "vita",
+      "name": "Vita",
+      "reference_alias": "ILLIDIA",
+      "palette": {
+        "primary": "#18559A",
+        "secondary": "#F4F4F0",
+        "accent": "#5AB4E8",
+        "shadow": "#172B4A",
+        "fx": "#26C3FF"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "compact agile technical fighter",
+        "head_units": 7,
+        "stance": "balanced open guard; light front foot; elbows aligned"
+      },
+      "attacks": {
+        "light": "double palm check into straight punch",
+        "heavy": "spinning backfist with visible planted pivot",
+        "kick": "fast rising side kick"
+      },
+      "special": {
+        "name": "Blue Comet",
+        "style": "step-in aerial kick finishing with a compact energy wave",
+        "vfx": "#26C3FF",
+        "shape": "blue comet arc with a narrow cyan core"
+      },
+      "motion": "blue bob and skirt panels follow rotation without changing head, torso or limb proportions; aerial frames keep a readable center of mass"
+    },
+    {
+      "id": "r01",
+      "name": "R-01",
+      "reference_alias": "HELLDUCK",
+      "palette": {
+        "primary": "#8A8175",
+        "secondary": "#C8BBA5",
+        "accent": "#E0A92E",
+        "shadow": "#3B3635",
+        "fx": "#FFB52E"
+      },
+      "body": {
+        "rig": "humanoid_mechanical",
+        "build": "broad industrial biped with articulated joints",
+        "head_units": 7,
+        "stance": "wide stable base; knees mechanically flexed; forearms guard torso"
+      },
+      "attacks": {
+        "light": "servo piston jab",
+        "heavy": "two-stage hydraulic hammer fist",
+        "kick": "short powered front kick with recoil"
+      },
+      "special": {
+        "name": "Overdrive Cannon",
+        "style": "braced forearm piston burst followed by a forward recoil step",
+        "vfx": "#FFB52E",
+        "shape": "amber pressure cone, sparks and a short exhaust flare"
+      },
+      "motion": "mechanical limb lengths and joint pivots stay invariant; recoil travels through hips and feet, not by stretching the torso"
+    },
+    {
+      "id": "blop",
+      "name": "Blop",
+      "reference_alias": "BLOB",
+      "palette": {
+        "primary": "#E9A51D",
+        "secondary": "#272C32",
+        "accent": "#FFE06A",
+        "shadow": "#633A19",
+        "fx": "#FF6A24"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "heavy muscular heavyweight",
+        "head_units": 6.75,
+        "stance": "wide low stance; chest forward; weight centered over both feet"
+      },
+      "attacks": {
+        "light": "heavy short-range body jab",
+        "heavy": "double-fist body smash",
+        "kick": "low crushing front kick"
+      },
+      "special": {
+        "name": "Groundbreaker Slam",
+        "style": "short charge into a two-fist ground impact",
+        "vfx": "#FF6A24",
+        "shape": "orange ground ring, dust burst and compact debris"
+      },
+      "motion": "large mass accelerates and decelerates with visible anticipation and follow-through; shoulders do not detach from torso and feet keep believable load support"
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow",
+      "reference_alias": "REAPER",
+      "palette": {
+        "primary": "#4B2C76",
+        "secondary": "#171721",
+        "accent": "#9E65E8",
+        "shadow": "#0E0D16",
+        "fx": "#B94BFF"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "lean hooded rushdown fighter",
+        "head_units": 7.25,
+        "stance": "deep crouched stance; narrow profile; lead shoulder forward"
+      },
+      "attacks": {
+        "light": "low double palm flurry",
+        "heavy": "rising hook from a crouched dash",
+        "kick": "low sweep into turning heel kick"
+      },
+      "special": {
+        "name": "Void Edge",
+        "style": "low shadow dash followed by a crossing claw-hand strike",
+        "vfx": "#B94BFF",
+        "shape": "violet crescent with a brief dark afterimage"
+      },
+      "motion": "hood and cloth lag behind turns; body stays anatomically human, with a clear shoulder-elbow-wrist chain and stable knee alignment"
+    },
+    {
+      "id": "skech",
+      "name": "Skech",
+      "reference_alias": "NUN",
+      "palette": {
+        "primary": "#343946",
+        "secondary": "#777F8D",
+        "accent": "#C7CDD7",
+        "shadow": "#171A22",
+        "fx": "#AEB9C8"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "tall cloaked counter specialist",
+        "head_units": 7.5,
+        "stance": "closed guard with shoulders angled; weight slightly rearward"
+      },
+      "attacks": {
+        "light": "compact inside parry jab",
+        "heavy": "cross-counter elbow",
+        "kick": "short intercepting knee-to-front-kick sequence"
+      },
+      "special": {
+        "name": "Null Counter",
+        "style": "absorbs an attack in a tight guard and answers with a turning elbow",
+        "vfx": "#AEB9C8",
+        "shape": "white-grey radial snap with fading charcoal fragments"
+      },
+      "motion": "cloak is a secondary layer and never substitutes for limbs; silhouette remains readable in guard, hit and recovery frames"
+    },
+    {
+      "id": "vera",
+      "name": "Vera",
+      "reference_alias": "SAINTSI",
+      "palette": {
+        "primary": "#253C2B",
+        "secondary": "#C59A5A",
+        "accent": "#64B66C",
+        "shadow": "#142019",
+        "fx": "#A5E56B"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "tall balanced precision counter fighter",
+        "head_units": 7.25,
+        "stance": "upright side-on guard; shoulders relaxed; lead hand extended"
+      },
+      "attacks": {
+        "light": "measured straight palm strike",
+        "heavy": "pivoting backfist counter",
+        "kick": "long-line side kick with controlled chamber"
+      },
+      "special": {
+        "name": "Stillwater Reversal",
+        "style": "slips outside the attack, redirects the arm and lands a precise palm strike",
+        "vfx": "#A5E56B",
+        "shape": "green circular ripple with a narrow gold contact flash"
+      },
+      "motion": "long hair and belt move after the torso; shoulders and pelvis counter-rotate naturally during the sidestep"
+    },
+    {
+      "id": "leya",
+      "name": "Leya",
+      "reference_alias": "FRAGILE",
+      "palette": {
+        "primary": "#C89A22",
+        "secondary": "#29242C",
+        "accent": "#D94A79",
+        "shadow": "#4A2F19",
+        "fx": "#FF9B32"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "lean high-tempo female rushdown fighter",
+        "head_units": 7,
+        "stance": "spring-loaded stance; narrow base; hands high"
+      },
+      "attacks": {
+        "light": "rapid alternating straight punches",
+        "heavy": "long step-in cross",
+        "kick": "fast double roundhouse with clear recovery"
+      },
+      "special": {
+        "name": "Amber Tempo",
+        "style": "three-beat dash, body punch and rising spinning kick",
+        "vfx": "#FF9B32",
+        "shape": "amber circular trails with a small rose-colored impact spark"
+      },
+      "motion": "ponytail follows acceleration in a delayed arc; fast frames preserve limb separation and clean foot placement"
+    },
+    {
+      "id": "marta",
+      "name": "Marta",
+      "reference_alias": "LUCI",
+      "palette": {
+        "primary": "#116F7B",
+        "secondary": "#172D37",
+        "accent": "#E35C45",
+        "shadow": "#10242B",
+        "fx": "#28D7DA"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "compact gadget-assisted zone-control fighter",
+        "head_units": 6.9,
+        "stance": "mobile semi-crouch; elbows tucked; compact center of mass"
+      },
+      "attacks": {
+        "light": "quick glove jab with a short-range emitter pulse",
+        "heavy": "two-step forearm strike",
+        "kick": "low checking kick"
+      },
+      "special": {
+        "name": "Spark Net",
+        "style": "deploys a short-range arc trap and immediately follows with a rising strike",
+        "vfx": "#28D7DA",
+        "shape": "cyan lattice arc with red-orange contact sparks"
+      },
+      "motion": "gadget remains fixed to forearm mount; no free-floating device between frames; compact poses retain clear shoulder, elbow and wrist landmarks"
+    },
+    {
+      "id": "nika",
+      "name": "Nika",
+      "reference_alias": "KLIPOT",
+      "palette": {
+        "primary": "#563D91",
+        "secondary": "#20192E",
+        "accent": "#A47BD5",
+        "shadow": "#211832",
+        "fx": "#C76CFF"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "slender evasive striker",
+        "head_units": 7.25,
+        "stance": "angled guard; hips mobile; rear foot ready to pivot"
+      },
+      "attacks": {
+        "light": "open-hand feint into quick jab",
+        "heavy": "turning palm strike",
+        "kick": "spinning hook kick"
+      },
+      "special": {
+        "name": "Violet Slip",
+        "style": "evades along a diagonal and returns with a spinning heel kick",
+        "vfx": "#C76CFF",
+        "shape": "violet spiral ribbon with a clean crescent contact"
+      },
+      "motion": "long hair and split robe panels follow angular change; torso rotation precedes hip and shoulder recovery without limb warping"
+    },
+    {
+      "id": "boris",
+      "name": "Boris",
+      "reference_alias": "TOOLNG",
+      "palette": {
+        "primary": "#E5DED2",
+        "secondary": "#C69D4F",
+        "accent": "#54473E",
+        "shadow": "#302923",
+        "fx": "#E7AE4B"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "very broad heavy tank with thick limbs",
+        "head_units": 6.75,
+        "stance": "wide planted stance; elbows protect ribs; weight low"
+      },
+      "attacks": {
+        "light": "short guarded body punch",
+        "heavy": "loaded shoulder check",
+        "kick": "stamping front kick"
+      },
+      "special": {
+        "name": "Iron Gate",
+        "style": "absorbs pressure behind a forearm guard and drives forward with a shoulder tackle",
+        "vfx": "#E7AE4B",
+        "shape": "bronze impact ring and grounded dust plume"
+      },
+      "motion": "heavy inertia is shown with anticipation and follow-through; feet never slide during planted heavy attacks"
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "reference_alias": "REAPERCRIPPLE",
+      "palette": {
+        "primary": "#D72E88",
+        "secondary": "#1B1620",
+        "accent": "#E5C65D",
+        "shadow": "#352035",
+        "fx": "#FF4FB5"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "athletic showman brawler",
+        "head_units": 7,
+        "stance": "loose theatrical guard; shoulders open; weight on rear leg"
+      },
+      "attacks": {
+        "light": "rhythmic double jab",
+        "heavy": "wide showy hook",
+        "kick": "turning heel kick with an exaggerated but grounded finish"
+      },
+      "special": {
+        "name": "Showstopper Barrage",
+        "style": "feinting pose, rapid body-hook sequence and magenta finisher",
+        "vfx": "#FF4FB5",
+        "shape": "magenta ribbon crescents and a sharp starburst on contact"
+      },
+      "motion": "coat feathers and hair bounce as secondary motion; sunglasses and accessories remain attached to stable facial anchors"
+    },
+    {
+      "id": "shcherbaty",
+      "name": "Shcherbaty",
+      "reference_alias": "OPLAGUE",
+      "palette": {
+        "primary": "#315C32",
+        "secondary": "#222B22",
+        "accent": "#D79B2E",
+        "shadow": "#172117",
+        "fx": "#8CD83E"
+      },
+      "body": {
+        "rig": "human_biped",
+        "build": "rugged asymmetrical pressure fighter",
+        "head_units": 7,
+        "stance": "forward hunched guard; one shoulder leading; feet staggered"
+      },
+      "attacks": {
+        "light": "scrappy overhand and elbow chain",
+        "heavy": "short head-and-shoulder rush",
+        "kick": "low shin kick into a forward shove"
+      },
+      "special": {
+        "name": "Ragged Maul",
+        "style": "two-step pressure rush ending in a heavy turning elbow",
+        "vfx": "#8CD83E",
+        "shape": "acid-green slash with amber grit and low dust"
+      },
+      "motion": "ragged hood and arm wraps stay attached to the body; asymmetric costume never changes skeletal limb length or hides contact frames"
+    }
+  ]
+}
