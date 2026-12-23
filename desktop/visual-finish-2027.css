@@ -2,7 +2,6 @@
    Scope: browser-native Duck desktop shell. Presentation only; no behavior or capability changes.
    Design rule: matte black/white structure, signal-yellow action accent, restrained semantic status colors. */
 
-@layer duck.finish {
   #shell {
     --duck-canvas: #08090B;
     --duck-page: #0D0F12;
@@ -706,4 +705,3 @@
       outline: 1px solid Highlight;
     }
   }
-}
