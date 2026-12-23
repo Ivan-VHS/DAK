@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="DAK ANTHEM Install Center — device-aware setup and operating-system selection.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./dak-installer.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>DAK ANTHEM · Install Center</title>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Install Center navigation">
+      <a class="brand" href="../index.html" aria-label="DAK ANTHEM home">
+        <span class="brand-mark">D</span><span><b>DAK ANTHEM</b><small>INSTALL CENTER</small></span>
+      </a>
+      <div class="sidebar-caption">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-link active" type="button" data-page="overview"><span>01</span> Overview</button>
+        <button class="nav-link" type="button" data-page="device"><span>02</span> Device profile</button>
+        <button class="nav-link" type="button" data-page="systems"><span>03</span> OS selection</button>
+        <button class="nav-link" type="button" data-page="recovery"><span>04</span> Safety & recovery</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="host-indicator"><i></i><span id="host-label">NATIVE HOST OFFLINE</span></div>
+        <p>Interface preview · No device writes</p>
+        <a href="https://github.com/Ivan-VHS/DAK/tree/main/mobile-os/docs/DEVICE_PORTING.md" target="_blank" rel="noopener noreferrer">Device-port requirements ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>DAK ANTHEM</span><b>/</b><strong>INSTALL CENTER</strong></div>
+        <div class="topbar-right"><span class="platform-pill">PC / MOBILE</span><span class="version">SETUP UI · 0.1</span></div>
+      </header>
+
+      <section class="page active" id="page-overview" data-page-view="overview">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="yellow-dot"></span> DEVICE-AWARE INSTALLATION</div>
+            <h1>One system.<br><em>Every screen.</em></h1>
+            <p class="hero-text">Prepare DAK ANTHEM on a supported device, review the current operating system, and keep a verified recovery route within reach.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" type="button" data-go="device">Set up a device <span>→</span></button>
+              <button class="button button-quiet" type="button" data-go="systems">Choose an OS</button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="DAK ANTHEM system mark">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="hero-device"><div class="device-speaker"></div><div class="device-screen"><span>DAK</span><b>ANTHEM</b><i>DEVICE / 001</i></div><div class="device-home"></div></div>
+            <div class="visual-tag tag-top">A/B READY <b>—</b></div>
+            <div class="visual-tag tag-bottom">SAFE BY DEFAULT <b>01</b></div>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <div><small>INSTALL TARGETS</small><strong id="target-count">0 QUALIFIED</strong></div>
+          <div><small>DEVICE CONNECTION</small><strong id="device-status">NOT CONNECTED</strong></div>
+          <div><small>NATIVE INSTALLER</small><strong id="installer-status">NOT AVAILABLE</strong></div>
+          <div><small>WRITE ACCESS</small><strong class="status-blocked">LOCKED</strong></div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">START HERE</span><h2>Installation path</h2></div><span class="section-note">4 STEPS · NO SHORTCUTS</span></div>
+        <div class="step-grid">
+          <article class="step-card"><span class="step-no">01</span><div class="step-icon">▣</div><h3>Identify the phone</h3><p>Read the exact manufacturer, model, codename, SoC and firmware baseline.</p><span class="step-state">REQUIRED</span></article>
+          <article class="step-card"><span class="step-no">02</span><div class="step-icon">◈</div><h3>Verify compatibility</h3><p>Use a device-specific port manifest. Similar model names are not enough.</p><span class="step-state">REQUIRED</span></article>
+          <article class="step-card"><span class="step-no">03</span><div class="step-icon">⬡</div><h3>Protect existing data</h3><p>Confirm a verified backup and a tested return-to-stock recovery path.</p><span class="step-state">REQUIRED</span></article>
+          <article class="step-card"><span class="step-no">04</span><div class="step-icon">↗</div><h3>Install and verify</h3><p>Only a signed image and a qualified native installer may write device storage.</p><span class="step-state blocked">BACKEND PENDING</span></article>
+        </div>
+
+        <div class="callout">
+          <span class="callout-mark">!</span>
+          <div><b>Not a universal flasher</b><p>Android phones do not share one boot chain or partition map. DAK ANTHEM must be ported and verified for each exact device before installation can be enabled.</p></div>
+          <button class="text-action" type="button" data-go="device">Review device rules ↗</button>
+        </div>
+      </section>
+
+      <section class="page" id="page-device" data-page-view="device">
+        <div class="page-heading"><div class="eyebrow"><span class="yellow-dot"></span> STEP 01 / HARDWARE</div><h1>Device profile</h1><p>Record the identity of the phone you intend to prepare. This form stays in this browser and does not scan or modify the device.</p></div>
+        <div class="two-column">
+          <form class="panel form-panel" id="device-form">
+            <div class="panel-heading"><div><small>DEVICE IDENTITY</small><h2>Target phone</h2></div><span class="panel-index">01—04</span></div>
+            <label>Manufacturer<input id="manufacturer" name="manufacturer" autocomplete="organization" placeholder="e.g. Google, Samsung, Xiaomi" maxlength="80"></label>
+            <label>Exact model<input id="model" name="model" placeholder="Model as printed in device settings" maxlength="100"></label>
+            <label>Device codename<input id="codename" name="codename" placeholder="Exact platform codename" maxlength="80"></label>
+            <div class="form-row">
+              <label>Android / firmware version<input id="firmware" name="firmware" placeholder="e.g. Android 15 / build ID" maxlength="100"></label>
+              <label>Bootloader state<select id="bootloader" name="bootloader"><option value="unknown">Unknown</option><option value="locked">Locked</option><option value="unlocked">Unlocked</option></select></label>
+            </div>
+            <div class="form-foot"><span>LOCAL PROFILE ONLY</span><button class="button button-primary" type="submit">Check profile <span>→</span></button></div>
+          </form>
+          <aside class="panel readiness-panel">
+            <div class="panel-heading"><div><small>PORT STATUS</small><h2>Compatibility gate</h2></div><span class="status-chip blocked" id="compatibility-chip">UNVERIFIED</span></div>
+            <div class="readiness-graphic"><div class="ring"><span>0<small>%</small></span></div><div><b id="compatibility-title">No qualified device</b><p id="compatibility-detail">The DAK ANTHEM reference phone has not been selected yet.</p></div></div>
+            <ul class="gate-list">
+              <li><span class="gate-mark pending">—</span><div><b>Exact device port</b><small>Model + codename + SoC + vendor baseline</small></div><strong>PENDING</strong></li>
+              <li><span class="gate-mark pending">—</span><div><b>Boot chain</b><small>Unlock, verified boot and restore procedure</small></div><strong>PENDING</strong></li>
+              <li><span class="gate-mark pending">—</span><div><b>Signed system image</b><small>Image digest, signature and release provenance</small></div><strong>PENDING</strong></li>
+              <li><span class="gate-mark pending">—</span><div><b>Native device bridge</b><small>Qualified host transport and write capabilities</small></div><strong>PENDING</strong></li>
+            </ul>
+            <div class="inline-note">A filled profile is not proof of compatibility. It must match a released device-port manifest.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="page-systems" data-page-view="systems">
+        <div class="page-heading"><div class="eyebrow"><span class="yellow-dot"></span> STEP 02 / STARTUP</div><h1>Choose your system</h1><p>Select what you want to review. On a phone, this page is a boot-menu preview until DAK's native boot manager is integrated for a qualified device.</p></div>
+        <div class="system-choices" role="group" aria-label="Operating system options">
+          <button class="system-choice selected" type="button" data-os="dak">
+            <span class="choice-top"><span class="choice-mark">D</span><span class="choice-state">PORT NOT RELEASED</span></span>
+            <span class="choice-name">DAK ANTHEM</span><span class="choice-description">The DAK mobile operating system. Device port and signed boot image required.</span><span class="choice-meta">CUSTOM SYSTEM <b>01</b></span>
+          </button>
+          <button class="system-choice" type="button" data-os="android">
+            <span class="choice-top"><span class="choice-mark">A</span><span class="choice-state current">CURRENT SYSTEM</span></span>
+            <span class="choice-name">Android</span><span class="choice-description">Keep the operating system already installed on this phone.</span><span class="choice-meta">EXISTING SYSTEM <b>02</b></span>
+          </button>
+          <button class="system-choice" type="button" data-os="recovery">
+            <span class="choice-top"><span class="choice-mark">↺</span><span class="choice-state">NOT VERIFIED</span></span>
+            <span class="choice-name">Recovery</span><span class="choice-description">Return-to-stock or rescue environment. Exact recovery image depends on the phone.</span><span class="choice-meta">MAINTENANCE <b>03</b></span>
+          </button>
+        </div>
+        <div class="selection-summary panel">
+          <div><small>SELECTED FOR REVIEW</small><h2 id="selected-os-name">DAK ANTHEM</h2><p id="selected-os-note">This is a local interface choice only. It does not change the phone's boot order or install an operating system.</p></div>
+          <span class="status-chip blocked" id="bootmanager-status">BOOT MANAGER OFFLINE</span>
+        </div>
+      </section>
+
+      <section class="page" id="page-recovery" data-page-view="recovery">
+        <div class="page-heading"><div class="eyebrow"><span class="yellow-dot"></span> STEP 03 / PROTECTION</div><h1>Safety & recovery</h1><p>Installation stays blocked until the exact device, signed release, data backup and recovery route can all be independently verified.</p></div>
+        <div class="two-column">
+          <div class="panel">
+            <div class="panel-heading"><div><small>BEFORE ANY WRITE</small><h2>Protection checklist</h2></div><span class="panel-index">0 / 4</span></div>
+            <label class="check-row"><input type="checkbox" id="backup-check"><span><b>Verified personal-data backup</b><small>Backup exists outside the target phone and has been checked.</small></span></label>
+            <label class="check-row"><input type="checkbox" id="recovery-check"><span><b>Return-to-stock package</b><small>Correct firmware and restore instructions for this exact codename.</small></span></label>
+            <label class="check-row"><input type="checkbox" id="power-check"><span><b>Stable power and cable</b><small>Device has sufficient charge and a reliable USB connection.</small></span></label>
+            <label class="check-row"><input type="checkbox" id="consent-check"><span><b>Explicit install consent</b><small>I understand that bootloader unlock and installation can erase data.</small></span></label>
+          </div>
+          <aside class="panel recovery-card">
+            <div class="panel-heading"><div><small>RESCUE PATH</small><h2>Rollback first</h2></div><span class="status-chip blocked">NOT READY</span></div>
+            <div class="recovery-symbol">↶</div>
+            <h3>Keep the current OS recoverable.</h3>
+            <p>Do not unlock, repartition, flash or change boot slots from this interface. A real recovery route must be proven on the selected device before the installer can proceed.</p>
+            <div class="recovery-rule"><span>WRITE OPERATIONS</span><b>DISABLED</b></div>
+          </aside>
+        </div>
+        <div class="panel final-panel">
+          <div><small>INSTALLATION GATE</small><h2>Native installer unavailable</h2><p id="final-gate-detail">The setup UI is ready. A verified device port, release image and native host adapter are still missing.</p></div>
+          <button class="button button-disabled" id="install-button" type="button" disabled>Install DAK ANTHEM <span>↗</span></button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>DAK ANTHEM / INSTALL CENTER</span><span>BLACK · WHITE · YELLOW</span><span>NO DEVICE WRITES IN PREVIEW</span>
+      </footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
