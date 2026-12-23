@@ -339,7 +339,25 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
 endif()
 
+option(POTREBY_BUILD_NATIVE "Build the native Qt 6 Potreby host" OFF)
+if(POTREBY_BUILD_NATIVE)
+    include(CheckLanguage)
+    check_language(CXX)
+    if(NOT CMAKE_CXX_COMPILER)
+        message(FATAL_ERROR "POTREBY_BUILD_NATIVE requires a C++17 compiler")
+    endif()
+    if(NOT CMAKE_CXX_COMPILER_LOADED)
+        enable_language(CXX)
+    endif()
+    set(CMAKE_CXX_STANDARD 17)
+    set(CMAKE_CXX_STANDARD_REQUIRED ON)
+    set(CMAKE_CXX_EXTENSIONS OFF)
+endif()
+
 include(CTest)
+
+# Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
+add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)

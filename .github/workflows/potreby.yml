@@ -3,10 +3,12 @@ name: Potreby Linux build
 on:
   push:
     paths:
+      - 'CMakeLists.txt'
       - 'projects/potreby/**'
       - '.github/workflows/potreby.yml'
   pull_request:
     paths:
+      - 'CMakeLists.txt'
       - 'projects/potreby/**'
       - '.github/workflows/potreby.yml'
   workflow_dispatch:
@@ -16,35 +18,41 @@ permissions:
 
 jobs:
   linux:
-    name: ${{ matrix.compiler }} / C++20 / X11
+    name: ${{ matrix.compiler }} / C17 HopeYouRise runtime
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - compiler: GCC
-            cxx: g++
+            c: gcc
           - compiler: Clang
-            cxx: clang++
+            c: clang
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build libx11-dev g++ clang xvfb x11-utils
-      - name: Configure
-        run: cmake -S projects/potreby -B build/potreby -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
-      - name: Build
-        run: cmake --build build/potreby --parallel
-      - name: Test
-        run: ctest --test-dir build/potreby --output-on-failure
-      - name: GUI window smoke test
+          sudo apt-get install -y cmake ninja-build ${{ matrix.c }}
+      - name: Configure DAK and Potreby
         run: |
-          xvfb-run -a sh -c '
-            projects/potreby/release/bin/potreby >/tmp/potreby-gui.log 2>&1 &
-            app_pid=$!
-            trap "kill $app_pid 2>/dev/null || true" EXIT
-            sleep 1
-            xwininfo -root -tree | grep -F "Potreby — Tactical Manga Fighting Game"
-          '
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DDAK_BUILD_NATIVE_MORA=OFF \
+            -DPOTREBY_BUILD_NATIVE=OFF \
+            -DCMAKE_C_COMPILER=${{ matrix.c }}
+      - name: Build Potreby and HopeYouRise targets
+        run: |
+          cmake --build build --parallel 2 --target \
+            dak_game_engine_tests \
+            dak_potreby_combat_tests \
+            dak_potreby_round_director_tests \
+            dak_potreby_hyr_ai_tests \
+            dak_potreby_hyr_engine_tests \
+            potreby-package
+      - name: Test Potreby and HopeYouRise
+        run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core'

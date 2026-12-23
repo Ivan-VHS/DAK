@@ -1,0 +1,132 @@
+name: Arcade1B Quick Games
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/arcade1b.c"
+      - "include/dak/arcade1b/**"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
+      - ".github/workflows/arcade1b-quickgames.yml"
+  pull_request:
+    paths:
+      - "src/arcade1b.c"
+      - "include/dak/arcade1b/**"
+      - "tests/test_arcade1b.c"
+      - "projects/arcade1b-dx/**"
+      - ".github/workflows/arcade1b-quickgames.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    name: Windows x64 · three standalone one-button games
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Check out DAK
+        uses: actions/checkout@v4
+
+      - name: Set up Visual Studio 2022
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install Qt 6 Widgets
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure Arcade1B-DX
+        run: >
+          cmake -S projects/arcade1b-dx/native -B build/arcade1b
+          -G "Visual Studio 17 2022" -A x64
+          -DDAK_ARCADE1B_BUILD_APPS=ON
+          -DBUILD_TESTING=ON
+          -DCMAKE_CONFIGURATION_TYPES=Release
+
+      - name: Build C11 core and all three games
+        run: cmake --build build/arcade1b --config Release --parallel
+
+      - name: Run deterministic core and native smoke tests
+        shell: pwsh
+        run: |
+          ctest --test-dir build/arcade1b -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw "Arcade1B-DX tests failed." }
+
+      - name: Assemble self-contained Windows bundles
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $deploy = (Get-Command windeployqt -ErrorAction Stop).Source
+          $dist = Join-Path $PWD "dist\arcade1b-quick-games"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+
+          $apps = @(
+            @{ Name = "Pendulum-Latch-Windows-x64"; Exe = "pendulum_latch.exe"; Title = "Pendulum Latch" },
+            @{ Name = "Phase-Shift-Windows-x64"; Exe = "phase_shift.exe"; Title = "Phase Shift" },
+            @{ Name = "Pulse-Vault-Windows-x64"; Exe = "pulse_vault.exe"; Title = "Pulse Vault" }
+          )
+
+          foreach ($app in $apps) {
+            $source = Join-Path $PWD ("build\arcade1b\Release\" + $app.Exe)
+            if (-not (Test-Path $source)) {
+              throw "Missing game executable: $source"
+            }
+
+            $folder = Join-Path $dist $app.Name
+            New-Item -ItemType Directory -Force -Path $folder | Out-Null
+            Copy-Item $source $folder
+            $exe = Join-Path $folder $app.Exe
+
+            & $deploy --release --compiler-runtime --no-translations --dir $folder $exe
+            if ($LASTEXITCODE -ne 0) {
+              throw "windeployqt failed for $($app.Title)."
+            }
+
+            Copy-Item projects/arcade1b-dx/README.md $folder
+            Copy-Item projects/arcade1b-dx/README.ru.md $folder
+            Copy-Item projects/arcade1b-dx/THIRD_PARTY_NOTICES.md $folder
+            Copy-Item projects/arcade1b-dx/release/quick-games.v1.json (Join-Path $folder "quick-games.v1.json")
+
+            $zip = Join-Path $dist ($app.Name + ".zip")
+            Compress-Archive -Path (Join-Path $folder "*") -DestinationPath $zip -CompressionLevel Optimal
+            $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            Set-Content -Path ($zip + ".sha256") -Value ($hash + "  " + [IO.Path]::GetFileName($zip)) -Encoding ascii
+            Write-Host ($app.Title + " SHA-256: " + $hash)
+          }
+
+      - name: Upload Pendulum Latch build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pendulum-Latch-Windows-x64
+          path: |
+            dist/arcade1b-quick-games/Pendulum-Latch-Windows-x64.zip
+            dist/arcade1b-quick-games/Pendulum-Latch-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Phase Shift build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phase-Shift-Windows-x64
+          path: |
+            dist/arcade1b-quick-games/Phase-Shift-Windows-x64.zip
+            dist/arcade1b-quick-games/Phase-Shift-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Pulse Vault build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Vault-Windows-x64
+          path: |
+            dist/arcade1b-quick-games/Pulse-Vault-Windows-x64.zip
+            dist/arcade1b-quick-games/Pulse-Vault-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
