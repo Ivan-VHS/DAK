@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Порог — школа графического мышления, иллюстрации и концепт-арта внутри DAK.">
+  <title>Порог — школа графики · DAK</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#101010;color:#f5f2ea}
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 72% 20%,#292416,#101010 58%)}
+    .boot-card{width:min(680px,100%);padding:clamp(24px,5vw,48px);border:1px solid #49412a;background:#151515;box-shadow:0 30px 100px #0008}
+    .mark{display:grid;place-items:center;width:54px;height:54px;background:#ffd400;color:#111;font-weight:900;font-size:26px}
+    .eyebrow{margin:26px 0 10px;color:#ffd400;font-size:11px;letter-spacing:.18em;font-weight:800}.title{margin:0;font-size:clamp(36px,8vw,70px);line-height:.93;letter-spacing:-.065em}.title em{color:#ffd400;font-style:normal}.status{margin:22px 0 0;color:#aaa;font-size:14px;line-height:1.6}.bar{height:3px;margin-top:28px;background:#333;overflow:hidden}.bar i{display:block;width:38%;height:100%;background:#ffd400;animation:load 1.3s ease-in-out infinite alternate}@keyframes load{to{transform:translateX(160%)}}
+    @media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+  </style>
+</head>
+<body>
+  <main class="boot-card" id="porog-boot" role="status" aria-live="polite">
+    <div class="mark" aria-hidden="true">П.</div>
+    <p class="eyebrow">DAK / MORA APPLICATION</p>
+    <h1 class="title">ШКОЛА<br><em>ПОРОГ.</em></h1>
+    <p class="status" id="porog-status">Подготавливаем локальную учебную среду и художественные материалы…</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+  </main>
+  <script type="module">
+    const boot = document.querySelector("#porog-boot");
+    const status = document.querySelector("#porog-status");
+    const decoder = new TextDecoder();
+    const fail = (message) => {
+      boot.innerHTML = "";
+      const mark = document.createElement("div"); mark.className = "mark"; mark.textContent = "П.";
+      const heading = document.createElement("h1"); heading.className = "title"; heading.textContent = "Материалы пока недоступны.";
+      const detail = document.createElement("p"); detail.className = "status"; detail.textContent = message;
+      boot.append(mark, heading, detail);
+    };
+    function readTar(bytes) {
+      const entries = new Map();
+      let offset = 0;
+      while (offset + 512 <= bytes.length) {
+        const header = bytes.subarray(offset, offset + 512);
+        if (header.every((value) => value === 0)) break;
+        const rawName = decoder.decode(header.subarray(0, 100)).split("\0", 1)[0];
+        const prefix = decoder.decode(header.subarray(345, 500)).split("\0", 1)[0];
+        const name = (prefix ? prefix + "/" : "") + rawName;
+        const sizeText = decoder.decode(header.subarray(124, 136)).split("\0", 1)[0].trim();
+        const size = Number.parseInt(sizeText || "0", 8);
+        if (!Number.isSafeInteger(size) || size < 0 || offset + 512 + size > bytes.length) throw new Error("Архив содержит некорректную длину файла.");
+        if (name && size > 0) entries.set(name.replace(/^\.\//, ""), bytes.slice(offset + 512, offset + 512 + size));
+        offset += 512 + Math.ceil(size / 512) * 512;
+      }
+      return entries;
+    }
+    async function start() {
+      if (!("DecompressionStream" in window)) throw new Error("Нужен современный браузер с поддержкой распаковки gzip (Chrome, Edge или актуальный Safari). Обновите браузер и откройте приложение снова.");
+      const response = await fetch("./porog.bundle.tar.gz", { cache: "force-cache" });
+      if (!response.ok) throw new Error("Не удалось загрузить локальный пакет школы (HTTP " + response.status + ").");
+      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+      const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      const files = readTar(bytes);
+      for (const required of ["index.html", "app.css", "app.js", "curriculum.v1.json", "porog-mark.svg", "assets/school-courtyard.webp", "assets/atelier-portrait.webp", "assets/character-study.webp", "assets/atelier-study.webp"]) {
+        if (!files.has(required)) throw new Error("В учебном пакете отсутствует файл: " + required);
+      }
+      const parsed = new DOMParser().parseFromString(decoder.decode(files.get("index.html")), "text/html");
+      parsed.querySelectorAll('script[src], script[type="module"]').forEach((node) => node.remove());
+      document.title = parsed.title || "Порог — школа графики · DAK";
+      for (const meta of parsed.head.querySelectorAll('meta[name="theme-color"], meta[name="description"], meta[name="color-scheme"]')) document.head.append(meta.cloneNode(true));
+      const cssUrl = URL.createObjectURL(new Blob([files.get("app.css")], { type: "text/css" }));
+      const stylesheet = document.createElement("link"); stylesheet.rel = "stylesheet"; stylesheet.href = cssUrl; document.head.append(stylesheet);
+      const iconUrl = URL.createObjectURL(new Blob([files.get("porog-mark.svg")], { type: "image/svg+xml" }));
+      const icon = document.createElement("link"); icon.rel = "icon"; icon.type = "image/svg+xml"; icon.href = iconUrl; document.head.append(icon);
+      document.body.replaceChildren(...Array.from(parsed.body.childNodes, (node) => document.importNode(node, true)));
+      for (const image of document.querySelectorAll('img[src^="./assets/"]')) {
+        const key = image.getAttribute("src").replace(/^\.\//, "");
+        const asset = files.get(key);
+        if (!asset) throw new Error("Не найден художественный материал: " + key);
+        image.src = URL.createObjectURL(new Blob([asset], { type: "image/webp" }));
+      }
+      const curriculumUrl = URL.createObjectURL(new Blob([files.get("curriculum.v1.json")], { type: "application/json" }));
+      const source = decoder.decode(files.get("app.js")).replace('const CURRICULUM_URL = "./curriculum.v1.json";', "const CURRICULUM_URL = " + JSON.stringify(curriculumUrl) + ";");
+      if (!source.includes(curriculumUrl)) throw new Error("Не удалось подключить локальную учебную программу.");
+      await import(URL.createObjectURL(new Blob([source], { type: "text/javascript" })));
+    }
+    start().catch((error) => fail(error?.message || "Не удалось открыть школу Порог."));
+  </script>
+</body>
+</html>

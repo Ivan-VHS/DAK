@@ -87,6 +87,15 @@
       "panel": "desktop/system-apps.js#setupup",
       "canonical_id": "setupup",
       "maturity": "local-browser-preferences"
+    },
+    {
+      "id": "porog-school",
+      "name": "Порог",
+      "category": "creative-learning",
+      "description": "Учебная среда графики, иллюстрации и концепт-арта: 12 модулей, художественная галерея, методика и локальный прогресс.",
+      "panel": "desktop/system-apps.js#porog-school",
+      "canonical_id": "porog-school",
+      "maturity": "integrated_browser_mobile_web_app"
     }
   ]
 }

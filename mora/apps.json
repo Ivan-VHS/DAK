@@ -232,6 +232,18 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "porog-school",
+      "name": "Порог",
+      "category": "creative",
+      "panel": "mobile-dak/apps/porog/index.html",
+      "maturity": "integrated_browser_mobile_web_app",
+      "execution_surface": "browser_mobile_web_app",
+      "native_process_launch": "not-implemented",
+      "domain": "creative-learning",
+      "required_capabilities": [],
+      "description": "Школа графики, иллюстрации и концепт-арта: 12 модулей, галерея законченных исследований и локальный прогресс. Палочные фигуры не принимаются."
     }
   ],
   "widgets": [

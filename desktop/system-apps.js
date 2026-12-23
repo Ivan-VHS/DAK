@@ -519,6 +519,18 @@ function renderSettings(target) {
   });
 }
 
+function renderPorogSchool(target) {
+  target.classList.add("mora-porog-content");
+  const frame = document.createElement("iframe");
+  frame.className = "mora-porog-frame";
+  frame.title = "Порог — школа графики";
+  frame.loading = "eager";
+  frame.referrerPolicy = "no-referrer";
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals");
+  frame.src = "../mobile-dak/apps/porog/index.html";
+  target.replaceChildren(frame);
+}
+
 function openPanel(id) {
   const app = APP_BY_ID.get(id);
   if (!app) return;
@@ -533,7 +545,8 @@ function openPanel(id) {
     kavun: renderKavun,
     "vhs-visual-studio": renderVisualStudio,
     "dak-cloud": renderCloud,
-    setupup: renderSettings
+    setupup: renderSettings,
+    "porog-school": renderPorogSchool
   };
   renderers[id](target);
 }
