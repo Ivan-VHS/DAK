@@ -41,7 +41,7 @@ test("standalone manifest and all visible setup screens are present", () => {
 
 test("installer UI never enables writes without a future native implementation", () => {
   assert.match(app, /const canWrite = false/);
-  assert.match(app, /\\$\\("#install-button"\\)\\.disabled = true/);
+  assert.ok(app.includes('$("#install-button").disabled = true'));
   assert.match(app, /DAKAnthemInstallerHost/);
   assert.doesNotMatch(app, /fastboot|flashall|reboot-bootloader/i);
 });
