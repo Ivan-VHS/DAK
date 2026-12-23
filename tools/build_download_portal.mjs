@@ -49,6 +49,10 @@ let indexHtml = await readFile(indexPath, "utf8");
 indexHtml = indexHtml
   .replace("../mobile/anthem.tokens.css", "./shared/anthem.tokens.css")
   .replace("../design-system/ivhs-concept-2027.css", "./shared/ivhs-concept-2027.css");
+indexHtml = indexHtml.replace(
+  "</body>",
+  '<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {}); }); }</script></body>'
+);
 await writeFile(indexPath, indexHtml, "utf8");
 
 const blacklinePath = path.join(anthem, "blackline.html");

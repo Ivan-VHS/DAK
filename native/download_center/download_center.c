@@ -1,4 +1,5 @@
 #include "dak/download_center.h"
+#include <stddef.h>
 
 static bool valid_request(const dak_download_request *request)
 {
