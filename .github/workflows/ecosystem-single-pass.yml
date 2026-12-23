@@ -12,6 +12,6 @@ permissions:
 
 jobs:
   ecosystem:
-    uses: Ivan-VHS/SAM/.github/workflows/reusable-ecosystem-single-pass.yml@2268d18f8a9466337a79539402ba339290a742bed65739be4671f758034c1e0c
+    uses: Ivan-VHS/SAM/.github/workflows/reusable-ecosystem-single-pass.yml@8a4e8ba463ba511a6e02f25c0aa811b041605f83edf9b71437d37fb8af068bcb
     with:
-      control-plane-ref: 2268d18f8a9466337a79539402ba339290a742bed65739be4671f758034c1e0c
+      control-plane-ref: 8a4e8ba463ba511a6e02f25c0aa811b041605f83edf9b71437d37fb8af068bcb
