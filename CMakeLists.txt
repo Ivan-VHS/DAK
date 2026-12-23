@@ -186,6 +186,7 @@ if(DAK_ENABLE_SANITIZERS)
         foreach(target
             dak_boot_info
             dak_product_identity
+            dak_device_target_profile
             dak_kernel_invariants
             dak_frame_allocator
             dak_idt
