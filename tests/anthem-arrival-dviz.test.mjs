@@ -22,7 +22,7 @@ test("installed ANTHEM entry points expose Arrival and DVIZ", async () => {
   assert.match(index, /data-app="arrival"/);
   assert.match(index, /data-app="dviz"/);
   const appJs = await read("mobile-dak/app.js");
-  for (const id of ["staydesk","bookingflow","guestpass","idreview","houserules","feedesk","keydesk","guestinbox","localguide","checkout","turnover","channelbridge","insights"]) assert.ok(appJs.includes('id:"' + id + '"));
+  for (const id of ["staydesk","bookingflow","guestpass","idreview","houserules","feedesk","keydesk","guestinbox","localguide","checkout","turnover","channelbridge","insights"]) assert.ok(appJs.includes('id:"' + id + '"'));
   assert.match(blackline, /id:"arrival"/);
   assert.match(blackline, /id:"dviz"/);
 });
