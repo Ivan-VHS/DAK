@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/devices/matrix.schema.json",
+  "title": "DAK ANTHEM device build matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_version", "product", "policy", "targets"],
+  "properties": {
+    "$schema": { "type": "string", "const": "./matrix.schema.json" },
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "product": { "type": "string", "const": "DAK ANTHEM" },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["universal_compatibility", "allow_unlisted_devices", "release_requires_flashable_profile", "unsigned_artifacts_are_non_flashable", "matrix_encoding"],
+      "properties": {
+        "universal_compatibility": { "type": "boolean", "const": false },
+        "allow_unlisted_devices": { "type": "boolean", "const": false },
+        "release_requires_flashable_profile": { "type": "boolean", "const": true },
+        "unsigned_artifacts_are_non_flashable": { "type": "boolean", "const": true },
+        "matrix_encoding": { "type": "string", "const": "json-compatible-yaml-1.2" }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "enabled", "support_status", "device", "boot", "partition_layout", "required_blobs", "manifest_files", "image_formats", "flash_prerequisites", "build", "blockers"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,62}$" },
+          "enabled": { "type": "boolean" },
+          "support_status": { "type": "string", "enum": ["supported", "blocked"] },
+          "device": {
+            "type": "object", "additionalProperties": false,
+            "required": ["manufacturer", "model", "codename", "soc", "board_revision", "architecture"],
+            "properties": {
+              "manufacturer": { "type": ["string", "null"], "minLength": 1 },
+              "model": { "type": ["string", "null"], "minLength": 1 },
+              "codename": { "type": ["string", "null"], "minLength": 1 },
+              "soc": { "type": ["string", "null"], "minLength": 1 },
+              "board_revision": { "type": ["string", "null"], "minLength": 1 },
+              "architecture": { "type": "string", "enum": ["aarch64", "x86_64"] }
+            }
+          },
+          "boot": {
+            "type": "object", "additionalProperties": false,
+            "required": ["boot_chain", "unlock_method", "signing_policy", "key_reference", "avb_required", "rollback_protection_required", "rollback_index"],
+            "properties": {
+              "boot_chain": { "type": "string", "minLength": 1 },
+              "unlock_method": { "type": "string", "minLength": 1 },
+              "signing_policy": { "type": "string", "enum": ["unselected", "unsigned_dev_only", "oem_managed", "external_hsm"] },
+              "key_reference": { "type": ["string", "null"], "minLength": 1 },
+              "avb_required": { "type": "boolean" },
+              "rollback_protection_required": { "type": "boolean" },
+              "rollback_index": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          },
+          "partition_layout": {
+            "type": "object", "additionalProperties": false,
+            "required": ["source", "table", "total_size_bytes", "alignment_bytes", "entries"],
+            "properties": {
+              "source": { "type": ["string", "null"], "minLength": 1 },
+              "table": { "type": ["string", "null"], "enum": ["gpt", "dynamic-partitions", "emmc-gpt", "ufs-gpt", null] },
+              "total_size_bytes": { "type": ["integer", "null"], "minimum": 1 },
+              "alignment_bytes": { "type": "integer", "minimum": 1 },
+              "entries": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["name", "offset_bytes", "size_bytes", "slot_suffixing"],
+                  "properties": {
+                    "name": { "type": "string", "pattern": "^[a-zA-Z0-9_.-]{1,64}$" },
+                    "offset_bytes": { "type": "integer", "minimum": 0 },
+                    "size_bytes": { "type": "integer", "minimum": 1 },
+                    "slot_suffixing": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "required_blobs": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["path", "sha256", "required", "purpose"],
+              "properties": {
+                "path": { "type": "string", "minLength": 1 },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                "required": { "type": "boolean" },
+                "purpose": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "manifest_files": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["path", "sha256", "format", "required"],
+              "properties": {
+                "path": { "type": "string", "minLength": 1 },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                "format": { "type": "string", "enum": ["json", "xml"] },
+                "required": { "type": "boolean" }
+              }
+            }
+          },
+          "image_formats": {
+            "type": "array", "uniqueItems": true,
+            "items": { "type": "string", "enum": ["boot.img", "init_boot.img", "vendor_boot.img", "dtbo.img", "vbmeta.img", "super.img", "system.img", "vendor.img", "product.img", "userdata.img", "recovery.img", "ext4", "erofs", "raw"] }
+          },
+          "flash_prerequisites": {
+            "type": "object", "additionalProperties": false,
+            "required": ["installable", "method", "bootloader_unlock_approved", "data_backup_verified", "partition_map_verified", "avb_rollback_compatible", "recovery_path_tested", "operator_ack_required"],
+            "properties": {
+              "installable": { "type": "boolean" },
+              "method": { "type": "string", "enum": ["not-selected", "official-fastboot", "oem-download-mode", "vendor-service-tool"] },
+              "bootloader_unlock_approved": { "type": "boolean" },
+              "data_backup_verified": { "type": "boolean" },
+              "partition_map_verified": { "type": "boolean" },
+              "avb_rollback_compatible": { "type": "boolean" },
+              "recovery_path_tested": { "type": "boolean" },
+              "operator_ack_required": { "type": "boolean", "const": true }
+            }
+          },
+          "build": {
+            "type": "object", "additionalProperties": false,
+            "required": ["entrypoint", "entrypoint_type", "output_directory", "expected_outputs"],
+            "properties": {
+              "entrypoint": { "type": ["string", "null"], "minLength": 1 },
+              "entrypoint_type": { "type": ["string", "null"], "enum": ["python", "shell", null] },
+              "output_directory": { "type": "string", "minLength": 1 },
+              "expected_outputs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+            }
+          },
+          "blockers": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  }
+}
