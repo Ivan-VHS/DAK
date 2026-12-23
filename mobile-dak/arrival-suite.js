@@ -72,7 +72,7 @@
     const shell = make("div", "arrival-shell");
     const header = make("div", "arrival-header");
     const brand = make("div", "arrival-brand");
-    brand.append(make("span", "arrival-kicker", "DAK ANTHEM / GUEST OPERATIONS"), make("h2", "", "ARRIVAL<span></span>"));
+    brand.append(make("span", "arrival-kicker", "DAK ANTHEM / GUEST OPERATIONS"), make("h2", "", "ARRIVAL"));
     const localFlag = make("span", "arrival-local", "LOCAL");
     header.append(brand, localFlag);
     const intro = make("p", "arrival-lead", "The arrival desk for small hotels, rentals and welcoming people well.");
