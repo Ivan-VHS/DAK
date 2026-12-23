@@ -36,8 +36,6 @@ function sidecarFor(asset, assets) {
   return assets.find((candidate) =>
     candidate.name === asset.name + ".sha256" ||
     candidate.name === asset.name + ".sha256sum"
-  ) || assets.find((candidate) =>
-    candidate.name === "SHA256SUMS" || candidate.name === "SHA256SUMS.txt"
   );
 }
 
@@ -96,7 +94,8 @@ function renderDownloads() {
   if (profile.device === "desktop" && profile.architecture === "x86_64") {
     const found = latestAsset((asset) => {
       const name = String(asset.name || "").toLowerCase();
-      return name.endsWith(".iso") || name.endsWith(".iso.zst");
+      return (name.endsWith(".iso") || name.endsWith(".iso.zst")) &&
+        (name.startsWith("dak") || name.startsWith("duckos"));
     });
     if (found) {
       allowLink("dak-download", found.asset);
