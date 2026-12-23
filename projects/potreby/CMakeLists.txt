@@ -75,12 +75,11 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 if(POTREBY_BUILD_NATIVE)
-    find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc)
+    find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
+    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_art.qrc)
     set_target_properties(potreby_native PROPERTIES AUTORCC ON)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
-        Qt6::Multimedia
         dak_potreby_combat
         dak_potreby_hyr_engine
     )
@@ -174,15 +173,23 @@ if(BUILD_TESTING)
 endif()
 
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
+set(POTREBY_NATIVE_PACKAGE_ARGS)
+if(POTREBY_BUILD_NATIVE)
+    list(APPEND POTREBY_NATIVE_PACKAGE_ARGS "-DNATIVE_EXECUTABLE=$<TARGET_FILE:potreby_native>")
+endif()
 add_custom_target(potreby-package
     COMMAND ${CMAKE_COMMAND}
         -DLIBRARY=$<TARGET_FILE:dak_potreby_combat>
         -DHYR_ENGINE_LIBRARY=$<TARGET_FILE:dak_potreby_hyr_engine>
         -DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/package-staging
         -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
+        -DPROJECT_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/project.json
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
+        -DLIBRARY_INDEX=${CMAKE_CURRENT_SOURCE_DIR}/assets/production-library-index.v1.json
+        -DLIBRARY_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/production-library-manifest.v1.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
+        -DARENAS=${CMAKE_CURRENT_SOURCE_DIR}/data/arenas.v1.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
         -DHYR_ADAPTER_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json
@@ -191,18 +198,30 @@ add_custom_target(potreby-package
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
         -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
+        -DART_ATLAS=${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighters_atlas.png
+        -DART_INDEX=${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighter-art-index.json
+        ${POTREBY_NATIVE_PACKAGE_ARGS}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
     DEPENDS dak_potreby_combat dak_potreby_hyr_engine
     VERBATIM
 )
+if(POTREBY_BUILD_NATIVE)
+    add_dependencies(potreby-package potreby_native)
+endif()
 install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
-install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
-    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
-    assets/audio/voice-bank.v1.json
-    data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
-    DESTINATION share/potreby)
+install(FILES project.json DESTINATION share/potreby)
+install(FILES os/app.manifest.v1.json DESTINATION share/potreby/os)
+install(FILES assets/assets.v1.json assets/production-library-index.v1.json
+    assets/production-library-manifest.v1.json DESTINATION share/potreby/assets)
+install(FILES data/fighters.v1.json data/arenas.v1.json data/procedural-rounds.v1.json
+    data/procedural-rounds.v1.schema.json data/audio.v1.json data/hope-you-rise-adapter.v1.json
+    DESTINATION share/potreby/data)
+install(FILES schemas/hope-you-rise-adapter.v1.schema.json DESTINATION share/potreby/schemas)
+install(FILES assets/audio/voice-bank.v1.json DESTINATION share/potreby/assets/audio)
+install(FILES assets/fighters/fighters_atlas.png assets/fighters/fighter-art-index.json
+    DESTINATION share/potreby/assets/fighters)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
     DESTINATION share/potreby/third_party/hope_you_rise)

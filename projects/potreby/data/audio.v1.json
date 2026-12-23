@@ -3,7 +3,7 @@
   "version": 1,
   "offline": true,
   "deterministic_simulation_impact": false,
-  "source_file": "16-Bit Grunts.wav",
+  "source_file": null,
   "voice_bank": "../assets/audio/voice-bank.v1.json",
   "output_format": {
     "container": "WAV",
@@ -21,77 +21,80 @@
     {
       "fighter_id": "ivan",
       "voice_key": "potreby.audio.ivan",
-      "clip": "fighters.ivan.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "mora",
       "voice_key": "potreby.audio.mora",
-      "clip": "fighters.mora.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "kurt",
       "voice_key": "potreby.audio.kurt",
-      "clip": "fighters.kurt.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "vita",
       "voice_key": "potreby.audio.vita",
-      "clip": "fighters.vita.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "r01",
       "voice_key": "potreby.audio.r01",
-      "clip": "fighters.r01.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "blop",
       "voice_key": "potreby.audio.blop",
-      "clip": "fighters.blop.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "shadow",
       "voice_key": "potreby.audio.shadow",
-      "clip": "fighters.shadow.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "skech",
       "voice_key": "potreby.audio.skech",
-      "clip": "fighters.skech.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "vera",
       "voice_key": "potreby.audio.vera",
-      "clip": "fighters.vera.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "leya",
       "voice_key": "potreby.audio.leya",
-      "clip": "fighters.leya.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "marta",
       "voice_key": "potreby.audio.marta",
-      "clip": "fighters.marta.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "nika",
       "voice_key": "potreby.audio.nika",
-      "clip": "fighters.nika.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "boris",
       "voice_key": "potreby.audio.boris",
-      "clip": "fighters.boris.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "max",
       "voice_key": "potreby.audio.max",
-      "clip": "fighters.max.wav_base64"
+      "status": "awaiting_source_audio"
     },
     {
       "fighter_id": "shcherbaty",
       "voice_key": "potreby.audio.shcherbaty",
-      "clip": "fighters.shcherbaty.wav_base64"
+      "status": "awaiting_source_audio"
     }
-  ]
+  ],
+  "runtime_enabled": false,
+  "status": "awaiting_source_audio_and_rights_review",
+  "provenance_required": true
 }

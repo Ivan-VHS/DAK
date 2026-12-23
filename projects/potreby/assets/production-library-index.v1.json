@@ -1,0 +1,43 @@
+{
+  "schema": "potreby.production-library-custody.v1",
+  "version": 1,
+  "archive": {
+    "library_path": "/Potreby/Consolidated Production Library/Potreby_Complete_Fighting_Library_v1.zip",
+    "repository_copy": false,
+    "size_bytes": 142911318,
+    "sha256": "29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2",
+    "indexed_file_count": 53,
+    "manifest_path_inside_archive": "Manifests/library-index.v1.json",
+    "created_utc": "2026-12-21",
+    "repository_manifest_path": "assets/production-library-manifest.v1.json"
+  },
+  "custody": {
+    "policy": "Preserve originals and hashes. Promote only assets with explicit identity mapping and approved usage.",
+    "playable_roster_size": 15,
+    "additional_roster_concepts": 15,
+    "arenas_in_runtime_data": 9,
+    "wav_sources": 9,
+    "mp3_reference_sources": 9,
+    "legacy_zip_packs": 3
+  },
+  "current_runtime_assets": {
+    "fighter_portraits": "assets/fighters/fighters_atlas.png",
+    "fighter_portrait_index": "assets/fighters/fighter-art-index.json",
+    "portrait_count": 14,
+    "missing_portrait_fallback": "shcherbaty",
+    "usage": "portrait_only"
+  },
+  "review_only_assets": [
+    "Art/Original-User-Sheets/",
+    "Art/Processed-Fighter-Atlases/roster-01-15.png",
+    "Art/Processed-Fighter-Atlases/roster-16-30.png",
+    "Art/Legacy-Packs/",
+    "Audio/MP3/"
+  ],
+  "audio_policy": {
+    "runtime_enabled": false,
+    "reason": "Archive inventory is not a rights review or runtime cue map.",
+    "mp3": "reference_only_until_rights_verified",
+    "wav": "awaiting_provenance_and_cue_mapping"
+  }
+}
