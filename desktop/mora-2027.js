@@ -7,7 +7,7 @@
 
   const STORE_KEY="duck.mora.unify.workspace.v1", PREFS_KEY="dak.desktop.shell-ux.v1", baseBody=body.innerHTML;
   const projects=[
-    ["DAK","OS foundation and Mora desktop shell","https://github.com/Ivan-VHS/DAK","System platform"],
+    ["Duck","OS foundation and Mora desktop shell","https://github.com/Ivan-VHS/DAK","System platform"],
     ["Pytyliki","Hardware characterization and performance evidence","https://github.com/Ivan-VHS/Pytyliki","Workbench"],
     ["Reaper","Programming language, compiler and Studio","https://github.com/Ivan-VHS/Reaper","Developer tools"],
     ["OPlague","Device inventory and driver-package analysis","https://github.com/Ivan-VHS/OPlague","Workbench"],
@@ -24,7 +24,7 @@
     {id:"reading",name:"Чтение",description:"Светлая поверхность и увеличенный масштаб.",theme:"light",zoom:1.08,reducedMotion:true,highContrast:false},
     {id:"studio",name:"Студия",description:"Плотная тёмная компоновка для рабочих панелей.",theme:"dark",zoom:.96,reducedMotion:true,highContrast:false}
   ];
-  function defaults(){return {contract:STORE_KEY,revision:1,activeProfile:"general",pinned:["DAK","Reaper","MEMENTO"],activity:[]};}
+  function defaults(){return {contract:STORE_KEY,revision:1,activeProfile:"general",pinned:["Duck","Reaper","MEMENTO"],activity:[]};}
   function load(){
     try{
       const v=JSON.parse(localStorage.getItem(STORE_KEY)||"null");
