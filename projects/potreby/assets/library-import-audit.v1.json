@@ -1,0 +1,92 @@
+{
+  "schema": "potreby.library-import-audit.v1",
+  "version": 1,
+  "source_archive": {
+    "file_name": "Potreby_Complete_Fighting_Library_v1.zip",
+    "source_library_path": "/Potreby/Consolidated Production Library/Potreby_Complete_Fighting_Library_v1.zip",
+    "sha256": "29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2",
+    "size_bytes": 142911318,
+    "root_directory": "Potreby_Complete_Fighting_Library_v1/",
+    "index_path": "Manifests/library-index.v1.json",
+    "index_sha256": "afbcf32a8508ac2f73d974d03f550a2b146a5e3c94ca8576206afe3ea1a9d2b6",
+    "canon_path": "Project-Canon/POTREBY_CANON_v1.md",
+    "canon_sha256": "0c94e61c80583e6195572c19fefffed6b46f09349fa1df44336d0f65ecc744c3",
+    "indexed_file_count": 53,
+    "indexed_uncompressed_bytes": 145324170,
+    "checksum_validation": {
+      "verified_files": 53,
+      "failed_files": 0
+    }
+  },
+  "inventory_groups": [
+    {
+      "id": "canonical_design",
+      "file_count": 1,
+      "policy": "canonical-source",
+      "runtime_admission": "design-authority"
+    },
+    {
+      "id": "legacy_source_snapshots",
+      "file_count": 9,
+      "policy": "superseded-reference-only",
+      "runtime_admission": "blocked"
+    },
+    {
+      "id": "legacy_art_packs",
+      "file_count": 3,
+      "policy": "legacy-reference-only",
+      "runtime_admission": "blocked"
+    },
+    {
+      "id": "original_fighter_sheets",
+      "file_count": 2,
+      "policy": "source-art-requires-stable-roster-mapping-and-visual-review",
+      "runtime_admission": "candidate-only"
+    },
+    {
+      "id": "processed_sprite_atlases",
+      "file_count": 2,
+      "policy": "source-derived-atlas-requires-frame-and-roster-qa",
+      "runtime_admission": "candidate-only"
+    },
+    {
+      "id": "visual_references",
+      "file_count": 14,
+      "policy": "concept-reference-only-no-direct-tracing-or-runtime-copy",
+      "runtime_admission": "blocked"
+    },
+    {
+      "id": "audio_assets",
+      "file_count": 18,
+      "policy": "rights-and-provenance-hold",
+      "runtime_admission": "excluded"
+    },
+    {
+      "id": "source_manifests",
+      "file_count": 4,
+      "policy": "integrity-and-provenance-metadata",
+      "runtime_admission": "metadata-only"
+    }
+  ],
+  "product_constraints": {
+    "selectable_fighter_count": 15,
+    "additional_fighters_require_explicit_approval": true,
+    "max_active_combat_slots": 2,
+    "simulation_rate_hz": 60,
+    "network_required": false,
+    "online_modes_in_scope": false,
+    "audio_runtime_included": false
+  },
+  "archive_compatibility": {
+    "non_ascii_zip_entry_names_utf8_flag": false,
+    "affected_reference_entries": 8,
+    "importer_note": "Several Cyrillic/em-dash ZIP entry names are stored without the UTF-8 flag. Decode the legacy CP437 byte view as UTF-8 before matching names; file payload SHA-256 values still match the embedded index."
+  },
+  "import_rules": [
+    "Do not promote roster-16-30 into selectable fighters; the approved Potreby roster remains fifteen.",
+    "Do not treat processed sheets as finished per-frame clips; atlas slicing, animation timing, pivots, alpha edges and gameplay event alignment require QA.",
+    "Do not ship legacy screenshots, concept sheets, old source snapshots or legacy art packs as runtime assets.",
+    "Keep all eighteen audio files outside the Potreby runtime until ownership, license and provenance are independently cleared; the current integration intentionally has no audio runtime.",
+    "Only the canonical design document is a design authority; earlier snapshots remain historical evidence."
+  ]
+}
