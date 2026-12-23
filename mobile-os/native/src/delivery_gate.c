@@ -54,7 +54,8 @@ dak_delivery_status dak_delivery_select_v1(
     if (request->platform == (uint32_t)DAK_DELIVERY_PLATFORM_DESKTOP &&
         request->architecture == (uint32_t)DAK_DELIVERY_ARCH_X86_64) {
         if (request->desktop_image_available == 0u) {
-            select_pwa(request, result);
+            result->route = (uint32_t)DAK_DELIVERY_ROUTE_NONE;
+            result->action = (uint32_t)DAK_DELIVERY_ACTION_ARTIFACT_UNAVAILABLE;
             return DAK_DELIVERY_OK;
         }
 
