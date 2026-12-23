@@ -1,0 +1,11 @@
+name: Validate IVHS modular-monolith binding
+description: Validate the repository binding against the canonical Ivan-VHS portfolio contract.
+runs:
+  using: composite
+  steps:
+    - name: Validate monolith binding
+      shell: bash
+      env:
+        BINDING_PATH: ${{ github.workspace }}/.architecture/monolith-binding.v1.json
+        SCHEMA_PATH: ${{ github.action_path }}/../../../.architecture/monolith-binding.v1.schema.json
+      run: python "${{ github.action_path }}/validate_monolith_binding.py"
