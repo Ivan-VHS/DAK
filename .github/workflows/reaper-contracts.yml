@@ -101,3 +101,17 @@ jobs:
 
       - name: Run core MVP contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/core_mvp_tests.rpr"
+
+      - name: Check and execute Reaper device delivery policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          policy="$GITHUB_WORKSPACE/Dak/mobile-os/contracts/device-delivery-policy.v1.rpr"
+          tests="$GITHUB_WORKSPACE/Dak/mobile-os/contracts/device-delivery-policy-tests.v1.rpr"
+          python -m reaper --check "$policy"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee device-delivery-reference.txt
+          grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-reference.txt
+          python -m reaper --engine vm "$tests" | tee device-delivery-vm.txt
+          grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-vm.txt
