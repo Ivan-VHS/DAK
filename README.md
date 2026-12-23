@@ -48,12 +48,12 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 ## Canonical product identity
 
-The operating system's only product name is **Duck**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+The operating system's only product name is **Duck**. See [Duck Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
 
 ## Architecture
 
 ~~~text
-                        DAK
+                        Duck
                          |
           +--------------+---------------+
           |              |               |
