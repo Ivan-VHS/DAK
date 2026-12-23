@@ -18,6 +18,11 @@ static void test_desktop_image_is_downloaded_only_until_verified(void)
     dak_delivery_request_v1 request = make_request();
     dak_delivery_result_v1 result;
 
+    request.browser_pwa_ready = 1u;
+    assert(dak_delivery_select_v1(&request, &result) == DAK_DELIVERY_OK);
+    assert(result.route == (uint32_t)DAK_DELIVERY_ROUTE_NONE);
+    assert(result.action == (uint32_t)DAK_DELIVERY_ACTION_ARTIFACT_UNAVAILABLE);
+
     request.desktop_image_available = 1u;
     request.desktop_digest_verified = 1u;
     assert(dak_delivery_select_v1(&request, &result) == DAK_DELIVERY_OK);
