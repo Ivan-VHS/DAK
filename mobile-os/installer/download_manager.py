@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 API_URL = "https://api.github.com/repos/Ivan-VHS/DAK/releases?per_page=100"
 OWNER = "Ivan-VHS"
@@ -28,6 +28,7 @@ MAX_API_BYTES = 2 * 1024 * 1024
 MAX_ASSET_BYTES = 8 * 1024**3
 CHUNK_BYTES = 1024 * 1024
 ALLOWED_REDIRECT_HOSTS = {
+    "api.github.com",
     "github.com",
     "release-assets.githubusercontent.com",
     "objects.githubusercontent.com",
@@ -53,8 +54,30 @@ class ReleaseAsset:
     download_url: str
 
 
+class GitHubRedirectHandler(HTTPRedirectHandler):
+    """Reject an untrusted redirect before urllib sends the next request."""
+
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        try:
+            parsed = urlparse(new_url)
+            safe_port = parsed.port in (None, 443)
+        except ValueError:
+            safe_port = False
+            parsed = urlparse("https://invalid.invalid")
+        if (
+            parsed.scheme != "https"
+            or parsed.hostname not in ALLOWED_REDIRECT_HOSTS
+            or not safe_port
+        ):
+            raise DownloadError("Redirect blocked: destination is not an approved GitHub HTTPS host")
+        return super().redirect_request(
+            request, response, code, message, headers, new_url
+        )
+
+
 def _open_request(request: Request, timeout: int = 30):
-    return urlopen(request, timeout=timeout)
+    opener = build_opener(GitHubRedirectHandler())
+    return opener.open(request, timeout=timeout)
 
 
 def _read_limited(response: Any, maximum: int) -> bytes:
