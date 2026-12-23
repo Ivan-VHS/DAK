@@ -216,7 +216,7 @@ DesktopWindow::DesktopWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("MORA · DAK Desktop"));
+    setWindowTitle(QStringLiteral("Mora · Duck Desktop"));
     setObjectName(QStringLiteral("moraDesktopWindow"));
     resize(1440, 900);
     setMinimumSize(960, 640);
@@ -261,7 +261,7 @@ void DesktopWindow::buildUi()
     layout->setSpacing(17);
 
     auto *top = new QHBoxLayout;
-    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK"), root);
+    auto *brand = new QLabel(QStringLiteral("MORA  /  DUCK"), root);
     brand->setStyleSheet(QStringLiteral("font-size:15px; font-weight:800; letter-spacing:2px; color:#FFE600;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
     continuumStatus_->setStyleSheet(QStringLiteral("font-size:8px; color:%1; background:%2; border:1px solid %3; border-radius:9px; padding:7px 10px;").arg(moraPalette().secondary, moraPalette().surface, moraPalette().border));
@@ -294,13 +294,13 @@ void DesktopWindow::buildUi()
     heroEyebrow->setObjectName(QStringLiteral("heroEyebrow"));
     auto *heroTitle = new QLabel(QStringLiteral("Рабочая среда без границ"), hero);
     heroTitle->setObjectName(QStringLiteral("heroTitle"));
-    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты DAK — в едином рабочем пространстве."), hero);
+    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты Duck — в едином рабочем пространстве."), hero);
     heroText->setObjectName(QStringLiteral("heroText"));
     heroText->setWordWrap(true);
     heroCopy->addWidget(heroEyebrow);
     heroCopy->addWidget(heroTitle);
     heroCopy->addWidget(heroText);
-    auto *heroSeal = new QLabel(QStringLiteral("MORA\nDAK"), hero);
+    auto *heroSeal = new QLabel(QStringLiteral("MORA\nDUCK"), hero);
     heroSeal->setObjectName(QStringLiteral("heroSeal"));
     heroSeal->setAlignment(Qt::AlignCenter);
     heroSeal->setMinimumWidth(86);
@@ -471,7 +471,7 @@ void DesktopWindow::buildUi()
     auto *dockStart = new QPushButton(QStringLiteral("◈"), dock);
     dockStart->setObjectName(QStringLiteral("startButton"));
     dockStart->setFixedSize(42, 38);
-    dockStart->setToolTip(QStringLiteral("Меню DAK"));
+    dockStart->setToolTip(QStringLiteral("Меню Duck"));
     connect(dockStart, &QPushButton::clicked, this, [this] { showLauncher(); });
     dockLayout->addWidget(dockStart);
 
@@ -577,7 +577,7 @@ void DesktopWindow::updateGreeting()
     } else if (activeWorkspace_ == QStringLiteral("play")) {
         workspaceHeading_->setText(QStringLiteral("Время играть"));
     } else if (activeWorkspace_ == QStringLiteral("system")) {
-        workspaceHeading_->setText(QStringLiteral("Управление DAK"));
+        workspaceHeading_->setText(QStringLiteral("Управление Duck"));
     } else {
         workspaceHeading_->setText(QStringLiteral("Добро пожаловать домой"));
     }
@@ -652,7 +652,7 @@ void DesktopWindow::showLauncher(const QString &initialQuery)
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setObjectName(QStringLiteral("appLauncherDialog"));
-    dialog->setWindowTitle(QStringLiteral("DAK · Start"));
+    dialog->setWindowTitle(QStringLiteral("Duck · Start"));
     dialog->resize(760, 610);
     dialog->setStyleSheet(desktopStyle());
 
@@ -751,7 +751,7 @@ void DesktopWindow::showQuickSettings()
 {
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Быстрые настройки DAK"));
+    dialog->setWindowTitle(QStringLiteral("Быстрые настройки Duck"));
     dialog->resize(430, 330);
     dialog->setStyleSheet(desktopStyle());
     auto *layout = new QVBoxLayout(dialog);
@@ -801,7 +801,7 @@ void DesktopWindow::showNotifications()
 {
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Уведомления DAK"));
+    dialog->setWindowTitle(QStringLiteral("Уведомления Duck"));
     dialog->resize(420, 300);
     dialog->setStyleSheet(desktopStyle());
     auto *layout = new QVBoxLayout(dialog);
@@ -1037,7 +1037,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
             "Программа будет запущена с правами текущего пользователя без shell и без повышения привилегий.")
             .arg(application.name, application.packageVersion, application.packageRepository,
                  application.packageTarget, application.packageSha256);
-        if (QMessageBox::question(this, QStringLiteral("DAK · Подтверждение запуска"),
+        if (QMessageBox::question(this, QStringLiteral("Duck · Подтверждение запуска"),
                                   details, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
             != QMessageBox::Yes) {
             return;
@@ -1046,7 +1046,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (process == nullptr) {
-        QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(application.name), error);
+        QMessageBox::warning(this, QStringLiteral("Duck · %1").arg(application.name), error);
         if (status_ != nullptr) status_->setText(QStringLiteral("Не удалось запустить %1.").arg(application.name));
         return;
     }
