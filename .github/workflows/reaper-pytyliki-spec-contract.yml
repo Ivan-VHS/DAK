@@ -21,15 +21,15 @@ jobs:
   pinned-cross-repository-conformance:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check out pinned Reaper Plan IR contract
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: be3b1189aeee3ad5aa5102afcc4988eea4b3564e
           path: _deps/Reaper
       - name: Check out pinned Pytyliki KREMNIY contract
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Pytyliki
           ref: 3f6f38c6dc5a28618d6053ffb0cd5a9db527cf5e

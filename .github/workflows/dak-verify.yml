@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Checkout DAK and pinned specialist projects
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           persist-credentials: false
@@ -258,7 +258,7 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Checkout DAK source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 

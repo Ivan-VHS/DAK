@@ -45,8 +45,8 @@ jobs:
   tenant-policy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: 078861783000f4c5cf943b208faf6ad43679e757

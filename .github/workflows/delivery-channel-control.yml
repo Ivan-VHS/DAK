@@ -35,7 +35,7 @@ jobs:
       DAK_S3_ENDPOINT_3: ${{ vars.DAK_S3_ENDPOINT_3 }}
       DAK_S3_BUCKET_3: ${{ vars.DAK_S3_BUCKET_3 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false

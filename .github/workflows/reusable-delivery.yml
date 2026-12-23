@@ -44,13 +44,13 @@ jobs:
       DAK_S3_BUCKET_3: ${{ vars.DAK_S3_BUCKET_3 }}
       DAK_S3_PUBLIC_BASE_3: ${{ vars.DAK_S3_PUBLIC_BASE_3 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/DAK
           ref: main
           path: control-plane
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository }}
           ref: ${{ inputs.source_sha }}

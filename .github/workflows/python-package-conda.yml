@@ -9,7 +9,7 @@ jobs:
       max-parallel: 5
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Miniconda with Python 3.10
       uses: conda-incubator/setup-miniconda@v3
       with:

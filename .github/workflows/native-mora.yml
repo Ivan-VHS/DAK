@@ -29,7 +29,7 @@ jobs:
     name: Qt 6 host-native shell
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install Qt and build tools
@@ -56,7 +56,7 @@ jobs:
     name: Qt 6 native host desktop (Windows x64)
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - uses: jurplel/install-qt-action@v4
