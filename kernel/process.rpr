@@ -1,17 +1,28 @@
 # Process records: [pid, name, priority, state, memory_bytes].
 
+craft nonnegative_integer(value) {
+    yield kind(value) == "number" and is_finite(value)
+        and value >= 0 and to_int(value) == value
+}
+
+craft positive_integer(value) {
+    yield nonnegative_integer(value) and value > 0
+}
+
 export craft create(pid, name, priority, state, memory_bytes) {
-    yield [pid, name, priority, state, memory_bytes]
+    make process := [pid, name, priority, state, memory_bytes]
+    assert(is_valid(process), "process fields violate the integer and text contract")
+    yield process
 }
 
 export craft is_valid(process) {
     when kind(process) != "list" { yield false }
     when size(process) != 5 { yield false }
-    when kind(process[0]) != "number" or process[0] <= 0 { yield false }
-    when kind(process[1]) != "text" or size(process[1]) == 0 { yield false }
-    when kind(process[2]) != "number" or process[2] < 0 { yield false }
-    when kind(process[3]) != "text" { yield false }
-    when kind(process[4]) != "number" or process[4] < 0 { yield false }
+    when not positive_integer(process[0]) { yield false }
+    when kind(process[1]) != "text" or size(trim(process[1])) == 0 { yield false }
+    when not nonnegative_integer(process[2]) { yield false }
+    when kind(process[3]) != "text" or size(trim(process[3])) == 0 { yield false }
+    when not nonnegative_integer(process[4]) { yield false }
     yield true
 }
 
