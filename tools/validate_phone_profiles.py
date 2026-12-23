@@ -85,16 +85,41 @@ def main() -> int:
         if level not in levels:
             raise SystemExit(f"{profile_id}: unknown support tier")
         if level in ("P1", "P2", "P3"):
+            platform = profile.get("platform", {})
             boot = profile.get("boot", {})
+            if platform.get("family") != "android":
+                raise SystemExit(f"{profile_id}: firmware tiers are Android-only")
             if boot.get("unlockable") is not True or not boot.get("recoveryPath"):
                 raise SystemExit(f"{profile_id}: firmware profile needs a verified unlock and recovery path")
+
+        evidence = {
+            item.get("kind"): item.get("result")
+            for item in profile.get("validation", {}).get("evidence", [])
+            if isinstance(item, dict)
+        }
+        if level == "P1":
+            launch_api = profile.get("platform", {}).get("androidLaunchApi")
+            if not isinstance(launch_api, int) or launch_api < 28:
+                raise SystemExit(f"{profile_id}: P1 GSI requires launch API 28 or newer")
+            if profile.get("platform", {}).get("trebleCompliant") is not True:
+                raise SystemExit(f"{profile_id}: P1 GSI requires verified Treble compliance")
+            for kind in ("boot", "recovery", "cts", "vts"):
+                if evidence.get(kind) != "pass":
+                    raise SystemExit(f"{profile_id}: P1 requires passing {kind} evidence")
+
         if level in ("P2", "P3"):
             required = ("display", "touch", "wifi", "bluetooth", "cellular", "camera", "audio", "power")
             drivers = profile.get("drivers", {})
+            accepted_statuses = ("verified",) if level == "P3" else ("working", "verified")
             for name in required:
                 feature = drivers.get(name, {})
-                if feature.get("status") not in ("working", "verified") or not feature.get("evidence"):
-                    raise SystemExit(f"{profile_id}: P2/P3 requires tested {name} evidence")
+                if feature.get("status") not in accepted_statuses or not feature.get("evidence"):
+                    raise SystemExit(f"{profile_id}: {level} requires tested {name} evidence")
+
+        if level == "P3":
+            for kind in ("boot", "recovery", "security", "ota"):
+                if evidence.get(kind) != "pass":
+                    raise SystemExit(f"{profile_id}: P3 requires passing {kind} evidence")
 
     print(f"Phone registry valid: {len(profiles)} qualified device profiles.")
     return 0
