@@ -1,0 +1,49 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "dak-cross-platform-delivery-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-anthem-pc-installer-os-selector",
+  "task_kind": "code",
+  "primary_workstream": "cross-platform-release-download-and-target-admission",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "reaper",
+    "c11",
+    "python",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Reaper owns the canonical platform-route and native-admission policy. C11 provides a host-testable decision boundary and regression suite. Python implements the desktop release catalog/download UI and bounded HTTPS asset transport. JSON records the task and release metadata contract; Markdown documents the operator workflow. Pytyliki is not added to this download-only slice because it does not call a hardware-facing API or perform a device write.",
+  "changed_artifacts": [
+    "mobile-os/native/include/dak/delivery_gate.h",
+    "mobile-os/native/src/delivery_gate.c",
+    "mobile-os/native/tests/test_delivery_gate.c",
+    "mobile-os/native/CMakeLists.txt",
+    "policy/specs/mobile/delivery_gate.rpr",
+    "policy/tests/delivery_gate_tests.rpr",
+    "mobile-os/installer/download_manager.py",
+    "mobile-os/installer/tests/test_download_manager.py",
+    "mobile-os/installer/launcher.py",
+    "mobile-os/installer/README.md",
+    ".github/workflows/dak-mobile-os-policy.yml",
+    ".github/workflows/reaper-contracts.yml",
+    ".vhs/tasks/dak-cross-platform-delivery-v1.json"
+  ],
+  "verification": {
+    "c11_strict_build": "queued in GitHub Actions; not yet claimed as passed",
+    "c11_regression_tests": "queued in GitHub Actions; no physical device I/O",
+    "python_release_downloader_tests": "queued in GitHub Actions; mocked HTTP responses and temporary files only",
+    "reaper_tree_walk_and_vm": "queued in GitHub Actions",
+    "physical_device_installation": "not run; no release-qualified Android profile or signed DAK ANTHEM bundle is published",
+    "desktop_hardware_qualification": "not run; desktop image download is not a complete operating-system installation"
+  },
+  "safety_limits": [
+    "Only published GitHub release assets with a valid API SHA-256 digest and a strict official release URL are downloadable.",
+    "The downloader never executes images, accesses block devices, flashes partitions, changes boot entries or reboots hardware.",
+    "A GitHub asset digest is transport integrity metadata, not a publisher signature.",
+    "Native Android deployment still requires Ed25519 trust, an exact physical-device profile, a verified recovery route and explicit manufacturer-authorized bootloader state.",
+    "iOS receives only the installable DAK ANTHEM web companion; no iOS ROM or alternate-OS boot path is claimed.",
+    "Unknown platforms and devices without a qualified profile fail closed.",
+    "The route selector never grants physical-write authority."
+  ]
+}
