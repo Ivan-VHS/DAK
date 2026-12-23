@@ -1,17 +1,17 @@
 #include "desktop_palette.h"
 
 static const dak_desktop_palette kDefaultPalette = {
-    "#E5E3DC",
-    "#F5F3ED",
-    "#DAD8D1",
-    "#0A0A0A",
-    "#444444",
-    "#0A0A0A",
-    "#2452FF",
-    "#183FD1",
-    "#FFFFFF",
-    "#E52337",
-    "#DCE4FF"
+    "#050505",
+    "#141414",
+    "#1F1F1F",
+    "#F7F7F5",
+    "#A8A8A8",
+    "#363636",
+    "#FFE600",
+    "#E8D000",
+    "#090909",
+    "#E47772",
+    "#3A3200"
 };
 
 const dak_desktop_palette *dak_desktop_default_palette(void)
