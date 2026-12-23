@@ -1,6 +1,6 @@
 # Potreby — deterministic combat module
 
-Potreby is a DAK-owned offline fighting-game module with a **15-fighter selectable roster** and two simultaneous match slots. Canonical source location: `projects/potreby/`.
+Potreby is a DAK-owned offline fighting game with a **15-fighter selectable roster** and exactly two active match slots. Canonical source location: `projects/potreby/`. See [UNIFIED_GAME_BUILD_RU.md](docs/UNIFIED_GAME_BUILD_RU.md) for the integration map and release gates.
 
 ## Implemented in this increment
 
@@ -10,7 +10,7 @@ Potreby is a DAK-owned offline fighting-game module with a **15-fighter selectab
 - Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
 - Strict fighter/asset/host manifests and Reaper input/replay policy.
-- CMake install rules and a `.pak` + SHA-256 package target.
+- CMake install rules and a `.pak` + SHA-256 package target. With `POTREBY_BUILD_NATIVE=ON`, the package contains the Qt executable at `bin/potreby` and the separately tested GDD compatibility library.
 - **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
 
 The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
@@ -84,3 +84,8 @@ cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_
 cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
+
+
+## Visual contract
+
+The 15-fighter art bible is machine-readable in `data/fighter-presentation.v1.json`. All sprite slots remain `awaiting_source_art` and palettes remain `concept_profile_only`: the 1,560-frame budget is a specification, not a claim of completed artwork. Reaper policy packs do not implement a second combat world.

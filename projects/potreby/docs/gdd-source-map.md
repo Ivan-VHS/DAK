@@ -1,38 +1,38 @@
-# Карта игровых наработок
+# Карта игровых наработок Potreby
 
-Potreby консолидирует два переданных GDD и Reaper-пакет. Рабочие книги сохранены в пользовательской библиотеке; исходные binary workbooks не заменяются этими сводками.
+Корневая точка интеграции: projects/potreby/. Эта карта связывает GDD, программные модули и исходный арт, но не повышает проектные идеи до статуса готовых функций.
 
-## `Fighting_Game_Design_48x272.xlsx` — 48 листов
+## GDD-источники
 
-| Диапазон | Интеграция в Potreby |
+**Fighting_Game_Design_48x272.xlsx (48 листов):** simulation loop, state machine и input — src/combat.c, include/potreby/combat.h, policy/combat_policy.rpr; visual pipeline — data/fighter-presentation.v1.json и assets/assets.v1.json; fighter data — data/fighters.v1.json; AI/stages — src/hyr_ai.c и data/arenas.v1.json; HUD/voice — host/qt/hyr_main.cpp и assets/audio/voice-bank.v1.json; QA — schemas/ и tests/.
+
+**Fighting_Game_Master_GDD_45x272.xlsx (45 листов):** gameplay/combat/frame data, collision, input buffer, cancel/combo, martial arts styles, meter, fighter archetypes, movesets, AI, training, tutorial, stages, VFX, HUD, accessibility, sound, replay, networking, localization и QA. Используется как карта требований; placeholders вроде Имя Бойца_001 и случайные числовые значения не становятся canon/balance.
+
+## Визуальные наработки
+
+- Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx — visual production workbook на 90 листов; provenance/hash зарегистрированы в assets/artwork/visual-modkit-release.v1.json. Бинарный файл находится в Library, не в Git source tree.
+- data/fighter-presentation.v1.json — профиль 15 canonical IDs: body/rig, palette, атаки, signature move, motion notes.
+- docs/FIGHTER_ART_PRODUCTION_V1_RU.md — 104 frames per fighter, 1 560 total, 128×128 cell, две страницы atlas 1024×1024 на бойца.
+- assets/assets.v1.json — 15 sprite records имеют awaiting_source_art, 15 palette records — concept_profile_only. Это спецификация, не готовые игровые изображения.
+
+## Боевые модули и роли
+
+| Путь | Роль |
 |---|---|
-| 01–06: обзор, pillars, simulation loop, turn/realtime, state machine, input map | `reaper/source/potreby_engine.rpr`, `reaper/source/potreby.rpr` |
-| 07–15: procedural deformation, pixel pipeline, sprite parts, palette, parallax, VFX, camera, hitstop, ragdoll | `docs/visual-standard.md`, `assets/README.md`; финальный art pipeline ещё не завершён |
-| 16–22: fighter roster, frame data, hitboxes/hurtboxes, combos, specials, unlocks | `data/fighters.v1.json`, `reaper/source/potreby_data.rpr`; 15 играбельных бойцов: 14 именованных из Library (8 исходных + 6 NEW) и Щербатый/GAPJACK как сохранённый оригинальный персонаж проекта |
-| 23–31: 9 arcade levels, difficulty, AI, prediction, PvP, campaign, arenas, hazards, lighting | `reaper/source/potreby_arcade.rpr`, `reaper/source/potreby_ai.rpr`, `data/arenas.v1.json`; сеть/аренные hazard effects остаются задачами |
-| 32–37: music/SFX/voice, HUD, menu, localization | host event boundary описан; отдельные audio-production modules в игре не создаются |
-| 38–45: sprite auto-import, naming, performance, telemetry, QA, regression, content roadmap, sprite queue | `docs/visual-standard.md`, `docs/roadmap.md`; CI checks предстоит расширять |
-| 46–48: save schema, mod hooks, release checklist | не заявлены как готовые; остаются release gates |
+| src/combat.c, src/replay.c, src/round_director.c | Авторитетная C17 симуляция, локальные реплеи, round director |
+| src/hyr_ai.c | CPU предлагает локальные команды; combat runtime проверяет их |
+| src/hyr_engine.c и HopeYouRise | Clock, world projection, broad-phase diagnostics, software rendering |
+| reaper/gameplay_rpr_pack.rpr | Action admission и move contract |
+| reaper/gameplay_animation_pack.rpr | 60 Hz semantic animation events, presentation-only |
+| reaper/gameplay_replay_pack.rpr | Проверка порядка локальных replay events |
+| gdd-core/ | Отдельный C17 compatibility profile в общем build/test/package, не live match authority |
 
-## `Fighting_Game_Master_GDD_45x272.xlsx` — 45 листов
+## Canon и правила переноса
 
-Секции сгруппированы так:
+- Ростер фиксирован: ivan, mora, kurt, vita, r01, blop, shadow, skech, vera, leya, marta, nika, boris, max, shcherbaty. В матче ровно два бойца.
+- Каталог содержит девять arena records; полноценный stage select и интерактивные hazards ещё не в live Qt host.
+- Не импортировать конфликтующие альтернативные 30-бойцовые ростеры и отдельные JS-симуляторы как вторую боевую authority.
+- Не добавлять audio-production generators/plugins в игру; оставить game-event voice boundary.
+- Workbook binaries в Library не являются Git blobs. Нельзя утверждать, что бинарная книга загружена в Git, если в репозитории её нет.
+- Placeholder rows и незавершённые art rows не считаются готовым контентом.
 
-- 01–10: dashboard, gameplay loop, combat mechanics, frame data, collision boxes, input buffer, cancel routes, combo scaling, movement, defense/parry/guard.
-- 11–18: throws/grappling and martial arts style references, meter economy, roster archetypes, movesets, matchup chart, AI behaviour.
-- 19–25: training tools, tutorial, ranked matchmaking, stages, transitions, camera and game feel.
-- 26–35: art direction, 3D/2D assets, shaders, VFX, lighting, HUD/menu/typography/accessibility.
-- 36–45: sound/music/voice concepts, rollback netcode, performance, replay/spectator, localization, QA, balance patches and live operations.
-
-В проект переносится архитектура систем и конкретные названия арен/состояния, а не автоматически все числовые значения или имена, полученные шаблонной генерацией.
-
-## Качество исходных таблиц
-
-В книгах присутствуют placeholder rows наподобие `Имя Бойца_001`, `Название Комбо_001`, `Условие_001`, а также произвольные числовые поля, которые нельзя трактовать как финальный balance/art contract. Канонический roster задаёт `data/fighters.v1.json`.
-
-## Принятые границы
-
-- Основной gameplay core — Reaper `.rpr`.
-- Native C++ tactical prototype — compatibility/playable presentation track, пока не подключён к Reaper runtime.
-- Не превращать безымянные портреты с расширенной доски в бойцов; legacy Ponble/PONDL artwork хранится отдельно от Potreby canon.
-- Не добавлять в Potreby отдельный production-audio generator/plugin suite; звуковая интеграция возможна только как game-event host adapter.

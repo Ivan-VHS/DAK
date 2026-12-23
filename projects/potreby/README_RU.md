@@ -1,104 +1,63 @@
-# Potreby — нативный файтинг DAK
+# Potreby — файтинг в DAK
 
-**Рабочая основа:** 0.2.0-recovered · **цель развития:** документированная версия 0.5.0-alpha и дальнейшая программа · **стек:** C++20 / X11 / CMake / Linux x86-64.
+**Сборка:** нативный офлайн-файтинг 1×1 на C17 + HopeYouRise + Qt 6.  
+**Канон:** 15 выбираемых бойцов; два боевых слота на матч; девять записей арен.
 
-Potreby — самостоятельное игровое приложение категории **Games** в настольной среде DAK/Mora. Это файтинг: игровая логика, бойцы, арены, сохранения и будущие игровые ресурсы принадлежат Potreby; DAK/Mora отвечает за обнаружение приложения, установку его пакета и явный запуск пользовательского процесса.
+Potreby — самостоятельная игра категории Games. DAK предоставляет среду приложения, а combat state, бойцы, матчи, арены, реплеи и игровые ресурсы принадлежат самой игре.
 
-## Что реально включено в рабочую основу
+## Что работает в текущем игровом срезе
 
-- 16 бойцов с индивидуальными параметрами, сигнатурными атаками и пассивными особенностями;
-- 9 арен с процедурной 2D-отрисовкой;
-- Arcade/Story, Local Versus, Training Dojo и Fighter Gallery;
-- планирование до 10 входов с разрешением в 8 тактических ячеек;
-- детерминированный combat resolver и встроенный `--self-test`;
-- профиль побед/поражений и журнал последнего матча;
-- перенос старого `ponble/profile.dat` в новый каталог Potreby без удаления старого файла и без перезаписи существующего профиля.
+- Детерминированная C17 симуляция с тиком 60 Гц, вводом, боевыми состояниями, hit/hurt/push geometry, уроном, stun, hitstop и завершением раунда.
+- Выбор из 15 канонических бойцов: Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max, Shcherbaty.
+- Матч 1×1: игрок против HopeYouRise CPU Duelist или локальный второй игрок на той же клавиатуре.
+- Replay API с упорядоченными событиями, state digest и CRC32.
+- HopeYouRise: fixed-step clock, проекция двух бойцов в world, broad-phase diagnostics и software renderer. HYR не подтверждает hits и не наносит damage.
+- Reaper action/move/replay/animation-event policies; они валидируют контракты и не заменяют C17 combat authority.
+- GDD compatibility profile на C17 включён в общий build/test/package graph отдельной библиотекой.
+- Voice-bank events в host. Отдельный audio-production suite в игру не добавляется.
 
-Это запускаемая игровая основа, собранная из доступного полного исходного снимка 0.2.0. Полного исходного дерева 0.5.0-alpha в подключённых материалах не оказалось. Поэтому Dodge/Parry, Stamina/Momentum/Overdrive, Perfect Guard, Clash, hazards, Inkbound sprites, музыкальные треки и SFX не выдаются за функции текущей сборки.
+Девять записей арен находятся в data/arenas.v1.json, но законченного stage select и интерактивных hazards в текущем Qt host пока нет.
 
-## Сборка
+## Сборка и запуск
 
-Требуются CMake 3.20+, компилятор C++20 и X11 development headers/libraries.
+Требуются CMake 3.21+, C17/C++17 compiler, Qt 6.4 Widgets и Multimedia.
 
-```sh
-cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
-cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
-ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
-```
+Из корня DAK:
 
-CMake проверяет SHA-256 исходного архива, распаковывает его в каталог сборки и создаёт исполняемый файл:
+~~~sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --parallel --target potreby_native potreby_gdd_combat_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
+ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core|potreby-native-smoke'
+~~~
 
-```text
-projects/potreby/release/bin/potreby
-```
+Single-config executable: build/potreby/projects/potreby/potreby. Пакет: build/potreby/projects/potreby/packages/Potreby-v1.pak. При POTREBY_BUILD_NATIVE=ON пакет включает bin/potreby, библиотеки и metadata. Qt runtime shared libraries должны быть доступны в системе; автоматического Qt deployment пока нет.
 
-Бинарный файл не хранится в Git — его создаёт сборка на целевой системе.
-
-## Запуск
-
-```sh
-projects/potreby/release/bin/potreby
-```
-
-Диагностика: `--help`, `--version`, `--self-test`.
+При POTREBY_BUILD_NATIVE=OFF получается библиотечный пакет, не standalone runnable game.
 
 ## Управление
 
-**Главное меню:** `1` — Arcade/Story, `2` — Local Versus, `3` — Training, `4` — Fighter Gallery. `Enter` подтверждает выбор, `Esc` возвращает назад или завершает приложение.
+**Выбор:** A/D или ←/→ — листать бойцов; Tab — переключить слот P1/P2; Enter — подтвердить; C — CPU для P2; Esc — сбросить выбор.
 
-**Выбор бойцов:** игрок 1 — `A`/`D`, игрок 2 — `J`/`L`; арена — `W`/`S`; `1`–`3` задают уровень CPU; `Tab` меняет Day/Night.
+**P1:** A/D — движение, F — лёгкая атака, G — тяжёлая, H — способность, S — защита.  
+**P2:** ←/→ — движение, J/K/L — атаки/способность, ↓ — защита.  
+C — переключить CPU/local P2; P — пауза; R — перезапуск матча.
 
-**Планирование боя:** игрок 1 — `Z` Punch, `X` Kick, `C` Guard, `Space` Fake-Out. В Local Versus игрок 2 — `N` Punch, `M` Kick, `,` Guard, `.` Fake-Out. `Backspace` удаляет последний вход, `Enter` запускает разрешение плана, `Esc` возвращает к выбору.
+## Единые источники
 
-## Интеграция в DAK/Mora
+- data/fighters.v1.json — канонический ростер и combat data.
+- data/arenas.v1.json — девять записей арен.
+- data/fighter-presentation.v1.json — отдельные visual profiles 15 бойцов, palettes, attack language, signature moves и art budget: 104 кадра на бойца / 1 560 суммарно.
+- assets/assets.v1.json и schemas/assets.v1.schema.json — 15 sprite slots и 15 palettes. Sprite slots пока awaiting_source_art, palettes — concept_profile_only.
+- reaper/gameplay_*_pack.rpr — action, animation-event и replay policies.
+- gdd-core/ — тестируемый C17 GDD compatibility profile, не live match authority.
+- docs/gdd-source-map.md и docs/UNIFIED_GAME_BUILD_RU.md — карта источников, архитектура и release gates.
 
-- ID приложения: `potreby`; раздел: `Games`.
-- Mora запускает игровой процесс только по явному действию пользователя.
-- Исполняемый файл и рабочий каталог должны находиться внутри пакета приложения.
-- Запуск идёт через QProcess с фиксированными аргументами; без shell, повышения привилегий и установки драйверов.
-- Для этой восстановленной версии поддерживается Linux/X11.
-- До сборки Mora показывает `needs-build`; после появления бинарного файла по package path и успешной проверки границ — `ready`.
-- Potreby работает как пользовательское приложение. Это не означает, что графика, звук, GPU или ввод уже реализованы в ядре DAK.
+## Что ещё не готово
 
-Подробности: [DAK_INTEGRATION.md](DAK_INTEGRATION.md).
+Нет production sprite atlases и их выбора в live renderer, полноценного stage select/hazards, полного набора jump/throw/parry/cancel/combo routes, online PvP/rollback, GPU backend qualification, shell registrar/atomic updater, controller QA и target-hardware p99 measurements. Спецификация 1 560 кадров не означает, что все эти кадры нарисованы или подключены.
 
-## Данные пользователя
+Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx остаётся в Library; его provenance указан в assets/artwork/visual-modkit-release.v1.json. Это art-production workbook, не runtime atlas. Бинарные workbook-файлы не считаются загруженными в Git, пока их реальные байты не добавлены в репозиторий.
 
-Профиль хранится в `$XDG_DATA_HOME/potreby`, либо в `$HOME/.local/share/potreby`, если XDG_DATA_HOME не задан. При первом старте приложение копирует старый профиль из известного каталога Ponble только при отсутствии нового профиля. Старые файлы не удаляются.
+## Интеграция DAK
 
-## Поддержка платформ
-
-В этом recovered baseline поддерживается Linux/X11. Windows и macOS не объявляются поддержанными: описанный ранее Windows build kit ещё не прошёл фактическую сборку и runtime-проверку.
-
-
-## Ключевой арт и визуальный модкит
-
-Для Potreby подготовлен отдельный статичный key art и рабочий визуальный модкит. Модкит содержит 90 листов: восемь художественных профилей (Boxer, Nerd, Sailor, Cadet, Robot, Afro, Glitch, BatGirl), а также правила пиксельной сетки, палитр, контуров, освещения, анимационных состояний, VFX, HUD и visual QA.
-
-Файлы выдачи: `Arcade_Fighter_Final_Key_Art.png` (1672×941), `Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx` (90 листов) и `Arcade_Fighter_Final_Art_Package.zip`. Их SHA-256 и состав записаны в `assets/artwork/visual-modkit-release.v1.json`; полноразмерные файлы передаются отдельно, в этот исходный коммит бинарники не добавлены.
-
-**Граница готовности:** key art — статичная композиция, а не игровой скриншот или sprite atlas. Оно не заменяет покадровые анимации, pivot, hitbox/hurtbox, frame data и игровые данные бойцов.
-
-В восстановленной версии 0.2.0 сохраняется исторический ростер из 16 бойцов. Иван и Мора зафиксированы как целевые кастомные бойцы следующего этапа; они не объявляются доступными в исполняемом файле до подготовки индивидуальных атласов, анимаций, параметров, боевой интеграции и регрессионных тестов.
-
-
-
-## HopeYouRise как технологии Potreby
-
-Potreby использует HopeYouRise как игровой C17 engine stack, а не только как CPU-политику. Подключены fixed-step clock, generation-checked entity world, Q16.16 transforms, AABB broad-phase, canonical state hash, ARGB8888 software renderer, sprite-atlas renderer и детерминированные animation clips/events.
-
-Отдельная библиотека `dak_potreby_hyr_engine` синхронизирует двух бойцов Potreby в HYR world для рендеринга и диагностики. Потrебy остаётся единственным владельцем боевой симуляции и подтверждения попаданий; HYR AABB-пары не наносят урон и не заменяют hitbox-проверку.
-
-Добавлен native host `potreby_native` на Qt 6. Он использует HYR fixed-step accumulator, выполняет каждый рассчитанный тик через Potreby и рисует арену через HYR software renderer. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн.
-
-Рендерер спрайтов и clip/event API подключены, но утверждённые атласы бойцов и выбор art clips в host ещё не поставлены. GPU backend не заявляется.
-
-Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
-
-Для native host установите Qt 6 Widgets и C++17 compiler, затем из корня DAK:
-
-```sh
-cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
-cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
-ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
-```
+App manifest описывает контракт пользовательского приложения. Наличие manifest не означает, что системный shell registrar, launch lifecycle и atomic package updater уже развернуты.
