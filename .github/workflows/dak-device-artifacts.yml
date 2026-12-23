@@ -96,7 +96,7 @@ jobs:
       - name: Install pinned Android SDK and NDK components
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Build the existing Compose and JNI application
         run: |
           gradle --no-daemon -p mobile-dak/android :app:assembleDebug
