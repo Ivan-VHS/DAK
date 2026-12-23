@@ -982,7 +982,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
 
     serial_init();
     serial_write("\r\nDAKBOOT_START version=0.1.0 platform=uefi-x64\r\n");
-    console_ascii("\r\nDAKBoot Core 0.1.0\r\nPreparing DAK...\r\n");
+    console_ascii("\r\nDAKBoot Core 0.1.0\r\nPreparing Duck...\r\n");
 
     if (!get_nx_support()) fail("CPU does not report NX support");
     if (!four_level_paging_active()) fail("UEFI entered with unsupported five-level paging");
@@ -1012,7 +1012,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
 
     if (!discover_framebuffer()) fail("UEFI GOP returned invalid framebuffer metadata");
     status = allocate_any_pages(DAKBOOT_STACK_PAGES, &kernel_stack_base);
-    if (EFI_ERROR(status)) fail("could not allocate the DAK kernel stack");
+    if (EFI_ERROR(status)) fail("could not allocate the Duck kernel stack");
     gKernelStackTop = kernel_stack_base + DAKBOOT_STACK_PAGES * EFI_PAGE_SIZE;
 
     UINTN map_size = sizeof(gMemoryMapBuffer);
