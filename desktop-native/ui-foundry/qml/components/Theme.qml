@@ -16,7 +16,7 @@ QtObject {
     readonly property real spacingUnit: 4
     readonly property real minimumHitTarget: 44
     readonly property real focusRingWidth: 2
-    readonly property real radiusControl: 6
-    readonly property real radiusCard: 10
-    readonly property real radiusWindow: 16
+    readonly property real radiusControl: 9
+    readonly property real radiusCard: 14
+    readonly property real radiusWindow: 18
 }
