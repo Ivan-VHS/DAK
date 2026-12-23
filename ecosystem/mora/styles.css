@@ -992,3 +992,71 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .settings-dependencies { display:grid; gap:5px; margin-bottom:9px; padding:10px 11px; border:1px solid rgba(216,174,62,.36); border-radius:10px; background:rgba(216,174,62,.07); }
 .settings-dependencies strong { color:var(--mora-brand); font-size:10px; }
 .settings-dependencies p { margin:0; color:var(--mora-secondary); font-size:9px; line-height:1.5; }
+
+/* Mora universal embedded-app surface contract: catalogues, app windows, settings, and dialogs. */
+:root {
+  --mora-page:#080808; --mora-surface:#141414; --mora-elevated:#202020;
+  --mora-text:#FFFFFF; --mora-secondary:#E5E5E5; --mora-muted:#A6A6A6;
+  --mora-brand:#FFD700; --mora-brand-hover:#FFE45C; --mora-secondary-accent:#2B2200;
+  --mora-border:#3A3A3A; --mora-selection:#2B2200; --mora-danger:#FF6B72;
+  --ink:var(--mora-text); --muted:rgba(255,255,255,.66); --glass:rgba(12,12,12,.92);
+  --line:rgba(255,255,255,.14); --panel:rgba(12,12,12,.96);
+  --mora-window-radius:18px; --mora-panel-radius:16px; --mora-control-radius:10px;
+}
+body { background:var(--mora-page); color:var(--mora-text); }
+.wallpaper { background:radial-gradient(ellipse at 54% 8%,rgba(255,215,0,.10),transparent 38%),linear-gradient(145deg,#050505,#101010 68%,#171717); }
+:where(.app-window,.desktop-window,.window-surface,.embedded-app,.embedded-page-panel,.settings-window,.catalogue-window,.app-dialog) {
+  min-width:0; color:var(--mora-text); border:1px solid var(--mora-border);
+  border-radius:var(--mora-window-radius);
+  background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.012) 48%),#111;
+  box-shadow:0 26px 76px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.05);
+}
+:where(.window-titlebar,.window-header,.app-window-header,.dialog-header,.settings-header) {
+  display:flex; align-items:center; gap:12px; min-height:54px; padding:10px 16px;
+  border-bottom:1px solid var(--mora-border); background:linear-gradient(180deg,#1b1b1b,#111);
+}
+:where(.window-body,.app-window-body,.dialog-body,.settings-body,.catalogue-body) { min-width:0; padding:clamp(14px,2vw,24px); }
+:where(.settings-layout,.settings-grid,.catalogue-grid,.app-catalog-grid,.library-grid,.workspace-grid) {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px; align-items:stretch;
+}
+:where(.settings-card,.settings-section,.settings-item,.catalogue-card,.app-card,.library-card,.inspector-card,.workspace-card,.detail-card) {
+  min-width:0; padding:15px; border:1px solid var(--mora-border); border-radius:var(--mora-panel-radius);
+  background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 50%),#141414;
+  box-shadow:0 14px 34px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);
+}
+:where(.settings-row,.setting-row,.preference-row) {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,auto); gap:12px 18px;
+  align-items:center; min-height:56px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.075);
+}
+:where(.settings-row:last-child,.setting-row:last-child,.preference-row:last-child) { border-bottom:0; }
+:where(button,.button,.action-button,.icon-button,.window-close,.catalogue-filter,.settings-nav-item) {
+  min-height:40px; border-radius:var(--mora-control-radius); transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+:where(button,.button,.action-button,.icon-button,.window-close,.catalogue-filter,.settings-nav-item):focus-visible,
+:where(input,select,textarea):focus-visible { outline:2px solid var(--mora-brand); outline-offset:3px; }
+:where(.primary,.primary-button,.action-primary,[data-primary="true"]) {
+  color:#080808!important; background:var(--mora-brand)!important; border-color:var(--mora-brand)!important; font-weight:800;
+}
+:where(.primary,.primary-button,.action-primary,[data-primary="true"]):hover { background:var(--mora-brand-hover)!important; border-color:var(--mora-brand-hover)!important; }
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea,.search-field,.settings-search) {
+  min-width:0; min-height:42px; padding:9px 11px; color:var(--mora-text); background:#0D0D0D;
+  border:1px solid #424242; border-radius:var(--mora-control-radius);
+}
+:where(input,select,textarea)::placeholder { color:var(--mora-muted); }
+:where(.tabs,[role="tablist"],.window-tabs,.segmented-control) { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border:1px solid var(--mora-border); border-radius:11px; background:#0C0C0C; }
+:where(.tabs button,[role="tab"],.window-tab) { min-height:40px; padding:8px 13px; border:1px solid transparent; border-radius:8px; color:var(--mora-muted); background:transparent; }
+:where(.tabs button.active,[role="tab"][aria-selected="true"],.window-tab.active) { color:#080808; background:var(--mora-brand); border-color:var(--mora-brand); font-weight:750; }
+:where(table,.data-table,.catalogue-table) { width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border:1px solid var(--mora-border); border-radius:12px; background:#101010; }
+:where(thead th,th) { position:sticky; top:0; color:var(--mora-brand); background:#1B1B1B; border-bottom:1px solid #454545; font-weight:750; }
+:where(th,td) { padding:10px 12px; }
+:where(tbody tr:nth-child(even)) { background:rgba(255,255,255,.025); }
+:where(tbody tr:hover) { background:rgba(255,215,0,.055); }
+:where(.empty-state,.catalog-empty,.no-results,.blank-slate) { display:grid; place-items:center; min-height:150px; padding:22px; border:1px dashed #484848; border-radius:13px; color:var(--mora-muted); text-align:center; }
+:where(.status-error,[data-state="error"],.danger-text) { color:var(--mora-danger); }
+:where(.status-success,[data-state="success"],.success-text) { color:#58C987; }
+dialog::backdrop,.modal-backdrop { background:rgba(0,0,0,.72); backdrop-filter:blur(8px); }
+@media(max-width:720px) {
+  :where(.settings-row,.setting-row,.preference-row) { grid-template-columns:minmax(0,1fr); }
+  :where(.window-body,.app-window-body,.dialog-body,.settings-body,.catalogue-body) { padding:14px; }
+}
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
