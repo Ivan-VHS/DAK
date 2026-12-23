@@ -11,6 +11,7 @@ on:
       - "Fast Feedback Quality Gate"
       - "Repository Security Assurance"
       - "SAM Ecosystem Gate"
+      - "CodeQL"
     types: [completed]
   workflow_dispatch:
   schedule:
