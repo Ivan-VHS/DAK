@@ -474,6 +474,7 @@ def make_dry_run_plan(bundle: dict[str, Any], device_check: dict[str, Any]) -> d
         "build_id": bundle["build_id"],
         "target_profile_id": bundle["target_profile_id"],
         "profile_status": bundle["profile_status"],
+        "manifest_signature_verified": bundle["manifest_signature_verified"],
         "steps": [
             "record_exact_device_profile_match",
             "verify_manifest_and_all_image_sha256",
@@ -501,6 +502,7 @@ def append_audit_record(path: Path, bundle: dict[str, Any], plan: dict[str, Any]
         "target_profile_id": bundle["target_profile_id"],
         "profile_status": bundle["profile_status"],
         "manifest_sha256": bundle["manifest_sha256"],
+        "manifest_signature_verified": bundle["manifest_signature_verified"],
         "mode": plan["mode"],
         "writes_performed": False,
         "protected_storage_touched": False,
