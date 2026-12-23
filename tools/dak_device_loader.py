@@ -253,8 +253,12 @@ def download_verified_asset(
         raise LoaderError("output path is not a regular directory")
     output_dir = output_dir.resolve()
     destination = output_dir / name
-    if destination.exists() and destination.is_symlink():
-        raise LoaderError("destination file must not be a symbolic link")
+    if destination.exists():
+        if destination.is_symlink() or not destination.is_file():
+            raise LoaderError("existing destination must be a regular file")
+        if _hash_file(destination) == expected_sha256:
+            return destination
+        raise LoaderError("destination already exists with different contents; refusing to overwrite it")
 
     temporary_path: Path | None = None
     try:
