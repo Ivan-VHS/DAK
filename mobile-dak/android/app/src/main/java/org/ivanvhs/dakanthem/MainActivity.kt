@@ -54,6 +54,7 @@ private val modules = listOf(
     Module("FIELD NOTES", "SESSION-LOCAL", "Notes remain in this screen's memory and are cleared when the process is recreated. Export and encrypted persistence require a later consent flow."),
     Module("ARSENAL", "CATALOG ONLY", "This module will list verified, signed and compatible packages. No installation or update action is enabled in this scaffold."),
     Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
+    Module("OS SELECTOR", "LOCAL PREFERENCE · BOOT SERVICE UNAVAILABLE", "Choose the preferred OS target on this phone. This selector stores a local preference only; a real second-OS boot requires a qualified device port and privileged boot-control provider."),
     Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
     Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution."),
     Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host.", "https://github.com/Ivan-VHS/VentuSample"),
@@ -398,6 +399,9 @@ private fun AnthemHome(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+                if (selected!!.title == "OS SELECTOR") {
+                    OperatingSystemSelector()
+                }
                 if (selected!!.title == "FIELD NOTES") {
                     OutlinedTextField(
                         value = note,
