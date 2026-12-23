@@ -13,6 +13,7 @@ The current implementation performs:
 - exact target-profile matching;
 - image path confinement (no absolute paths, traversal or symlinks);
 - per-image SHA-256 and byte-size verification;
+- detached Ed25519 manifest signature verification against a public-key fingerprint pinned in each production device profile;
 - partition allowlist and capacity checks;
 - bootloader, battery, recovery and anti-rollback preflight from caller-supplied facts;
 - deterministic dry-run ordering and a host-side audit record.
@@ -26,7 +27,9 @@ Verify a bundle after a reviewed device profile has been added:
 ~~~sh
 python3 mobile/bringup/bringup.py validate \
   --manifest ./bundle/manifest.json \
-  --profiles mobile/bringup/device_profiles.json
+  --profiles mobile/bringup/device_profiles.json \
+  --public-key ./keys/release-ed25519-public.pem \
+  --signature ./bundle/manifest.json.sig
 ~~~
 
 Create a non-writing dry-run plan from facts collected and reviewed separately:
@@ -36,7 +39,9 @@ python3 mobile/bringup/bringup.py dry-run \
   --manifest ./bundle/manifest.json \
   --profiles mobile/bringup/device_profiles.json \
   --device-facts ./device-facts.json \
-  --audit-log ./out/mobile-bringup-audit.jsonl
+  --audit-log ./out/mobile-bringup-audit.jsonl \
+  --public-key ./keys/release-ed25519-public.pem \
+  --signature ./bundle/manifest.json.sig
 ~~~
 
 The --allow-test-profile flag is reserved for fixture-only tests. It does not add a device to the production support list and does not enable installation.
@@ -64,6 +69,8 @@ A manifest is strict and versioned. Image paths are relative to the manifest dir
 }
 ~~~
 
+Production profiles must pin manifest_public_key_sha256 to the SHA-256 fingerprint of the trusted Ed25519 PEM public-key file. Sign the exact manifest bytes with an offline-held Ed25519 private key; the verifier checks the detached signature with OpenSSL and refuses unsigned production profiles. Never store the private signing key in the repository or CI secrets. Test-only fixtures can skip this gate but cannot be marked supported.
+
 The example is illustrative; it is not a real build manifest or a supported target. A profile must declare the exact approved partitions and their capacities. Persistent identity, modem calibration, user data, key storage, FRP and other protected partitions are forbidden by this pipeline.
 
 ## Device profile admission
@@ -81,7 +88,7 @@ A test fixture must remain status "test-only". It is never evidence of physical-
 
 ## Languages and integration
 
-- **Python** implements the tested verifier and CLI using only the standard library (Python 3.10+).
+- **Python** implements the verifier and CLI using the standard library (Python 3.10+); OpenSSL is required for Ed25519 verification of production manifests.
 - **Reaper (.rpr)** records the orchestration contract and non-writing safety policy.
 - **GitHub Actions YAML** runs compile and unit-test checks on repository-hosted runners.
 
