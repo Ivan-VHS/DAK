@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   combat-core:
-    name: C17 combat core and no-Python guard
+    name: C17 combat and HopeYouRise engine / no-Python guard
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,13 +33,21 @@ jobs:
             echo "::error::Potreby must not add Python source or bytecode."
             exit 1
           fi
-      - name: Install Qt 6 Widgets and Ninja
+      - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build qt6-base-dev
-      - name: Configure native DAK and Mora build
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=ON
-      - name: Build Potreby and Mora native applications
-        run: cmake --build build --target potreby_combat_tests potreby_native dak_mora_native --parallel 2
-      - name: Run Potreby and Mora smoke tests
-        run: ctest --test-dir build --output-on-failure -R 'potreby|dak-mora-native-smoke'
+          sudo apt-get install -y ninja-build cmake g++ qt6-base-dev qt6-qpa-plugins
+      - name: Configure DAK and native Potreby
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+      - name: Build combat, HYR runtime and native Potreby host
+        run: |
+          cmake --build build --parallel 2 --target \
+            dak_game_engine_tests \
+            dak_potreby_combat_tests \
+            dak_potreby_round_director_tests \
+            dak_potreby_hyr_ai_tests \
+            dak_potreby_hyr_engine_tests \
+            potreby_native \
+            potreby-package
+      - name: Run Potreby and HopeYouRise smoke tests
+        run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core|potreby-native-smoke'

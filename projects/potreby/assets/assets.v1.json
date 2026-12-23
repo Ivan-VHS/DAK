@@ -9,9 +9,267 @@
     "palette_colors_min": 16,
     "palette_colors_max": 32
   },
+  "roster_order": [
+    "ivan",
+    "mora",
+    "kurt",
+    "vita",
+    "r01",
+    "blop",
+    "shadow",
+    "skech",
+    "vera",
+    "leya",
+    "marta",
+    "nika",
+    "boris",
+    "max",
+    "shcherbaty"
+  ],
   "sprites": [
-    {"key": "potreby.ivan.body", "fighter_id": "ivan", "status": "awaiting_source_art"},
-    {"key": "potreby.mora.body", "fighter_id": "mora", "status": "awaiting_source_art"}
+    {
+      "key": "potreby.ivan.body",
+      "fighter_id": "ivan",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.mora.body",
+      "fighter_id": "mora",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.kurt.body",
+      "fighter_id": "kurt",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.vita.body",
+      "fighter_id": "vita",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.r01.body",
+      "fighter_id": "r01",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.blop.body",
+      "fighter_id": "blop",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.shadow.body",
+      "fighter_id": "shadow",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.skech.body",
+      "fighter_id": "skech",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.vera.body",
+      "fighter_id": "vera",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.leya.body",
+      "fighter_id": "leya",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.marta.body",
+      "fighter_id": "marta",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.nika.body",
+      "fighter_id": "nika",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.boris.body",
+      "fighter_id": "boris",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.max.body",
+      "fighter_id": "max",
+      "status": "awaiting_source_art"
+    },
+    {
+      "key": "potreby.shcherbaty.body",
+      "fighter_id": "shcherbaty",
+      "status": "awaiting_source_art"
+    }
+  ],
+  "voice_bank": "audio/voice-bank.v1.json",
+  "voice_profiles": [
+    {
+      "fighter_id": "ivan",
+      "key": "potreby.audio.ivan",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "mora",
+      "key": "potreby.audio.mora",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "kurt",
+      "key": "potreby.audio.kurt",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "vita",
+      "key": "potreby.audio.vita",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "r01",
+      "key": "potreby.audio.r01",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "blop",
+      "key": "potreby.audio.blop",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "shadow",
+      "key": "potreby.audio.shadow",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "skech",
+      "key": "potreby.audio.skech",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "vera",
+      "key": "potreby.audio.vera",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "leya",
+      "key": "potreby.audio.leya",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "marta",
+      "key": "potreby.audio.marta",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "nika",
+      "key": "potreby.audio.nika",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "boris",
+      "key": "potreby.audio.boris",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "max",
+      "key": "potreby.audio.max",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "shcherbaty",
+      "key": "potreby.audio.shcherbaty",
+      "status": "bundled",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    }
   ],
   "palettes": []
 }

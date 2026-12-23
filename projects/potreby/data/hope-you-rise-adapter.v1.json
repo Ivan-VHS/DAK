@@ -1,0 +1,143 @@
+{
+  "schema": "potreby.hope-you-rise-adapter.v1",
+  "version": 1,
+  "upstream": {
+    "product": "HopeYouRise",
+    "repository": "Ivan-VHS/Reaper",
+    "source_commit": "dbb58c87842de138f8ffad817e0806491649899b",
+    "source_header": "include/reaper/hope_you_rise_combat.h",
+    "source_implementation": "src/hope_you_rise_combat.c",
+    "license": "Apache-2.0"
+  },
+  "runtime": {
+    "language": "C17",
+    "offline_only": true,
+    "network_required": false,
+    "authoritative_game": "Potreby",
+    "tick_rate_hz": 60,
+    "decision_cadence": "at-most-once-per-potreby-host-step",
+    "position_unit": "Q16.16",
+    "q16_units_per_pixel": 1024,
+    "max_players": 2,
+    "engine_q16_units_per_pixel": 65536
+  },
+  "ownership": {
+    "simulation_world": "Potreby",
+    "combat_resolution": "Potreby",
+    "hitboxes_and_hurtboxes": "Potreby",
+    "damage_and_stun": "Potreby",
+    "round_and_replay_state": "Potreby",
+    "decision_policy": "HopeYouRise",
+    "input_submission": "Potreby"
+  },
+  "adapted_capabilities": [
+    "deterministic-cpu-decision-policy",
+    "threat-telegraph-response",
+    "target-recovery-punish-selection",
+    "anti-repeat-memory",
+    "generation-and-step-boundary-validation",
+    "Q16.16-distance-evaluation",
+    "bounded-existing-input-mask",
+    "HYR-fixed-step-clock",
+    "generation-checked-entity-lifecycle",
+    "Q16.16-world-transforms-and-velocity-runtime",
+    "layer-masked-AABB-broadphase",
+    "canonical-world-state-hash",
+    "ARGB8888-software-renderer",
+    "nearest-neighbour-sprite-atlas-renderer",
+    "deterministic-animation-clip-player",
+    "atomic-animation-event-buffer-preflight"
+  ],
+  "styles": [
+    "aggressor",
+    "duelist",
+    "breaker"
+  ],
+  "action_mapping": {
+    "wait": "no-input",
+    "approach": "facing-direction",
+    "strafe_left": "world-left",
+    "strafe_right": "world-right",
+    "backstep": "away-from-facing",
+    "dodge_left": "world-left-only-no-invulnerability",
+    "dodge_right": "world-right-only-no-invulnerability",
+    "slide": "disabled-in-current-adapter",
+    "block": "existing-guard-button",
+    "feint": "no-input-no-feint-state",
+    "attack_light": "existing-light-move",
+    "attack_heavy": "existing-heavy-move",
+    "ability": "existing-special-move"
+  },
+  "presentation_mapping": {
+    "renderer_owner": "HopeYouRise HYR presentation renderer; DAK host owns surface presentation",
+    "sampling": "nearest-neighbour",
+    "public_fighter_ids": [
+      "AXIS-7",
+      "LOOM-3"
+    ],
+    "AXIS-7": {
+      "idle": "five-plate-magnetic-precession",
+      "light": "single-mineral-plate-shear",
+      "heavy": "multi-plate-compressive-shear",
+      "special": "offset-axis-resonance-pulse",
+      "guard": "incomplete-rotating-polyhedron",
+      "hitstun": "bounded-plate-dispersion-and-reassembly",
+      "knockout": "plates-collapse-out-of-phase"
+    },
+    "LOOM-3": {
+      "idle": "torus-knot-phase-cycle",
+      "light": "ribbon-snap",
+      "heavy": "loop-collapse-and-re-expansion",
+      "special": "tri-prism-refraction-burst",
+      "guard": "folded-interference-cage",
+      "hitstun": "ribbon-phase-break-and-recovery",
+      "knockout": "loop-unthreads-and-fades"
+    },
+    "asset_status": "renderer-integrated-atlases-not-built"
+  },
+  "explicitly_not_adopted": [
+    "second-authoritative-world",
+    "HYR-world-tick-running-beside-Potreby",
+    "HYR-contact-resolution",
+    "invulnerability-frames",
+    "stamina-economy",
+    "slide-posture",
+    "vertical-jump-physics",
+    "projectile-physics",
+    "online-multiplayer",
+    "matchmaking",
+    "network-rollback"
+  ],
+  "maturity": {
+    "native-cpu-policy": "source-integrated",
+    "potreby-input-bridge": "source-integrated",
+    "CMake-package": "source-integrated",
+    "reaper-contract": "source-integrated",
+    "presentation-map": "authoring-integrated",
+    "sprite-atlas-consumption": "API-integrated-host-provided-atlases",
+    "hyr-world-runtime": "source-integrated",
+    "sprite-atlas-animation": "source-integrated",
+    "software-fallback-renderer": "source-integrated",
+    "native-gpu-renderer": "not-included",
+    "art-atlases": "not-included"
+  },
+  "engine_stack": {
+    "runtime": "HopeYouRise HYR standalone C17 runtime",
+    "world_role": "synchronized two-fighter projection plus outer fixed-step clock",
+    "fixed_tick_rate_hz": 60,
+    "features_used": [
+      "caller-owned-fixed-capacity-world",
+      "world-scoped-generation-checked-entity-handles",
+      "Q16.16-fixed-step-accumulator",
+      "layer-masked-AABB-candidate-pairs",
+      "canonical-field-by-field-state-hash",
+      "ARGB8888-software-fallback-renderer",
+      "nearest-neighbour-atlas-renderer",
+      "tick-driven-animation-clips-and-events"
+    ],
+    "combat_authority": "Potreby",
+    "collision_authority": "Potreby; HYR AABB pairs are broad-phase/debug evidence only",
+    "presentation_authority": "HYR clip player and renderers; DAK host owns surface presentation",
+    "no_parallel-combat-simulation": true
+  }
+}

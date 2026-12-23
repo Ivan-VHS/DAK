@@ -10,25 +10,77 @@
 #define POTREBY_MIN_COMBO_SCALE_PERCENT 50U
 #define POTREBY_LAYER_BASE 100
 
-static const PotrebyFighterDefinition fighter_ivan = {
-    "ivan", "Ivan", 1000U, 3U, UINT32_C(0xFFE6B84A),
-    {-18, -76, 36, 76}, {-16, -64, 32, 64},
-    {
-        {4U, 2U, 11U, 60U, 17U, 10U, 3U, 10U, 0U, 8, {12, -62, 32, 28}},
-        {9U, 3U, 20U, 115U, 24U, 14U, 5U, 10U, 0U, 14, {14, -66, 48, 34}},
-        {14U, 4U, 28U, 170U, 32U, 18U, 7U, 10U, 0U, 22, {18, -70, 62, 42}}
-    }
+
+#define POTREBY_MOVE(startup, active, recovery, damage, hitstun, blockstun, hitstop, chip, push, x, y, w, h) \
+    {startup##U, active##U, recovery##U, damage##U, hitstun##U, blockstun##U, hitstop##U, chip##U, 0U, push, {x, y, w, h}}
+#define POTREBY_FIGHTER(id, name, hp, speed, color, light, heavy, special) \
+    {id, name, hp##U, speed##U, UINT32_C(color), {-18, -76, 36, 76}, {-16, -64, 32, 64}, {light, heavy, special}}
+
+static const PotrebyFighterDefinition fighter_roster[POTREBY_ROSTER_COUNT] = {
+    POTREBY_FIGHTER("ivan", "Ivan", 1000, 3, 0xFFE6B84A,
+        POTREBY_MOVE(4,2,11,60,17,10,3,10,8,12,-62,32,28),
+        POTREBY_MOVE(9,3,20,115,24,14,5,10,14,14,-66,48,34),
+        POTREBY_MOVE(14,4,28,170,32,18,7,10,22,18,-70,62,42)),
+    POTREBY_FIGHTER("mora", "Mora", 1000, 4, 0xFF8D77D9,
+        POTREBY_MOVE(3,2,12,55,16,10,3,10,7,10,-60,32,26),
+        POTREBY_MOVE(7,3,21,100,22,14,5,10,13,12,-65,46,34),
+        POTREBY_MOVE(12,4,27,160,30,18,7,10,20,16,-70,60,42)),
+    POTREBY_FIGHTER("kurt", "Kurt", 1020, 4, 0xFFCA8454,
+        POTREBY_MOVE(4,2,12,70,18,11,3,10,10,12,-62,34,28),
+        POTREBY_MOVE(8,3,19,125,25,14,5,10,15,14,-66,48,34),
+        POTREBY_MOVE(12,4,27,175,32,18,7,10,20,18,-70,64,42)),
+    POTREBY_FIGHTER("vita", "Vita", 950, 5, 0xFF4C8ED8,
+        POTREBY_MOVE(3,2,11,56,16,10,3,10,7,10,-60,32,26),
+        POTREBY_MOVE(7,3,20,100,22,13,5,9,12,12,-65,46,34),
+        POTREBY_MOVE(12,4,26,155,28,17,7,10,18,16,-70,60,42)),
+    POTREBY_FIGHTER("r01", "R-01", 1100, 2, 0xFF9AA8B0,
+        POTREBY_MOVE(5,2,14,68,18,11,3,10,10,12,-62,34,28),
+        POTREBY_MOVE(10,3,24,138,26,15,6,10,18,16,-68,52,38),
+        POTREBY_MOVE(15,4,31,188,35,20,8,10,26,20,-72,68,46)),
+    POTREBY_FIGHTER("blop", "Blop", 1150, 3, 0xFFD29A38,
+        POTREBY_MOVE(5,2,14,72,18,11,3,10,10,12,-62,36,30),
+        POTREBY_MOVE(10,3,23,132,27,15,6,10,18,16,-68,52,38),
+        POTREBY_MOVE(16,4,32,195,36,21,8,10,26,20,-72,68,46)),
+    POTREBY_FIGHTER("shadow", "Shadow", 920, 7, 0xFF6F5A8E,
+        POTREBY_MOVE(3,2,10,62,16,10,3,10,7,10,-60,32,26),
+        POTREBY_MOVE(7,3,18,105,22,13,5,10,12,12,-65,46,32),
+        POTREBY_MOVE(11,4,26,165,29,17,7,10,18,16,-70,60,40)),
+    POTREBY_FIGHTER("skech", "Skech", 940, 6, 0xFF64738D,
+        POTREBY_MOVE(4,2,11,64,17,10,3,10,8,11,-61,33,27),
+        POTREBY_MOVE(8,3,19,112,23,14,5,10,13,13,-66,47,34),
+        POTREBY_MOVE(12,4,27,170,31,18,7,10,20,17,-70,62,42)),
+    POTREBY_FIGHTER("vera", "Vera", 980, 5, 0xFFC18A68,
+        POTREBY_MOVE(4,2,11,68,17,10,3,10,8,11,-61,33,27),
+        POTREBY_MOVE(7,3,20,110,23,14,5,10,13,13,-66,47,34),
+        POTREBY_MOVE(13,4,27,165,30,18,7,10,19,17,-70,61,42)),
+    POTREBY_FIGHTER("leya", "Leya", 930, 8, 0xFFB18A62,
+        POTREBY_MOVE(3,2,12,58,16,10,3,10,7,10,-60,32,26),
+        POTREBY_MOVE(7,3,20,100,21,13,5,10,11,12,-65,44,32),
+        POTREBY_MOVE(12,4,28,158,29,17,7,10,18,16,-70,58,40)),
+    POTREBY_FIGHTER("marta", "Marta", 960, 5, 0xFFCC4F4F,
+        POTREBY_MOVE(4,2,11,64,17,10,3,10,8,11,-61,33,27),
+        POTREBY_MOVE(8,3,20,108,23,14,5,10,13,13,-66,47,34),
+        POTREBY_MOVE(13,4,28,170,31,18,7,10,20,17,-70,62,42)),
+    POTREBY_FIGHTER("nika", "Nika", 920, 8, 0xFF836B9B,
+        POTREBY_MOVE(3,2,12,66,16,10,3,10,7,10,-60,32,26),
+        POTREBY_MOVE(7,3,20,105,22,13,5,10,12,12,-65,45,33),
+        POTREBY_MOVE(12,4,28,160,29,17,7,10,18,16,-70,60,41)),
+    POTREBY_FIGHTER("boris", "Boris", 1200, 2, 0xFF9F9486,
+        POTREBY_MOVE(5,2,14,76,19,11,4,10,11,12,-62,36,30),
+        POTREBY_MOVE(10,3,24,142,28,16,6,10,19,16,-68,54,40),
+        POTREBY_MOVE(16,4,33,205,38,22,8,10,28,20,-74,70,48)),
+    POTREBY_FIGHTER("max", "Max", 1000, 6, 0xFFD65B9C,
+        POTREBY_MOVE(4,2,11,70,17,10,3,10,8,11,-61,34,28),
+        POTREBY_MOVE(7,3,19,118,24,14,5,10,14,13,-66,48,35),
+        POTREBY_MOVE(13,4,28,180,33,18,7,10,22,18,-71,64,43)),
+    POTREBY_FIGHTER("shcherbaty", "Shcherbaty", 1050, 4, 0xFFBC6A3A,
+        POTREBY_MOVE(5,2,12,72,18,11,3,10,9,12,-62,35,29),
+        POTREBY_MOVE(9,3,22,128,26,15,5,10,16,15,-67,50,36),
+        POTREBY_MOVE(14,4,30,190,35,20,8,10,24,19,-72,66,45))
 };
 
-static const PotrebyFighterDefinition fighter_mora = {
-    "mora", "Mora", 1000U, 4U, UINT32_C(0xFF8D77D9),
-    {-18, -76, 36, 76}, {-16, -64, 32, 64},
-    {
-        {3U, 2U, 12U, 55U, 16U, 10U, 3U, 10U, 0U, 7, {10, -60, 32, 26}},
-        {7U, 3U, 21U, 100U, 22U, 14U, 5U, 10U, 0U, 13, {12, -65, 46, 34}},
-        {12U, 4U, 27U, 160U, 30U, 18U, 7U, 10U, 0U, 20, {16, -70, 60, 42}}
-    }
-};
+#undef POTREBY_FIGHTER
+#undef POTREBY_MOVE
 
 typedef struct WorldRect {
     int32_t left;
@@ -49,9 +101,22 @@ static int rect_valid(PotrebyRect rect) {
            rect.y >= -256 && rect.y <= 64;
 }
 
+size_t potreby_fighter_roster_count(void) {
+    return POTREBY_ROSTER_COUNT;
+}
+
+const PotrebyFighterDefinition *potreby_fighter_at(size_t index) {
+    return index < POTREBY_ROSTER_COUNT ? &fighter_roster[index] : NULL;
+}
+
 const PotrebyFighterDefinition *potreby_fighter_find(const char *fighter_id) {
-    if (string_equal(fighter_id, fighter_ivan.id)) return &fighter_ivan;
-    if (string_equal(fighter_id, fighter_mora.id)) return &fighter_mora;
+    size_t index;
+    if (fighter_id == NULL) return NULL;
+    for (index = 0U; index < POTREBY_ROSTER_COUNT; ++index) {
+        if (string_equal(fighter_id, fighter_roster[index].id)) {
+            return &fighter_roster[index];
+        }
+    }
     return NULL;
 }
 
