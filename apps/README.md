@@ -6,6 +6,7 @@ This index separates running applications, native host surfaces, browser preview
 |---|---|---|---|
 | Beelzebub AV | [apps/beelzebub-av](beelzebub-av/README.md) | User-space file scanner, local indicators and explicit quarantine/restore | Functional Java 17+ scanner; not kernel antivirus |
 | Digital Necropolis | [apps/digital-necropolis](digital-necropolis/README.md) | Versioned artifact archive and recovery policy | Reaper policy/view models present; trusted durable providers pending |
+| Школа Порог | [mobile-dak/apps/porog](../mobile-dak/apps/porog/README.md) | Обучение графике, иллюстрации и концепт-арту; 12 модулей и локальный прогресс | Browser/PWA app integrated into MORA and DAK ANTHEM Mobile |
 | Native DAK Desktop | [desktop-native](../desktop-native/README.md) | Qt 6 native desktop shell and host adapters | Native target; host capabilities remain provider-dependent |
 | Browser Desktop Preview | [desktop](../desktop/README.md) | Local browser preview of shell UX and Newsroom | Preview only; not the native shell |
 | DAK ANTHEM Mobile | [mobile](../mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md) | Mobile UI and interaction visual system | Design concept/profile only |
