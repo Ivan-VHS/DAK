@@ -20,6 +20,8 @@ python -m pip install -r requirements.txt
 python launcher.py
 ~~~
 
+The desktop window includes **DOWNLOAD DAK / ANTHEM**. It reads the official release catalog, labels older artifacts as archival, and downloads the selected item only after choosing a destination. The download center does not invoke ADB/fastboot or alter a device.
+
 Connect a test phone with USB debugging enabled and accept its RSA debugging prompt. Select the ADB device and use ENTER FASTBOOT only after saving important data. Bootloader unlocking is a separate manufacturer-controlled step and is not performed by this tool.
 
 ## Windows executable
@@ -92,6 +94,10 @@ Illustrative manifest shape (not a real firmware package):
 
 Do not copy the illustrative values into a release manifest. Release keys must be generated and protected by the release owner; private signing keys must never be committed to this repository or placed in CI logs.
 
+## Shared platform route policy
+
+`mobile-os/native/src/delivery_gate.c` provides a strict C11 route selector for desktop x86_64, Android ARM64, iOS and unknown platforms. `policy/specs/mobile/delivery_gate.rpr` mirrors the decision contract. Both require exact device/recovery/boot authorization for the native Android path and never grant physical-write authority. Their test vectors run in CTest and the Reaper tree-walk/VM CI lanes.
+
 ## Device qualification contract
 
 Every devices.v1.json profile must have:
@@ -111,7 +117,7 @@ Do not add a device profile on the basis of an emulator, a generic chipset match
 
 ~~~sh
 python -m unittest discover -s tests -v
-python -m py_compile launcher.py bundle.py platform_tools.py
+python -m py_compile launcher.py bundle.py platform_tools.py download_manager.py
 ~~~
 
 The tests build temporary signed archives with a disposable test key. That key is not an official release key and must not be copied into the production trust store.
