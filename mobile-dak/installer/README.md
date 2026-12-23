@@ -1,16 +1,10 @@
-# DAK ANTHEM Install Center
+# DAK System Launcher
 
-The Install Center is a responsive, full-screen setup surface for desktop, tablet and phone browsers. It is linked from the DAK ANTHEM mobile shell and can be installed as a standalone PWA where browser support allows it.
+The launcher is the shared setup surface for **DAK desktop on PC** and **DAK ANTHEM on mobile**. It adapts from a desktop install-center layout to a touch-first phone selector.
 
-## What it does today
+## Visual direction
 
-- Presents the PC setup flow and mobile OS-selection screen in one adaptive interface.
-- Collects an optional local device profile (manufacturer, exact model, codename, firmware and bootloader state).
-- Checks that profile against supported-devices.v1.json.
-- Displays the boot, image, backup and native-host gates.
-- Keeps installation, partitioning, bootloader unlocking and boot-slot writes disabled.
-
-The supported-device catalogue is intentionally empty. No reference phone has been selected and no DAK ANTHEM device image is claimed to be bootable. A universal Android flasher is not realistic: boot chains, partition layouts, vendor firmware and signed boot paths vary by exact device.
+The BLACK CASE interface takes its shape language from a compact, open hardware case: rounded matte-black surfaces, a restrained tactile texture, clear white typography and a warm-yellow status accent. The browser illustration is vector-based and local; it does not load remote artwork or fonts.
 
 ## PC use
 
@@ -22,19 +16,36 @@ Open:
 
     http://localhost:8000/mobile-dak/installer/
 
-For a native PC installer, a trusted host must implement the versioned bridge contract. A normal browser page cannot safely flash an arbitrary phone or bypass a vendor bootloader.
+The page provides the DAK PC and DAK ANTHEM mobile selection paths, device profile review, compatibility status and recovery checklist. It is a host-side setup UI, not a bootable installer by itself. A trusted PC host must provide the signed, versioned native bridge before any system-writing capability can exist.
 
 ## Android use
 
-The Android companion contains an in-app OS selector preview. It makes a local UI selection only; it cannot change the firmware boot menu until the selected device has a qualified native boot-manager integration.
+The Android companion includes the same four local choices:
 
-## Native host boundary
+- DAK desktop
+- DAK ANTHEM mobile
+- Existing Android
+- Recovery
 
-The browser checks only for window.DAKAnthemInstallerHost.getStatus(). The expected response is described by contracts/installer-host.v1.json. A host must be authenticated, signed, versioned, fail closed and expose the minimum capabilities required by the selected device port. The current DAK ANTHEM build does not ship such a host adapter.
+The selector is a local UI choice only. It does not modify firmware, boot order or device storage.
+
+## Device compatibility and native host
+
+The supported-device catalogue is intentionally empty until a physical reference phone has a completed device port. Phone matching requires the exact manufacturer, model, codename, SoC and vendor firmware baseline.
+
+The browser checks only for window.DAKAnthemInstallerHost.getStatus(). The host response is described by contracts/installer-host.v1.json. A host must be authenticated, signed, versioned, fail closed and expose the minimum capabilities required by the selected device port. The current DAK ANTHEM build does not ship such a host adapter.
+
+## Safety boundary
+
+- Browser-side canWrite is permanently false.
+- Installation, partitioning, bootloader unlocking, flashing, rollback and boot-slot writes are disabled.
+- Unknown devices and unknown host capabilities are denied.
+- An exact device port, signed release image, native adapter and physical recovery evidence are required before a device-specific installation path can be implemented.
 
 ## Verification
 
     node --check mobile-dak/installer/app.js
+    node --test mobile-dak/installer/installer-contract.test.mjs
     node -e "JSON.parse(require('fs').readFileSync('mobile-dak/installer/manifest.webmanifest','utf8'))"
     node -e "JSON.parse(require('fs').readFileSync('mobile-dak/installer/supported-devices.v1.json','utf8'))"
 
