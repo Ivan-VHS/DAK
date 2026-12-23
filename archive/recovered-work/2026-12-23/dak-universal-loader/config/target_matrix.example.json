@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "target_id": "download-only-host",
+      "family": "custom_dev",
+      "soc": "not-probed",
+      "board_revisions": ["generic-host"],
+      "launch_modes_allowed": ["probe_only", "dry_run"],
+      "partitions": [],
+      "min_battery_pct": 0,
+      "anti_rollback_policy": "not-applicable-download-only",
+      "recovery_entry": "No device operation is enabled. This profile validates downloaded files only.",
+      "device_install_enabled": false
+    }
+  ]
+}
