@@ -59,63 +59,63 @@ QString desktopStyle()
 {
     return QStringLiteral(R"(
         QMainWindow, QWidget#desktopRoot {
-            background: #F6F0E8;
-            color: #2D211B;
+            background: #080808;
+            color: #FFFFFF;
             font-family: "Segoe UI", "Noto Sans", sans-serif;
             font-size: 10pt;
         }
         QFrame#topSystemBar, QFrame#appRail, QFrame#orbitRail,
         QFrame#heroCard, QFrame#recentCard, QFrame#orbitCard,
         QFrame#dockBar {
-            background: #FBF7F1;
-            border: 1px solid #D9C9BA;
+            background: #141414;
+            border: 1px solid #3A3A3A;
             border-radius: 16px;
         }
         QFrame#topSystemBar { border-radius: 14px; }
-        QFrame#heroCard { background: #EFE3D6; border-color: #E5D1BC; }
-        QFrame#dockBar { background: #FBF7F1; border-radius: 18px; }
-        QLabel#brandMark { color: #B96F5D; font-size: 16pt; font-weight: 900; }
-        QLabel#brandName { color: #2D211B; font-size: 10pt; font-weight: 800; letter-spacing: 2px; }
-        QLabel#eyebrow { color: #8B7668; font-size: 8pt; font-weight: 800; letter-spacing: 1.5px; }
-        QLabel#mutedText { color: #8B7668; }
-        QLabel#cardTitle { color: #2D211B; font-size: 11pt; font-weight: 800; }
-        QLabel#heroTitle { color: #2D211B; font-size: 25pt; font-weight: 800; }
-        QLabel#heroCopy { color: #5C4539; font-size: 10pt; }
+        QFrame#heroCard { background: #202020; border-color: #343434; }
+        QFrame#dockBar { background: #141414; border-radius: 18px; }
+        QLabel#brandMark { color: #FFD700; font-size: 16pt; font-weight: 900; }
+        QLabel#brandName { color: #FFFFFF; font-size: 10pt; font-weight: 800; letter-spacing: 2px; }
+        QLabel#eyebrow { color: #A6A6A6; font-size: 8pt; font-weight: 800; letter-spacing: 1.5px; }
+        QLabel#mutedText { color: #A6A6A6; }
+        QLabel#cardTitle { color: #FFFFFF; font-size: 11pt; font-weight: 800; }
+        QLabel#heroTitle { color: #FFFFFF; font-size: 25pt; font-weight: 800; }
+        QLabel#heroCopy { color: #D4D4D4; font-size: 10pt; }
         QLabel#statusText { color: #64765E; font-size: 9pt; font-weight: 700; }
-        QLabel#clockLabel { color: #2D211B; font-size: 10pt; font-weight: 800; }
-        QLabel#continuumStatus { color: #8B7668; font-size: 8pt; }
+        QLabel#clockLabel { color: #FFFFFF; font-size: 10pt; font-weight: 800; }
+        QLabel#continuumStatus { color: #A6A6A6; font-size: 8pt; }
         QLineEdit, QComboBox {
             background: #FFFFFF;
-            color: #2D211B;
-            border: 1px solid #D9C9BA;
+            color: #FFFFFF;
+            border: 1px solid #3A3A3A;
             border-radius: 9px;
             padding: 8px 10px;
             min-height: 20px;
-            selection-background-color: #F4D8CE;
+            selection-background-color: #2B2200;
         }
-        QLineEdit:focus, QComboBox:focus { border: 1px solid #B96F5D; }
+        QLineEdit:focus, QComboBox:focus { border: 1px solid #FFD700; }
         QPushButton {
-            background: #F4EAE0;
-            color: #2D211B;
-            border: 1px solid #D9C9BA;
+            background: #191919;
+            color: #FFFFFF;
+            border: 1px solid #3A3A3A;
             border-radius: 10px;
             padding: 8px 12px;
             font-weight: 700;
         }
-        QPushButton:hover { background: #F4D8CE; border-color: #B96F5D; }
-        QPushButton:pressed { background: #E5D1BC; }
+        QPushButton:hover { background: #2B2200; border-color: #FFD700; }
+        QPushButton:pressed { background: #343434; }
         QPushButton#startButton, QPushButton#primaryButton {
-            background: #B96F5D;
+            background: #FFD700;
             color: #FFFFFF;
-            border: 1px solid #B96F5D;
+            border: 1px solid #FFD700;
         }
         QPushButton#startButton:hover, QPushButton#primaryButton:hover {
-            background: #A95F50;
-            border-color: #A95F50;
+            background: #FFE45C;
+            border-color: #FFE45C;
         }
         QPushButton#shortcutTile {
-            background: #F8F2EC;
-            border: 1px solid #E2D4C7;
+            background: #1B1B1B;
+            border: 1px solid #3A3A3A;
             border-radius: 12px;
             min-height: 66px;
             padding: 8px 4px;
@@ -129,30 +129,30 @@ QString desktopStyle()
             padding: 7px 10px;
             font-weight: 700;
         }
-        QPushButton#dockApp:hover { background: #F4D8CE; }
+        QPushButton#dockApp:hover { background: #2B2200; }
         QPushButton#quietButton {
             background: transparent;
             border: 1px solid transparent;
-            color: #5C4539;
+            color: #D4D4D4;
         }
-        QPushButton#quietButton:hover { background: #F4D8CE; border-color: #E9A18B; }
+        QPushButton#quietButton:hover { background: #2B2200; border-color: #FFE45C; }
         QProgressBar#categoryBar {
-            background: #E5D1BC;
+            background: #343434;
             border: 0;
             border-radius: 4px;
             max-height: 7px;
             min-height: 7px;
         }
         QProgressBar#categoryBar::chunk {
-            background: #B96F5D;
+            background: #FFD700;
             border-radius: 4px;
         }
         QScrollArea { border: 0; background: transparent; }
         QScrollArea QWidget { background: transparent; }
         QPlainTextEdit {
             background: #FFFFFF;
-            color: #2D211B;
-            border: 1px solid #D9C9BA;
+            color: #FFFFFF;
+            border: 1px solid #3A3A3A;
             border-radius: 10px;
         }
     )");
@@ -472,7 +472,7 @@ void DesktopWindow::buildUi()
 
     auto *separator = new QFrame(dock);
     separator->setFrameShape(QFrame::VLine);
-    separator->setStyleSheet(QStringLiteral("color:#D9C9BA;"));
+    separator->setStyleSheet(QStringLiteral("color:#3A3A3A;"));
     dockLayout->addWidget(separator);
 
     const auto addDockButton = [this, dock, dockLayout](const QString &label, const QString &id) {
