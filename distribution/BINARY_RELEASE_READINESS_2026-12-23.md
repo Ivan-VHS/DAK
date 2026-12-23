@@ -33,6 +33,10 @@ Snapshot date: 2026-12-23. Repository references below point to the main-branch 
 2. Pytyliki: deleted audio target references removed from CMake; SBOM generation switched to the dedicated CycloneDX action — [PR #751](https://github.com/Ivan-VHS/Pytyliki/pull/751).
 3. Reaper: platform-specific packaging/publication flow repaired for Windows, Linux and macOS; runtime wheel, SBOM, release manifest, checksums and provenance included — [PR #1115](https://github.com/Ivan-VHS/Reaper/pull/1115).
 4. VentuSample: tag name is now used as the release version when no manual dispatch input exists — [PR #594](https://github.com/Ivan-VHS/VentuSample/pull/594).
+5. OPlague: missing native Slint components/properties, invalid text wrapping values and build-workflow path filters are addressed — [PR #614](https://github.com/Ivan-VHS/OPlague/pull/614). The independent Python suite still has unresolved failures; no test gates are skipped.
+6. SAM: platform-specific Go binary sidecars, three-platform integrity checks, SBOM, release manifest and build provenance are added — [PR #205](https://github.com/Ivan-VHS/SAM/pull/205).
+7. Kaskad: full research package build now also runs for relevant changes on main; public versioned research publication remains tag-gated — [PR #496](https://github.com/Ivan-VHS/Kaskad/pull/496).
+8. Kungen: main/PR/manual builds now assemble the website and offline handbook into one portable ZIP with SBOM, release manifest and checksums — [PR #200](https://github.com/Ivan-VHS/Kungen/pull/200).
 
 ## Required completion gates
 
@@ -44,4 +48,4 @@ Snapshot date: 2026-12-23. Repository references below point to the main-branch 
 
 ## Audit status
 
-The four pull requests above have been opened. Their GitHub Actions checks were queued when this audit was recorded. No merge, tag creation, or successful current-revision binary publication is claimed by this document.
+The eight pull requests above have been opened. The main build/release checks were queued when this audit was updated. No merge, tag creation, or successful current-revision binary publication is claimed by this document.
