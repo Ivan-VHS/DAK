@@ -59,7 +59,7 @@
   function mount(root, options) {
     const notify = options && typeof options.toast === "function" ? options.toast : () => {};
     const state = loadState();
-    let active = "home";
+    let active = options && modules.some(module => module[0] === options.initialModule) ? options.initialModule : "home";
     const save = () => {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); notify("Saved on this device"); }
       catch { notify("Local storage is unavailable"); }
