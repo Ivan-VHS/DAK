@@ -1,0 +1,80 @@
+{
+  "schema": "dak.download-catalog.v1",
+  "schema_version": 1,
+  "publisher": "Ivan-VHS",
+  "repository": "Ivan-VHS/DAK",
+  "products": [
+    {
+      "id": "dak-desktop",
+      "name": "DAK",
+      "kind": "x86_64-boot-preview",
+      "delivery": "github-release-asset",
+      "release_tag_prefixes": ["dak-", "duckos-"],
+      "asset_pattern": "(?i)^.*x86_64\\.iso\\.zst$",
+      "maximum_bytes": 8589934592,
+      "target": {
+        "device_class": "pc",
+        "architectures": ["x86_64"],
+        "firmware": ["bios", "uefi"],
+        "status": "preview-only"
+      },
+      "notice": "Preview boot image only. It is not a supported daily-driver installer or a universal PC image."
+    },
+    {
+      "id": "dak-anthem-android",
+      "name": "DAK ANTHEM for Android",
+      "kind": "android-application",
+      "delivery": "github-release-asset",
+      "release_tag_prefixes": ["dak-anthem-v"],
+      "asset_pattern": "(?i)^.*\\.apk$",
+      "maximum_bytes": 1073741824,
+      "target": {
+        "device_class": "android",
+        "architectures": ["arm64", "x86_64"],
+        "minimum_api": 26,
+        "status": "release-when-published"
+      },
+      "notice": "Native Android companion app, not a replacement mobile operating system. A signed APK must exist in a tagged release."
+    },
+    {
+      "id": "dak-anthem-pwa",
+      "name": "DAK ANTHEM PWA",
+      "kind": "progressive-web-app",
+      "delivery": "hosted-pwa",
+      "release_tag_prefixes": [],
+      "asset_pattern": null,
+      "target": {
+        "device_class": "browser",
+        "requirements": ["HTTPS or localhost", "service worker support"],
+        "status": "web-shell"
+      },
+      "notice": "Installable web shell on supported browsers. It does not replace Android, iOS, firmware or the device boot chain."
+    },
+    {
+      "id": "dak-anthem-rom",
+      "name": "DAK ANTHEM native mobile OS",
+      "kind": "device-specific-firmware",
+      "delivery": "disabled-until-qualified-device",
+      "release_tag_prefixes": [],
+      "asset_pattern": null,
+      "target": {
+        "device_class": "android-device",
+        "qualified_device_profiles": [],
+        "status": "no-qualified-device"
+      },
+      "notice": "Firmware download and flashing are disabled until an exact manufacturer, model, codename, SoC and recovery path are qualified."
+    }
+  ],
+  "integrity": {
+    "required_digest": "sha256",
+    "require_release_asset_digest": true,
+    "maximum_release_count": 50,
+    "maximum_asset_count_per_release": 256,
+    "allowed_download_hosts": [
+      "github.com",
+      "api.github.com",
+      "objects.githubusercontent.com",
+      "release-assets.githubusercontent.com"
+    ]
+  }
+}
