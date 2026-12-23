@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
-<title id="t">DUCK / MORA — Monumental Computing</title><desc id="d">An isometric workstation visualizes the Duck operating system desktop and its distinct native platform layers.</desc>
+<title id="t">Duck / MORA — Monumental Computing</title><desc id="d">An isometric workstation visualizes the Duck operating system desktop and its distinct native platform layers.</desc>
 <defs>
  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#070809"/><stop offset=".6" stop-color="#15181A"/><stop offset="1" stop-color="#282C2F"/></linearGradient>
  <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#30363A"/><stop offset="1" stop-color="#0B0D0F"/></linearGradient>
@@ -8,8 +8,8 @@
  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#D7D8D2" stroke-opacity=".055"/></pattern>
 </defs>
 <rect width="1200" height="320" fill="url(#bg)"/><rect width="1200" height="320" fill="url(#grid)"/><path d="M0 0H1200V5H0Z M0 315H1200V320H0Z" fill="#FFD800"/>
-<text x="56" y="54" fill="#FFD800" font-family="monospace" font-size="12" letter-spacing="3">DUCK / MORA · MONUMENTAL COMPUTING</text>
-<text x="50" y="145" fill="#F2F0E8" font-family="Arial,sans-serif" font-size="88" font-weight="900" letter-spacing="-5">DUCK</text>
+<text x="56" y="54" fill="#FFD800" font-family="monospace" font-size="12" letter-spacing="3">Duck / MORA · MONUMENTAL COMPUTING</text>
+<text x="50" y="145" fill="#F2F0E8" font-family="Arial,sans-serif" font-size="88" font-weight="900" letter-spacing="-5">Duck</text>
 <text x="58" y="188" fill="#FFD800" font-family="monospace" font-size="16" letter-spacing="1">OPERATING SYSTEM FOUNDATION</text>
 <text x="58" y="229" fill="#B9B9B2" font-family="Arial,sans-serif" font-size="15">Architectural layers. Explicit boundaries. Calm, precise control.</text>
 <path d="M58 256H610" stroke="#73766D" stroke-width="2"/><path d="M58 256H294" stroke="#FFD800" stroke-width="4"/>
