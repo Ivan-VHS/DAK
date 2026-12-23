@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/schemas/arsenal.v1.schema.json",
+  "title": "Potreby Global 40-Technique Arsenal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "source_profile_count",
+    "technique_count",
+    "selectable_fighter_count",
+    "policy",
+    "sources",
+    "techniques"
+  ],
+  "properties": {
+    "schema": {
+      "const": "potreby.combat-arsenal.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "source_profile_count": {
+      "const": 40
+    },
+    "technique_count": {
+      "const": 40
+    },
+    "selectable_fighter_count": {
+      "const": 15
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "each_playable_fighter_inherits_all_techniques",
+        "source_profiles_are_not_selectable_slots",
+        "pairings_or_duos",
+        "technique_access",
+        "mastery_is_character_specific"
+      ],
+      "properties": {
+        "each_playable_fighter_inherits_all_techniques": {
+          "const": true
+        },
+        "source_profiles_are_not_selectable_slots": {
+          "const": true
+        },
+        "pairings_or_duos": {
+          "const": false
+        },
+        "technique_access": {
+          "const": "full"
+        },
+        "mastery_is_character_specific": {
+          "const": true
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 40,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "technique",
+          "family",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 20
+          }
+        }
+      }
+    },
+    "techniques": {
+      "type": "array",
+      "minItems": 40,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "family",
+          "source_profile",
+          "description",
+          "inheritance",
+          "balance_rule"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "source_profile": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "inheritance": {
+            "const": "all-15"
+          },
+          "balance_rule": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

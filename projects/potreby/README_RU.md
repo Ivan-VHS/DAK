@@ -45,12 +45,13 @@ C — переключить CPU/local P2; P — пауза; R — переза�
 ## Единые источники
 
 - data/fighters.v1.json — канонический ростер и combat data.
+- data/arsenal.v1.json — 40 документированных техник и 40 source profiles, доступных каждому из 15 бойцов по каталожной политике; это design/content contract, не означает, что все 40 механик реализованы в live C17 runtime.
 - data/arenas.v1.json — девять записей арен.
 - data/fighter-presentation.v1.json — отдельные visual profiles 15 бойцов, palettes, attack language, signature moves и art budget: 104 кадра на бойца / 1 560 суммарно.
 - assets/assets.v1.json и schemas/assets.v1.schema.json — 15 SVG-атласов уже включены в проект: по 64 кадра на каждого бойца. Их исходный статус — source_atlas_committed; Qt-host пока не использует их в live renderer. Палитры остаются concept_profile_only.
 - reaper/gameplay_*_pack.rpr — action, animation-event и replay policies.
 - gdd-core/ — тестируемый C17 GDD compatibility profile, не live match authority.
-- docs/gdd-source-map.md и docs/UNIFIED_GAME_BUILD_RU.md — карта источников, архитектура и release gates.
+- docs/gdd-source-map.md, docs/COMBAT_ARSENAL_V1_RU.md и docs/UNIFIED_GAME_BUILD_RU.md — карта источников, каталог техник, архитектура и release gates.
 
 ## Что ещё не готово
 
