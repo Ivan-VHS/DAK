@@ -1,0 +1,80 @@
+{
+  "schema": "character.sprite-concept-atlas-preview.v1",
+  "status": "concept_reference_preview_only",
+  "selected_master": "overview-preview.webp",
+  "preview_format": "WebP",
+  "overview_dimensions": [
+    240,
+    179
+  ],
+  "selected_animation_sets": [
+    {
+      "id": "blocker",
+      "name": "Blocker",
+      "file": "characters/blocker/reference-strip-preview.webp",
+      "source": "primary roster/animation atlas",
+      "identity_check": "portrait and strip match"
+    },
+    {
+      "id": "illidia",
+      "name": "Illidia",
+      "file": "characters/illidia/reference-strip-preview.webp",
+      "source": "primary roster/animation atlas",
+      "identity_check": "portrait and strip match"
+    },
+    {
+      "id": "blop",
+      "name": "Blop",
+      "file": "characters/blop/reference-strip-preview.webp",
+      "source": "primary roster/animation atlas",
+      "identity_check": "portrait and strip match; separate Blob variant retained in full-resolution archive"
+    },
+    {
+      "id": "nun",
+      "name": "Nun",
+      "file": "characters/nun/reference-strip-preview.webp",
+      "source": "primary roster/animation atlas",
+      "identity_check": "portrait and strip match"
+    },
+    {
+      "id": "klipot",
+      "name": "Klipot",
+      "file": "characters/klipot/reference-strip-preview.webp",
+      "source": "primary roster/animation atlas",
+      "identity_check": "portrait and strip match"
+    },
+    {
+      "id": "hellduck",
+      "name": "Hellduck",
+      "file": "characters/hellduck/reference-strip-preview.webp",
+      "source": "high-resolution supplemental atlas",
+      "identity_check": "portrait and strip match"
+    }
+  ],
+  "alternate_sources_in_companion_archive": [
+    "primary-roster-and-animation-atlas.webp",
+    "high-resolution-three-character-supplement.webp",
+    "animation-and-vfx-variant-atlas.webp",
+    "alternate-fifteen-character-atlas.webp",
+    "blob-name-variant-strip.webp",
+    "alternate-blue-boxer-character-sheet.webp"
+  ],
+  "production_readiness": {
+    "runtime_ready": false,
+    "preview_assets_only": true,
+    "transparent_background": false,
+    "frame_rectangles_defined": false,
+    "timings_defined": false,
+    "hitboxes_defined": false,
+    "hurtboxes_defined": false,
+    "canonical_fighter_ids_assigned": false,
+    "safe_to_replace_approved_portrait_atlas": false,
+    "notes": [
+      "The preview assets are not raw frame exports.",
+      "Original selected and alternate atlas sources are preserved in the full-resolution companion archive.",
+      "The supplementary Illidia band was excluded because its label and visible portrait disagree.",
+      "The Blob spelling/design variant remains separate from the selected Blop row pending identity confirmation.",
+      "The existing approved portrait atlas and live fighter roster are untouched."
+    ]
+  }
+}
