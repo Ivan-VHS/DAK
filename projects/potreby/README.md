@@ -25,6 +25,10 @@ python3 -m http.server 8000
 
 Сборка и тесты описаны в `projects/potreby/unpacked-source-v0.5.0/README.md`.
 
+## Политика офлайн-режимов Reaper
+
+`policy/offline_profile.rpr` и `policy/offline_profile_tests.rpr` проверяют профиль локальной игры: Arcade, Local Versus, Training и Replay; ровно два боевых слота; 60 Гц; без удалённых участников и сетевой зависимости. Reaper остаётся слоем допуска и проверки, а C17 — единственным авторитетом симуляции. Подробности: `docs/OFFLINE_RPR_CONTRACT_V1.md`.
+
 ## Содержимое проекта
 
 - `projects/potreby/data/fighters.v1.json` — основной ростер и move data.
