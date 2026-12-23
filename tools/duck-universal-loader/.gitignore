@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.duck-download-*
+duck-downloads/
+launch_report.json
+host-probe.json
+duck-host-probe
