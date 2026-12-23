@@ -99,7 +99,7 @@ jobs:
 
       - name: Create and verify the release ISO checksum
         run: |
-          sha256sum build/DAK-Release-x86_64.iso > build/Dak-Release-x86_64.iso.sha256
+          sha256sum build/DAK-Release-x86_64.iso > build/DAK-Release-x86_64.iso.sha256
           sha256sum --check build/Dak-Release-x86_64.iso.sha256
 
       - name: Locate OVMF firmware
