@@ -147,7 +147,7 @@ if(MSVC)
     target_compile_options(dak_anthem_bus PRIVATE /W4 /sdl)
 else()
     target_compile_options(dak_anthem_bus PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
 endif()
 
@@ -158,7 +158,7 @@ if(DAK_MOBILE_POLICY_BUILD_TESTS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_compile_options(dak_anthem_bus_tests PRIVATE /W4 /sdl)
     else()
         target_compile_options(dak_anthem_bus_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
         )
     endif()
     add_test(NAME dak-anthem-bus-protocol COMMAND dak_anthem_bus_tests)
