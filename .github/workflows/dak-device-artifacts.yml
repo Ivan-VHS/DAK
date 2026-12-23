@@ -107,7 +107,7 @@ jobs:
 
   publish-preview:
     name: Publish DAK device preview assets
-    if: startsWith(${{ github.ref }}, 'refs/tags/dak-v')
+    if: startsWith(github.ref, 'refs/tags/dak-v')
     needs:
       - desktop-iso
       - anthem-pwa
