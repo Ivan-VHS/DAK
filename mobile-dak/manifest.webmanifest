@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "DAK ANTHEM",
-  "short_name": "ANTHEM",
-  "description": "DAK ANTHEM touch-first mobile shell",
+  "name": "Duck ANTHEM",
+  "short_name": "Duck",
+  "description": "Duck ANTHEM touch-first mobile shell",
   "start_url": "./blackline.html",
   "scope": "./",
   "display": "standalone",
