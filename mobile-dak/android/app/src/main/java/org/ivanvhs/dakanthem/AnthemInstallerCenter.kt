@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 private data class InstallerChoice(
     val id: String,
     val title: String,
+    val mark: String,
     val state: String,
     val description: String
 )
@@ -41,26 +42,45 @@ private data class InstallerChoice(
 @Composable
 internal fun AnthemInstallerCenter(onBack: () -> Unit) {
     var selectedId by rememberSaveable { mutableStateOf("android") }
-    var notice by remember { mutableStateOf("Choose an option to review. This does not change the device boot menu.") }
-    val yellow = Color(0xFFF1CC29)
+    var notice by remember {
+        mutableStateOf("Choose an option to review. This does not change the device boot menu.")
+    }
+
+    val yellow = Color(0xFFE2C94E)
+    val ink = Color(0xFFF3F1E9)
+    val muted = Color(0xFFA7AA9F)
+    val surface = Color(0xFF171914)
+    val raised = Color(0xFF242720)
+    val border = Color(0xFF41453B)
+
     val choices = listOf(
         InstallerChoice(
-            "dak",
-            "DAK ANTHEM",
-            "DEVICE PORT REQUIRED",
-            "DAK's mobile operating system. A signed image and a qualified device-specific boot path are required."
+            id = "dak",
+            title = "DAK",
+            mark = "D",
+            state = "DESKTOP / PC",
+            description = "The x86_64 desktop system. Review PC boot media and host requirements."
         ),
         InstallerChoice(
-            "android",
-            "ANDROID",
-            "CURRENT SYSTEM",
-            "Keep the Android system already installed on this phone. No firmware or boot settings are changed."
+            id = "anthem",
+            title = "DAK ANTHEM",
+            mark = "A",
+            state = "MOBILE / PHONE",
+            description = "The mobile system. An exact device port, signed image and verified recovery path are required."
         ),
         InstallerChoice(
-            "recovery",
-            "RECOVERY",
-            "RESTORE PATH REQUIRED",
-            "Review the rescue or return-to-stock environment for this exact device model and firmware baseline."
+            id = "android",
+            title = "ANDROID",
+            mark = "◉",
+            state = "CURRENT SYSTEM",
+            description = "Keep the Android system already installed on this phone."
+        ),
+        InstallerChoice(
+            id = "recovery",
+            title = "RECOVERY",
+            mark = "↶",
+            state = "RESTORE PATH REQUIRED",
+            description = "Review the rescue or return-to-stock environment for the exact model and firmware."
         )
     )
     val chosen = choices.first { it.id == selectedId }
@@ -68,27 +88,60 @@ internal fun AnthemInstallerCenter(onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = 560.dp)
+            .heightIn(max = 640.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, border),
+            colors = CardDefaults.cardColors(containerColor = surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "DAK / SYSTEM LAUNCHER",
+                    color = yellow,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
+                )
+                Text(
+                    "Two systems.\nOne launch deck.",
+                    color = ink,
+                    fontSize = 24.sp,
+                    lineHeight = 27.sp,
+                    fontWeight = FontWeight.Black
+                )
+                Text(
+                    "Select DAK for PC or DAK ANTHEM for mobile. This screen is a local preview until a qualified native boot manager is available.",
+                    color = muted,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("MATTE BLACK", color = muted, fontSize = 8.sp, letterSpacing = 1.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text("CHALK WHITE", color = muted, fontSize = 8.sp, letterSpacing = 1.sp)
+                    Text("·", color = yellow, fontSize = 12.sp)
+                    Text("WARM YELLOW", color = yellow, fontSize = 8.sp, letterSpacing = 1.sp)
+                }
+            }
+        }
+
         Text(
-            "DAK ANTHEM / INSTALL CENTER",
-            color = yellow,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            "Choose your system",
-            color = Color.White,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Black
-        )
-        Text(
-            "A compact OS selector integrated into the native Android companion.",
-            color = Color(0xFF9A9DA5),
-            fontSize = 12.sp,
-            lineHeight = 18.sp
+            "CHOOSE A SYSTEM",
+            color = muted,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.3.sp
         )
 
         choices.forEach { choice ->
@@ -96,76 +149,99 @@ internal fun AnthemInstallerCenter(onBack: () -> Unit) {
             Card(
                 onClick = {
                     selectedId = choice.id
-                    notice = "\${choice.title} selected for review only. The device boot manager is not connected."
+                    notice = choice.title + " selected for review only. The device boot manager is not connected."
                 },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(5.dp),
-                border = BorderStroke(1.dp, if (active) yellow else Color(0xFF34363B)),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, if (active) yellow else border),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (active) Color(0xFF292511) else Color(0xFF1B1B20)
+                    containerColor = if (active) Color(0xFF2A291E) else raised
                 )
             ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Card(
+                        shape = RoundedCornerShape(9.dp),
+                        border = BorderStroke(1.dp, if (active) yellow else border),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (active) yellow else Color(0xFF151712)
+                        )
+                    ) {
+                        Text(
+                            choice.mark,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            color = if (active) Color(0xFF171812) else ink,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             choice.title,
-                            color = if (active) yellow else Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
+                            color = if (active) yellow else ink,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = .35.sp
                         )
                         Text(
-                            if (active) "SELECTED" else choice.state,
-                            color = if (active) yellow else Color(0xFF999999),
+                            choice.state,
+                            color = if (active) yellow else muted,
                             fontSize = 8.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = .8.sp
+                        )
+                        Text(
+                            choice.description,
+                            color = muted,
+                            fontSize = 10.sp,
+                            lineHeight = 14.sp
                         )
                     }
-                    Text(
-                        choice.description,
-                        color = Color(0xFFB7B7B7),
-                        fontSize = 11.sp,
-                        lineHeight = 16.sp
-                    )
                 }
             }
         }
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(5.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF211F16))
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, border),
+            colors = CardDefaults.cardColors(containerColor = surface)
         ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
                 Text("INSTALLATION STATUS", color = yellow, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                Text("NATIVE BOOT MANAGER OFFLINE", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("NATIVE BOOT MANAGER OFFLINE", color = ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "No device port, verified boot image or hardware writer is connected. Unlock, flash, partition and boot-slot operations are intentionally unavailable.",
-                    color = Color(0xFFC0BBA8),
+                    "No device port, verified boot image or hardware writer is connected. Unlock, flash, partition and boot-slot operations are unavailable.",
+                    color = muted,
                     fontSize = 10.sp,
                     lineHeight = 15.sp
                 )
             }
         }
 
-        Text(notice, color = Color(0xFFB9B9B9), fontSize = 10.sp, lineHeight = 15.sp)
+        Text(notice, color = muted, fontSize = 10.sp, lineHeight = 15.sp)
         Button(
             onClick = {
-                notice = "\${chosen.title} is the current preview selection. No installation or reboot action was performed."
+                notice = chosen.title + " is the current preview selection. No installation or reboot action was performed."
             },
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = yellow,
-                contentColor = Color(0xFF111111)
+                contentColor = Color(0xFF11120F)
             )
         ) {
-            Text("REVIEW \${chosen.title}", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            Text("REVIEW " + chosen.title, fontWeight = FontWeight.Bold, fontSize = 10.sp)
         }
         OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
             Text("RETURN TO MODULES")
