@@ -8,7 +8,7 @@
     ".architecture"
   ],
   "versioning": {
-    "required": "true",
+    "required": true,
     "identity_fields": [
       "schema",
       "version",
