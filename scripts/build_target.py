@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import os
-import platform
 import shutil
 import subprocess
 import sys
@@ -30,8 +29,13 @@ def main(argv: list[str] | None = None) -> int:
         matrix = load_json_compatible_yaml(args.matrix)
         schema = load_schema(args.schema)
         toolchain_lock = json.loads((ROOT / "devices" / "toolchain.lock.json").read_text(encoding="utf-8"))
+        evidence_raw = os.environ.get("DAK_TOOLCHAIN_EVIDENCE")
+        if not evidence_raw:
+            raise ValidationFailure("DAK_TOOLCHAIN_EVIDENCE is required; run verify_toolchain.py --write-evidence first")
+        toolchain_evidence_path = Path(evidence_raw).resolve()
+        toolchain_evidence = json.loads(toolchain_evidence_path.read_text(encoding="utf-8"))
     except (ValidationFailure, OSError, json.JSONDecodeError) as exc:
-        print(f"ERROR: cannot load build contract: {exc}", file=sys.stderr)
+        print(f"ERROR: cannot load build contract/toolchain evidence: {exc}", file=sys.stderr)
         return 2
     errors, warnings = validate_matrix(matrix, schema, ROOT)
     for warning in warnings:
@@ -125,8 +129,8 @@ def main(argv: list[str] | None = None) -> int:
             "toolchain_lock_sha256": sha256_file(ROOT / "devices" / "toolchain.lock.json"),
         },
         "toolchain": {
-            "python": platform.python_version(),
-            "platform": platform.platform(),
+            "evidence_file_sha256": sha256_file(toolchain_evidence_path),
+            "evidence": toolchain_evidence,
             "locked_versions": toolchain_lock["tools"],
             "pinned_actions": {
                 name: {"version": item["version"], "commit": item["commit"]}

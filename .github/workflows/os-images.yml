@@ -65,8 +65,8 @@ jobs:
             .cache/dak-os/prebuilt
           key: dak-os-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('devices/toolchain.lock.json', 'devices/matrix.yaml', 'mobile-os/native/**', 'mobile-dak/os/**') }}
 
-      - name: Verify exact runner toolchain and action pins
-        run: python3 scripts/verify_toolchain.py
+      - name: Verify exact runner toolchain and record executable hashes
+        run: python3 scripts/verify_toolchain.py --write-evidence "$RUNNER_TEMP/dak-os-toolchain-evidence.json"
 
       - name: Compile Python CI tools
         run: python3 -m compileall -q scripts tests/test_validate_targets.py
@@ -132,12 +132,13 @@ jobs:
             .cache/dak-os/prebuilt
           key: dak-os-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('devices/toolchain.lock.json', 'devices/matrix.yaml', 'mobile-os/native/**', 'mobile-dak/os/**') }}
 
-      - name: Recheck exact toolchain on image runner
-        run: python3 scripts/verify_toolchain.py
+      - name: Recheck toolchain and record executable hashes
+        run: python3 scripts/verify_toolchain.py --write-evidence "$RUNNER_TEMP/dak-os-toolchain-evidence.json"
 
       - name: Build selected profile and write checksums/provenance
         env:
           TARGET_ID: ${{ matrix.id }}
+          DAK_TOOLCHAIN_EVIDENCE: ${{ runner.temp }}/dak-os-toolchain-evidence.json
         run: python3 scripts/build_target.py --target-id "$TARGET_ID"
 
       - name: Upload audited target artifact

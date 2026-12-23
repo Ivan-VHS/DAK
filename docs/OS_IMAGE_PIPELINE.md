@@ -15,11 +15,11 @@ Register an **ephemeral repository-level self-hosted Linux x86_64 runner** with 
 - x64
 - dak-os-ci
 
-The runner image must be provisioned with exactly the versions in devices/toolchain.lock.json: Python, CMake, GCC, Ninja and GitHub CLI. scripts/verify_toolchain.py rejects version drift. The runner service must be at least 2.327.1 for the pinned Node 24 actions. Use the runner's --ephemeral registration mode or an equivalent one-job disposable runner, and destroy the workspace after each job.
+The runner image must be provisioned with exactly the versions in devices/toolchain.lock.json: Python, CMake, GCC, Ninja and GitHub CLI. scripts/verify_toolchain.py rejects version drift and records the resolved executable path and SHA-256 for each tool. Every target's BUILD_PROVENANCE.json includes that evidence, the toolchain-lock checksum and the pinned action commits. The runner service must be at least 2.327.1 for the pinned Node 24 actions. Use the runner's --ephemeral registration mode or an equivalent one-job disposable runner, and destroy the workspace after each job.
 
 Do not attach test phones, production signing tokens, OEM service credentials or personal storage to CI runners. Build jobs must be isolated from unrelated jobs. Repository pull requests execute repository code, so a persistent shared runner is not an acceptable substitute for the ephemeral runner contract.
 
-No container image is used by this workflow. Tool versions are exact-checked on an ephemeral pre-provisioned runner; actions are pinned to verified commit SHAs. If the runner is later containerized, the runner image must be pinned by digest before that execution mode is enabled.
+No container image is used by this workflow, so there is no container digest to pin. Tool versions and action commit SHAs are locked; executable hashes are captured in build provenance. If the runner is later containerized, its base/runner image must be pinned by immutable digest before that execution mode is enabled.
 
 ## Matrix contract
 
@@ -27,7 +27,7 @@ devices/matrix.yaml is JSON-compatible YAML 1.2. This keeps validation standard-
 
 To enable a device profile, provide exact manufacturer/model/codename/SoC/board revision, boot chain and official unlock policy, sourced partition table and aligned non-overlapping byte ranges, image formats, required blob paths and SHA-256 sums, parseable hashed XML/JSON manifests, AVB and rollback policy, production signing key identifier, all flash prerequisites, a repository-local builder and a complete expected-output list. Required files are verified before any target build starts. Unknown or unlisted devices stay blocked.
 
-The builder interface is deliberately narrow. A profile's build.entrypoint must be a repository-relative Python or shell script that accepts --target-id and --output-dir. It receives DAK_TARGET_ID, DAK_TARGET_OUTPUT_DIR, DAK_TARGET_PROFILE_SHA256 and DAK_SOURCE_COMMIT in its environment. Expected output paths are relative to the declared output directory. The orchestrator verifies every expected output, writes BUILD_PROVENANCE.json and SHA256SUMS, and adds FLASHING_DISABLED.txt to any non-flashable development output.
+The builder interface is deliberately narrow. A profile's build.entrypoint must be a repository-relative Python or shell script that accepts --target-id and --output-dir. It receives DAK_TARGET_ID, DAK_TARGET_OUTPUT_DIR, DAK_TARGET_PROFILE_SHA256 and DAK_SOURCE_COMMIT in its environment. The workflow also provides DAK_TOOLCHAIN_EVIDENCE, a SHA-256-verified evidence file emitted by scripts/verify_toolchain.py. Expected output paths are relative to the declared output directory. The orchestrator verifies every expected output, writes BUILD_PROVENANCE.json and SHA256SUMS, and adds FLASHING_DISABLED.txt to any non-flashable development output.
 
 No generic builder is supplied because the repository does not yet contain a qualified phone kernel/device tree or image packer. Enabling the placeholder or inventing a generic fastboot profile is prohibited.
 
@@ -35,7 +35,7 @@ No generic builder is supplied because the repository does not yet contain a qua
 
 Run from the repository root:
 
-    python3 scripts/verify_toolchain.py
+    python3 scripts/verify_toolchain.py --write-evidence /tmp/dak-os-toolchain-evidence.json
     python3 -m compileall -q scripts tests/test_validate_targets.py
     python3 -m unittest discover -s tests -p 'test_validate_targets.py' -v
     python3 scripts/validate_targets.py --matrix devices/matrix.yaml --schema devices/matrix.schema.json --write-matrix /tmp/dak-os-target-matrix.json
@@ -57,4 +57,4 @@ Repository administrators must configure both controls in GitHub settings:
 1. Create a tag ruleset restricting dak-anthem-os-v* creation to authorized maintainers and requiring the appropriate review process.
 2. Create environment dak-anthem-os-release, restrict deployment to those protected tags, and require designated reviewers.
 
-The workflow's environment declaration alone does not create reviewer approvals; the environment must be configured in repository settings. Do not put signing keys in GitHub variables, cache, artifacts or repository files. Signing is expected to remain under OEM or protected external-HSM custody; only a non-secret key identifier belongs in the matrix.
+The workflow's environment declaration alone does not create reviewer approvals; the environment must be configured in repository settings. Do not put signing keys in GitHub variables, cache, artifacts or repository files. Signing is expected to remain under OEM or protected external-HSM custody; only a non-secret key identifier belongs in the matrix. A target-specific signing and signature-verification adapter is a pre-enable requirement; the current placeholder cannot produce or publish signed phone images.
