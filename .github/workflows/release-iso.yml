@@ -42,6 +42,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 concurrency:
   group: DAK-ecosystem-release-${{ github.event.pull_request.number || github.ref }}
@@ -97,7 +99,7 @@ jobs:
 
       - name: Create and verify the release ISO checksum
         run: |
-          sha256sum build/Dak-Release-x86_64.iso > build/Dak-Release-x86_64.iso.sha256
+          sha256sum build/DAK-Release-x86_64.iso > build/Dak-Release-x86_64.iso.sha256
           sha256sum --check build/Dak-Release-x86_64.iso.sha256
 
       - name: Locate OVMF firmware
@@ -145,6 +147,32 @@ jobs:
             --checksum-output build/release/qemu/SHA256SUMS.txt
 
 
+      - name: Create the signed-release bundle manifest
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          python3 tools/dak_bundle_loader.py create-manifest \
+            --product DAK \
+            --version "$version" \
+            --tag "$GITHUB_REF_NAME" \
+            --commit "$GITHUB_SHA" \
+            --workflow .github/workflows/release-iso.yml \
+            --base-url "https://github.com/Ivan-VHS/DAK/releases/download/$GITHUB_REF_NAME/" \
+            --artifact iso:pc:x86_64:build/DAK-Release-x86_64.iso \
+            --output build/release/dak.install-bundle.v1.json
+          python3 tools/dak_bundle_loader.py validate \
+            --manifest build/release/dak.install-bundle.v1.json
+
+      - name: Attest DAK ISO and bundle manifest
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            build/DAK-Release-x86_64.iso
+            build/release/dak.install-bundle.v1.json
+
       - name: Browser-test Mora and the four workbench launchers
         run: |
           npm install --no-save playwright
@@ -174,6 +202,8 @@ jobs:
             build/release/qemu/*.log
             build/release/qemu/build-manifest.json
             build/release/qemu/SHA256SUMS.txt
+            build/release/dak.install-bundle.v1.json
+            build/release/dak.install-bundle.v1.json.sha256
             build/release/mora-http.log
           if-no-files-found: ignore
           retention-days: 90
@@ -188,6 +218,8 @@ jobs:
             build/Dak-Release-x86_64.iso.sha256
             build/release/qemu/build-manifest.json
             build/release/qemu/SHA256SUMS.txt
+            build/release/dak.install-bundle.v1.json
+            build/release/dak.install-bundle.v1.json.sha256
           fail_on_unmatched_files: true
           make_latest: true
 
