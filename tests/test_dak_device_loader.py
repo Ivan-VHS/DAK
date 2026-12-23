@@ -108,6 +108,21 @@ class DakDeviceLoaderTests(unittest.TestCase):
         with self.assertRaises(LoaderError):
             _safe_asset_name("nested/image.iso")
 
+    def test_download_never_overwrites_an_existing_destination(self) -> None:
+        from tools.dak_device_loader import download_verified_asset
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            existing = output / "image.iso.zst"
+            existing.write_bytes(b"keep-me")
+            asset = {
+                "name": "image.iso.zst",
+                "browser_download_url": "https://github.com/Ivan-VHS/DAK/releases/download/test/image.iso.zst",
+            }
+            with self.assertRaises(LoaderError):
+                download_verified_asset(asset, "0" * 64, output, 1024)
+            self.assertEqual(existing.read_bytes(), b"keep-me")
+
     def test_unsupported_and_unknown_profiles_are_not_replaced_by_guesses(self) -> None:
         with self.assertRaises(LoaderError):
             get_profile(self.catalog, "dak-anthem", "arbitrary-phone")
