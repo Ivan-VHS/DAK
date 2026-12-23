@@ -33,47 +33,56 @@ import {
 const DUCK_ACCENT = "#FFD700";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
-  potreby: { name: "Potreby", subtitle: "Авторский файтинг", color: DAK_ACCENT, glyph: "⚔" },
-  unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
-  sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
-  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
-  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
-  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
-  olaab: { name: "Olaab", subtitle: "Медиатека", color: DAK_ACCENT, glyph: "◈" },
-  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DAK_ACCENT, glyph: "♫" },
-  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DAK_ACCENT, glyph: "◇" },
-  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DAK_ACCENT, glyph: "♡" },
-  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DAK_ACCENT, glyph: "⌖" },
-  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DAK_ACCENT, glyph: "▧" },
-  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
-  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
-  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
-  jora: { name: "Jora", subtitle: "Синтез приложений", color: DAK_ACCENT, glyph: "J" },
-  "beelzebub-av": { name: "Beelzebub AV", subtitle: "Проверка и защита файлов", color: DAK_ACCENT, glyph: "◇" },
-  "mora-ai": { name: "Duck AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Быстрые параметры среды", color: DAK_ACCENT, glyph: "⌘" },
-  settings: { name: "Настройки", subtitle: "13 системных доменов", color: DAK_ACCENT, glyph: "⚙" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
-  continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
-  "mora-boost": { name: "Duck Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
-  desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
-  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DAK_ACCENT, glyph: "雀" },
-  "mora-commons": { name: "Duck Commons", subtitle: "Единый центр приложений", color: DAK_ACCENT, glyph: "✣" },
-  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
-  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
-  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" }
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, icon: "cockos" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: DUCK_ACCENT, icon: "kavun" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DUCK_ACCENT, icon: "kabon" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DUCK_ACCENT, icon: "gloverty" },
+  po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, icon: "po" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, icon: "illidia" },
+  potreby: { name: "Potreby", subtitle: "Авторский файтинг", color: DUCK_ACCENT, icon: "potreby" },
+  unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, icon: "unify" },
+  sestem: { name: "Sestem", subtitle: "Статус системы", color: DUCK_ACCENT, icon: "sestem" },
+  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DUCK_ACCENT, icon: "setupup" },
+  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DUCK_ACCENT, icon: "orriganize" },
+  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DUCK_ACCENT, icon: "abriganza" },
+  olaab: { name: "Olaab", subtitle: "Медиатека", color: DUCK_ACCENT, icon: "olaab" },
+  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DUCK_ACCENT, icon: "concrete-thump" },
+  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DUCK_ACCENT, icon: "seu-beu" },
+  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DUCK_ACCENT, icon: "love-il" },
+  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DUCK_ACCENT, icon: "poi" },
+  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DUCK_ACCENT, icon: "poi-2" },
+  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DUCK_ACCENT, icon: "po-2" },
+  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DUCK_ACCENT, icon: "gamecharager" },
+  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DUCK_ACCENT, icon: "exedotexe" },
+  jora: { name: "Jora", subtitle: "Синтез приложений", color: DUCK_ACCENT, icon: "jora" },
+  "beelzebub-av": { name: "Beelzebub AV", subtitle: "Проверка и защита файлов", color: DUCK_ACCENT, icon: "beelzebub-av" },
+  "mora-ai": { name: "Duck AI", subtitle: "Намерения и планы", color: DUCK_ACCENT, icon: "mora-ai" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: DUCK_ACCENT, icon: "security" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: DUCK_ACCENT, icon: "updates" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, icon: "runtime" },
+  workspace: { name: "Control", subtitle: "Быстрые параметры среды", color: DUCK_ACCENT, icon: "workspace" },
+  settings: { name: "Настройки", subtitle: "13 системных доменов", color: DUCK_ACCENT, icon: "settings" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, icon: "provenance" },
+  continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DUCK_ACCENT, icon: "continuity" },
+  "mora-boost": { name: "Duck Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, icon: "mora-boost" },
+  desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DUCK_ACCENT, icon: "desktop" },
+  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DUCK_ACCENT, icon: "red-sparrow" },
+  "mora-commons": { name: "Duck Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, icon: "mora-commons" },
+  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DUCK_ACCENT, icon: "reaper-workbench" },
+  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DUCK_ACCENT, icon: "pytyliki-workbench" },
+  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DUCK_ACCENT, icon: "oplague-workbench" },
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DUCK_ACCENT, icon: "ventusample-workbench" },
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DUCK_ACCENT, icon: "kaskad-k3-workbench" }
 };
+const APP_ICON_SPRITE = new URL("./artwork/app-icons.svg", import.meta.url).href;
+function appIconSvgMarkup(iconId) {
+  const safeId = /^[a-z0-9-]+$/.test(iconId || "") ? iconId : "duck-default";
+  return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="${APP_ICON_SPRITE}#app-${safeId}"></use></svg>`;
+}
+function appIconMarkup(iconId, className) {
+  return `<span class="${className}" aria-hidden="true">${appIconSvgMarkup(iconId)}</span>`;
+}
+
 
 const EMBEDDED_PAGE_DEFINITIONS = Object.freeze({
   workspace: {
@@ -1795,7 +1804,7 @@ function openApp(appId) {
   appWindow.style.setProperty("--accent", definition.color);
   appWindow.style.zIndex = String(++nextZIndex);
   appWindow.innerHTML =
-    '<header class="window-titlebar" tabindex="0" aria-label="Панель окна. Стрелки перемещают окно; Shift ускоряет шаг."><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
+    '<header class="window-titlebar" tabindex="0" aria-label="Панель окна. Стрелки перемещают окно; Shift ускоряет шаг.">' + appIconMarkup(definition.icon, "window-app-icon") + '<span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
@@ -2165,7 +2174,7 @@ function renderBladeStrip(options = {}) {
     const glyph = document.createElement("span");
     glyph.className = "blade-card-glyph";
     glyph.setAttribute("aria-hidden", "true");
-    glyph.textContent = definition.glyph;
+    glyph.innerHTML = appIconSvgMarkup(definition.icon);
 
     const stateLabel = document.createElement("span");
     stateLabel.className = "blade-card-state";
