@@ -57,17 +57,13 @@ jobs:
           submodules: false
           fetch-depth: 1
 
-      - name: Restore toolchain and source-matched build cache
+      - name: Restore source-matched toolchain and prebuilt cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .cache/dak-os/toolchains
             .cache/dak-os/prebuilt
-            build/mobile-os-native
-            build/anthem-linux-os
           key: dak-os-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('devices/toolchain.lock.json', 'devices/matrix.yaml', 'mobile-os/native/**', 'mobile-dak/os/**') }}
-          restore-keys: |
-            dak-os-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Verify exact runner toolchain and action pins
         run: python3 scripts/verify_toolchain.py
@@ -112,7 +108,7 @@ jobs:
         run: python3 -c 'import json; json.load(open("mobile-os/contracts/mobile-system.v1.json", encoding="utf-8"))'
 
   build:
-    name: Build ${{ matrix.target.id }}
+    name: Build ${{ matrix.id }}
     needs: validate
     if: needs.validate.outputs.target_count != '0'
     runs-on: [self-hosted, linux, x64, dak-os-ci]
@@ -128,29 +124,27 @@ jobs:
           submodules: false
           fetch-depth: 1
 
-      - name: Restore toolchain and source-matched build cache
+      - name: Restore source-matched toolchain and prebuilt cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .cache/dak-os/toolchains
             .cache/dak-os/prebuilt
           key: dak-os-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('devices/toolchain.lock.json', 'devices/matrix.yaml', 'mobile-os/native/**', 'mobile-dak/os/**') }}
-          restore-keys: |
-            dak-os-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Recheck exact toolchain on image runner
         run: python3 scripts/verify_toolchain.py
 
       - name: Build selected profile and write checksums/provenance
         env:
-          TARGET_ID: ${{ matrix.target.id }}
+          TARGET_ID: ${{ matrix.id }}
         run: python3 scripts/build_target.py --target-id "$TARGET_ID"
 
       - name: Upload audited target artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dak-anthem-os-${{ matrix.target.id }}-${{ github.sha }}
-          path: ${{ matrix.target.output_directory }}/
+          name: dak-anthem-os-${{ matrix.id }}-${{ github.sha }}
+          path: ${{ matrix.output_directory }}/
           if-no-files-found: error
           retention-days: 14
           compression-level: 6
