@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "portal/**"
+      - "mobile-dak/**"
+      - "mobile/anthem.tokens.css"
+      - "design-system/ivhs-concept-2027.css"
       - ".github/workflows/portal-pages.yml"
   workflow_dispatch:
 
@@ -32,6 +35,10 @@ jobs:
           test -s site/index.html
           mkdir -p _site/portal
           cp -a site/. _site/
+          mkdir -p _site/anthem _site/mobile _site/design-system
+          cp -a mobile-dak/. _site/anthem/
+          cp mobile/anthem.tokens.css _site/mobile/anthem.tokens.css
+          cp design-system/ivhs-concept-2027.css _site/design-system/ivhs-concept-2027.css
           if [ -d portal ]; then
             cp -a portal/. _site/portal/
           fi
