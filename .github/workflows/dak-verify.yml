@@ -311,7 +311,7 @@ jobs:
 
       - name: Upload QEMU and CTest diagnostics on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dak-stage1-failure-${{ github.run_id }}
           path: |
@@ -324,7 +324,7 @@ jobs:
 
       - name: Publish verified Stage 1 boot evidence
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dak-stage1-verified-${{ github.run_id }}
           path: |

@@ -125,7 +125,7 @@ jobs:
           fi
 
       - name: Keep a backup artifact and boot logs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DuckOS-4GiB-x86_64-compressed
           path: |

@@ -45,7 +45,7 @@ jobs:
               "$GITHUB_WORKSPACE/tools/build-live-image.sh"
           fi
       - name: Publish ISO artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: duckos-live-amd64
           path: ${{ runner.temp }}/duckos-live/*.iso

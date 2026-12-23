@@ -40,7 +40,7 @@ jobs:
       - name: Reconstruct and verify the source bundle
         run: ./scripts/unpack-beelzebub-av-source.sh
       - name: Publish reconstructed Java scanner source for integration review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: beelzebub-java-core-source
           path: security/beelzebub-av/
@@ -77,7 +77,7 @@ jobs:
       - name: Run DAK bridge and CLI regression tests
         run: python -W error::ResourceWarning -m unittest discover -s tests -p 'test_beelzebub_*.py' -v
       - name: Publish DAK Java adapter source for integration review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: beelzebub-dak-adapter-source
           path: dak/security/beelzebub.py

@@ -163,7 +163,7 @@ jobs:
 
       - name: Publish release ISO, checksums and boot evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DAK-Ecosystem-Release-x86_64
           path: |

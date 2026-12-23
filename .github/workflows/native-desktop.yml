@@ -37,7 +37,7 @@ jobs:
           QT_QPA_PLATFORM=offscreen ctest --test-dir build/desktop --output-on-failure
           QT_QPA_PLATFORM=offscreen build/desktop/dak-desktop --validate-catalog --root "$PWD"
       - name: Publish Linux native desktop
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DAK-Native-Desktop-Linux-x64
           path: |
@@ -79,7 +79,7 @@ jobs:
       - name: Package native DAK desktop bundle
         run: ditto -c -k --sequesterRsrc --keepParent build/desktop/duckos-desktop.app DAK-Native-Desktop-macos-arm64.zip
       - name: Publish macOS native desktop artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DAK-Native-Desktop-macos-arm64
           path: DAK-Native-Desktop-macos-arm64.zip
@@ -185,7 +185,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ivhs-dak-native-desktop-windows-x64
           path: dist/release-assets/ivhs-dak-native-desktop-windows-x64.zip

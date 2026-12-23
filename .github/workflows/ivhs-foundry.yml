@@ -24,7 +24,7 @@ jobs:
         run: |
           python design-system/type-foundry/build_foundry.py
           python design-system/type-foundry/validate_foundry.py --full
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ivhs-foundry-133
           path: |
