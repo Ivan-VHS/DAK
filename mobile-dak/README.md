@@ -76,3 +76,10 @@ A checked-in Gradle wrapper and dependency-verification/lockfiles are still requ
 - An Android ROM/firmware track is separate: target device, kernel/HAL/boot chain, verified boot, recovery, OTA and physical-device qualification are required.
 
 See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [native continuum](docs/DAK_ANTHEM_NATIVE_CONTINUUM_V1.md), [threat model](docs/DAK_ANTHEM_THREAT_MODEL_V1.md) and [release gates](docs/DAK_ANTHEM_RELEASE_GATES.md).
+
+
+## PC installer and OS selection
+
+The DAK ANTHEM PC Installer source is maintained in [mobile-os/installer](../mobile-os/installer/). It discovers supported Android phones through ADB/fastboot, verifies signed DAK ANTHEM bundles and checks the exact device profile before any inactive-slot staging operation. It is not a universal Android/iOS flasher. Device profiles and official release keys are intentionally empty until real ports are qualified, so flashing is currently disabled.
+
+The native Android shell also includes an **OS SELECTOR** screen. It stores the user's preferred target locally and distinguishes the current Android installation from the planned DAK ANTHEM second-OS target. The on-device boot-control handoff is not yet integrated; selecting DAK ANTHEM here is not a firmware install and does not change the next boot.
