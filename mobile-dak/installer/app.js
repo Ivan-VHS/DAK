@@ -52,11 +52,11 @@
 
   function findSupportedProfile(profile) {
     return profileManifest.supportedDevices.find(item =>
-      item.manufacturer.toLowerCase() === profile.manufacturer.toLowerCase() &&
-      item.model.toLowerCase() === profile.model.toLowerCase() &&
-      item.codename.toLowerCase() === profile.codename &&
-      item.soc.toLowerCase() === profile.soc &&
-      item.vendorFirmwareBaseline.toLowerCase() === profile.firmware.toLowerCase()
+      String(item.manufacturer || "").toLowerCase() === profile.manufacturer.toLowerCase() &&
+      String(item.model || "").toLowerCase() === profile.model.toLowerCase() &&
+      String(item.codename || "").toLowerCase() === profile.codename &&
+      String(item.soc || "").toLowerCase() === profile.soc &&
+      String(item.vendorFirmwareBaseline || "").toLowerCase() === profile.firmware.toLowerCase()
     ) || null;
   }
 
