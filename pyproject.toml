@@ -18,6 +18,7 @@ macos-native = ["pyobjc-framework-Cocoa>=10; platform_system == 'Darwin'"]
 native-ffi = ["cffi>=1.16"]
 
 [project.scripts]
+dak-download = "dak.delivery_cli:main"
 dak = "dak.cli:main"
 # Transitional CLI alias for existing scripts.
 dakos = "dakos.cli:main"
@@ -29,4 +30,5 @@ dak-evidence-submit = "dak.ecosystem.client:main"
 include = ["dak*", "dakos*"]
 
 [tool.setuptools.package-data]
+"dak" = ["download-catalog.v1.json"]
 "dakos.gaming" = ["game-performance-rules.v1.json"]
