@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const read=(p)=>readFileSync(resolve(root,p),"utf8");
+const html=read("index.html"),app=read("app.js"),css=read("visual-refresh.css"),svg=read("artwork/app-icons.svg"),wallpaper=read("artwork/mora-wallpaper.svg");
+const symbols=new Set([...svg.matchAll(/<symbol\s+id="app-([a-z0-9-]+)"/g)].map(m=>m[1]));
+const tiles=[...html.matchAll(/<button class="app-tile"[\s\S]*?<\/button>/g)].map(m=>m[0]);
+assert.ok(tiles.length>=30,"Mora launcher lost app coverage");
+for(const tile of tiles){const id=tile.match(/data-app="([a-z0-9-]+)"/)?.[1];assert.ok(id&&symbols.has(id)&&tile.includes("app-"+id),"Missing icon: "+id)}
+const defs=app.match(/const appDefinitions = \{([\s\S]*?)\n\};/)?.[1]??"";
+const ids=[...defs.matchAll(/icon:\s*"([a-z0-9-]+)"/g)].map(m=>m[1]);
+assert.ok(ids.length>=30,"Dynamic app icon catalog is incomplete");
+for(const id of ids)assert.ok(symbols.has(id),"Missing runtime icon: "+id);
+assert.ok(!/glyph:\s*"/.test(defs),"Unicode glyph placeholders remain");
+assert.ok(app.includes("appIconSvgMarkup(definition.icon)"),"Window and favorites strip are not using the icon library");
+assert.ok(!app.includes("DAK_ACCENT"),"Stale accent token remains");
+assert.ok(html.includes('href="visual-refresh.css"'),"Refresh stylesheet not loaded");
+assert.ok(css.includes("prefers-reduced-motion")&&css.includes(":focus-visible"),"Accessibility styling missing");
+assert.ok(wallpaper.includes("Blackline, porcelain and amber"),"New wallpaper missing");
+console.log("Mora visual refresh PASS: "+tiles.length+" tiles, "+ids.length+" runtime icons, "+symbols.size+" symbols.");
