@@ -29,8 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         matrix = load_json_compatible_yaml(args.matrix)
         schema = load_schema(args.schema)
-    except ValidationFailure as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        toolchain_lock = json.loads((ROOT / "devices" / "toolchain.lock.json").read_text(encoding="utf-8"))
+    except (ValidationFailure, OSError, json.JSONDecodeError) as exc:
+        print(f"ERROR: cannot load build contract: {exc}", file=sys.stderr)
         return 2
     errors, warnings = validate_matrix(matrix, schema, ROOT)
     for warning in warnings:
@@ -121,10 +122,17 @@ def main(argv: list[str] | None = None) -> int:
             "workflow": os.environ.get("GITHUB_WORKFLOW", "local"),
             "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
             "target_profile_sha256": profile_digest,
+            "toolchain_lock_sha256": sha256_file(ROOT / "devices" / "toolchain.lock.json"),
         },
         "toolchain": {
             "python": platform.python_version(),
             "platform": platform.platform(),
+            "locked_versions": toolchain_lock["tools"],
+            "pinned_actions": {
+                name: {"version": item["version"], "commit": item["commit"]}
+                for name, item in toolchain_lock["actions"].items()
+            },
+            "runner": toolchain_lock["runner"],
             "builder": build["entrypoint"],
             "builder_sha256": sha256_file(entrypoint),
         },
