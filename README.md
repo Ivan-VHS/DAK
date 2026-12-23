@@ -156,6 +156,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
 - [MORA desktop](docs/DAK_DESKTOP.md)
+- [Mora complete visual surface standard](docs/MORA_VISUAL_SURFACE_COMPLETENESS_V1.md) — catalogue, windows, settings, file workbench and system-app panels.
 - [Native desktop qualification](docs/NATIVE_DESKTOP_QUALIFICATION.md) — real windows, Per-Monitor-V2 DPI and multi-monitor checks.
 - [Mobile shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
