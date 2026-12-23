@@ -29,6 +29,8 @@ typedef struct DAK_memory_region {
     uint32_t flags;
 } dak_memory_region;
 typedef dak_memory_region DAK_memory_region;
+/* Compatibility name retained by the allocator's established public API. */
+typedef dak_memory_region dakos_memory_region;
 
 /*
  * Versioned, fixed-width handoff record.
