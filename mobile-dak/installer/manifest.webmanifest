@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "DAK ANTHEM Install Center",
-  "short_name": "DAK Installer",
-  "description": "Device-aware setup and operating-system selection for DAK ANTHEM.",
+  "name": "DAK Launcher",
+  "short_name": "DAK",
+  "description": "Unified installation and launch center for DAK desktop and DAK ANTHEM mobile.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
+  "background_color": "#101010",
+  "theme_color": "#101010",
   "orientation": "any",
   "icons": [{"src":"./dak-installer.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

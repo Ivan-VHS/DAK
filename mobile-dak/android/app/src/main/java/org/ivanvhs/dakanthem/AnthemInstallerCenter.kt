@@ -46,12 +46,12 @@ internal fun AnthemInstallerCenter(onBack: () -> Unit) {
         mutableStateOf("Choose an option to review. This does not change the device boot menu.")
     }
 
-    val yellow = Color(0xFFE2C94E)
-    val ink = Color(0xFFF3F1E9)
-    val muted = Color(0xFFA7AA9F)
-    val surface = Color(0xFF171914)
-    val raised = Color(0xFF242720)
-    val border = Color(0xFF41453B)
+    val yellow = Color(0xFFFFDB00)
+    val ink = Color(0xFF111111)
+    val muted = Color(0xFF686861)
+    val surface = Color(0xFFF9F8F4)
+    val raised = Color(0xFFF0EFEA)
+    val border = Color(0xFFD4D3CC)
 
     val choices = listOf(
         InstallerChoice(
@@ -155,7 +155,7 @@ internal fun AnthemInstallerCenter(onBack: () -> Unit) {
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, if (active) yellow else border),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (active) Color(0xFF2A291E) else raised
+                    containerColor = if (active) Color(0xFFFFF4A8) else raised
                 )
             ) {
                 Row(
@@ -169,7 +169,7 @@ internal fun AnthemInstallerCenter(onBack: () -> Unit) {
                         shape = RoundedCornerShape(9.dp),
                         border = BorderStroke(1.dp, if (active) yellow else border),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (active) yellow else Color(0xFF151712)
+                            containerColor = if (active) yellow else Color(0xFFFFFFFF)
                         )
                     ) {
                         Text(

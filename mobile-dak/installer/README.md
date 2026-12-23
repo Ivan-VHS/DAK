@@ -1,14 +1,22 @@
-# DAK System Launcher
+# DAK Launcher
 
-The launcher is the shared setup surface for **DAK desktop on PC** and **DAK ANTHEM on mobile**. It adapts from a desktop install-center layout to a touch-first phone selector.
+The Install Center is presented as the unified **DAK Launcher** for DAK desktop and DAK ANTHEM mobile.
 
 ## Visual direction
 
-The BLACK CASE interface takes its shape language from a compact, open hardware case: rounded matte-black surfaces, a restrained tactile texture, clear white typography and a warm-yellow status accent. The browser illustration is vector-based and local; it does not load remote artwork or fonts.
+The browser launcher follows the approved flat concept:
+- black fixed navigation rail with the yellow DAK duck mark;
+- chalk-white work surface and bold black typography;
+- large DAK and DAK ANTHEM installation cards;
+- warm-yellow active states, navigation selection and accents;
+- a compact four-item feature strip;
+- responsive navigation and cards for desktop, tablet and phone.
+
+All artwork is inline/local SVG. No remote fonts, remote images, heavy frameworks or runtime dependencies are required.
 
 ## PC use
 
-Serve the repository root over HTTP:
+Serve the repository root:
 
     python -m http.server 8000
 
@@ -16,37 +24,26 @@ Open:
 
     http://localhost:8000/mobile-dak/installer/
 
-The page provides the DAK PC and DAK ANTHEM mobile selection paths, device profile review, compatibility status and recovery checklist. It is a host-side setup UI, not a bootable installer by itself. A trusted PC host must provide the signed, versioned native bridge before any system-writing capability can exist.
+The Overview screen provides the DAK PC and DAK ANTHEM mobile setup paths. Installation, device profile, application catalogue, game catalogue, settings, system information and recovery screens are available from the left navigation.
 
-## Android use
+The application and game catalogue links open the existing DAK ANTHEM mobile shell instead of presenting fabricated local catalogue data.
 
-The Android companion includes the same four local choices:
+## Mobile use
 
-- DAK desktop
-- DAK ANTHEM mobile
-- Existing Android
-- Recovery
+Open the same URL from a phone browser. The desktop navigation becomes a compact horizontal rail, installation cards stack vertically, and the feature strip reflows to two columns. The installed PWA uses the same launcher identity and icon.
 
-The selector is a local UI choice only. It does not modify firmware, boot order or device storage.
+The Android Compose selector remains a compact, touch-first UI because a phone screen cannot use the desktop sidebar layout.
 
-## Device compatibility and native host
+## Compatibility and safety
 
-The supported-device catalogue is intentionally empty until a physical reference phone has a completed device port. Phone matching requires the exact manufacturer, model, codename, SoC and vendor firmware baseline.
+The supported-device catalogue remains empty until a physical reference phone has been qualified. Matching requires manufacturer, exact model, codename, SoC and vendor firmware baseline.
 
-The browser checks only for window.DAKAnthemInstallerHost.getStatus(). The host response is described by contracts/installer-host.v1.json. A host must be authenticated, signed, versioned, fail closed and expose the minimum capabilities required by the selected device port. The current DAK ANTHEM build does not ship such a host adapter.
-
-## Safety boundary
-
-- Browser-side canWrite is permanently false.
-- Installation, partitioning, bootloader unlocking, flashing, rollback and boot-slot writes are disabled.
-- Unknown devices and unknown host capabilities are denied.
-- An exact device port, signed release image, native adapter and physical recovery evidence are required before a device-specific installation path can be implemented.
+Browser-side canWrite remains false. The UI does not unlock bootloaders, repartition storage, flash images, change boot order or write boot slots. A signed device image, verified restore path and separately reviewed native host adapter are required before a write path can be implemented.
 
 ## Verification
 
     node --check mobile-dak/installer/app.js
     node --test mobile-dak/installer/installer-contract.test.mjs
     node -e "JSON.parse(require('fs').readFileSync('mobile-dak/installer/manifest.webmanifest','utf8'))"
-    node -e "JSON.parse(require('fs').readFileSync('mobile-dak/installer/supported-devices.v1.json','utf8'))"
 
-No flash, unlock, format, partition or boot-order operation is implemented by this UI.
+No privileged host operation is performed by the browser interface.
