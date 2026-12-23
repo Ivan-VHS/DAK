@@ -33,10 +33,14 @@
     "profile": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "status", "device", "boot", "partitions"],
+      "required": ["id", "status", "manifest_public_key_sha256", "device", "boot", "partitions"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
         "status": { "enum": ["supported", "test-only"] },
+        "manifest_public_key_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "device": { "$ref": "#/$defs/device" },
         "boot": {
           "type": "object",
