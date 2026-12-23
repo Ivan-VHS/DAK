@@ -1,0 +1,78 @@
+{
+  "schema": "ivhs.error-catalog.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "canonical_schema": ".architecture/error-envelope.v1.schema.json",
+  "entries": [
+    {
+      "code": "IVHS-E0001",
+      "name": "invalid_contract",
+      "severity": "error",
+      "retryable": false,
+      "description": "A required architecture or API contract is malformed or unsupported."
+    },
+    {
+      "code": "IVHS-E0002",
+      "name": "repository_identity_mismatch",
+      "severity": "error",
+      "retryable": false,
+      "description": "A contract identifies a different repository than the current checkout."
+    },
+    {
+      "code": "IVHS-E0003",
+      "name": "missing_canonical_source",
+      "severity": "error",
+      "retryable": false,
+      "description": "A required canonical source-of-truth file is missing."
+    },
+    {
+      "code": "IVHS-E0004",
+      "name": "duplicate_domain_id",
+      "severity": "error",
+      "retryable": false,
+      "description": "Two domain records use the same stable identifier."
+    },
+    {
+      "code": "IVHS-E0005",
+      "name": "duplicate_module_id",
+      "severity": "error",
+      "retryable": false,
+      "description": "Two module graph nodes use the same stable identifier."
+    },
+    {
+      "code": "IVHS-E0006",
+      "name": "dependency_cycle",
+      "severity": "error",
+      "retryable": false,
+      "description": "The declared internal module graph contains a dependency cycle."
+    },
+    {
+      "code": "IVHS-E0007",
+      "name": "source_ownership_overlap",
+      "severity": "warning",
+      "retryable": false,
+      "description": "A source path is assigned to multiple modules and needs a consolidation review."
+    },
+    {
+      "code": "IVHS-E0008",
+      "name": "unversioned_contract",
+      "severity": "warning",
+      "retryable": false,
+      "description": "A published integration contract has no explicit version identity."
+    },
+    {
+      "code": "IVHS-E0009",
+      "name": "duplicate_error_code",
+      "severity": "error",
+      "retryable": false,
+      "description": "Two error catalog entries use the same stable code."
+    },
+    {
+      "code": "IVHS-E0010",
+      "name": "unsafe_adapter_retirement",
+      "severity": "error",
+      "retryable": false,
+      "description": "An adapter was retired without consumer migration and parity evidence."
+    }
+  ]
+}
