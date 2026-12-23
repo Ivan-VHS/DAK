@@ -31,19 +31,25 @@ jobs:
           echo "DAK_ANTHEM_STORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
           echo "DAK_ANTHEM_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "DAK_ANTHEM_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
-      - run: gradle -p mobile-dak/android :app:testDebugUnitTest :app:bundleRelease :app:assembleRelease
+      - name: Build and test signed Android release
+        run: gradle -p mobile-dak/android :app:testDebugUnitTest :app:bundleRelease :app:assembleRelease
+      - name: Stage stable asset names and generate checksums
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp mobile-dak/android/app/build/outputs/apk/release/app-release.apk "release-assets/DAK-ANTHEM-$RELEASE_TAG-android.apk"
+          cp mobile-dak/android/app/build/outputs/bundle/release/app-release.aab "release-assets/DAK-ANTHEM-$RELEASE_TAG-android.aab"
+          (cd release-assets && sha256sum "DAK-ANTHEM-$RELEASE_TAG-android.apk" "DAK-ANTHEM-$RELEASE_TAG-android.aab") > SHA256SUMS
       - name: Inventory release dependencies
         run: gradle -p mobile-dak/android :app:dependencies --configuration releaseRuntimeClasspath > release-dependency-tree.txt
-      - name: Generate checksums
-        run: |
-          cd mobile-dak/android/app/build/outputs
-          find apk/release bundle/release -type f -print0 | xargs -0 sha256sum > "$GITHUB_WORKSPACE/SHA256SUMS"
       - uses: actions/upload-artifact@v4
         with:
           name: dak-anthem-signed-release-${{ github.ref_name }}
           path: |
-            mobile-dak/android/app/build/outputs/apk/release/*.apk
-            mobile-dak/android/app/build/outputs/bundle/release/*.aab
+            release-assets/*.apk
+            release-assets/*.aab
             SHA256SUMS
             release-dependency-tree.txt
           if-no-files-found: error
@@ -51,10 +57,10 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            mobile-dak/android/app/build/outputs/apk/release/*.apk
-            mobile-dak/android/app/build/outputs/bundle/release/*.aab
+            release-assets/*.apk
+            release-assets/*.aab
       - name: Publish tagged release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" mobile-dak/android/app/build/outputs/apk/release/*.apk mobile-dak/android/app/build/outputs/bundle/release/*.aab SHA256SUMS release-dependency-tree.txt --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release-assets/*.apk release-assets/*.aab SHA256SUMS release-dependency-tree.txt --generate-notes
