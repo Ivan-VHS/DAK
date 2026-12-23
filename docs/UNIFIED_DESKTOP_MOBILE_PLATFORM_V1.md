@@ -43,6 +43,8 @@ The shared C11 core is compiled into both the desktop-native and Android-native 
 
 The phone profile is not allowed to claim that the PC x86-64 kernel boots on ARM64. A direct DAK ARM64 kernel is a later, separately qualified architecture decision; the first phone port uses the supported platform kernel and integrates DAK services above stable platform interfaces.
 
+The phone goal is a multi-vendor portfolio, not a one-device exception. Use the [Universal Phone Compatibility v1](UNIFIED_PHONE_COMPATIBILITY_V1.md) support tiers and the versioned [device profile registry](../mobile-os/device-profiles/registry.v1.json) to track exact models. The Android companion now declares four standard ABIs (`armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`); CI must prove the actual native APK builds for all four. This broadens app packaging, but does not make a device eligible for a firmware port.
+
 ## Shared contracts and visual system
 
 1. Keep the portable system core in C11 with fixed-width, versioned structures and explicit ownership/lifetime rules.
