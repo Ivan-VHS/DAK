@@ -37,6 +37,12 @@ PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_direct
 PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr
 ```
 
+## Runtime authority and roster parity
+
+The C17 library is the sole authority for movement, hit confirmation, damage, stun, rounds and replay state. HopeYouRise supplies the fixed-step/presentation bridge; it does not decide hits or apply damage. Reaper `.rpr` files validate input, replay and procedural-director contracts; they are not a second combat engine.
+
+The Reaper input policy accepts the same 15 stable IDs as `data/fighters.v1.json`. Replay recording and decoding resolve fighter IDs through the native canonical roster lookup, so every selectable fighter can be recorded and played back. CI checks ID parity across the JSON manifest, compiled C registry and Reaper policy.
+
 ## Replay contract
 
 The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after every accepted input sample, `potreby_replay_record_step()` after every successful host step (including hitstop), and `potreby_replay_record_round_transition()` immediately after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
