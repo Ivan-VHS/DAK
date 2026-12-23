@@ -39,14 +39,14 @@ def main() -> int:
 
     app_gradle = (ROOT / "mobile-dak/android/app/build.gradle.kts").read_text(encoding="utf-8")
     expected_abis = ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-    abi_match = re.search(r'abiFilters\\s*\\+=\\s*listOf\\(([^)]*)\\)', app_gradle)
+    abi_match = re.search(r'abiFilters\s*\\+=\s*listOf\\(([^)]*)\\)', app_gradle)
     if abi_match is None:
         raise SystemExit("Android ABI filter declaration missing")
     declared_abis = set(re.findall(r'"([^"]+)"', abi_match.group(1)))
     missing_abis = sorted(set(expected_abis) - declared_abis)
     if missing_abis:
         raise SystemExit(f"Android companion ABI coverage missing: {', '.join(missing_abis)}")
-    if not re.search(r"minSdk\\s*=\\s*26", app_gradle):
+    if not re.search(r"minSdk\s*=\s*26", app_gradle):
         raise SystemExit("Android companion API baseline changed; update the compatibility contract")
 
     profiles = registry.get("profiles")
