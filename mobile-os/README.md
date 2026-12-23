@@ -55,6 +55,10 @@ cmake --build build/dak-anthem-native-asan --parallel
 ctest --test-dir build/dak-anthem-native-asan --output-on-failure
 ```
 
+## iPhone compatibility and dual-boot track
+
+The separate iPhone target is documented in [mobile-os/ios/README.md](ios/README.md). It includes a read-only SoC compatibility registry and boot-selection contract. iPhone hardware does not share the generic AOSP/GKI port assumptions below; no iPhone DAK image or persistent dual-boot selector is currently qualified.
+
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
