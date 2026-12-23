@@ -46,7 +46,8 @@ jobs:
             tests/test_potreby_playable_arena.py \
             tests/test_potreby_playable_arena_browser.py \
             tests/test_potreby_host_release_contract.py \
-            tests/test_potreby_runtime_contract.py
+            tests/test_potreby_runtime_contract.py \
+            tests/test_potreby_library_audit.py
 
   native-host:
     runs-on: ubuntu-latest
