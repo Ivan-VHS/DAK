@@ -192,7 +192,7 @@ def _checksum_asset(
     return None
 
 
-def parse_checksum(text: str, artifact_name: str) -> str:
+def parse_checksum(text: str, artifact_name: str, allow_unlabeled: bool = False) -> str:
     """Read either a sidecar containing a digest or a standard sha256sum manifest."""
     for raw_line in text.splitlines():
         line = raw_line.strip()
@@ -202,12 +202,12 @@ def parse_checksum(text: str, artifact_name: str) -> str:
         if not match:
             continue
         name = match.group(2)
-        if name is None or name.strip() == artifact_name:
+        if (name is None and allow_unlabeled) or (name is not None and name.strip() == artifact_name):
             return match.group(1).lower()
     raise LoaderError(f"checksum file does not contain a SHA-256 entry for {artifact_name}")
 
 
-def _read_checksum(asset: dict[str, Any], artifact_name: str) -> str:
+def _read_checksum(asset: dict[str, Any], artifact_name: str, allow_unlabeled: bool = False) -> str:
     url = asset.get("browser_download_url")
     if not isinstance(url, str):
         raise LoaderError("checksum asset has no download URL")
@@ -219,7 +219,7 @@ def _read_checksum(asset: dict[str, Any], artifact_name: str) -> str:
         content = payload.decode("utf-8")
     except UnicodeDecodeError as error:
         raise LoaderError("checksum asset is not UTF-8 text") from error
-    return parse_checksum(content, artifact_name)
+    return parse_checksum(content, artifact_name, allow_unlabeled=allow_unlabeled)
 
 
 def _hash_file(path: Path) -> str:
@@ -371,7 +371,11 @@ def main(argv: list[str] | None = None) -> int:
         checksum_asset = _checksum_asset(release, asset["name"], checksum_config)
         if checksum_asset is None:
             raise LoaderError("matching release does not contain the required SHA-256 checksum asset")
-        expected = _read_checksum(checksum_asset, asset["name"])
+        expected = _read_checksum(
+            checksum_asset,
+            asset["name"],
+            allow_unlabeled=checksum_config.get("mode") == "sidecar",
+        )
         api_digest = asset.get("digest")
         if isinstance(api_digest, str) and api_digest.startswith("sha256:"):
             if api_digest.split(":", 1)[1].lower() != expected:
