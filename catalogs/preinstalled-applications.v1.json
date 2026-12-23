@@ -148,19 +148,6 @@
       "domain": "device_connectivity",
       "maturity_status": "specified",
       "capabilities": [
-        "paired_device_clipboard",
-        "phone_notification_forwarding",
-        "one_touch_file_transfer",
-        "selected_settings_sync",
-        "browser_tab_sync",
-        "lost_device_discovery"
-      ],
-      "boundaries": [
-        "Pairing must be authenticated and revocable",
-        "Sharing permissions are configurable per data type",
-        "Lost-device discovery is not guaranteed live location tracking"
-      ],
-      "capabilities": [
         "component_formula_parser",
         "bounded_integration_graph",
         "language_toolchain_selection",
@@ -612,5 +599,16 @@
       "max_clip_bytes": 12582912,
       "scope": "Manual export/import of selected browser tabs, user-selected clips and selected local settings; not live device synchronization."
     }
-  ]
+  ],
+  "native_shell": {
+    "path": "tools/compat/duckos/desktop/native_ui.py",
+    "maturity_status": "implemented",
+    "runtime": "tkinter",
+    "storage": [],
+    "scope": "Tkinter user-space maintenance window and service adapter; not the DAK compositor.",
+    "app_boundaries": {
+      "compositor": "The host adapter does not own or implement the system compositor.",
+      "services": "Desktop operations are delegated through the DesktopService adapter."
+    }
+  }
 }
