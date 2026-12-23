@@ -36,13 +36,13 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 Profile-aware distribution tooling for **DAK** and **DAK Anthem**. Version 1 provides host detection, hardware-profile planning, signed-release download verification and SHA-256 checks. Raw media writing, operating-system installation and firmware flashing remain disabled until a target has a qualified adapter and tested recovery path.
 
-\`\`\`sh
+```sh
 pip install -e ".[deploy-security]"
 dak-deploy host
 dak-deploy profiles
 dak-deploy plan --product dak --target pc-uefi-x86_64 --json
 dak-deploy selftest
-\`\`\`
+```
 
 See [DAK Boot & Deploy v1](docs/DAK_BOOT_DEPLOY_V1.md) for target boundaries and the signed release-manifest contract.
 
