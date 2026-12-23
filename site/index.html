@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090a0c">
-<meta name="description" content="DAK — нативная операционная система и цельная вычислительная платформа: ядро, Reaper toolchain, Mora desktop и собственная экосистема приложений.">
+<meta name="description" content="Duck — нативная операционная система и цельная вычислительная платформа: ядро, Reaper toolchain, Mora desktop и собственная экосистема приложений.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ivan-VHS">
-<meta property="og:title" content="DAK — операционная система и вычислительная платформа">
-<meta property="og:description" content="Архитектура DAK: ядро, DABI64, Reaper, Mora и нативная среда приложений.">
+<meta property="og:title" content="Duck — операционная система и вычислительная платформа">
+<meta property="og:description" content="Архитектура Duck: ядро, DABI64, Reaper, Mora и нативная среда приложений.">
 <meta name="twitter:card" content="summary">
-<title>DAK — операционная система</title>
+<title>Duck — операционная система</title>
 <style>
 :root{color-scheme:dark;--bg:#090a0c;--surface:#15171b;--surface2:#202329;--surface3:#2a2e35;--ink:#f6f6f2;--muted:#aeb2b8;--line:rgba(246,246,242,.13);--yellow:#ffd600;--yellow2:#fff0a3;--width:1180px;--shadow:0 28px 76px rgba(0,0,0,.36)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 15% 0,rgba(255,214,0,.12),transparent 34rem),radial-gradient(ellipse at 100% 65%,rgba(255,255,255,.07),transparent 30rem),var(--bg);color:var(--ink);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}.container{width:min(calc(100% - 44px),var(--width));margin:auto}.skip{position:absolute;left:-9999px;top:10px;z-index:50;background:var(--yellow);color:#101010;padding:10px 14px;border-radius:10px}.skip:focus{left:12px}
@@ -54,11 +54,12 @@ input,select,textarea{border-radius:12px;border-color:var(--ivhs-polish-edge)}
 
 </style>
 <link rel="stylesheet" href="../design-system/ivhs-concept-2027.css">
+<link rel="stylesheet" href="../design-system/concept-visual-system.v1.css">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
 <header class="header"><div class="container nav">
-  <a class="brand" href="#top" aria-label="DAK — главная"><span class="mark">D</span><span>DAK</span></a>
+  <a class="brand" href="#top" aria-label="Duck — главная"><span class="mark">D</span><span>Duck</span></a>
   <nav class="links" aria-label="Основная навигация"><a href="#architecture">Архитектура</a><a href="#mora">Mora</a><a href="#roadmap">Направления</a><a href="#start">Исходники</a></nav>
   <a class="nav-btn" href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">Репозиторий ↗</a>
 </div></header>
@@ -66,12 +67,12 @@ input,select,textarea{border-radius:12px;border-color:var(--ivhs-polish-edge)}
 <section class="hero" id="top"><div class="container hero-grid">
   <div><div class="eyebrow">NATIVE OPERATING SYSTEM · IVAN-VHS</div>
     <h1>Одна система.<br><span>От ядра</span> до рабочего пространства.</h1>
-    <p class="lead">DAK — проект нативной операционной системы, в которой низкоуровневая основа, язык Reaper, системные интерфейсы и пользовательская среда развиваются как согласованные части одной платформы.</p>
+    <p class="lead">Duck — проект нативной операционной системы, в которой низкоуровневая основа, язык Reaper, системные интерфейсы и пользовательская среда развиваются как согласованные части одной платформы.</p>
     <div class="actions"><a class="btn primary" href="#architecture">Изучить архитектуру →</a><a class="btn secondary" href="https://github.com/Ivan-VHS/DAK/tree/main/desktop" target="_blank" rel="noopener noreferrer">Посмотреть Mora</a></div>
     <div class="facts"><span><i></i> Native-first direction</span><span><i></i> Explicit system boundaries</span><span><i></i> Source-led development</span></div>
   </div>
   <aside class="arch-panel" aria-label="Слои архитектуры DAK"><div class="panel-top"><span>PLATFORM STACK</span><span>IVHS / DAK</span></div>
-    <div class="orbit"><strong>DAK</strong></div>
+    <div class="orbit"><strong>Duck</strong></div>
     <div class="layers"><div class="layer"><span>01 / CORE</span><b>Kernel substrate</b></div><div class="layer"><span>02 / ABI</span><b>DABI64 · ELF</b></div><div class="layer"><span>03 / LANGUAGE</span><b>Reaper toolchain</b></div><div class="layer"><span>04 / EXPERIENCE</span><b>Mora desktop</b></div></div>
     <div class="panel-foot">ARCHITECTURE MAP · IMPLEMENTATION STATUS LIVES IN SOURCE</div>
   </aside>
@@ -86,7 +87,7 @@ input,select,textarea{border-radius:12px;border-color:var(--ivhs-polish-edge)}
   </div>
 </div></section>
 <section class="section" id="mora"><div class="container">
-  <div class="mora"><div><div class="kicker">DESKTOP EXPERIENCE</div><h2>Mora — пространство пользователя.</h2><p>Mora задаёт визуальный и функциональный язык рабочего стола DAK: спокойная композиция, быстрый доступ к инструментам, ясные состояния и единая логика окон и приложений.</p><a class="btn secondary" href="https://github.com/Ivan-VHS/DAK/tree/main/desktop" target="_blank" rel="noopener noreferrer">Открыть исходники desktop →</a></div>
+  <div class="mora"><div><div class="kicker">DESKTOP EXPERIENCE</div><h2>Mora — пространство пользователя.</h2><p>Mora задаёт визуальный и функциональный язык рабочего стола Duck: спокойная композиция, быстрый доступ к инструментам, ясные состояния и единая логика окон и приложений.</p><a class="btn secondary" href="https://github.com/Ivan-VHS/DAK/tree/main/desktop" target="_blank" rel="noopener noreferrer">Открыть исходники desktop →</a></div>
     <div class="mora-art" aria-hidden="true"><span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span></div>
   </div>
 </div></section>
