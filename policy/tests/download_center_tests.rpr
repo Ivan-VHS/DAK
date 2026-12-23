@@ -1,0 +1,19 @@
+# Metadata-only Reaper tests. No network or device access.
+import "../specs/system/download_center.rpr" as downloads
+assert(downloads["native_download_decision"]("dak-iso","desktop","x86_64",true,true,false) == "allow-download-only")
+assert(downloads["native_download_decision"]("dak-iso","android","arm64",true,true,false) == "deny-device-mismatch")
+assert(downloads["native_download_decision"]("dak-iso","desktop","arm64",true,true,false) == "deny-architecture-mismatch")
+assert(downloads["native_download_decision"]("anthem-apk","android","arm64",true,true,true) == "allow-download-only")
+assert(downloads["native_download_decision"]("anthem-apk","android","x86_64",true,true,true) == "allow-download-only")
+assert(downloads["native_download_decision"]("anthem-apk","android","arm64",true,true,false) == "deny-no-signature")
+assert(downloads["native_download_decision"]("anthem-apk","ios","arm64",true,true,true) == "deny-device-mismatch")
+assert(downloads["native_download_decision"]("anthem-apk","android","arm64",false,true,true) == "deny-not-published")
+assert(downloads["native_download_decision"]("anthem-apk","android","arm64",true,false,true) == "deny-no-checksum")
+assert(downloads["pwa_decision"](true,true) == "allow-web-app-only")
+assert(downloads["pwa_decision"](false,true) == "deny-browser-unavailable")
+assert(downloads["operation_allowed"]("download"))
+assert(downloads["operation_allowed"]("verify"))
+assert(not downloads["operation_allowed"]("flash"))
+assert(not downloads["operation_allowed"]("install"))
+assert(not downloads["operation_allowed"]("unlock-bootloader"))
+emit "DAK Download Center Reaper contracts passed."

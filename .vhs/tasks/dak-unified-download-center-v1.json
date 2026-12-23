@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-unified-download-center-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-unified-download-center-20261223",
+  "goal": "Create one trustworthy download entry point for published DAK and DAK ANTHEM artifacts across qualified platform profiles, using Reaper policy, a C11 decision core, a Python download-only CLI and a hosted PWA route.",
+  "implementation_languages": [
+    {"language": "Reaper", "role": "Canonical artifact eligibility, device-family/architecture policy and prohibited-operation contract."},
+    {"language": "C", "standard": "C11", "role": "Host-testable native admission decision core with regression coverage."},
+    {"language": "Python", "role": "Cross-platform host downloader, GitHub release discovery, checksum verification and atomic local file publication."},
+    {"language": "JavaScript", "role": "Browser release discovery, profile selection and safe download presentation."},
+    {"language": "Node.js", "role": "Deterministic PWA assembly into the existing Vercel portal output."},
+    {"language": "HTML/CSS", "role": "Accessible download-center page and PWA routing surface."},
+    {"language": "CMake/JSON/Markdown", "role": "Native test build, task metadata and implementation documentation."}
+  ],
+  "implementation_boundaries": {
+    "native_installation": false,
+    "raw_disk_writes": false,
+    "bootloader_unlock": false,
+    "firmware_changes": false,
+    "automatic_execution": false,
+    "downloads_only": true
+  },
+  "artifacts": [
+    "policy/specs/system/download_center.rpr",
+    "policy/tests/download_center_tests.rpr",
+    "include/dak/download_center.h",
+    "native/download_center/download_center.c",
+    "native/download_center/tests/test_download_center.c",
+    "native/download_center/CMakeLists.txt",
+    "tools/dak_setup.py",
+    "tests/test_dak_setup.py",
+    "portal/downloads/index.html",
+    "portal/downloads/app.js",
+    "tools/build_download_portal.mjs",
+    "docs/DAK_DOWNLOAD_CENTER_V1.md",
+    ".github/workflows/download-center.yml"
+  ],
+  "verification": {
+    "c11_contracts": "added; CI pending",
+    "reaper_policy_contracts": "added; CI pending",
+    "python_unit_tests": "added; CI pending",
+    "browser_syntax": "CI pending",
+    "vercel_pwa_assembly": "CI pending",
+    "physical_device_support": "not claimed",
+    "disk_writes": "not implemented"
+  }
+}
