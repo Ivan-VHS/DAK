@@ -71,14 +71,14 @@ input,select,textarea{border-radius:12px;border-color:var(--ivhs-polish-edge)}
     <div class="actions"><a class="btn primary" href="#architecture">Изучить архитектуру →</a><a class="btn secondary" href="https://github.com/Ivan-VHS/DAK/tree/main/desktop" target="_blank" rel="noopener noreferrer">Посмотреть Mora</a></div>
     <div class="facts"><span><i></i> Native-first direction</span><span><i></i> Explicit system boundaries</span><span><i></i> Source-led development</span></div>
   </div>
-  <aside class="arch-panel" aria-label="Слои архитектуры DAK"><div class="panel-top"><span>PLATFORM STACK</span><span>IVHS / DAK</span></div>
+  <aside class="arch-panel" aria-label="Слои архитектуры Duck"><div class="panel-top"><span>PLATFORM STACK</span><span>IVHS / Duck</span></div>
     <div class="orbit"><strong>Duck</strong></div>
     <div class="layers"><div class="layer"><span>01 / CORE</span><b>Kernel substrate</b></div><div class="layer"><span>02 / ABI</span><b>DABI64 · ELF</b></div><div class="layer"><span>03 / LANGUAGE</span><b>Reaper toolchain</b></div><div class="layer"><span>04 / EXPERIENCE</span><b>Mora desktop</b></div></div>
     <div class="panel-foot">ARCHITECTURE MAP · IMPLEMENTATION STATUS LIVES IN SOURCE</div>
   </aside>
 </div></section>
 <section class="section" id="architecture"><div class="container">
-  <div class="heading"><div class="kicker">Системная архитектура</div><h2>Слои, которые говорят друг с другом.</h2><p>DAK строится вокруг определённых контрактов между загрузкой, ядром, ABI, средой выполнения и приложениями.</p></div>
+  <div class="heading"><div class="kicker">Системная архитектура</div><h2>Слои, которые говорят друг с другом.</h2><p>Duck строится вокруг определённых контрактов между загрузкой, ядром, ABI, средой выполнения и приложениями.</p></div>
   <div class="grid">
     <article class="card"><span class="num">01 / KERNEL</span><h3>Ядро и базовые службы</h3><p>Загрузка, память, процессы, планирование, системные вызовы и файловая основа — отдельные подсистемы с проверяемыми границами.</p></article>
     <article class="card"><span class="num">02 / DABI64</span><h3>ABI и ELF toolchain</h3><p>Собственный путь от объектных файлов и ELF до загрузки программы, передачи аргументов и системного взаимодействия.</p></article>
@@ -98,14 +98,14 @@ input,select,textarea{border-radius:12px;border-color:var(--ivhs-polish-edge)}
     <article class="card"><span class="num">GRAPHICS / 02</span><h3>Графическая платформа</h3><p>Нативный композитор, оконная система и GPU-направление как отдельный слой над базовыми системными службами.</p></article>
     <article class="card"><span class="num">COMPATIBILITY / 03</span><h3>Совместимость приложений</h3><p>Изоляция и compatibility-layer подход для запуска выбранных внешних приложений и игр там, где это возможно.</p></article>
   </div>
-  <div class="callout"><strong>Статус проекта.</strong> DAK развивается. Эта витрина описывает архитектуру и направления работ; наличие раздела не означает, что соответствующая подсистема уже завершена или готова к повседневному использованию. Актуальное состояние подтверждается исходным кодом и CI.</div>
+  <div class="callout"><strong>Статус проекта.</strong> Duck развивается. Эта витрина описывает архитектуру и направления работ; наличие раздела не означает, что соответствующая подсистема уже завершена или готова к повседневному использованию. Актуальное состояние подтверждается исходным кодом и CI.</div>
 </div></section>
 <section class="section" id="start"><div class="container start">
-  <div class="start-box"><div class="kicker">Начать изучение</div><h2>Смотри на исходники.</h2><p>Репозиторий — первичный источник сведений о реализации, статусе подсистем, сборке и текущих ограничениях проекта.</p><a class="btn primary" href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">Открыть DAK на GitHub ↗</a></div>
-  <div class="start-box"><span class="kicker">CLONE REPOSITORY</span><div class="clone"><code id="clone">git clone https://github.com/Ivan-VHS/DAK.git</code><button class="copy" id="copy" type="button">Копировать</button></div><div class="source-links"><a href="https://github.com/Ivan-VHS/DAK/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a><a href="https://github.com/Ivan-VHS/DAK/tree/main/docs" target="_blank" rel="noopener noreferrer">Документация</a><a href="https://github.com/Ivan-VHS/DAK/tree/main/.github/workflows" target="_blank" rel="noopener noreferrer">CI / delivery</a></div></div>
+  <div class="start-box"><div class="kicker">Начать изучение</div><h2>Смотри на исходники.</h2><p>Репозиторий — первичный источник сведений о реализации, статусе подсистем, сборке и текущих ограничениях проекта.</p><a class="btn primary" href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">Открыть Duck на GitHub ↗</a></div>
+  <div class="start-box"><span class="kicker">CLONE REPOSITORY</span><div class="clone"><code id="clone">git clone https://github.com/Ivan-VHS/Duck.git</code><button class="copy" id="copy" type="button">Копировать</button></div><div class="source-links"><a href="https://github.com/Ivan-VHS/DAK/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a><a href="https://github.com/Ivan-VHS/DAK/tree/main/docs" target="_blank" rel="noopener noreferrer">Документация</a><a href="https://github.com/Ivan-VHS/DAK/tree/main/.github/workflows" target="_blank" rel="noopener noreferrer">CI / delivery</a></div></div>
 </div></section>
 </main>
-<footer class="footer"><div class="container footer-inner"><strong>DAK / IVHS</strong><span>Операционная система · Архитектура · Исходный код · <span id="year"></span></span><a href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></footer>
+<footer class="footer"><div class="container footer-inner"><strong>Duck / IVHS</strong><span>Операционная система · Архитектура · Исходный код · <span id="year"></span></span><a href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></footer>
 <script>
 (()=>{const y=document.getElementById("year");if(y)y.textContent=String(new Date().getFullYear());const b=document.getElementById("copy");const c=document.getElementById("clone");if(b&&c)b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(c.textContent||"");b.textContent="Скопировано";}catch{b.textContent="Выделите команду";}window.setTimeout(()=>b.textContent="Копировать",1800);});})();
 </script>
