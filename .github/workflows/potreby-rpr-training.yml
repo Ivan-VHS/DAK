@@ -1,0 +1,50 @@
+name: Potreby Reaper training contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/potreby-rpr-training.yml"
+      - "projects/potreby/reaper/training_drills.rpr"
+      - "projects/potreby/tests/training_drills_tests.rpr"
+      - "projects/potreby/docs/OFFLINE_TRAINING_DRILLS_RU.md"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/potreby-rpr-training.yml"
+      - "projects/potreby/reaper/training_drills.rpr"
+      - "projects/potreby/tests/training_drills_tests.rpr"
+      - "projects/potreby/docs/OFFLINE_TRAINING_DRILLS_RU.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-contract:
+    name: Validate Potreby training RPR (reference + VM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Checkout Reaper interpreter for CI only
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: main
+          path: .reaper-runtime
+      - name: Check Reaper source syntax
+        working-directory: .reaper-runtime
+        run: python -m reaper --check "$GITHUB_WORKSPACE/projects/potreby/tests/training_drills_tests.rpr"
+      - name: Run reference interpreter
+        working-directory: .reaper-runtime
+        run: |
+          python -m reaper "$GITHUB_WORKSPACE/projects/potreby/tests/training_drills_tests.rpr" | tee "$RUNNER_TEMP/potreby-training-reference.txt"
+          grep -qx "POTREBY_OFFLINE_TRAINING_RPR_V1:PASS" "$RUNNER_TEMP/potreby-training-reference.txt"
+      - name: Run bytecode VM
+        working-directory: .reaper-runtime
+        run: |
+          python -m reaper --engine vm "$GITHUB_WORKSPACE/projects/potreby/tests/training_drills_tests.rpr" | tee "$RUNNER_TEMP/potreby-training-vm.txt"
+          grep -qx "POTREBY_OFFLINE_TRAINING_RPR_V1:PASS" "$RUNNER_TEMP/potreby-training-vm.txt"
