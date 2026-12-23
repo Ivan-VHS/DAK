@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ivhs.error-envelope.v1.schema.json",
+  "title": "IVHS Error Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "code",
+    "message",
+    "retryable",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,8}-E[0-9]{4}$"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "operation": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "trace_id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "details": {
+      "type": "object"
+    }
+  }
+}
