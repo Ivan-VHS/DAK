@@ -24,13 +24,16 @@ See [compatibility.v1.json](compatibility.v1.json) for machine-readable device f
 
 | SoC family | iPhone examples | Current disposition |
 |---|---|---|
+| Pre-A5 / A4 | iPhone (1st gen), 3G, 3GS, 4 | Legacy hardware; no qualified DAK boot path |
 | A5–A6 | 4S, 5, 5c | 32-bit BootROM research only; no DAK ARMv7 port |
 | A7–A9 | 5s, 6 family, 6s family, SE (1st gen) | 64-bit BootROM research only; no qualified DAK image |
 | A10–A11 | 7 family, 8 family, X | BootROM research only. iPhone 7/7 Plus is the first proposed lab reference because Project Sandcastle lists it as a limited experimental port |
 | A12–A13 | XR, XS, 11 family, SE (2nd gen) | usbliter8 research is tethered; it is not a persistent DAK boot manager |
-| A14–A20 Pro | 12 family through current 18 Pro generation | No publicly validated DAK boot path in the reviewed evidence snapshot |
+| A14–A20 Pro | iPhone 12 family through iPhone 18 Pro and iPhone Duo | No publicly validated DAK boot path in the reviewed evidence snapshot |
 
 checkm8 is documented for A5–A11 devices. usbliter8 extends public BootROM research to A12/A13. Neither fact proves that a DAK kernel can initialize the device, preserve iOS, or show a persistent local boot menu after a normal restart. Project Sandcastle lists iPhone 7/7 Plus as beta devices, not production-ready DAK targets.
+
+The registry includes iPhone 16e (A18), iPhone 17e (A19), iPhone Air/17 Pro (A19 Pro), and iPhone 18 Pro/Duo (A20 Pro) in the model-to-SoC map. Exact board IDs still have to be probed, not inferred from the marketing name.
 
 For A14 and later, the registry does not claim that an exploit is theoretically impossible. It records that DAK has no reproducible, documented and qualified public boot path for those targets.
 
@@ -84,7 +87,11 @@ The verifier checks the registry's structural invariants and prints a fail-close
 - CERT/CC SecureROM advisory (A5–A11): https://kb.cert.org/vuls/id/941987/
 - Project Sandcastle device status: https://projectsandcastle.org/status
 - usbliter8 research repository (A12/A13): https://github.com/JoshAtticus/usbliter8
+- Apple iPhone 16e specifications (A18): https://support.apple.com/en-us/122208
+- Apple iPhone 17e announcement (A19): https://www.apple.com/newsroom/2026/03/apple-introduces-iphone-17e/
 - Apple iPhone 17 specifications (A19): https://support.apple.com/en-us/125089
+- Apple iPhone Air (A19 Pro): https://www.apple.com/iphone-air/
+- Apple Intelligence device list (includes iPhone Duo and A20 Pro): https://www.apple.com/apple-intelligence/
 - Apple iPhone 18 Pro announcement (A20 Pro): https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/
 
 The registry is an evidence snapshot dated 2026-12-23. New research does not automatically enable installation: every new profile requires review, a signed evidence update and physical-device qualification.
