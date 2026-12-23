@@ -26,6 +26,38 @@ Connect a test phone with USB debugging enabled and accept its RSA debugging pro
 
 Run build-windows.ps1 from PowerShell. PyInstaller output is written to dist/DAK-ANTHEM-Installer/. This produces a host executable, not a phone firmware image. The executable is not a production release until signed packages and qualified device profiles exist.
 
+
+## Unified release downloader
+
+The desktop host tool can list and download official DAK release assets without
+opening a disk or sending commands to a connected phone. It accepts only
+published DAK release assets named `.iso`, `.iso.zst` or `.dakbundle`,
+requires the SHA-256 digest exposed by the GitHub Releases API, streams into a
+temporary file, verifies the byte count and digest, then atomically publishes
+the completed download. It refuses path-like asset names, unknown hosts,
+untrusted redirects, missing digests, oversized files and accidental overwrite.
+
+Run it from this directory:
+
+```sh
+python download_manager.py
+python download_manager.py --download DAK-ANTHEM-release.dakbundle --out ../../downloads
+```
+
+Older release assets are labelled **ARCHIVAL** and are not downloadable unless
+`--allow-archival` is explicitly supplied. This prevents an older preview ISO
+from being presented as the current DAK release when the newest release has no
+binary assets. The downloader never executes an image, flashes a phone, writes
+a partition, changes a boot slot or reboots a device.
+
+A GitHub SHA-256 digest detects transport corruption; it is not a publisher
+signature. A downloaded `.dakbundle` must still pass the existing Ed25519
+trust-store verification, and Android native deployment remains disabled until
+a trusted release key, signed image bundle, exact physical-device profile and
+recovery/boot qualification are all published. The current trust store and
+device matrix intentionally contain no release keys or qualified phones.
+
+
 ## Signed bundle format
 
 A .dakbundle is a ZIP archive with exactly these logical entries:
