@@ -32,7 +32,7 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libx11-dev libpng-dev xz-utils
+          sudo apt-get install -y cmake ninja-build g++ libx11-dev libpng-dev xz-utils qt6-base-dev qt6-multimedia-dev
       - name: Decode and verify canonical source bundle
         run: |
           base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > "$RUNNER_TEMP/potreby-source.tar.xz"
@@ -48,6 +48,14 @@ jobs:
           fighters = payload["fighters"]
           arenas = json.loads(Path("projects/potreby/data/arenas.v1.json").read_text(encoding="utf-8"))["arenas"]
           expected = ["ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "skech", "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty"]
+          presentation = json.loads(Path("projects/potreby/data/fighter-presentation.v1.json").read_text(encoding="utf-8"))
+          assets = json.loads(Path("projects/potreby/assets/assets.v1.json").read_text(encoding="utf-8"))
+          assert [fighter["id"] for fighter in presentation["fighters"]] == expected
+          assert assets["presentation_profile"] == "data/fighter-presentation.v1.json"
+          assert [item["fighter_id"] for item in assets["sprites"]] == expected
+          assert [item["fighter_id"] for item in assets["palettes"]] == expected
+          assert all(item["status"] == "awaiting_source_art" for item in assets["sprites"])
+          assert all(item["status"] == "concept_profile_only" for item in assets["palettes"])
           assert project["version"] == "0.5.0"
           assert project["roster"] == expected
           assert [fighter["id"] for fighter in fighters] == expected
@@ -58,7 +66,7 @@ jobs:
           print("Potreby canonical content: PASS")
           PY
       - name: Configure DAK and Potreby
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
       - name: Build C17 combat and HopeYouRise runtime
         run: |
           cmake --build build --parallel 2 --target \
@@ -67,9 +75,15 @@ jobs:
             dak_potreby_round_director_tests \
             dak_potreby_hyr_ai_tests \
             dak_potreby_hyr_engine_tests \
+            potreby_gdd_combat_tests \
+            potreby_native \
             potreby-package
       - name: Test
         run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core'
+      - name: Reaper gameplay contract
+        run: |
+          PYTHONPATH=projects/reaper python3 -m reaper --check projects/potreby/tests/gameplay_rpr_pack_tests.rpr
+          PYTHONPATH=projects/reaper python3 -m reaper --engine vm projects/potreby/tests/gameplay_rpr_pack_tests.rpr
       - name: Whitespace check
         run: git diff --check
       - name: Materialize editable source snapshot
