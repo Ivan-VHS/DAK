@@ -72,13 +72,6 @@ jobs:
             release-dependency-tree.txt
           if-no-files-found: error
       - name: Attest release outputs
-        uses: actions/attest-build-provenance@v2
-        with:
-          subject-path: |
-            mobile-dak/android/app/build/outputs/apk/release/*.apk
-            mobile-dak/android/app/build/outputs/bundle/release/*.aab
-            dak.install-bundle.v1.json
-      - name: Attest ANTHEM Android assets and bundle manifest
         if: startsWith(github.ref, 'refs/tags/dak-anthem-v')
         uses: actions/attest-build-provenance@v2
         with:
