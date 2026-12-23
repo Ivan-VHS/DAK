@@ -11,35 +11,1192 @@
     "combo_proration_percent_per_hit": 10,
     "minimum_combo_damage_percent": 50
   },
+  "match_capacity": 2,
+  "selectable_roster_count": 15,
   "fighters": [
     {
       "id": "ivan",
       "name": "Ivan",
+      "fighter_id": 1,
+      "archetype": "Balanced street fighter",
       "max_health": 1000,
       "walk_speed_px_per_frame": 3,
       "accent_argb": "FFE6B84A",
       "sprite_key": "potreby.ivan.body",
-      "hurtbox": {"x": -18, "y": -76, "width": 36, "height": 76},
-      "pushbox": {"x": -16, "y": -64, "width": 32, "height": 64},
+      "voice_key": "potreby.audio.ivan",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
       "moves": [
-        {"kind": "light", "startup_frames": 4, "active_frames": 2, "recovery_frames": 11, "damage": 60, "hitstun_frames": 17, "blockstun_frames": 10, "hitstop_frames": 3, "chip_percent": 10, "pushback_px": 8, "hitbox": {"x": 12, "y": -62, "width": 32, "height": 28}},
-        {"kind": "heavy", "startup_frames": 9, "active_frames": 3, "recovery_frames": 20, "damage": 115, "hitstun_frames": 24, "blockstun_frames": 14, "hitstop_frames": 5, "chip_percent": 10, "pushback_px": 14, "hitbox": {"x": 14, "y": -66, "width": 48, "height": 34}},
-        {"kind": "special", "startup_frames": 14, "active_frames": 4, "recovery_frames": 28, "damage": 170, "hitstun_frames": 32, "blockstun_frames": 18, "hitstop_frames": 7, "chip_percent": 10, "pushback_px": 22, "hitbox": {"x": 18, "y": -70, "width": 62, "height": 42}}
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 60,
+          "hitstun_frames": 17,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 32,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 115,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 28,
+          "damage": 170,
+          "hitstun_frames": 32,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
       ]
     },
     {
       "id": "mora",
       "name": "Mora",
+      "fighter_id": 2,
+      "archetype": "Agile all-rounder",
       "max_health": 1000,
       "walk_speed_px_per_frame": 4,
       "accent_argb": "FF8D77D9",
       "sprite_key": "potreby.mora.body",
-      "hurtbox": {"x": -18, "y": -76, "width": 36, "height": 76},
-      "pushbox": {"x": -16, "y": -64, "width": 32, "height": 64},
+      "voice_key": "potreby.audio.mora",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
       "moves": [
-        {"kind": "light", "startup_frames": 3, "active_frames": 2, "recovery_frames": 12, "damage": 55, "hitstun_frames": 16, "blockstun_frames": 10, "hitstop_frames": 3, "chip_percent": 10, "pushback_px": 7, "hitbox": {"x": 10, "y": -60, "width": 32, "height": 26}},
-        {"kind": "heavy", "startup_frames": 7, "active_frames": 3, "recovery_frames": 21, "damage": 100, "hitstun_frames": 22, "blockstun_frames": 14, "hitstop_frames": 5, "chip_percent": 10, "pushback_px": 13, "hitbox": {"x": 12, "y": -65, "width": 46, "height": 34}},
-        {"kind": "special", "startup_frames": 12, "active_frames": 4, "recovery_frames": 27, "damage": 160, "hitstun_frames": 30, "blockstun_frames": 18, "hitstop_frames": 7, "chip_percent": 10, "pushback_px": 20, "hitbox": {"x": 16, "y": -70, "width": 60, "height": 42}}
+        {
+          "kind": "light",
+          "startup_frames": 3,
+          "active_frames": 2,
+          "recovery_frames": 12,
+          "damage": 55,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 7,
+          "hitbox": {
+            "x": 10,
+            "y": -60,
+            "width": 32,
+            "height": 26
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 7,
+          "active_frames": 3,
+          "recovery_frames": 21,
+          "damage": 100,
+          "hitstun_frames": 22,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 13,
+          "hitbox": {
+            "x": 12,
+            "y": -65,
+            "width": 46,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 12,
+          "active_frames": 4,
+          "recovery_frames": 27,
+          "damage": 160,
+          "hitstun_frames": 30,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 20,
+          "hitbox": {
+            "x": 16,
+            "y": -70,
+            "width": 60,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "kurt",
+      "name": "Kurt",
+      "fighter_id": 3,
+      "archetype": "Power striker",
+      "max_health": 1020,
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FFCA8454",
+      "sprite_key": "potreby.kurt.body",
+      "voice_key": "potreby.audio.kurt",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 12,
+          "damage": 70,
+          "hitstun_frames": 18,
+          "blockstun_frames": 11,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 10,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 34,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 8,
+          "active_frames": 3,
+          "recovery_frames": 19,
+          "damage": 125,
+          "hitstun_frames": 25,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 15,
+          "hitbox": {
+            "x": 14,
+            "y": -66,
+            "width": 48,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 12,
+          "active_frames": 4,
+          "recovery_frames": 27,
+          "damage": 175,
+          "hitstun_frames": 32,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 20,
+          "hitbox": {
+            "x": 18,
+            "y": -70,
+            "width": 64,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "vita",
+      "name": "Vita",
+      "fighter_id": 4,
+      "archetype": "Quick technical fighter",
+      "max_health": 950,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FF4C8ED8",
+      "sprite_key": "potreby.vita.body",
+      "voice_key": "potreby.audio.vita",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 3,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 56,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 7,
+          "hitbox": {
+            "x": 10,
+            "y": -60,
+            "width": 32,
+            "height": 26
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 7,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 100,
+          "hitstun_frames": 22,
+          "blockstun_frames": 13,
+          "hitstop_frames": 5,
+          "chip_percent": 9,
+          "pushback_px": 12,
+          "hitbox": {
+            "x": 12,
+            "y": -65,
+            "width": 46,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 12,
+          "active_frames": 4,
+          "recovery_frames": 26,
+          "damage": 155,
+          "hitstun_frames": 28,
+          "blockstun_frames": 17,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 18,
+          "hitbox": {
+            "x": 16,
+            "y": -70,
+            "width": 60,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "r01",
+      "name": "R-01",
+      "fighter_id": 5,
+      "archetype": "Armored machine",
+      "max_health": 1100,
+      "walk_speed_px_per_frame": 2,
+      "accent_argb": "FF9AA8B0",
+      "sprite_key": "potreby.r01.body",
+      "voice_key": "potreby.audio.r01",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 14,
+          "damage": 68,
+          "hitstun_frames": 18,
+          "blockstun_frames": 11,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 10,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 34,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 10,
+          "active_frames": 3,
+          "recovery_frames": 24,
+          "damage": 138,
+          "hitstun_frames": 26,
+          "blockstun_frames": 15,
+          "hitstop_frames": 6,
+          "chip_percent": 10,
+          "pushback_px": 18,
+          "hitbox": {
+            "x": 16,
+            "y": -68,
+            "width": 52,
+            "height": 38
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 15,
+          "active_frames": 4,
+          "recovery_frames": 31,
+          "damage": 188,
+          "hitstun_frames": 35,
+          "blockstun_frames": 20,
+          "hitstop_frames": 8,
+          "chip_percent": 10,
+          "pushback_px": 26,
+          "hitbox": {
+            "x": 20,
+            "y": -72,
+            "width": 68,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "blop",
+      "name": "Blop",
+      "fighter_id": 6,
+      "archetype": "Heavyweight brawler",
+      "max_health": 1150,
+      "walk_speed_px_per_frame": 3,
+      "accent_argb": "FFD29A38",
+      "sprite_key": "potreby.blop.body",
+      "voice_key": "potreby.audio.blop",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 14,
+          "damage": 72,
+          "hitstun_frames": 18,
+          "blockstun_frames": 11,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 10,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 36,
+            "height": 30
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 10,
+          "active_frames": 3,
+          "recovery_frames": 23,
+          "damage": 132,
+          "hitstun_frames": 27,
+          "blockstun_frames": 15,
+          "hitstop_frames": 6,
+          "chip_percent": 10,
+          "pushback_px": 18,
+          "hitbox": {
+            "x": 16,
+            "y": -68,
+            "width": 52,
+            "height": 38
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 16,
+          "active_frames": 4,
+          "recovery_frames": 32,
+          "damage": 195,
+          "hitstun_frames": 36,
+          "blockstun_frames": 21,
+          "hitstop_frames": 8,
+          "chip_percent": 10,
+          "pushback_px": 26,
+          "hitbox": {
+            "x": 20,
+            "y": -72,
+            "width": 68,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow",
+      "fighter_id": 7,
+      "archetype": "Shadow rushdown",
+      "max_health": 920,
+      "walk_speed_px_per_frame": 7,
+      "accent_argb": "FF6F5A8E",
+      "sprite_key": "potreby.shadow.body",
+      "voice_key": "potreby.audio.shadow",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 3,
+          "active_frames": 2,
+          "recovery_frames": 10,
+          "damage": 62,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 7,
+          "hitbox": {
+            "x": 10,
+            "y": -60,
+            "width": 32,
+            "height": 26
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 7,
+          "active_frames": 3,
+          "recovery_frames": 18,
+          "damage": 105,
+          "hitstun_frames": 22,
+          "blockstun_frames": 13,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 12,
+          "hitbox": {
+            "x": 12,
+            "y": -65,
+            "width": 46,
+            "height": 32
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 11,
+          "active_frames": 4,
+          "recovery_frames": 26,
+          "damage": 165,
+          "hitstun_frames": 29,
+          "blockstun_frames": 17,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 18,
+          "hitbox": {
+            "x": 16,
+            "y": -70,
+            "width": 60,
+            "height": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "skech",
+      "name": "Skech",
+      "fighter_id": 8,
+      "archetype": "Counter tactician",
+      "max_health": 940,
+      "walk_speed_px_per_frame": 6,
+      "accent_argb": "FF64738D",
+      "sprite_key": "potreby.skech.body",
+      "voice_key": "potreby.audio.skech",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 64,
+          "hitstun_frames": 17,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 11,
+            "y": -61,
+            "width": 33,
+            "height": 27
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 8,
+          "active_frames": 3,
+          "recovery_frames": 19,
+          "damage": 112,
+          "hitstun_frames": 23,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 13,
+          "hitbox": {
+            "x": 13,
+            "y": -66,
+            "width": 47,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 12,
+          "active_frames": 4,
+          "recovery_frames": 27,
+          "damage": 170,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 20,
+          "hitbox": {
+            "x": 17,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "vera",
+      "name": "Vera",
+      "fighter_id": 9,
+      "archetype": "Precision counter fighter",
+      "max_health": 980,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FFC18A68",
+      "sprite_key": "potreby.vera.body",
+      "voice_key": "potreby.audio.vera",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 68,
+          "hitstun_frames": 17,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 11,
+            "y": -61,
+            "width": 33,
+            "height": 27
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 7,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 110,
+          "hitstun_frames": 23,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 13,
+          "hitbox": {
+            "x": 13,
+            "y": -66,
+            "width": 47,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 13,
+          "active_frames": 4,
+          "recovery_frames": 27,
+          "damage": 165,
+          "hitstun_frames": 30,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 19,
+          "hitbox": {
+            "x": 17,
+            "y": -70,
+            "width": 61,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "leya",
+      "name": "Leya",
+      "fighter_id": 10,
+      "archetype": "Tempo rushdown",
+      "max_health": 930,
+      "walk_speed_px_per_frame": 8,
+      "accent_argb": "FFB18A62",
+      "sprite_key": "potreby.leya.body",
+      "voice_key": "potreby.audio.leya",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 3,
+          "active_frames": 2,
+          "recovery_frames": 12,
+          "damage": 58,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 7,
+          "hitbox": {
+            "x": 10,
+            "y": -60,
+            "width": 32,
+            "height": 26
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 7,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 100,
+          "hitstun_frames": 21,
+          "blockstun_frames": 13,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 11,
+          "hitbox": {
+            "x": 12,
+            "y": -65,
+            "width": 44,
+            "height": 32
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 12,
+          "active_frames": 4,
+          "recovery_frames": 28,
+          "damage": 158,
+          "hitstun_frames": 29,
+          "blockstun_frames": 17,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 18,
+          "hitbox": {
+            "x": 16,
+            "y": -70,
+            "width": 58,
+            "height": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "marta",
+      "name": "Marta",
+      "fighter_id": 11,
+      "archetype": "Zone-control specialist",
+      "max_health": 960,
+      "walk_speed_px_per_frame": 5,
+      "accent_argb": "FFCC4F4F",
+      "sprite_key": "potreby.marta.body",
+      "voice_key": "potreby.audio.marta",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 64,
+          "hitstun_frames": 17,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 11,
+            "y": -61,
+            "width": 33,
+            "height": 27
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 8,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 108,
+          "hitstun_frames": 23,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 13,
+          "hitbox": {
+            "x": 13,
+            "y": -66,
+            "width": 47,
+            "height": 34
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 13,
+          "active_frames": 4,
+          "recovery_frames": 28,
+          "damage": 170,
+          "hitstun_frames": 31,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 20,
+          "hitbox": {
+            "x": 17,
+            "y": -70,
+            "width": 62,
+            "height": 42
+          }
+        }
+      ]
+    },
+    {
+      "id": "nika",
+      "name": "Nika",
+      "fighter_id": 12,
+      "archetype": "Evasive striker",
+      "max_health": 920,
+      "walk_speed_px_per_frame": 8,
+      "accent_argb": "FF836B9B",
+      "sprite_key": "potreby.nika.body",
+      "voice_key": "potreby.audio.nika",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 3,
+          "active_frames": 2,
+          "recovery_frames": 12,
+          "damage": 66,
+          "hitstun_frames": 16,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 7,
+          "hitbox": {
+            "x": 10,
+            "y": -60,
+            "width": 32,
+            "height": 26
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 7,
+          "active_frames": 3,
+          "recovery_frames": 20,
+          "damage": 105,
+          "hitstun_frames": 22,
+          "blockstun_frames": 13,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 12,
+          "hitbox": {
+            "x": 12,
+            "y": -65,
+            "width": 45,
+            "height": 33
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 12,
+          "active_frames": 4,
+          "recovery_frames": 28,
+          "damage": 160,
+          "hitstun_frames": 29,
+          "blockstun_frames": 17,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 18,
+          "hitbox": {
+            "x": 16,
+            "y": -70,
+            "width": 60,
+            "height": 41
+          }
+        }
+      ]
+    },
+    {
+      "id": "boris",
+      "name": "Boris",
+      "fighter_id": 13,
+      "archetype": "Heavy tank",
+      "max_health": 1200,
+      "walk_speed_px_per_frame": 2,
+      "accent_argb": "FF9F9486",
+      "sprite_key": "potreby.boris.body",
+      "voice_key": "potreby.audio.boris",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 14,
+          "damage": 76,
+          "hitstun_frames": 19,
+          "blockstun_frames": 11,
+          "hitstop_frames": 4,
+          "chip_percent": 10,
+          "pushback_px": 11,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 36,
+            "height": 30
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 10,
+          "active_frames": 3,
+          "recovery_frames": 24,
+          "damage": 142,
+          "hitstun_frames": 28,
+          "blockstun_frames": 16,
+          "hitstop_frames": 6,
+          "chip_percent": 10,
+          "pushback_px": 19,
+          "hitbox": {
+            "x": 16,
+            "y": -68,
+            "width": 54,
+            "height": 40
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 16,
+          "active_frames": 4,
+          "recovery_frames": 33,
+          "damage": 205,
+          "hitstun_frames": 38,
+          "blockstun_frames": 22,
+          "hitstop_frames": 8,
+          "chip_percent": 10,
+          "pushback_px": 28,
+          "hitbox": {
+            "x": 20,
+            "y": -74,
+            "width": 70,
+            "height": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "max",
+      "name": "Max",
+      "fighter_id": 14,
+      "archetype": "Showman brawler",
+      "max_health": 1000,
+      "walk_speed_px_per_frame": 6,
+      "accent_argb": "FFD65B9C",
+      "sprite_key": "potreby.max.body",
+      "voice_key": "potreby.audio.max",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 4,
+          "active_frames": 2,
+          "recovery_frames": 11,
+          "damage": 70,
+          "hitstun_frames": 17,
+          "blockstun_frames": 10,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 8,
+          "hitbox": {
+            "x": 11,
+            "y": -61,
+            "width": 34,
+            "height": 28
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 7,
+          "active_frames": 3,
+          "recovery_frames": 19,
+          "damage": 118,
+          "hitstun_frames": 24,
+          "blockstun_frames": 14,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 14,
+          "hitbox": {
+            "x": 13,
+            "y": -66,
+            "width": 48,
+            "height": 35
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 13,
+          "active_frames": 4,
+          "recovery_frames": 28,
+          "damage": 180,
+          "hitstun_frames": 33,
+          "blockstun_frames": 18,
+          "hitstop_frames": 7,
+          "chip_percent": 10,
+          "pushback_px": 22,
+          "hitbox": {
+            "x": 18,
+            "y": -71,
+            "width": 64,
+            "height": 43
+          }
+        }
+      ]
+    },
+    {
+      "id": "shcherbaty",
+      "name": "Shcherbaty",
+      "fighter_id": 15,
+      "archetype": "Wild pressure fighter",
+      "max_health": 1050,
+      "walk_speed_px_per_frame": 4,
+      "accent_argb": "FFBC6A3A",
+      "sprite_key": "potreby.shcherbaty.body",
+      "voice_key": "potreby.audio.shcherbaty",
+      "hurtbox": {
+        "x": -18,
+        "y": -76,
+        "width": 36,
+        "height": 76
+      },
+      "pushbox": {
+        "x": -16,
+        "y": -64,
+        "width": 32,
+        "height": 64
+      },
+      "moves": [
+        {
+          "kind": "light",
+          "startup_frames": 5,
+          "active_frames": 2,
+          "recovery_frames": 12,
+          "damage": 72,
+          "hitstun_frames": 18,
+          "blockstun_frames": 11,
+          "hitstop_frames": 3,
+          "chip_percent": 10,
+          "pushback_px": 9,
+          "hitbox": {
+            "x": 12,
+            "y": -62,
+            "width": 35,
+            "height": 29
+          }
+        },
+        {
+          "kind": "heavy",
+          "startup_frames": 9,
+          "active_frames": 3,
+          "recovery_frames": 22,
+          "damage": 128,
+          "hitstun_frames": 26,
+          "blockstun_frames": 15,
+          "hitstop_frames": 5,
+          "chip_percent": 10,
+          "pushback_px": 16,
+          "hitbox": {
+            "x": 15,
+            "y": -67,
+            "width": 50,
+            "height": 36
+          }
+        },
+        {
+          "kind": "special",
+          "startup_frames": 14,
+          "active_frames": 4,
+          "recovery_frames": 30,
+          "damage": 190,
+          "hitstun_frames": 35,
+          "blockstun_frames": 20,
+          "hitstop_frames": 8,
+          "chip_percent": 10,
+          "pushback_px": 24,
+          "hitbox": {
+            "x": 19,
+            "y": -72,
+            "width": 66,
+            "height": 45
+          }
+        }
       ]
     }
   ]

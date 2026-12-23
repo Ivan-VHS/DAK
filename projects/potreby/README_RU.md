@@ -1,8 +1,8 @@
-# Potreby — нативный файтинг Duck
+# Potreby — нативный файтинг DAK
 
 **Рабочая основа:** 0.2.0-recovered · **цель развития:** документированная версия 0.5.0-alpha и дальнейшая программа · **стек:** C++20 / X11 / CMake / Linux x86-64.
 
-Potreby — самостоятельное игровое приложение категории **Games** в настольной среде Duck/Mora. Это файтинг: игровая логика, бойцы, арены, сохранения и будущие игровые ресурсы принадлежат Potreby; Duck/Mora отвечает за обнаружение приложения, установку его пакета и явный запуск пользовательского процесса.
+Potreby — самостоятельное игровое приложение категории **Games** в настольной среде DAK/Mora. Это файтинг: игровая логика, бойцы, арены, сохранения и будущие игровые ресурсы принадлежат Potreby; DAK/Mora отвечает за обнаружение приложения, установку его пакета и явный запуск пользовательского процесса.
 
 ## Что реально включено в рабочую основу
 
@@ -21,9 +21,9 @@ Potreby — самостоятельное игровое приложение �
 Требуются CMake 3.20+, компилятор C++20 и X11 development headers/libraries.
 
 ```sh
-cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
-ctest --test-dir build/potreby --output-on-failure
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
+ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
 ```
 
 CMake проверяет SHA-256 исходного архива, распаковывает его в каталог сборки и создаёт исполняемый файл:
@@ -50,7 +50,7 @@ projects/potreby/release/bin/potreby
 
 **Планирование боя:** игрок 1 — `Z` Punch, `X` Kick, `C` Guard, `Space` Fake-Out. В Local Versus игрок 2 — `N` Punch, `M` Kick, `,` Guard, `.` Fake-Out. `Backspace` удаляет последний вход, `Enter` запускает разрешение плана, `Esc` возвращает к выбору.
 
-## Интеграция в Duck/Mora
+## Интеграция в DAK/Mora
 
 - ID приложения: `potreby`; раздел: `Games`.
 - Mora запускает игровой процесс только по явному действию пользователя.
@@ -58,7 +58,7 @@ projects/potreby/release/bin/potreby
 - Запуск идёт через QProcess с фиксированными аргументами; без shell, повышения привилегий и установки драйверов.
 - Для этой восстановленной версии поддерживается Linux/X11.
 - До сборки Mora показывает `needs-build`; после появления бинарного файла по package path и успешной проверки границ — `ready`.
-- Potreby работает как пользовательское приложение. Это не означает, что графика, звук, GPU или ввод уже реализованы в ядре Duck.
+- Potreby работает как пользовательское приложение. Это не означает, что графика, звук, GPU или ввод уже реализованы в ядре DAK.
 
 Подробности: [DAK_INTEGRATION.md](DAK_INTEGRATION.md).
 
@@ -80,3 +80,25 @@ projects/potreby/release/bin/potreby
 **Граница готовности:** key art — статичная композиция, а не игровой скриншот или sprite atlas. Оно не заменяет покадровые анимации, pivot, hitbox/hurtbox, frame data и игровые данные бойцов.
 
 В восстановленной версии 0.2.0 сохраняется исторический ростер из 16 бойцов. Иван и Мора зафиксированы как целевые кастомные бойцы следующего этапа; они не объявляются доступными в исполняемом файле до подготовки индивидуальных атласов, анимаций, параметров, боевой интеграции и регрессионных тестов.
+
+
+
+## HopeYouRise как технологии Potreby
+
+Potreby использует HopeYouRise как игровой C17 engine stack, а не только как CPU-политику. Подключены fixed-step clock, generation-checked entity world, Q16.16 transforms, AABB broad-phase, canonical state hash, ARGB8888 software renderer, sprite-atlas renderer и детерминированные animation clips/events.
+
+Отдельная библиотека `dak_potreby_hyr_engine` синхронизирует двух бойцов Potreby в HYR world для рендеринга и диагностики. Потrебy остаётся единственным владельцем боевой симуляции и подтверждения попаданий; HYR AABB-пары не наносят урон и не заменяют hitbox-проверку.
+
+Добавлен native host `potreby_native` на Qt 6. Он использует HYR fixed-step accumulator, выполняет каждый рассчитанный тик через Potreby и рисует арену через HYR software renderer. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн.
+
+Рендерер спрайтов и clip/event API подключены, но утверждённые атласы бойцов и выбор art clips в host ещё не поставлены. GPU backend не заявляется.
+
+Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
+
+Для native host установите Qt 6 Widgets и C++17 compiler, затем из корня DAK:
+
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```

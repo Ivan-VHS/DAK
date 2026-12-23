@@ -1,8 +1,8 @@
-# Potreby — first-class Duck application contract
+# Potreby — first-class DAK application contract
 
 ## Product status
 
-Potreby is a native standalone fighting game in Duck's **Games** category. It owns its roster, arenas, combat resolver, game state, profile, match history and game-specific assets. It is not a menu mock-up, launcher-only record or system audio player.
+Potreby is a native standalone fighting game in DAK's **Games** category. It owns its roster, arenas, combat resolver, game state, profile, match history and game-specific assets. It is not a menu mock-up, launcher-only record or system audio player.
 
 The recovered runnable implementation is **0.2.0-recovered**, derived from the complete historical C++20/X11 source snapshot and packaged in a hash-pinned source archive. The latest documented gameplay design is 0.5.0-alpha, but its complete source tree was not present in the available materials. Features from that newer specification must not be represented as implemented until their source and tests are restored.
 
@@ -14,7 +14,7 @@ The recovered runnable implementation is **0.2.0-recovered**, derived from the c
 4. Launch uses the native desktop process API (`QProcess`) with fixed manifest arguments. No shell, elevation, driver installation or implicit auto-start is allowed.
 5. Potreby runs in its own process and window. Closing or crashing the game must not terminate Mora or the desktop shell.
 6. Profile and match data are scoped to the current user. They are never written into the kernel image, shared system directories or another user's home.
-7. Music and SFX, when restored, remain Potreby-owned content in user space; they are not part of Duck's global system audio pack.
+7. Music and SFX, when restored, remain Potreby-owned content in user space; they are not part of DAK's global system audio pack.
 
 ## Runtime package contract
 
@@ -41,9 +41,9 @@ Only the Unix/Linux launcher is declared for this recovered build. Windows and m
 From the repository root:
 
 ```sh
-cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel
-ctest --test-dir build/potreby --output-on-failure
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
+ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
 ```
 
 The build writes the launchable executable to `projects/potreby/release/bin/potreby`. The project's workflow builds with GCC and Clang, runs CTest and checks that the X11 window can open under Xvfb.
@@ -64,11 +64,11 @@ Do not silently retrofit the generic DAK fixed-step world loop into the combat r
 
 New profile data is stored in `$XDG_DATA_HOME/potreby`, or `$HOME/.local/share/potreby` when `XDG_DATA_HOME` is unset. At first launch, the app copies a known legacy `ponble/profile.dat` only when no Potreby profile exists. It preserves the old file and never overwrites an existing Potreby profile.
 
-## Relationship to Duck kernel and Mora host desktop
+## Relationship to DAK kernel and Mora host desktop
 
 Potreby is a normal native **user-space desktop application** running under the available host display environment. Mora owns app discovery, package boundaries and launch intent. The DAK kernel is an experimental OS foundation and does not yet provide a complete production user process, graphics compositor, GPU, input, audio or game-session stack.
 
-This integration therefore does not claim direct kernel rendering, kernel audio, native GPU submission, gamepad service routing, a privileged game session or a bootable game shell. Those capabilities require separately implemented and tested Duck services.
+This integration therefore does not claim direct kernel rendering, kernel audio, native GPU submission, gamepad service routing, a privileged game session or a bootable game shell. Those capabilities require separately implemented and tested DAK services.
 
 ## Upgrade path
 
@@ -79,8 +79,31 @@ This integration therefore does not claim direct kernel rendering, kernel audio,
 - Add Combat Lab with truthful frame/action data, hitbox inspection, input history, replay seek/takeover and deterministic training fixtures.
 - Add online modes and rollback only after deterministic simulation, transport security, replay compatibility and network tests exist.
 - Add Windows/macOS only after real builds and platform smoke tests.
-- Promote kernel-backed integration only after Duck's process isolation, compositor, input, audio and capability services are independently implemented and validated.
+- Promote kernel-backed integration only after DAK's process isolation, compositor, input, audio and capability services are independently implemented and validated.
 
 ## Non-claims
 
 This recovered increment is not the complete 0.5.0-alpha feature set, not online/rollback-ready, not a Windows/macOS release, not a kernel-mode game and not a production-certified competitive build.
+
+
+## HopeYouRise decision-policy integration
+
+The optional HopeYouRise adapter is compiled into `dak_potreby_combat` from a pinned Apache-2.0 C17 source snapshot. It is a CPU decision provider only and does not create a second world or replace the Potreby resolver.
+
+The host may create one `PotrebyHyrAiAgent` for the CPU-controlled player and call `potreby_hyr_ai_submit()` once per `PotrebyMatch.step_index`. The function validates match generation and step order, evaluates the deterministic policy and queues only an existing Potreby button mask. Anti-repeat memory is committed only after the Potreby input queue accepts the sequence.
+
+Accepted AI inputs are ordinary Potreby inputs and should be recorded through the existing replay recorder. The policy makes no device, filesystem, process or network calls. Dodge does not grant invulnerability, Slide/jump physics are not added, and no stamina meter or online feature is introduced.
+
+The fighter presentation map binds HYR animation concepts to DAK Animation/Render APIs and the abstract AXIS-7 / LOOM-3 art direction. This is authoring metadata only; raster atlases and clip data are not included.
+
+
+
+## HopeYouRise full engine runtime
+
+The native Potreby entrypoint is `host/qt/hyr_main.cpp`, built as `potreby_native`. It links the C17 combat and HYR runtime libraries. The Qt host obtains a 60 Hz tick budget from HYR, submits human or CPU input through the normal Potreby queue, calls `potreby_match_step()` for each due tick, synchronizes the authoritative fighter snapshot into the HYR world and presents the HYR software-rendered ARGB8888 stage surface.
+
+The **C** key switches player two between local keyboard input and the HopeYouRise Duelist CPU. The CPU uses the same Potreby button mask and queue as human input; it does not bypass combat state, collision confirmation or replay boundaries.
+
+The engine library supplies the HYR 2D world, generation-checked entity lifecycle, Q16.16 transforms, AABB candidate pairs, canonical world hash, software fallback, sprite-atlas renderer and deterministic animation clip player. The public integration header is `potreby/hyr_engine.h`.
+
+HYR collision candidates are broad-phase diagnostics only, and the HYR world is a render/query projection, not a second combat authority. The native host currently uses software pushbox rendering. Authored sprite atlases and a native GPU backend remain separate release gates. See `docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md`.
