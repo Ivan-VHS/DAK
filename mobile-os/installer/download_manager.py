@@ -33,6 +33,11 @@ ALLOWED_REDIRECT_HOSTS = {
     "release-assets.githubusercontent.com",
     "objects.githubusercontent.com",
 }
+ALLOWED_ASSET_HOSTS = {
+    "github.com",
+    "release-assets.githubusercontent.com",
+    "objects.githubusercontent.com",
+}
 ASSET_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,179}$")
 SHA256 = re.compile(r"^sha256:([0-9a-fA-F]{64})$")
 
@@ -258,7 +263,7 @@ def download_asset(
                 final_url_parts = urlparse("https://invalid.invalid")
             if (
                 final_url_parts.scheme != "https"
-                or final_host not in ALLOWED_REDIRECT_HOSTS
+                or final_host not in ALLOWED_ASSET_HOSTS
                 or not final_port_is_safe
             ):
                 raise DownloadError("Download redirected outside approved GitHub hosts")
