@@ -10,7 +10,7 @@
   const hostLabel = $("#host-label");
   const deviceStatus = $("#device-status");
   const installerStatus = $("#installer-status");
-  const profileManifest = { contract: "dak-anthem.device-ports.v1", version: 1, supportedDevices: [] };
+  let profileManifest = { contract: "dak-anthem.device-ports.v1", version: 1, supportedDevices: [] };
   let toastTimer = 0;
   let selectedOs = "dak";
 
@@ -44,6 +44,7 @@
       manufacturer: $("#manufacturer").value.trim(),
       model: $("#model").value.trim(),
       codename: $("#codename").value.trim().toLowerCase(),
+      soc: $("#soc").value.trim().toLowerCase(),
       firmware: $("#firmware").value.trim(),
       bootloader: $("#bootloader").value
     };
@@ -53,20 +54,22 @@
     return profileManifest.supportedDevices.find(item =>
       item.manufacturer.toLowerCase() === profile.manufacturer.toLowerCase() &&
       item.model.toLowerCase() === profile.model.toLowerCase() &&
-      item.codename.toLowerCase() === profile.codename
+      item.codename.toLowerCase() === profile.codename &&
+      item.soc.toLowerCase() === profile.soc &&
+      item.vendorFirmwareBaseline.toLowerCase() === profile.firmware.toLowerCase()
     ) || null;
   }
 
   function refreshProfile() {
     const profile = getProfile();
-    const complete = Boolean(profile.manufacturer && profile.model && profile.codename && profile.firmware);
+    const complete = Boolean(profile.manufacturer && profile.model && profile.codename && profile.soc && profile.firmware);
     const supported = complete ? findSupportedProfile(profile) : null;
     const chip = $("#compatibility-chip");
     if (!complete) {
       chip.textContent = "INCOMPLETE";
       chip.classList.add("blocked");
       $("#compatibility-title").textContent = "Profile incomplete";
-      $("#compatibility-detail").textContent = "Enter manufacturer, exact model, codename and firmware baseline.";
+      $("#compatibility-detail").textContent = "Enter manufacturer, exact model, codename, SoC and vendor firmware baseline.";
     } else if (!supported) {
       chip.textContent = "NO MATCH";
       chip.classList.add("blocked");
@@ -125,9 +128,10 @@
   ["backup-check", "recovery-check", "power-check", "consent-check"].forEach(id =>
     $("#" + id).addEventListener("change", updateInstallGate)
   );
-  ["manufacturer", "model", "codename", "firmware", "bootloader"].forEach(id =>
+  ["manufacturer", "model", "codename", "soc", "firmware"].forEach(id =>
     $("#" + id).addEventListener("input", refreshProfile)
   );
+  $("#bootloader").addEventListener("change", refreshProfile);
 
   const bridge = window.DAKAnthemInstallerHost;
   if (bridge && typeof bridge.getStatus === "function") {
@@ -144,7 +148,25 @@
     hostReady();
   }
 
+  async function loadPortManifest() {
+    try {
+      const response = await fetch("./supported-devices.v1.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (data.contract !== "dak-anthem.device-ports.v1" || !Array.isArray(data.supportedDevices)) {
+        throw new Error("Unsupported device-port contract");
+      }
+      profileManifest = data;
+    } catch (_) {
+      profileManifest = { contract: "dak-anthem.device-ports.v1", version: 1, supportedDevices: [] };
+      toast("Device-port catalogue unavailable. Compatibility remains unverified.");
+    }
+    targetCount.textContent = profileManifest.supportedDevices.length + " QUALIFIED";
+    refreshProfile();
+  }
+
   targetCount.textContent = profileManifest.supportedDevices.length + " QUALIFIED";
   updateInstallGate();
+  loadPortManifest();
   document.querySelectorAll("a[target='_blank']").forEach(link => link.rel = "noopener noreferrer");
 })();
