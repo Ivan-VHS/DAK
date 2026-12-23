@@ -16,6 +16,6 @@ gradle -p mobile-dak/android :app:assembleDebug
 A checked-in Gradle wrapper and dependency verification/lockfiles are still required for fully reproducible local builds. The CI workflow assembles a debug APK; it does not create a production-signed release. The manifest declares HIGH_SAMPLING_RATE_SENSORS for the opt-in CHRONO-SYNAPSE sampling mode. No network, location, microphone, contacts, accessibility-service or device-admin permission is requested.
 
 
-## Install Center / OS selector
+## DAK Launcher / OS selector
 
-The native module catalogue includes an **INSTALL CENTER** screen with DAK ANTHEM, current Android and Recovery review choices. It is a local Compose UI state only; the boot manager, device-specific firmware adapter and OS switching path are not connected. Selection does not reboot, unlock, flash or modify partitions. The full desktop/mobile setup surface is in `../installer/`.
+The native module catalogue includes a **DAK LAUNCHER** OS selector with DAK ANTHEM, current Android and Recovery review choices. It is a local Compose UI state only; the boot manager, device-specific firmware adapter and OS switching path are not connected. Selection does not reboot, unlock, flash or modify partitions. The full desktop/mobile launcher is in `../installer/`.
