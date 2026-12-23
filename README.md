@@ -1,4 +1,6 @@
-# DAK
+# Duck
+
+> **Experience system:** [IVHS Design System 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_DESIGN_SYSTEM_2027.md) · [Local product profile](docs/IVHS_EXPERIENCE_PROFILE.md)
 
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 
@@ -7,29 +9,29 @@
 **Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
 
 
-![DAK — Boot Deck](docs/uiux/hero.svg)
+![Duck — Boot Deck](docs/uiux/hero.svg)
 
 **Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
 
 
 **An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
 
-DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
+Duck develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
 
 [![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 
 ## Visual overview
 
-![DAK desktop shell preview](assets/screenshots/dak-desktop.png)
+![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
 
-![DAK mobile shell preview](assets/screenshots/dak-mobile.png)
+![Duck mobile shell preview](assets/screenshots/dak-mobile.png)
 
 ## Desktop application and release status
 
-[**GitHub Releases — no DAK Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
+[**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
 
-The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable DAK desktop operating system. The Qt host desktop is a source-controlled host application, not a DAK kernel desktop session.
+The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck operating system. The Qt host desktop is a source-controlled host application, not a kernel-native Duck desktop session.
 
 
 ## System surfaces
@@ -38,7 +40,7 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
-| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
+| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the Duck kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
 | DuckID identity platform | Independent local Duck profile and loopback OIDC authority, per-app SSO/PKCE, Ed25519/JWKS signing, rotating sessions, GitHub App/OAuth and generic external OIDC federation | Host-side identity service; does not replace OS account authentication or create a public identity service |
@@ -46,7 +48,7 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 ## Canonical product identity
 
-The operating system's only product name is **DAK**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+The operating system's only product name is **Duck**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
 
 ## Architecture
 
@@ -132,7 +134,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 | Path | Responsibility |
 |---|---|
 | projects/duckid/ | Separate DuckID identity authority, app registry, OIDC federation, OS-backed credential vault and Git helper |
-| native/services/ | DAK user-space services, including the separate DuckID integration bridge |
+| native/services/ | Duck user-space services, including the separate DuckID integration bridge |
 | kernel/ | Early kernel source and boot path |
 | foundation/ | Boot metadata and low-level contracts |
 | native/ | Native kernel, initramfs, platform services and utilities |
@@ -162,7 +164,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
-DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
+Duck's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
 ## Shared visual system
 
