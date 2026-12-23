@@ -16,9 +16,11 @@ terminal-ui = ["textual>=1.0", "rich>=13.9", "prompt-toolkit>=3.0"]
 windows-native = ["pywin32>=306; platform_system == 'Windows'"]
 macos-native = ["pyobjc-framework-Cocoa>=10; platform_system == 'Darwin'"]
 native-ffi = ["cffi>=1.16"]
+deploy-security = ["cryptography>=41"]
 
 [project.scripts]
 dak = "dak.cli:main"
+dak-deploy = "dak.deploy.cli:main"
 # Transitional CLI alias for existing scripts.
 dakos = "dakos.cli:main"
 dak-digital-necropolis = "dak.digital_necropolis.cli:main"
@@ -30,3 +32,4 @@ include = ["dak*", "dakos*"]
 
 [tool.setuptools.package-data]
 "dakos.gaming" = ["game-performance-rules.v1.json"]
+"dak.deploy" = ["*.json"]
