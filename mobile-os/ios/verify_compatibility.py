@@ -119,7 +119,7 @@ def validate_registry(registry: dict[str, Any]) -> None:
 
 
 def classify_soc(registry: dict[str, Any], soc: str) -> dict[str, str | bool]:
-    normalized = re.sub(r"\\s+", " ", soc.strip()).upper()
+    normalized = re.sub(r"\s+", " ", soc.strip()).upper()
     for profile in registry["profiles"]:
         matches = {str(item).upper() for item in profile["soc_families"]}
         if normalized in matches:
