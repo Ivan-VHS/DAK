@@ -6,7 +6,7 @@
 .dviz-lead{margin:12px 0 15px;color:#c7c7c7;font-size:12px;line-height:1.6}
 .dviz-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
 .dviz-button{min-height:44px;padding:10px;border:1px solid #4b4b4b;background:#161616;color:#fff;font:700 9px/1.35 ui-monospace,monospace;letter-spacing:.04em;text-align:center}
-.dviz-button.dv iz-primary{background:#D7FF00}
+
 .dviz-button.dviz-primary{background:#D7FF00;border-color:#D7FF00;color:#080808}
 .dviz-card{margin:0 0 10px;padding:13px;border:1px solid #414141;background:#111}
 .dviz-card h3{margin:0 0 7px;color:#fff;font-size:14px;font-weight:800}
