@@ -188,6 +188,16 @@ if(POTREBY_FIGHTER_PRESENTATION_SCHEMA_ERROR OR POTREBY_FIGHTER_PRESENTATION_COU
     message(FATAL_ERROR "Potreby fighter art profile and 15-entry asset manifest are inconsistent")
 endif()
 
+if(BUILD_TESTING)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dak-potreby-fighter-presentation
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fighter_presentation.py)
+    else()
+        message(WARNING "Python 3 not found; Potreby fighter presentation test is not registered")
+    endif()
+endif()
+
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
 add_custom_target(potreby-package
     COMMAND ${CMAKE_COMMAND}
