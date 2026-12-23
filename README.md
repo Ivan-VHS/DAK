@@ -12,7 +12,7 @@
 **Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
 
 
-**An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
+**One DAK operating-system product with desktop and phone platform profiles, a shared native system core and the Mora experience.**
 
 DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
 
@@ -46,24 +46,42 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 ## Canonical product identity
 
-The operating system's only product name is **DAK**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+The operating system's only product name is **DAK**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers. The cross-platform hardware profiles and shared-core ownership are defined in [Unified Desktop and Mobile Platform v1](docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md).
 
-## Architecture
+## One OS, multiple hardware profiles
+
+The desktop and phone builds share one DAK product identity, canonical C11 system core, capability contracts, application catalogue and Mora interaction model. Their boot and hardware adapters are platform-specific.
 
 ~~~text
-                        DAK
-                         |
-          +--------------+---------------+
-          |              |               |
-          v              v               v
-     x86_64 boot     native contracts   host surfaces
-          |              |            /      |      \\
-          v              v           v       v       v
-      early kernel   tested C APIs  MORA   browser   mobile PWA
-                                      desktop shell
+                         DAK
+                          |
+             +------------+-------------+
+             |                          |
+             v                          v
+        PC profile                  Phone profile
+        x86-64                       ARM64
+        boot/ + kernel/              AOSP + Linux GKI
+             |                          |
+             v                          v
+        PC kernel path              Android platform
+        Stage 1 verified             device port pending
+             |                          |
+             v                          v
+        Qt Mora adapter              Compose / JNI
+             |                          |
+             +-------------+------------+
+                           |
+                           v
+                 mobile-os/native
+               shared C11 policy/runtime
+                capability + AnthemBus
+                           |
+                           v
+                shared app/session rules
+                  and Mora design system
 ~~~
 
-The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
+The active PC image still stops before native userland; the phone target still needs a reference device and a qualified DAK platform image. The Qt shell and Android APK are host/platform applications, not proof of a completed kernel session or phone ROM. See [Unified Desktop and Mobile Platform v1](docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md) and [ADR-0004](docs/adr/0004-unified-desktop-mobile-platform.md).
 
 ## Run the browser desktop
 
