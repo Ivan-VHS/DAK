@@ -306,10 +306,23 @@ def validate(root: Path, manifest_path: str, expected_repo: str) -> int:
     else:
         validate_module_graph(root, None, audit)
 
+    error_ref = manifest.get("error_contract_reference")
+    if not isinstance(error_ref, dict):
+        audit.error("error_contract_reference must point to the portfolio-owned error contract")
+    else:
+        if error_ref.get("repository") != "Ivan-VHS/DAK":
+            audit.error("The canonical error contract must remain owned by Ivan-VHS/DAK")
+        if error_ref.get("path") != ".architecture/error-envelope.v1.schema.json":
+            audit.error("Unexpected canonical error-envelope schema path")
+        if not isinstance(error_ref.get("ref"), str) or not re.fullmatch(r"[0-9a-f]{40}", error_ref.get("ref", "")):
+            audit.error("The canonical error contract reference must be pinned to a full commit SHA")
+
     api_path = manifest.get("api_registry")
     if isinstance(api_path, str):
         api = read_json(root, api_path, audit)
         if api is not None:
+            if api.get("schema") != "ivhs.api-registry.v1" or api.get("repository") != expected_repo:
+                audit.error(f"{api_path}: API registry schema or repository identity mismatch")
             roots = api.get("contract_roots", [])
             if not isinstance(roots, list):
                 audit.error(f"{api_path}: contract_roots must be an array")
@@ -343,6 +356,8 @@ def validate(root: Path, manifest_path: str, expected_repo: str) -> int:
     if isinstance(build_path, str):
         build = read_json(root, build_path, audit)
         if build is not None:
+            if build.get("schema") != "ivhs.build-test.v1" or build.get("repository") != expected_repo:
+                audit.error(f"{build_path}: build/test registry schema or repository identity mismatch")
             workflow_dir = build.get("workflow_dir", ".github/workflows")
             folder = safe_path(root, workflow_dir, audit)
             if not folder or not folder.is_dir():
