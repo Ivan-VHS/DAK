@@ -1,0 +1,20 @@
+name: Portfolio architecture spine
+description: Validate canonical domain ownership, module dependencies, contract inventory and duplicate source candidates.
+inputs:
+  manifest:
+    description: Path to the repository portfolio-spine manifest.
+    required: false
+    default: .architecture/portfolio-spine.v1.json
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Validate architecture spine
+      shell: bash
+      env:
+        SPINE_MANIFEST: ${{ inputs.manifest }}
+        SPINE_REPOSITORY: ${{ github.repository }}
+      run: python "$GITHUB_ACTION_PATH/validate.py" --manifest "$SPINE_MANIFEST" --repo "$SPINE_REPOSITORY"
