@@ -8,7 +8,7 @@ This integration adds two independent first-party experiences to the DAK ANTHEM 
 - **DVIZ** is a lightweight city participation culture: ideas, meetups, AR-oriented play, flashmobs, performances and community invitations.
 - **LocalGuide** connects the two without making guest participation in city activities part of a stay obligation.
 
-The request for 48,485 individual full applications is implemented as a reusable product family rather than 48,485 duplicate shells. The suite exposes thirteen distinct operational workbenches over one coherent local data model.
+The request for 48,485 individual full applications is implemented as a reusable product family rather than 48,485 duplicate shells. The suite exposes thirteen distinct operational workbenches as separate launcher entries over one coherent local data model. Each entry opens directly into its focused workflow while sharing the same local records.
 
 ## Arrival Suite — thirteen workbenches
 
