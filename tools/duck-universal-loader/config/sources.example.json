@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "Duck": "https://github.com/OWNER/DUCK-REPOSITORY/releases/latest/download/launch_bundle.json",
+    "Duck_Anthem": "https://github.com/OWNER/DUCK-ANTHEM-REPOSITORY/releases/latest/download/launch_bundle.json"
+  }
+}

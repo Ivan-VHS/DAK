@@ -32,15 +32,17 @@ python3 scripts/duck_loader.py plan --manifest ./downloads/Duck/VERSION/launch_b
 ## Repository layout
 
 - `scripts/duck_loader.py` — Python CLI and validation logic.
-- `scripts/validate_launch_bundle.py` — convenience entry point for offline validation.
+- `scripts/validate_launch_bundle.py` — convenience entry point for offline verification.
 - `rpr/mobile_os_launch_core.rpr` — flow-first Reaper specification.
 - `native/duck_host_probe.c` — portable C11 host descriptor; does not collect serial numbers.
-- `config/target_matrix.example.json` — demonstration profile with device installation disabled.
+- `config/`, `schemas/`, `manifests/` — example configuration and JSON contracts.
+- `tests/` — negative and positive unit tests.
 - `docs/LAUNCH_SAFETY_AND_RECOVERY.md` — safety boundaries and recovery guidance.
 
 ## Local checks
 
 ```sh
+python3 -m unittest discover -s tests -v
 python3 -m py_compile scripts/duck_loader.py scripts/validate_launch_bundle.py
 cc -std=c11 -Wall -Wextra -Werror -pedantic native/duck_host_probe.c -o duck-host-probe
 ./duck-host-probe
