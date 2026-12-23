@@ -1,17 +1,26 @@
 # Bounded memory accounting. This does not allocate host or physical pages.
 
+craft nonnegative_byte_count(value) {
+    yield kind(value) == "number" and is_finite(value)
+        and value >= 0 and to_int(value) == value
+}
+
+craft positive_byte_count(value) {
+    yield nonnegative_byte_count(value) and value > 0
+}
+
 export craft create_pool(total_bytes, used_bytes) {
-    assert(kind(total_bytes) == "number" and total_bytes > 0, "memory capacity must be positive")
-    assert(kind(used_bytes) == "number" and used_bytes >= 0 and used_bytes <= total_bytes,
-        "used memory must fit inside the pool")
+    assert(positive_byte_count(total_bytes), "memory capacity must be a positive integer number of bytes")
+    assert(nonnegative_byte_count(used_bytes) and used_bytes <= total_bytes,
+        "used memory must be an integer byte count within the pool")
     yield [total_bytes, used_bytes]
 }
 
 export craft is_valid(pool) {
     when kind(pool) != "list" { yield false }
     when size(pool) != 2 { yield false }
-    when kind(pool[0]) != "number" or pool[0] <= 0 { yield false }
-    when kind(pool[1]) != "number" or pool[1] < 0 { yield false }
+    when not positive_byte_count(pool[0]) { yield false }
+    when not nonnegative_byte_count(pool[1]) { yield false }
     when pool[1] > pool[0] { yield false }
     yield true
 }
@@ -38,7 +47,7 @@ export craft used_percent(pool) {
 
 export craft can_allocate(pool, bytes) {
     assert(is_valid(pool), "invalid memory pool")
-    yield kind(bytes) == "number" and bytes >= 0 and bytes <= available(pool)
+    yield nonnegative_byte_count(bytes) and bytes <= available(pool)
 }
 
 export craft allocate(pool, bytes) {
@@ -48,8 +57,8 @@ export craft allocate(pool, bytes) {
 
 export craft release(pool, bytes) {
     assert(is_valid(pool), "invalid memory pool")
-    assert(kind(bytes) == "number" and bytes >= 0 and bytes <= pool[1],
-        "release exceeds currently used memory")
+    assert(nonnegative_byte_count(bytes) and bytes <= pool[1],
+        "release must be an integer byte count within currently used memory")
     yield [pool[0], pool[1] - bytes]
 }
 
