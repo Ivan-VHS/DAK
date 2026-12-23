@@ -47,6 +47,10 @@ class DakDeviceLoaderTests(unittest.TestCase):
         digest = "a" * 64
         self.assertEqual(parse_checksum(f"{digest}  bundle.iso.zst\n", "bundle.iso.zst"), digest)
 
+    def test_checksum_sidecar_accepts_digest_only(self) -> None:
+        digest = "e" * 64
+        self.assertEqual(parse_checksum(digest + "\\n", "bundle.iso.zst", allow_unlabeled=True), digest)
+
     def test_checksum_manifest_selects_exact_asset(self) -> None:
         first = "b" * 64
         second = "c" * 64
@@ -55,6 +59,10 @@ class DakDeviceLoaderTests(unittest.TestCase):
             parse_checksum(content, "DAK-ANTHEM-test-android.apk"),
             second,
         )
+
+    def test_checksum_manifest_rejects_unlabeled_digest(self) -> None:
+        with self.assertRaises(LoaderError):
+            parse_checksum("f" * 64, "wanted.apk")
 
     def test_checksum_without_matching_filename_is_rejected(self) -> None:
         with self.assertRaises(LoaderError):
