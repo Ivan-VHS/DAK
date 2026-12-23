@@ -102,6 +102,8 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Desktop and application interfaces
 
+- [MORA native visual core v1](MORA_NATIVE_VISUAL_CORE_V1.md) — shared freestanding C11 palette/material profile, kernel boot appearance, Qt shell and EGL/GLES integrations, plus kernel-desktop maturity gates.
+
 - [DAK Virtual Machine Center v1](DAK_VIRTUAL_MACHINE_CENTER_V1.md) — full-system QEMU desktop guests, Android Emulator AVDs, qcow2 snapshot overlays and host-side security boundaries.
 - [Kavun Visual Web Search v1](KAVUN_VISUAL_WEB_SEARCH_V1.md) — consent-based reverse visual search, floating result-card behavior, Google Web Detection adapter contract and C11 core status.
 - [MORA unified shell specification](DAK_MORA_SHELL_CONSOLIDATED_V1.md) — consolidated desktop composition, warm visual system, catalogue, 55 UX requirements, implementation boundaries and release gates.

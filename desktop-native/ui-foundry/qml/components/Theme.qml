@@ -1,22 +1,34 @@
 import QtQuick 2.15
 
 QtObject {
-    readonly property color page: "#050505"
-    readonly property color surface: "#141414"
-    readonly property color surfaceRaised: "#1F1F1F"
-    readonly property color surfaceActive: "#2E2E2E"
-    readonly property color text: "#FFFFFF"
-    readonly property color textSecondary: "#F5EED6"
-    readonly property color textMuted: "#D4D4D4"
-    readonly property color border: "#4A4A4A"
-    readonly property color accent: "#FFE600"
-    readonly property color accentHover: "#E09F00"
-    readonly property color signalColor: "#F7FF00"
-    readonly property color warning: "#FFC400"
-    readonly property real spacingUnit: 4
-    readonly property real minimumHitTarget: 44
+    // Every token is read from the native C11 MORA profile through the Qt bridge.
+    readonly property bool darkMode: NativeMoraTheme.darkMode
+    readonly property color canvas: NativeMoraTheme.canvas
+    readonly property color page: NativeMoraTheme.page
+    readonly property color surface: NativeMoraTheme.surface
+    readonly property color elevated: NativeMoraTheme.elevated
+    readonly property color raised: NativeMoraTheme.raised
+    readonly property color text: NativeMoraTheme.text
+    readonly property color secondary: NativeMoraTheme.secondary
+    readonly property color muted: NativeMoraTheme.muted
+    readonly property color border: NativeMoraTheme.border
+    readonly property color accent: NativeMoraTheme.accent
+    readonly property color onAccent: NativeMoraTheme.onAccent
+    readonly property color accentStrong: NativeMoraTheme.accentStrong
+    readonly property color accentHover: NativeMoraTheme.accentHover
+    readonly property color selection: NativeMoraTheme.selection
+    readonly property color focus: NativeMoraTheme.focus
+    readonly property color success: NativeMoraTheme.success
+    readonly property color warning: NativeMoraTheme.warning
+    readonly property color danger: NativeMoraTheme.danger
+    readonly property color info: NativeMoraTheme.info
+
+    readonly property int spacingUnit: NativeMoraTheme.spacingUnitPx
+    readonly property int minimumHitTarget: NativeMoraTheme.minimumTargetPx
     readonly property real focusRingWidth: 2
-    readonly property real radiusControl: 10
-    readonly property real radiusCard: 16
-    readonly property real radiusWindow: 20
+    readonly property int radiusControl: NativeMoraTheme.controlRadiusPx
+    readonly property int radiusCard: NativeMoraTheme.panelRadiusPx
+    readonly property int radiusWindow: NativeMoraTheme.windowRadiusPx
+    readonly property real topHighlightOpacity: NativeMoraTheme.topHighlightOpacity
+    readonly property real shadowOpacity: NativeMoraTheme.shadowOpacity
 }

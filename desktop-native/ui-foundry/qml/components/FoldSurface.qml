@@ -3,10 +3,10 @@ import QtQuick.Shapes 1.15
 
 Item {
     id: fold
-    property color paper: "#E8E1D2"
-    property color ink: "#161616"
+    property color paper: NativeMoraTheme.surface
+    property color ink: NativeMoraTheme.text
     property real corner: 46
-    property real radius: 18
+    property real radius: NativeMoraTheme.panelRadiusPx
     property string caption: ""
 
     Rectangle {
@@ -14,7 +14,7 @@ Item {
         radius: fold.radius
         color: fold.paper
         border.width: 1
-        border.color: "#BFB7A7"
+        border.color: NativeMoraTheme.border
     }
     Rectangle {
         anchors.left: parent.left
@@ -23,13 +23,13 @@ Item {
         anchors.margins: 1
         height: 1
         color: "#FFFFFF"
-        opacity: 0.75
+        opacity: NativeMoraTheme.topHighlightOpacity
     }
     Shape {
         anchors.fill: parent
         ShapePath {
-            fillColor: "#C8BFAE"
-            strokeColor: "#AFA693"
+            fillColor: NativeMoraTheme.raised
+            strokeColor: NativeMoraTheme.border
             strokeWidth: 1
             startX: fold.width - fold.corner
             startY: 0
@@ -38,8 +38,8 @@ Item {
             PathLine { x: fold.width - fold.corner; y: 0 }
         }
         ShapePath {
-            fillColor: "#F8F3E9"
-            strokeColor: "#FFFFFF"
+            fillColor: NativeMoraTheme.elevated
+            strokeColor: NativeMoraTheme.border
             strokeWidth: 1
             startX: fold.width - fold.corner
             startY: 0

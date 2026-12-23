@@ -3,13 +3,13 @@ import QtQuick 2.15
 Rectangle {
     id: surface
     property string material: "glass" // glass, ceramic, paper, metal, ink
-    property color tint: "#171717"
-    property color edge: "#474747"
-    property real highlight: 0.18
+    property color tint: NativeMoraTheme.surface
+    property color edge: NativeMoraTheme.border
+    property real highlight: NativeMoraTheme.topHighlightOpacity
     property real grain: 0.0
     property bool innerBevel: true
 
-    radius: material === "paper" ? 14 : 18
+    radius: NativeMoraTheme.panelRadiusPx
     color: tint
     border.width: 1
     border.color: edge
@@ -18,24 +18,24 @@ Rectangle {
     gradient: Gradient {
         GradientStop {
             position: 0.0
-            color: surface.material === "paper" ? "#F4F0E6"
-                  : surface.material === "ceramic" ? "#303030"
-                  : surface.material === "metal" ? "#343434"
-                  : surface.material === "ink" ? "#101010" : surface.tint
+            color: surface.material === "paper" ? NativeMoraTheme.surface
+                  : surface.material === "ceramic" ? NativeMoraTheme.raised
+                  : surface.material === "metal" ? NativeMoraTheme.elevated
+                  : surface.material === "ink" ? NativeMoraTheme.page : surface.tint
         }
         GradientStop {
             position: 0.48
-            color: surface.material === "paper" ? "#E4DED0"
-                  : surface.material === "ceramic" ? "#202020"
-                  : surface.material === "metal" ? "#1D1D1D"
-                  : surface.material === "ink" ? "#080808" : "#111111"
+            color: surface.material === "paper" ? NativeMoraTheme.elevated
+                  : surface.material === "ceramic" ? NativeMoraTheme.elevated
+                  : surface.material === "metal" ? NativeMoraTheme.surface
+                  : surface.material === "ink" ? NativeMoraTheme.canvas : NativeMoraTheme.surface
         }
         GradientStop {
             position: 1.0
-            color: surface.material === "paper" ? "#CEC7B8"
-                  : surface.material === "ceramic" ? "#151515"
-                  : surface.material === "metal" ? "#111111"
-                  : surface.material === "ink" ? "#050505" : "#0A0A0A"
+            color: surface.material === "paper" ? NativeMoraTheme.raised
+                  : surface.material === "ceramic" ? NativeMoraTheme.surface
+                  : surface.material === "metal" ? NativeMoraTheme.page
+                  : surface.material === "ink" ? NativeMoraTheme.page : NativeMoraTheme.page
         }
     }
 
@@ -58,7 +58,7 @@ Rectangle {
         color: "transparent"
         border.width: 1
         border.color: "#FFFFFF"
-        opacity: surface.innerBevel ? (surface.material === "paper" ? 0.32 : 0.055) : 0.0
+        opacity: surface.innerBevel ? 0.055 : 0.0
     }
 
     Rectangle {
