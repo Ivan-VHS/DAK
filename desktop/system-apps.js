@@ -280,7 +280,7 @@ function renderControlCenter(target) {
   const storageAvailable = Boolean(navigator.storage?.estimate);
   const preferences = getPreferences();
   target.innerHTML = `
-    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">SYSTEM / OVERVIEW</span><h2>Состояние оболочки</h2><p>Сводка пользовательского browser-hosted слоя DAK.</p></div><span class="mora-system-status">HOST SURFACE</span></div>
+    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">SYSTEM / OVERVIEW</span><h2>Состояние оболочки</h2><p>Сводка пользовательского browser-hosted слоя Duck.</p></div><span class="mora-system-status">HOST SURFACE</span></div>
     <div class="mora-system-metrics">${metric("Сетевой статус", online, "navigator.onLine")}${metric("Реестр приложений", registryState.ready ? "Доступен" : "Не прочитан", "Локальный JSON")}${metric("Хранилище", storageAvailable ? "Storage API" : "Не раскрывается", "Браузерная квота")}${metric("Профиль", "Локальный", "Без внешней синхронизации")}</div>
     <div class="mora-system-section"><div><span class="mora-system-kicker">SESSION APPEARANCE</span><h3>Параметры интерфейса</h3></div><div class="mora-system-inline-status">Масштаб ${Math.round(preferences.scale * 100)}% · Контраст ${preferences.highContrast ? "повышен" : "обычный"} · Движение ${preferences.reducedMotion ? "снижено" : "стандартное"}</div><button class="mora-system-button" type="button" data-open-settings>Открыть настройки</button></div>
     <div class="mora-system-footer-note">Это центр управления оболочкой, а не аппаратный Control Center ядра. Управление питанием, сетью, драйверами и службами ОС здесь недоступно.</div>`;
@@ -448,9 +448,9 @@ function downloadJSON(name, value) {
 
 function renderCloud(target) {
   target.innerHTML = `
-    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">BACKUP / LOCAL SNAPSHOT</span><h2>DAK Cloud</h2><p>Упакуйте пользовательские настройки в переносимый JSON-снимок.</p></div><span class="mora-system-status">PROVIDER OFFLINE</span></div>
+    <div class="mora-system-toolbar"><div><span class="mora-system-kicker">BACKUP / LOCAL SNAPSHOT</span><h2>Duck Cloud</h2><p>Упакуйте пользовательские настройки в переносимый JSON-снимок.</p></div><span class="mora-system-status">PROVIDER OFFLINE</span></div>
     <div class="mora-cloud-grid">
-      <article class="mora-cloud-card"><div class="mora-cloud-symbol">⇧</div><h3>Экспорт снимка</h3><p>Рабочие пространства, предпочтения Mora и очередь запросов DAK Store.</p><button class="mora-system-button" type="button" id="mora-cloud-export">Создать резервную копию</button></article>
+      <article class="mora-cloud-card"><div class="mora-cloud-symbol">⇧</div><h3>Экспорт снимка</h3><p>Рабочие пространства, предпочтения Mora и очередь запросов Duck Store.</p><button class="mora-system-button" type="button" id="mora-cloud-export">Создать резервную копию</button></article>
       <article class="mora-cloud-card"><div class="mora-cloud-symbol">⇩</div><h3>Восстановление</h3><p>Проверка схемы и границ перед импортом локальных пользовательских данных.</p><label class="mora-system-button secondary" for="mora-cloud-import">Выбрать снимок</label><input id="mora-cloud-import" type="file" accept="application/json,.json"></article>
     </div>
     <div class="mora-system-notice warning"><strong>Удалённое облако не подключено</strong><span>Эта версия не синхронизирует данные с сервером и не передаёт файлы в сеть.</span></div>
