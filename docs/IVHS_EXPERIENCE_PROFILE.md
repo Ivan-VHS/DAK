@@ -2,7 +2,7 @@
 
 **Product role:** operating-system foundation, native platform contracts and Mora desktop shell.  
 **Repository locator:** [Ivan-VHS/DAK](https://github.com/Ivan-VHS/DAK).  
-**Shared authority:** [IVHS Design System 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_DESIGN_SYSTEM_2027.md).
+**Shared authority:** [IVHS Design System 2027](https://github.com/Ivan-VHS/Reaper/blob/chore/ivhs-experience-system-2026-12/docs/IVHS_DESIGN_SYSTEM_2027.md).
 
 ## Experience direction
 
