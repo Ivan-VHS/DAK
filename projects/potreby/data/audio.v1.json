@@ -8,7 +8,7 @@
   "output_format": {
     "container": "WAV",
     "encoding": "PCM_16",
-    "sample_rate_hz": 12000,
+    "sample_rate_hz": 48000,
     "channels": 1
   },
   "trigger_policy": {
@@ -92,6 +92,27 @@
       "fighter_id": "shcherbaty",
       "voice_key": "potreby.audio.shcherbaty",
       "clip": "fighters.shcherbaty.wav_base64"
+    }
+  ],
+  "effect_bank": "../assets/audio/effect-bank.v1.json",
+  "effects": [
+    {
+      "asset_id": 2001,
+      "key": "potreby.sfx.hit.classic_arcade",
+      "role": "impact",
+      "priority": 180
+    },
+    {
+      "asset_id": 2002,
+      "key": "potreby.sfx.hit.neo_digital",
+      "role": "impact",
+      "priority": 180
+    },
+    {
+      "asset_id": 2003,
+      "key": "potreby.sfx.hit.heavyweight_cinematic",
+      "role": "impact",
+      "priority": 210
     }
   ]
 }

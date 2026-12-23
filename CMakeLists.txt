@@ -292,6 +292,27 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Shared bounded PCM mixer for game-owned audio cues (user-space host runtime).
+add_library(dak_game_audio STATIC
+    src/game_audio.c
+    include/dak/game/audio.h
+)
+target_include_directories(dak_game_audio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_game_audio PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_game_audio PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_game_audio PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_game_audio PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_game_audio INTERFACE -fsanitize=address,undefined)
+endif()
+
 # DAK-owned processor control plane migrated from Reaper.
 add_library(dak_processor_control STATIC native/processor_control/processor_control.c)
 target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
@@ -408,6 +429,24 @@ if(BUILD_TESTING)
         target_link_options(dak_game_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
+
+    add_executable(dak_game_audio_tests tests/test_game_audio.c)
+    target_link_libraries(dak_game_audio_tests PRIVATE dak_game_audio)
+    set_target_properties(dak_game_audio_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_game_audio_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_game_audio_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_game_audio_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_audio_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-game-audio-core COMMAND dak_game_audio_tests)
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
