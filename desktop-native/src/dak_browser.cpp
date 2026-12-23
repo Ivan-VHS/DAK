@@ -1,7 +1,11 @@
+#include <QAction>
 #include <QApplication>
+#include <QColor>
 #include <QCoreApplication>
+#include <QCursor>
 #include <QDateTime>
 #include <QDir>
+#include <QDialog>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFrame>
@@ -33,6 +37,7 @@
 #include <QWebEngineView>
 
 #include <functional>
+#include <utility>
 
 namespace {
 
@@ -343,7 +348,6 @@ public:
             "border:1px solid %2;border-bottom:0;border-top-left-radius:10px;"
             "border-top-right-radius:10px;background:#101010;color:#aaa;}"
             "QTabBar::tab:selected{background:#24200f;color:#fff;border-color:%4;}"
-            "QTabBar::close-button{image:none;subcontrol-position:right;width:16px;}"
             "QStatusBar{background:#101010;color:#aaa;border-top:1px solid %2;}"
             "QProgressBar{height:3px;border:0;background:#222;}"
             "QProgressBar::chunk{background:%4;}"
@@ -470,6 +474,7 @@ private:
         progress_->setRange(0, 100);
         progress_->setTextVisible(false);
         progress_->setMaximumHeight(4);
+        progress_->setVisible(false);
         statusBar()->addPermanentWidget(progress_, 1);
 
         connect(back, &QToolButton::clicked, this, [this] {
@@ -548,9 +553,12 @@ private:
 
         connect(tab->view(), &QWebEngineView::titleChanged, this, [this, tab](const QString &title) {
             const int index = tabs_->indexOf(tab);
-            if (index >= 0) tabs_->setTabText(index, title.isEmpty()
-                ? (tab->isTube() ? QStringLiteral("Tube") : QStringLiteral("Новая вкладка"))
-                : title.left(36));
+            if (index >= 0) {
+                const QString tabTitle = title.isEmpty()
+                    ? (tab->isTube() ? QStringLiteral("Tube") : QStringLiteral("Новая вкладка"))
+                    : title.left(36);
+                tabs_->setTabText(index, (tab->isPrivate() ? QStringLiteral("◌ ") : QString()) + tabTitle);
+            }
             if (currentTab() == tab) setWindowTitle((title.isEmpty() ? QStringLiteral("Mora Browser") : title)
                 + QStringLiteral(" · Mora Browser"));
         });
@@ -753,15 +761,36 @@ private:
 
     void showDownloads()
     {
-        QVariantList entries;
+        QDialog dialog(this);
+        dialog.setWindowTitle(QStringLiteral("Загрузки"));
+        dialog.resize(680, 480);
+        auto *layout = new QVBoxLayout(&dialog);
+        auto *list = new QListWidget(&dialog);
         for (const QString &path : downloads_) {
-            QVariantMap item;
-            item.insert(QStringLiteral("title"), QFileInfo(path).fileName());
-            item.insert(QStringLiteral("url"), QUrl::fromLocalFile(path).toString());
-            entries.append(item);
+            const QFileInfo info(path);
+            const QString state = info.isFile() ? QStringLiteral("Сохранено") : QStringLiteral("Файл ещё не завершён");
+            auto *item = new QListWidgetItem(
+                QStringLiteral("%1  ·  %2\\n%3").arg(state, info.fileName(), info.absoluteFilePath()), list);
+            item->setData(Qt::UserRole, path);
         }
-        showEntryDialog(QStringLiteral("Загрузки"), entries,
-            QStringLiteral("Каждое сохранение подтверждается диалогом выбора файла. Папка назначения выбирается пользователем."));
+        auto *hint = new QLabel(QStringLiteral("Загрузки создаются только после выбора пути сохранения. Список относится к текущему сеансу браузера."), &dialog);
+        hint->setWordWrap(true);
+        hint->setStyleSheet(QStringLiteral("color:#aaa;padding:6px;"));
+        auto *actions = new QHBoxLayout();
+        auto *clear = new QPushButton(QStringLiteral("Очистить список"), &dialog);
+        auto *close = new QPushButton(QStringLiteral("Закрыть"), &dialog);
+        actions->addWidget(clear);
+        actions->addStretch(1);
+        actions->addWidget(close);
+        layout->addWidget(list, 1);
+        layout->addWidget(hint);
+        layout->addLayout(actions);
+        connect(clear, &QPushButton::clicked, &dialog, [this, list] {
+            downloads_.clear();
+            list->clear();
+        });
+        connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
+        dialog.exec();
     }
 
     void handleDownload(QWebEngineDownloadRequest *request)
