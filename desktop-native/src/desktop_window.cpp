@@ -93,8 +93,9 @@ QString desktopStyle()
             selection-background-color: #FFE600;
             selection-color: #050505;
         }
-        QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus {
-            border: 2px solid #FFE600;
+        QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus,
+        QPushButton:focus {
+            border: 2px solid #FFF29A;
         }
         QPushButton {
             background: #181818;
@@ -171,7 +172,6 @@ QString desktopStyle()
         QFrame { border-color: #343434; }
         QSplitter::handle { background: #343434; }
         QSplitter::handle:hover { background: #FFE600; }
-        QWidget:focus { outline: none; }
     )");
 }
 
