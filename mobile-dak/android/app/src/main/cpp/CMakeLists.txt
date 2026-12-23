@@ -21,6 +21,7 @@ add_library(dak_anthem_native SHARED
 )
 target_include_directories(dak_anthem_native PRIVATE
     "${DAK_MOBILE_ROOT}/native/include"
+    "${DAK_MOBILE_ROOT}/../mobile-os/native/include"
 )
 find_library(ANDROID_LOG_LIBRARY log REQUIRED)
 target_link_libraries(dak_anthem_native PRIVATE
