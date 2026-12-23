@@ -38,6 +38,28 @@ jobs:
         run: |
           cd mobile-dak/android/app/build/outputs
           find apk/release bundle/release -type f -print0 | xargs -0 sha256sum > "$GITHUB_WORKSPACE/SHA256SUMS"
+      - name: Create the signed-release bundle manifest
+        if: startsWith(github.ref, 'refs/tags/dak-anthem-v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk_path="$(find mobile-dak/android/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | head -n 1)"
+          aab_path="$(find mobile-dak/android/app/build/outputs/bundle/release -maxdepth 1 -type f -name '*.aab' | sort | head -n 1)"
+          test -n "$apk_path" && test -f "$apk_path"
+          test -n "$aab_path" && test -f "$aab_path"
+          version="${GITHUB_REF_NAME#dak-anthem-v}"
+          python3 tools/dak_bundle_loader.py create-manifest \
+            --product DAK_ANTHEM \
+            --version "$version" \
+            --tag "$GITHUB_REF_NAME" \
+            --commit "$GITHUB_SHA" \
+            --workflow .github/workflows/dak-anthem-release.yml \
+            --base-url "https://github.com/Ivan-VHS/DAK/releases/download/$GITHUB_REF_NAME/" \
+            --artifact "apk:android:android-multiabi:$apk_path" \
+            --artifact "aab:android:android-multiabi:$aab_path" \
+            --output dak.install-bundle.v1.json
+          python3 tools/dak_bundle_loader.py validate --manifest dak.install-bundle.v1.json
+
       - uses: actions/upload-artifact@v4
         with:
           name: dak-anthem-signed-release-${{ github.ref_name }}
@@ -45,6 +67,8 @@ jobs:
             mobile-dak/android/app/build/outputs/apk/release/*.apk
             mobile-dak/android/app/build/outputs/bundle/release/*.aab
             SHA256SUMS
+            dak.install-bundle.v1.json
+            dak.install-bundle.v1.json.sha256
             release-dependency-tree.txt
           if-no-files-found: error
       - name: Attest release outputs
@@ -53,8 +77,17 @@ jobs:
           subject-path: |
             mobile-dak/android/app/build/outputs/apk/release/*.apk
             mobile-dak/android/app/build/outputs/bundle/release/*.aab
+            dak.install-bundle.v1.json
+      - name: Attest ANTHEM Android assets and bundle manifest
+        if: startsWith(github.ref, 'refs/tags/dak-anthem-v')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            mobile-dak/android/app/build/outputs/apk/release/*.apk
+            mobile-dak/android/app/build/outputs/bundle/release/*.aab
+            dak.install-bundle.v1.json
       - name: Publish tagged release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" mobile-dak/android/app/build/outputs/apk/release/*.apk mobile-dak/android/app/build/outputs/bundle/release/*.aab SHA256SUMS release-dependency-tree.txt --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" mobile-dak/android/app/build/outputs/apk/release/*.apk mobile-dak/android/app/build/outputs/bundle/release/*.aab dak.install-bundle.v1.json dak.install-bundle.v1.json.sha256 SHA256SUMS release-dependency-tree.txt --generate-notes
