@@ -1,0 +1,175 @@
+{
+  "schema": "potreby.audio-profile.v2",
+  "version": 2,
+  "offline": true,
+  "deterministic_simulation_impact": false,
+  "source_pack": "Potreby_GameReady_16bit_Voices_v2.zip",
+  "voice_root": "assets/audio/voices/<fighter_id>/",
+  "output_format": {
+    "container": "WAV",
+    "encoding": "PCM_16_LE",
+    "sample_rate_hz": 44100,
+    "channels": 1,
+    "channel_layout": "mono_center"
+  },
+  "trigger_policy": {
+    "attack": "on_enter_active",
+    "damage": "on_enter_hitstun",
+    "block": "on_enter_blockstun",
+    "ko": "on_enter_ko"
+  },
+  "selection": "random_non_repeating_per_fighter",
+  "fighters": [
+    {
+      "slot": "C01",
+      "fighter_id": "ivan",
+      "name": "Ivan",
+      "voice_key": "potreby.audio.ivan",
+      "preset": "IRON",
+      "register_profile": "low",
+      "clip_count": 12,
+      "directory": "assets/audio/voices/ivan"
+    },
+    {
+      "slot": "C02",
+      "fighter_id": "mora",
+      "name": "Mora",
+      "voice_key": "potreby.audio.mora",
+      "preset": "RAZOR",
+      "register_profile": "low",
+      "clip_count": 12,
+      "directory": "assets/audio/voices/mora"
+    },
+    {
+      "slot": "C03",
+      "fighter_id": "kurt",
+      "name": "Kurt",
+      "voice_key": "potreby.audio.kurt",
+      "preset": "BEAST",
+      "register_profile": "low",
+      "clip_count": 12,
+      "directory": "assets/audio/voices/kurt"
+    },
+    {
+      "slot": "C04",
+      "fighter_id": "vita",
+      "name": "Vita",
+      "voice_key": "potreby.audio.vita",
+      "preset": "PIXEL",
+      "register_profile": "low",
+      "clip_count": 12,
+      "directory": "assets/audio/voices/vita"
+    },
+    {
+      "slot": "C05",
+      "fighter_id": "r01",
+      "name": "R-01",
+      "voice_key": "potreby.audio.r01",
+      "preset": "RUSH",
+      "register_profile": "low",
+      "clip_count": 12,
+      "directory": "assets/audio/voices/r01"
+    },
+    {
+      "slot": "C06",
+      "fighter_id": "blop",
+      "name": "Blop",
+      "voice_key": "potreby.audio.blop",
+      "preset": "BOLT",
+      "register_profile": "low",
+      "clip_count": 12,
+      "directory": "assets/audio/voices/blop"
+    },
+    {
+      "slot": "C07",
+      "fighter_id": "shadow",
+      "name": "Shadow",
+      "voice_key": "potreby.audio.shadow",
+      "preset": "BRAWL",
+      "register_profile": "low",
+      "clip_count": 12,
+      "directory": "assets/audio/voices/shadow"
+    },
+    {
+      "slot": "C08",
+      "fighter_id": "skech",
+      "name": "Skech",
+      "voice_key": "potreby.audio.skech",
+      "preset": "ECHO",
+      "register_profile": "low",
+      "clip_count": 11,
+      "directory": "assets/audio/voices/skech"
+    },
+    {
+      "slot": "C09",
+      "fighter_id": "vera",
+      "name": "Vera",
+      "voice_key": "potreby.audio.vera",
+      "preset": "SPARK",
+      "register_profile": "high",
+      "clip_count": 10,
+      "directory": "assets/audio/voices/vera"
+    },
+    {
+      "slot": "C10",
+      "fighter_id": "leya",
+      "name": "Leya",
+      "voice_key": "potreby.audio.leya",
+      "preset": "VOLT",
+      "register_profile": "high",
+      "clip_count": 9,
+      "directory": "assets/audio/voices/leya"
+    },
+    {
+      "slot": "C11",
+      "fighter_id": "marta",
+      "name": "Marta",
+      "voice_key": "potreby.audio.marta",
+      "preset": "NOVA",
+      "register_profile": "high",
+      "clip_count": 9,
+      "directory": "assets/audio/voices/marta"
+    },
+    {
+      "slot": "C12",
+      "fighter_id": "nika",
+      "name": "Nika",
+      "voice_key": "potreby.audio.nika",
+      "preset": "FROST",
+      "register_profile": "high",
+      "clip_count": 9,
+      "directory": "assets/audio/voices/nika"
+    },
+    {
+      "slot": "C13",
+      "fighter_id": "boris",
+      "name": "Boris",
+      "voice_key": "potreby.audio.boris",
+      "preset": "KATANA",
+      "register_profile": "high",
+      "clip_count": 9,
+      "directory": "assets/audio/voices/boris"
+    },
+    {
+      "slot": "C14",
+      "fighter_id": "max",
+      "name": "Max",
+      "voice_key": "potreby.audio.max",
+      "preset": "GLITCH",
+      "register_profile": "high",
+      "clip_count": 9,
+      "directory": "assets/audio/voices/max"
+    },
+    {
+      "slot": "C15",
+      "fighter_id": "shcherbaty",
+      "name": "Shcherbaty",
+      "voice_key": "potreby.audio.shcherbaty",
+      "preset": "PRISM",
+      "register_profile": "high",
+      "clip_count": 9,
+      "directory": "assets/audio/voices/shcherbaty"
+    }
+  ],
+  "total_clips": 159
+}

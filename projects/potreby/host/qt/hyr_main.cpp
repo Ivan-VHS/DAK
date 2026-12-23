@@ -4,6 +4,9 @@
 
 #include <QApplication>
 #include <QColor>
+#include <QCoreApplication>
+#include <QDebug>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QJsonDocument>
@@ -17,11 +20,15 @@
 #include <QPen>
 #include <QSet>
 #include <QTimer>
+#include <QRandomGenerator>
+#include <QStringList>
 #include <QWidget>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
+#include <vector>
 
 namespace {
 
@@ -456,13 +463,45 @@ private:
 
     void load_voice_effects()
     {
+        last_voice_pick_.fill(-1);
+
+        QString voice_root;
+#ifdef POTREBY_AUDIO_SOURCE_DIR
+        const QString source_root = QStringLiteral(POTREBY_AUDIO_SOURCE_DIR);
+        if (QDir(source_root).exists()) voice_root = source_root;
+#endif
+        if (voice_root.isEmpty()) {
+            const QString executable_dir = QCoreApplication::applicationDirPath();
+            const QString installed_root = QDir(executable_dir).absoluteFilePath(
+                QStringLiteral("../share/potreby/audio/voices"));
+            if (QDir(installed_root).exists()) voice_root = installed_root;
+        }
+        if (voice_root.isEmpty()) {
+            qWarning() << "Potreby voice bank is not installed; audio cues are disabled.";
+            return;
+        }
+
         for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
             const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr) continue;
-            QSoundEffect &effect = voice_effects_[index];
-            effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
-                .arg(QString::fromLatin1(fighter->id))));
-            effect.setVolume(0.55);
+            if (fighter == nullptr || fighter->id == nullptr) continue;
+
+            const QDir fighter_dir(QDir(voice_root).filePath(
+                QString::fromLatin1(fighter->id)));
+            const QStringList wav_files = fighter_dir.entryList(
+                QStringList{QStringLiteral("*.wav")}, QDir::Files, QDir::Name);
+            auto &fighter_clips = voice_effects_[index];
+            fighter_clips.reserve(static_cast<size_t>(wav_files.size()));
+
+            for (const QString &file_name : wav_files) {
+                auto *effect = new QSoundEffect(this);
+                effect->setSource(QUrl::fromLocalFile(fighter_dir.absoluteFilePath(file_name)));
+                effect->setVolume(0.55);
+                fighter_clips.push_back(effect);
+            }
+
+            if (fighter_clips.empty()) {
+                qWarning() << "Potreby voice bank has no WAV clips for" << fighter->id;
+            }
         }
     }
 
@@ -482,9 +521,24 @@ private:
             for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
                 const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
                 if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
-                    QSoundEffect &effect = voice_effects_[index];
-                    effect.stop();
-                    effect.play();
+                    auto &clips = voice_effects_[index];
+                    if (clips.empty()) return;
+
+                    int clip_index = 0;
+                    if (clips.size() > 1U) {
+                        clip_index = static_cast<int>(
+                            QRandomGenerator::global()->bounded(
+                                static_cast<quint32>(clips.size())));
+                        if (clip_index == last_voice_pick_[index]) {
+                            clip_index = (clip_index + 1) % static_cast<int>(clips.size());
+                        }
+                    }
+                    last_voice_pick_[index] = clip_index;
+
+                    QSoundEffect *effect = clips[static_cast<size_t>(clip_index)];
+                    if (effect == nullptr) return;
+                    effect->stop();
+                    effect->play();
                     return;
                 }
             }
@@ -667,7 +721,8 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
-    std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
+    std::array<std::vector<QSoundEffect *>, POTREBY_ROSTER_COUNT> voice_effects_{};
+    std::array<int, POTREBY_ROSTER_COUNT> last_voice_pick_{};
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
     uint8_t selection_player_ = 0U;
