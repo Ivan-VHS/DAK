@@ -1,5 +1,7 @@
 # DAK ANTHEM
 
+DAK ANTHEM is the touch-first phone shell of the unified DAK platform. Its native JNI layer and the PC's Qt Mora frontend consume the same portable C11 system libraries from `mobile-os/native/` via `mobile-dak/native/`. The phone APK remains a platform shell, not a DAK ROM. See [Unified Desktop and Mobile Platform v1](../docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md) for source ownership and real release gates.
+
 DAK ANTHEM is DAK's touch-first mobile application shell with two delivery surfaces: an installable dependency-free PWA and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork.
 
 ## Run the PWA
