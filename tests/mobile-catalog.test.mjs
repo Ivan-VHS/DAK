@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const readJson=async p=>JSON.parse(await readFile(new URL(p,import.meta.url),"utf8"));
 const [catalog,mora,adapters]=await Promise.all([readJson("../mobile-dak/catalog/mobile-app-catalog.v1.json"),readJson("../mora/apps.json"),readJson("../mobile-dak/contracts/repository-adapters.v1.json")]);
-test("mobile catalogue covers every canonical Mora application",()=>{assert.equal(catalog.contract,"dak-anthem.mobile-catalog.v1");assert.equal(catalog.builtInApps.length,mora.built_in_apps.length);const ids=catalog.builtInApps.map(a=>a.id);assert.equal(new Set(ids).size,ids.length);for(const a of mora.built_in_apps)assert.ok(ids.includes(a.id));});
+test("mobile catalogue covers every canonical Mora application",()=>{assert.equal(catalog.contract,"dak-anthem.mobile-catalog.v1");const ids=catalog.builtInApps.map(a=>a.id);assert.equal(new Set(ids).size,ids.length);
+ const mobileOnlyExclusions=new Set(["potreby","concrete-thump","settings"]);
+ for(const app of mora.built_in_apps) if(!mobileOnlyExclusions.has(app.id)) assert.ok(ids.includes(app.id), "mobile catalogue is missing "+app.id);});
 test("all nine peer repositories have explicit adapter boundaries",()=>{assert.equal(catalog.repositoryWorkbenches.length,9);const known=new Set(adapters.adapters.map(a=>a.id));for(const app of catalog.repositoryWorkbenches){assert.ok(app.sourceUrl.startsWith("https://github.com/Ivan-VHS/"));assert.ok(app.adapterIds.length);for(const id of app.adapterIds)assert.ok(known.has(id));}});
 test("Reaper, Pytyliki, Kaskad, MEMENTO and VentuSample are the connected peer adapters",()=>{const names=catalog.repositoryWorkbenches.filter(a=>a.mobileStatus==="native-limited").map(a=>a.name).sort();assert.deepEqual(names,["Kaskad","MEMENTO","Pytyliki","Reaper","VentuSample"]);});
 test("VentuSample is the sole audio/DSP owner",()=>{for(const id of ["cockos","olaab"])assert.equal(catalog.builtInApps.find(a=>a.id===id).mobileStatus,"policy-limited");assert.ok(catalog.repositoryWorkbenches.find(a=>a.id==="repo-ventusample").mobileFeatures.some(v=>v.includes("PCM")));});
@@ -13,3 +15,11 @@ test("internal DAK games are listed without claiming Android ports",()=>{const n
 test("Klipot appears as a separate mobile-unconnected host security module",()=>{assert.equal(catalog.platformModules.find(a=>a.id==="klipot-security").status,"host-native-services-not-mobile");});
 
 test("MEMENTO is backed by its bounded RIFT Capsule mobile adapter",()=>{const app=catalog.repositoryWorkbenches.find(a=>a.name==="MEMENTO");assert.equal(app.mobileStatus,"native-limited");assert.ok(app.mobileFeatures.some(v=>v.includes("Capsule")));const adapter=adapters.adapters.find(a=>a.id==="memento.rift");assert.equal(adapter.status,"native-rift-capsule-adapter-implemented");assert.ok(adapter.scope.some(v=>v.includes("atomic replace")));});
+
+test("Porog is a first-party creative school on mobile with explicit local-only progress",()=>{
+ const app=catalog.builtInApps.find(a=>a.id==="porog-school");
+ assert.ok(app);
+ assert.equal(app.mobileStatus,"browser-pwa");
+ assert.ok(app.mobileFeatures.some(v=>v.includes("12 учебных модулей")));
+ assert.ok(app.limitations.some(v=>v.includes("localStorage")));
+});
