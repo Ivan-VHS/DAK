@@ -1,57 +1,37 @@
-# DAK product identity v1
+# Duck product identity v2
 
-**Canonical product name:** DAK  
-**Canonical product ID:** `DAK`  
+**Canonical user-visible product name:** Duck  
+**Desktop/session environment:** Mora  
 **Architecture:** x86-64 (Intel and AMD)  
-**Desktop/session shell:** Mora  
-**Boot identity contract:** `dak_product_identity_v1`
+**Repository slug:** `DAK` (technical location only; not a product name)
 
 ## Normative naming rule
 
-The operating system is named **DAK** in every user-visible surface: boot menus, kernel banners, installer/live session, system settings, desktop/session labels, application catalogues, package and service descriptions, documentation, release names and support messages.
+The operating system's visible name is **Duck** in boot menus, desktop and mobile shells, system settings, application catalogues, installers, user-facing package descriptions, documentation, release notes and support messages.
 
-Do not use DuckOS, DakOS, Dak OS, or Duck OS as product names. The spelling DAK is case-sensitive.
+Use **Mora** for the desktop/session environment. Do not use the repository slug as the operating-system brand. Keep DuckID, Illidia and other distinct first-party product names separate; they are not aliases for the operating system.
 
-Distinct product names are not OS aliases. Mora remains the desktop shell. DuckID remains the separately named identity broker/product and is not renamed by this OS identity change. Limine remains the third-party bootloader. DAKBoot is the DAK-owned boot/handoff component name going forward.
+## Compatibility boundary
 
-## Canonical implementation contract
+The existing compact v1 identity record remains unchanged by this visual refresh:
 
-The freestanding kernel consumes the same C11 product identity record as host builds:
+- `foundation/product_identity.h` still defines `dak_product_identity_v1`;
+- its fixed-width `product_id[4]` currently carries the legacy technical value `DAK`;
+- `dak_product_identity_current()`, `DAK_PRODUCT_IDENTITY_VERSION` and `DAK_PRODUCT_ID` are ABI/source identifiers in this version, not approved display labels.
 
-- `foundation/product_identity.h` defines the fixed-width v1 record.
-- `foundation/product_identity.c` returns the canonical DAK record and validates caller-supplied records.
-- the active kernel entry validates the record before writing its product banner;
-- CTest rejects legacy product IDs, unsupported versions, truncated structures and incorrect structure sizes;
-- `boot/build-iso.sh` compiles the exact same C implementation into the freestanding kernel.
+Do not rename C symbols, structure layouts, persistent paths, service imports or boot handoff identifiers with a blind replacement. Keep them as compatibility metadata until a separately reviewed, versioned identity migration updates the kernel, bootloader handoff, tests, packaging, upgrade path and rollback behavior together.
 
-The record is only an identity label. It is not a hardware trust token, Secure Boot signature, publisher identity or capability grant.
+A renderer must not expose an internal compatibility ID as the product's display name. Where an early boot surface still renders the v1 ID directly, that surface remains a follow-up migration gate; this document does not claim the kernel banner or boot path has been migrated.
 
-## Naming migration map
+## Presentation contract
 
-| Existing surface | Canonical DAK surface | Migration policy |
-|---|---|---|
-| User-visible DuckOS/Dak labels | DAK | Rename immediately |
-| DuckBoot product wording | DAKBoot | Rename wording; retain vendor/protocol names |
-| Mora desktop identity | Mora · DAK | Keep Mora as the shell name |
-| `duckos_*` C ABI symbols and `include/duckos` headers | `dak_*` and `include/dak` | Versioned ABI migration; keep tested forwarding aliases until all consumers move |
-| `duckos_tools`, `duckos_services` import modules | `dak_tools`, `dak_services` | Canonical entry points first; import shims remain during migration |
-| `/etc/duckos`, `/var/lib/duckos`, `/run/duckos` | `/etc/dak`, `/var/lib/dak`, `/run/dak` | Installer creates canonical paths and migrates old configuration transactionally |
-| boot artifact names containing `dakos` or legacy `Dak-` | `DAK-*` | Change build outputs, checksums, CI artifact paths and docs together |
-| `duckboot` implementation paths/protocol records | `dakboot` | Rename with a versioned handoff and retained boot compatibility tests |
-| DuckID, Mora, Illidia and other distinct application names | Keep | Not aliases for the OS product |
+- Display name: **Duck**.
+- Desktop/session name: **Mora**.
+- Visual identity: Obsidian / graphite / chalk with a restrained signal-yellow accent.
+- Keep application, telemetry, filesystem, network and security status semantics distinct from the brand accent.
+- Use opaque, readable work surfaces; reserve translucency for transient shell chrome.
+- Preserve keyboard operation, clear focus indication, reduced-motion behavior and high-contrast support.
 
-## Compatibility and retirement rules
+## Release truth
 
-A global search-and-replace across C identifiers, ABI headers, boot handoff records, persistent paths and imported Python packages would silently break applications, tests and existing installations. The migration is therefore performed in reviewable layers:
-
-1. User-visible labels and the booted kernel's product identity use DAK.
-2. New scripts, service units and package commands use DAK; old commands are compatibility aliases, not product branding.
-3. New public headers use `dak/`; old `duckos/` headers forward to them until all in-repository and external consumers have moved.
-4. Persistent state migration copies and verifies data into DAK paths before a new service is enabled; it never deletes the old state as an implicit side effect.
-5. A legacy identifier is removed only after repository-wide reference search, ABI/schema conformance, packaging migration, upgrade/rollback tests and a documented compatibility window.
-
-No technical alias is allowed to appear as a user-visible product name. Compatibility code must be labelled as such and have an owner and retirement gate.
-
-## Current release truth
-
-DAK is still an experimental x86-64 OS foundation, not yet a complete daily-driver operating system. The identity contract does not promote the scheduler, process manager, VFS, filesystem, device drivers, networking, native compositor, installer, authenticated updater or recovery system to implemented status.
+Duck remains an experimental x86-64 operating-system foundation. A polished Mora host preview is not evidence of a complete kernel desktop session. Do not promote scheduler, process management, VFS, filesystem, device drivers, networking, compositor, installer, authenticated updater or recovery capabilities beyond their verified implementation status.
