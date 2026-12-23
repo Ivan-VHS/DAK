@@ -68,9 +68,14 @@
     },
     "current_apple_soc_examples": {
       "status": "vendor-documented-examples",
-      "summary": "Apple lists A19 on iPhone 17 and A20 Pro on iPhone 18 Pro. Newer generations remain subject to the same device-specific compatibility gate.",
+      "summary": "Apple's current public device references include A18 on iPhone 16e, A19 on iPhone 17e and iPhone 17, A19 Pro on iPhone Air/17 Pro, and A20 Pro on iPhone 18 Pro family and iPhone Duo. Each exact board still requires separate qualification.",
       "urls": [
+        "https://support.apple.com/en-us/122208",
+        "https://www.apple.com/newsroom/2026/03/apple-introduces-iphone-17e/",
         "https://support.apple.com/en-us/125089",
+        "https://www.apple.com/iphone-air/",
+        "https://support.apple.com/en-us/125090",
+        "https://www.apple.com/apple-intelligence/",
         "https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/"
       ]
     }
@@ -118,6 +123,8 @@
       "class": "secure-boot-unqualified",
       "status": "no-publicly-validated-dak-boot-path",
       "soc_scope": [
+        "pre-A5 legacy",
+        "A4",
         "A14",
         "A15",
         "A16",
@@ -134,6 +141,23 @@
     }
   ],
   "profiles": [
+    {
+      "id": "iphone-pre-a5",
+      "soc_families": [
+        "pre-A5 legacy",
+        "A4"
+      ],
+      "model_families": [
+        "iPhone (1st generation)",
+        "iPhone 3G",
+        "iPhone 3GS",
+        "iPhone 4"
+      ],
+      "cpu_abi": "armv6/armv7",
+      "boot_method": "no-validated-public-path",
+      "research_status": "no-publicly-validated-dak-boot-path",
+      "notes": "Pre-A5 devices use legacy SoC/CPU generations outside the A5–A11 checkm8 scope. No DAK kernel, boot path or device image is qualified."
+    },
     {
       "id": "iphone-a5-a6",
       "soc_families": [
@@ -230,7 +254,10 @@
         "A15"
       ],
       "model_families": [
-        "iPhone 13 family",
+        "iPhone 13 mini",
+        "iPhone 13",
+        "iPhone 13 Pro",
+        "iPhone 13 Pro Max",
         "iPhone SE (3rd generation)",
         "iPhone 14",
         "iPhone 14 Plus"
@@ -264,9 +291,13 @@
         "A18 Pro"
       ],
       "model_families": [
-        "iPhone 15 Pro family",
-        "iPhone 16 family",
-        "iPhone 16 Pro family"
+        "iPhone 15 Pro",
+        "iPhone 15 Pro Max",
+        "iPhone 16",
+        "iPhone 16 Plus",
+        "iPhone 16e",
+        "iPhone 16 Pro",
+        "iPhone 16 Pro Max"
       ],
       "cpu_abi": "arm64",
       "boot_method": "no-validated-public-path",
@@ -281,9 +312,14 @@
         "A20 Pro"
       ],
       "model_families": [
-        "iPhone 17 family",
-        "iPhone Air family",
-        "iPhone 18 Pro family"
+        "iPhone 17",
+        "iPhone 17e",
+        "iPhone 17 Pro",
+        "iPhone 17 Pro Max",
+        "iPhone Air",
+        "iPhone 18 Pro",
+        "iPhone 18 Pro Max",
+        "iPhone Duo"
       ],
       "cpu_abi": "arm64",
       "boot_method": "no-validated-public-path",
