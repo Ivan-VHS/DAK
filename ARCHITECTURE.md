@@ -35,7 +35,7 @@ Kernel code enforces privilege; services orchestrate; applications request capab
 
 Keep boot, ABI, service and host tests separate. The first end-to-end slice is: reproducible QEMU boot → validated handoff → implemented DABI64 entry → one process and service → Mora surface gated by real capabilities. Track maturity explicitly as `specified`, `implemented`, `tested`, `integrated` or `release-verified`.
 
-- OS identity is **DAK**.
+- OS identity is **Duck**.
 - No privileged action without explicit capability enforcement.
 - Early-boot and interrupt paths are bounded and allocation-safe.
 - Host previews are never described as kernel features.
