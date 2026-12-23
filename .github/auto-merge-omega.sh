@@ -338,7 +338,7 @@ while IFS= read -r encoded_pr; do
     blocked_count=$((blocked_count + 1))
     echo "::endgroup::"
     continue
-  }
+  fi
 
   echo "All current-head gates passed; requesting an exact-head squash merge."
   if merge_output="$(gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA" 2>&1)"; then
