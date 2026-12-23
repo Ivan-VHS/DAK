@@ -28,6 +28,10 @@ target_link_libraries(dak_anthem_native PRIVATE
     dak_continuum_state
     dak_ventusample_adapter
     dak_memento_rift
+    dak_mobile_policy
+    dak_anthem_core
+    dak_anthem_runtime
+    dak_anthem_bus
     ${ANDROID_LOG_LIBRARY}
 )
 target_compile_options(dak_anthem_native PRIVATE
