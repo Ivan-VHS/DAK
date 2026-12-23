@@ -8,10 +8,11 @@
 
 Treat the gameplay policy sources as one checked Reaper project rather than as unrelated scripts.
 
-The manifest includes the two current policy entrypoints:
+The manifest includes the current policy entrypoints:
 
 - `combat_policy.rpr` — input command shape, fighter identity, move and replay policy validation.
 - `round_director_policy.rpr` — bounded offline round-plan and action-selection validation.
+- `offline_profile.rpr` — the four permitted local modes, two-slot match bound, 60 Hz profile, fifteen canonical fighter IDs and bounded replay admission.
 
 The canonical roster and arena data remain owned by Potreby's versioned game data. The policy files do not create a second roster authority.
 
@@ -36,4 +37,4 @@ This check parses and type-checks the complete import closure without executing 
 
 ## Merge dependency
 
-This DAK manifest depends on [Reaper PR #1126](https://github.com/Ivan-VHS/Reaper/pull/1126), which introduces `reaper project check`. Keep this PR in Draft until that command is merged and the project check is run against the DAK policy sources.
+This DAK manifest depends on [Potreby offline-policy PR #880](https://github.com/Ivan-VHS/DAK/pull/880) and [Reaper PR #1126](https://github.com/Ivan-VHS/Reaper/pull/1126), which introduces `reaper project check`. Keep this PR in Draft until that command is merged and the project check is run against the DAK policy sources.
