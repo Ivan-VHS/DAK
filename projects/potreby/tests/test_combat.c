@@ -329,6 +329,43 @@ static void test_replay_round_trip_and_digest_verification(void) {
     assert(potreby_replay_decode(bytes, written, &decoded, decoded_events, 160U) == POTREBY_REPLAY_CORRUPT);
 }
 
+static void test_replay_supports_every_selectable_fighter(void) {
+    const size_t roster_count = potreby_fighter_roster_count();
+    assert(roster_count == POTREBY_ROSTER_COUNT);
+
+    for (size_t index = 0U; index < roster_count; ++index) {
+        const PotrebyFighterDefinition *first = potreby_fighter_at(index);
+        const PotrebyFighterDefinition *second =
+            potreby_fighter_at((index + 1U) % roster_count);
+        PotrebyMatch initial_match;
+        PotrebyMatch playback_match;
+        PotrebyReplay replay;
+        PotrebyReplay decoded;
+        PotrebyReplayPlayback playback;
+        PotrebyReplayEvent events[1];
+        PotrebyReplayEvent decoded_events[1];
+        uint8_t encoded[POTREBY_REPLAY_HEADER_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
+        size_t written = 0U;
+
+        assert(first != NULL);
+        assert(second != NULL);
+        assert(first != second);
+        assert(potreby_match_init_seeded(
+            &initial_match, first->id, second->id, 960U, 99U,
+            (uint64_t)index + UINT64_C(1)) == POTREBY_OK);
+        assert(potreby_replay_init(&replay, events, 1U, &initial_match) == POTREBY_REPLAY_OK);
+        assert(potreby_replay_encode(&replay, encoded, sizeof(encoded), &written) ==
+               POTREBY_REPLAY_OK);
+        assert(written == sizeof(encoded));
+        assert(potreby_replay_decode(
+            encoded, written, &decoded, decoded_events, 1U) == POTREBY_REPLAY_OK);
+        assert(potreby_replay_playback_start(&decoded, &playback_match, &playback) ==
+               POTREBY_REPLAY_OK);
+        assert(strcmp(playback_match.fighters[0].definition->id, first->id) == 0);
+        assert(strcmp(playback_match.fighters[1].definition->id, second->id) == 0);
+    }
+}
+
 static void test_digest_is_deterministic_for_same_input_stream(void) {
     PotrebyMatch first;
     PotrebyMatch second;
@@ -360,6 +397,7 @@ int main(void) {
     test_digest_is_deterministic_for_same_input_stream();
     test_seeded_rng_and_render_interpolation();
     test_replay_round_trip_and_digest_verification();
+    test_replay_supports_every_selectable_fighter();
     puts("POTREBY_COMBAT_V1:PASS");
     return 0;
 }
