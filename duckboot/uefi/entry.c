@@ -720,7 +720,7 @@ static void ensure_framebuffer_mmio_coverage(void) {
             const uint64_t gap_end =
                 region->base < framebuffer_end ? region->base : framebuffer_end;
             if (!append_memory_region(cursor, gap_end - cursor, DUCKOS_MEMORY_MMIO)) {
-                fail("DuckOS Boot Info memory-map capacity exceeded by framebuffer MMIO");
+                fail("Duck Boot Info memory-map capacity exceeded by framebuffer MMIO");
             }
             cursor = gap_end;
             if (cursor >= framebuffer_end) break;
@@ -982,7 +982,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
 
     serial_init();
     serial_write("\r\nDUCKBOOT_START version=0.1.0 platform=uefi-x64\r\n");
-    console_ascii("\r\nDuckBoot Core 0.1.0\r\nPreparing DuckOS...\r\n");
+    console_ascii("\r\nDuckBoot Core 0.1.0\r\nPreparing Duck...\r\n");
 
     if (!get_nx_support()) fail("CPU does not report NX support");
     if (!four_level_paging_active()) fail("UEFI entered with unsupported five-level paging");
@@ -1012,7 +1012,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
 
     if (!discover_framebuffer()) fail("UEFI GOP returned invalid framebuffer metadata");
     status = allocate_any_pages(DUCKBOOT_STACK_PAGES, &kernel_stack_base);
-    if (EFI_ERROR(status)) fail("could not allocate the DuckOS kernel stack");
+    if (EFI_ERROR(status)) fail("could not allocate the Duck kernel stack");
     gKernelStackTop = kernel_stack_base + DUCKBOOT_STACK_PAGES * EFI_PAGE_SIZE;
 
     UINTN map_size = sizeof(gMemoryMapBuffer);
@@ -1033,7 +1033,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_tab
         maximum_physical_end = gFramebuffer.physical_base + gFramebuffer.size;
     }
     if (maximum_physical_end >= UINT64_C(0x0000800000000000)) {
-        fail("physical address range exceeds the DuckOS HHDM window");
+        fail("physical address range exceeds the Duck HHDM window");
     }
 
     status = allocate_any_pages(1u, &gPageTableRoot);
