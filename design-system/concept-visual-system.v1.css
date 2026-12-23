@@ -522,3 +522,132 @@ body {
   border-color: var(--ivhs-border);
   background: rgba(8,9,10,.72);
 }
+
+
+/* Duck / MORA — explicit light and dark product themes. */
+.app-shell[data-theme="dark"] {
+  --text: #f5f6f3;
+  --muted: #a8acb2;
+  --muted-soft: #858b92;
+  --line: rgba(245,246,243,.13);
+  --line-bright: rgba(255,214,0,.36);
+  --cyan: #ffd600;
+  --blue: #dfe2e6;
+  --violet: #858b92;
+  --amber: #ffd600;
+  color: #f5f6f3;
+  background: linear-gradient(145deg, #0d0f10, #08090a 72%);
+  border-color: rgba(255,214,0,.22);
+}
+.app-shell[data-theme="dark"] .topbar {
+  color: #f5f6f3;
+  background: rgba(10,11,12,.94);
+  border-color: rgba(245,246,243,.12);
+}
+.app-shell[data-theme="dark"] .sidebar {
+  background: #101214;
+  border-right-color: rgba(245,246,243,.12);
+}
+.app-shell[data-theme="dark"] :where(.nav-item, .project-item) { color: #c2c6ca; }
+.app-shell[data-theme="dark"] .nav-item.active {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(255,214,0,.16), rgba(255,214,0,.035));
+  box-shadow: inset 2px 0 #ffd600;
+}
+.app-shell[data-theme="dark"] :where(h1,h2,h3,.metric-number,.panel-heading h3,.file-meta strong,.notification-row strong) { color: #f5f6f3; }
+.app-shell[data-theme="dark"] :where(.welcome-copy p,.file-meta small,.notification-row small,.metric-label) { color: #a8acb2; }
+.app-shell[data-theme="dark"] :where(.metric-card,.surface,.app-dialog,.command-dialog) {
+  color: #f5f6f3;
+  background: linear-gradient(150deg, rgba(255,255,255,.075), rgba(255,255,255,.02)), #141719;
+  border-color: rgba(245,246,243,.13);
+}
+.app-shell[data-theme="dark"] :where(.dialog-head,.command-head) {
+  color: #f5f6f3;
+  background: #101214;
+}
+.app-shell[data-theme="dark"] :where(.dock) {
+  color: #f5f6f3;
+  background: rgba(14,16,17,.96);
+  border-color: rgba(245,246,243,.15);
+}
+.app-shell[data-theme="dark"] :where(.dock-app:hover,.dock-app.active) {
+  color: #101010;
+  background: #ffd600;
+}
+.app-shell[data-theme="light"] {
+  --text: #17191b;
+  --muted: #5e646b;
+  --muted-soft: #737981;
+  --line: rgba(23,25,27,.14);
+  --line-bright: rgba(190,151,0,.40);
+  --cyan: #b99500;
+  --blue: #34383d;
+  --violet: #747981;
+  --amber: #b99500;
+  color: #17191b;
+  background: #f3f2ed;
+  border-color: rgba(23,25,27,.14);
+}
+.app-shell[data-theme="light"] .topbar {
+  color: #17191b;
+  background: rgba(255,255,255,.94);
+  border-color: rgba(23,25,27,.12);
+}
+.app-shell[data-theme="light"] .sidebar {
+  background: #e9e8e2;
+  border-right-color: rgba(23,25,27,.12);
+}
+.app-shell[data-theme="light"] :where(.nav-item, .project-item) { color: #555b62; }
+.app-shell[data-theme="light"] .nav-item.active {
+  color: #17191b;
+  background: #fff4bd;
+  border-color: rgba(185,149,0,.28);
+  box-shadow: inset 2px 0 #b99500;
+}
+.app-shell[data-theme="light"] :where(h1,h2,h3,.metric-number,.panel-heading h3,.file-meta strong,.notification-row strong) { color: #17191b; }
+.app-shell[data-theme="light"] :where(.welcome-copy p,.file-meta small,.notification-row small,.metric-label) { color: #626970; }
+.app-shell[data-theme="light"] :where(.metric-card,.surface,.app-dialog,.command-dialog) {
+  color: #17191b;
+  background: #fff;
+  border-color: rgba(23,25,27,.12);
+  box-shadow: 0 16px 42px rgba(20,22,24,.08);
+}
+.app-shell[data-theme="light"] :where(.dialog-head,.command-head) { color: #17191b; background: #f1f0ea; }
+.app-shell[data-theme="light"] .dock {
+  color: #17191b;
+  background: rgba(255,255,255,.94);
+  border-color: rgba(23,25,27,.14);
+}
+.app-shell[data-theme="light"] :where(.dock-app:hover,.dock-app.active) { color: #17191b; background: #ffe987; }
+
+/* Mora's desktop canvas: restrained signal-yellow geometry, never a yellow wash. */
+:root[data-theme="DAK"] {
+  --mora-page: #070808;
+  --mora-surface: #111315;
+  --mora-elevated: #1b1e22;
+  --mora-text: #f5f6f3;
+  --mora-secondary: #c3c7cc;
+  --mora-muted: #a8acb2;
+  --mora-brand: #ffd600;
+  --mora-brand-hover: #ffe36b;
+  --mora-secondary-accent: #25292e;
+  --mora-border: rgba(245,246,243,.14);
+  --mora-selection: rgba(255,214,0,.22);
+}
+:root[data-theme="DAK"] .wallpaper {
+  background:
+    radial-gradient(ellipse at 73% 22%, rgba(255,214,0,.14), transparent 34rem),
+    radial-gradient(ellipse at 16% 82%, rgba(255,255,255,.045), transparent 30rem),
+    linear-gradient(145deg, #070808, #111315 58%, #08090a);
+}
+:root[data-theme="DAK"] .wallpaper svg { opacity: .3; }
+:root[data-theme="DAK"] .wallpaper::after {
+  background: linear-gradient(90deg, rgba(8,9,10,.32), transparent 56%, rgba(8,9,10,.2));
+}
+:root[data-theme="DAK"] :where(.app-tile,.widget-card) {
+  border-color: rgba(245,246,243,.16);
+  background: linear-gradient(150deg, rgba(255,255,255,.09), rgba(255,255,255,.025)), rgba(12,14,15,.84);
+  box-shadow: 0 18px 44px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.055);
+}
+:root[data-theme="DAK"] .app-tile:hover { border-color: rgba(255,214,0,.44); }
+:root[data-theme="DAK"] .statusbar { border-color: rgba(245,246,243,.14); background: rgba(8,9,10,.78); }
