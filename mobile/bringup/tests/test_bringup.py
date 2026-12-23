@@ -168,6 +168,7 @@ class BringupTests(unittest.TestCase):
         self.assertFalse(plan["writes_performed"])
         self.assertFalse(plan["flash_commands_generated"])
         self.assertFalse(plan["protected_storage_touched"])
+        self.assertFalse(plan["manifest_signature_verified"])
 
         audit_path = self.root / "out" / "audit.jsonl"
         saved_path = append_audit_record(audit_path, bundle, plan)
@@ -176,6 +177,18 @@ class BringupTests(unittest.TestCase):
         self.assertEqual(event["event"], "dak_anthem_mobile_dry_run")
         self.assertFalse(event["writes_performed"])
         self.assertNotIn("serial", event)
+
+    def test_supported_profile_requires_a_pinned_detached_signature(self) -> None:
+        production = dict(self.profile)
+        production["status"] = "supported"
+        production["manifest_public_key_sha256"] = "0" * 64
+        self.write_json(self.profiles_path, {
+            "schema_version": "1.0",
+            "profiles": [production],
+        })
+        profile = load_profile(self.profiles_path, production["id"])
+        with self.assertRaisesRegex(BringupError, "manifest_signature_and_public_key_required"):
+            validate_bundle(self.manifest_path, profile)
 
     def test_duplicate_json_keys_are_rejected(self) -> None:
         duplicate = self.root / "duplicate.json"
