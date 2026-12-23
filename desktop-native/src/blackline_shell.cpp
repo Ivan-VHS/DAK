@@ -61,7 +61,7 @@ BlacklineShellWindow::BlacklineShellWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("DAK OS // BLACKLINE"));
+    setWindowTitle(QStringLiteral("Duck // BLACKLINE"));
     resize(1600, 960);
     setMinimumSize(1080, 720);
     setWindowFlag(Qt::Window, true);
@@ -104,7 +104,7 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->setContentsMargins(12, 14, 12, 14);
     sidebarLayout->setSpacing(8);
 
-    auto *brand = new QLabel(QStringLiteral("DAK OS\nBLACKLINE"), sidebar);
+    auto *brand = new QLabel(QStringLiteral("DUCK\nBLACKLINE"), sidebar);
     brand->setObjectName(QStringLiteral("brandMark"));
     brand->setWordWrap(true);
     sidebarLayout->addWidget(brand);
@@ -134,7 +134,7 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->addWidget(workspaceStatus_);
     auto *power = makeAction(QStringLiteral("ЗАВЕРШИТЬ ОБОЛОЧКУ"), sidebar);
     connect(power, &QPushButton::clicked, this, [this] {
-        const auto answer = QMessageBox::question(this, QStringLiteral("DAK BLACKLINE"),
+        const auto answer = QMessageBox::question(this, QStringLiteral("DUCK BLACKLINE"),
             QStringLiteral("Закрыть только окно нативной оболочки DAK? Системное питание компьютера не будет изменено."),
             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
         if (answer == QMessageBox::Yes) close();
