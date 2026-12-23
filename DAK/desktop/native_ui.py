@@ -15,9 +15,9 @@ from .service import DesktopService, move_desktop_items_to_inbox
 from .reaper import ReaperIntegrationError, ReaperWorkbench
 
 COLORS = {
-    "background": "#0B0F12", "surface": "#151C20", "raised": "#202A30",
-    "text": "#F0F3F4", "muted": "#AAB7BC", "accent": "#E8C56F",
-    "accent_text": "#111111", "border": "#3A4A50",
+    "background": "#080808", "surface": "#141414", "raised": "#202020",
+    "text": "#FFFFFF", "muted": "#B8B8B8", "accent": "#FFD700",
+    "accent_text": "#080808", "border": "#3A3A3A",
 }
 
 
@@ -59,8 +59,8 @@ class DesktopWindow:
         style.configure("Treeview.Heading", background=COLORS["raised"], foreground=COLORS["accent"])
         style.map(
             "Treeview",
-            background=[("selected", "#34413B")],
-            foreground=[("selected", "#FFF1C9")],
+            background=[("selected", "#2B2200")],
+            foreground=[("selected", "#FFFFFF")],
         )
         style.configure(
             "Treeview.Heading",
@@ -72,7 +72,7 @@ class DesktopWindow:
         style.configure("TNotebook.Tab", font=("Segoe UI Semibold", 10))
         style.map(
             "TNotebook.Tab",
-            background=[("selected", "#2C352D"), ("active", "#273238")],
+            background=[("selected", "#2B2200"), ("active", "#202020")],
             foreground=[("selected", COLORS["accent"]), ("active", COLORS["text"])],
         )
         style.configure("TLabelframe", background=COLORS["background"], bordercolor=COLORS["border"])
@@ -81,6 +81,28 @@ class DesktopWindow:
         style.configure("TScrollbar", background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowsize=12)
 
 
+        style.configure("TEntry", padding=8, fieldbackground=COLORS["surface"], foreground=COLORS["text"], insertcolor=COLORS["accent"], bordercolor=COLORS["border"])
+        style.map("TEntry", bordercolor=[("focus", COLORS["accent"])], lightcolor=[("focus", COLORS["accent"])])
+        style.configure("TCombobox", padding=8, fieldbackground=COLORS["surface"], foreground=COLORS["text"], arrowcolor=COLORS["accent"], bordercolor=COLORS["border"])
+        style.map("TCombobox", fieldbackground=[("readonly", COLORS["surface"]), ("focus", COLORS["surface"])], foreground=[("readonly", COLORS["text"])], selectbackground=[("readonly", COLORS["selection"])] if "selection" in COLORS else [("readonly", "#2B2200")])
+        style.configure("TSpinbox", padding=7, fieldbackground=COLORS["surface"], foreground=COLORS["text"], arrowcolor=COLORS["accent"], bordercolor=COLORS["border"])
+        style.map("TSpinbox", fieldbackground=[("readonly", COLORS["surface"]), ("focus", COLORS["surface"])], bordercolor=[("focus", COLORS["accent"])])
+        style.configure("TCheckbutton", background=COLORS["background"], foreground=COLORS["text"], padding=(4, 6))
+        style.map("TCheckbutton", foreground=[("disabled", COLORS["muted"]), ("active", COLORS["accent"])], background=[("active", COLORS["background"])])
+        style.configure("TRadiobutton", background=COLORS["background"], foreground=COLORS["text"], padding=(4, 6))
+        style.map("TRadiobutton", foreground=[("disabled", COLORS["muted"]), ("active", COLORS["accent"])], background=[("active", COLORS["background"])])
+        style.configure("TScale", background=COLORS["background"], troughcolor=COLORS["raised"])
+        style.configure("Horizontal.TProgressbar", background=COLORS["accent"], troughcolor=COLORS["raised"], bordercolor=COLORS["border"], lightcolor=COLORS["accent"], darkcolor=COLORS["accent"])
+        style.configure("TScrollbar", background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowcolor=COLORS["muted"])
+        style.map("TScrollbar", background=[("active", COLORS["accent"])])
+        style.configure("TLabelframe", background=COLORS["background"], bordercolor=COLORS["border"], relief="solid")
+        style.configure("TLabelframe.Label", background=COLORS["background"], foreground=COLORS["accent"], font=("Segoe UI Semibold", 9))
+        style.configure("TSeparator", background=COLORS["border"])
+        style.configure("Danger.TButton", padding=(14, 10), background="#722F2B", foreground="#FFFFFF", bordercolor="#9B4941")
+        style.map("Danger.TButton", background=[("active", "#8C3933")], foreground=[("disabled", COLORS["muted"])])
+        style.configure("Treeview", rowheight=36, borderwidth=0, relief="flat")
+        style.configure("Treeview.Heading", padding=(12, 10), font=("Segoe UI Semibold", 9))
+        style.map("Treeview", background=[("selected", "#2B2200")], foreground=[("selected", "#FFFFFF")])
     def _build(self) -> None:
         header = ttk.Frame(self.root, padding=(22, 18, 22, 12))
         header.pack(fill="x")
