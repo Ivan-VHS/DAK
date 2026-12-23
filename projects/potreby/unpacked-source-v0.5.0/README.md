@@ -1,47 +1,36 @@
-# Potreby — файтинг Duck
+# Potreby — нативная сборка 0.7.0
 
-Potreby 0.6.0 — тактический 2D-файтинг Duck с 15 бойцами, девятью аренами и новым live-round runtime. Игрок до старта заполняет восемь тактических ячеек, выбирая в каждой Attack, Maneuver или Mobile Guard. Во время боя бойцы непрерывно работают ногами, меняют дистанцию, уклоняются, давят, отступают и подстраиваются под ситуацию.
+C++20/X11 host для DAK. Доступны Arcade Story на 22 аренах, локальный Versus, Training и Fighter Gallery.
 
-Канонический проект: projects/potreby/ в Ivan-VHS/DAK. Активный нативный исходник: projects/potreby/unpacked-source-v0.5.0/.
+## Состав
 
-## Боевой цикл 0.6.0
+- 15 выбираемых основных бойцов.
+- 15 дополнительных дизайнов сохранены в архивной галерее; в обычный select не попадают.
+- Тактическая подготовка из восьми ячеек: Attack, Maneuver или Mobile Guard.
+- Контекстно-адаптивный CPU, meter, фирменные приёмы, footwork, уклонение, mobile guard, контратаки, hitstop, slow motion, частицы и разрушение арены.
+- 22 арены, включая 13 дополнительных этапов Final Ray Zone.
+- Нативный рендерер пока не использует 64-кадровые SVG-атласы браузерной версии; для полноразмерного бойца остаётся нативный fallback.
 
-- 8 обязательных ячеек; 3 варианта действия на каждую.
-- Attack: атака с проверкой дальности, промахом вне радиуса, meter и фирменными приёмами.
-- Maneuver: сближение, отход, смена угла, уклонение от угрозы, окно контратаки и финт против близкой защиты.
-- Mobile Guard: защита с продолжающимся footwork, управлением дистанцией и meter.
-- Адаптивный CPU реагирует на повторные атаки, защиту, движение, дистанцию, скорость архетипа и состояние здоровья.
-- Непрерывный frame-loop движения, динамические позы, hitstop, slow motion, частицы, вспышки, shake и wall-splat.
+## Сборка
 
-## Ростер 0.6.0
+```sh
+cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel 2
+ctest --test-dir build/potreby --output-on-failure
+cmake --install build/potreby --prefix build/potreby-install
+```
 
-Все 15 бойцов и девять арен сохранены. Стабильные fighter IDs не меняются.
+Команды бинарника:
 
-| # | Боец | Архетип | Фирменный приём |
-|---:|---|---|---|
-| 1 | Иван (Ivan) | контр-боксёр / давление | Yellow Line |
-| 2 | Мора (Mora) | уклонение / контроль | Mora Shift |
-| 3 | Курт (Kurt) | технический / финты | Glass Break |
-| 4 | Вита (Vita) | броня / контр-защита | Blue Sentinel |
-| 5 | R-01 | тяжёлый / механический зонер | Iron Pulse |
-| 6 | Блоп (Blop) | сила / brawler | Gold Rush |
-| 7 | Тень (Shadow) | уклонение / засада | Void Step |
-| 8 | Скеч (Skech) | трюк / нарушение дистанции | Ink Trap |
-| 9 | Вера (Vera) | контр / Just Guard | Clean Answer |
-| 10 | Лея (Leia) | мобильность / смена угла | Sidewind |
-| 11 | Марта (Marta) | давление / комбо | Red Circuit |
-| 12 | Ника (Nika) | средняя дистанция / наказание промахов | Silent Edge |
-| 13 | Борис (Boris) | тяжёлый / выносливость | Last Sip |
-| 14 | Макс (Max) | rushdown / mix-up | Pink Mirage |
-| 15 | Щербатый (Shcherbaty / GAPJACK) | контр-вор / ловушка | Lost Fruit |
+```sh
+build/potreby/bin/potreby --help
+build/potreby/bin/potreby --version
+build/potreby/bin/potreby --asset-audit
+build/potreby/bin/potreby --self-test
+```
 
-## Честная граница runtime
+Зависимости: CMake 3.20+, C++20, X11 и libpng. Выходные файлы остаются вне source tree.
 
-Native C++20/X11 host реализует обновлённый восьмиячеечный live-round ruleset. Reaper сохраняет отдельную детерминированную симуляцию с логическим тиком 60 Hz и получил контекстный CPU/footwork. Versioned adapter, объединяющий эти два execution paths в одну authoritative simulation, пока не подключён. Общий DAK animation/render API уже существует, но его GPU backend, асинхронный streaming и полные fighter animation sheets ещё не квалифицированы.
+## Граница интеграции
 
-## Build and test
-
-    cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-    cmake --build build/potreby --parallel 2
-    ctest --test-dir build/potreby --output-on-failure
-    projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test
+Нативный C++20 host, браузерный JavaScript host и Reaper/C17 core — разные реализации симуляции. Единый versioned adapter ещё не подключён. Нативный host подтверждён только для Linux/X11; online PvP и другие платформы не заявляются. Аудиомодулей в сборке нет.

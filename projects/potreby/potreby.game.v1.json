@@ -1,210 +1,167 @@
 {
   "schema": "potreby.game.v1",
-  "version": 1,
+  "version": 2,
   "id": "potreby",
   "name": "Potreby",
-  "former_names": [
-    "Ponble",
-    "Pondl"
-  ],
-  "genre": "2d-tactical-fighting-game",
-  "product_status": "playable-recovered-compatibility-build; 0.5.0-alpha-upgrade-pending",
-  "documented_baseline": "0.5.0-alpha",
-  "source_provenance": {
-    "available_full_source": "Ponble 0.2.0 C++20/X11 source snapshot, recovered and included as a hash-pinned source archive",
-    "active_source_baseline": "Potreby 0.2.0-recovered",
-    "active_source_archive": "source/potreby-0.2.0-recovered.tar.gz",
-    "active_source_archive_sha256": "64f1760da65e6fa886112b922a2af0d9559691e6fa96113d183a537c6edf66fe",
-    "latest_documented_source": "0.5.0-alpha",
-    "latest_full_source_in_repository": false,
-    "build_status": "buildable-linux-x11; 0.5.0-alpha-source-restoration-pending"
-  },
+  "genre": "2d-fighting-game",
+  "product_status": "integrated-playable-hosts; production-release-blocked",
   "gameplay": {
     "modes": [
-      "arcade",
-      "story",
-      "local-versus",
+      "browser-versus-cpu",
+      "browser-local-versus",
+      "native-arcade-story",
+      "native-local-versus",
       "training",
       "fighter-gallery"
     ],
     "fighters": [
-      "Kaito",
-      "Akira",
-      "Valkor",
-      "Seira",
-      "Ren",
-      "Mira",
-      "Drago",
-      "Zero-9",
-      "Chronos",
-      "Kaguya",
-      "Iron Hans",
-      "Nyx",
-      "Aurelia",
-      "Vector-7",
-      "Ignis",
-      "Oracle"
+      "Ivan",
+      "Mora",
+      "Kurt",
+      "Vita",
+      "R-01",
+      "Blop",
+      "Shadow",
+      "Skech",
+      "Vera",
+      "Leia",
+      "Marta",
+      "Nika",
+      "Boris",
+      "Max",
+      "Shcherbaty"
     ],
-    "arenas": [
-      "Neon Tokyo",
-      "Kyoto Rooftops",
-      "Industrial Dock",
-      "Floating Temples",
-      "Roman Colosseum",
-      "Mars Wasteland",
-      "Forgotten Volcano",
-      "Helios Station",
-      "Time Fracture"
+    "playable_fighter_ids": [
+      "ivan",
+      "mora",
+      "kurt",
+      "vita",
+      "r01",
+      "blop",
+      "shadow",
+      "skech",
+      "vera",
+      "leya",
+      "marta",
+      "nika",
+      "boris",
+      "max",
+      "shcherbaty"
     ],
-    "day_night_palettes_per_arena": 2,
+    "reserve_fighter_ids": [
+      "kairo",
+      "suri",
+      "riff",
+      "brakka",
+      "masterro",
+      "vesper",
+      "riot",
+      "quill",
+      "renji",
+      "titan",
+      "zuri",
+      "voss",
+      "pip",
+      "sefu",
+      "raze"
+    ],
+    "browser_arenas": 9,
+    "native_arenas": 22,
+    "final_ray_zone_stages": 13,
+    "arsenal_techniques": 40,
+    "simulation_rate_hz": 60,
+    "match_slots": 2,
+    "plan_cells": 8,
     "planned_inputs": [
-      "P",
-      "K",
-      "G",
-      "F",
-      "D",
-      "R"
+      "Attack",
+      "Maneuver",
+      "Mobile Guard"
     ],
-    "raw_inputs_per_plan": 10,
-    "resolved_cells_per_plan": 8,
-    "stamina_start": 100,
-    "momentum_overdrive_threshold": 100,
-    "overdrive_damage_bonus_percent": 25,
-    "overdrive_priority_bonus": 1,
-    "momentum_after_overdrive": 35,
-    "perfect_guard_window_ms": 200,
-    "clash_damage_percent_each": 82,
-    "arena_hazard_cells": [
-      3,
-      6
-    ],
-    "replay_schema": "potreby.match.v2",
-    "active_code_baseline": {
-      "inputs": [
-        "P",
-        "K",
-        "G",
-        "F"
-      ],
-      "raw_inputs_per_plan": 10,
-      "resolved_cells_per_plan": 8,
-      "modes": [
-        "arcade",
-        "story",
-        "local-versus",
-        "training",
-        "fighter-gallery"
-      ],
-      "deterministic_resolver": true,
-      "stamina_momentum_overdrive": false,
-      "dodge_parry": false,
-      "perfect_guard": false,
-      "clash": false,
-      "arena_hazards": false
-    },
-    "documented_0_5_target_features": [
-      "Dodge",
-      "Parry",
-      "stamina",
-      "Momentum",
-      "Overdrive",
-      "Perfect Guard",
-      "Clash",
-      "arena hazards",
-      "replay v2",
-      "Inkbound visuals",
-      "gameplay audio pack"
+    "combat_features": [
+      "range-aware attacks",
+      "hitbox/hurtbox intersection",
+      "guard and blockstun",
+      "CPU adaptation",
+      "meter and signature moves",
+      "combo tracking",
+      "hitstop",
+      "round flow",
+      "arena hazards in native campaign"
     ]
   },
   "presentation": {
-    "active_code_baseline": "procedural 2D presentation from recovered source",
-    "documented_target": "Inkbound 0.4.1",
-    "hand_inked_fighters_restored": false,
-    "cel_shaded_fallback_restored": false,
-    "arenas_with_procedural_backgrounds": 9,
-    "game_type_remains_fighting_game": true,
-    "key_art": {
-      "file": "Arcade_Fighter_Final_Key_Art.png",
-      "type": "static-key-art",
-      "resolution": "1672x941",
-      "repository_status": "separate-delivery-artifact-not-copied-into-source-tree"
+    "browser_sprite_atlases": 15,
+    "frames_per_browser_fighter": 64,
+    "animation_clips": [
+      "idle",
+      "walk",
+      "punch",
+      "kick",
+      "guard",
+      "hit-reaction",
+      "signature-special"
+    ],
+    "native_portraits": 14,
+    "native_full_body_atlas_count": 0,
+    "native_fallback": "procedural character rendering",
+    "native_svg_animation_playback": "not connected"
+  },
+  "runtimes": {
+    "browser": {
+      "entrypoint": "apps/potreby/preview/playable-arena.html",
+      "implementation": "JavaScript independent 60 Hz simulation",
+      "offline_pwa": true
     },
-    "visual_modkit": {
-      "manifest": "assets/artwork/visual-modkit-release.v1.json",
-      "sheet_count": 90,
-      "concept_profiles": [
-        "boxer",
-        "nerd",
-        "sailor",
-        "cadet",
-        "robot",
-        "afro",
-        "glitch",
-        "batgirl"
-      ],
-      "asset_scope": "concept-art-and-production-guidance",
-      "sprite_atlases_included": false
+    "native": {
+      "entrypoint": "projects/potreby/unpacked-source-v0.5.0/source/main.cpp",
+      "implementation": "C++20/X11 tactical host",
+      "supported_target": "linux-x11"
     },
-    "custom_fighters": {
-      "target_ids": [
-        "ivan",
-        "mora"
-      ],
-      "recovered_0_2_0_status": "not-in-legacy-executable",
-      "implementation_gate": [
-        "individual-sprite-atlases",
-        "animation-frame-sequences",
-        "pivot-and-hitbox-metadata",
-        "move-and-frame-data",
-        "combat-integration",
-        "portraits-and-regression-tests"
-      ]
-    }
-  },
-  "audio": {
-    "owner": "Potreby process",
-    "scope": "game-only",
-    "active_runtime_audio": false,
-    "documented_legacy_mp3_count": 4,
-    "documented_additional_mp3_count": 6,
-    "documented_sfx_count": 41,
-    "asset_import_status": "metadata-only; audio binaries not included in recovered source baseline",
-    "planned_codec_policy": "preserve-original-mp3-and-pcm16-wav",
-    "audio_affects_combat_result": false
-  },
-  "runtime": {
-    "primary_language": "C++20",
-    "build_system": "CMake",
-    "linux_backend": "X11",
-    "supported_platforms": [
-      "linux-x11"
-    ],
-    "windows_backend": "not-included-in-recovered-source",
-    "macos_backend": "not-included-in-recovered-source"
-  },
-  "user_data": {
-    "legacy_paths": [
-      "$XDG_DATA_HOME/ponble",
-      "$HOME/.local/share/ponble",
-      "$HOME/.ponble",
-      "%APPDATA%/Ponble"
-    ],
-    "target_paths": [
-      "$XDG_DATA_HOME/potreby",
-      "$HOME/.local/share/potreby",
-      "%APPDATA%/Potreby"
-    ],
-    "migration_policy": "idempotent-copy-verify-preserve-source-no-overwrite"
+    "reaper_c17": {
+      "entrypoint": "projects/potreby/src/combat.c",
+      "implementation": "separate deterministic C17/Reaper combat core",
+      "authoritative_for_browser_or_native": false
+    },
+    "cross_host_authority": "not yet unified; versioned shared-state adapter remains a release gate"
   },
   "dak": {
     "workbench_id": "potreby",
-    "app_manifest": "duckos.app.v1.json",
-    "launcher_manifest": "../../catalogs/native-launchers.v1.json",
-    "executable_unix": "projects/potreby/release/bin/potreby",
-    "launch_transport": "QProcess",
-    "execution_policy": "user-initiated-package-contained-no-shell-no-elevation",
-    "current_state": "needs-build-until-package-binary-exists",
-    "runtime_boundary": "native-user-space-application",
-    "kernel_game_session_implemented": false
+    "app_manifest": "os/app.manifest.v1.json",
+    "mora_panel": "ecosystem/mora/app.js#potreby",
+    "browser_entrypoint": "apps/potreby/preview/playable-arena.html",
+    "native_process_launch": "not-connected"
+  },
+  "content_policy": {
+    "audio_modules": false,
+    "online_pvp": false,
+    "rollback_netcode": false,
+    "unapproved_roster_entries": false,
+    "reserve_entries_selectable": false
+  },
+  "release_readiness": {
+    "status": "blocked",
+    "completed_contracts": [
+      "15-fighter canonical roster",
+      "40-technique inheritance",
+      "15 browser SVG atlases",
+      "browser CPU/local-two-player host",
+      "22-stage native campaign source",
+      "Mora embedded entrypoint",
+      "native CMake release contract"
+    ],
+    "blocking_gates": [
+      "green CI evidence on the integration commit",
+      "one authoritative combat simulation shared by all hosts",
+      "native renderer integration for 64-frame atlases",
+      "visual screenshot regression",
+      "native controller/input QA and installed-package smoke test",
+      "gameplay balance and soak testing"
+    ],
+    "not_claimed": [
+      "online PvP",
+      "rollback netcode",
+      "Windows/macOS support",
+      "native playback of browser SVG atlases"
+    ]
   }
 }

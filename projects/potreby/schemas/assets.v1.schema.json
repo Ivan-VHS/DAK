@@ -1,41 +1,444 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/schemas/assets.v1.schema.json",
-  "title": "Potreby Asset Manifest v1",
+  "title": "Potreby Fifteen-Fighter 64-Frame Animation Atlas Manifest v2",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "version", "grid", "sprites", "palettes"],
+  "required": [
+    "schema",
+    "version",
+    "grid",
+    "sprites",
+    "palettes",
+    "animation_contract"
+  ],
   "properties": {
-    "schema": {"const": "potreby.asset-manifest.v1"},
-    "version": {"const": 1},
+    "schema": {
+      "const": "potreby.asset-manifest.v1"
+    },
+    "version": {
+      "const": 1
+    },
     "grid": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["unit", "atlas_padding_min_px", "atlas_padding_max_px", "pivot", "palette_colors_min", "palette_colors_max"],
+      "required": [
+        "unit",
+        "atlas_padding_min_px",
+        "atlas_padding_max_px",
+        "pivot",
+        "palette_colors_min",
+        "palette_colors_max",
+        "columns",
+        "rows",
+        "frame_count"
+      ],
       "properties": {
-        "unit": {"const": "px"},
-        "atlas_padding_min_px": {"const": 2},
-        "atlas_padding_max_px": {"const": 4},
-        "pivot": {"const": "feet_center"},
-        "palette_colors_min": {"const": 16},
-        "palette_colors_max": {"const": 32}
+        "unit": {
+          "const": "px"
+        },
+        "atlas_padding_min_px": {
+          "const": 2
+        },
+        "atlas_padding_max_px": {
+          "const": 4
+        },
+        "pivot": {
+          "const": "feet_center"
+        },
+        "palette_colors_min": {
+          "const": 16
+        },
+        "palette_colors_max": {
+          "const": 32
+        },
+        "columns": {
+          "const": 8
+        },
+        "rows": {
+          "const": 8
+        },
+        "frame_count": {
+          "const": 64
+        }
       }
     },
     "sprites": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 15,
+      "maxItems": 15,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "fighter_id", "status"],
+        "required": [
+          "key",
+          "fighter_id",
+          "status",
+          "atlas",
+          "format",
+          "frame",
+          "animations",
+          "animation_style",
+          "palette",
+          "silhouette_note",
+          "signature_name",
+          "expanded"
+        ],
         "properties": {
-          "key": {"type": "string", "pattern": "^potreby\\.(ivan|mora)\\.body$"},
-          "fighter_id": {"enum": ["ivan", "mora"]},
-          "status": {"enum": ["awaiting_source_art", "ready"]}
+          "key": {
+            "type": "string",
+            "pattern": "^potreby\\.[a-z0-9]+\\.body$"
+          },
+          "fighter_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+$"
+          },
+          "status": {
+            "const": "ready"
+          },
+          "atlas": {
+            "type": "string",
+            "pattern": "^fighters/[a-z0-9]+\\.svg$"
+          },
+          "format": {
+            "const": "svg"
+          },
+          "frame": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "width_px",
+              "height_px",
+              "columns",
+              "rows",
+              "frame_count",
+              "pivot_x_px",
+              "pivot_y_px"
+            ],
+            "properties": {
+              "width_px": {
+                "const": 64
+              },
+              "height_px": {
+                "const": 64
+              },
+              "columns": {
+                "const": 8
+              },
+              "rows": {
+                "const": 8
+              },
+              "frame_count": {
+                "const": 64
+              },
+              "pivot_x_px": {
+                "const": 32
+              },
+              "pivot_y_px": {
+                "type": "integer",
+                "minimum": 48,
+                "maximum": 64
+              }
+            }
+          },
+          "animations": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "idle",
+              "walk",
+              "punch",
+              "kick",
+              "guard",
+              "hit",
+              "special"
+            ],
+            "properties": {
+              "idle": {
+                "$ref": "#/$defs/clip8"
+              },
+              "walk": {
+                "$ref": "#/$defs/clip8"
+              },
+              "punch": {
+                "$ref": "#/$defs/clip12"
+              },
+              "kick": {
+                "$ref": "#/$defs/clip12"
+              },
+              "guard": {
+                "$ref": "#/$defs/clip8"
+              },
+              "hit": {
+                "$ref": "#/$defs/clip8"
+              },
+              "special": {
+                "$ref": "#/$defs/clip8"
+              }
+            }
+          },
+          "animation_style": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "punch",
+              "kick",
+              "guard",
+              "locomotion",
+              "hit_reaction",
+              "special"
+            ],
+            "properties": {
+              "punch": {
+                "type": "string",
+                "minLength": 2
+              },
+              "kick": {
+                "type": "string",
+                "minLength": 2
+              },
+              "guard": {
+                "type": "string",
+                "minLength": 2
+              },
+              "locomotion": {
+                "type": "string",
+                "minLength": 2
+              },
+              "hit_reaction": {
+                "type": "string",
+                "minLength": 2
+              },
+              "special": {
+                "type": "string",
+                "minLength": 2
+              }
+            }
+          },
+          "palette": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "body",
+              "accent",
+              "trim",
+              "hair",
+              "skin"
+            ],
+            "properties": {
+              "body": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "trim": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "hair": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "skin": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            }
+          },
+          "silhouette_note": {
+            "type": "string",
+            "minLength": 10
+          },
+          "signature_name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "expanded": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "previous_frames",
+              "new_frames",
+              "multiplier",
+              "unique_clip_count"
+            ],
+            "properties": {
+              "previous_frames": {
+                "const": 16
+              },
+              "new_frames": {
+                "const": 64
+              },
+              "multiplier": {
+                "const": 4
+              },
+              "unique_clip_count": {
+                "const": 7
+              }
+            }
+          }
         }
       }
     },
-    "palettes": {"type": "array", "maxItems": 32}
+    "palettes": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": [
+          "fighter_id",
+          "colors"
+        ],
+        "properties": {
+          "fighter_id": {
+            "type": "string"
+          },
+          "colors": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "animation_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames_per_fighter",
+        "previous_frames_per_fighter",
+        "multiplier",
+        "clips",
+        "total_frames",
+        "simulation_hz"
+      ],
+      "properties": {
+        "frames_per_fighter": {
+          "const": 64
+        },
+        "previous_frames_per_fighter": {
+          "const": 16
+        },
+        "multiplier": {
+          "const": 4
+        },
+        "total_frames": {
+          "const": 960
+        },
+        "simulation_hz": {
+          "const": 60
+        },
+        "clips": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "idle",
+            "walk",
+            "punch",
+            "kick",
+            "guard",
+            "hit",
+            "special"
+          ],
+          "properties": {
+            "idle": {
+              "const": 8
+            },
+            "walk": {
+              "const": 8
+            },
+            "punch": {
+              "const": 12
+            },
+            "kick": {
+              "const": 12
+            },
+            "guard": {
+              "const": 8
+            },
+            "hit": {
+              "const": 8
+            },
+            "special": {
+              "const": 8
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "clip8": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames",
+        "ticks",
+        "loop"
+      ],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        },
+        "ticks": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "loop": {
+          "type": "boolean"
+        }
+      }
+    },
+    "clip12": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames",
+        "ticks",
+        "loop"
+      ],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        },
+        "ticks": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "loop": {
+          "type": "boolean"
+        }
+      }
+    }
   }
 }

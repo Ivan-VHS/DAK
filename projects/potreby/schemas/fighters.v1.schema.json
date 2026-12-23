@@ -1,83 +1,376 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/schemas/fighters.v1.schema.json",
-  "title": "Potreby Fighter Roster v1",
+  "title": "Potreby Fifteen-Fighter Unified Roster v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "version", "match_profile", "fighters"],
+  "required": [
+    "schema",
+    "version",
+    "match_profile",
+    "roster_policy",
+    "fighters"
+  ],
   "properties": {
-    "schema": {"const": "potreby.fighter-roster.v1"},
-    "version": {"const": 1},
+    "schema": {
+      "const": "potreby.fighter-roster.v1"
+    },
+    "version": {
+      "const": 1
+    },
     "match_profile": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["frame_rate_hz", "input_buffer_capacity", "input_buffer_window_frames", "rounds_to_win", "round_seconds", "chip_damage_can_ko", "combo_proration_percent_per_hit", "minimum_combo_damage_percent"],
+      "required": [
+        "frame_rate_hz",
+        "input_buffer_capacity",
+        "input_buffer_window_frames",
+        "rounds_to_win",
+        "round_seconds",
+        "chip_damage_can_ko",
+        "combo_proration_percent_per_hit",
+        "minimum_combo_damage_percent"
+      ],
       "properties": {
-        "frame_rate_hz": {"const": 60},
-        "input_buffer_capacity": {"const": 16},
-        "input_buffer_window_frames": {"const": 12},
-        "rounds_to_win": {"const": 2},
-        "round_seconds": {"type": "integer", "minimum": 1, "maximum": 999},
-        "chip_damage_can_ko": {"const": false},
-        "combo_proration_percent_per_hit": {"type": "integer", "minimum": 1, "maximum": 50},
-        "minimum_combo_damage_percent": {"type": "integer", "minimum": 1, "maximum": 100}
+        "frame_rate_hz": {
+          "const": 60
+        },
+        "input_buffer_capacity": {
+          "const": 16
+        },
+        "input_buffer_window_frames": {
+          "const": 12
+        },
+        "rounds_to_win": {
+          "const": 2
+        },
+        "round_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "chip_damage_can_ko": {
+          "const": false
+        },
+        "combo_proration_percent_per_hit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "minimum_combo_damage_percent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
       }
     },
     "fighters": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "items": {"$ref": "#/$defs/fighter"}
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "$ref": "#/$defs/fighter"
+      }
+    },
+    "roster_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playable_fighter_count",
+        "source_profile_count",
+        "technique_inheritance",
+        "separate_source_slots",
+        "pair_combinations",
+        "selectable_ids"
+      ],
+      "properties": {
+        "playable_fighter_count": {
+          "const": 15
+        },
+        "source_profile_count": {
+          "const": 40
+        },
+        "technique_inheritance": {
+          "const": "every-fighter-receives-all-40"
+        },
+        "separate_source_slots": {
+          "const": false
+        },
+        "pair_combinations": {
+          "const": false
+        },
+        "selectable_ids": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "$defs": {
     "rect": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["x", "y", "width", "height"],
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
       "properties": {
-        "x": {"type": "integer", "minimum": -256, "maximum": 256},
-        "y": {"type": "integer", "minimum": -256, "maximum": 64},
-        "width": {"type": "integer", "minimum": 1, "maximum": 512},
-        "height": {"type": "integer", "minimum": 1, "maximum": 512}
+        "x": {
+          "type": "integer",
+          "minimum": -256,
+          "maximum": 256
+        },
+        "y": {
+          "type": "integer",
+          "minimum": -256,
+          "maximum": 64
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        }
       }
     },
     "move": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "startup_frames", "active_frames", "recovery_frames", "damage", "hitstun_frames", "blockstun_frames", "hitstop_frames", "chip_percent", "pushback_px", "hitbox"],
+      "required": [
+        "kind",
+        "startup_frames",
+        "active_frames",
+        "recovery_frames",
+        "damage",
+        "hitstun_frames",
+        "blockstun_frames",
+        "hitstop_frames",
+        "chip_percent",
+        "pushback_px",
+        "hitbox"
+      ],
       "properties": {
-        "kind": {"enum": ["light", "heavy", "special"]},
-        "startup_frames": {"type": "integer", "minimum": 1, "maximum": 120},
-        "active_frames": {"type": "integer", "minimum": 1, "maximum": 60},
-        "recovery_frames": {"type": "integer", "minimum": 1, "maximum": 180},
-        "damage": {"type": "integer", "minimum": 1, "maximum": 1000},
-        "hitstun_frames": {"type": "integer", "minimum": 1, "maximum": 600},
-        "blockstun_frames": {"type": "integer", "minimum": 1, "maximum": 600},
-        "hitstop_frames": {"type": "integer", "minimum": 0, "maximum": 30},
-        "chip_percent": {"type": "integer", "minimum": 0, "maximum": 100},
-        "pushback_px": {"type": "integer", "minimum": 0, "maximum": 128},
-        "hitbox": {"$ref": "#/$defs/rect"}
+        "kind": {
+          "enum": [
+            "light",
+            "heavy",
+            "special"
+          ]
+        },
+        "startup_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "active_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "recovery_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 180
+        },
+        "damage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "hitstun_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "blockstun_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "hitstop_frames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "chip_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pushback_px": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "hitbox": {
+          "$ref": "#/$defs/rect"
+        }
       }
     },
     "fighter": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "max_health", "walk_speed_px_per_frame", "accent_argb", "sprite_key", "hurtbox", "pushbox", "moves"],
+      "required": [
+        "id",
+        "fighter_id",
+        "name",
+        "alias",
+        "archetype",
+        "max_health",
+        "walk_speed_px_per_frame",
+        "accent_argb",
+        "sprite_key",
+        "signature_name",
+        "signature_input",
+        "signature_priority",
+        "desperation_input",
+        "passive_summary",
+        "counterplay",
+        "specialization_tags",
+        "technique_inheritance",
+        "moves"
+      ],
       "properties": {
-        "id": {"enum": ["ivan", "mora"]},
-        "name": {"enum": ["Ivan", "Mora"]},
-        "max_health": {"type": "integer", "minimum": 1, "maximum": 10000},
-        "walk_speed_px_per_frame": {"type": "integer", "minimum": 1, "maximum": 32},
-        "accent_argb": {"type": "string", "pattern": "^[0-9A-Fa-f]{8}$"},
-        "sprite_key": {"type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-z0-9.]+$"},
-        "hurtbox": {"$ref": "#/$defs/rect"},
-        "pushbox": {"$ref": "#/$defs/rect"},
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "max_health": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "walk_speed_px_per_frame": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "accent_argb": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{8}$"
+        },
+        "sprite_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96,
+          "pattern": "^[a-z0-9.]+$"
+        },
+        "hurtbox": {
+          "$ref": "#/$defs/rect"
+        },
+        "pushbox": {
+          "$ref": "#/$defs/rect"
+        },
         "moves": {
           "type": "array",
           "minItems": 3,
           "maxItems": 3,
-          "items": {"$ref": "#/$defs/move"}
+          "items": {
+            "$ref": "#/$defs/move"
+          }
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "archetype": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "signature_input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "signature_priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "desperation_input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "passive_summary": {
+          "type": "string",
+          "minLength": 20
+        },
+        "counterplay": {
+          "type": "string",
+          "minLength": 20
+        },
+        "specialization_tags": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "technique_inheritance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_profile_count",
+            "coverage",
+            "techniques"
+          ],
+          "properties": {
+            "source_profile_count": {
+              "const": 40
+            },
+            "coverage": {
+              "const": "all-40"
+            },
+            "techniques": {
+              "type": "array",
+              "minItems": 40,
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "technique_id",
+                  "mastery"
+                ],
+                "properties": {
+                  "technique_id": {
+                    "type": "string"
+                  },
+                  "mastery": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

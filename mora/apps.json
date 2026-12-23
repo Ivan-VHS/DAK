@@ -47,8 +47,10 @@
       "name": "Potreby",
       "category": "games",
       "panel": "ecosystem/mora/app.js#potreby",
-      "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "execution_surface": "embedded-game",
+      "native_process_launch": "not-connected",
+      "browser_entrypoint": "apps/potreby/preview/playable-arena.html",
+      "native_entrypoint": "projects/potreby/unpacked-source-v0.5.0"
     },
     {
       "id": "unify",

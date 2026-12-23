@@ -1,39 +1,36 @@
-# Potreby
+# Potreby — файтинг DAK
 
-Potreby is the DAK fighting-game package. This increment adds the 100-rule visual standard and a validation layer built around Reaper policy and a native DAK C17 contract.
+Potreby собирает два игровых host под одним продуктом.
 
-## Included
+## Игровой режим в Mora
 
-- The complete 100-rule source standard in `visual/standard.v1.ru.md`.
-- A machine-readable baseline in `visual/profile.v1.json`: 480×270 logical canvas, integer 3× scale, 24-color fighter palette budget, 800‰ background saturation, 60 Hz logic, one key light, and a readable HUD profile.
-- A roster containing only Ivan and Mora, redesigned as fully nonhuman entities. Public screenshots show callsigns only (`AXIS-7`, `LOOM-3`); internal roster names are not rendered.
-- Ivan is **Obelisk Drift**: five asymmetric basalt/ceramic plates orbit an empty offset axis; no head, face, limbs or torso.
-- Mora is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
-- Original geometric SVG source art is included in `art/`; `art/lineup.v1.svg` shows the two silhouettes. These are abstract vector creature sources, not yet rasterized sprite atlases.
-- Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
-- Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
-- A native C17 validator for the measured numeric render profile, with regression coverage.
-- CI checks for Reaper's reference runtime and VM, JSON profile data and native C17 tests.
+Запуск из окна Mora открывает `preview/playable-arena.html`:
+- 15 выбираемых бойцов с 15 индивидуальными SVG-анимационными атласами;
+- 40 общих техник с индивидуальными mastery;
+- CPU и локальный режим на двух игроков;
+- девять арен, hitboxes/hurtboxes, раунды, специальные приёмы, meter, pause/restart;
+- клавиатурное и сенсорное управление, офлайн-кэширование PWA.
 
-## Verification
+Запуск из корня репозитория:
 
 ```sh
-cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target dak_game_visual_contract_tests --parallel
-ctest --test-dir build --output-on-failure -R dak-game-visual-contract
+python3 -m http.server 8000
 ```
 
-With the pinned Reaper checkout initialized:
+Откройте `http://localhost:8000/apps/potreby/preview/playable-arena.html` или запустите Potreby через Mora.
 
-```sh
-PYTHONPATH=projects/reaper python -m reaper --check policy/specs/gaming/potreby_visual_standard.rpr
-PYTHONPATH=projects/reaper python -m reaper --check policy/tests/potreby_visual_standard_v1.rpr
-PYTHONPATH=projects/reaper python -m reaper policy/tests/potreby_visual_standard_v1.rpr
-PYTHONPATH=projects/reaper python -m reaper --engine vm policy/tests/potreby_visual_standard_v1.rpr
-```
+## Нативная тактическая кампания
 
-Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
+Источник: `projects/potreby/unpacked-source-v0.5.0/`. Здесь 15 выбираемых бойцов, 15 архивных концептов, 22 арены, Arcade Story, локальный Versus, Training и Gallery.
 
-## Delivery boundary
+Сборка и тесты описаны в `projects/potreby/unpacked-source-v0.5.0/README.md`.
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create raster sprite atlases, arenas, animation frames, a HUD renderer, hitboxes, move data or a playable match. The two original vector creature sources are present, but the renderer and atlas pipeline are still not integrated. Pixel-level checks, atlas import/build, golden frames, visual diffs and real-match qualification remain later stages.
+## Содержимое проекта
+
+- `projects/potreby/data/fighters.v1.json` — основной ростер и move data.
+- `projects/potreby/data/arsenal.v1.json` — 40 техник.
+- `projects/potreby/assets/fighters/` — 15 SVG-анимационных атласов.
+- `projects/potreby/data/final-ray-zone.v1.json` и `arena-campaign.v1.json` — расширение нативной кампании.
+- `potreby-sw.js` — офлайн-кэш игрового интерфейса.
+
+Аудиомодулей и сетевого PvP в этой интеграции нет. Браузерный, нативный и Reaper/C17 combat loops пока не используют общий authoritative simulation; эта граница задокументирована в `projects/potreby/docs/status.md`.
