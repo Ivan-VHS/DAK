@@ -8,6 +8,7 @@ const host = JSON.parse(read("./contracts/installer-host.v1.json"));
 const manifest = JSON.parse(read("./manifest.webmanifest"));
 const html = read("./index.html");
 const app = read("./app.js");
+const nativeUi = read("../android/app/src/main/java/org/ivanvhs/dakanthem/AnthemInstallerCenter.kt");
 
 test("device-port catalogue fails closed until qualified hardware exists", () => {
   assert.equal(ports.contract, "dak-anthem.device-ports.v1");
@@ -28,7 +29,7 @@ test("native host contract separates read, verification and destructive capabili
   assert.equal(host.rules.no_generic_fastboot_or_adb_shell, true);
 });
 
-test("standalone manifest and all visible setup screens are present", () => {
+test("standalone launcher includes both DAK systems and the fallback choices", () => {
   assert.equal(manifest.name, "DAK ANTHEM Install Center");
   assert.equal(manifest.display, "standalone");
   for (const page of ["overview", "device", "systems", "recovery"]) {
@@ -37,14 +38,23 @@ test("standalone manifest and all visible setup screens are present", () => {
   for (const field of ["manufacturer", "model", "codename", "soc", "firmware"]) {
     assert.match(html, new RegExp('id="' + field + '"'));
   }
-  for (const os of ["dak", "android", "recovery"]) {
+  for (const os of ["dak", "anthem", "android", "recovery"]) {
     assert.match(html, new RegExp('data-os="' + os + '"'));
   }
+  assert.match(html, /DAK ANTHEM/);
+  assert.match(html, /data-go="systems"/);
 });
 
-test("installer UI never enables writes without a future native implementation", () => {
+test("browser installer is permanently fail-closed", () => {
   assert.match(app, /const canWrite = false/);
-  assert.ok(app.includes('$("#install-button").disabled = true'));
+  assert.match(app, /\$\("#install-button"\)\.disabled = !canWrite/);
   assert.match(app, /DAKAnthemInstallerHost/);
   assert.doesNotMatch(app, /fastboot|flashall|reboot-bootloader/i);
+});
+
+test("native mobile selector presents both systems without writing firmware", () => {
+  assert.match(nativeUi, /title = "DAK"/);
+  assert.match(nativeUi, /title = "DAK ANTHEM"/);
+  assert.match(nativeUi, /NATIVE BOOT MANAGER OFFLINE/);
+  assert.doesNotMatch(nativeUi, /fastboot|flashall|reboot-bootloader/i);
 });
