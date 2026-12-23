@@ -186,6 +186,7 @@ add_custom_target(potreby-package
         -DPROJECT_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/project.json
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
+        -DASSET_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/assets.v1.schema.json
         -DLIBRARY_INDEX=${CMAKE_CURRENT_SOURCE_DIR}/assets/production-library-index.v1.json
         -DLIBRARY_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/production-library-manifest.v1.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
@@ -219,7 +220,8 @@ install(FILES assets/assets.v1.json assets/production-library-index.v1.json
 install(FILES data/fighters.v1.json data/arenas.v1.json data/procedural-rounds.v1.json
     data/procedural-rounds.v1.schema.json data/audio.v1.json data/hope-you-rise-adapter.v1.json
     DESTINATION share/potreby/data)
-install(FILES schemas/hope-you-rise-adapter.v1.schema.json DESTINATION share/potreby/schemas)
+install(FILES schemas/assets.v1.schema.json schemas/hope-you-rise-adapter.v1.schema.json
+    DESTINATION share/potreby/schemas)
 install(FILES assets/audio/voice-bank.v1.json DESTINATION share/potreby/assets/audio)
 install(FILES assets/fighters/fighters_atlas.png assets/fighters/fighter-art-index.json
     DESTINATION share/potreby/assets/fighters)
