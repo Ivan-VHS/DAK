@@ -53,6 +53,22 @@ const apps=[
 {id:"dviz",name:"DVIZ",glyph:"↯",tone:"olive",tag:"CITY CULTURE",desc:"A lightweight culture of city participation: community invitations, meetups, performances and AR-oriented play."}
 ];
 
+const arrivalModules=[
+{id:"staydesk",name:"StayDesk",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Manage local property records."},
+{id:"bookingflow",name:"BookingFlow",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Create and review manual reservations."},
+{id:"guestpass",name:"GuestPass",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Register guests and record house-rule acknowledgement."},
+{id:"idreview",name:"IDReview",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Track a host's manual identity review without collecting document data."},
+{id:"houserules",name:"HouseRules",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Maintain property instructions."},
+{id:"feedesk",name:"FeeDesk",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Calculate a configurable stay-fee estimate."},
+{id:"keydesk",name:"KeyDesk",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Track physical key handoff; no secret codes stored."},
+{id:"guestinbox",name:"GuestInbox",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Keep local guest notes and draft context."},
+{id:"localguide",name:"LocalGuide",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Share property guidance and optional DVIZ city activities."},
+{id:"checkout",name:"CheckOut",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Close a stay and create turnover work."},
+{id:"turnover",name:"Turnover",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Track housekeeping and room-ready tasks."},
+{id:"channelbridge",name:"ChannelBridge",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Review provider connection states."},
+{id:"insights",name:"Insights",glyph:"▦",tone:"red",tag:"ARRIVAL",desc:"Review counts derived from local records."}
+];
+apps.push(...arrivalModules);
 const qs=s=>document.querySelector(s),qsa=s=>[...document.querySelectorAll(s)];
 let toggles={wifi:true,bluetooth:false,cellular:true,privacy:true,performance:false,security:true};let toastTimer;
 function toast(t){qs("#toast").textContent=t;qs("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>qs("#toast").classList.remove("show"),2000)}
@@ -62,7 +78,7 @@ function drawApps(){qs("#homeapps").innerHTML=apps.slice(0,10).map(tile).join(""
 function page(id){qsa(".page").forEach(p=>p.classList.toggle("hidden",p.id!==id));qsa("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));}
 function openApp(id){
  const a=apps.find(x=>x.id===id);if(!a)return;page("view");
- if(id==="arrival"&&window.DAKArrivalSuite){qs("#viewcontent").replaceChildren();window.DAKArrivalSuite.mount(qs("#viewcontent"),{toast});return}
+ if((id==="arrival"||["staydesk","bookingflow","guestpass","idreview","houserules","feedesk","keydesk","guestinbox","localguide","checkout","turnover","channelbridge","insights"].includes(id))&&window.DAKArrivalSuite){qs("#viewcontent").replaceChildren();window.DAKArrivalSuite.mount(qs("#viewcontent"),{toast,initialModule:id==="arrival"?"home":id});return}
  if(id==="dviz"&&window.DAKDVIZ){qs("#viewcontent").replaceChildren();window.DAKDVIZ.mount(qs("#viewcontent"),{toast});return}
  let body='<div class="meta">'+a.tag+' / DAK ANTHEM</div><h1>'+a.name+'<span style="color:var(--red)">/</span></h1><p>'+a.desc+'</p>';
  if(a.id==="command")body+='<div class="data-card"><h3>COMMAND / PROVIDER STATUS</h3><div class="data-line"><span>Session</span><span>LOCAL PREVIEW</span></div><div class="data-line"><span>CPU / RAM</span><span>UNAVAILABLE</span></div><div class="data-line"><span>Storage / Battery</span><span>UNAVAILABLE</span></div><div class="data-line"><span>Native service</span><span>NOT CONNECTED</span></div></div>';
