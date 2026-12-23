@@ -61,7 +61,7 @@ The operating system's only product name is **Duck**. The GitHub repository slug
      x86_64 boot     native contracts   host surfaces
           |              |            /      |      \\
           v              v           v       v       v
-      early kernel   tested C APIs  MORA   browser   mobile PWA
+      early kernel   tested C APIs  Mora   browser   mobile PWA
                                       desktop shell
 ~~~
 
@@ -157,7 +157,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
-- [MORA desktop](docs/DAK_DESKTOP.md)
+- [Mora desktop](docs/DAK_DESKTOP.md)
 - [Native desktop qualification](docs/NATIVE_DESKTOP_QUALIFICATION.md) — real windows, Per-Monitor-V2 DPI and multi-monitor checks.
 - [Mobile shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
