@@ -34,6 +34,10 @@ PYTHONPATH=. python -m dak.deploy.cli verify ./DAK.iso --sha256 <64-hex-digest>
 
 ## Product and target IDs
 
+### DAK Anthem readiness
+
+`dak-anthem` is registered as a product ID so both product lines can share the same release and verification contract. The current repository snapshot does not yet provide a separately qualified DAK Anthem image or signed release asset. Product registration is not evidence that a downloadable build exists.
+
 Products: `dak`, `dak-anthem`.
 
 Target IDs are explicit and stable. The current catalog marks x86_64 UEFI as experimental, generic ARM64 and Android ARM64 as adapter-pending, and iOS as blocked. A target becomes `verified` only after a reproducible image, signed manifest, hardware-specific boot adapter, recovery path and independent test evidence are published.
