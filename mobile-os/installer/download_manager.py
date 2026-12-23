@@ -15,10 +15,10 @@ import os
 import re
 import sys
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 API_URL = "https://api.github.com/repos/Ivan-VHS/DAK/releases?per_page=100"
@@ -72,14 +72,18 @@ def _read_limited(response: Any, maximum: int) -> bytes:
 
 
 def _allowed_asset_url(raw_url: str) -> bool:
-    parsed = urlparse(raw_url)
+    try:
+        parsed = urlparse(raw_url)
+        port_is_safe = parsed.port in (None, 443)
+    except ValueError:
+        return False
     expected_prefix = f"/{OWNER}/{REPOSITORY}/releases/download/"
     return (
         parsed.scheme == "https"
         and parsed.hostname == "github.com"
         and parsed.username is None
         and parsed.password is None
-        and parsed.port in (None, 443)
+        and port_is_safe
         and parsed.path.startswith(expected_prefix)
     )
 
@@ -223,9 +227,16 @@ def download_asset(
         with _open_request(request, timeout=90) as response:
             final_url = response.geturl() if hasattr(response, "geturl") else asset.download_url
             final_host = urlparse(final_url).hostname
+            try:
+                final_url_parts = urlparse(final_url)
+                final_port_is_safe = final_url_parts.port in (None, 443)
+            except ValueError:
+                final_port_is_safe = False
+                final_url_parts = urlparse("https://invalid.invalid")
             if (
-                urlparse(final_url).scheme != "https"
+                final_url_parts.scheme != "https"
                 or final_host not in ALLOWED_REDIRECT_HOSTS
+                or not final_port_is_safe
             ):
                 raise DownloadError("Download redirected outside approved GitHub hosts")
 
@@ -256,10 +267,13 @@ def download_asset(
             )
         if digest.hexdigest() != asset.sha256:
             raise DownloadError("Downloaded SHA-256 does not match GitHub release metadata")
-        if final_path.exists() and not overwrite:
-            raise DownloadError(f"Destination appeared during download: {final_path}")
-
-        os.replace(temporary_path, final_path)
+        if overwrite:
+            os.replace(temporary_path, final_path)
+        else:
+            # link() is atomic and fails rather than replacing a concurrently
+            # created destination on the same filesystem.
+            os.link(temporary_path, final_path)
+            os.unlink(temporary_path)
         temporary_path = None
         return final_path
     except DownloadError:
