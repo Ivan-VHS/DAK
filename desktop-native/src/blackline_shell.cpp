@@ -135,7 +135,7 @@ void BlacklineShellWindow::buildUi()
     auto *power = makeAction(QStringLiteral("ЗАВЕРШИТЬ ОБОЛОЧКУ"), sidebar);
     connect(power, &QPushButton::clicked, this, [this] {
         const auto answer = QMessageBox::question(this, QStringLiteral("DUCK BLACKLINE"),
-            QStringLiteral("Закрыть только окно нативной оболочки DAK? Системное питание компьютера не будет изменено."),
+            QStringLiteral("Закрыть только окно нативной оболочки Duck? Системное питание компьютера не будет изменено."),
             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
         if (answer == QMessageBox::Yes) close();
     });
