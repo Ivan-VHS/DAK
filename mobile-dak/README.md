@@ -1,6 +1,6 @@
 # DAK ANTHEM
 
-DAK ANTHEM is DAK's touch-first mobile application shell with two delivery surfaces: an installable dependency-free PWA and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork.
+DAK ANTHEM is DAK's touch-first mobile application shell with two delivery surfaces: an installable dependency-free PWA and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork. On iPhone and iPad, the current delivery is an installable Safari web app; a native iOS binary is a separate future release.
 
 ## Run the PWA
 
@@ -13,6 +13,10 @@ python -m http.server 8000
 Open `http://<your-host>:8000/mobile-dak/`; HTTPS or localhost is required for service-worker installation. Use the browser's **Add to Home Screen** action to install it.
 
 The generated catalogue contains 33 first-party Mora application entries, nine peer-repository workbenches, internal DAK projects (including Potreby and Entropy Relay) and DAK platform surfaces. It is a discovery and informational surface: browser JavaScript cannot call Android JNI libraries or launch host processes.
+
+## Install on iPhone and iPad
+
+Open [`install.html`](install.html) in Safari over HTTPS, tap Share → **Add to Home Screen**, enable **Open as Web App**, then tap Add. DAK ANTHEM opens in its own window and uses the service-worker shell cache after its first successful load. The installer detects Safari and standalone launch mode; it does not attempt a private install API or download a fabricated IPA. Full steps and platform boundaries: [`ios/INSTALLATION.md`](ios/INSTALLATION.md). Apple's current instructions: [Turn a website into an app in Safari on iPhone](https://support.apple.com/guide/iphone/iphea86e5236).
 
 ## Native Android companion
 
