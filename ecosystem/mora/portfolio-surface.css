@@ -1,0 +1,93 @@
+
+/* Mora desktop — complete working-screen visual adapter. */
+:root {
+  --mora-page:#080808;
+  --mora-surface:#111111;
+  --mora-elevated:#1d1d1d;
+  --mora-text:#f7f7f3;
+  --mora-secondary:#d1d1cc;
+  --mora-muted:#a1a19b;
+  --mora-brand:#ffe600;
+  --mora-brand-hover:#fff27a;
+  --mora-border:#343434;
+  --mora-selection:#3b3000;
+  --mora-danger:#f08b8b;
+  --mora-success:#7dd3a7;
+  --mora-warning:#ffe600;
+  --line:rgba(255,255,255,.13);
+  --panel:#111111;
+}
+.desktop { background:#080808; color:#f7f7f3; }
+.wallpaper { background:radial-gradient(ellipse at 73% 10%,rgba(255,230,0,.07),transparent 38%),linear-gradient(145deg,#080808,#111 62%,#080808); }
+.wallpaper svg { filter:grayscale(1) brightness(.34) contrast(1.08); opacity:.62; }
+.wallpaper::after { background:linear-gradient(90deg,rgba(5,5,5,.72),rgba(5,5,5,.22) 55%,rgba(5,5,5,.66)); }
+.statusbar { color:#ddd; background:rgba(8,8,8,.94); border-bottom-color:#303030; }
+.brand-mark { color:#080808; background:#ffe600; box-shadow:none; }
+.system-status { color:#d5d5d0; }
+.status-dot { background:#7dd3a7; box-shadow:0 0 8px rgba(125,211,167,.35); }
+.eyebrow { color:#ffe600; }
+.hero-clock { color:#fff; text-shadow:none; }
+.hero-date { color:#d4d4cf; }
+.welcome-note { color:#b8b8b2; }
+.app-tile,.widget-card {
+  color:#f7f7f3;
+  background:linear-gradient(145deg,rgba(28,28,28,.97),rgba(13,13,13,.98));
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:15px;
+  box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter:none;
+}
+.app-tile:hover,.widget-card:hover { border-color:rgba(255,230,0,.42); background:linear-gradient(145deg,#202020,#111); }
+.app-icon,.widget-icon { color:#ffe600; }
+.app-name,.widget-title { color:#fff; }
+.app-subtitle,.widget-caption,.widget-foot { color:#a8a8a2; }
+.blade-dialog,.blade-dialog-card {
+  color:#f7f7f3;
+  background:linear-gradient(145deg,#191919,#0b0b0b);
+  border:1px solid rgba(255,230,0,.22);
+  border-radius:18px;
+  box-shadow:0 28px 90px rgba(0,0,0,.66);
+}
+.blade-dialog-head { border-bottom:1px solid #343434; }
+.blade-dialog-close,.blade-dialog-secondary { color:#eee; background:#181818; border:1px solid #454545; border-radius:9px; }
+.blade-dialog-primary { color:#080808; background:#ffe600; border:1px solid #ffe600; border-radius:9px; }
+.window-layer { background:rgba(0,0,0,.78); backdrop-filter:blur(14px); }
+.window-layer > * {
+  color:#f7f7f3;
+  background:#111;
+  border:1px solid rgba(255,230,0,.2);
+  border-radius:16px;
+  box-shadow:0 28px 90px rgba(0,0,0,.66);
+}
+.settings-center { color:#f7f7f3; }
+.settings-center-head,.settings-content-head { border-bottom:1px solid #343434; }
+.settings-navigation { background:#101010; border:1px solid #303030; border-radius:13px; }
+.settings-nav-item { color:#c9c9c3; border-radius:9px; }
+.settings-nav-item[aria-current="page"],.settings-nav-item.active { color:#ffe600; background:rgba(255,230,0,.085); border-color:rgba(255,230,0,.28); }
+.settings-item,.settings-history { background:#141414; border:1px solid #303030; border-radius:12px; }
+.settings-item-head,.settings-item-title { color:#fff; }
+.settings-item p,.settings-meta,.settings-event,.settings-history p { color:#a7a7a1; }
+.settings-control,.settings-field input,.settings-field select,.settings-field textarea,.settings-search input {
+  color:#fff; background:#090909; border:1px solid #454545; border-radius:9px;
+}
+.settings-control:focus,.settings-field input:focus,.settings-field select:focus,.settings-field textarea:focus,.settings-search input:focus {
+  border-color:#ffe600; outline:2px solid rgba(255,230,0,.18);
+}
+.settings-toggle input,.settings-field input[type="checkbox"],.settings-field input[type="range"] { accent-color:#ffe600; }
+.settings-actions button,.settings-utility button { min-height:38px; border-radius:9px; }
+.settings-boundary { color:#bdbdb7; background:#101010; border-color:#383838; border-radius:11px; }
+.settings-dependencies { background:rgba(255,230,0,.045); border-color:rgba(255,230,0,.22); }
+.dock { background:rgba(11,11,11,.94); border:1px solid rgba(255,255,255,.15); border-radius:16px; box-shadow:0 16px 46px rgba(0,0,0,.48); backdrop-filter:blur(18px); }
+.dock-item { border-radius:10px; }
+.dock-item:hover { background:rgba(255,230,0,.09); }
+.toast { color:#fff; background:#191919; border:1px solid #454545; border-radius:11px; }
+@media(max-width:760px) {
+  .desktop-content { width:calc(100% - 32px); padding-top:36px; }
+  .app-grid,.extension-app-grid,.system-app-grid { gap:10px; }
+  .settings-layout { grid-template-columns:1fr; }
+  .settings-navigation { display:flex; overflow-x:auto; }
+  .settings-nav-item { flex:0 0 148px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .desktop *, .desktop *::before, .desktop *::after { transition-duration:.01ms!important; animation-duration:.01ms!important; }
+}
