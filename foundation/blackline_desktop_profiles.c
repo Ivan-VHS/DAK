@@ -9,34 +9,34 @@
 
 static const dak_blackline_profile profiles[DAK_BLACKLINE_PROFILE_COUNT] = {
     PROFILE("mora-home", "MORA HOME", "Hero dashboard, project shelf and quick-launch dock.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_HOME, 1U, 1U, 2U),
     PROFILE("nxe-noir", "NXE NOIR", "Wide top navigation and a centered modular launcher.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_LAUNCHER, 2U, 2U, 2U),
     PROFILE("vhs-signal", "VHS SIGNAL", "Tape-deck timeline with scanline-inspired information rails.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_TIMELINE, 3U, 3U, 1U),
     PROFILE("cinematic", "CINEMATIC", "Large scenic canvas, dramatic side navigation and layered panels.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_CINEMATIC, 1U, 1U, 2U),
     PROFILE("tech-grid", "TECH GRID", "Measured dashboard grid with crisp telemetry and compact controls.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_GRID, 4U, 4U, 1U),
     PROFILE("minimal-mono", "MINIMAL MONO", "Reduced chrome, oversized type and monochrome command rail.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_MINIMAL, 5U, 5U, 0U),
     PROFILE("studio", "STUDIO", "Production console with rack-like groups and warm metering accents.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_STUDIO, 6U, 6U, 1U),
     PROFILE("illidia-gaming", "ILLIDIA GAMING", "Game-library canvas with strong media cards and gamepad dock.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_GAMING, 7U, 7U, 2U),
     PROFILE("dev-console", "DEV CONSOLE", "Split code-and-terminal workstation with diagnostic side rail.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_CONSOLE, 8U, 8U, 1U),
     PROFILE("control-center", "CONTROL CENTER", "Dense quick-settings matrix with clear provider and permission states.",
-        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B
+        0x050505, 0x111111, 0x1B1B1B, 0xF7F7F3, 0xD0D0CB, 0xFFE600, 0x050505, 0x303030, 0xFFF26B,
         DAK_BLACKLINE_LAYOUT_CONTROL, 9U, 9U, 1U)
 };
 
