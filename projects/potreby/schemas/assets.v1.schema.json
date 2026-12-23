@@ -38,19 +38,19 @@
           "const": "px"
         },
         "atlas_padding_min_px": {
-          "const": 2
+          "const": 0
         },
         "atlas_padding_max_px": {
-          "const": 4
+          "const": 0
         },
         "pivot": {
           "const": "feet_center"
         },
         "palette_colors_min": {
-          "const": 16
+          "const": 7
         },
         "palette_colors_max": {
-          "const": 32
+          "const": 10
         }
       }
     },
@@ -83,12 +83,21 @@
         "required": [
           "key",
           "fighter_id",
-          "status"
+          "source",
+          "format",
+          "frame_width_px",
+          "frame_height_px",
+          "columns",
+          "rows",
+          "frame_count",
+          "pivot",
+          "status",
+          "renderer_status"
         ],
         "properties": {
           "key": {
             "type": "string",
-            "pattern": "^potreby\\.(ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)\\.body$"
+            "pattern": "^potreby[.](ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)[.]body$"
           },
           "fighter_id": {
             "enum": [
@@ -109,11 +118,49 @@
               "shcherbaty"
             ]
           },
+          "source": {
+            "type": "string",
+            "pattern": "^assets/fighters/(ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)[.]svg$"
+          },
+          "format": {
+            "const": "svg"
+          },
+          "frame_width_px": {
+            "const": 64
+          },
+          "frame_height_px": {
+            "const": 64
+          },
+          "columns": {
+            "const": 8
+          },
+          "rows": {
+            "const": 8
+          },
+          "frame_count": {
+            "const": 64
+          },
+          "pivot": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "x": {
+                "const": 32
+              },
+              "y": {
+                "const": 57
+              }
+            }
+          },
           "status": {
-            "enum": [
-              "awaiting_source_art",
-              "ready"
-            ]
+            "const": "source_atlas_committed"
+          },
+          "renderer_status": {
+            "const": "not_consumed_by_qt_host"
           }
         }
       }
@@ -156,7 +203,7 @@
           },
           "key": {
             "type": "string",
-            "pattern": "^potreby\\.audio\\.(ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)$"
+            "pattern": "^potreby[.]audio[.](ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)$"
           },
           "status": {
             "enum": [
@@ -214,16 +261,13 @@
           },
           "palette_id": {
             "type": "string",
-            "pattern": "^potreby\\.palette\\.(ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)$"
+            "pattern": "^potreby[.]palette[.](ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)$"
           },
           "source": {
             "const": "data/fighter-presentation.v1.json"
           },
           "status": {
-            "enum": [
-              "concept_profile_only",
-              "ready"
-            ]
+            "const": "concept_profile_only"
           }
         }
       }

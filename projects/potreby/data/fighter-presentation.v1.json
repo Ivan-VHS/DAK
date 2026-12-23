@@ -17,43 +17,38 @@
     "order": "row-major, left-to-right, top-to-bottom"
   },
   "atlas_spec": {
-    "frame_width_px": 128,
-    "frame_height_px": 128,
-    "atlas_page_width_px": 1024,
-    "atlas_page_height_px": 1024,
+    "frame_width_px": 64,
+    "frame_height_px": 64,
+    "atlas_page_width_px": 512,
+    "atlas_page_height_px": 512,
     "columns": 8,
     "rows": 8,
     "frames_per_page": 64,
-    "pages_per_fighter": 2,
-    "alpha": "straight_rgba8",
+    "pages_per_fighter": 1,
+    "alpha": "transparent_svg_source; straight_rgba8_after_rasterization",
     "transparent_background_required": true,
     "pivot": "feet_center",
-    "padding_min_px": 2,
-    "padding_max_px": 4,
-    "palette_colors_min": 16,
-    "palette_colors_max": 32,
+    "padding_min_px": 0,
+    "padding_max_px": 0,
+    "palette_colors_min": 7,
+    "palette_colors_max": 10,
     "sampler": "nearest",
+    "source_format": "svg",
+    "source_path_pattern": "assets/fighters/{fighter_id}.svg",
     "source_orientation": "faces_right; mirror_for_player_two",
     "logic_rate_hz": 60,
     "key_pose_sets": {
-      "idle": 6,
+      "idle": 8,
       "walk": 8,
-      "punch_light": 6,
-      "punch_heavy": 8,
-      "kick_light": 6,
-      "kick_heavy": 8,
-      "block": 4,
-      "hit_light": 4,
-      "hit_heavy": 6,
-      "fall": 8,
-      "get_up": 6,
-      "special": 12,
-      "win": 8,
-      "lose": 6,
-      "taunt": 8
+      "punch": 12,
+      "kick": 12,
+      "guard": 8,
+      "hit": 8,
+      "special": 8
     },
-    "frames_per_fighter": 104,
-    "total_frames_for_roster": 1560
+    "frames_per_fighter": 64,
+    "total_frames_for_roster": 960,
+    "group_id_pattern": "{clip}_{frame_index}"
   },
   "anatomy_rules": [
     "Keep one stable per-character body rig across all states: head, neck, shoulder, elbow, wrist, pelvis, knee, ankle and foot landmarks must remain connected.",
@@ -71,13 +66,14 @@
     "fps_logic": 60,
     "loops": [
       "idle",
-      "walk"
+      "walk",
+      "guard"
     ],
     "clips": [
       {
         "id": "idle",
         "loop": true,
-        "frames": 6
+        "frames": 8
       },
       {
         "id": "walk",
@@ -85,72 +81,32 @@
         "frames": 8
       },
       {
-        "id": "punch_light",
-        "loop": false,
-        "frames": 6
-      },
-      {
-        "id": "punch_heavy",
-        "loop": false,
-        "frames": 8
-      },
-      {
-        "id": "kick_light",
-        "loop": false,
-        "frames": 6
-      },
-      {
-        "id": "kick_heavy",
-        "loop": false,
-        "frames": 8
-      },
-      {
-        "id": "block",
-        "loop": true,
-        "frames": 4
-      },
-      {
-        "id": "hit_light",
-        "loop": false,
-        "frames": 4
-      },
-      {
-        "id": "hit_heavy",
-        "loop": false,
-        "frames": 6
-      },
-      {
-        "id": "fall",
-        "loop": false,
-        "frames": 8
-      },
-      {
-        "id": "get_up",
-        "loop": false,
-        "frames": 6
-      },
-      {
-        "id": "special",
+        "id": "punch",
         "loop": false,
         "frames": 12
       },
       {
-        "id": "win",
+        "id": "kick",
+        "loop": false,
+        "frames": 12
+      },
+      {
+        "id": "guard",
+        "loop": true,
+        "frames": 8
+      },
+      {
+        "id": "hit",
         "loop": false,
         "frames": 8
       },
       {
-        "id": "lose",
-        "loop": false,
-        "frames": 6
-      },
-      {
-        "id": "taunt",
+        "id": "special",
         "loop": false,
         "frames": 8
       }
     ],
-    "synchronization": "clip events are presentation markers only; combat startup/active/recovery remains authoritative in fighter combat data",
+    "synchronization": "SVG frame groups are presentation-only; combat startup/active/recovery remains authoritative in fighter combat data",
     "frame_event_markers": [
       "anticipation",
       "active_contact",

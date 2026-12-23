@@ -177,6 +177,12 @@ endif()
 # GDD profile is separately tested; C17 combat runtime remains the live authority.
 add_subdirectory(gdd-core)
 
+file(GLOB POTREBY_FIGHTER_ATLAS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/*.svg")
+list(LENGTH POTREBY_FIGHTER_ATLAS_FILES POTREBY_FIGHTER_ATLAS_COUNT)
+if(NOT POTREBY_FIGHTER_ATLAS_COUNT EQUAL 15)
+    message(FATAL_ERROR "Potreby requires exactly 15 committed fighter SVG atlases")
+endif()
+
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-presentation.v1.json" POTREBY_FIGHTER_PRESENTATION_JSON)
 string(JSON POTREBY_FIGHTER_PRESENTATION_SCHEMA ERROR_VARIABLE POTREBY_FIGHTER_PRESENTATION_SCHEMA_ERROR GET "${POTREBY_FIGHTER_PRESENTATION_JSON}" schema)
 string(JSON POTREBY_FIGHTER_PRESENTATION_COUNT ERROR_VARIABLE POTREBY_FIGHTER_PRESENTATION_COUNT_ERROR LENGTH "${POTREBY_FIGHTER_PRESENTATION_JSON}" fighters)
@@ -206,6 +212,7 @@ add_custom_target(potreby-package
         -DGDD_LIBRARY=$<TARGET_FILE:potreby_gdd_combat>
         -DASSET_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/assets.v1.schema.json
         -DFIGHTER_PRESENTATION_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-presentation.v1.json
+        -DFIGHTER_ATLAS_DIR=${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters
         ${POTREBY_PACKAGE_NATIVE_ARGS}
         -DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/package-staging
         -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
