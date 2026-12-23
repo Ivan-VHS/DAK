@@ -34,6 +34,9 @@ test("standalone manifest and all visible setup screens are present", () => {
   for (const page of ["overview", "device", "systems", "recovery"]) {
     assert.match(html, new RegExp('data-page-view="' + page + '"'));
   }
+  for (const field of ["manufacturer", "model", "codename", "soc", "firmware"]) {
+    assert.match(html, new RegExp('id="' + field + '"'));
+  }
   for (const os of ["dak", "android", "recovery"]) {
     assert.match(html, new RegExp('data-os="' + os + '"'));
   }
