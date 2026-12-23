@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dak-device-artifacts-${{ github.workflow }}-GITHUB_REF
+  group: dak-device-artifacts-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
