@@ -54,7 +54,11 @@ jobs:
           assert assets["presentation_profile"] == "data/fighter-presentation.v1.json"
           assert [item["fighter_id"] for item in assets["sprites"]] == expected
           assert [item["fighter_id"] for item in assets["palettes"]] == expected
-          assert all(item["status"] == "awaiting_source_art" for item in assets["sprites"])
+          assert all(item["status"] == "source_atlas_committed" for item in assets["sprites"])
+          assert all(item["renderer_status"] == "not_consumed_by_qt_host" for item in assets["sprites"])
+          assert all(item["frame_count"] == 64 for item in assets["sprites"])
+          assert presentation["atlas_spec"]["frames_per_fighter"] == 64
+          assert presentation["atlas_spec"]["total_frames_for_roster"] == 960
           assert all(item["status"] == "concept_profile_only" for item in assets["palettes"])
           assert project["version"] == "0.5.0"
           assert project["roster"] == expected
