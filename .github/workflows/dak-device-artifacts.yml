@@ -1,0 +1,141 @@
+name: DAK Device Artifacts
+
+on:
+  pull_request:
+    paths:
+      - "boot/**"
+      - "foundation/**"
+      - "kernel/**"
+      - "mobile-dak/**"
+      - "mobile/**"
+      - "design-system/**"
+      - "mora/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/dak-device-artifacts.yml"
+  push:
+    tags:
+      - "dak-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-device-artifacts-${{ github.workflow }}-GITHUB_REF
+  cancel-in-progress: true
+
+jobs:
+  desktop-iso:
+    name: Build DAK Stage 1 x86_64 ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install boot image dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential binutils cmake ninja-build xorriso curl tar
+      - name: Build the pinned DAK Stage 1 image
+        run: |
+          mkdir -p dist
+          bash boot/build-iso.sh --output dist/DAK-Stage1-x86_64.iso
+          test -s dist/DAK-Stage1-x86_64.iso
+          file dist/DAK-Stage1-x86_64.iso
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-stage1-iso
+          path: dist/DAK-Stage1-x86_64.iso
+          if-no-files-found: error
+          retention-days: 14
+
+  anthem-pwa:
+    name: Package DAK ANTHEM PWA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the static PWA with its referenced shared assets
+        run: |
+          mkdir -p dist/pwa
+          cp -a mobile-dak mobile design-system dist/pwa/
+          test -s dist/pwa/mobile-dak/index.html
+          test -s dist/pwa/mobile-dak/manifest.webmanifest
+          test -s dist/pwa/mobile-dak/sw.js
+          test -s dist/pwa/mobile/anthem.tokens.css
+          test -s dist/pwa/design-system/ivhs-concept-2027.css
+          (cd dist/pwa && zip -qr ../DAK-ANTHEM-pwa.zip mobile-dak mobile design-system)
+          unzip -tq dist/DAK-ANTHEM-pwa.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-anthem-pwa
+          path: dist/DAK-ANTHEM-pwa.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  anthem-android:
+    name: Build DAK ANTHEM Android preview APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Gradle 8.9
+        run: |
+          curl --fail --location --retry 3 https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle-8.9-bin.zip
+          unzip -q /tmp/gradle-8.9-bin.zip -d /opt
+          echo "/opt/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - uses: android-actions/setup-android@v3
+      - name: Install pinned Android SDK and NDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - name: Build the existing Compose and JNI application
+        run: |
+          gradle --no-daemon -p mobile-dak/android :app:assembleDebug
+          mkdir -p dist
+          cp mobile-dak/android/app/build/outputs/apk/debug/app-debug.apk dist/DAK-ANTHEM-android-debug-universal.apk
+          test -s dist/DAK-ANTHEM-android-debug-universal.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-anthem-android
+          path: dist/DAK-ANTHEM-android-debug-universal.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-preview:
+    name: Publish DAK device preview assets
+    if: startsWith(${{ github.ref }}, 'refs/tags/dak-v')
+    needs:
+      - desktop-iso
+      - anthem-pwa
+      - anthem-android
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dak-*
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA-256 sidecar and release manifest
+        run: |
+          cd release-assets
+          sha256sum DAK-Stage1-x86_64.iso DAK-ANTHEM-pwa.zip DAK-ANTHEM-android-debug-universal.apk > SHA256SUMS.txt
+          cp ../mobile-dak/deployment/targets.v1.json DAK-DEVICE-ARTIFACTS.v1.json
+          test -s SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            release-assets/DAK-Stage1-x86_64.iso
+            release-assets/DAK-ANTHEM-pwa.zip
+            release-assets/DAK-ANTHEM-android-debug-universal.apk
+            release-assets/SHA256SUMS.txt
+            release-assets/DAK-DEVICE-ARTIFACTS.v1.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
