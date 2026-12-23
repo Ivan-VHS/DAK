@@ -261,7 +261,7 @@
       c.append(make("p","arrival-muted","Offer a few clear suggestions: quiet places, accessible routes, local food, public art, AR walks and open community activities."));
       const actions=make("div","arrival-actions");
       actions.append(makeButton("OPEN DVIZ CITY CULTURE",()=>{if(window.DAKDVIZ&&window.DAKDVIZ.mount){window.DAKDVIZ.mount(parent,{toast:notify});}else notify("DVIZ module not loaded");},"arrival-button arrival-primary"));
-      c.append(actions,parent.appendChild(make("p","arrival-note","DVIZ activities are optional and separate from the guest's stay obligations.")));
+      c.append(actions,make("p","arrival-note","DVIZ activities are optional and separate from the guest's stay obligations."));
       parent.append(c);
     }
     function renderCheckout(parent) {
