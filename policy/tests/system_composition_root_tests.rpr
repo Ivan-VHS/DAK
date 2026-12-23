@@ -15,14 +15,20 @@ make duplicate := [
     ["services.supervisor", "services", ["kernel.admission"]],
     ["services.dispatch", "services", ["services.supervisor"]],
     ["applications.registry", "applications", ["services.dispatch"]],
+    ["applications.registry", "applications", ["applications.registry"]],
+    ["session.mora", "session", ["applications.registry"]]
+]
+assert(not root["composition_plan_valid"](duplicate), "duplicate composition owners must be rejected")
+
+make forward_dependency := [
+    ["platform.boot", "platform", []],
+    ["kernel.admission", "kernel", ["platform.boot"]],
+    ["services.supervisor", "services", ["applications.workflows"]],
+    ["services.dispatch", "services", ["services.supervisor"]],
+    ["applications.registry", "applications", ["services.dispatch"]],
     ["applications.workflows", "applications", ["applications.registry"]],
     ["session.mora", "session", ["applications.registry", "applications.workflows"]]
 ]
-change duplicate[5][0] := "applications.registry"
-assert(not root["composition_plan_valid"](duplicate), "duplicate composition owners must be rejected")
-
-make broken := root["composition_plan"]()
-change broken[2][2] := ["applications.workflows"]
-assert(not root["composition_plan_valid"](broken), "forward dependencies must be rejected")
+assert(not root["composition_plan_valid"](forward_dependency), "forward dependencies must be rejected")
 
 emit "DAK_SYSTEM_COMPOSITION_ROOT_V1:PASS"
