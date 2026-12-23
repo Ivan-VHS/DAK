@@ -3,7 +3,8 @@
   "name": "Potreby Offline Gameplay Policies",
   "entrypoints": [
     "combat_policy.rpr",
-    "round_director_policy.rpr"
+    "round_director_policy.rpr",
+    "offline_profile.rpr"
   ],
   "policy": {
     "deny_effects": [
