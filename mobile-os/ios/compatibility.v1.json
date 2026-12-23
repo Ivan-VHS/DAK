@@ -1,0 +1,323 @@
+{
+  "schema": "dak.ios-device-compatibility.v1",
+  "version": 1,
+  "reviewed_on": "2026-12-23",
+  "product": "DAK ANTHEM",
+  "purpose": "Read-only iPhone SoC classification and honest boot-feasibility reporting. This registry is not a bootloader, jailbreak, exploit, firmware installer, or partition writer.",
+  "policy": {
+    "unknown_soc": "deny",
+    "unknown_board_id": "deny",
+    "unknown_firmware_build": "deny",
+    "native_dual_boot_enabled": false,
+    "persistent_boot_selector_verified": false,
+    "dak_iphone_image_verified": false,
+    "partition_mutation_enabled": false,
+    "secure_boot_bypass_in_installer": false,
+    "external_host_required_for_research_profiles": true,
+    "user_data_must_be_backed_up_before_any_future_device_research": true
+  },
+  "evidence": {
+    "apple_secure_boot": {
+      "status": "vendor-documented",
+      "summary": "Apple documents an immutable Boot ROM root of trust and a chain that verifies boot components before execution.",
+      "urls": [
+        "https://support.apple.com/en-lamr/guide/security/secb3000f149/1/web/1",
+        "https://help.apple.com/pdf/security/en_GB/apple-platform-security-guide-b.pdf#page=31"
+      ]
+    },
+    "checkm8": {
+      "status": "publicly-documented-research",
+      "soc_scope": [
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ],
+      "summary": "CERT/CC records the SecureROM issue on A5 through A11. This is not proof of a persistent on-device alternate-OS boot menu or a DAK image.",
+      "urls": [
+        "https://kb.cert.org/vuls/id/941987/",
+        "https://github.com/palera1n/palera1n"
+      ]
+    },
+    "project_sandcastle": {
+      "status": "limited-experimental-port",
+      "device_scope": [
+        "iPhone 7",
+        "iPhone 7 Plus",
+        "iPod touch (7th generation)"
+      ],
+      "summary": "The project's own status page labels the Android build beta and lists iPhone 7/7 Plus as supported devices. This does not qualify DAK ANTHEM.",
+      "urls": [
+        "https://projectsandcastle.org/status"
+      ]
+    },
+    "usbliter8": {
+      "status": "publicly-documented-tethered-research",
+      "soc_scope": [
+        "A12",
+        "A13"
+      ],
+      "summary": "The public proof of concept covers A12/A13-class devices and requires a tethered research setup. The public tool is not a DAK dual-boot implementation; A12X/A12Z support is not part of the stated current PoC.",
+      "urls": [
+        "https://github.com/JoshAtticus/usbliter8",
+        "https://9to5mac.com/2026/06/18/new-unpatchable-exploit-targets-apple-devices-with-a12-and-a13-chips/"
+      ]
+    },
+    "current_apple_soc_examples": {
+      "status": "vendor-documented-examples",
+      "summary": "Apple lists A19 on iPhone 17 and A20 Pro on iPhone 18 Pro. Newer generations remain subject to the same device-specific compatibility gate.",
+      "urls": [
+        "https://support.apple.com/en-us/125089",
+        "https://www.apple.com/newsroom/2026/09/apple-debuts-iphone-18-pro-and-iphone-18-pro-max/"
+      ]
+    }
+  },
+  "boot_methods": [
+    {
+      "id": "apple-stock-chain",
+      "class": "vendor-secure-boot",
+      "status": "vendor-controlled",
+      "persistent_alternate_os_selection": false,
+      "dak_boot_verified": false,
+      "installer_decision": "stock-ios-only"
+    },
+    {
+      "id": "checkm8-research",
+      "class": "bootrom-research",
+      "status": "tethered-volatile-research",
+      "soc_scope": [
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11"
+      ],
+      "persistent_alternate_os_selection": false,
+      "dak_boot_verified": false,
+      "installer_decision": "research-information-only"
+    },
+    {
+      "id": "usbliter8-research",
+      "class": "bootrom-research",
+      "status": "tethered-volatile-research",
+      "soc_scope": [
+        "A12",
+        "A13"
+      ],
+      "persistent_alternate_os_selection": false,
+      "dak_boot_verified": false,
+      "installer_decision": "research-information-only"
+    },
+    {
+      "id": "no-validated-public-path",
+      "class": "secure-boot-unqualified",
+      "status": "no-publicly-validated-dak-boot-path",
+      "soc_scope": [
+        "A14",
+        "A15",
+        "A16",
+        "A17 Pro",
+        "A18",
+        "A18 Pro",
+        "A19",
+        "A19 Pro",
+        "A20 Pro"
+      ],
+      "persistent_alternate_os_selection": false,
+      "dak_boot_verified": false,
+      "installer_decision": "companion-only"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "iphone-a5-a6",
+      "soc_families": [
+        "A5",
+        "A6"
+      ],
+      "model_families": [
+        "iPhone 4S",
+        "iPhone 5",
+        "iPhone 5c"
+      ],
+      "cpu_abi": "armv7",
+      "boot_method": "checkm8-research",
+      "research_status": "bootrom-research-only",
+      "notes": "Legacy 32-bit target. DAK currently has no qualified iPhone ARMv7 kernel, board support package, or device image."
+    },
+    {
+      "id": "iphone-a7-a9",
+      "soc_families": [
+        "A7",
+        "A8",
+        "A9"
+      ],
+      "model_families": [
+        "iPhone 5s",
+        "iPhone 6",
+        "iPhone 6 Plus",
+        "iPhone 6s",
+        "iPhone 6s Plus",
+        "iPhone SE (1st generation)"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "checkm8-research",
+      "research_status": "bootrom-research-only",
+      "notes": "64-bit research family. Per-board display, storage, power, USB and interrupt support remains unqualified."
+    },
+    {
+      "id": "iphone-a10-a11",
+      "soc_families": [
+        "A10",
+        "A11"
+      ],
+      "model_families": [
+        "iPhone 7",
+        "iPhone 7 Plus",
+        "iPhone 8",
+        "iPhone 8 Plus",
+        "iPhone X"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "checkm8-research",
+      "research_status": "limited-third-party-reference",
+      "notes": "A10 iPhone 7/7 Plus is the proposed first lab reference because Project Sandcastle lists these devices. That project is experimental and is not DAK ANTHEM. A11 devices require separate qualification."
+    },
+    {
+      "id": "iphone-a12-a13",
+      "soc_families": [
+        "A12",
+        "A13"
+      ],
+      "model_families": [
+        "iPhone XR",
+        "iPhone XS",
+        "iPhone XS Max",
+        "iPhone 11",
+        "iPhone 11 Pro",
+        "iPhone 11 Pro Max",
+        "iPhone SE (2nd generation)"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "usbliter8-research",
+      "research_status": "tethered-research-only",
+      "notes": "Public research covers A12/A13 but does not deliver a persistent DAK boot selector, a qualified DAK kernel, or production hardware support."
+    },
+    {
+      "id": "iphone-a14",
+      "soc_families": [
+        "A14"
+      ],
+      "model_families": [
+        "iPhone 12",
+        "iPhone 12 mini",
+        "iPhone 12 Pro",
+        "iPhone 12 Pro Max"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "no-validated-public-path",
+      "research_status": "no-publicly-validated-dak-boot-path",
+      "notes": "No DAK-compatible boot path has been qualified for this SoC family."
+    },
+    {
+      "id": "iphone-a15",
+      "soc_families": [
+        "A15"
+      ],
+      "model_families": [
+        "iPhone 13 family",
+        "iPhone SE (3rd generation)",
+        "iPhone 14",
+        "iPhone 14 Plus"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "no-validated-public-path",
+      "research_status": "no-publicly-validated-dak-boot-path",
+      "notes": "No DAK-compatible boot path has been qualified for this SoC family."
+    },
+    {
+      "id": "iphone-a16",
+      "soc_families": [
+        "A16"
+      ],
+      "model_families": [
+        "iPhone 14 Pro",
+        "iPhone 14 Pro Max",
+        "iPhone 15",
+        "iPhone 15 Plus"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "no-validated-public-path",
+      "research_status": "no-publicly-validated-dak-boot-path",
+      "notes": "No DAK-compatible boot path has been qualified for this SoC family."
+    },
+    {
+      "id": "iphone-a17-a18",
+      "soc_families": [
+        "A17 Pro",
+        "A18",
+        "A18 Pro"
+      ],
+      "model_families": [
+        "iPhone 15 Pro family",
+        "iPhone 16 family",
+        "iPhone 16 Pro family"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "no-validated-public-path",
+      "research_status": "no-publicly-validated-dak-boot-path",
+      "notes": "No DAK-compatible boot path has been qualified for these SoC families."
+    },
+    {
+      "id": "iphone-a19-a20",
+      "soc_families": [
+        "A19",
+        "A19 Pro",
+        "A20 Pro"
+      ],
+      "model_families": [
+        "iPhone 17 family",
+        "iPhone Air family",
+        "iPhone 18 Pro family"
+      ],
+      "cpu_abi": "arm64",
+      "boot_method": "no-validated-public-path",
+      "research_status": "no-publicly-validated-dak-boot-path",
+      "notes": "Includes current-generation Apple SoC families. Confirm the exact board identifier and SoC on each SKU; a marketing family name is not a board-level compatibility proof."
+    }
+  ],
+  "installer_contract": {
+    "probe_mode": "read-only",
+    "required_identity_fields": [
+      "model_identifier",
+      "soc_family",
+      "board_identifier",
+      "firmware_build",
+      "boot_environment"
+    ],
+    "prohibited_persisted_fields": [
+      "ECID",
+      "serial_number",
+      "account_identifier"
+    ],
+    "decision_order": [
+      "known_board",
+      "known_soc",
+      "known_firmware",
+      "signed_target_profile",
+      "boot_method_evidence",
+      "dak_image_qualification"
+    ],
+    "outcomes": {
+      "qualified": "Not currently available for any iPhone profile.",
+      "research_only": "Show compatibility facts and lab limitations; do not initiate boot-chain or storage changes.",
+      "companion_only": "Offer the signed iOS companion/PWA path only.",
+      "unsupported": "Deny installation and explain which identity or evidence is missing."
+    }
+  }
+}
