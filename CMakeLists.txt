@@ -28,6 +28,19 @@ set_target_properties(dak_product_identity PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Shared C11 target-profile contract for DAK ISO, ANTHEM PWA and Android preview.
+add_library(dak_device_target_profile STATIC
+    src/device_target_profile.c
+    include/dak/deployment/device_target_profile.h
+)
+target_include_directories(dak_device_target_profile PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_device_target_profile PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
@@ -132,6 +145,7 @@ target_link_libraries(dak_boot_contract INTERFACE
 foreach(target
     dak_boot_info
     dak_product_identity
+    dak_device_target_profile
     dak_kernel_invariants
     dak_frame_allocator
     dak_idt
@@ -358,6 +372,20 @@ if(BUILD_TESTING)
         target_compile_options(dak_product_identity_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-product-identity-contract COMMAND dak_product_identity_tests)
+
+    add_executable(dak_device_target_profile_tests tests/test_device_target_profile.c)
+    target_link_libraries(dak_device_target_profile_tests PRIVATE dak_device_target_profile)
+    set_target_properties(dak_device_target_profile_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_device_target_profile_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_device_target_profile_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-device-target-profile-contract COMMAND dak_device_target_profile_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
