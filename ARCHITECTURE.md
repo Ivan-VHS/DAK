@@ -41,3 +41,17 @@ Keep boot, ABI, service and host tests separate. The first end-to-end slice is: 
 - Host previews are never described as kernel features.
 - ABI changes carry a versioned contract and conformance fixture.
 - Release readiness requires target-specific build, tests and evidence.
+
+
+## Modular-monolith realization contract
+
+Duck OS is one operating-system product composed through one canonical system graph. Kernel, DABI64/native contracts, user-space services, Mora and first-party applications form one coherent product; they are not independent OS implementations.
+
+- Keep one authoritative kernel mechanism per responsibility, one stable DABI64 contract and one canonical user-space service model.
+- Preserve execution and trust boundaries: freestanding kernel code, host tools, user-space services, drivers and compatibility adapters are separate layers even though they compose into one product. Do not flatten privilege boundaries to achieve a superficial monolith.
+- Mora is the single desktop/session shell. Applications and utilities consume shared system services and manifests rather than reimplementing boot, storage, IPC, settings or window/session ownership.
+- Keep foreign-application compatibility behind DuckBridge and explicit capability/ABI boundaries; it must not become a second native application runtime.
+- Use the existing root CMake graph as the product composition point. Compile each native mechanism once and prevent bundled Reaper or adapter code from creating duplicate runtime/test ownership.
+- Migrate in verified slices: boot/memory, syscall and ABI, services, compositor/session, then applications. Require boot, ABI, memory-safety, IPC and end-to-end session tests before retiring a legacy path.
+
+A monolithization change is complete only when one Duck OS image and session use the same canonical kernel, service and desktop contracts, while kernel/user-space isolation remains intact.
