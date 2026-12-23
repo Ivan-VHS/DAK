@@ -43,6 +43,11 @@ class ModuleBoundaryAuditTests(unittest.TestCase):
         ], "forbidden_edges": [["adapter", "kernel"]]}
         self.assertEqual([], validate_document(data, "Ivan-VHS/Example"))
 
+    def test_accepts_explicit_external_dependency(self):
+        data = {"repository": "Ivan-VHS/Example", "external_dependencies": ["sqlite3"],
+                "modules": [{"id": "store", "depends_on": ["sqlite3"]}]}
+        self.assertEqual([], validate_document(data, "Ivan-VHS/Example"))
+
     def test_checks_repository_identity(self):
         data = {"repository": "Ivan-VHS/Other", "modules": [{"id": "core"}]}
         self.assertTrue(any("expected" in item for item in validate_document(data, "Ivan-VHS/Example")))
