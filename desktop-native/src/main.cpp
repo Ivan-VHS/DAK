@@ -69,14 +69,14 @@ int main(int argc, char *argv[])
     app.setFont(interfaceFont);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Mora · Duck Native Desktop"));
 
     QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for DAK. It does not embed a browser or WebView."));
+    parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for Duck. It does not embed a browser or WebView."));
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption rootOption({QStringLiteral("r"), QStringLiteral("root")},
-        QStringLiteral("DAK package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
+        QStringLiteral("Duck package root containing mora/, catalogs/ and federation/."), QStringLiteral("path"));
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
     QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
@@ -91,19 +91,19 @@ int main(int argc, char *argv[])
         : discoverRoot(QCoreApplication::applicationFilePath());
     if (root.isEmpty()) {
         QMessageBox::critical(nullptr, QStringLiteral("DAK"),
-            QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK."));
+            QStringLiteral("Не найден каталог Duck. Укажи --root PATH или установи приложение рядом с системным пакетом."));
         return 2;
     }
 
     ApplicationCatalog catalog;
     QString error;
     if (!ApplicationCatalog::load(root, &catalog, &error)) {
-        QMessageBox::critical(nullptr, QStringLiteral("DAK · Catalog error"), error);
+        QMessageBox::critical(nullptr, QStringLiteral("Duck · Catalog error"), error);
         return 2;
     }
     if (parser.isSet(validateOption)) {
         QTextStream output(stdout);
-        output << QStringLiteral("DAK native catalog: %1 apps, %2 built-in modules, %3 external launchers.")
+        output << QStringLiteral("Duck native catalog: %1 apps, %2 built-in modules, %3 external launchers.")
             .arg(catalog.applications().size()).arg(catalog.nativeCount()).arg(catalog.launchableCount()) << Qt::endl;
         for (const ApplicationInfo &entry : catalog.applications()) {
             if (entry.launchKind == QStringLiteral("process") || entry.launchKind == QStringLiteral("python-script")) {
