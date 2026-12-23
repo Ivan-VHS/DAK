@@ -1,0 +1,111 @@
+{
+  "school": "Пороговая графика / Threshold Realism",
+  "version": "1.0",
+  "canvas": {
+    "width": 1600,
+    "height": 2000,
+    "format": "SVG"
+  },
+  "palette": {
+    "paper": "#EAE7DC",
+    "ink": "#171717",
+    "yellow": "#D2B64A",
+    "blue": "#65777B",
+    "brick": "#92534A",
+    "white": "#F4F0E5"
+  },
+  "principles": [
+    "ordinary setting",
+    "human witness",
+    "one meaningful anomaly",
+    "architecture as narrative",
+    "material traces",
+    "visual restraint"
+  ],
+  "works": [
+    {
+      "index": 1,
+      "name": "Mora",
+      "category": "DESKTOP SHELL",
+      "file": "artworks/01-mora.svg",
+      "caption": "The room where every tool finds its place"
+    },
+    {
+      "index": 2,
+      "name": "Potreby",
+      "category": "OFFLINE FIGHTING GAME",
+      "file": "artworks/02-potreby.svg",
+      "caption": "Two fighters. One room. No network required."
+    },
+    {
+      "index": 3,
+      "name": "Klipot",
+      "category": "SECURITY CENTER",
+      "file": "artworks/03-klipot.svg",
+      "caption": "A careful hand checks every threshold"
+    },
+    {
+      "index": 4,
+      "name": "Illidia",
+      "category": "GAME LAUNCHER",
+      "file": "artworks/04-illidia.svg",
+      "caption": "A corridor of worlds, opened deliberately"
+    },
+    {
+      "index": 5,
+      "name": "Kavun",
+      "category": "PHOTO GALLERY",
+      "file": "artworks/05-kavun.svg",
+      "caption": "Every frame keeps a trace of its day"
+    },
+    {
+      "index": 6,
+      "name": "Ka-bon",
+      "category": "FINANCE & EXPENSES",
+      "file": "artworks/06-ka-bon.svg",
+      "caption": "Small entries make the larger picture"
+    },
+    {
+      "index": 7,
+      "name": "Gloverty",
+      "category": "AUTOMATION & GESTURES",
+      "file": "artworks/07-gloverty.svg",
+      "caption": "A movement becomes a useful sequence"
+    },
+    {
+      "index": 8,
+      "name": "Reaper Studio",
+      "category": "DEVELOPER STUDIO",
+      "file": "artworks/08-reaper-studio.svg",
+      "caption": "A clear path through a complicated language"
+    },
+    {
+      "index": 9,
+      "name": "Pytyliki Workbench",
+      "category": "HARDWARE DIAGNOSTICS",
+      "file": "artworks/09-pytyliki-workbench.svg",
+      "caption": "Measure first. Understand what the machine says."
+    },
+    {
+      "index": 10,
+      "name": "OPlague Workbench",
+      "category": "DEVICE & DRIVER INVENTORY",
+      "file": "artworks/10-oplague-workbench.svg",
+      "caption": "Every device has a record and a boundary"
+    },
+    {
+      "index": 11,
+      "name": "VentuSample",
+      "category": "SAMPLE WORKSTATION",
+      "file": "artworks/11-ventusample.svg",
+      "caption": "A sound fragment becomes a whole landscape"
+    },
+    {
+      "index": 12,
+      "name": "MEMENTO Desktop",
+      "category": "LOCAL-FIRST WORKSPACE",
+      "file": "artworks/12-memento-desktop.svg",
+      "caption": "Keep the thread between tasks and time"
+    }
+  ]
+}
