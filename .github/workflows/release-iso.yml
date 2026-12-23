@@ -18,9 +18,18 @@ on:
       - "docs/RELEASE_EDITION.md"
       - "README.md"
       - "CMakeLists.txt"
+      - "dak/system/bundle_loader.rpr"
+      - "include/dak/installer/bundle_loader.h"
+      - "native/installer/bundle_loader.c"
+      - "native/installer/tests/test_bundle_loader.c"
+      - "tools/dak_bundle_loader.py"
+      - "schemas/dak.install-bundle.v1.schema.json"
+      - "docs/DAK_UNIVERSAL_BUNDLE_LOADER_V1.md"
+      - ".github/workflows/dak-bundle-loader.yml"
       - ".github/workflows/release-iso.yml"
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - "boot/**"
       - "kernel/**"
@@ -37,6 +46,14 @@ on:
       - "docs/RELEASE_EDITION.md"
       - "README.md"
       - "CMakeLists.txt"
+      - "dak/system/bundle_loader.rpr"
+      - "include/dak/installer/bundle_loader.h"
+      - "native/installer/bundle_loader.c"
+      - "native/installer/tests/test_bundle_loader.c"
+      - "tools/dak_bundle_loader.py"
+      - "schemas/dak.install-bundle.v1.schema.json"
+      - "docs/DAK_UNIVERSAL_BUNDLE_LOADER_V1.md"
+      - ".github/workflows/dak-bundle-loader.yml"
       - ".github/workflows/release-iso.yml"
   workflow_dispatch:
 
@@ -100,7 +117,7 @@ jobs:
       - name: Create and verify the release ISO checksum
         run: |
           sha256sum build/DAK-Release-x86_64.iso > build/DAK-Release-x86_64.iso.sha256
-          sha256sum --check build/Dak-Release-x86_64.iso.sha256
+          sha256sum --check build/DAK-Release-x86_64.iso.sha256
 
       - name: Locate OVMF firmware
         run: |
