@@ -16,6 +16,8 @@ on:
       - "CMakeLists.txt"
       - ".github/workflows/dak-device-artifacts.yml"
   push:
+    branches:
+      - "main"
     tags:
       - "dak-v*"
   workflow_dispatch:
