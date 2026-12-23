@@ -109,15 +109,15 @@
       <section class="page" id="page-systems" data-page-view="systems">
         <div class="page-heading"><div class="eyebrow"><span class="yellow-dot"></span> STEP 02 / STARTUP</div><h1>Choose your system</h1><p>Select what you want to review. On a phone, this page is a boot-menu preview until DAK's native boot manager is integrated for a qualified device.</p></div>
         <div class="system-choices" role="group" aria-label="Operating system options">
-          <button class="system-choice selected" type="button" data-os="dak">
+          <button class="system-choice selected" type="button" data-os="dak" aria-pressed="true">
             <span class="choice-top"><span class="choice-mark">D</span><span class="choice-state">PORT NOT RELEASED</span></span>
             <span class="choice-name">DAK ANTHEM</span><span class="choice-description">The DAK mobile operating system. Device port and signed boot image required.</span><span class="choice-meta">CUSTOM SYSTEM <b>01</b></span>
           </button>
-          <button class="system-choice" type="button" data-os="android">
+          <button class="system-choice" type="button" data-os="android" aria-pressed="false">
             <span class="choice-top"><span class="choice-mark">A</span><span class="choice-state current">CURRENT SYSTEM</span></span>
             <span class="choice-name">Android</span><span class="choice-description">Keep the operating system already installed on this phone.</span><span class="choice-meta">EXISTING SYSTEM <b>02</b></span>
           </button>
-          <button class="system-choice" type="button" data-os="recovery">
+          <button class="system-choice" type="button" data-os="recovery" aria-pressed="false">
             <span class="choice-top"><span class="choice-mark">↺</span><span class="choice-state">NOT VERIFIED</span></span>
             <span class="choice-name">Recovery</span><span class="choice-description">Return-to-stock or rescue environment. Exact recovery image depends on the phone.</span><span class="choice-meta">MAINTENANCE <b>03</b></span>
           </button>
