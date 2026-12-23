@@ -54,7 +54,8 @@
       "dak_potreby_hyr_engine"
     ],
     "cpu_toggle": "C",
-    "smoke_test": "potreby-native-smoke"
+    "smoke_test": "potreby-native-smoke",
+    "package_includes_native_host_when_enabled": true
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
@@ -99,7 +100,7 @@
     "asset_catalog_owner": "Potreby host",
     "sampling": "nearest-neighbour ARGB8888",
     "streaming_policy": "host-owned decoded atlas memory; caller-owned bounded clip/event buffers",
-    "integration_status": "HYR C17 fixed-step runtime, software fallback renderer and local CPU Duelist are wired into the native Qt host; atlas renderer and clip player APIs are present, while authored atlases and native GPU backend remain separate production gates"
+    "integration_status": "HYR C17 fixed-step runtime, software fallback renderer and CPU Duelist are wired into the native Qt host; the 14-portrait atlas is now embedded for roster selection only; full-body animation clips and native GPU backend remain separate production gates."
   },
   "engine_stack": {
     "contract": "hope-you-rise.engine/v1",
@@ -129,7 +130,7 @@
     },
     "release_boundaries": {
       "GPU_backend": "not-included",
-      "authored_sprite_atlases": "not-yet-packaged",
+      "authored_sprite_atlases": "portrait_atlas_packaged; full_body_animation_atlases_not_yet_authored",
       "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
     }
   }

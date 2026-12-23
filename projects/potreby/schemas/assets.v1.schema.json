@@ -4,38 +4,220 @@
   "title": "Potreby Asset Manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "version", "grid", "sprites", "palettes"],
+  "required": [
+    "schema",
+    "version",
+    "grid",
+    "roster_order",
+    "sprites",
+    "voice_bank",
+    "voice_profiles",
+    "audio_policy",
+    "palettes"
+  ],
   "properties": {
-    "schema": {"const": "potreby.asset-manifest.v1"},
-    "version": {"const": 1},
+    "schema": {
+      "const": "potreby.asset-manifest.v1"
+    },
+    "version": {
+      "const": 1
+    },
     "grid": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["unit", "atlas_padding_min_px", "atlas_padding_max_px", "pivot", "palette_colors_min", "palette_colors_max"],
+      "required": [
+        "unit",
+        "atlas_padding_min_px",
+        "atlas_padding_max_px",
+        "pivot",
+        "palette_colors_min",
+        "palette_colors_max"
+      ],
       "properties": {
-        "unit": {"const": "px"},
-        "atlas_padding_min_px": {"const": 2},
-        "atlas_padding_max_px": {"const": 4},
-        "pivot": {"const": "feet_center"},
-        "palette_colors_min": {"const": 16},
-        "palette_colors_max": {"const": 32}
+        "unit": {
+          "const": "px"
+        },
+        "atlas_padding_min_px": {
+          "const": 2
+        },
+        "atlas_padding_max_px": {
+          "const": 4
+        },
+        "pivot": {
+          "const": "feet_center"
+        },
+        "palette_colors_min": {
+          "const": 16
+        },
+        "palette_colors_max": {
+          "const": 32
+        }
+      }
+    },
+    "roster_order": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ivan",
+          "mora",
+          "kurt",
+          "vita",
+          "r01",
+          "blop",
+          "shadow",
+          "skech",
+          "vera",
+          "leya",
+          "marta",
+          "nika",
+          "boris",
+          "max",
+          "shcherbaty"
+        ]
       }
     },
     "sprites": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 15,
+      "maxItems": 15,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "fighter_id", "status"],
+        "required": [
+          "key",
+          "fighter_id",
+          "status"
+        ],
         "properties": {
-          "key": {"type": "string", "pattern": "^potreby\\.(ivan|mora)\\.body$"},
-          "fighter_id": {"enum": ["ivan", "mora"]},
-          "status": {"enum": ["awaiting_source_art", "ready"]}
+          "key": {
+            "type": "string",
+            "pattern": "^potreby\\.[a-z0-9]+\\.body$"
+          },
+          "fighter_id": {
+            "enum": [
+              "ivan",
+              "mora",
+              "kurt",
+              "vita",
+              "r01",
+              "blop",
+              "shadow",
+              "skech",
+              "vera",
+              "leya",
+              "marta",
+              "nika",
+              "boris",
+              "max",
+              "shcherbaty"
+            ]
+          },
+          "status": {
+            "enum": [
+              "awaiting_source_art",
+              "ready"
+            ]
+          }
         }
       }
     },
-    "palettes": {"type": "array", "maxItems": 32}
+    "voice_bank": {
+      "type": "string",
+      "const": "audio/voice-bank.v1.json"
+    },
+    "voice_profiles": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fighter_id",
+          "key",
+          "status",
+          "runtime_enabled",
+          "events"
+        ],
+        "properties": {
+          "fighter_id": {
+            "enum": [
+              "ivan",
+              "mora",
+              "kurt",
+              "vita",
+              "r01",
+              "blop",
+              "shadow",
+              "skech",
+              "vera",
+              "leya",
+              "marta",
+              "nika",
+              "boris",
+              "max",
+              "shcherbaty"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^potreby\\.audio\\.[a-z0-9]+$"
+          },
+          "status": {
+            "enum": [
+              "awaiting_source_audio",
+              "bundled"
+            ]
+          },
+          "runtime_enabled": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "attack_active",
+                "hitstun",
+                "blockstun",
+                "ko"
+              ]
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      }
+    },
+    "audio_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime_enabled",
+        "reason",
+        "required_before_enablement"
+      ],
+      "properties": {
+        "runtime_enabled": {
+          "const": false
+        },
+        "reason": {
+          "type": "string"
+        },
+        "required_before_enablement": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "palettes": {
+      "type": "array",
+      "maxItems": 32
+    }
   }
 }

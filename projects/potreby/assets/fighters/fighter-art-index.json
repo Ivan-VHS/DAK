@@ -1,0 +1,197 @@
+{
+  "schema": "potreby.fighter-art.v1",
+  "version": 1,
+  "atlas_file": "fighters_atlas.png",
+  "image_size": [
+    256,
+    256
+  ],
+  "tile_size": [
+    64,
+    64
+  ],
+  "usage": "portrait_only",
+  "runtime_rule": "Portraits are menu/HUD art only. They are not animation frames or collision geometry.",
+  "fighters": [
+    {
+      "id": "ivan",
+      "fighter_id": 1,
+      "portrait": {
+        "atlas_index": 0,
+        "x": 0,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "mora",
+      "fighter_id": 2,
+      "portrait": {
+        "atlas_index": 1,
+        "x": 64,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "kurt",
+      "fighter_id": 3,
+      "portrait": {
+        "atlas_index": 2,
+        "x": 128,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "vita",
+      "fighter_id": 4,
+      "portrait": {
+        "atlas_index": 3,
+        "x": 192,
+        "y": 0,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "r01",
+      "fighter_id": 5,
+      "portrait": {
+        "atlas_index": 4,
+        "x": 0,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "blop",
+      "fighter_id": 6,
+      "portrait": {
+        "atlas_index": 5,
+        "x": 64,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "shadow",
+      "fighter_id": 7,
+      "portrait": {
+        "atlas_index": 6,
+        "x": 128,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "skech",
+      "fighter_id": 8,
+      "portrait": {
+        "atlas_index": 7,
+        "x": 192,
+        "y": 64,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "vera",
+      "fighter_id": 9,
+      "portrait": {
+        "atlas_index": 8,
+        "x": 0,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "leya",
+      "fighter_id": 10,
+      "portrait": {
+        "atlas_index": 9,
+        "x": 64,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "marta",
+      "fighter_id": 11,
+      "portrait": {
+        "atlas_index": 10,
+        "x": 128,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "nika",
+      "fighter_id": 12,
+      "portrait": {
+        "atlas_index": 11,
+        "x": 192,
+        "y": 128,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "boris",
+      "fighter_id": 13,
+      "portrait": {
+        "atlas_index": 12,
+        "x": 0,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "max",
+      "fighter_id": 14,
+      "portrait": {
+        "atlas_index": 13,
+        "x": 64,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "portrait_reference"
+    },
+    {
+      "id": "shcherbaty",
+      "fighter_id": 15,
+      "portrait": {
+        "atlas_index": 14,
+        "x": 128,
+        "y": 192,
+        "width": 64,
+        "height": 64
+      },
+      "runtime_status": "procedural_initials_fallback"
+    }
+  ]
+}

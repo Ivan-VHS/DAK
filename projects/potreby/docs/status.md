@@ -1,44 +1,55 @@
-# Potreby status — 0.5.0
+# Potreby — фактическая готовность 0.5.x
 
-- Ростер открыт: 15 playable fighters; 14 портретов из Library `/Potreby/Character Art` + Щербатый/GAPJACK из уже существующей ветки проекта.
-- Все 14 library fighter IDs 1–14 сохранены без перестановки; Shcherbaty — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
-- Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
-- Reaper fighter data и Arcade opponent rotation используют 15 именованных бойцов.
-- Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
-- Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
-- Native RNG переведён на PCG32; начальный seed включается в match trace.
-- Сохранены девять арен, Иванов rhythm/last stand и Морин phase shift/guard reflection.
+## Единая игровая линия
 
-## Verification
+Potreby использует один авторитетный цикл: ввод Qt host → проверка и подача команд в C17 combat core → fixed-step simulation на 60 Hz → синхронизация HYR world → software presentation. Reaper-файлы остаются спецификациями и проверяемыми контрактами, а не второй исполняемой боевой реализацией.
 
-This document records intended v0.5.0 checks. Build/test results are published only after a clean package extraction, Release build, CTest and `--self-test`. Reaper acceptance tests are authored but require the Reaper reference runtime; they are not claimed as executed.
+## Подключено в текущей ветке
 
-## Integration boundaries
+- Канонический roster: 15 бойцов; 9 арен определены в игровых данных.
+- Боевой resolver: движение, startup/active/recovery, hit/hurt boxes, hit, block, chip damage, stun, hitstop, таймер и серия first-to-two rounds.
+- HYR runtime: accumulator, generation-checked entities, AABB broadphase, deterministic world hash и software renderer.
+- CPU Duelist и локальные два игрока через keyboard host.
+- Экран выбора ростера с индексированными 64×64 портретами для 14 бойцов и текстовым fallback для Shcherbaty.
+- Qt host обрабатывает полный набор действий игрока 1 и игрока 2; Space — дополнительная клавиша лёгкого удара.
+- Завершение раунда ведёт к следующему раунду через API ядра; после двух побед доступен rematch.
+- Replay codec/playback, round director и их C тесты находятся в том же пакете, но пользовательский UI для них ещё не подключён.
+- Пакет содержит manifest отключённого voice bank; отсутствующий звук не подменяется фиктивными файлами.
 
-- Reaper core contract: deterministic 60 Hz logic.
-- Native host: C++20/X11 tactical presentation and input; shared DAK animation C ABI, a C++20 host adapter and a backend-neutral sprite packet builder are present.
-- The adapter can expand a composed animation pose into renderer draw records. The packet builder resolves atlas/page metadata, texture-array layers, UVs, sampler/alpha compatibility, stable sorting and batches, plus a resident fallback for streaming misses.
-- The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
-- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, complete fighter atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
+## Проверяемые команды
 
-## Shared animation runtime increment
+Core + package:
 
-- DAK owns a C17 clip player inside the shared dak_game_engine library; clips and frame arrays remain immutable host-owned data with no fixed engine clip table.
-- Supported presentation data: once/loop/ping-pong playback, Q16.16 time scale and hitstop, move-phase tags, support anchors, draw offsets, root-motion deltas, independent palettes, composite image parts and silhouette flags.
-- The host receives bounded prefetch asset-ID hints; actual asynchronous package I/O, cache eviction, decode and GPU uploads remain host responsibilities.
-- Potreby has a C++20 bridge and standalone CI link-test. This proves the ABI boundary, not a completed render-loop or artwork integration.
+~~~sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
+cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
+ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
+~~~
 
-## Source maintenance
+Native Qt host:
 
-- The release bundle remains the verified v0.5.0 baseline.
-- The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
-- Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
+~~~sh
+cmake -S . -B build/potreby-native -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby-native --parallel --target potreby_native
+ctest --test-dir build/potreby-native --output-on-failure -R 'potreby-native-smoke'
+~~~
 
-## Animation-to-render frame bridge increment
+Наличие тестовой цели не означает, что конкретный commit уже прошёл её. Статус исполнения следует брать из Actions для этого commit.
 
-- C++20 host adapter now exposes `advanceAndPrepareRenderFrame` and `prepareRenderFrame` to compose authoritative tick input, animation pose, atlas lookup and GPU-ready packet buffers.
-- A buffer-capacity shortfall returns the current pose/player state. The host may grow buffers outside the frame loop and retry packet preparation without advancing combat ticks twice.
-- Hitstop is represented by a zero visual time scale; the authoritative Reaper combat simulation and hitbox timing remain separate.
-- Premultiplied translucent sprites sort far-to-near per authored layer and keep stable source order at equal depth. Texture-set changes cannot reorder transparent sprites.
-- Tests cover the composition path, buffer retry, resolved frame asset, hitstop and equal-depth transparent texture-set conflicts.
-- The packaged X11 renderer, GPU resource backend, full fighter art sheets, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
+## Открытые производственные этапы
+
+1. Боевые sprite sheets и полные animation clips для всех 15 бойцов; текущий portrait atlas не является анимацией.
+2. Реальные визуальные сцены девяти арен и выбор арены в host.
+3. Arcade/Story/Training/Fighter Archive/Replay UI; replay и round director пока только библиотечные API.
+4. Проверенные оригинальные WAV/OST, voice cue mapping и включение audio runtime после подтверждения происхождения и прав.
+5. Сохранения, прогрессия и полноценные опции матча.
+6. Нативный GPU backend и визуальная/performance qualification.
+7. Network PvP, rollback, ranked и tournament flow — только после deterministic cross-platform, packet-loss, jitter и resync тестов.
+
+## Работа с архивом библиотеки
+
+Консолидированный архив /Potreby/Consolidated Production Library/Potreby_Complete_Fighting_Library_v1.zip содержит 53 индексированных оригинальных файла; полный индекс с размерами и SHA-256 каждого файла находится в assets/production-library-manifest.v1.json; архивный SHA-256: 29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2. Два 15-клеточных атласа и девять WAV/девять MP3 сохранены в архиве как источник. Новые 15 концептов 16–30 не добавляются в играбельный roster автоматически. MP3 остаются reference-only до аудита прав; WAV требуют cue mapping и подтверждения происхождения.
+
+## Release rule
+
+Release-ready означает чистую сборку, CTest, potreby_native --self-test, проверку целостности пакета и отдельный визуальный QA. Данный документ перечисляет подключённые модули и известные границы; CI результаты публикуются только по фактическим run IDs.

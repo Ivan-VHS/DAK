@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/potreby/art">
+    <file alias="fighters_atlas.png">../../assets/fighters/fighters_atlas.png</file>
+    <file alias="fighter-art-index.json">../../assets/fighters/fighter-art-index.json</file>
+  </qresource>
+</RCC>

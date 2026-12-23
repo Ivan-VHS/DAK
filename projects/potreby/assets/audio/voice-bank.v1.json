@@ -1,0 +1,180 @@
+{
+  "schema": "potreby.voice-bank.v1",
+  "version": 1,
+  "runtime_enabled": false,
+  "status": "awaiting_source_audio",
+  "policy": "No audio is fabricated. Each voice slot remains disabled until an original source file, provenance and rights are verified.",
+  "format": {
+    "container": "WAV",
+    "encoding": "PCM_16",
+    "sample_rate_hz": 12000,
+    "channels": 1
+  },
+  "fighters": [
+    {
+      "fighter_id": "ivan",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "mora",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "kurt",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "vita",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "r01",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "blop",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "shadow",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "skech",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "vera",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "leya",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "marta",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "nika",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "boris",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "max",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    },
+    {
+      "fighter_id": "shcherbaty",
+      "enabled": false,
+      "status": "awaiting_source_audio",
+      "cues": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ]
+    }
+  ]
+}
