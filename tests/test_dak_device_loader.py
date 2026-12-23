@@ -49,7 +49,7 @@ class DakDeviceLoaderTests(unittest.TestCase):
 
     def test_checksum_sidecar_accepts_digest_only(self) -> None:
         digest = "e" * 64
-        self.assertEqual(parse_checksum(digest + "\\n", "bundle.iso.zst", allow_unlabeled=True), digest)
+        self.assertEqual(parse_checksum(digest, "bundle.iso.zst", allow_unlabeled=True), digest)
 
     def test_checksum_manifest_selects_exact_asset(self) -> None:
         first = "b" * 64
