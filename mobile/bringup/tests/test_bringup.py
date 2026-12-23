@@ -39,6 +39,7 @@ class BringupTests(unittest.TestCase):
         self.profile = {
             "id": "fixture-phone-one-rev-a",
             "status": "test-only",
+            "manifest_public_key_sha256": None,
             "device": DEVICE,
             "boot": {
                 "requires_unlocked": True,
