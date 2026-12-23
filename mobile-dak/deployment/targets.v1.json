@@ -1,0 +1,42 @@
+{
+  "schema": "dak.device-distribution.release.v1",
+  "version": 1,
+  "publisher": "Ivan-VHS",
+  "release_channel": "preview",
+  "artifacts": [
+    {
+      "name": "DAK-Stage1-x86_64.iso",
+      "kind": "boot-iso",
+      "target": "x86_64-pc",
+      "workflow_job": "desktop-iso",
+      "maturity": "experimental",
+      "purpose": "DAK Stage 1 boot experiment for x86_64 PCs",
+      "not_a_claim": ["complete daily-driver OS", "ARM64 or Apple Silicon support", "mobile firmware", "universal PC compatibility"]
+    },
+    {
+      "name": "DAK-ANTHEM-pwa.zip",
+      "kind": "pwa-bundle",
+      "target": "browser-pwa",
+      "workflow_job": "anthem-pwa",
+      "maturity": "preview",
+      "purpose": "DAK ANTHEM touch-first browser application shell",
+      "install": "Extract to a static host, serve over HTTPS, open /mobile-dak/ and use the browser Add to Home Screen action.",
+      "not_a_claim": ["native iOS application", "replacement for iOS or Android", "kernel or firmware installation"]
+    },
+    {
+      "name": "DAK-ANTHEM-android-debug-universal.apk",
+      "kind": "android-apk",
+      "target": "android-arm64-v8a+android-x86_64",
+      "workflow_job": "anthem-android",
+      "maturity": "debug-preview",
+      "min_sdk": 26,
+      "abis": ["arm64-v8a", "x86_64"],
+      "purpose": "DAK ANTHEM native Android companion built from the current Compose/JNI project",
+      "not_a_claim": ["production signing", "Google Play release", "Android ROM", "bootloader replacement", "support for other ABIs"]
+    }
+  ],
+  "integrity": {
+    "sidecar": "SHA256SUMS.txt",
+    "github_release_asset_digest_required_by_downloader": true
+  }
+}
