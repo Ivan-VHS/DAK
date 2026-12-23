@@ -70,7 +70,37 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
                       const QString &repositoryRoot, QWidget *parent)
 {
-    if (action == QStringLiteral("virtualization-lab")) {
+    if (action == QStringLiteral("browser")) {
+#ifdef Q_OS_WIN
+        const QString executablePath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+#else
+        const QString executablePath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser"));
+#endif
+        const QFileInfo executableInfo(executablePath);
+        const QString canonicalRoot = QFileInfo(repositoryRoot).canonicalFilePath();
+        const QString canonicalExecutable = executableInfo.canonicalFilePath();
+        const QString relativeExecutable = canonicalRoot.isEmpty() || canonicalExecutable.isEmpty()
+            ? QString()
+            : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(canonicalExecutable));
+        const bool insideRoot = !relativeExecutable.isEmpty()
+            && relativeExecutable != QStringLiteral("..")
+            && !relativeExecutable.startsWith(QStringLiteral("../"))
+            && !QDir::isAbsolutePath(relativeExecutable);
+#ifdef Q_OS_WIN
+        const bool executableReady = executableInfo.isFile();
+#else
+        const bool executableReady = executableInfo.isFile() && executableInfo.isExecutable();
+#endif
+        if (!executableReady || executableInfo.isSymLink() || !insideRoot) {
+            QMessageBox::information(parent, appName,
+                QStringLiteral("Mora Browser не установлен. Соберите цель dak-browser с Qt6 WebEngineWidgets и установите её в release/bin."));
+            return;
+        }
+        if (!QProcess::startDetached(canonicalExecutable, QStringList(), canonicalRoot)) {
+            QMessageBox::warning(parent, appName,
+                QStringLiteral("Не удалось запустить отдельный процесс Mora Browser."));
+        }
+    } else if (action == QStringLiteral("virtualization-lab")) {
         showVirtualizationLab(parent);
     } else if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(parent);

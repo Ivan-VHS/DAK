@@ -1004,6 +1004,7 @@ void DesktopWindow::rebuildGrid()
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
 {
+    if (application.state == QStringLiteral("needs-build")) return QStringLiteral("NEEDS BUILD · требуется Qt WebEngine");
     if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
     if (application.installedPackage) return QStringLiteral("INSTALLED · VERIFIED · %1").arg(application.packageVersion);
     if (application.launchable) return QStringLiteral("READY · подключённый процесс");
@@ -1019,7 +1020,7 @@ void DesktopWindow::openApplication(const QString &id)
     }
     if (status_ != nullptr) status_->setText(QStringLiteral("Открывается: %1").arg(application->name));
     if (!application->nativeAction.isEmpty()) {
-        NativeApps::open(application->nativeAction, application->id, application->name, this);
+        NativeApps::open(application->nativeAction, application->id, application->name, catalog_.rootPath(), this);
         return;
     }
     if (application->launchable) {

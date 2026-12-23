@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -32,12 +33,39 @@ int main(int argc, char *argv[])
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
                               QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
-                              QStringLiteral("notes"), QStringLiteral("calculator")}) {
+                              QStringLiteral("notes"), QStringLiteral("calculator"),
+                              QStringLiteral("mora-browser")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
             return 3;
         }
     }
+    const ApplicationInfo *browser = catalog.find(QStringLiteral("mora-browser"));
+    if (!browser) {
+        std::cerr << "Mora Browser is missing from the application catalogue.\n";
+        return 12;
+    }
+#ifdef Q_OS_WIN
+    const QString browserPath = QDir(root).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+#else
+    const QString browserPath = QDir(root).filePath(QStringLiteral("release/bin/dak-browser"));
+#endif
+    const QFileInfo browserInfo(browserPath);
+#ifdef Q_OS_WIN
+    const bool browserReady = browserInfo.isFile();
+#else
+    const bool browserReady = browserInfo.isFile() && browserInfo.isExecutable();
+#endif
+    if (browserReady && (!browser->launchable || browser->nativeAction != QStringLiteral("browser"))) {
+        std::cerr << "Built Mora Browser must be a launchable native application.\n";
+        return 13;
+    }
+    if (!browserReady && (browser->launchable || !browser->nativeAction.isEmpty()
+        || browser->state != QStringLiteral("needs-build"))) {
+        std::cerr << "Unbuilt Mora Browser must remain visibly unavailable.\n";
+        return 14;
+    }
+
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;

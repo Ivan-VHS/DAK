@@ -150,6 +150,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("poi-2"), QStringLiteral("local-collection")},
         {QStringLiteral("po-2"), QStringLiteral("local-collection")},
         {QStringLiteral("gamecharager"), QStringLiteral("local-collection")},
+        {QStringLiteral("mora-browser"), QStringLiteral("browser")},
         {QStringLiteral("workspace"), QStringLiteral("system-overview")},
         {QStringLiteral("setupup"), QStringLiteral("settings")},
         {QStringLiteral("desktop"), QStringLiteral("file-manager")},
@@ -176,6 +177,7 @@ QString nativeActionFor(const QString &id)
 
 QString categoryFor(const QString &domain)
 {
+    if (domain.contains(QStringLiteral("web")) || domain.contains(QStringLiteral("browser"))) return QStringLiteral("Internet");
     if (domain.contains(QStringLiteral("audio")) || domain.contains(QStringLiteral("media"))) return QStringLiteral("Multimedia");
     if (domain.contains(QStringLiteral("game"))) return QStringLiteral("Games");
     if (domain.contains(QStringLiteral("system")) || domain.contains(QStringLiteral("setup"))) return QStringLiteral("System");
@@ -263,6 +265,39 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
         app.nativeAction = nativeActionFor(app.id);
         app.state = app.nativeAction.isEmpty() ? QStringLiteral("not-ported") : QStringLiteral("native");
         app.launchable = !app.nativeAction.isEmpty();
+
+        if (app.id == QStringLiteral("mora-browser")) {
+#ifdef Q_OS_WIN
+            const QString browserPath = QDir(rootPath_).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+#else
+            const QString browserPath = QDir(rootPath_).filePath(QStringLiteral("release/bin/dak-browser"));
+#endif
+            const QFileInfo browserInfo(browserPath);
+            const QString canonicalRoot = QFileInfo(rootPath_).canonicalFilePath();
+            const QString canonicalBrowser = browserInfo.canonicalFilePath();
+            const QString relativeBrowser = canonicalRoot.isEmpty() || canonicalBrowser.isEmpty()
+                ? QString()
+                : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(canonicalBrowser));
+            const bool insideRoot = !relativeBrowser.isEmpty()
+                && relativeBrowser != QStringLiteral("..")
+                && !relativeBrowser.startsWith(QStringLiteral("../"))
+                && !QDir::isAbsolutePath(relativeBrowser);
+#ifdef Q_OS_WIN
+            const bool executableReady = browserInfo.isFile();
+#else
+            const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
+#endif
+            if (executableReady && !browserInfo.isSymLink() && insideRoot) {
+                app.state = QStringLiteral("native");
+                app.launchable = true;
+            } else {
+                app.nativeAction.clear();
+                app.state = QStringLiteral("needs-build");
+                app.launchable = false;
+                app.description += QStringLiteral(" · Build and install the separate Qt WebEngine browser to enable launch.");
+            }
+        }
+
         applications_.push_back(std::move(app));
     }
 

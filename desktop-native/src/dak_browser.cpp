@@ -20,6 +20,7 @@
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QTabWidget>
+#include <QTimer>
 #include <QToolButton>
 #include <QUrl>
 #include <QUrlQuery>
@@ -79,6 +80,24 @@ QString youtubeVideoId(const QUrl &url)
 
     return QRegularExpression(QStringLiteral("^[A-Za-z0-9_-]{11}$")).match(candidate).hasMatch()
         ? candidate : QString();
+}
+
+bool isYoutubeWatchNavigation(const QUrl &url)
+{
+    const QString host = url.host().toLower();
+    if (host == QStringLiteral("youtu.be"))
+        return !youtubeVideoId(url).isEmpty();
+
+    const bool youtubeHost = host == QStringLiteral("youtube.com")
+        || host.endsWith(QStringLiteral(".youtube.com"));
+    if (!youtubeHost)
+        return false;
+
+    const QString path = url.path();
+    const bool watchPath = path == QStringLiteral("/watch")
+        || path.startsWith(QStringLiteral("/shorts/"))
+        || path.startsWith(QStringLiteral("/live/"));
+    return watchPath && !youtubeVideoId(url).isEmpty();
 }
 
 QUrl youtubeSearchUrl(const QString &query)
@@ -191,7 +210,7 @@ protected:
 
     bool acceptNavigationRequest(const QUrl &url, NavigationType type, bool isMainFrame) override
     {
-        if (isMainFrame && tubeMode_ && videoHandler_ && !youtubeVideoId(url).isEmpty()) {
+        if (isMainFrame && tubeMode_ && videoHandler_ && isYoutubeWatchNavigation(url)) {
             const auto handler = videoHandler_;
             QTimer::singleShot(0, this, [handler, url] { handler(url); });
             return false;
@@ -222,6 +241,7 @@ public:
     bool isPrivate() const { return privateMode_; }
     bool isTube() const { return tubeMode_; }
     bool isStartPage() const { return startPage_; }
+    void markNavigated() { startPage_ = false; }
     QString currentVideoId() const { return currentVideoId_; }
 
     void showStartPage()
@@ -332,8 +352,8 @@ public:
             "QListWidget::item:selected{background:#302700;color:#fff;}"
         ).arg(kPage, kBorder, kElevated, kBrand));
 
-        buildProfile();
         buildInterface();
+        buildProfile();
         createTab(QUrl(), false, false);
         statusBar()->showMessage(QStringLiteral("MORA WEB  ·  Защищённая навигация  ·  Данные профиля хранятся локально"));
     }
@@ -345,6 +365,7 @@ private:
     QLineEdit *findInput_ = nullptr;
     QProgressBar *progress_ = nullptr;
     QStringList downloads_;
+    QMenu *bookmarkMenu_ = nullptr;
 
     void buildProfile()
     {
@@ -354,7 +375,7 @@ private:
         QDir().mkpath(dataRoot + QStringLiteral("/cache"));
 
         // The persistent profile is a user-mode browser profile, not an OS service.
-        profile_ = new QWebEngineProfile(QStringLiteral("mora-browser"), this);
+        profile_ = new QWebEngineProfile(QStringLiteral("mora-browser"), centralWidget());
         profile_->setPersistentStoragePath(dataRoot + QStringLiteral("/profile"));
         profile_->setCachePath(dataRoot + QStringLiteral("/cache"));
         profile_->setPersistentCookiesPolicy(QWebEngineProfile::ForcePersistentCookies);
@@ -394,6 +415,29 @@ private:
         toolbar->addWidget(reload);
         toolbar->addWidget(home);
         toolbar->addWidget(address_, 1);
+        bookmark->setPopupMode(QToolButton::MenuButtonPopup);
+        bookmarkMenu_ = new QMenu(bookmark);
+        bookmark->setMenu(bookmarkMenu_);
+        connect(bookmarkMenu_, &QMenu::aboutToShow, this, [this] {
+            bookmarkMenu_->clear();
+            QSettings settings;
+            const QVariantList entries = settings.value(QStringLiteral("browser/bookmarks")).toList();
+            if (entries.isEmpty()) {
+                QAction *empty = bookmarkMenu_->addAction(QStringLiteral("Закладок пока нет"));
+                empty->setEnabled(false);
+                return;
+            }
+            for (const QVariant &value : entries) {
+                const QVariantMap entry = value.toMap();
+                const QUrl url(entry.value(QStringLiteral("url")).toString());
+                if (!isWebUrl(url)) continue;
+                const QString label = entry.value(QStringLiteral("title")).toString();
+                QAction *action = bookmarkMenu_->addAction(label.isEmpty() ? url.host() : label);
+                connect(action, &QAction::triggered, this, [this, url] {
+                    createTab(url, false, false);
+                });
+            }
+        });
         toolbar->addWidget(bookmark);
         toolbar->addWidget(tube);
         toolbar->addWidget(privateTab);
@@ -488,7 +532,7 @@ private:
 
     BrowserTab *currentTab() const
     {
-        return qobject_cast<BrowserTab *>(tabs_->currentWidget());
+        return dynamic_cast<BrowserTab *>(tabs_->currentWidget());
     }
 
     BrowserTab *createTab(const QUrl &url, bool privateMode, bool tubeMode)
@@ -511,6 +555,8 @@ private:
                 + QStringLiteral(" · Mora Browser"));
         });
         connect(tab->view(), &QWebEngineView::urlChanged, this, [this, tab](const QUrl &changed) {
+            if (!changed.host().endsWith(QStringLiteral(".duck.local")))
+                tab->markNavigated();
             if (currentTab() == tab) {
                 address_->setText(tab->isStartPage() ? QString() : changed.toDisplayString());
                 address_->setCursorPosition(0);
@@ -623,7 +669,6 @@ private:
         while (bookmarks.size() > 200) bookmarks.removeLast();
         settings.setValue(QStringLiteral("browser/bookmarks"), bookmarks);
         statusBar()->showMessage(QStringLiteral("Закладка сохранена локально."), 3000);
-        showBookmarkMenu();
     }
 
     void showBookmarkMenu()
@@ -783,7 +828,7 @@ public:
         while (ids.size() > 100) ids.removeLast();
         settings.setValue(QStringLiteral("browser/tube/watch-later"), ids);
         for (int i = 0; i < tabs_->count(); ++i) {
-            if (auto *tab = qobject_cast<BrowserTab *>(tabs_->widget(i)))
+            if (auto *tab = dynamic_cast<BrowserTab *>(tabs_->widget(i)))
                 tab->refreshWatchLater(ids);
         }
         statusBar()->showMessage(QStringLiteral("Видео добавлено в локальный список «Смотреть позже»."), 3500);
