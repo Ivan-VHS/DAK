@@ -54,6 +54,7 @@ private val modules = listOf(
     Module("FIELD NOTES", "SESSION-LOCAL", "Notes remain in this screen's memory and are cleared when the process is recreated. Export and encrypted persistence require a later consent flow."),
     Module("ARSENAL", "CATALOG ONLY", "This module will list verified, signed and compatible packages. No installation or update action is enabled in this scaffold."),
     Module("SETTINGS", "CAPABILITY CONTROL", "Native host: not connected. No network, location, microphone or device-admin permissions are requested by this shell."),
+    Module("INSTALL CENTER", "OS SELECTOR PREVIEW", "Review DAK ANTHEM, the installed Android system and recovery options. Selection is local to this app; the native boot manager and device-specific installer are not connected."),
     Module("K3 WORKBENCH", "BOUNDED NATIVE ENGINE", "Evaluate canonical K3 integer notation using the deterministic signed-int64 native core. The broader arbitrary-precision mathematical corpus remains in Kaskad."),
     Module("REAPER EVALUATOR", "VERIFIED I64 SUBSET", "Evaluate pure signed-i64 arithmetic expressions through Reaper's C17 lexer, parser, typed IR verifier and checked executor. This is not general .rpr program execution."),
     Module("VENTU PREVIEW", "NATIVE OFFLINE DSP", "Generate a bounded deterministic stereo PCM preview with VentuSample's native C++20 engine. PCM remains in native storage; this workbench draws a downsampled waveform and does not claim a real-time DAW or live audio host.", "https://github.com/Ivan-VHS/VentuSample"),
@@ -385,6 +386,8 @@ private fun AnthemHome(
                         }
                     }
                 }
+            } else if (selected!!.title == "INSTALL CENTER") {
+                AnthemInstallerCenter(onBack = { selected = null })
             } else {
                 Text("MOBILE STATUS · ${selected!!.status}", color = Amber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
