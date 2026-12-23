@@ -2,21 +2,21 @@ import QtQuick 2.15
 
 QtObject {
     readonly property color page: "#050505"
-    readonly property color surface: "#141414"
-    readonly property color surfaceRaised: "#1F1F1F"
-    readonly property color surfaceActive: "#2E2E2E"
-    readonly property color text: "#FFFFFF"
-    readonly property color textSecondary: "#F5EED6"
-    readonly property color textMuted: "#D4D4D4"
-    readonly property color border: "#4A4A4A"
+    readonly property color surface: "#111111"
+    readonly property color surfaceRaised: "#1C1C1C"
+    readonly property color surfaceActive: "#252525"
+    readonly property color text: "#F7F7F3"
+    readonly property color textSecondary: "#D0D0CB"
+    readonly property color textMuted: "#A5A5A0"
+    readonly property color border: "#303030"
     readonly property color accent: "#FFE600"
-    readonly property color accentHover: "#E09F00"
-    readonly property color signalColor: "#F7FF00"
-    readonly property color warning: "#FFC400"
+    readonly property color accentHover: "#FFF27A"
+    readonly property color signalColor: "#FFF26B"
+    readonly property color warning: "#FFE600"
     readonly property real spacingUnit: 4
     readonly property real minimumHitTarget: 44
     readonly property real focusRingWidth: 2
-    readonly property real radiusControl: 10
-    readonly property real radiusCard: 16
-    readonly property real radiusWindow: 20
+    readonly property real radiusControl: 6
+    readonly property real radiusCard: 10
+    readonly property real radiusWindow: 16
 }
