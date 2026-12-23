@@ -34,14 +34,14 @@ def _safe_path(value, where, errors):
         errors.append(f"{where}: path escapes the repository: {value!r}")
 
 
-def _check_graph(graph, errors):
+def _check_graph(graph, errors, external):
     state, stack = {}, []
 
     def visit(node):
         state[node] = 1
         stack.append(node)
         for dependency in graph[node]:
-            if dependency not in graph:
+            if dependency not in graph and dependency not in external:
                 errors.append(f"{node}: dependency {dependency!r} is not declared")
             elif state.get(dependency, 0) == 0:
                 visit(dependency)
@@ -78,6 +78,7 @@ def validate_document(document, expected_repository=None):
             return errors
         return errors + ["manifest: expected 'modules', 'layers', or 'dependency_direction'"]
 
+    external = set(_strings(document.get('external_dependencies', []), 'external_dependencies', errors))
     graph, seen_ids, seen_targets = {}, set(), set()
     for index, entry in enumerate(entries):
         where = f"{collection}[{index}]"
@@ -120,7 +121,9 @@ def validate_document(document, expected_repository=None):
             if owner is not None and (not isinstance(owner, str) or not owner.strip()):
                 errors.append(f"{where}.owner: expected a non-empty string")
 
-    _check_graph(graph, errors)
+    for duplicate in sorted(external.intersection(graph)):
+        errors.append(f'external_dependencies: {duplicate!r} is already a local module')
+    _check_graph(graph, errors, external)
 
     forbidden = document.get("forbidden_edges")
     if forbidden is not None:
