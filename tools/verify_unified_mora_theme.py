@@ -47,7 +47,7 @@ def main() -> int:
     }
     for name, value in css_tokens.items():
         require(
-            re.search(rf"{re.escape(name)}:\\s*{re.escape(value)};", css, re.IGNORECASE)
+            re.search(rf"{re.escape(name)}:\s*{re.escape(value)};", css, re.IGNORECASE)
             is not None,
             f"mobile token {name} must be {value}",
         )
@@ -65,7 +65,7 @@ def main() -> int:
         require(expected in kotlin, f"Android token {name} must match {value}")
 
     desktop = read("desktop-native/src/desktop_palette.c")
-    match = re.search(r"kDefaultPalette\\s*=\\s*\\{(.*?)\\};", desktop, re.DOTALL)
+    match = re.search(r"kDefaultPalette\s*=\s*\{(.*?)\};", desktop, re.DOTALL)
     require(match is not None, "native desktop default palette initializer missing")
     desktop_values = [value.upper() for value in re.findall(r'"(#[0-9A-Fa-f]{6})"', match.group(1))]
     expected_desktop = [
