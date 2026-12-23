@@ -80,11 +80,7 @@ jobs:
       - name: Check and execute Potreby RPR policy fixtures
         run: |
           set -euo pipefail
-          for source in \\
-            projects/potreby/policy/combat_policy_tests.rpr \\
-            projects/potreby/policy/round_director_policy_tests.rpr \\
-            projects/potreby/policy/offline_profile_tests.rpr \\
-            projects/potreby/policy/training_policy_tests.rpr
+          for source in projects/potreby/policy/combat_policy_tests.rpr projects/potreby/policy/round_director_policy_tests.rpr projects/potreby/policy/offline_profile_tests.rpr projects/potreby/policy/training_policy_tests.rpr
           do
             python -m reaper --check "$source"
             python -m reaper "$source"
