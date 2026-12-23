@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check mobile-dak/app.js
           node --check mobile-dak/scripts/verify-mobile-catalog.mjs
+          node --check mobile-dak/installer/loader.js
       - run: node --test mobile-dak/bridge/anthem-host.test.mjs
       - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
