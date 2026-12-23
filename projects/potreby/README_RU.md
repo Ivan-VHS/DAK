@@ -47,14 +47,14 @@ C — переключить CPU/local P2; P — пауза; R — переза�
 - data/fighters.v1.json — канонический ростер и combat data.
 - data/arenas.v1.json — девять записей арен.
 - data/fighter-presentation.v1.json — отдельные visual profiles 15 бойцов, palettes, attack language, signature moves и art budget: 104 кадра на бойца / 1 560 суммарно.
-- assets/assets.v1.json и schemas/assets.v1.schema.json — 15 sprite slots и 15 palettes. Sprite slots пока awaiting_source_art, palettes — concept_profile_only.
+- assets/assets.v1.json и schemas/assets.v1.schema.json — 15 SVG-атласов уже включены в проект: по 64 кадра на каждого бойца. Их исходный статус — source_atlas_committed; Qt-host пока не использует их в live renderer. Палитры остаются concept_profile_only.
 - reaper/gameplay_*_pack.rpr — action, animation-event и replay policies.
 - gdd-core/ — тестируемый C17 GDD compatibility profile, не live match authority.
 - docs/gdd-source-map.md и docs/UNIFIED_GAME_BUILD_RU.md — карта источников, архитектура и release gates.
 
 ## Что ещё не готово
 
-Нет production sprite atlases и их выбора в live renderer, полноценного stage select/hazards, полного набора jump/throw/parry/cancel/combo routes, online PvP/rollback, GPU backend qualification, shell registrar/atomic updater, controller QA и target-hardware p99 measurements. Спецификация 1 560 кадров не означает, что все эти кадры нарисованы или подключены.
+Нет production sprite atlases и их выбора в live renderer, полноценного stage select/hazards, полного набора jump/throw/parry/cancel/combo routes, online PvP/rollback, GPU backend qualification, shell registrar/atomic updater, controller QA и target-hardware p99 measurements. Наличие 960 исходных SVG-кадров не означает, что они уже отображаются в живом бою.
 
 Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx остаётся в Library; его provenance указан в assets/artwork/visual-modkit-release.v1.json. Это art-production workbook, не runtime atlas. Бинарные workbook-файлы не считаются загруженными в Git, пока их реальные байты не добавлены в репозиторий.
 

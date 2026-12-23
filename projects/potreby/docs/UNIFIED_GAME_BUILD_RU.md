@@ -22,7 +22,7 @@ Potreby остаётся единственной боевой authority. HopeYo
 - Input, move validation, hit/hurt/push geometry, attack/guard, damage/stun, rounds, replay digest.
 - CPU, local two-player, fixed-step window/input/HUD, HopeYouRise software-render path.
 - Reaper action mapping, semantic animation clip/event validation, local replay sequence policy.
-- Machine-readable art bible: 15 индивидуальных visual profiles, 15 palettes, 15 sprite slots, 104-frame budget each (1,560 total future frames).
+- Machine-readable art bible: 15 индивидуальных visual profiles, 15 palettes, 15 sprite slots, 64 SVG source frames per fighter (960 committed source frames total); live-renderer integration remains open.
 - GDD profile included in the same CMake/test/package graph.
 - Package target now copies the runnable Qt host to bin/potreby when POTREBY_BUILD_NATIVE=ON.
 
@@ -33,7 +33,8 @@ Potreby остаётся единственной боевой authority. HopeYo
 | Fighting_Game_Design_48x272.xlsx (48 sheets) | Combat, input, visual pipeline, roster, stages, QA map | Requirements map; incomplete features remain release gates |
 | Fighting_Game_Master_GDD_45x272.xlsx (45 sheets) | Combat, frame data, archetypes, AI, training, stages, UX, audio, replay, networking | Requirements map; placeholder rows excluded from canon |
 | Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx (90 sheets) | Visual production checklist; provenance in assets/artwork/visual-modkit-release.v1.json | Library binary, not currently a Git blob |
-| data/fighter-presentation.v1.json | Machine-readable art bible | Present in Git; concept-only |
+| assets/fighters/*.svg | 15 canonical vector animation atlases | Present in Git; not yet consumed by live Qt renderer |
+| data/fighter-presentation.v1.json | Machine-readable art bible | Present in Git; aligned to 64-frame source atlases |
 | reaper/gameplay_*_pack.rpr | Action, animation-event, replay policy | Present in Git and CI |
 
 A Library filename or text extraction is not a binary repository upload. Git upload is claimed only for files present as actual blobs.
@@ -59,6 +60,6 @@ Qt shared libraries remain system runtime dependencies; the package does not sil
 
 ## Remaining release gates
 
-Production sprite atlases and render-loop clip selection; visual screenshot regression; finished stage select, scene transitions and hazards; extended jump/throw/grapple/parry/cancel/combo and balance coverage; replay file UX; controller hotplug and platform deployment; audio endpoint QA; Duck shell registrar and atomic updates; sanitizer/soak/frametime tests on target hardware. Online rollback/netcode is out of current offline scope.
+SVG atlas import and render-loop clip selection; visual screenshot regression; finished stage select, scene transitions and hazards; extended jump/throw/grapple/parry/cancel/combo and balance coverage; replay file UX; controller hotplug and platform deployment; audio endpoint QA; Duck shell registrar and atomic updates; sanitizer/soak/frametime tests on target hardware. Online rollback/netcode is out of current offline scope.
 
 This document states the integrated working base and the remaining gates, not a completed production release.

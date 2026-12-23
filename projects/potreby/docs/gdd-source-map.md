@@ -12,8 +12,8 @@
 
 - Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx — visual production workbook на 90 листов; provenance/hash зарегистрированы в assets/artwork/visual-modkit-release.v1.json. Бинарный файл находится в Library, не в Git source tree.
 - data/fighter-presentation.v1.json — профиль 15 canonical IDs: body/rig, palette, атаки, signature move, motion notes.
-- docs/FIGHTER_ART_PRODUCTION_V1_RU.md — 104 frames per fighter, 1 560 total, 128×128 cell, две страницы atlas 1024×1024 на бойца.
-- assets/assets.v1.json — 15 sprite records имеют awaiting_source_art, 15 palette records — concept_profile_only. Это спецификация, не готовые игровые изображения.
+- docs/FIGHTER_ART_PRODUCTION_V1_RU.md — 64 SVG frames per fighter, 960 roster frames, 64×64 cells in one 512×512 8×8 source atlas.
+- assets/assets.v1.json — 15 SVG source atlases are committed (source_atlas_committed) but are not consumed by the live Qt host; palette records remain concept_profile_only.
 
 ## Боевые модули и роли
 
