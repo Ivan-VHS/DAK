@@ -13,6 +13,7 @@ The manifest includes the current policy entrypoints:
 - `combat_policy.rpr` — input command shape, fighter identity, move and replay policy validation.
 - `round_director_policy.rpr` — bounded offline round-plan and action-selection validation.
 - `offline_profile.rpr` — the four permitted local modes, two-slot match bound, 60 Hz profile, fifteen canonical fighter IDs and bounded replay admission.
+- `training_policy.rpr` — local Training Lab dummy behavior, reset/health/meter options, frame-step, and bounded local input recording.
 
 The canonical roster and arena data remain owned by Potreby's versioned game data. The policy files do not create a second roster authority.
 
