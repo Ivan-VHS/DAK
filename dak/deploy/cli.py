@@ -149,7 +149,7 @@ def _request(url: str, limit: int, api: bool = False) -> bytes:
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as response:
             final = urllib.parse.urlparse(response.geturl())
-            if final.scheme != "https" or final.hostname not in {"api.github.com", "github.com", "objects.githubusercontent.com"}:
+            if final.scheme != "https" or final.hostname not in {"api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}:
                 raise DeployError("HTTP redirect left the GitHub allowlist")
             payload = response.read(limit + 1)
     except (urllib.error.URLError, TimeoutError, OSError) as error:
@@ -226,7 +226,7 @@ def _download_asset(asset: dict[str, Any], destination: Path, expected_size: int
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             final = urllib.parse.urlparse(response.geturl())
-            if final.scheme != "https" or final.hostname not in {"github.com", "objects.githubusercontent.com"}:
+            if final.scheme != "https" or final.hostname not in {"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}:
                 raise DeployError("artifact redirect left the GitHub allowlist")
             with destination.open("xb") as stream:
                 while True:
