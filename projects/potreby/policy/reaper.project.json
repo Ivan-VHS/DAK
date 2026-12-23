@@ -1,0 +1,24 @@
+{
+  "schema": "reaper.project/v1",
+  "name": "Potreby Offline Gameplay Policies",
+  "entrypoints": [
+    "combat_policy.rpr",
+    "round_director_policy.rpr"
+  ],
+  "policy": {
+    "deny_effects": [
+      "network",
+      "process",
+      "device",
+      "native",
+      "unsafe"
+    ]
+  },
+  "limits": {
+    "max_entrypoints": 8,
+    "max_modules": 32,
+    "max_source_bytes": 262144,
+    "max_total_source_bytes": 1048576,
+    "max_import_depth": 16
+  }
+}
