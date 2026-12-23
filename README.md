@@ -21,9 +21,9 @@ Duck develops a bootable kernel foundation, native platform contracts and the Mo
 
 ## Visual overview
 
-![DAK desktop shell preview](assets/screenshots/dak-desktop.png)
+![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
 
-![DAK mobile shell preview](assets/screenshots/dak-mobile.png)
+![Duck mobile shell preview](assets/screenshots/dak-mobile.png)
 
 ## Desktop application and release status
 
@@ -59,7 +59,7 @@ The operating system's only user-facing product name is **Duck**. **Mora** is th
      x86_64 boot     native contracts   host surfaces
           |              |            /      |      \\
           v              v           v       v       v
-      early kernel   tested C APIs  MORA   browser   mobile PWA
+      early kernel   tested C APIs  Mora   browser   mobile PWA
                                       desktop shell
 ~~~
 
@@ -132,7 +132,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 | Path | Responsibility |
 |---|---|
 | projects/duckid/ | Separate DuckID identity authority, app registry, OIDC federation, OS-backed credential vault and Git helper |
-| native/services/ | DAK user-space services, including the separate DuckID integration bridge |
+| native/services/ | Duck user-space services, including the separate DuckID integration bridge |
 | kernel/ | Early kernel source and boot path |
 | foundation/ | Boot metadata and low-level contracts |
 | native/ | Native kernel, initramfs, platform services and utilities |
@@ -162,7 +162,7 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
-DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
+Duck's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
 ## Shared visual system
 
