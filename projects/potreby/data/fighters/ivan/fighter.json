@@ -1,7 +1,7 @@
 {
   "schema": "potreby.fighter.v1",
   "id": "ivan",
-  "display_name": "Ivan",
+  "display_name": "Kade",
   "max_health": 100,
   "hitstun_frames": 12,
   "walk_speed_q16": 65536,
