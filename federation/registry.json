@@ -13,12 +13,7 @@
       "repository": "https://github.com/Ivan-VHS/Pytyliki",
       "branch": "main",
       "role": "processor-and-resource-workstation",
-      "owns": [
-        "cpu-inventory",
-        "memory-analysis",
-        "bounded-benchmarks",
-        "processor-diagnostics"
-      ],
+      "owns": ["cpu-inventory", "memory-analysis", "bounded-benchmarks", "processor-diagnostics"],
       "integration": "read-only discovery and explicit local CLI invocation",
       "license": "MIT"
     },
@@ -28,12 +23,7 @@
       "repository": "https://github.com/Ivan-VHS/Reaper",
       "branch": "main",
       "role": "language-and-developer-toolchain",
-      "owns": [
-        "reaper-language",
-        "reference-runtime",
-        "compiler-tooling",
-        "studio"
-      ],
+      "owns": ["reaper-language", "reference-runtime", "compiler-tooling", "studio"],
       "integration": "explicit local CLI/editor launch",
       "license": "Apache-2.0"
     },
@@ -43,11 +33,7 @@
       "repository": "https://github.com/Ivan-VHS/OPlague",
       "branch": "main",
       "role": "device-and-driver-inspection",
-      "owns": [
-        "read-only-device-inventory",
-        "inf-metadata-review",
-        "package-integrity-evidence"
-      ],
+      "owns": ["read-only-device-inventory", "inf-metadata-review", "package-integrity-evidence"],
       "integration": "read-only device inventory and user-selected metadata inspection",
       "license": "Apache-2.0"
     },
@@ -57,29 +43,9 @@
       "repository": "https://github.com/Ivan-VHS/VentuSample",
       "branch": "main",
       "role": "offline-audio-workstation",
-      "owns": [
-        "sample-generation",
-        "wav-processing",
-        "offline-dsp"
-      ],
+      "owns": ["sample-generation", "wav-processing", "offline-dsp"],
       "integration": "explicit local application launch and file handoff",
       "license": "Apache-2.0"
-    },
-    {
-      "id": "potreby",
-      "path": "projects/potreby",
-      "repository": "https://github.com/Ivan-VHS/Potreby",
-      "branch": "main",
-      "source_commit": "88aec0f57dc30820310c710f66f878192cff67e63d374a1972222c858fb310d0",
-      "source_object_format": "sha256",
-      "role": "fighting-game-product-source-and-DAK-runtime-integration",
-      "owns": [
-        "potreby-product-canon",
-        "gameplay-source-history",
-        "fighter-and-arena-content"
-      ],
-      "integration": "immutable upstream source reference; DAK-owned combat and HopeYouRise runtime; explicit Illidia process launch",
-      "license": "NOASSERTION; see upstream LICENSE_STATUS.md and per-asset provenance"
     }
   ]
 }
