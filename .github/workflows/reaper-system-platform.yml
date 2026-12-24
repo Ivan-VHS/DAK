@@ -42,6 +42,17 @@ jobs:
       - name: Run system platform contracts with the reference engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/policy/tests/system_platform_tests.rpr"
 
+      - name: Validate and execute the unified system composition root
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DAK/system/composition_root.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/policy/tests/system_composition_root_tests.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/policy/tests/system_composition_root_tests.rpr" | tee composition-root.txt
+          grep -qx "DAK_SYSTEM_COMPOSITION_ROOT_V1:PASS" composition-root.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/policy/tests/system_composition_root_tests.rpr" | tee composition-root-vm.txt
+          grep -qx "DAK_SYSTEM_COMPOSITION_ROOT_V1:PASS" composition-root-vm.txt
+
       - name: Validate and execute SaaS Common v1 across all 45 DAK applications
         shell: bash
         run: |
