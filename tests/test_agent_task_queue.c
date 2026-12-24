@@ -58,8 +58,14 @@ static void test_budget_lease_and_replay(void) {
     assert(dak_agent_task_claim(&queue, 7u, value.required_capabilities, 10u, 100u, &lease) == DAK_AGENT_OK);
     assert(dak_agent_task_complete(&queue, &lease, 1201u, 1024u, 11u) == DAK_AGENT_BUDGET_EXCEEDED);
     assert(dak_agent_task_complete(&queue, &lease, 100u, 1024u, 12u) == DAK_AGENT_INVALID_LEASE);
-    assert(dak_agent_task_claim(&queue, 7u, value.required_capabilities, 13u, 100u, &lease) == DAK_AGENT_OK);
-    assert(dak_agent_task_complete(&queue, &lease, 100u, 1024u, 114u) == DAK_AGENT_LEASE_EXPIRED);
+
+    assert(dak_agent_task_queue_init(&queue) == DAK_AGENT_OK);
+    value = spec(2u, 22u);
+    assert(dak_agent_task_submit(&queue, &value, NULL) == DAK_AGENT_OK);
+    assert(dak_agent_task_claim(&queue, 7u, value.required_capabilities, 10u, 100u, &lease) == DAK_AGENT_OK);
+    assert(dak_agent_task_complete(&queue, &lease, 100u, 1024u, 110u) == DAK_AGENT_LEASE_EXPIRED);
+    assert(dak_agent_task_claim(&queue, 7u, value.required_capabilities, 111u, 100u, &lease) == DAK_AGENT_OK);
+    assert(dak_agent_task_complete(&queue, &lease, 100u, 1024u, 212u) == DAK_AGENT_LEASE_EXPIRED);
 }
 
 static void test_invalid_specs_and_bounds(void) {
