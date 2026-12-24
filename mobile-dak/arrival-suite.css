@@ -1,0 +1,45 @@
+/* Arrival Suite · ANTHEM Volt identity */
+.arrival-shell{color:#fff;font-family:inherit}
+.arrival-header{display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:1px solid #444;padding:4px 0 15px}
+.arrival-kicker,.arrival-local,.arrival-screen-title{font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.14em;color:#b8b8b8}
+.arrival-brand h2{margin:6px 0 0;font-size:36px;font-weight:900;letter-spacing:-.07em;color:#fff}
+.arrival-brand h2 span{color:#D7FF00}
+.arrival-local{padding:6px 9px;background:#D7FF00;color:#050505}
+.arrival-lead{margin:12px 0 16px;color:#bdbdbd;font-size:12px;line-height:1.55}
+.arrival-module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 17px}
+.arrival-button,.arrival-module{min-height:44px;padding:10px;border:1px solid #454545;background:#181818;color:#fff;font:700 9px/1.35 ui-monospace,monospace;letter-spacing:.035em;text-align:left}
+.arrival-module{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.arrival-module small{color:#9b9b9b;font:9px/1.35 system-ui,sans-serif;letter-spacing:0}
+.arrival-module.is-active,.arrival-button.arrival-primary{background:#D7FF00;border-color:#D7FF00;color:#090909}
+.arrival-module.is-active small{color:#262626}
+.arrival-screen-title{margin:0 0 12px;padding:8px 0;border-bottom:1px solid #3d3d3d;color:#D7FF00}
+.arrival-body{display:grid;gap:12px}
+.arrival-card{padding:14px;border:1px solid #404040;background:#121212;min-width:0}
+.arrival-card h3{margin:0 0 7px;color:#fff;font-size:14px;font-weight:800;letter-spacing:-.025em}
+.arrival-muted,.arrival-card>p{margin:0;color:#aaa;font-size:11px;line-height:1.55}
+.arrival-empty{margin:10px 0 0;padding:12px;border:1px dashed #555;color:#a6a6a6;font-size:11px;line-height:1.5}
+.arrival-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.arrival-stat{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #3a3a3a;background:#171717}
+.arrival-stat strong{color:#D7FF00;font-size:22px;font-weight:900;letter-spacing:-.05em}
+.arrival-stat span{color:#a7a7a7;font:700 8px ui-monospace,monospace;letter-spacing:.1em}
+.arrival-form{display:grid;gap:10px;margin-top:12px}
+.arrival-field{display:grid;gap:6px;color:#c8c8c8;font:700 9px ui-monospace,monospace;letter-spacing:.06em}
+.arrival-field input,.arrival-field select,.arrival-field textarea,.arrival-card select{width:100%;min-height:44px;padding:10px;border:1px solid #4b4b4b;border-radius:0;background:#080808;color:#fff;font:12px system-ui,sans-serif;letter-spacing:0}
+.arrival-field textarea{resize:vertical;min-height:88px}
+.arrival-field input:focus,.arrival-field select:focus,.arrival-field textarea:focus{outline:2px solid #D7FF00;outline-offset:2px}
+.arrival-field input[type="checkbox"],.arrival-consent input,.arrival-task input{width:18px;min-height:18px;accent-color:#D7FF00}
+.arrival-consent,.arrival-task{display:flex;align-items:center;gap:9px;color:#ddd;font-size:11px;line-height:1.4}
+.arrival-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #333;color:#eee;font-size:11px}
+.arrival-row strong{display:block;font-weight:700}
+.arrival-row>span{color:#999;text-align:right;font-size:10px}
+.arrival-row-copy{display:grid;gap:4px;min-width:0;flex:1}
+.arrival-row-copy span{color:#999;font-size:10px}
+.arrival-badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.arrival-badge{padding:4px 6px;border:1px solid #555;color:#ccc;font:700 8px ui-monospace,monospace;letter-spacing:.06em}
+.arrival-badge.is-good{border-color:#D7FF00;color:#D7FF00}
+.arrival-note{margin:12px 0 0;padding-top:10px;border-top:1px solid #333;color:#9d9d9d;font-size:10px;line-height:1.6}
+.arrival-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.arrival-fee{margin-top:12px;padding:12px;background:#D7FF00;color:#080808;font-size:16px;font-weight:900}
+.arrival-task{flex:1}
+@media(max-width:360px){.arrival-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arrival-brand h2{font-size:30px}}
+@media(prefers-reduced-motion:reduce){.arrival-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
