@@ -1,4 +1,4 @@
-import "projects/potreby/policy/input_buffer.neka.rpr" as input_buffer
+import "input_buffer.neka.rpr" as input_buffer
 
 assert(input_buffer["input_buffer_neka"](0) == 1, "empty ring admits an input")
 assert(input_buffer["input_buffer_neka"](7) == 1, "last free slot admits an input")
