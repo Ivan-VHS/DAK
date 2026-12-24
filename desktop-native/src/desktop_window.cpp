@@ -284,7 +284,7 @@ void DesktopWindow::buildUi()
     heroEyebrow->setObjectName(QStringLiteral("heroEyebrow"));
     auto *heroTitle = new QLabel(QStringLiteral("Рабочая среда без границ"), hero);
     heroTitle->setObjectName(QStringLiteral("heroTitle"));
-    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты Duck — в едином рабочем пространстве."), hero);
+    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты DAK — в едином рабочем пространстве."), hero);
     heroText->setObjectName(QStringLiteral("heroText"));
     heroText->setWordWrap(true);
     heroCopy->addWidget(heroEyebrow);
@@ -461,7 +461,7 @@ void DesktopWindow::buildUi()
     auto *dockStart = new QPushButton(QStringLiteral("◈"), dock);
     dockStart->setObjectName(QStringLiteral("startButton"));
     dockStart->setFixedSize(42, 38);
-    dockStart->setToolTip(QStringLiteral("Меню Duck"));
+    dockStart->setToolTip(QStringLiteral("Меню DAK"));
     connect(dockStart, &QPushButton::clicked, this, [this] { showLauncher(); });
     dockLayout->addWidget(dockStart);
 
@@ -567,7 +567,7 @@ void DesktopWindow::updateGreeting()
     } else if (activeWorkspace_ == QStringLiteral("play")) {
         workspaceHeading_->setText(QStringLiteral("Время играть"));
     } else if (activeWorkspace_ == QStringLiteral("system")) {
-        workspaceHeading_->setText(QStringLiteral("Управление Duck"));
+        workspaceHeading_->setText(QStringLiteral("Управление DAK"));
     } else {
         workspaceHeading_->setText(QStringLiteral("Добро пожаловать домой"));
     }
@@ -642,7 +642,7 @@ void DesktopWindow::showLauncher(const QString &initialQuery)
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setObjectName(QStringLiteral("appLauncherDialog"));
-    dialog->setWindowTitle(QStringLiteral("Duck · Start"));
+    dialog->setWindowTitle(QStringLiteral("DAK · Start"));
     dialog->resize(760, 610);
     dialog->setStyleSheet(desktopStyle());
 
@@ -741,7 +741,7 @@ void DesktopWindow::showQuickSettings()
 {
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Быстрые настройки Duck"));
+    dialog->setWindowTitle(QStringLiteral("Быстрые настройки DAK"));
     dialog->resize(430, 330);
     dialog->setStyleSheet(desktopStyle());
     auto *layout = new QVBoxLayout(dialog);
@@ -791,7 +791,7 @@ void DesktopWindow::showNotifications()
 {
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Уведомления Duck"));
+    dialog->setWindowTitle(QStringLiteral("Уведомления DAK"));
     dialog->resize(420, 300);
     dialog->setStyleSheet(desktopStyle());
     auto *layout = new QVBoxLayout(dialog);
@@ -1027,7 +1027,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
             "Программа будет запущена с правами текущего пользователя без shell и без повышения привилегий.")
             .arg(application.name, application.packageVersion, application.packageRepository,
                  application.packageTarget, application.packageSha256);
-        if (QMessageBox::question(this, QStringLiteral("Duck · Подтверждение запуска"),
+        if (QMessageBox::question(this, QStringLiteral("DAK · Подтверждение запуска"),
                                   details, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
             != QMessageBox::Yes) {
             return;
@@ -1036,7 +1036,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (process == nullptr) {
-        QMessageBox::warning(this, QStringLiteral("Duck · %1").arg(application.name), error);
+        QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(application.name), error);
         if (status_ != nullptr) status_->setText(QStringLiteral("Не удалось запустить %1.").arg(application.name));
         return;
     }
@@ -1054,7 +1054,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         });
         connect(process, &QProcess::errorOccurred, this, [this, process, name = application.name](QProcess::ProcessError) {
             if (process->state() == QProcess::NotRunning) {
-                QMessageBox::warning(this, QStringLiteral("Duck"), QStringLiteral("%1: %2").arg(name, process->errorString()));
+                QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("%1: %2").arg(name, process->errorString()));
             }
         });
     } else {
