@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "catalog:verify": "node mobile-dak/scripts/verify-mobile-catalog.mjs",
-    "catalog:sync": "node mobile-dak/scripts/verify-mobile-catalog.mjs --write"
+    "catalog:sync": "node mobile-dak/scripts/verify-mobile-catalog.mjs --write",
+    "test:installer": "node --test mobile-dak/tests/installer-contract.test.mjs"
   },
   "engines": {
     "node": ">=18"

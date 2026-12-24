@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Официальная страница установки ДАК АНТЕМ на телефон.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/dak-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./installer.css">
+  <script src="./installer.js" defer></script>
+  <title>Установить ДАК АНТЕМ</title>
+</head>
+<body>
+  <div class="installer-frame">
+    <header class="status-rail">
+      <span id="clock">--:--</span>
+      <span class="status-copy">ОФИЦИАЛЬНЫЙ УСТАНОВЩИК</span>
+      <span class="status-mark" aria-hidden="true">●</span>
+    </header>
+
+    <main class="installer-main">
+      <section class="brand-block" aria-labelledby="brand-title">
+        <div class="brand-kicker">МОБИЛЬНАЯ СИСТЕМА / DAK</div>
+        <div class="wordmark" id="brand-title">
+          <span class="wordmark-main">ДАК<span class="brand-star">★</span></span>
+          <span class="wordmark-sub">АНТЕМ</span>
+        </div>
+        <p class="brand-description">ТВОЁ МОБИЛЬНОЕ ПРОСТРАНСТВО.<br>ОДНА КНОПКА ДЛЯ НАЧАЛА.</p>
+      </section>
+
+      <section class="install-zone" aria-labelledby="install-heading">
+        <div class="duck-emblem" aria-hidden="true">
+          <svg viewBox="0 0 180 112" role="presentation">
+            <path d="M13 79c7-17 22-27 43-28 2-24 18-40 39-40 17 0 30 10 36 26l34-4-23 18c-5 21-21 35-47 39-25 4-54-1-82-11Z" fill="currentColor"/>
+            <path d="M112 35c14-7 27-7 41-2-10 8-22 11-35 9" fill="currentColor"/>
+            <circle cx="115" cy="24" r="4" fill="#FFD400"/>
+          </svg>
+        </div>
+        <h1 id="install-heading">УСТАНОВИТЬ<br>ДАК АНТЕМ</h1>
+        <button class="install-button" id="installButton" type="button">
+          <span class="download-symbol" aria-hidden="true">↓</span>
+          <span class="button-label">УСТАНОВИТЬ<br>ДАК АНТЕМ</span>
+        </button>
+        <p class="install-status" id="installStatus" role="status" aria-live="polite">ПОДГОТАВЛИВАЕМ УСТАНОВКУ</p>
+        <p class="platform-hint" id="platformHint">ANDROID · IPHONE · ДРУГИЕ БРАУЗЕРЫ</p>
+      </section>
+
+      <section class="feature-strip" aria-label="Возможности установщика">
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">01</span>
+          <strong>ЛЮБОЙ ТЕЛЕФОН</strong>
+          <small>Адаптация под браузер</small>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">02</span>
+          <strong>БЫСТРЫЙ СТАРТ</strong>
+          <small>Без прошивки устройства</small>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">03</span>
+          <strong>ОФЛАЙН-ОБОЛОЧКА</strong>
+          <small>Кэш после первого открытия</small>
+        </div>
+      </section>
+
+      <section class="instructions" id="instructions" hidden aria-labelledby="instructionsTitle">
+        <div class="instructions-head">
+          <span class="section-label">ПОШАГОВО</span>
+          <span class="instruction-index">INSTALL / 01</span>
+        </div>
+        <h2 id="instructionsTitle">Установка на устройство</h2>
+        <ol id="instructionSteps"></ol>
+        <p class="instruction-note" id="instructionNote"></p>
+      </section>
+
+      <section class="package-card" aria-label="Информация о пакете">
+        <div class="package-mark" aria-hidden="true">
+          <svg viewBox="0 0 180 112">
+            <path d="M13 79c7-17 22-27 43-28 2-24 18-40 39-40 17 0 30 10 36 26l34-4-23 18c-5 21-21 35-47 39-25 4-54-1-82-11Z" fill="currentColor"/>
+            <path d="M112 35c14-7 27-7 41-2-10 8-22 11-35 9" fill="currentColor"/>
+            <circle cx="115" cy="24" r="4" fill="#FFD400"/>
+          </svg>
+        </div>
+        <div class="package-copy">
+          <div class="package-title">ДАК АНТЕМ <span>v1.0</span></div>
+          <p>Мобильная оболочка, приложения и единая точка входа.</p>
+          <small>ВЕБ-УСТАНОВКА / PWA</small>
+        </div>
+        <a class="open-link" href="./blackline.html" aria-label="Открыть ДАК АНТЕМ">↗</a>
+      </section>
+
+      <p class="safety-note">Установка добавляет веб-приложение на главный экран. Она не перепрошивает телефон, не получает root-доступ и не заменяет операционную систему устройства.</p>
+    </main>
+
+    <footer class="footer-rail">
+      <span>DAK ANTHEM</span>
+      <span>BLACK / WHITE / YELLOW</span>
+      <a href="./blackline.html">ОТКРЫТЬ ОБОЛОЧКУ →</a>
+    </footer>
+  </div>
+</body>
+</html>
