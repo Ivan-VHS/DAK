@@ -248,6 +248,27 @@ endif()
 
 
 
+# Verified DAK / DAK ANTHEM release-bundle compatibility core (C11).
+add_library(dak_bundle_loader STATIC
+    native/installer/bundle_loader.c
+    include/dak/installer/bundle_loader.h
+)
+target_include_directories(dak_bundle_loader PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_bundle_loader PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_bundle_loader PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_bundle_loader PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_bundle_loader PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_bundle_loader INTERFACE -fsanitize=address,undefined)
+endif()
+
 # DAK-owned Kavun visual web-search core. The host supplies HTTP and credentials.
 add_library(dak_kavun_photo_search STATIC
     src/kavun_photo_search.c
@@ -349,6 +370,19 @@ add_subdirectory(projects/potreby)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_bundle_loader_tests native/installer/tests/test_bundle_loader.c)
+    target_link_libraries(dak_bundle_loader_tests PRIVATE dak_bundle_loader)
+    if(MSVC)
+        target_compile_options(dak_bundle_loader_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bundle_loader_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_bundle_loader_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_bundle_loader_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-bundle-loader-contracts COMMAND dak_bundle_loader_tests)
 
     add_executable(dak_product_identity_tests tests/test_product_identity.c)
     target_link_libraries(dak_product_identity_tests PRIVATE dak_product_identity)

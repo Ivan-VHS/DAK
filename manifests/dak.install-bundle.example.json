@@ -1,0 +1,53 @@
+{
+  "schema": "dak.install-bundle/v1",
+  "schema_version": "1.0.0",
+  "release_state": "template",
+  "repository": "Ivan-VHS/DAK",
+  "product": "DAK_ANTHEM",
+  "version": "<release-version>",
+  "release_tag": "dak-anthem-v<version>",
+  "source_commit": "<40-character-source-commit>",
+  "created_utc": "<UTC-timestamp>",
+  "provenance": {
+    "type": "github-actions-attestation",
+    "source_repository": "Ivan-VHS/DAK",
+    "source_commit": "<same-source-commit>",
+    "workflow": ".github/workflows/dak-anthem-release.yml",
+    "attestation": "required"
+  },
+  "artifacts": [
+    {
+      "id": "apk-android-android-multiabi",
+      "product": "DAK_ANTHEM",
+      "kind": "apk",
+      "platform": "android",
+      "architecture": "android-multiabi",
+      "filename": "app-release.apk",
+      "url": "https://github.com/Ivan-VHS/DAK/releases/download/dak-anthem-v<version>/app-release.apk",
+      "size_bytes": 1,
+      "sha256": "<lowercase-sha256-from-release-build>"
+    },
+    {
+      "id": "aab-android-android-multiabi",
+      "product": "DAK_ANTHEM",
+      "kind": "aab",
+      "platform": "android",
+      "architecture": "android-multiabi",
+      "filename": "app-release.aab",
+      "url": "https://github.com/Ivan-VHS/DAK/releases/download/dak-anthem-v<version>/app-release.aab",
+      "size_bytes": 1,
+      "sha256": "<lowercase-sha256-from-release-build>"
+    },
+    {
+      "id": "pwa-web-browser",
+      "product": "DAK_ANTHEM",
+      "kind": "pwa",
+      "platform": "web",
+      "architecture": "browser",
+      "filename": "dak-anthem-pwa.tar.gz",
+      "url": "https://github.com/Ivan-VHS/DAK/releases/download/dak-anthem-v<version>/dak-anthem-pwa.tar.gz",
+      "size_bytes": 1,
+      "sha256": "<lowercase-sha256-from-release-build>"
+    }
+  ]
+}
