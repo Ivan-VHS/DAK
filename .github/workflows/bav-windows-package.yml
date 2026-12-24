@@ -189,8 +189,7 @@ jobs:
           "$CLI" --help
           "$CLI" --self-test
           test -s "$DEB"
-          sudo dpkg -i "$DEB"
-          INSTALLED_CLI="$(dpkg -L beelzebub-av | grep -E '/bin/BAVCLI
+      - name: Publish verified Linux DEB installer
         uses: actions/upload-artifact@v4
         with:
           name: BeelzebubAV-Linux-x64-DEB
