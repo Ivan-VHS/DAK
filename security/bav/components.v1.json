@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schema": "ivanvhs.bav.component-registry.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "product": "BAV — Ivan-VHS Unified Security Suite",
   "canonical_repository": "Ivan-VHS/DAK",
   "report_contracts": {
@@ -175,6 +175,32 @@
         "does not intercept process execution or file opens",
         "must not be described as an active host enforcement service"
       ]
+    },
+    {
+      "id": "bav.signature_intelligence_pipeline",
+      "repository": "Ivan-VHS/DAK",
+      "paths": [
+        "apps/beelzebub-av/tools/signature-intelligence/ingest_malwarebazaar.py",
+        "apps/beelzebub-av/tools/signature-intelligence/pack_signatures.py",
+        "apps/beelzebub-av/tools/signature-intelligence/README.md"
+      ],
+      "scope": "Provider-reported SHA-256 IOC metadata import, provenance capture, disk-backed deduplication and compressed hash-prefix shard compilation.",
+      "runtime": "Python 3 standard library",
+      "status": "tooling_only",
+      "evidence": [
+        "MalwareBazaar get_recent metadata adapter; Auth-Key required; no malware sample download",
+        "strict SHA-256 and severity validation",
+        "disk-backed SQLite staging index and deterministic gzip shards",
+        "manifest with source and shard SHA-256 checksums and explicit unsigned trust state"
+      ],
+      "limitations": [
+        "No provider indicators or signature archive are downloaded or bundled by this change.",
+        "The pipeline does not generate synthetic hashes.",
+        "Compressed shard packs are not loaded directly by the current Swing scanner.",
+        "The current in-memory SignatureCatalog remains limited to 250000 indicators and 32 MiB feed input.",
+        "A file-backed or memory-mapped scanner index and signed-pack activation integration are required for terabyte-scale endpoint lookup.",
+        "No object-storage bucket or large-data mirror is provisioned by this change."
+      ]
     }
   ],
   "verdict_isolation": {
@@ -193,6 +219,7 @@
     "cross_repository_security_components": "mapped across DAK, Pytyliki, Reaper and OPlague with explicit runtime boundaries",
     "cross_repository_report_aggregator": "not fully implemented; connected repository audit and specialist reports remain distinct evidence types",
     "signed_bundle_activation": "not implemented",
-    "kernel_enforcement": "not implemented"
+    "kernel_enforcement": "not implemented",
+    "large_signature_feed_pipeline": "tooling_only_import_and_shard_builders; no bulk dataset deployed; current scanner still uses the 250000-indicator / 32 MiB in-memory catalogue."
   }
 }
