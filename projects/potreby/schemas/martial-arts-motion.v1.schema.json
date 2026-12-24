@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Potreby Martial Arts Motion Profile v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "game_id",
+    "fighters",
+    "styles"
+  ],
+  "properties": {
+    "schema": {
+      "const": "potreby.martial-arts-motion.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "game_id": {
+      "const": "potreby"
+    },
+    "fighters": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15
+    },
+    "styles": {
+      "type": "array",
+      "minItems": 100,
+      "maxItems": 100
+    }
+  }
+}
