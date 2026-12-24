@@ -1,31 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://duckos.dev/schemas/illidia-library.v1.schema.json",
-  "title": "Illidia local game library",
+  "$id": "https://dak.dev/schemas/illidia-library.v1.schema.json",
+  "title": "DAK Illidia local game library",
   "type": "object",
   "required": ["schema", "games"],
   "properties": {
-    "schema": { "const": "duckos.illidia-library.v1" },
+    "schema": { "const": "dak.illidia-library.v1" },
     "games": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "id", "name", "executable", "format", "architecture", "backend",
-          "bottle", "arguments", "added_at", "last_launched_at", "last_exit_code"
-        ],
+        "required": ["id", "name", "executable", "format", "architecture", "backend", "bottle", "arguments", "added_at", "last_launched_at", "last_exit_code", "sha256", "approved_sha256"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$" },
           "name": { "type": "string", "minLength": 1, "maxLength": 128 },
           "executable": { "type": "string", "minLength": 1 },
-          "format": { "enum": ["PE32", "PE32+", "ELF"] },
-          "architecture": { "type": "string", "minLength": 1 },
+          "format": { "enum": ["PE32", "PE32+", "ELF32", "ELF64"] },
+          "architecture": { "enum": ["x86", "x86_64", "arm", "armv7", "aarch64", "mips", "ppc", "ppc64", "riscv64"] },
           "backend": { "enum": ["auto", "wine", "proton", "crossover", "bottles"] },
-          "bottle": { "type": ["string", "null"], "maxLength": 128 },
-          "arguments": { "type": "array", "items": { "type": "string" } },
+          "bottle": { "type": ["string", "null"], "maxLength": 64 },
+          "arguments": { "type": "array", "maxItems": 64, "items": { "type": "string", "maxLength": 4096 } },
           "added_at": { "type": "string", "format": "date-time" },
           "last_launched_at": { "type": ["string", "null"], "format": "date-time" },
-          "last_exit_code": { "type": ["integer", "null"] }
+          "last_exit_code": { "type": ["integer", "null"] },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "approved_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
         },
         "additionalProperties": false
       }

@@ -1,126 +1,96 @@
-# Illidia — DuckOS game library and launcher
+# Illidia — DAK game library and executable launcher
 
-Illidia is DuckOS's local game-library experience. DuckBridge supplies executable inspection, runtime discovery and structured launch planning; Illidia adds a persistent game catalogue, per-game compatibility data and explicit process launch.
+Illidia is the local game catalogue and explicit process-launch entry point for DAK. It is a host-side user-space tool. It does not give Mora's browser panel arbitrary process-spawn authority and it is not a kernel-level Windows compatibility layer.
 
-The current launcher delegates Windows execution to an installed Wine-compatible runtime. It does not implement a native Windows loader or replace Wine, Proton, CrossOver or Bottles.
+## Supported executable types
 
-## Add and launch games
+| File | Host | Launch path |
+|---|---|---|
+| Linux ELF32/ELF64 | Linux, matching CPU architecture | Direct native process; otherwise supported Box64/QEMU user-mode translation when its target libraries and ABI are present |
+| Windows PE32/PE32+ | Windows, matching CPU architecture (x86 on x86-64 is allowed) | Native Windows process |
+| Windows PE32/PE32+ | Linux x86-64 | Installed Proton or Wine; optionally a named existing Bottles or CrossOver bottle |
+| Other host/architecture combinations | Any | Rejected with a diagnostic; no unqualified translation is attempted |
 
-Install the DuckOS build tools in a Python 3.10+ environment:
+Illidia reads the PE/ELF headers before registration. It does not infer that a file is safe or compatible merely because its header parses. ELF files must have execute permission. Illidia never changes file permissions for the user. The shared DuckBridge planner may select Box64 or QEMU user mode for a supported non-native ELF architecture; this is CPU/ABI translation only and does not supply a target sysroot or libraries.
+
+On Linux, runtime discovery is local and read-only. Automatic PE selection prefers Proton, then Wine. Bottles and CrossOver require an explicit existing bottle name. Illidia does not download, install, update or initialize a system runtime. Proton and Wine receive a per-game compatibility-data directory under the Illidia data root. Bottles and CrossOver manage their own named environments.
+
+## Install and use
+
+Install the DAK tooling from a checkout:
 
 ~~~sh
 python -m pip install -e .
 ~~~
 
-Register an existing local executable:
+The commands are available as either `dak illidia` or the standalone `illidia` entry point.
+
+Register a Windows executable on Linux:
 
 ~~~sh
-duckos illidia add "$HOME/Games/My Game/game.exe" --name "My Game" --backend auto
-duckos illidia list
+dak illidia add "$HOME/Games/My Game/game.exe" --name "My Game" --backend auto
+dak illidia inspect my-game
+dak illidia launch my-game --confirm-unverified
 ~~~
 
-Start the game:
+Register and start a native Linux executable:
 
 ~~~sh
-duckos illidia launch my-game
+dak illidia add "$HOME/Games/My Game/MyGame" --name "My Game"
+dak illidia inspect my-game
+dak illidia launch my-game --confirm-unverified
 ~~~
 
-The generated identifier is based on the game name. Use `duckos illidia list` to see the exact identifier and the runtime selected for each entry.
-
-Use optional wrappers and process control when needed:
+For Bottles or CrossOver, select the exact installed bottle:
 
 ~~~sh
-duckos illidia launch my-game --gamemode --mangohud
-duckos illidia launch my-game --wait
+dak illidia add "$HOME/Games/My Game/game.exe" --name "My Game" --backend bottles --bottle "Gaming"
 ~~~
 
-`--gamemode` requires `gamemoderun` on PATH. `--mangohud` requires `mangohud` on PATH. The wrappers are opt-in and are never downloaded or installed by Illidia.
+The first launch requires an explicit approval of the executable's SHA-256 digest. If the executable bytes change after approval, Illidia requires review again. This is a local user decision, not a malware verdict or a digital-signature guarantee.
 
-A game can be removed from the library without deleting its executable or compatibility data:
+All process creation uses a literal argument vector with `shell=False`. The launch working directory is the executable's parent directory. An optional `--wait` records the exit code. A successful process start does not guarantee graphics, audio, input, networking, DRM or anti-cheat compatibility.
+
+## Potreby integration
+
+Potreby is registered as a first-party entry in `apps/potreby/illidia-entry.v1.json`. The entry links:
+
+- upstream product canon, source bundle and integration contract in `Ivan-VHS/Potreby`, pinned to an immutable commit;
+- DAK-owned combat and HopeYouRise engine targets in `projects/potreby`;
+- the optional native Qt host target `potreby_native`;
+- explicit build, test and executable-discovery commands.
+
+The upstream Potreby repository uses SHA-256 Git object IDs, while DAK's repository uses SHA-1 IDs. For that reason the upstream checkout is recorded as a pinned immutable source reference rather than a Git submodule. The DAK-owned integration remains in `projects/potreby`; no second mutable source copy is created.
+
+Show the entry's readiness:
 
 ~~~sh
-duckos illidia remove my-game
+dak illidia catalog
 ~~~
 
-## Runtime selection
-
-For Windows PE files on x86-64 Linux, automatic game selection prefers Proton, then Wine, CrossOver and Bottles. CrossOver and Bottles require the name of an existing bottle. Proton and Wine receive a separate per-game data directory under:
-
-~~~text
-$XDG_DATA_HOME/duckos/illidia/compatdata/<game-id>
-~~~
-
-When `XDG_DATA_HOME` is not set, the default root is `~/.local/share/duckos/illidia/compatdata`. Proton receives that directory as `STEAM_COMPAT_DATA_PATH`; Wine receives it as `WINEPREFIX`. The selected external runtime initializes and manages its own prefix contents. Illidia creates only the per-game directory and does not copy Windows DLLs into it.
-
-Native ELF games are launched directly when the host architecture matches. ARM64 CPU translation remains available through the existing DuckBridge Box64/QEMU planning rules when the corresponding translator is detected.
-
-## Compatibility options
-
-The following Proton-specific options are available:
-
-- `--wined3d`: request Proton's WineD3D fallback instead of the normal DXVK/VKD3D path.
-- `--no-esync`: set `PROTON_NO_ESYNC=1`.
-- `--no-fsync`: set `PROTON_NO_FSYNC=1`.
-
-They are opt-in, are rejected for non-Proton backends and do not install or replace graphics components. DXVK and VKD3D availability still depends on the selected runtime build, the GPU driver and the game.
-
-For a review-only command plan, use DuckBridge:
+Build and test the native application, when CMake, a C/C++ toolchain and Qt 6.4 Widgets/Multimedia are installed:
 
 ~~~sh
-duckos bridge plan ./game.exe --purpose game --backend proton --compat-data "$HOME/Games/compat/my-game"
-duckos bridge plan ./game.exe --purpose game --backend wine --wine-prefix "$HOME/Games/compat/my-game"
+dak illidia build-potreby
 ~~~
 
-A plan never starts a process. `duckos illidia launch` is the explicit operation that starts the selected executable/runtime process.
-
-## Library and process boundaries
-
-The library is stored as a versioned JSON document. It records the executable path, display name, backend preference, bottle name, launch arguments and last launch result. Removing an entry does not delete game files.
-
-The launcher:
-
-- validates that the registered target is still a regular local file;
-- reuses DuckBridge's PE/ELF inspection and runtime selection;
-- passes an argument vector directly to `subprocess.Popen` with `shell=False`;
-- starts in the game's containing directory and inherits the user's environment, adding only runtime-specific values;
-- starts a new session by default, or waits for the process when `--wait` is supplied;
-- records the launch timestamp and, when waited for, the exit code.
-
-A successful process start is not a compatibility verdict. It does not guarantee graphics, audio, input, networking, DRM or anti-cheat support. Illidia does not bypass anti-cheat, DRM, launchers, account checks or platform restrictions.
-
-## Current scope and next native work
-
-Implemented in this repository:
-
-- local game library registration, listing and removal;
-- Wine/Proton process launch through detected installations;
-- CrossOver/Bottles launch planning for named existing bottles;
-- isolated per-game Wine/Proton data directories;
-- optional GameMode and MangoHud wrappers;
-- opt-in Proton WineD3D, esync and fsync switches;
-- structured launch results and synthetic-runtime tests.
-
-Not implemented yet:
-
-- native NT/Win32 process execution inside DuckOS;
-- graphical game-store integrations or automatic game downloads;
-- cloud-save synchronization, clip recording/sharing, achievement providers or native Do Not Disturb integration;
-- a privileged authenticated Mora-to-host process-launch service;
-- automatic dependency, driver, DXVK or VKD3D installation;
-- game-specific compatibility ratings or anti-cheat guarantees.
-
-Mora's current Illidia panel is a browser shell and cannot start arbitrary host executables. Use the native `duckos illidia` CLI until an authenticated DuckOS host service and UI integration are implemented.
-
-## Verification
-
-Run the Python suite:
+Register the resulting executable in the local game library:
 
 ~~~sh
-python -m unittest discover -s tests -v
+dak illidia register-potreby
+dak illidia inspect potreby
+dak illidia launch potreby --confirm-unverified
 ~~~
 
-Illidia tests use synthetic PE files and temporary runtime stubs. They verify library operations, argument-safe process creation and per-game prefix setup; they do not prove that any specific commercial game runs successfully.
+Building and registration are explicit commands. Neither happens during catalog discovery, repository checkout or Illidia startup. If the native host has not been built, the catalog reports `needs-build` instead of inventing a runnable executable.
 
-## Attribution
+## Library and data boundaries
 
-Project author/developer: **Ivan-VHS**. Preserve existing contributor credits and third-party runtime notices.
+The local JSON library is stored at:
+
+- Linux/macOS: `$XDG_DATA_HOME/DAK/Illidia/library.v1.json`, or `~/.local/share/DAK/Illidia/library.v1.json`;
+- Windows: `%USERPROFILE%/.local/share/DAK/Illidia/library.v1.json` unless an absolute `XDG_DATA_HOME` is configured.
+
+The library stores paths, argument vectors, file hashes, approval state and the last launch result. Removing a record never deletes the executable or its compatibility prefix. Writes use a temporary file, fsync and atomic replace.
+
+The current launcher is a host-side user-space process starter, not a privileged DAK process broker. Native Mora window integration, authenticated DAK IPC, kernel-enforced game sandboxing, store-account integration, cloud saves and game compatibility ratings remain separate work and are not claimed here.

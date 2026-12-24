@@ -1,0 +1,22 @@
+{
+  "schema": "dak.external-source-reference.v1",
+  "repository": "Ivan-VHS/Potreby",
+  "url": "https://github.com/Ivan-VHS/Potreby",
+  "default_branch": "main",
+  "pinned_commit": "88aec0f57dc30820310c710f66f878192cff67e63d374a1972222c858fb310d0",
+  "object_format": "sha256",
+  "checkout": "external-immutable-reference",
+  "source_root": "02-Current-Source/v0.4.0",
+  "integration_contract": "03-DAK-Integration/POTREBY_DAK_INTEGRATION_V1.md",
+  "license": "NOASSERTION",
+  "license_status_document": "01-Product-Canon/LICENSE_STATUS.md",
+  "dak_owned_runtime": "projects/potreby",
+  "illidia_entry": "apps/potreby/illidia-entry.v1.json",
+  "policy": {
+    "auto_checkout": false,
+    "auto_build": false,
+    "auto_execute": false,
+    "preserve_upstream_history": true,
+    "review_license_and_asset_provenance_before_redistribution": true
+  }
+}
