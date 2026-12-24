@@ -1,47 +1,102 @@
-# DAK × Reaper × HopeYouRise integration v1
+# DAK × Reaper × HopeYouRise (HYR) host integration v1.1
 
-## Result
+**HYR identity:** general-purpose game engine only  
+**Engine source:** Ivan-VHS/Reaper, pinned as a native C17 dependency  
+**DAK role:** unprivileged user-space host and platform boundary  
+**Status:** host adapter implementation is present on the HYR integration branch; platform providers and release qualification remain separate gates.
 
-DAK now has a concrete user-space host adapter for the standalone HYR C17 engine owned and versioned by Reaper. The DAK integration builds against the pinned Reaper submodule; it does not copy HYR sources into DAK and does not load game code in the kernel.
+## 1. Product and runtime boundary
 
-## Ownership
+HopeYouRise (HYR) is a reusable game engine. It is not a game, game catalogue, character roster, or game-specific combat product. Reaper supplies language-level contracts and game-policy modules; DAK supplies the host and platform mechanisms. Individual games remain separate applications.
 
-- Reaper owns the HopeYouRise project composition, .rpr game policy, combat decisions and sprite-presentation policy.
-- HYR, the native library in the Reaper repository, owns its fixed-capacity game world, generation-checked entities, Q16.16 fixed ticks, AABB candidate queries and deterministic ARGB8888 software renderer.
-- DAK owns the host session, capability checks, ordered input ingestion, monotonic clock, output-surface lifecycle and presentation callback.
+HYR must not be copied into the DAK kernel or loaded as a kernel module. The integration builds the standalone C17 engine from the pinned Reaper source dependency.
 
-The primary hosted mode uses one HYR world. The existing DAK game-world snapshot bridge remains a separate, read-only option for applications that deliberately keep the DAK game world authoritative. Do not combine two mutable worlds in the same session.
+## 2. Ownership
 
-## Build composition
+| Layer | Owner | Responsibility |
+|---|---|---|
+| Generic game engine | HYR | Bounded world storage, generation-safe entities, Q16.16 fixed ticks, AABB candidate queries and CPU reference renderer |
+| Language and policy | Reaper | Versioned .rpr contracts, command admission, game policies, rendering/pipeline descriptors and conformance tests |
+| User-space host | DAK | Session lifecycle, capability checks, ordered input ingestion, monotonic clock, surface lifecycle and presentation callback |
+| Hardware providers | DAK platform services / qualified native backend | Real keyboard/controller, window/surface, GPU and other device operations |
+| Game-specific simulation | Consuming game | Authoritative gameplay state, rules, match/level lifecycle and domain data |
 
-The pinned Reaper submodule exposes these native targets:
-- hyr — HYR C17 engine.
-- reaper_hope_you_rise_combat — Reaper-owned combat decision and contact policy.
-- reaper_hope_you_rise_presentation — Reaper-owned atlas animation and fighter presentation policy.
+A policy approval is not native authority. The DAK host revalidates session identity, generation, authority epoch, sequence order, buffer bounds and surface dimensions before executing the corresponding callback.
 
-DAK exposes these targets:
-- dak_hyr_host — bounded DAK frame/session adapter.
-- dak_hyr_engine_adapter — binds DAK platform callbacks to hyr_advance and hyr_render.
-- dak_hope_you_rise — interface target composing the engine adapter and both Reaper policy libraries.
-- dak_game_hope_you_rise_bridge — optional read-only projection from the DAK game world, built and tested independently.
+## 3. Two explicit runtime modes
 
-## Frame transaction
+Exactly one authoritative mutable world is allowed per session.
 
-1. DAK checks input and simulation rights against the session ID, generation and authority epoch.
-2. The platform supplies a bounded, contiguous input batch. DAK rejects stale devices, sequence gaps, regressing target ticks and oversized batches.
-3. The adapter forwards the batch to the platform/game-policy boundary. HYR advances only through its bounded fixed-step hyr_advance API.
-4. DAK checks render and present rights, acquires a host-owned ARGB8888 surface and validates its dimensions, pitch and byte length.
-5. The adapter calls HYR's software hyr_render; DAK then presents and releases the surface.
-6. Any provider or engine failure faults the DAK session. Recovery requires a new session generation.
+### A. HYR-owned world mode
 
-The engine adapter is caller-owned and allocation-free. Its platform callback context must outlive the adapter and every DAK host session created from the returned callback table. Stop the host session before stopping the engine adapter.
+Use this mode when the application wants HYR to own the hosted world:
 
-## Verification
+1. DAK creates a user-approved session and grants only the required bounded rights.
+2. The host supplies monotonic elapsed time and a contiguous, bounded input batch.
+3. The engine adapter advances one HYR world through hyr_advance.
+4. DAK validates and acquires a host-owned ARGB8888 surface.
+5. The adapter renders through hyr_render; DAK presents and releases the surface.
+6. Any provider or engine failure faults the session. Restart uses a new session generation.
 
-The focused native tests are:
-- dak-hyr-host-adapter — existing host lifecycle, input-order, capability-denial and surface-failure tests.
-- dak-game-hope-you-rise-bridge — deterministic DAK-world render snapshot, generation checks, alias rejection and no-partial-write tests.
-- dak-hyr-engine-adapter — drives the actual HYR world and software renderer through the DAK host frame transaction; also links and exercises Reaper combat and presentation APIs.
+The adapter and its callback context are caller-owned. The context must outlive every host session using its callback table. Stop the session before stopping the adapter.
+
+### B. External-world presentation mode
+
+Use this mode when the game or DAK Game Engine already owns the authoritative simulation:
+
+1. The game commits its simulation tick and creates a generation-bound snapshot.
+2. HYR/Reaper validates and maps the snapshot into render-facing data.
+3. The engine produces presentation output only.
+4. Render interpolation, animation time, camera effects and visual feedback never mutate the authoritative game state.
+
+Do not instantiate a second mutable HYR world to simulate the same match. The application manifest must declare which mode is active.
+
+**Potreby uses mode B:** its native C17 combat runtime owns fighter state, hit confirmation, damage, rounds and replay. The HYR presentation adapter consumes Potreby match snapshots; it does not create another combat world.
+
+## 4. Build composition
+
+The pinned Reaper submodule exposes:
+
+- hyr — standalone HYR C17 engine.
+- reaper_hope_you_rise_combat — optional Reaper game/combat policy library.
+- reaper_hope_you_rise_presentation — optional Reaper sprite/animation policy library.
+
+The DAK integration branch exposes:
+
+- dak_hyr_host — bounded frame/session host.
+- dak_hyr_engine_adapter — binds DAK callbacks to hyr_advance and hyr_render.
+- dak_hope_you_rise — interface composition target for HYR and the selected Reaper policy libraries.
+- dak_game_hope_you_rise_bridge — optional read-only projection from the DAK game world.
+
+The policy libraries are game-facing extensions, not mandatory modules in every HYR application.
+
+## 5. Engine adapter contract
+
+The platform callback table owns only the host-side boundary:
+
+- authorize a session using session ID, session generation, authority epoch and requested rights;
+- read and submit bounded input batches with monotonic sequence/tick ordering;
+- acquire a caller-owned surface and validate pixel format, dimensions, pitch and byte length;
+- present and release the surface;
+- stop sessions before tearing down the adapter context.
+
+The adapter is allocation-free after initialization and uses caller-owned engine/session storage. It does not grant access to files, processes, the network, GPU devices or kernel facilities.
+
+## 6. Potreby presentation bridge
+
+The separate Potreby integration maps the authoritative match snapshot to a bounded presentation state: idle, walk, light, heavy, special, guard and hit reaction. Animation advances from the match's 60 Hz frame index and freezes during Potreby hitstop.
+
+The host still has to decode approved SVG atlas sources into caller-owned ARGB8888 buffers and composite the HYR output with the arena and HUD. A library link-test is not evidence that the live game window uses the output.
+
+Potreby remains the sole combat authority. No duplicate HYR combat simulation, audio mixer, device access, network service or privileged code is introduced by this bridge.
+
+## 7. Verification
+
+Focused native targets on the HYR host integration branch:
+
+- dak-hyr-host-adapter — host lifecycle, input ordering, capability denial and surface failure.
+- dak-game-hope-you-rise-bridge — deterministic read-only DAK snapshot, generation checks, alias rejection and no-partial-write behavior.
+- dak-hyr-engine-adapter — actual HYR world and software renderer through the DAK frame transaction.
 
 Recommended local check:
 
@@ -49,6 +104,20 @@ Recommended local check:
     cmake --build build/hyr --target dak_hope_you_rise dak_hyr_engine_adapter_tests --parallel
     ctest --test-dir build/hyr --output-on-failure -R dak-hyr
 
-## Explicit remaining work
+CI evidence must be checked on the exact branch head before any capability is marked verified. This document does not claim the native desktop launch path is complete.
 
-This is a native library composition and a tested callback seam, not yet a complete interactive desktop launch. A real DAK session/capability provider, keyboard/controller provider, native surface/window provider, Mora launch integration and package delivery still need their own implementations and target-specific tests. The software renderer is the fallback; GPU rendering, asset decoding/streaming, a rigid-body solver, audio and a complete editor are not claimed here.
+## 8. Remaining platform gates
+
+- Real DAK session/capability provider and authority revocation.
+- Keyboard/controller provider with hotplug, remapping and ordered input delivery.
+- Native window/surface provider and user-visible presentation lifecycle.
+- Mora application catalogue/launch integration and offline package delivery.
+- Production sprite-atlas decoding, composition with arena/HUD and screenshot parity.
+- Qualified GPU provider, resource lifetime, device-loss handling and performance evidence.
+- Target-hardware soak, sanitizer and failure-injection evidence.
+
+The CPU renderer is a fallback. GPU rendering, asset decoding/streaming, a rigid-body solver, a complete editor and release-quality 2D/2.5D/3D support are not claimed by this integration.
+
+## 9. Explicit audio boundary
+
+HYR and this DAK integration do not add an audio mixer, DSP engine, codec stack or audio-device path. Game cue metadata may be consumed by a separately owned audio/content system; audio generation and DSP remain outside HYR. No audio module is linked into the DAK kernel.
