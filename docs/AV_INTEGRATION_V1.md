@@ -55,7 +55,8 @@ This makes the verdict consumable by the common event/policy plane without grant
 | Signed detection bundle | Specified | Ed25519/RFC 8785 verifier, trusted key store and anti-rollback activation are not delivered here |
 | On-access blocking | Not implemented | Requires native filesystem sensor and broker |
 | Process execution prevention | Not implemented | Requires a process-exec sensor and OS enforcement |
-| Network/memory scanning | Not implemented | No live network or memory sensors |
+| Linux host firewall adapter | Available, optional | Explicit IP/TCP/UDP destination-port blocks in one BAV-owned nftables table; Linux host only, not native DAK firewall |
+| Deep network/payload and memory scanning | Not implemented | No payload/deep-packet or memory sensors; the host firewall adapter is not a scanner |
 | Self-protection/watchdog | Not implemented | Requires privileged service lifecycle and protected storage |
 
 A timeout, unsupported format, missing policy, unavailable broker or incomplete scan must be reported as incomplete/degraded, never silently converted to a clean verdict.
@@ -75,6 +76,7 @@ Quarantine is reversible. Preserve original path and metadata, content hash, mat
 5. A native filesystem sensor for create/close-write/rename/execute, with complete event delivery and backpressure accounting.
 6. A process-execution mediation path that can reject a known-malicious image before execution.
 7. A privileged DAK decision broker enforcing per-operation capabilities and requiring explicit approval for restore/isolation/termination.
+8. A native DAK network firewall broker and kernel packet-enforcement path; the optional Linux nftables host adapter is not a substitute for this integration.
 8. Protected quarantine storage, watchdog lifecycle, audit rotation and resource metrics.
 9. False-positive, fuzz, load, latency and real-target qualification across supported filesystems and hardware.
 
