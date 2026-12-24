@@ -317,7 +317,7 @@ export craft potreby_match_round_outcome(fighter_one, fighter_two) {
 
 # Round tuple:
 # [winner(0=draw,1=P1,2=P2), hp1, hp2, best1, best2, contacts, blocks,
-#  elapsed_frames, [hash_a, hash_b]]
+#  elapsed_frames, [hash_a, hash_b], timer_remaining_frames]
 export craft potreby_run_round(plan_one, plan_two, round_seconds, seed, arena_width) {
     when not potreby_match_profile_valid(plan_one, plan_two, round_seconds, seed, arena_width) {
         yield []
@@ -367,7 +367,8 @@ export craft potreby_run_round(plan_one, plan_two, round_seconds, seed, arena_wi
         fighter_one[7] + fighter_two[7],
         fighter_one[8] + fighter_two[8],
         tick,
-        [hash_a, hash_b]
+        [hash_a, hash_b],
+        max_frames - tick
     ]
 }
 
@@ -413,7 +414,7 @@ export craft run_match_bo3(plan_one, plan_two, round_seconds, seed) {
             round_seed,
             POTREBY_MATCH_DEFAULT_ARENA_WIDTH
         )
-        when size(round_result) != 9 { yield [] }
+        when size(round_result) != 10 { yield [] }
         when round_result[0] == 1 { change p1_wins := p1_wins + 1 }
         when round_result[0] == 2 { change p2_wins := p2_wins + 1 }
         when round_result[0] == 0 { change draws := draws + 1 }
