@@ -1,0 +1,45 @@
+{
+  "schema": "dak.illidia-game-entry.v1",
+  "id": "potreby",
+  "name": "Potreby",
+  "category": "Games",
+  "owner": "DAK",
+  "source": {
+    "repository": "Ivan-VHS/Potreby",
+    "url": "https://github.com/Ivan-VHS/Potreby",
+    "commit": "88aec0f57dc30820310c710f66f878192cff67e63d374a1972222c858fb310d0",
+    "object_format": "sha256",
+    "source_path": "02-Current-Source/v0.4.0",
+    "integration_contract": "03-DAK-Integration/POTREBY_DAK_INTEGRATION_V1.md",
+    "license": "NOASSERTION",
+    "license_status": "01-Product-Canon/LICENSE_STATUS.md"
+  },
+  "dak_integration": {
+    "project_path": "projects/potreby",
+    "application_manifest": "apps/potreby/manifest.v1.json",
+    "combat_target": "dak_potreby_combat",
+    "engine_target": "dak_potreby_hyr_engine",
+    "native_target": "potreby_native",
+    "runtime_boundary": "unprivileged-user-space-process"
+  },
+  "build": {
+    "build_directory": "build/potreby",
+    "target": "potreby_native",
+    "commands": [
+      ["cmake", "-S", ".", "-B", "build/potreby", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=ON", "-DDAK_BUILD_NATIVE_MORA=OFF", "-DPOTREBY_BUILD_NATIVE=ON"],
+      ["cmake", "--build", "build/potreby", "--target", "potreby_native", "--parallel", "2"],
+      ["ctest", "--test-dir", "build/potreby", "--output-on-failure", "-R", "dak-potreby|dak-game-engine-core|potreby-native-smoke"]
+    ],
+    "executable_candidates": [
+      "build/potreby/projects/potreby/potreby_native",
+      "build/potreby/projects/potreby/Release/potreby_native.exe",
+      "build/potreby/projects/potreby/potreby_native.exe"
+    ],
+    "requirements": ["CMake 3.21+", "C17/C++17 compilers", "Qt 6.4 Widgets and Multimedia"]
+  },
+  "arguments": [],
+  "launch_backend": "auto",
+  "registration_policy": "explicit-user-action",
+  "auto_build": false,
+  "auto_launch": false
+}
