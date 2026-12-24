@@ -26,6 +26,7 @@ The product MUST remain local-first, offline-first for file scanning, privacy-pr
 | Audit Chain | `security/beelzebub-av/src/main/java/dev/ivanvhs/beelzebub/audit/` | Append-only local hash-chain records and strict audit verification | Integrity verification result | Implemented local tamper-evidence; no remote anchor or privilege-resistant storage |
 | Live Guard | `Support.java` / `ScanWatcher` | WatchService on explicitly selected directories | Asynchronous file finding | Partial observation; not an OS-wide filter |
 | Linux nftables Host Firewall | `FirewallService.java` / `FirewallPage.java` | Explicit IP-address and TCP/UDP destination-port blocking in one BAV-owned Linux table | Host firewall status + local rule policy | Optional Linux host adapter; not native DAK kernel enforcement |
+| Native DAK Firewall | `kernel/net/firewall.c`, `firewall_system.c`, `udp_sockets.c` | Fixed-capacity IPv4 policy and UDP ingress/egress evaluation hooks | Allow / deny / invalid decision and counters | Partial kernel policy path; no active NIC or full TCP/IPv6 datapath |
 | Honeypot Event Bridge | `apps/beelzebub-av/bridge` | Local authenticated event ingestion, normalisation and redacted persistence | Honeypot telemetry | Optional bridge; decoy events are not confirmed host infection |
 | Beelzebul Repository Audit | `tools/beelzebul.py`, `security/beelzebul.v1.json` | Read-only 66-rule repository/source/CI assurance | Repository audit report | Separate implemented specialist; not endpoint file scanning |
 | Red Sparrow Context Review | `security/bav/defender-doctrine.v1.json`, `security/defense-context.v1.tsv`, `apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/context/ContextClassifier.java` | Bounded Unicode-normalized whole-phrase context tagging for explicitly selected text | Context-only review tags | Java 21 runtime and bundled taxonomy implemented; semantic intent assessment remains human-led |
@@ -75,7 +76,7 @@ The `.bav` v1 schema remains a separate declarative rule-bundle contract; schema
 The current branch does not establish:
 - a kernel minifilter or complete file open/write interception;
 - process execution blocking, process termination or memory scanning;
-- deep-packet/payload scanning, per-process network attribution or native DAK network isolation; the optional Linux nftables host adapter only filters operator-selected IP addresses and TCP/UDP destination ports in its own table;
+- deep-packet/payload scanning, per-process network attribution or system-wide DAK network isolation; the current native core contains an IPv4 policy evaluator and UDP socket hooks only, without an operational NIC driver, full TCP/IPv6 path or BAV policy broker;
 - boot-sector/UEFI/firmware scanning or secure-boot verification;
 - kernel rootkit detection or exploit prevention;
 - automatic disinfection or silent deletion;
