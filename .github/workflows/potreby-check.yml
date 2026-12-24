@@ -19,6 +19,10 @@ on:
     paths:
       - "CMakeLists.txt"
       - "projects/potreby/**"
+      - "ecosystem/Reaper"
+      - "ecosystem/OPlague"
+      - "ecosystem/Pytyliki"
+      - "ecosystem/VentuSample"
       - "federation/mora-workbenches.v1.json"
       - "catalogs/native-launchers.v1.json"
       - ".github/workflows/potreby-check.yml"
