@@ -179,5 +179,35 @@ class PotrebyVisualProfileTests(unittest.TestCase):
         self.assertEqual(list(range(1, 101)), numbers)
 
 
+    def test_native_host_embeds_and_renders_approved_fighter_art(self) -> None:
+        qrc_path = ROOT / "projects/potreby/host/qt/potreby_art.qrc"
+        qrc_root = ET.parse(qrc_path).getroot()
+        files = {
+            element.attrib.get("alias"): (qrc_path.parent / (element.text or "").strip()).resolve()
+            for element in qrc_root.iter()
+            if local_name(element) == "file"
+        }
+        self.assertEqual({"ivan-axis-7.svg", "mora-loom-3.svg"}, set(files))
+        self.assertTrue(all(path.is_file() for path in files.values()))
+
+        cmake = (ROOT / "projects/potreby/CMakeLists.txt").read_text(encoding="utf-8")
+        host = (ROOT / "projects/potreby/host/qt/hyr_main.cpp").read_text(encoding="utf-8")
+        hyr_engine = (ROOT / "projects/potreby/src/hyr_engine.c").read_text(encoding="utf-8")
+        native_workflow = (ROOT / ".github/workflows/potreby-native.yml").read_text(encoding="utf-8")
+
+        self.assertIn("COMPONENTS Widgets Multimedia Svg REQUIRED", cmake)
+        self.assertIn("host/qt/potreby_art.qrc", cmake)
+        self.assertIn("Qt6::Svg", cmake)
+        self.assertIn("QSvgRenderer", host)
+        self.assertIn("draw_gameplay_art(painter, origin_x, origin_y, scale)", host)
+        self.assertIn("game.art_draw_count() == 2", host)
+        self.assertIn('QStringLiteral(":/potreby/art/ivan-axis-7.svg")', host)
+        self.assertIn('QStringLiteral(":/potreby/art/mora-loom-3.svg")', host)
+        self.assertIn('return QStringLiteral("AXIS-7")', host)
+        self.assertIn('return QStringLiteral("LOOM-3")', host)
+        self.assertIn('UINT32_C(0x00000000)', hyr_engine)
+        self.assertIn("qt6-svg-dev", native_workflow)
+
+
 if __name__ == "__main__":
     unittest.main()
