@@ -29,6 +29,13 @@ dak_net_firewall_control_status dak_net_firewall_system_control_init(
     uint64_t now);
 
 /* Internal service calls consume one CONTROL operation in the capability ledger. */
+dak_net_firewall_control_status dak_net_firewall_system_delegate_control(
+    dak_capability_principal authenticated_child,
+    uint64_t operation_quota,
+    uint64_t expires_at,
+    uint64_t now,
+    dak_capability_handle *out_child_capability);
+
 dak_net_firewall_control_status dak_net_firewall_system_add_rule(
     const dak_net_firewall_rule_v1 *rule,
     uint64_t now);
