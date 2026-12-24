@@ -18,10 +18,10 @@ typedef struct RenderFixture {
     DakGameEntity fighters[POTREBY_FIGHTER_COUNT];
 } RenderFixture;
 
-static void test_roster_contains_fifteen_named_fighters(void) {
+static void test_roster_contains_thirteen_named_fighters(void) {
     static const char *const expected_ids[POTREBY_ROSTER_COUNT] = {
-        "ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "skech",
-        "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty"
+        "kurt", "vita", "r01", "blop", "shadow", "skech", "vera",
+        "leya", "marta", "nika", "boris", "max", "shcherbaty"
     };
     assert(potreby_fighter_roster_count() == POTREBY_ROSTER_COUNT);
     for (size_t index = 0U; index < POTREBY_ROSTER_COUNT; ++index) {
@@ -42,7 +42,7 @@ static void test_match_uses_fixed_60_hz_and_bounded_round_timer(void) {
     PotrebyMatch match;
     PotrebyMatchSnapshot snapshot;
     assert(POTREBY_FRAME_RATE_HZ == 60U);
-    assert(potreby_match_init(&match, "ivan", "mora", 960U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 960U, 99U) == POTREBY_OK);
     assert(potreby_match_snapshot(&match, &snapshot) == POTREBY_OK);
     assert(snapshot.timer_frames == 5940U);
     assert(snapshot.round_duration_frames == 5940U);
@@ -53,14 +53,14 @@ static void test_match_uses_fixed_60_hz_and_bounded_round_timer(void) {
 
 static void test_invalid_arena_and_duplicate_fighters_are_rejected(void) {
     PotrebyMatch match;
-    assert(potreby_match_init(&match, "ivan", "mora", 120U, 99U) == POTREBY_INVALID_ARGUMENT);
-    assert(potreby_match_init(&match, "ivan", "ivan", 960U, 99U) == POTREBY_INVALID_ARGUMENT);
-    assert(potreby_match_init(&match, "missing", "mora", 960U, 99U) == POTREBY_INVALID_DEFINITION);
+    assert(potreby_match_init(&match, "skech", "vita", 120U, 99U) == POTREBY_INVALID_ARGUMENT);
+    assert(potreby_match_init(&match, "skech", "skech", 960U, 99U) == POTREBY_INVALID_ARGUMENT);
+    assert(potreby_match_init(&match, "missing", "vita", 960U, 99U) == POTREBY_INVALID_DEFINITION);
 }
 
 static void test_input_sequence_and_sixteen_slot_buffer_are_bounded(void) {
     PotrebyMatch match;
-    assert(potreby_match_init(&match, "ivan", "mora", 960U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 960U, 99U) == POTREBY_OK);
     assert(potreby_match_submit_input(&match, 0U, 1U, POTREBY_BUTTON_LIGHT) == POTREBY_OK);
     assert(potreby_match_submit_input(&match, 0U, 1U, 0U) == POTREBY_STALE_SEQUENCE);
     assert(potreby_match_submit_input(&match, 0U, 2U, 0U) == POTREBY_OK);
@@ -77,11 +77,11 @@ static void submit_press(PotrebyMatch *match, uint8_t player, uint64_t *sequence
     assert(potreby_match_submit_input(match, player, (*sequence)++, 0U) == POTREBY_OK);
 }
 
-static void test_ivan_light_attack_uses_startup_active_recovery_and_hurtbox(void) {
+static void test_skech_light_attack_uses_startup_active_recovery_and_hurtbox(void) {
     PotrebyMatch match;
     PotrebyMatchSnapshot snapshot;
     uint64_t sequence = 1U;
-    assert(potreby_match_init(&match, "ivan", "mora", 400U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 400U, 99U) == POTREBY_OK);
     match.fighters[0].x_px = 140;
     match.fighters[1].x_px = 190;
     submit_press(&match, 0U, &sequence, POTREBY_BUTTON_LIGHT);
@@ -109,7 +109,7 @@ static void test_ivan_light_attack_uses_startup_active_recovery_and_hurtbox(void
 static void test_hitstop_freezes_timer_and_hitstun_keeps_full_frame_count(void) {
     PotrebyMatch match;
     uint64_t sequence = 1U;
-    assert(potreby_match_init(&match, "ivan", "mora", 400U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 400U, 99U) == POTREBY_OK);
     match.fighters[0].x_px = 140;
     match.fighters[1].x_px = 190;
     submit_press(&match, 0U, &sequence, POTREBY_BUTTON_LIGHT);
@@ -142,7 +142,7 @@ static void test_guard_uses_blockstun_and_nonlethal_chip_damage(void) {
     PotrebyMatch match;
     PotrebyMatchSnapshot snapshot;
     uint64_t sequence = 1U;
-    assert(potreby_match_init(&match, "ivan", "mora", 400U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 400U, 99U) == POTREBY_OK);
     match.fighters[0].x_px = 140;
     match.fighters[1].x_px = 190;
     match.fighters[1].health = 1U;
@@ -161,7 +161,7 @@ static void test_hitbox_miss_does_not_damage_and_input_buffer_expires(void) {
     PotrebyMatch match;
     PotrebyMatchSnapshot snapshot;
     uint64_t sequence = 1U;
-    assert(potreby_match_init(&match, "ivan", "mora", 960U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 960U, 99U) == POTREBY_OK);
     match.fighters[0].x_px = 100;
     match.fighters[1].x_px = 820;
     match.fighters[0].state = POTREBY_STATE_RECOVERY;
@@ -181,7 +181,7 @@ static void test_two_active_attacks_can_trade_on_the_same_frame(void) {
     PotrebyMatchSnapshot snapshot;
     uint64_t sequence_one = 1U;
     uint64_t sequence_two = 1U;
-    assert(potreby_match_init(&match, "ivan", "mora", 400U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 400U, 99U) == POTREBY_OK);
     match.fighters[0].x_px = 140;
     match.fighters[1].x_px = 190;
     (void)sequence_one;
@@ -200,7 +200,7 @@ static void test_two_active_attacks_can_trade_on_the_same_frame(void) {
 
 static void test_round_ends_on_ko_and_best_of_three_advances(void) {
     PotrebyMatch match;
-    assert(potreby_match_init(&match, "ivan", "mora", 400U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 400U, 99U) == POTREBY_OK);
     match.fighters[1].health = 1U;
     match.fighters[0].x_px = 140;
     match.fighters[1].x_px = 190;
@@ -220,14 +220,14 @@ static void test_round_ends_on_ko_and_best_of_three_advances(void) {
 
 static void test_timer_uses_time_over_and_double_ko_is_draw(void) {
     PotrebyMatch match;
-    assert(potreby_match_init(&match, "ivan", "mora", 400U, 1U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 400U, 1U) == POTREBY_OK);
     for (uint32_t frame = 0U; frame < 60U; ++frame) {
         assert(potreby_match_step(&match) == POTREBY_OK);
     }
     assert(match.state == POTREBY_ROUND_OVER);
     assert(match.result == POTREBY_RESULT_DRAW);
 
-    assert(potreby_match_init(&match, "ivan", "mora", 400U, 1U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 400U, 1U) == POTREBY_OK);
     match.fighters[0].health = 0U;
     match.fighters[1].health = 0U;
     assert(potreby_match_step(&match) == POTREBY_OK);
@@ -251,7 +251,7 @@ static void test_render_snapshot_publishes_into_dak_game_engine(void) {
     fixture.config.world_generation = 99U;
     assert(dak_game_world_init(&fixture.world, &fixture.config,
         fixture.entities, 4U, fixture.inputs, 4U, fixture.events, 8U) == DAK_GAME_OK);
-    assert(potreby_match_init(&match, "ivan", "mora", 960U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&match, "skech", "vita", 960U, 99U) == POTREBY_OK);
     assert(dak_game_entity_create(&fixture.world, &fixture.fighters[0]) == DAK_GAME_OK);
     assert(dak_game_entity_create(&fixture.world, &fixture.fighters[1]) == DAK_GAME_OK);
     (void)dak_game_event_pop(&fixture.world, &(DakGameEvent){0});
@@ -274,8 +274,8 @@ static void test_seeded_rng_and_render_interpolation(void) {
     PotrebyMatchSnapshot snapshot;
     int32_t x0;
     int32_t x1;
-    assert(potreby_match_init_seeded(&first, "ivan", "mora", 960U, 99U, UINT64_C(12345)) == POTREBY_OK);
-    assert(potreby_match_init_seeded(&second, "ivan", "mora", 960U, 99U, UINT64_C(12345)) == POTREBY_OK);
+    assert(potreby_match_init_seeded(&first, "skech", "vita", 960U, 99U, UINT64_C(12345)) == POTREBY_OK);
+    assert(potreby_match_init_seeded(&second, "skech", "vita", 960U, 99U, UINT64_C(12345)) == POTREBY_OK);
     for (uint32_t i = 0U; i < 64U; ++i) {
         assert(potreby_match_random_u32(&first) == potreby_match_random_u32(&second));
     }
@@ -300,7 +300,7 @@ static void test_replay_round_trip_and_digest_verification(void) {
     uint8_t bytes[POTREBY_REPLAY_HEADER_BYTES + 160U * POTREBY_REPLAY_EVENT_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
     size_t written = 0U;
     uint64_t sequence[POTREBY_FIGHTER_COUNT] = {0U, 0U};
-    assert(potreby_match_init_seeded(&live, "ivan", "mora", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
+    assert(potreby_match_init_seeded(&live, "skech", "vita", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
     assert(potreby_replay_init(&replay, events, 160U, &live) == POTREBY_REPLAY_OK);
     for (uint32_t frame = 0U; frame < 20U; ++frame) {
         const uint16_t p1 = frame == 1U ? (uint16_t)POTREBY_BUTTON_LIGHT :
@@ -332,8 +332,8 @@ static void test_replay_round_trip_and_digest_verification(void) {
 static void test_digest_is_deterministic_for_same_input_stream(void) {
     PotrebyMatch first;
     PotrebyMatch second;
-    assert(potreby_match_init(&first, "ivan", "mora", 960U, 99U) == POTREBY_OK);
-    assert(potreby_match_init(&second, "ivan", "mora", 960U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&first, "skech", "vita", 960U, 99U) == POTREBY_OK);
+    assert(potreby_match_init(&second, "skech", "vita", 960U, 99U) == POTREBY_OK);
     for (uint64_t sequence = 1U; sequence <= 12U; ++sequence) {
         const uint16_t button = sequence == 1U ? POTREBY_BUTTON_LIGHT : 0U;
         assert(potreby_match_submit_input(&first, 0U, sequence, button) == POTREBY_OK);
@@ -349,7 +349,7 @@ int main(void) {
     test_match_uses_fixed_60_hz_and_bounded_round_timer();
     test_invalid_arena_and_duplicate_fighters_are_rejected();
     test_input_sequence_and_sixteen_slot_buffer_are_bounded();
-    test_ivan_light_attack_uses_startup_active_recovery_and_hurtbox();
+    test_skech_light_attack_uses_startup_active_recovery_and_hurtbox();
     test_hitstop_freezes_timer_and_hitstun_keeps_full_frame_count();
     test_guard_uses_blockstun_and_nonlethal_chip_damage();
     test_hitbox_miss_does_not_damage_and_input_buffer_expires();

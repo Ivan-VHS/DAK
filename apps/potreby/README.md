@@ -1,41 +1,20 @@
-# Potreby
+# Potreby visual contract
 
-Potreby is the DAK fighting-game package. This increment keeps the visual rules and validation layer while removing the previous character concepts and all artwork registered for them.
+This package keeps the 100-rule visual standard and its machine-readable render profile. The rules define pixel-grid discipline, palette/contrast, lighting, animation timing, VFX limits, HUD readability and the asset pipeline.
 
-## Current roster and artwork state
+The two retired custom fighter concepts and their dedicated vector artwork have been removed from active game content. The active Potreby roster is the retained 13-fighter catalog in `projects/potreby/data/fighters.v1.json`; the combat match still contains two simultaneous fighter slots.
 
-- The roster retains Ivan and Mora as ordinary fighter identities.
-- Neither fighter has a special alias or a concept-art binding.
-- The app-level art registry contains no fighter artwork. Production sprites, animation frames, and atlases remain pending approval.
-- Fighter visuals must be complete illustrated forms with clean silhouettes and transparent sprite bounds. Flat colored rectangles, primitive stand-ins, and placeholder bodies are not acceptable production assets.
-- The visual profile sets palette, scale, lighting, animation, HUD, and rendering requirements without prescribing a specific fighter body plan.
-
-## Visual and policy checks
-
-The complete 100-rule source standard remains in `visual/standard.v1.ru.md`. The machine-readable baseline in `visual/profile.v1.json` defines a 480×270 logical canvas, integer 3× scale, a 24-color fighter palette budget, 800‰ background saturation, 60 Hz logic, one key light, and readable HUD constraints.
-
-Reaper contracts validate the general fighter, roster, arena, HUD, animation, and VFX profiles. The native C17 contract validates numeric renderer metadata only.
+The visual contract remains useful as a general production standard. It does not designate character identities, approve replacement artwork or claim that production-ready animation atlases exist. The concept-reference strips elsewhere in the repository are preview-only and are not runtime sprite sheets.
 
 ## Verification
 
 ```sh
-cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target dak_game_visual_contract_tests --parallel
-ctest --test-dir build --output-on-failure -R dak-game-visual-contract
+python -m pip install jsonschema
 python -m unittest tests.test_potreby_visual_profile -v
 ```
 
-With the pinned Reaper checkout initialized, also run:
-
-```sh
-PYTHONPATH=projects/reaper python -m reaper --check policy/specs/gaming/potreby_visual_standard.rpr
-PYTHONPATH=projects/reaper python -m reaper --check policy/tests/potreby_visual_standard_v1.rpr
-PYTHONPATH=projects/reaper python -m reaper policy/tests/potreby_visual_standard_v1.rpr
-PYTHONPATH=projects/reaper python -m reaper --engine vm policy/tests/potreby_visual_standard_v1.rpr
-```
-
-Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
+The checks validate the general render profile, preserve all 100 source rules and assert that retired fighter IDs, assets and runtime integrations do not return to the active package.
 
 ## Delivery boundary
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or a production sprite pipeline. This integration validates style declarations and numeric metadata; it does not claim final fighter atlases, animation frames, arena art, a HUD renderer, or a fully qualified playable release. The native renderer and approved production fighter artwork remain separate integration gates.
+Potreby retains its deterministic combat core, 13-fighter data catalog, arenas and native host. Production-quality frame atlases, transparent per-frame exports, frame timing, hitbox-aligned animation and final golden-frame visual verification remain separate art-pipeline work. The visual standard is not evidence that those assets have already been delivered.

@@ -6,7 +6,7 @@
 
 static void make_match(PotrebyMatch *match) {
     assert(potreby_match_init_seeded(
-        match, "ivan", "mora", 960U, 99U, UINT64_C(0x485952454E47494E)) == POTREBY_OK);
+        match, "kurt", "vita", 960U, 99U, UINT64_C(0x485952454E47494E)) == POTREBY_OK);
 }
 
 static int contains_pixel(const uint32_t *pixels, size_t count, uint32_t value) {
@@ -111,7 +111,10 @@ static void test_software_fallback_renderer(void) {
     assert(potreby_hyr_engine_render_software(
         &engine, surface, camera, UINT32_C(0xFF101010)) ==
         POTREBY_HYR_ENGINE_OK);
-    assert(contains_pixel(pixels, 640U * 200U, match.fighters[0].definition->accent_argb));
+    /* Collision proxies must never be shown as solid-colour fighter boxes. */
+    assert(!contains_pixel(pixels, 640U * 200U, match.fighters[0].definition->accent_argb));
+    assert(!contains_pixel(pixels, 640U * 200U, match.fighters[1].definition->accent_argb));
+    assert(contains_pixel(pixels, 640U * 200U, UINT32_C(0xFF101010)));
 }
 
 static void test_animation_track_and_atlas_renderer(void) {

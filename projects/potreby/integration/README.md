@@ -38,3 +38,10 @@ Use `advanceAndPrepareRenderFrame` to advance the presentation pose with authori
 On `DAK_GAME_BUFFER_TOO_SMALL`, retain the returned pose, resize the caller-owned buffers outside the frame loop and call `prepareRenderFrame` again. Do not advance the same simulation ticks twice.
 
 For transparent layers, the packet builder sorts far-to-near and keeps stable authored order at equal depth; it does not trade alpha correctness for texture-set batching.
+
+
+## Current native host roster
+
+The native host now exposes the retained 13-fighter canonical roster and initializes the default match with Kurt and Vita. The two retired fighter definitions, their dedicated SVG masters, preview lineup and compiled Qt art resources have been removed from active game content.
+
+Potreby's combat simulation remains authoritative at 60 Hz. HYR continues to synchronize collision proxies and the deterministic world clock; it does not invent character art. Production-quality transparent frame atlases, frame timing and hitbox-aligned animation for the remaining roster are not bundled. Existing concept strips are preview-only and must not be treated as runtime-ready fighter sprites.

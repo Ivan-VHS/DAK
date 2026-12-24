@@ -17,14 +17,6 @@
     {id, name, hp##U, speed##U, UINT32_C(color), {-18, -76, 36, 76}, {-16, -64, 32, 64}, {light, heavy, special}}
 
 static const PotrebyFighterDefinition fighter_roster[POTREBY_ROSTER_COUNT] = {
-    POTREBY_FIGHTER("ivan", "Ivan", 1000, 3, 0xFFE6B84A,
-        POTREBY_MOVE(4,2,11,60,17,10,3,10,8,12,-62,32,28),
-        POTREBY_MOVE(9,3,20,115,24,14,5,10,14,14,-66,48,34),
-        POTREBY_MOVE(14,4,28,170,32,18,7,10,22,18,-70,62,42)),
-    POTREBY_FIGHTER("mora", "Mora", 1000, 4, 0xFF8D77D9,
-        POTREBY_MOVE(3,2,12,55,16,10,3,10,7,10,-60,32,26),
-        POTREBY_MOVE(7,3,21,100,22,14,5,10,13,12,-65,46,34),
-        POTREBY_MOVE(12,4,27,160,30,18,7,10,20,16,-70,60,42)),
     POTREBY_FIGHTER("kurt", "Kurt", 1020, 4, 0xFFCA8454,
         POTREBY_MOVE(4,2,12,70,18,11,3,10,10,12,-62,34,28),
         POTREBY_MOVE(8,3,19,125,25,14,5,10,15,14,-66,48,34),

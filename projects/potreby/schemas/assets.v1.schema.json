@@ -4,38 +4,123 @@
   "title": "Potreby Asset Manifest v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "version", "grid", "sprites", "palettes"],
+  "required": [
+    "schema",
+    "version",
+    "grid",
+    "roster_order",
+    "sprites",
+    "palettes"
+  ],
   "properties": {
-    "schema": {"const": "potreby.asset-manifest.v1"},
-    "version": {"const": 1},
+    "schema": {
+      "const": "potreby.asset-manifest.v1"
+    },
+    "version": {
+      "const": 1
+    },
     "grid": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["unit", "atlas_padding_min_px", "atlas_padding_max_px", "pivot", "palette_colors_min", "palette_colors_max"],
+      "required": [
+        "unit",
+        "atlas_padding_min_px",
+        "atlas_padding_max_px",
+        "pivot",
+        "palette_colors_min",
+        "palette_colors_max"
+      ],
       "properties": {
-        "unit": {"const": "px"},
-        "atlas_padding_min_px": {"const": 2},
-        "atlas_padding_max_px": {"const": 4},
-        "pivot": {"const": "feet_center"},
-        "palette_colors_min": {"const": 16},
-        "palette_colors_max": {"const": 32}
+        "unit": {
+          "const": "px"
+        },
+        "atlas_padding_min_px": {
+          "const": 2
+        },
+        "atlas_padding_max_px": {
+          "const": 4
+        },
+        "pivot": {
+          "const": "feet_center"
+        },
+        "palette_colors_min": {
+          "const": 16
+        },
+        "palette_colors_max": {
+          "const": 32
+        }
+      }
+    },
+    "roster_order": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "kurt",
+          "vita",
+          "r01",
+          "blop",
+          "shadow",
+          "skech",
+          "vera",
+          "leya",
+          "marta",
+          "nika",
+          "boris",
+          "max",
+          "shcherbaty"
+        ]
       }
     },
     "sprites": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 13,
+      "maxItems": 13,
+      "uniqueItems": true,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["key", "fighter_id", "status"],
+        "required": [
+          "key",
+          "fighter_id",
+          "status"
+        ],
         "properties": {
-          "key": {"type": "string", "pattern": "^potreby\\.(ivan|mora)\\.body$"},
-          "fighter_id": {"enum": ["ivan", "mora"]},
-          "status": {"enum": ["awaiting_source_art", "ready"]}
+          "key": {
+            "type": "string",
+            "pattern": "^potreby\\.(kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)\\.body$"
+          },
+          "fighter_id": {
+            "enum": [
+              "kurt",
+              "vita",
+              "r01",
+              "blop",
+              "shadow",
+              "skech",
+              "vera",
+              "leya",
+              "marta",
+              "nika",
+              "boris",
+              "max",
+              "shcherbaty"
+            ]
+          },
+          "status": {
+            "enum": [
+              "awaiting_source_art",
+              "ready"
+            ]
+          }
         }
       }
     },
-    "palettes": {"type": "array", "maxItems": 32}
+    "palettes": {
+      "type": "array",
+      "maxItems": 32
+    }
   }
 }

@@ -10,8 +10,6 @@
     "palette_colors_max": 32
   },
   "roster_order": [
-    "ivan",
-    "mora",
     "kurt",
     "vita",
     "r01",
@@ -27,16 +25,6 @@
     "shcherbaty"
   ],
   "sprites": [
-    {
-      "key": "potreby.ivan.body",
-      "fighter_id": "ivan",
-      "status": "awaiting_source_art"
-    },
-    {
-      "key": "potreby.mora.body",
-      "fighter_id": "mora",
-      "status": "awaiting_source_art"
-    },
     {
       "key": "potreby.kurt.body",
       "fighter_id": "kurt",
@@ -101,174 +89,6 @@
       "key": "potreby.shcherbaty.body",
       "fighter_id": "shcherbaty",
       "status": "awaiting_source_art"
-    }
-  ],
-  "voice_bank": "audio/voice-bank.v1.json",
-  "voice_profiles": [
-    {
-      "fighter_id": "ivan",
-      "key": "potreby.audio.ivan",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "mora",
-      "key": "potreby.audio.mora",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "kurt",
-      "key": "potreby.audio.kurt",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "vita",
-      "key": "potreby.audio.vita",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "r01",
-      "key": "potreby.audio.r01",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "blop",
-      "key": "potreby.audio.blop",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "shadow",
-      "key": "potreby.audio.shadow",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "skech",
-      "key": "potreby.audio.skech",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "vera",
-      "key": "potreby.audio.vera",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "leya",
-      "key": "potreby.audio.leya",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "marta",
-      "key": "potreby.audio.marta",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "nika",
-      "key": "potreby.audio.nika",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "boris",
-      "key": "potreby.audio.boris",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "max",
-      "key": "potreby.audio.max",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "shcherbaty",
-      "key": "potreby.audio.shcherbaty",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
     }
   ],
   "palettes": []

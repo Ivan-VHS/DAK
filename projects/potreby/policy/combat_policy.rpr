@@ -16,7 +16,7 @@ export craft potreby_integer_between(value, minimum, maximum) {
 }
 
 export craft potreby_fighter_id_valid(fighter_id) {
-    yield fighter_id == "ivan" or fighter_id == "mora"
+    yield fighter_id == "kurt" or fighter_id == "vita" or fighter_id == "r01" or fighter_id == "blop" or fighter_id == "shadow" or fighter_id == "skech" or fighter_id == "vera" or fighter_id == "leya" or fighter_id == "marta" or fighter_id == "nika" or fighter_id == "boris" or fighter_id == "max" or fighter_id == "shcherbaty"
 }
 
 # Tuple: [schema, world_generation, sequence, frame_index, fighter_id, buttons]

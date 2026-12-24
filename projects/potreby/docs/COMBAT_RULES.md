@@ -40,12 +40,7 @@ The canonical executable profiles are in `src/combat.c`; `data/fighters.v1.json`
 
 | Fighter | Move | Startup | Active | Recovery | Damage |
 |---|---|---:|---:|---:|---:|
-| Ivan | Light | 4 | 2 | 11 | 60 |
-| Ivan | Heavy | 9 | 3 | 20 | 115 |
-| Ivan | Special | 14 | 4 | 28 | 170 |
-| Mora | Light | 3 | 2 | 12 | 55 |
-| Mora | Heavy | 7 | 3 | 21 | 100 |
-| Mora | Special | 12 | 4 | 27 | 160 |
+The executable defaults for the active 13-fighter roster are defined in `src/combat.c` and mirrored by `data/fighters.v1.json`. The removed fighter profiles are no longer part of either active source. Balance values remain provisional v1 data and are not matchup-certified.
 
 These are provisional v1 balance values. The implementation provides the data and deterministic rules, not matchup certification or visual timing evidence from a final sprite atlas.
 

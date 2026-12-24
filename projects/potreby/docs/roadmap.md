@@ -1,10 +1,10 @@
 # Potreby roadmap
 
 ## P0 — identity and content
-Canonical path: `projects/potreby/` in `Ivan-VHS/DAK`. Current approved roster: 15 fighters (the 14 named Library fighters at IDs 1–14 and Shcherbaty/GAPJACK at ID 15). Preserve the stable IDs and nine canonical arenas; unnamed selection-board portraits do not become fighters without provenance and approval.
+Canonical path: `projects/potreby/` in `Ivan-VHS/DAK`. Current active roster: 13 retained fighters (the stable fighter IDs 3–15 from the canonical catalog). Preserve the stable IDs and nine canonical arenas; unnamed selection-board portraits do not become fighters without provenance and approval.
 
 ## P1 — native vertical slice
-Keep the C++20/X11 host buildable. Cover startup, local versus, character select, gallery, training, story rotation and deterministic tactical resolver. Gate: clean Release build, all native tests and self-test for all 15 fighters.
+Keep the C++20/X11 host buildable. Cover startup, local versus, character select, gallery, training, story rotation and deterministic tactical resolver. Gate: clean Release build, all native tests and self-test for all 13 fighters.
 
 ## P2 — Reaper combat core
 Run the Reaper reference runtime and validate deterministic 60 Hz simulation, frame data, hit/hurt boxes, stun, hitstop, meter/stamina, CPU difficulty, fighter passives and arcade route. Gate: Reaper acceptance tests pass, including Shcherbaty's Row Ledger and meter-steal special.
@@ -18,4 +18,4 @@ Replace procedural silhouettes with approved pixel-art sprite sheets; add determ
 ## P5 — release hardening
 Persist profiles/arcade progress, add deterministic replay/save migration, input remapping, accessibility checks, performance budgets, package-boundary smoke tests and Duck/Mora launcher verification.
 
-No fighters beyond the approved 15 without explicit approval. No online PvP/rollback or audio-production modules are claimed as part of this release.
+No fighters beyond the current 13 without explicit approval. No online PvP/rollback or audio-production modules are claimed as part of this release.

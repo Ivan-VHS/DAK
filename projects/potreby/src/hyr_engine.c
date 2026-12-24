@@ -138,8 +138,9 @@ PotrebyHyrEngineStatus potreby_hyr_engine_sync_match(
             ((int32_t)pushbox.height * HYR_Q16_ONE) / 2,
             UINT32_C(1), UINT32_C(1)
         };
+        /* No character art is fabricated from collision geometry. */
         sprite = (HyrSprite){
-            definition->accent_argb,
+            UINT32_C(0x00000000),
             (int32_t)pushbox.width,
             (int32_t)pushbox.height,
             100 + (int32_t)index

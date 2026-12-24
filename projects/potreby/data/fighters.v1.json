@@ -12,166 +12,8 @@
     "minimum_combo_damage_percent": 50
   },
   "match_capacity": 2,
-  "selectable_roster_count": 15,
+  "selectable_roster_count": 13,
   "fighters": [
-    {
-      "id": "ivan",
-      "name": "Ivan",
-      "fighter_id": 1,
-      "archetype": "Balanced street fighter",
-      "max_health": 1000,
-      "walk_speed_px_per_frame": 3,
-      "accent_argb": "FFE6B84A",
-      "sprite_key": "potreby.ivan.body",
-      "voice_key": "potreby.audio.ivan",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
-      },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
-      },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 4,
-          "active_frames": 2,
-          "recovery_frames": 11,
-          "damage": 60,
-          "hitstun_frames": 17,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 8,
-          "hitbox": {
-            "x": 12,
-            "y": -62,
-            "width": 32,
-            "height": 28
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 9,
-          "active_frames": 3,
-          "recovery_frames": 20,
-          "damage": 115,
-          "hitstun_frames": 24,
-          "blockstun_frames": 14,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 14,
-          "hitbox": {
-            "x": 14,
-            "y": -66,
-            "width": 48,
-            "height": 34
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 14,
-          "active_frames": 4,
-          "recovery_frames": 28,
-          "damage": 170,
-          "hitstun_frames": 32,
-          "blockstun_frames": 18,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 22,
-          "hitbox": {
-            "x": 18,
-            "y": -70,
-            "width": 62,
-            "height": 42
-          }
-        }
-      ]
-    },
-    {
-      "id": "mora",
-      "name": "Mora",
-      "fighter_id": 2,
-      "archetype": "Agile all-rounder",
-      "max_health": 1000,
-      "walk_speed_px_per_frame": 4,
-      "accent_argb": "FF8D77D9",
-      "sprite_key": "potreby.mora.body",
-      "voice_key": "potreby.audio.mora",
-      "hurtbox": {
-        "x": -18,
-        "y": -76,
-        "width": 36,
-        "height": 76
-      },
-      "pushbox": {
-        "x": -16,
-        "y": -64,
-        "width": 32,
-        "height": 64
-      },
-      "moves": [
-        {
-          "kind": "light",
-          "startup_frames": 3,
-          "active_frames": 2,
-          "recovery_frames": 12,
-          "damage": 55,
-          "hitstun_frames": 16,
-          "blockstun_frames": 10,
-          "hitstop_frames": 3,
-          "chip_percent": 10,
-          "pushback_px": 7,
-          "hitbox": {
-            "x": 10,
-            "y": -60,
-            "width": 32,
-            "height": 26
-          }
-        },
-        {
-          "kind": "heavy",
-          "startup_frames": 7,
-          "active_frames": 3,
-          "recovery_frames": 21,
-          "damage": 100,
-          "hitstun_frames": 22,
-          "blockstun_frames": 14,
-          "hitstop_frames": 5,
-          "chip_percent": 10,
-          "pushback_px": 13,
-          "hitbox": {
-            "x": 12,
-            "y": -65,
-            "width": 46,
-            "height": 34
-          }
-        },
-        {
-          "kind": "special",
-          "startup_frames": 12,
-          "active_frames": 4,
-          "recovery_frames": 27,
-          "damage": 160,
-          "hitstun_frames": 30,
-          "blockstun_frames": 18,
-          "hitstop_frames": 7,
-          "chip_percent": 10,
-          "pushback_px": 20,
-          "hitbox": {
-            "x": 16,
-            "y": -70,
-            "width": 60,
-            "height": 42
-          }
-        }
-      ]
-    },
     {
       "id": "kurt",
       "name": "Kurt",
@@ -181,7 +23,6 @@
       "walk_speed_px_per_frame": 4,
       "accent_argb": "FFCA8454",
       "sprite_key": "potreby.kurt.body",
-      "voice_key": "potreby.audio.kurt",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -260,7 +101,6 @@
       "walk_speed_px_per_frame": 5,
       "accent_argb": "FF4C8ED8",
       "sprite_key": "potreby.vita.body",
-      "voice_key": "potreby.audio.vita",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -339,7 +179,6 @@
       "walk_speed_px_per_frame": 2,
       "accent_argb": "FF9AA8B0",
       "sprite_key": "potreby.r01.body",
-      "voice_key": "potreby.audio.r01",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -418,7 +257,6 @@
       "walk_speed_px_per_frame": 3,
       "accent_argb": "FFD29A38",
       "sprite_key": "potreby.blop.body",
-      "voice_key": "potreby.audio.blop",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -497,7 +335,6 @@
       "walk_speed_px_per_frame": 7,
       "accent_argb": "FF6F5A8E",
       "sprite_key": "potreby.shadow.body",
-      "voice_key": "potreby.audio.shadow",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -576,7 +413,6 @@
       "walk_speed_px_per_frame": 6,
       "accent_argb": "FF64738D",
       "sprite_key": "potreby.skech.body",
-      "voice_key": "potreby.audio.skech",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -655,7 +491,6 @@
       "walk_speed_px_per_frame": 5,
       "accent_argb": "FFC18A68",
       "sprite_key": "potreby.vera.body",
-      "voice_key": "potreby.audio.vera",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -734,7 +569,6 @@
       "walk_speed_px_per_frame": 8,
       "accent_argb": "FFB18A62",
       "sprite_key": "potreby.leya.body",
-      "voice_key": "potreby.audio.leya",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -813,7 +647,6 @@
       "walk_speed_px_per_frame": 5,
       "accent_argb": "FFCC4F4F",
       "sprite_key": "potreby.marta.body",
-      "voice_key": "potreby.audio.marta",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -892,7 +725,6 @@
       "walk_speed_px_per_frame": 8,
       "accent_argb": "FF836B9B",
       "sprite_key": "potreby.nika.body",
-      "voice_key": "potreby.audio.nika",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -971,7 +803,6 @@
       "walk_speed_px_per_frame": 2,
       "accent_argb": "FF9F9486",
       "sprite_key": "potreby.boris.body",
-      "voice_key": "potreby.audio.boris",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -1050,7 +881,6 @@
       "walk_speed_px_per_frame": 6,
       "accent_argb": "FFD65B9C",
       "sprite_key": "potreby.max.body",
-      "voice_key": "potreby.audio.max",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -1129,7 +959,6 @@
       "walk_speed_px_per_frame": 4,
       "accent_argb": "FFBC6A3A",
       "sprite_key": "potreby.shcherbaty.body",
-      "voice_key": "potreby.audio.shcherbaty",
       "hurtbox": {
         "x": -18,
         "y": -76,
