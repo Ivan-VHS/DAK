@@ -32,6 +32,20 @@ DAK develops a bootable kernel foundation, native platform contracts and the MOR
 The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable DAK desktop operating system. The Qt host desktop is a source-controlled host application, not a DAK kernel desktop session.
 
 
+## DAK Boot & Deploy
+
+Profile-aware distribution tooling for **DAK** and **DAK Anthem**. Version 1 provides host detection, hardware-profile planning, signed-release download verification and SHA-256 checks. Raw media writing, operating-system installation and firmware flashing remain disabled until a target has a qualified adapter and tested recovery path. The release path remains gated until the publisher Ed25519 key is provisioned and a matching signed artifact is published; the current catalog does not make a device installable by itself.
+
+```sh
+pip install -e ".[deploy-security]"
+dak-deploy host
+dak-deploy profiles
+dak-deploy plan --product dak --target pc-uefi-x86_64 --json
+dak-deploy selftest
+```
+
+See [DAK Boot & Deploy v1](docs/DAK_BOOT_DEPLOY_V1.md) for target boundaries and the signed release-manifest contract.
+
 ## System surfaces
 
 | Layer | Current scope | Boundary |
