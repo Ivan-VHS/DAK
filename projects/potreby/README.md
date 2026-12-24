@@ -79,7 +79,7 @@ The independent raster-atlas and composite animation API remains available for f
 
 See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
-To build the native host, install Qt 6 Widgets and a C++17 compiler, then run from the DAK repository root:
+To build the native host, install a C++17 compiler and the Qt 6 Widgets, Multimedia and SVG development modules (for example `qt6-base-dev qt6-multimedia-dev qt6-svg-dev` on Ubuntu 24.04), then run from the DAK repository root:
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
