@@ -25,6 +25,7 @@ add_library(reaper-dabi64-host-abi STATIC
 )
 target_include_directories(reaper-dabi64-host-abi PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../projects/reaper/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../native/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
 if(MSVC)
