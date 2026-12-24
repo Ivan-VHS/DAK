@@ -70,7 +70,7 @@
       "path": "projects/potreby",
       "repository": "https://github.com/Ivan-VHS/Potreby",
       "branch": "main",
-      "source_commit": "88aec0f57dc30820310c011f66f878192cff67e63d374a1972222c858fb310d0",
+      "source_commit": "88aec0f57dc30820310c710f66f878192cff67e63d374a1972222c858fb310d0",
       "source_object_format": "sha256",
       "role": "fighting-game-product-source-and-DAK-runtime-integration",
       "owns": [
