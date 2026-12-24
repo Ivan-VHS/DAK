@@ -102,3 +102,12 @@ cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_
 cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
+
+
+## C# runtime импакта и презентации
+
+В `projects/potreby/csharp/` добавлен отдельный managed-модуль на .NET 10. Он преобразует уже подтверждённые боевым ядром попадания в детерминированные команды для анимации, VFX, камеры, звука и haptics. Подтверждение попадания, урон, stun, hit-stop timing и replay state остаются за C17/Reaper. Существующему Qt host ещё нужен адаптер событий и реализация `IPotrebyPresentationSink`, прежде чем cue начнут исполняться в самой игре.
+
+Исходники и трассировка всех 100 требований включены в hash-pinned архив `csharp/potreby-csharp-presentation-v1.tar.gz.b64`. Workflow `.github/workflows/potreby-csharp-presentation.yml` проверяет SHA-256, распаковывает архив, собирает проект и запускает smoke-тест на .NET 10.
+
+`8192 px` — предел исходного ресурса, не обещание готового 8K framebuffer. Текущий HYR renderer остаётся 2D software/pixel-art; Nanite и ray/path tracing не заявляются. Полное описание границ — в `csharp/README_RU.md` и `csharp/FEATURE_COVERAGE.md`.
