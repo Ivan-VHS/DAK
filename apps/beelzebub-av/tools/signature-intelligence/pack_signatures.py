@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Iterable
 
 HASH_RE = re.compile(r"^[0-9a-fA-F]{64}$")
-SEVERITIES = {"LOW", "MEDIUM", "HIGH", "CRITICAL"}
+SEVERITIES = {"HIGH", "CRITICAL"}
 PREFIX_LENGTH = {16: 1, 256: 2, 4096: 3}
 
 def iter_feed_files(paths: Iterable[Path]) -> list[Path]:
