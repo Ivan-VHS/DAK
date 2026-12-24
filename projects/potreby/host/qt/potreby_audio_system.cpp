@@ -351,7 +351,8 @@ void PotrebyAudioSystem::setPaused(bool paused)
 }
 void PotrebyAudioSystem::setMasterVolume(int percent)
 {
-    const qreal scale = static_cast<qreal>(qBound(0, percent, 100)) / 100.0;
+    voice_volume_percent_ = qBound(0, percent, 100);
+    const qreal scale = static_cast<qreal>(voice_volume_percent_) / 100.0;
     for (const SoundEntry &entry : voices_)
         if (entry.effect) entry.effect->setVolume(enabled_ ? entry.volume * scale : 0.0);
 }
@@ -361,6 +362,6 @@ void PotrebyAudioSystem::setEnabled(bool enabled)
     enabled_ = enabled;
     for (const SoundEntry &entry : sounds_)
         if (entry.effect) entry.effect->setVolume(enabled_ ? entry.volume : 0.0);
-    setMasterVolume(55);
+    setMasterVolume(voice_volume_percent_);
     refreshMusicVolumes();
 }
