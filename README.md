@@ -2,35 +2,14 @@
 
 ## Repository map
 
-> One-screen navigation by functional area. Paths are unchanged; this map groups the existing tree.
+Compact navigation by function; all source paths remain unchanged.
 
-- **Boot and kernel:** [boot/](boot/) · [dakboot/](dakboot/) · [duckboot/](duckboot/) · [kernel/](kernel/) · [rootfs/](rootfs/) · [systemd/](systemd/) · [runtime/](runtime/) · [services/](services/)
-- **Native platform:** [native/](native/) · [src/](src/) · [include/](include/) · [foundation/](foundation/) · [dak/](dak/) · [dakos/](dakos/) · [DAK/](DAK/) · [bindings/](bindings/) · [virtualization/](virtualization/)
-- **Desktop and apps:** [applications/](applications/) · [apps/](apps/) · [desktop/](desktop/) · [desktop-native/](desktop-native/) · [mobile/](mobile/) · [mobile-dak/](mobile-dak/) · [mobile-os/](mobile-os/) · [mora/](mora/) · [workbench/](workbench/) · [projects/](projects/)
-- **Contracts and tests:** [contracts/](contracts/) · [schemas/](schemas/) · [manifests/](manifests/) · [policy/](policy/) · [spec/](spec/) · [tests/](tests/) · [examples/](examples/)
-- **Docs and product assets:** [docs/](docs/) · [assets/](assets/) · [design-system/](design-system/) · [catalogs/](catalogs/) · [site/](site/)
-- **Build and operations:** [.github/](.github/) · [scripts/](scripts/) · [tools/](tools/) · [ops/](ops/) · [packaging/](packaging/) · [distribution/](distribution/)
-- **Evidence and governance:** [audit/](audit/) · [evidence/](evidence/) · [governance/](governance/) · [.architecture/](.architecture/) · [.vhs/](.vhs/) · [security/](security/)
-- **Root:** [CMakeLists.txt](CMakeLists.txt) · [CMakePresets.json](CMakePresets.json) · [package.json](package.json) · [Makefile](Makefile) · [README.md](README.md)
-> Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
-
-> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
-
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
-
-
-![DAK — Boot Deck](docs/uiux/hero.svg)
-
-**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
-
-
-**An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
-
-DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
-
-[![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
-
+- **Boot + kernel:** [boot/](boot/) · [dakboot/](dakboot/) · [duckboot/](duckboot/) · [kernel/](kernel/) · [rootfs/](rootfs/) · [systemd/](systemd/) · [runtime/](runtime/)
+- **Native platform:** [native/](native/) · [src/](src/) · [include/](include/) · [foundation/](foundation/) · [dak/](dak/) · [dakos/](dakos/) · [DAK/](DAK/)
+- **Apps + shells:** [applications/](applications/) · [apps/](apps/) · [desktop/](desktop/) · [desktop-native/](desktop-native/) · [mobile/](mobile/) · [mobile-dak/](mobile-dak/) · [mora/](mora/) · [projects/](projects/)
+- **Contracts + tests:** [contracts/](contracts/) · [schemas/](schemas/) · [manifests/](manifests/) · [policy/](policy/) · [tests/](tests/) · [examples/](examples/)
+- **Docs + tools:** [docs/](docs/) · [assets/](assets/) · [design-system/](design-system/) · [tools/](tools/) · [scripts/](scripts/) · [.github/](.github/)
+- **Operations + governance:** [ops/](ops/) · [packaging/](packaging/) · [distribution/](distribution/) · [audit/](audit/) · [evidence/](evidence/) · [.architecture/](.architecture/) · [.vhs/](.vhs/)
 ## Visual overview
 
 ![DAK desktop shell preview](assets/screenshots/dak-desktop.png)
