@@ -133,8 +133,9 @@ PotrebyStatus potreby_fighter_definition_validate(const PotrebyFighterDefinition
     }
     for (uint32_t index = 0U; index < POTREBY_MOVE_COUNT; ++index) {
         const PotrebyMoveDefinition *move = &definition->moves[index];
-        if (move->startup_frames == 0U || move->active_frames == 0U ||
-            move->damage == 0U ||
+        if (move->startup_frames == 0U || move->startup_frames > POTREBY_MAX_STARTUP_FRAMES ||
+            move->active_frames == 0U || move->active_frames > POTREBY_MAX_ACTIVE_FRAMES ||
+            move->recovery_frames > POTREBY_MAX_RECOVERY_FRAMES || move->damage == 0U ||
             move->hitstun_frames == 0U || move->hitstun_frames > POTREBY_MAX_STUN_FRAMES ||
             move->blockstun_frames == 0U || move->blockstun_frames > POTREBY_MAX_STUN_FRAMES ||
             move->hitstop_frames > 30U || move->chip_percent > 100U ||
