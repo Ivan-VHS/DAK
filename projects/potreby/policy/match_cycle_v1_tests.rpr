@@ -55,6 +55,16 @@ make jump_state := cycle["potreby_match_fighter_motion_step"](
 )
 assert(jump_state[1] > 0 and jump_state[2] > 0, "the selected attack cell launches a hop")
 
+vary jump_state_after := jump_state
+vary jump_frame := 0
+loop while jump_frame < 18 {
+    change jump_state_after := cycle["potreby_match_fighter_motion_step"](
+        jump_state_after, jump_target, 0, 1, jump_frame + 1, 43 + jump_frame, 1000
+    )
+    change jump_frame := jump_frame + 1
+}
+assert(jump_state_after[1] == 0 and jump_state_after[2] == 0, "gravity returns the fighter to ground level")
+
 # HP adjudication explicitly produces a draw when the timer expires with equal HP.
 make timer_draw := cycle["potreby_run_round"](guard_plan, guard_plan, 1, 777, 1000)
 assert(timer_draw[0] == 0, "equal HP at the round timer produces a draw")
