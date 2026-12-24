@@ -37,8 +37,54 @@ if(DAK_MOBILE_POLICY_ENABLE_SANITIZERS)
     endif()
 endif()
 
+
+# Shared, fail-closed target selection for DAK desktop and ANTHEM delivery.
+add_library(dak_delivery_gate STATIC
+    src/delivery_gate.c
+    include/dak/delivery_gate.h
+)
+target_include_directories(dak_delivery_gate PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set_target_properties(dak_delivery_gate PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_delivery_gate PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_delivery_gate PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+if(DAK_MOBILE_POLICY_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_delivery_gate PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_delivery_gate INTERFACE -fsanitize=address,undefined)
+endif()
+
 if(DAK_MOBILE_POLICY_BUILD_TESTS)
     enable_testing()
+
+    add_executable(dak_delivery_gate_tests tests/test_delivery_gate.c)
+    target_link_libraries(dak_delivery_gate_tests PRIVATE dak_delivery_gate)
+    set_target_properties(dak_delivery_gate_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_delivery_gate_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_delivery_gate_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_MOBILE_POLICY_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_delivery_gate_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_delivery_gate_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-delivery-gate-contracts COMMAND dak_delivery_gate_tests)
+
     add_executable(dak_mobile_policy_tests tests/test_mobile_policy.c)
     target_link_libraries(dak_mobile_policy_tests PRIVATE dak_mobile_policy)
     set_target_properties(dak_mobile_policy_tests PROPERTIES

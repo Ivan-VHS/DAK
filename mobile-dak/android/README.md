@@ -14,3 +14,12 @@ gradle -p mobile-dak/android :app:assembleDebug
 ```
 
 A checked-in Gradle wrapper and dependency verification/lockfiles are still required for fully reproducible local builds. The CI workflow assembles a debug APK; it does not create a production-signed release. The manifest declares HIGH_SAMPLING_RATE_SENSORS for the opt-in CHRONO-SYNAPSE sampling mode. No network, location, microphone, contacts, accessibility-service or device-admin permission is requested.
+
+
+## On-device OS selector
+
+The native Compose shell includes an **OS SELECTOR** surface. Its choices are loaded from the versioned asset at app startup, and the chosen preferred target is stored locally in Android app preferences. The current choices show the running Android system and DAK ANTHEM as a target that still requires a device-specific port.
+
+The selector is deliberately a preference UI until a model-specific, privileged boot-control provider is integrated and release-qualified. It does not change boot slots, edit bootloader settings, unlock the bootloader, flash firmware or reboot the device. A locally saved preference must never be presented as proof that DAK ANTHEM is installed or will boot.
+
+The PC companion source is maintained in [mobile-os/installer/](../../mobile-os/installer/). Its supported-device matrix and release trust store are currently empty; see that directory's README for exact gates.

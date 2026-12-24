@@ -68,3 +68,12 @@ ctest --test-dir build/dak-anthem-native-asan --output-on-failure
 ## Device/release gates
 
 No reference phone has yet been selected. This branch does not claim a completed Android platform build, bootloader integration, vendor binaries, modem/camera/GPU support, verified-boot keys, signed OTA, physical-device boot or production release. Those remain explicit, evidence-based porting gates.
+
+
+## PC installer and device qualification
+
+The desktop installer source is in [installer/](installer/). It provides a Tkinter launcher, Android ADB/fastboot discovery, Ed25519-signed bundle verification, per-image SHA-256 checks, and a release-gated A/B staging path. It builds as a Windows desktop executable with installer/build-windows.ps1; Python source can also run on Linux and macOS.
+
+The checked-in device matrix and trusted release-key store are intentionally empty. Consequently the installer can inspect connected phones and verify only packages signed by a key explicitly provisioned by a release owner, but it cannot flash any currently known phone. A device profile must be exact-model, codename, SoC, firmware, partition, boot-menu and rollback qualified before the installer accepts a write.
+
+The installer never unlocks a bootloader, wipes userdata, erases arbitrary partitions, selects the new active slot or reboots after staging. It is not a universal phone flasher, and it does not support iPhone firmware installation. See [installer/README.md](installer/README.md) for bundle format and build instructions.
