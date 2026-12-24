@@ -1,4 +1,4 @@
-# Runnable Potreby eight-cell BO3 example. Run with --steps 8000000.
+# Runnable Potreby eight-cell BO3 example. Run with --steps 40000000.
 import "match_cycle_v1.rpr" as cycle
 
 make ivan_plan := [0, 0, 1, 0, 2, 0, 1, 2]
