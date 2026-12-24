@@ -1,0 +1,116 @@
+{
+  "schema": "potreby.ecosystem-build-map.v1",
+  "audit_date": "2026-12-24",
+  "canonical_game": {
+    "id": "potreby",
+    "repository": "Ivan-VHS/DAK",
+    "source_path": "projects/potreby",
+    "build_root": "DAK"
+  },
+  "repositories": [
+    {
+      "name": "DAK",
+      "commit": "0f40b86f5ebe641aef3a4d615d92b409f2269578",
+      "role": "canonical_build_host",
+      "usage": "C17 game world, input queue, combat simulation, HopeYouRise runtime, Qt host and package targets.",
+      "build_targets": [
+        "dak_game_engine",
+        "dak_potreby_combat",
+        "dak_potreby_hyr_engine",
+        "potreby_native",
+        "potreby-package"
+      ],
+      "required": true
+    },
+    {
+      "name": "Potreby",
+      "commit": "c9a27176103b8393c08af201183fddcb0ea541f29115fecde2ce97db3940340b",
+      "role": "canonical_content_snapshot",
+      "usage": "Roster, arena data, project canon and historical art source. DAK's validated v0.5.0 source snapshot remains the build input; do not overlay legacy project trees.",
+      "required": true,
+      "build_input": "projects/potreby/source-package-v0.5.0.tar.xz.b64",
+      "notes": [
+        "Portrait atlas is 64x64 presentation art, not a full-body animation atlas.",
+        "Six loose full-body sprites in the standalone archive each contain one pose; they are not frame-by-frame animation sets."
+      ]
+    },
+    {
+      "name": "Reaper",
+      "commit": "1e39880d97eefcb239cc1b9b585470e68a5d2a12",
+      "integration_path": "ecosystem/Reaper",
+      "role": "policy_and_toolchain",
+      "usage": "Pinned Reaper C17 compiler/runtime is configured by DAK CMake as reaper_core; game policy sources include stdlib/game_engine.rpr and games/hope_you_rise/*.rpr. Native combat execution remains DAK C17.",
+      "required": true
+    },
+    {
+      "name": "OPlague",
+      "commit": "6e0a4cfaa0ceec1d7d37e5bd6c231a5f52b6cc38",
+      "integration_path": "ecosystem/OPlague",
+      "role": "static_manifest_audit",
+      "usage": "Validate contracts/game-engine/subsystems.v1.json through game-engine-audit.opl. Read-only audit only; no runtime library/device/GPU ownership.",
+      "required": false
+    },
+    {
+      "name": "Pytyliki",
+      "commit": "a022c2c8e66791d428579488e1b9d98cb02a1a68",
+      "integration_path": "ecosystem/Pytyliki",
+      "role": "post_build_telemetry",
+      "usage": "Run the bounded game-session report tests and use Watch snapshots for whole-host CPU/RAM/swap profiling. Not a per-process profiler and not a runtime game dependency.",
+      "required": false
+    },
+    {
+      "name": "VentuSample",
+      "commit": "585bae797181c8f7558ca2a9954af966ec35d6ed",
+      "integration_path": "ecosystem/VentuSample",
+      "role": "optional_game_audio_asset_pipeline",
+      "usage": "Build ventusample_game_audio_pack and emit a reviewable audio artifact. Generated files are not auto-copied into the Potreby release package and require listening/mix/loop approval.",
+      "required": false
+    },
+    {
+      "name": "SAM",
+      "commit": "f8d2dc96d3a67014394eb4b1d2a16f6409d3f6f20c4b2b604dab7509c67055a9",
+      "role": "native_input_abi",
+      "usage": "Vendored Apache-2.0 EcosystemFrameInputV1 header plus a checked conversion into DakGameInputEvent; tested in the Potreby C17 build.",
+      "required": false,
+      "source_path": "Ecosystem.Contracts/native/ecosystem_frame_input_v1.h"
+    },
+    {
+      "name": "Kaskad",
+      "commit": "f1ccadf2ff2f093c8047ed6c4303e929d247d442",
+      "role": "reference_only",
+      "usage": "Math/rendering standards are useful documentation, but no game runtime/build library was found.",
+      "required": false
+    },
+    {
+      "name": "Kungen",
+      "commit": "cad1f2815721b985ea3257b1a4690c6ecf2607b665d2b176a64a67c7831e49c3",
+      "role": "combat_motion_reference",
+      "usage": "Technique and movement research may inform authored moves after design review; not compiled or imported as executable gameplay logic.",
+      "required": false
+    }
+  ],
+  "build_policy": {
+    "core_build_requires": [
+      "DAK",
+      "Reaper"
+    ],
+    "optional_validation": [
+      "SAM",
+      "OPlague",
+      "Pytyliki"
+    ],
+    "optional_asset_generation": [
+      "VentuSample"
+    ],
+    "reference_only": [
+      "Kaskad",
+      "Kungen"
+    ],
+    "no_automatic_asset_import": true
+  },
+  "known_blockers": [
+    "DakAnimationBridge currently targets animation/render types and functions absent from the current public DAK headers; it is deliberately not linked until the API is reconciled.",
+    "The two full-body fighter atlas paths referenced by fighter-sprite-index.v1.json are not present in the DAK Potreby assets tree. The standalone Potreby 64x64 portrait atlas is not a valid substitute.",
+    "VentuSample-generated audio remains a CI artifact only until reviewed and explicitly added to the Potreby audio manifest/package."
+  ]
+}
