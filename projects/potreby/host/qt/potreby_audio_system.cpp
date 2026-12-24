@@ -310,14 +310,25 @@ void PotrebyAudioSystem::playVoice(const QString &fighter_id)
 }
 void PotrebyAudioSystem::playSfx(const QString &key)
 {
+    if (!enabled_ || paused_) return;
+    if (key == QStringLiteral("ambience_menu")) {
+        const SoundEntry battle = sounds_.value(QStringLiteral("ambience_arena_crowd"));
+        if (battle.effect) battle.effect->stop();
+    } else if (key == QStringLiteral("ambience_arena_crowd")) {
+        const SoundEntry menu = sounds_.value(QStringLiteral("ambience_menu"));
+        if (menu.effect) menu.effect->stop();
+    }
     const SoundEntry entry = sounds_.value(key);
-    if (!enabled_ || paused_ || entry.effect == nullptr) return;
-    entry.effect->stop(); entry.effect->play();
+    if (entry.effect == nullptr) return;
+    entry.effect->stop();
+    entry.effect->play();
 }
 void PotrebyAudioSystem::playImpact(unsigned move_kind)
 {
-    if (move_kind == 0U) playSfx(QStringLiteral("sfx_hit_light"));
-    else if (move_kind == 1U) {
+    if (move_kind == 0U) {
+        playSfx(QStringLiteral("sfx_hit_light"));
+        playSfx(QStringLiteral("potreby.sfx.hit.classic_arcade"));
+    } else if (move_kind == 1U) {
         playSfx(QStringLiteral("sfx_hit_heavy"));
         playSfx(QStringLiteral("potreby.sfx.hit.neo_digital"));
     } else if (move_kind == 2U) {
