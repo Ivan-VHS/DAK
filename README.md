@@ -23,6 +23,21 @@ Compact navigation by function; all source paths remain unchanged.
 The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable DAK desktop operating system. The Qt host desktop is a source-controlled host application, not a DAK kernel desktop session.
 
 
+## Install DAK user-space applications
+
+Use the repository's package installer for available desktop applications and optional components. From the DAK repository root:
+
+```sh
+python .ivhs-package-manager/installer.py
+python .ivhs-package-manager/installer.py list
+python .ivhs-package-manager/installer.py install <package-id> --target ~/Applications/DAK
+python .ivhs-package-manager/installer.py verify --target ~/Applications/DAK
+```
+
+The package root is `~/Applications/DAK`; each selected package is placed in its own subdirectory. Replace `<package-id>` with an ID reported by `list`. The installer does not launch applications after installation. See the [package installer guide](.ivhs-package-manager/README.md) and [package catalogue](.ivhs-package-manager/catalog.json).
+
+**Important:** this installs selected DAK user-space applications and components on an existing host OS. It does not install the DAK operating system to a disk. The currently published bootable image is a Stage 1 preview, not a complete desktop OS installer.
+
 ## System surfaces
 
 | Layer | Current scope | Boundary |
