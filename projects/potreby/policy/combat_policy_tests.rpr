@@ -1,4 +1,4 @@
-import "projects/potreby/policy/combat_policy.rpr" as combat
+import "combat_policy.rpr" as combat
 
 make ivan_light := [4, 2, 11, 60, 17, 10, 3, 10, 8]
 make mora_special := [12, 4, 27, 160, 30, 18, 7, 10, 20]

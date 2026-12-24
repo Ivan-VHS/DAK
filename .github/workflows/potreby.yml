@@ -56,3 +56,33 @@ jobs:
             potreby-package
       - name: Test Potreby and HopeYouRise
         run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core'
+
+  offline-reaper-policy:
+    name: Reaper offline policies / Tree-walk and VM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Potreby source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check out the Reaper reference runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 1e39880d97eefcb239cc1b9b585470e68a5d2a12
+          path: reaper-source
+      - name: Install Reaper reference runtime
+        run: python -m pip install --no-deps -e ./reaper-source
+      - name: Check and execute Potreby RPR policy fixtures
+        run: |
+          set -euo pipefail
+          for source in projects/potreby/policy/combat_policy_tests.rpr projects/potreby/policy/round_director_policy_tests.rpr projects/potreby/policy/offline_profile_tests.rpr projects/potreby/policy/training_policy_tests.rpr
+          do
+            python -m reaper --check "$source"
+            python -m reaper "$source"
+            python -m reaper --engine vm "$source"
+          done
+
