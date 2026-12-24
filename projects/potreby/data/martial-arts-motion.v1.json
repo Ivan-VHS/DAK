@@ -1,0 +1,2840 @@
+{
+  "schema": "potreby.martial-arts-motion.v1",
+  "version": 1,
+  "game_id": "potreby",
+  "engine_contract": {
+    "tick_rate_hz": 60,
+    "renderer": "HopeYouRise sprite-atlas renderer",
+    "frame_source": "approved per-fighter ARGB8888 atlases",
+    "pivot": "feet_center",
+    "source_art_status": "partial concept reference only; production atlases and frame clips pending",
+    "presentation_only": true,
+    "combat_authority": "Potreby combat resolver remains authoritative; style metadata does not alter damage, hitboxes or frame advantage."
+  },
+  "assignment_policy": {
+    "total_disciplines": 100,
+    "fighter_count": 15,
+    "style_count_per_fighter": [
+      6,
+      7
+    ],
+    "unique_assignment": true,
+    "each_discipline_assigned_once": true,
+    "note": "The supplied 100-entry list is distributed once across the existing canonical 15-fighter roster. Regional or historical schools are represented as visual/gameplay influences, not as real-world instruction."
+  },
+  "animation_contract": {
+    "tick_rate_hz": 60,
+    "frame_budget": {
+      "idle": 8,
+      "walk": 8,
+      "dash": 6,
+      "light": 15,
+      "heavy": 15,
+      "special": 20,
+      "guard": 8,
+      "hit": 5,
+      "knockdown": 8,
+      "recovery": 8,
+      "victory": 12,
+      "defeat": 12
+    },
+    "max_frames_per_clip": 256,
+    "playback_rule": "Advance clips only from confirmed simulation ticks; presentation must never write back into combat state.",
+    "facing_rule": "Author frames facing right and mirror for player two when the renderer's facing contract requires it.",
+    "quality_rule": "No colored-rectangle or stick-figure substitutes; each production atlas must use a distinct full-body character design, approved palette, transparent background, and validated feet-center pivot."
+  },
+  "fighters": [
+    {
+      "fighter_id": "ivan",
+      "display_name": "Ivan",
+      "style_count": 7,
+      "style_ids": [
+        1,
+        2,
+        22,
+        62,
+        90,
+        92,
+        97
+      ],
+      "primary_style_ids": [
+        1,
+        62
+      ],
+      "style_badge": "SHOTOKAN · BOXING",
+      "movement_profile": {
+        "stance": "Компактная боксёрская стойка с прямой линией корпуса.",
+        "footwork": "Короткий shuffle, шаг-перехват и быстрый возврат на базовую линию.",
+        "rhythm": "Ровный средне-быстрый ритм; силовой акцент на третьем такте.",
+        "range": "Средняя дистанция, вход прямым ударом.",
+        "defense": "Высокая защита, короткий уклон и встречный прямой."
+      },
+      "moveset": {
+        "light": {
+          "name": "Crossline — короткая двойка с быстрым возвратом в гард.",
+          "style_ids": [
+            1,
+            62
+          ]
+        },
+        "heavy": {
+          "name": "Heavy Hammer — плотный крюк с разворотом корпуса.",
+          "style_ids": [
+            1,
+            2,
+            22,
+            62,
+            90,
+            92,
+            97
+          ]
+        },
+        "special": {
+          "name": "One-Inch Comet — перехват JKD, затем прямой карате-удар.",
+          "style_ids": [
+            1,
+            2,
+            22,
+            62,
+            90,
+            92,
+            97
+          ]
+        },
+        "signature_combo": {
+          "name": "Jab → Cross → Hook → Front Kick",
+          "style_ids": [
+            1,
+            2,
+            22,
+            62,
+            90,
+            92,
+            97
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "mora",
+      "display_name": "Mora",
+      "style_count": 7,
+      "style_ids": [
+        5,
+        25,
+        27,
+        30,
+        56,
+        63,
+        86
+      ],
+      "primary_style_ids": [
+        25,
+        86
+      ],
+      "style_badge": "TAEKWONDO · CAPOEIRA",
+      "movement_profile": {
+        "stance": "Лёгкая боковая стойка, корпус свободен для разворотов.",
+        "footwork": "Пружинящие шаги, короткие круги и смена угла.",
+        "rhythm": "Рваный ритм с ложной паузой перед атакой.",
+        "range": "Средняя и дальняя дистанция.",
+        "defense": "Уход с линии, вращательный выход и мягкий перехват."
+      },
+      "moveset": {
+        "light": {
+          "name": "Ribbon Tap — быстрый боковой удар ногой с возвратом.",
+          "style_ids": [
+            25,
+            86
+          ]
+        },
+        "heavy": {
+          "name": "Skyline Arc — размашистый круговой удар с разворотом.",
+          "style_ids": [
+            5,
+            25,
+            27,
+            30,
+            56,
+            63,
+            86
+          ]
+        },
+        "special": {
+          "name": "Crown Spiral — акробатическая связка с фальшивым входом.",
+          "style_ids": [
+            5,
+            25,
+            27,
+            30,
+            56,
+            63,
+            86
+          ]
+        },
+        "signature_combo": {
+          "name": "Feint Step → Side Kick → Spin Kick",
+          "style_ids": [
+            5,
+            25,
+            27,
+            30,
+            56,
+            63,
+            86
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "kurt",
+      "display_name": "Kurt",
+      "style_count": 7,
+      "style_ids": [
+        4,
+        21,
+        33,
+        34,
+        42,
+        43,
+        44
+      ],
+      "primary_style_ids": [
+        34,
+        42
+      ],
+      "style_badge": "WING CHUN · MANTIS",
+      "movement_profile": {
+        "stance": "Собранная стойка, локти близко к корпусу, руки на центральной линии.",
+        "footwork": "Мелкие линейные шаги и резкий короткий вход.",
+        "rhythm": "Частые быстрые серии без длинной паузы.",
+        "range": "Очень близкая дистанция.",
+        "defense": "Контроль рук, компактный блок и немедленный ответ."
+      },
+      "moveset": {
+        "light": {
+          "name": "Paper-Cut Chain — короткая серия прямых ударов.",
+          "style_ids": [
+            34,
+            42
+          ]
+        },
+        "heavy": {
+          "name": "Mantis Clamp — захват-отвод и силовой удар ладонью.",
+          "style_ids": [
+            4,
+            21,
+            33,
+            34,
+            42,
+            43,
+            44
+          ]
+        },
+        "special": {
+          "name": "Eight Gates — серия на центральной линии с финальным толчком.",
+          "style_ids": [
+            4,
+            21,
+            33,
+            34,
+            42,
+            43,
+            44
+          ]
+        },
+        "signature_combo": {
+          "name": "Chain Hands → Trap → Palm Strike",
+          "style_ids": [
+            4,
+            21,
+            33,
+            34,
+            42,
+            43,
+            44
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "vita",
+      "display_name": "Vita",
+      "style_count": 7,
+      "style_ids": [
+        6,
+        28,
+        35,
+        36,
+        37,
+        45,
+        46
+      ],
+      "primary_style_ids": [
+        35,
+        36
+      ],
+      "style_badge": "TAIJI · BAGUA",
+      "movement_profile": {
+        "stance": "Мягкая вертикальная стойка с текучим переносом веса.",
+        "footwork": "Круговые обходы, pivots и непрерывная смена угла.",
+        "rhythm": "Плавный ритм с внезапным коротким ускорением.",
+        "range": "Средняя дистанция и контратака после ухода.",
+        "defense": "Круговой отвод, баланс и встречная ладонь."
+      },
+      "moveset": {
+        "light": {
+          "name": "Quiet Current — лёгкая ладонь с переносом веса.",
+          "style_ids": [
+            35,
+            36
+          ]
+        },
+        "heavy": {
+          "name": "Crane Bell — круговой блок, затем хлёсткий ответ.",
+          "style_ids": [
+            6,
+            28,
+            35,
+            36,
+            37,
+            45,
+            46
+          ]
+        },
+        "special": {
+          "name": "Eight-Trigram Turn — круговой обход с прямым завершающим импульсом.",
+          "style_ids": [
+            6,
+            28,
+            35,
+            36,
+            37,
+            45,
+            46
+          ]
+        },
+        "signature_combo": {
+          "name": "Circle Step → Redirect → Palm Burst",
+          "style_ids": [
+            6,
+            28,
+            35,
+            36,
+            37,
+            45,
+            46
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "r01",
+      "display_name": "R-01",
+      "style_count": 6,
+      "style_ids": [
+        23,
+        24,
+        47,
+        50,
+        51,
+        55
+      ],
+      "primary_style_ids": [
+        23,
+        47
+      ],
+      "style_badge": "KUDO · MUAY THAI",
+      "movement_profile": {
+        "stance": "Тяжёлая механическая стойка с низким центром и широким плечевым контуром.",
+        "footwork": "Небольшие поступательные шаги; резкий рывок приводов.",
+        "rhythm": "Медленный запуск, короткий мощный активный отрезок.",
+        "range": "Средняя дистанция и клинч.",
+        "defense": "Броневой блок, локтевой экран и жёсткая остановка."
+      },
+      "moveset": {
+        "light": {
+          "name": "Servo Jab — короткий механический прямой удар.",
+          "style_ids": [
+            23,
+            47
+          ]
+        },
+        "heavy": {
+          "name": "Torque Knee — колено с корпусным толчком.",
+          "style_ids": [
+            23,
+            24,
+            47,
+            50,
+            51,
+            55
+          ]
+        },
+        "special": {
+          "name": "Kinetic Lock — клинч-имитация, бросковый импульс и отталкивание.",
+          "style_ids": [
+            23,
+            24,
+            47,
+            50,
+            51,
+            55
+          ]
+        },
+        "signature_combo": {
+          "name": "Servo Jab → Elbow Frame → Knee Drive",
+          "style_ids": [
+            23,
+            24,
+            47,
+            50,
+            51,
+            55
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "blop",
+      "display_name": "Blop",
+      "style_count": 7,
+      "style_ids": [
+        16,
+        31,
+        41,
+        60,
+        66,
+        77,
+        81
+      ],
+      "primary_style_ids": [
+        16,
+        60
+      ],
+      "style_badge": "SUMO · PEHLWANI",
+      "movement_profile": {
+        "stance": "Очень низкая устойчивая стойка, широко поставленные стопы.",
+        "footwork": "Тяжёлые короткие шаги и напор по прямой.",
+        "rhythm": "Редкие, но тяжёлые акценты; мощная пауза перед броском.",
+        "range": "Клинч и ближняя дистанция.",
+        "defense": "Поглощение давления, толчок и возврат в центр."
+      },
+      "moveset": {
+        "light": {
+          "name": "Arena Palm — короткий ладонный толчок.",
+          "style_ids": [
+            16,
+            60
+          ]
+        },
+        "heavy": {
+          "name": "Mountain Drive — корпусной удар с шагом вперёд.",
+          "style_ids": [
+            16,
+            31,
+            41,
+            60,
+            66,
+            77,
+            81
+          ]
+        },
+        "special": {
+          "name": "Golden Ring — захват, разворот и игровой бросок.",
+          "style_ids": [
+            16,
+            31,
+            41,
+            60,
+            66,
+            77,
+            81
+          ]
+        },
+        "signature_combo": {
+          "name": "Palm Check → Shoulder Drive → Ring Toss",
+          "style_ids": [
+            16,
+            31,
+            41,
+            60,
+            66,
+            77,
+            81
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "shadow",
+      "display_name": "Shadow",
+      "style_count": 7,
+      "style_ids": [
+        17,
+        54,
+        58,
+        83,
+        84,
+        87,
+        88
+      ],
+      "primary_style_ids": [
+        17,
+        54
+      ],
+      "style_badge": "NINJUTSU · PENCAK SILAT",
+      "movement_profile": {
+        "stance": "Низкая асимметричная стойка с закрытым силуэтом.",
+        "footwork": "Бесшумное смещение, диагональные входы и быстрый выход.",
+        "rhythm": "Обманная пауза и взрывной короткий рывок.",
+        "range": "Ближняя и средняя дистанция.",
+        "defense": "Скольжение с линии, низкий уход и контратака с угла."
+      },
+      "moveset": {
+        "light": {
+          "name": "Veil Tap — короткий удар из скрытой стойки.",
+          "style_ids": [
+            17,
+            54
+          ]
+        },
+        "heavy": {
+          "name": "Night Crescent — диагональный разворотный удар.",
+          "style_ids": [
+            17,
+            54,
+            58,
+            83,
+            84,
+            87,
+            88
+          ]
+        },
+        "special": {
+          "name": "Afterimage Loop — двойная смена угла с финальным sweep-переходом.",
+          "style_ids": [
+            17,
+            54,
+            58,
+            83,
+            84,
+            87,
+            88
+          ]
+        },
+        "signature_combo": {
+          "name": "Slip → Angle Entry → Low Sweep",
+          "style_ids": [
+            17,
+            54,
+            58,
+            83,
+            84,
+            87,
+            88
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "skech",
+      "display_name": "Skech",
+      "style_count": 6,
+      "style_ids": [
+        8,
+        9,
+        67,
+        68,
+        69,
+        93
+      ],
+      "primary_style_ids": [
+        8,
+        69
+      ],
+      "style_badge": "AIKIDO · SAMBO",
+      "movement_profile": {
+        "stance": "Спокойная открытая стойка с готовностью принять движение соперника.",
+        "footwork": "Полшага, поворот корпуса и контролируемый разворот.",
+        "rhythm": "Реактивный: отвечает после читаемого действия оппонента.",
+        "range": "Зона захвата и броска.",
+        "defense": "Перенаправление, удержание и безопасный выход из клинча."
+      },
+      "moveset": {
+        "light": {
+          "name": "Counter Mark — короткий встречный толчок.",
+          "style_ids": [
+            8,
+            69
+          ]
+        },
+        "heavy": {
+          "name": "Vector Throw — разворот с бросковым завершением.",
+          "style_ids": [
+            8,
+            9,
+            67,
+            68,
+            69,
+            93
+          ]
+        },
+        "special": {
+          "name": "Still Point — перехват импульса и удержание в игровой анимации.",
+          "style_ids": [
+            8,
+            9,
+            67,
+            68,
+            69,
+            93
+          ]
+        },
+        "signature_combo": {
+          "name": "Parry → Grip → Turn Throw",
+          "style_ids": [
+            8,
+            9,
+            67,
+            68,
+            69,
+            93
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "vera",
+      "display_name": "Vera",
+      "style_count": 6,
+      "style_ids": [
+        10,
+        11,
+        12,
+        65,
+        95,
+        96
+      ],
+      "primary_style_ids": [
+        10,
+        96
+      ],
+      "style_badge": "KENDO · FENCING",
+      "movement_profile": {
+        "stance": "Вертикальная дуэльная стойка с точным положением ведущей руки.",
+        "footwork": "Линейный выпад, отскок и микрошаги на дистанции.",
+        "rhythm": "Ритм «пауза — выпад — возврат».",
+        "range": "Средняя и дальняя дистанция.",
+        "defense": "Точный парирующий жест и немедленный контрвыпад."
+      },
+      "moveset": {
+        "light": {
+          "name": "Needle Point — быстрый прямой выпад.",
+          "style_ids": [
+            10,
+            96
+          ]
+        },
+        "heavy": {
+          "name": "Cross Guard — парирование с широкой ответной дугой.",
+          "style_ids": [
+            10,
+            11,
+            12,
+            65,
+            95,
+            96
+          ]
+        },
+        "special": {
+          "name": "Silver Line — трёхфазная дуэльная связка с резким стоп-кадром.",
+          "style_ids": [
+            10,
+            11,
+            12,
+            65,
+            95,
+            96
+          ]
+        },
+        "signature_combo": {
+          "name": "Measure → Parry → Lunge",
+          "style_ids": [
+            10,
+            11,
+            12,
+            65,
+            95,
+            96
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "leya",
+      "display_name": "Leya",
+      "style_count": 6,
+      "style_ids": [
+        13,
+        14,
+        18,
+        19,
+        20,
+        49
+      ],
+      "primary_style_ids": [
+        13,
+        19
+      ],
+      "style_badge": "NAGINATA · BOJUTSU",
+      "movement_profile": {
+        "stance": "Длинная стойка с выразительной линией рук и корпуса.",
+        "footwork": "Шаг по дуге и удержание дистанции вращающимся шестом.",
+        "rhythm": "Широкий круговой размах с резкой остановкой.",
+        "range": "Дальняя и средняя дистанция.",
+        "defense": "Дистанционный заслон, круговой перевод и отступающий pivot."
+      },
+      "moveset": {
+        "light": {
+          "name": "Long Arc — короткий контролирующий sweep.",
+          "style_ids": [
+            13,
+            19
+          ]
+        },
+        "heavy": {
+          "name": "Gate Sweep — широкий круговой удар с разворотом.",
+          "style_ids": [
+            13,
+            14,
+            18,
+            19,
+            20,
+            49
+          ]
+        },
+        "special": {
+          "name": "Moon Gate — серия смен хвата и финальный длинный sweep.",
+          "style_ids": [
+            13,
+            14,
+            18,
+            19,
+            20,
+            49
+          ]
+        },
+        "signature_combo": {
+          "name": "Staff Check → Pivot → Long Arc",
+          "style_ids": [
+            13,
+            14,
+            18,
+            19,
+            20,
+            49
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "marta",
+      "display_name": "Marta",
+      "style_count": 7,
+      "style_ids": [
+        26,
+        29,
+        32,
+        38,
+        39,
+        40,
+        52
+      ],
+      "primary_style_ids": [
+        38,
+        40
+      ],
+      "style_badge": "SANDA · CHOY LI FUT",
+      "movement_profile": {
+        "stance": "Подвижная ударно-борцовская стойка с собранным корпусом.",
+        "footwork": "Боковой вход, шаг-перехват и короткая смена высоты.",
+        "rhythm": "Серийный ритм с чередованием рук и ног.",
+        "range": "Средняя дистанция с бросковым продолжением.",
+        "defense": "Активный блок, отвод руки и подхват на входе."
+      },
+      "moveset": {
+        "light": {
+          "name": "Redline Three — три быстрых разноуровневых касания.",
+          "style_ids": [
+            38,
+            40
+          ]
+        },
+        "heavy": {
+          "name": "Whirl Gate — размашистая дуга с акцентом на корпус.",
+          "style_ids": [
+            26,
+            29,
+            32,
+            38,
+            39,
+            40,
+            52
+          ]
+        },
+        "special": {
+          "name": "Sanda Switch — ударная серия с визуально читаемым бросковым финалом.",
+          "style_ids": [
+            26,
+            29,
+            32,
+            38,
+            39,
+            40,
+            52
+          ]
+        },
+        "signature_combo": {
+          "name": "Hand Chain → Round Kick → Throw Finish",
+          "style_ids": [
+            26,
+            29,
+            32,
+            38,
+            39,
+            40,
+            52
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "nika",
+      "display_name": "Nika",
+      "style_count": 6,
+      "style_ids": [
+        15,
+        57,
+        61,
+        64,
+        73,
+        74
+      ],
+      "primary_style_ids": [
+        15,
+        73
+      ],
+      "style_badge": "KYUDO · HOPAK",
+      "movement_profile": {
+        "stance": "Спокойная дальняя стойка с точной линией плеч.",
+        "footwork": "Уход назад, быстрый боковой шаг и длинная диагональ.",
+        "rhythm": "Сдержанная подготовка с резким точечным действием.",
+        "range": "Дальняя и средняя дистанция.",
+        "defense": "Плавный уход, боковой разворот и контратака на промахе."
+      },
+      "moveset": {
+        "light": {
+          "name": "Longline Pulse — быстрый точечный удар с дистанции.",
+          "style_ids": [
+            15,
+            73
+          ]
+        },
+        "heavy": {
+          "name": "Cossack Arc — размашистый удар ногой с разворотом.",
+          "style_ids": [
+            15,
+            57,
+            61,
+            64,
+            73,
+            74
+          ]
+        },
+        "special": {
+          "name": "Arrow Rhythm — визуальный энергетический импульс и проход по диагонали.",
+          "style_ids": [
+            15,
+            57,
+            61,
+            64,
+            73,
+            74
+          ]
+        },
+        "signature_combo": {
+          "name": "Measure → Side Step → Arc Kick",
+          "style_ids": [
+            15,
+            57,
+            61,
+            64,
+            73,
+            74
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "boris",
+      "display_name": "Boris",
+      "style_count": 7,
+      "style_ids": [
+        70,
+        71,
+        72,
+        76,
+        78,
+        79,
+        80
+      ],
+      "primary_style_ids": [
+        70,
+        71
+      ],
+      "style_badge": "COMBAT SAMBO · ARB",
+      "movement_profile": {
+        "stance": "Плотная спортивная стойка с сильной опорой и готовностью к клинчу.",
+        "footwork": "Прямой шаг, короткий подшаг и силовой разворот.",
+        "rhythm": "Непрерывное давление с чётким бросковым акцентом.",
+        "range": "Ближняя дистанция и клинч.",
+        "defense": "Стабильный корпус, перехват и восстановление стойки."
+      },
+      "moveset": {
+        "light": {
+          "name": "Field Jab — короткий прямой удар.",
+          "style_ids": [
+            70,
+            71
+          ]
+        },
+        "heavy": {
+          "name": "Iron Clinch — вход в захват и корпусной толчок.",
+          "style_ids": [
+            70,
+            71,
+            72,
+            76,
+            78,
+            79,
+            80
+          ]
+        },
+        "special": {
+          "name": "North Bridge — спортивный бросок с контролируемым приземлением.",
+          "style_ids": [
+            70,
+            71,
+            72,
+            76,
+            78,
+            79,
+            80
+          ]
+        },
+        "signature_combo": {
+          "name": "Check → Clinch → Sambo Toss",
+          "style_ids": [
+            70,
+            71,
+            72,
+            76,
+            78,
+            79,
+            80
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "max",
+      "display_name": "Max",
+      "style_count": 7,
+      "style_ids": [
+        7,
+        59,
+        82,
+        94,
+        98,
+        99,
+        100
+      ],
+      "primary_style_ids": [
+        66,
+        98
+      ],
+      "style_badge": "PANKRATION · DAMBE",
+      "movement_profile": {
+        "stance": "Широкая сценическая стойка с открытой линией плеч.",
+        "footwork": "Пружинящие выходы, развороты и намеренные ложные паузы.",
+        "rhythm": "Неровный шоу-ритм: финт, серия, эффектная остановка.",
+        "range": "Средняя дистанция и бросковая зона.",
+        "defense": "Провокационный уклон, парирование и ответная серия."
+      },
+      "moveset": {
+        "light": {
+          "name": "Showtime Jab — быстрый удар из ложной стойки.",
+          "style_ids": [
+            66,
+            98
+          ]
+        },
+        "heavy": {
+          "name": "Crowd Splitter — вращательный удар и широкий шаг.",
+          "style_ids": [
+            7,
+            59,
+            82,
+            94,
+            98,
+            99,
+            100
+          ]
+        },
+        "special": {
+          "name": "Final Bow — финт, силовой бросковый вход и эффектная поза завершения.",
+          "style_ids": [
+            7,
+            59,
+            82,
+            94,
+            98,
+            99,
+            100
+          ]
+        },
+        "signature_combo": {
+          "name": "Feint → Double Hand → Turn Throw",
+          "style_ids": [
+            7,
+            59,
+            82,
+            94,
+            98,
+            99,
+            100
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    },
+    {
+      "fighter_id": "shcherbaty",
+      "display_name": "Shcherbaty",
+      "style_count": 7,
+      "style_ids": [
+        3,
+        48,
+        53,
+        75,
+        85,
+        89,
+        91
+      ],
+      "primary_style_ids": [
+        85,
+        91
+      ],
+      "style_badge": "BJJ · KAJUKENBO",
+      "movement_profile": {
+        "stance": "Неровная расслабленная стойка с резкой сменой уровня.",
+        "footwork": "Сломанный ритм, короткие подшаги и низкие переходы.",
+        "rhythm": "Непредсказуемый, но читаемый по восстановлению ритм.",
+        "range": "Ближняя дистанция, клинч и партер.",
+        "defense": "Срыв темпа, низкий уход и контрзахват."
+      },
+      "moveset": {
+        "light": {
+          "name": "Crooked Tap — быстрый удар с неожиданного угла.",
+          "style_ids": [
+            85,
+            91
+          ]
+        },
+        "heavy": {
+          "name": "Broken Bell — тяжёлый удар с разворотом плеч.",
+          "style_ids": [
+            3,
+            48,
+            53,
+            75,
+            85,
+            89,
+            91
+          ]
+        },
+        "special": {
+          "name": "Lost Rhythm — финт, смена уровня и контролируемый бросково-партерный финал.",
+          "style_ids": [
+            3,
+            48,
+            53,
+            75,
+            85,
+            89,
+            91
+          ]
+        },
+        "signature_combo": {
+          "name": "Feint → Level Change → Control Finish",
+          "style_ids": [
+            3,
+            48,
+            53,
+            75,
+            85,
+            89,
+            91
+          ]
+        }
+      },
+      "animation_plan": {
+        "idle": {
+          "clip": "idle",
+          "target_frames": 8,
+          "loop": true
+        },
+        "walk": {
+          "clip": "walk",
+          "target_frames": 8,
+          "loop": true
+        },
+        "dash": {
+          "clip": "dash",
+          "target_frames": 6,
+          "loop": false
+        },
+        "light": {
+          "clip": "light",
+          "target_frames": 15,
+          "loop": false
+        },
+        "heavy": {
+          "clip": "heavy",
+          "target_frames": 15,
+          "loop": false
+        },
+        "special": {
+          "clip": "special",
+          "target_frames": 20,
+          "loop": false
+        },
+        "guard": {
+          "clip": "guard",
+          "target_frames": 8,
+          "loop": true
+        },
+        "hit": {
+          "clip": "hit",
+          "target_frames": 5,
+          "loop": false
+        },
+        "knockdown": {
+          "clip": "knockdown",
+          "target_frames": 8,
+          "loop": false
+        },
+        "recovery": {
+          "clip": "recovery",
+          "target_frames": 8,
+          "loop": false
+        },
+        "victory": {
+          "clip": "victory",
+          "target_frames": 12,
+          "loop": false
+        },
+        "defeat": {
+          "clip": "defeat",
+          "target_frames": 12,
+          "loop": false
+        }
+      },
+      "visual_authoring_status": "motion_profile_ready_frames_not_yet_bundled"
+    }
+  ],
+  "styles": [
+    {
+      "id": 1,
+      "name": "Karate (Shotokan)",
+      "region": "Япония",
+      "focus": "Линейные удары руками и ногами; прямой вход и чёткая дистанция.",
+      "assigned_fighter_id": "ivan",
+      "game_translation": "Линейные удары руками и ногами; прямой вход и чёткая дистанция."
+    },
+    {
+      "id": 2,
+      "name": "Karate (Kyokushin)",
+      "region": "Япония",
+      "focus": "Полноконтактная силовая школа; плотная стойка и давление корпусом.",
+      "assigned_fighter_id": "ivan",
+      "game_translation": "Полноконтактная силовая школа; плотная стойка и давление корпусом."
+    },
+    {
+      "id": 3,
+      "name": "Karate (Goju-ryu)",
+      "region": "Окинава",
+      "focus": "Сочетание жёстких и мягких действий; ближняя дистанция.",
+      "assigned_fighter_id": "shcherbaty",
+      "game_translation": "Сочетание жёстких и мягких действий; ближняя дистанция."
+    },
+    {
+      "id": 4,
+      "name": "Karate (Shito-ryu)",
+      "region": "Япония",
+      "focus": "Скорость и силовые связки; вариативные переходы между стойками.",
+      "assigned_fighter_id": "kurt",
+      "game_translation": "Скорость и силовые связки; вариативные переходы между стойками."
+    },
+    {
+      "id": 5,
+      "name": "Karate (Wado-ryu)",
+      "region": "Япония",
+      "focus": "Уходы с линии атаки, уклоны и мягкие контратаки.",
+      "assigned_fighter_id": "mora",
+      "game_translation": "Уходы с линии атаки, уклоны и мягкие контратаки."
+    },
+    {
+      "id": 6,
+      "name": "Karate (Uechi-ryu)",
+      "region": "Окинава",
+      "focus": "Круговая защита, короткие удары и устойчивая ближняя стойка.",
+      "assigned_fighter_id": "vita",
+      "game_translation": "Круговая защита, короткие удары и устойчивая ближняя стойка."
+    },
+    {
+      "id": 7,
+      "name": "Judo",
+      "region": "Япония",
+      "focus": "Бросковая борьба, удержания и позиционное доминирование.",
+      "assigned_fighter_id": "max",
+      "game_translation": "Бросковая борьба, удержания и позиционное доминирование."
+    },
+    {
+      "id": 8,
+      "name": "Aikido",
+      "region": "Япония",
+      "focus": "Перенаправление импульса, круговые уходы и контроль захвата.",
+      "assigned_fighter_id": "skech",
+      "game_translation": "Перенаправление импульса, круговые уходы и контроль захвата."
+    },
+    {
+      "id": 9,
+      "name": "Traditional Jujutsu",
+      "region": "Япония",
+      "focus": "Комбинация захватов, бросков и коротких ударных ответов.",
+      "assigned_fighter_id": "skech",
+      "game_translation": "Комбинация захватов, бросков и коротких ударных ответов."
+    },
+    {
+      "id": 10,
+      "name": "Kendo",
+      "region": "Япония",
+      "focus": "Ритм и дистанция спортивного фехтования на синай.",
+      "assigned_fighter_id": "vera",
+      "game_translation": "Ритм и дистанция спортивного фехтования на синай."
+    },
+    {
+      "id": 11,
+      "name": "Iaido",
+      "region": "Япония",
+      "focus": "Собранная стартовая позиция и быстрый сценический выход клинка.",
+      "assigned_fighter_id": "vera",
+      "game_translation": "Собранная стартовая позиция и быстрый сценический выход клинка."
+    },
+    {
+      "id": 12,
+      "name": "Kenjutsu",
+      "region": "Япония",
+      "focus": "Дистанционный контроль и дуэльные траектории меча.",
+      "assigned_fighter_id": "vera",
+      "game_translation": "Дистанционный контроль и дуэльные траектории меча."
+    },
+    {
+      "id": 13,
+      "name": "Naginatajutsu",
+      "region": "Япония",
+      "focus": "Длинная дуга и контроль средней дистанции шестовым оружием.",
+      "assigned_fighter_id": "leya",
+      "game_translation": "Длинная дуга и контроль средней дистанции шестовым оружием."
+    },
+    {
+      "id": 14,
+      "name": "Sojutsu",
+      "region": "Япония",
+      "focus": "Прямые выпады и удержание дальней дистанции копьём.",
+      "assigned_fighter_id": "leya",
+      "game_translation": "Прямые выпады и удержание дальней дистанции копьём."
+    },
+    {
+      "id": 15,
+      "name": "Kyudo",
+      "region": "Япония",
+      "focus": "Дыхание, устойчивость и точный дальний выстрел как игровой zoning-приём.",
+      "assigned_fighter_id": "nika",
+      "game_translation": "Дыхание, устойчивость и точный дальний выстрел как игровой zoning-приём."
+    },
+    {
+      "id": 16,
+      "name": "Sumo",
+      "region": "Япония",
+      "focus": "Низкий центр тяжести, толчки и борьба за позицию.",
+      "assigned_fighter_id": "blop",
+      "game_translation": "Низкий центр тяжести, толчки и борьба за позицию."
+    },
+    {
+      "id": 17,
+      "name": "Ninjutsu (Bujinkan)",
+      "region": "Япония",
+      "focus": "Скрытные перемещения, смена угла и смешанная дистанция.",
+      "assigned_fighter_id": "shadow",
+      "game_translation": "Скрытные перемещения, смена угла и смешанная дистанция."
+    },
+    {
+      "id": 18,
+      "name": "Jodo",
+      "region": "Япония",
+      "focus": "Короткий посох, смена хватов и ритмичные перехваты.",
+      "assigned_fighter_id": "leya",
+      "game_translation": "Короткий посох, смена хватов и ритмичные перехваты."
+    },
+    {
+      "id": 19,
+      "name": "Bojutsu",
+      "region": "Япония",
+      "focus": "Длинный шест, круговые дуги и контроль пространства.",
+      "assigned_fighter_id": "leya",
+      "game_translation": "Длинный шест, круговые дуги и контроль пространства."
+    },
+    {
+      "id": 20,
+      "name": "Kobudo",
+      "region": "Окинава",
+      "focus": "Традиционное оружие и переходы между парными предметами.",
+      "assigned_fighter_id": "leya",
+      "game_translation": "Традиционное оружие и переходы между парными предметами."
+    },
+    {
+      "id": 21,
+      "name": "Shorinji Kempo",
+      "region": "Япония",
+      "focus": "Связка ударов, ухода и контролирующего захвата.",
+      "assigned_fighter_id": "kurt",
+      "game_translation": "Связка ударов, ухода и контролирующего захвата."
+    },
+    {
+      "id": 22,
+      "name": "Kickboxing (K-1 / Japanese)",
+      "region": "Япония",
+      "focus": "Удары руками и ногами с быстрым возвращением в стойку.",
+      "assigned_fighter_id": "ivan",
+      "game_translation": "Удары руками и ногами с быстрым возвращением в стойку."
+    },
+    {
+      "id": 23,
+      "name": "Kudo (Daido Juku)",
+      "region": "Япония",
+      "focus": "Полноконтактная смесь ударов, бросков и партерных переходов.",
+      "assigned_fighter_id": "r01",
+      "game_translation": "Полноконтактная смесь ударов, бросков и партерных переходов."
+    },
+    {
+      "id": 24,
+      "name": "Shootfighting",
+      "region": "Япония",
+      "focus": "Гибрид ударной дистанции и спортивной борьбы.",
+      "assigned_fighter_id": "r01",
+      "game_translation": "Гибрид ударной дистанции и спортивной борьбы."
+    },
+    {
+      "id": 25,
+      "name": "Taekwondo (WT)",
+      "region": "Корея",
+      "focus": "Быстрые высокие и вращательные удары ногами.",
+      "assigned_fighter_id": "mora",
+      "game_translation": "Быстрые высокие и вращательные удары ногами."
+    },
+    {
+      "id": 26,
+      "name": "Taekwondo (ITF)",
+      "region": "Корея",
+      "focus": "Ритмичные связки рук и ног с характерной работой корпуса.",
+      "assigned_fighter_id": "marta",
+      "game_translation": "Ритмичные связки рук и ног с характерной работой корпуса."
+    },
+    {
+      "id": 27,
+      "name": "Hapkido",
+      "region": "Корея",
+      "focus": "Уходы, контроль захватов и бросковые переходы.",
+      "assigned_fighter_id": "mora",
+      "game_translation": "Уходы, контроль захватов и бросковые переходы."
+    },
+    {
+      "id": 28,
+      "name": "Tang Soo Do",
+      "region": "Корея",
+      "focus": "Традиционная ударная база с прямыми и круговыми ударами.",
+      "assigned_fighter_id": "vita",
+      "game_translation": "Традиционная ударная база с прямыми и круговыми ударами."
+    },
+    {
+      "id": 29,
+      "name": "Kuk Sool Won",
+      "region": "Корея",
+      "focus": "Комплексная пластика: стойки, удары, захваты и оружейные формы.",
+      "assigned_fighter_id": "marta",
+      "game_translation": "Комплексная пластика: стойки, удары, захваты и оружейные формы."
+    },
+    {
+      "id": 30,
+      "name": "Taekkyeon",
+      "region": "Корея",
+      "focus": "Плавные пружинящие шаги и обманные движения ног.",
+      "assigned_fighter_id": "mora",
+      "game_translation": "Плавные пружинящие шаги и обманные движения ног."
+    },
+    {
+      "id": 31,
+      "name": "Ssireum",
+      "region": "Корея",
+      "focus": "Борьба с поясным захватом и низкими подсечками.",
+      "assigned_fighter_id": "blop",
+      "game_translation": "Борьба с поясным захватом и низкими подсечками."
+    },
+    {
+      "id": 32,
+      "name": "Hwarangdo",
+      "region": "Корея",
+      "focus": "Разнообразные переходы между ударами, бросками и защитой.",
+      "assigned_fighter_id": "marta",
+      "game_translation": "Разнообразные переходы между ударами, бросками и защитой."
+    },
+    {
+      "id": 33,
+      "name": "Shaolinquan",
+      "region": "Китай",
+      "focus": "Широкая стойка, выразительные формы и быстрые смены уровней.",
+      "assigned_fighter_id": "kurt",
+      "game_translation": "Широкая стойка, выразительные формы и быстрые смены уровней."
+    },
+    {
+      "id": 34,
+      "name": "Wing Chun",
+      "region": "Китай",
+      "focus": "Центральная линия, компактные прямые удары и контроль рук.",
+      "assigned_fighter_id": "kurt",
+      "game_translation": "Центральная линия, компактные прямые удары и контроль рук."
+    },
+    {
+      "id": 35,
+      "name": "Taijiquan",
+      "region": "Китай",
+      "focus": "Плавные переносы веса, баланс и мягкая контратака.",
+      "assigned_fighter_id": "vita",
+      "game_translation": "Плавные переносы веса, баланс и мягкая контратака."
+    },
+    {
+      "id": 36,
+      "name": "Baguazhang",
+      "region": "Китай",
+      "focus": "Круговое перемещение, развороты и атаки под углом.",
+      "assigned_fighter_id": "vita",
+      "game_translation": "Круговое перемещение, развороты и атаки под углом."
+    },
+    {
+      "id": 37,
+      "name": "Xingyiquan",
+      "region": "Китай",
+      "focus": "Прямолинейный взрывной шаг и короткая мощная связка.",
+      "assigned_fighter_id": "vita",
+      "game_translation": "Прямолинейный взрывной шаг и короткая мощная связка."
+    },
+    {
+      "id": 38,
+      "name": "Sanda (Sanshou)",
+      "region": "Китай",
+      "focus": "Спортивная смесь ударов и бросков.",
+      "assigned_fighter_id": "marta",
+      "game_translation": "Спортивная смесь ударов и бросков."
+    },
+    {
+      "id": 39,
+      "name": "Hung Gar",
+      "region": "Китай",
+      "focus": "Низкая устойчивая стойка и мощные движения рук.",
+      "assigned_fighter_id": "marta",
+      "game_translation": "Низкая устойчивая стойка и мощные движения рук."
+    },
+    {
+      "id": 40,
+      "name": "Choy Li Fut",
+      "region": "Китай",
+      "focus": "Размашистые дуги, смена дистанции и серийные удары.",
+      "assigned_fighter_id": "marta",
+      "game_translation": "Размашистые дуги, смена дистанции и серийные удары."
+    },
+    {
+      "id": 41,
+      "name": "Shuai Jiao",
+      "region": "Китай",
+      "focus": "Быстрые подхваты, подсечки и броски.",
+      "assigned_fighter_id": "blop",
+      "game_translation": "Быстрые подхваты, подсечки и броски."
+    },
+    {
+      "id": 42,
+      "name": "Mantis (Tanglangquan)",
+      "region": "Китай",
+      "focus": "Короткие цепкие движения рук и быстрый перехват инициативы.",
+      "assigned_fighter_id": "kurt",
+      "game_translation": "Короткие цепкие движения рук и быстрый перехват инициативы."
+    },
+    {
+      "id": 43,
+      "name": "Qinna",
+      "region": "Китай",
+      "focus": "Захваты, контролирующие замки и визуально читаемые удержания.",
+      "assigned_fighter_id": "kurt",
+      "game_translation": "Захваты, контролирующие замки и визуально читаемые удержания."
+    },
+    {
+      "id": 44,
+      "name": "Bajiquan",
+      "region": "Китай",
+      "focus": "Короткая взрывная дистанция, корпусные и плечевые акценты.",
+      "assigned_fighter_id": "kurt",
+      "game_translation": "Короткая взрывная дистанция, корпусные и плечевые акценты."
+    },
+    {
+      "id": 45,
+      "name": "White Crane (Baihequan)",
+      "region": "Китай",
+      "focus": "Круговые защиты и быстрые хлёсткие ответы.",
+      "assigned_fighter_id": "vita",
+      "game_translation": "Круговые защиты и быстрые хлёсткие ответы."
+    },
+    {
+      "id": 46,
+      "name": "Drunken Fist (Zuiquan)",
+      "region": "Китай",
+      "focus": "Нестандартный ритм, ложные уровни и широкие уклоны.",
+      "assigned_fighter_id": "vita",
+      "game_translation": "Нестандартный ритм, ложные уровни и широкие уклоны."
+    },
+    {
+      "id": 47,
+      "name": "Muay Thai",
+      "region": "Таиланд",
+      "focus": "Удары руками, голенями, коленями и локтями в клинче.",
+      "assigned_fighter_id": "r01",
+      "game_translation": "Удары руками, голенями, коленями и локтями в клинче."
+    },
+    {
+      "id": 48,
+      "name": "Muay Boran",
+      "region": "Таиланд",
+      "focus": "Архаичные выразительные связки и силовые входы.",
+      "assigned_fighter_id": "shcherbaty",
+      "game_translation": "Архаичные выразительные связки и силовые входы."
+    },
+    {
+      "id": 49,
+      "name": "Krabi-Krabong",
+      "region": "Таиланд",
+      "focus": "Парные и длинные оружейные формы с круговыми переходами.",
+      "assigned_fighter_id": "leya",
+      "game_translation": "Парные и длинные оружейные формы с круговыми переходами."
+    },
+    {
+      "id": 50,
+      "name": "Lethwei",
+      "region": "Мьянма",
+      "focus": "Жёсткий ближний темп и напористые комбинации.",
+      "assigned_fighter_id": "r01",
+      "game_translation": "Жёсткий ближний темп и напористые комбинации."
+    },
+    {
+      "id": 51,
+      "name": "Pradal Serey (Kun Khmer)",
+      "region": "Камбоджа",
+      "focus": "Ударные серии с акцентом на локтевые дуги.",
+      "assigned_fighter_id": "r01",
+      "game_translation": "Ударные серии с акцентом на локтевые дуги."
+    },
+    {
+      "id": 52,
+      "name": "Vovinam",
+      "region": "Вьетнам",
+      "focus": "Акробатические удары ногами и динамичные переходы.",
+      "assigned_fighter_id": "marta",
+      "game_translation": "Акробатические удары ногами и динамичные переходы."
+    },
+    {
+      "id": 53,
+      "name": "Viet Vo Dao",
+      "region": "Вьетнам",
+      "focus": "Разнообразные вьетнамские формы, стойки и связки.",
+      "assigned_fighter_id": "shcherbaty",
+      "game_translation": "Разнообразные вьетнамские формы, стойки и связки."
+    },
+    {
+      "id": 54,
+      "name": "Pencak Silat",
+      "region": "Индонезия / Малайзия",
+      "focus": "Низкие углы, ловушки, уклонения и переходы в партер.",
+      "assigned_fighter_id": "shadow",
+      "game_translation": "Низкие углы, ловушки, уклонения и переходы в партер."
+    },
+    {
+      "id": 55,
+      "name": "Kali / Arnis / Eskrima",
+      "region": "Филиппины",
+      "focus": "Парная работа с палками и переходы в безоружный бой.",
+      "assigned_fighter_id": "r01",
+      "game_translation": "Парная работа с палками и переходы в безоружный бой."
+    },
+    {
+      "id": 56,
+      "name": "Sikaran",
+      "region": "Филиппины",
+      "focus": "Традиционная техника с ведущей ролью ударов ногами.",
+      "assigned_fighter_id": "mora",
+      "game_translation": "Традиционная техника с ведущей ролью ударов ногами."
+    },
+    {
+      "id": 57,
+      "name": "Yaw-Yan",
+      "region": "Филиппины",
+      "focus": "Полноконтактный кикбоксинг с быстрыми вращательными ударами.",
+      "assigned_fighter_id": "nika",
+      "game_translation": "Полноконтактный кикбоксинг с быстрыми вращательными ударами."
+    },
+    {
+      "id": 58,
+      "name": "Kalaripayattu",
+      "region": "Индия",
+      "focus": "Подвижные уровни, оружейные формы и акробатические переходы.",
+      "assigned_fighter_id": "shadow",
+      "game_translation": "Подвижные уровни, оружейные формы и акробатические переходы."
+    },
+    {
+      "id": 59,
+      "name": "Gatka",
+      "region": "Индия",
+      "focus": "Ритм и контроль дистанции в палочно-мечевой традиции.",
+      "assigned_fighter_id": "max",
+      "game_translation": "Ритм и контроль дистанции в палочно-мечевой традиции."
+    },
+    {
+      "id": 60,
+      "name": "Pehlwani (Kushti)",
+      "region": "Индия",
+      "focus": "Силовая борьба, захваты и контроль центра.",
+      "assigned_fighter_id": "blop",
+      "game_translation": "Силовая борьба, захваты и контроль центра."
+    },
+    {
+      "id": 61,
+      "name": "Silambam",
+      "region": "Индия",
+      "focus": "Длинный шест, скоростные вращения и смена угла.",
+      "assigned_fighter_id": "nika",
+      "game_translation": "Длинный шест, скоростные вращения и смена угла."
+    },
+    {
+      "id": 62,
+      "name": "Boxing",
+      "region": "Великобритания",
+      "focus": "Работа рук, уклоны, защитные перемещения и серии.",
+      "assigned_fighter_id": "ivan",
+      "game_translation": "Работа рук, уклоны, защитные перемещения и серии."
+    },
+    {
+      "id": 63,
+      "name": "Savate",
+      "region": "Франция",
+      "focus": "Точные удары ногами в обуви и дальняя дистанция.",
+      "assigned_fighter_id": "mora",
+      "game_translation": "Точные удары ногами в обуви и дальняя дистанция."
+    },
+    {
+      "id": 64,
+      "name": "Scottish Backhold",
+      "region": "Шотландия",
+      "focus": "Борьба с фиксированным захватом и силовыми смещениями.",
+      "assigned_fighter_id": "nika",
+      "game_translation": "Борьба с фиксированным захватом и силовыми смещениями."
+    },
+    {
+      "id": 65,
+      "name": "Canne de Combat",
+      "region": "Франция",
+      "focus": "Спортивное фехтование тростью с лёгкими быстрыми дугами.",
+      "assigned_fighter_id": "vera",
+      "game_translation": "Спортивное фехтование тростью с лёгкими быстрыми дугами."
+    },
+    {
+      "id": 66,
+      "name": "Pankration",
+      "region": "Древняя Греция",
+      "focus": "Смешанная ударная и борцовская система.",
+      "assigned_fighter_id": "blop",
+      "game_translation": "Смешанная ударная и борцовская система."
+    },
+    {
+      "id": 67,
+      "name": "Greco-Roman Wrestling",
+      "region": "Европа",
+      "focus": "Броски и контроль корпуса выше пояса.",
+      "assigned_fighter_id": "skech",
+      "game_translation": "Броски и контроль корпуса выше пояса."
+    },
+    {
+      "id": 68,
+      "name": "Freestyle Wrestling",
+      "region": "Великобритания / США",
+      "focus": "Захваты ног, подножки и проходы в корпус.",
+      "assigned_fighter_id": "skech",
+      "game_translation": "Захваты ног, подножки и проходы в корпус."
+    },
+    {
+      "id": 69,
+      "name": "Sport Sambo",
+      "region": "СССР",
+      "focus": "Броски, удержания и спортивные болевые приёмы.",
+      "assigned_fighter_id": "skech",
+      "game_translation": "Броски, удержания и спортивные болевые приёмы."
+    },
+    {
+      "id": 70,
+      "name": "Combat Sambo",
+      "region": "СССР / Россия",
+      "focus": "Сочетание ударов, бросков и защитных переходов.",
+      "assigned_fighter_id": "boris",
+      "game_translation": "Сочетание ударов, бросков и защитных переходов."
+    },
+    {
+      "id": 71,
+      "name": "Army Hand-to-Hand Combat (ARB)",
+      "region": "СССР / Россия",
+      "focus": "Универсальная спортивно-прикладная ударно-борцовская подача.",
+      "assigned_fighter_id": "boris",
+      "game_translation": "Универсальная спортивно-прикладная ударно-борцовская подача."
+    },
+    {
+      "id": 72,
+      "name": "Systema (Ryabko / Kadochnikov)",
+      "region": "Россия",
+      "focus": "Работа с балансом, расслаблением и пластичной биомеханикой.",
+      "assigned_fighter_id": "boris",
+      "game_translation": "Работа с балансом, расслаблением и пластичной биомеханикой."
+    },
+    {
+      "id": 73,
+      "name": "Combat Hopak",
+      "region": "Украина",
+      "focus": "Казацкая пластика, вращения и ударные перемещения.",
+      "assigned_fighter_id": "nika",
+      "game_translation": "Казацкая пластика, вращения и ударные перемещения."
+    },
+    {
+      "id": 74,
+      "name": "Horting",
+      "region": "Украина",
+      "focus": "Полноконтактная ударно-борцовская система.",
+      "assigned_fighter_id": "nika",
+      "game_translation": "Полноконтактная ударно-борцовская система."
+    },
+    {
+      "id": 75,
+      "name": "Spas",
+      "region": "Украина",
+      "focus": "Казацкая рукопашная пластика и ближняя дистанция.",
+      "assigned_fighter_id": "shcherbaty",
+      "game_translation": "Казацкая рукопашная пластика и ближняя дистанция."
+    },
+    {
+      "id": 76,
+      "name": "Chidaoba",
+      "region": "Грузия",
+      "focus": "Броски из курточного захвата и борьба за баланс.",
+      "assigned_fighter_id": "boris",
+      "game_translation": "Броски из курточного захвата и борьба за баланс."
+    },
+    {
+      "id": 77,
+      "name": "Koch",
+      "region": "Армения",
+      "focus": "Национальная борьба с бросками и подсечками.",
+      "assigned_fighter_id": "blop",
+      "game_translation": "Национальная борьба с бросками и подсечками."
+    },
+    {
+      "id": 78,
+      "name": "Kurash",
+      "region": "Узбекистан",
+      "focus": "Борьба на поясах без партера.",
+      "assigned_fighter_id": "boris",
+      "game_translation": "Борьба на поясах без партера."
+    },
+    {
+      "id": 79,
+      "name": "Kazakh Kures",
+      "region": "Казахстан",
+      "focus": "Борьба с захватом за куртку и пояс.",
+      "assigned_fighter_id": "boris",
+      "game_translation": "Борьба с захватом за куртку и пояс."
+    },
+    {
+      "id": 80,
+      "name": "Alysh",
+      "region": "Кыргызстан",
+      "focus": "Борьба на поясах и контроль корпуса.",
+      "assigned_fighter_id": "boris",
+      "game_translation": "Борьба на поясах и контроль корпуса."
+    },
+    {
+      "id": 81,
+      "name": "Mongolian Wrestling (Bökh)",
+      "region": "Монголия",
+      "focus": "Силовая борьба с широкими стойками и балансом.",
+      "assigned_fighter_id": "blop",
+      "game_translation": "Силовая борьба с широкими стойками и балансом."
+    },
+    {
+      "id": 82,
+      "name": "Turkish Oil Wrestling (Yağlı Güreş)",
+      "region": "Турция",
+      "focus": "Захваты, сцепление и силовое позиционное давление.",
+      "assigned_fighter_id": "max",
+      "game_translation": "Захваты, сцепление и силовое позиционное давление."
+    },
+    {
+      "id": 83,
+      "name": "Krav Maga",
+      "region": "Израиль",
+      "focus": "Прямая, лаконичная игровая самооборонная подача.",
+      "assigned_fighter_id": "shadow",
+      "game_translation": "Прямая, лаконичная игровая самооборонная подача."
+    },
+    {
+      "id": 84,
+      "name": "Kapap",
+      "region": "Израиль",
+      "focus": "Армейская система ближней дистанции и защиты от захвата.",
+      "assigned_fighter_id": "shadow",
+      "game_translation": "Армейская система ближней дистанции и защиты от захвата."
+    },
+    {
+      "id": 85,
+      "name": "Brazilian Jiu-Jitsu (BJJ)",
+      "region": "Бразилия",
+      "focus": "Позиционный партер, удержания и спортивные сабмишены.",
+      "assigned_fighter_id": "shcherbaty",
+      "game_translation": "Позиционный партер, удержания и спортивные сабмишены."
+    },
+    {
+      "id": 86,
+      "name": "Capoeira",
+      "region": "Бразилия",
+      "focus": "Ритм, уклоны, акробатические перемещения и обманные удары.",
+      "assigned_fighter_id": "mora",
+      "game_translation": "Ритм, уклоны, акробатические перемещения и обманные удары."
+    },
+    {
+      "id": 87,
+      "name": "Luta Livre",
+      "region": "Бразилия",
+      "focus": "Борьба без ги, переходы в партер и контроль.",
+      "assigned_fighter_id": "shadow",
+      "game_translation": "Борьба без ги, переходы в партер и контроль."
+    },
+    {
+      "id": 88,
+      "name": "Vale Tudo",
+      "region": "Бразилия",
+      "focus": "Исторический гибридный формат смешанного боя.",
+      "assigned_fighter_id": "shadow",
+      "game_translation": "Исторический гибридный формат смешанного боя."
+    },
+    {
+      "id": 89,
+      "name": "American Kenpo",
+      "region": "США",
+      "focus": "Серии коротких ударов руками и ногами с быстрыми переходами.",
+      "assigned_fighter_id": "shcherbaty",
+      "game_translation": "Серии коротких ударов руками и ногами с быстрыми переходами."
+    },
+    {
+      "id": 90,
+      "name": "Jeet Kune Do",
+      "region": "США",
+      "focus": "Перехват инициативы, экономный шаг и прямые контратаки.",
+      "assigned_fighter_id": "ivan",
+      "game_translation": "Перехват инициативы, экономный шаг и прямые контратаки."
+    },
+    {
+      "id": 91,
+      "name": "Kajukenbo",
+      "region": "США (Гавайи)",
+      "focus": "Гибрид карате, дзюдо, дзюдзюцу, кэмпо и бокса.",
+      "assigned_fighter_id": "shcherbaty",
+      "game_translation": "Гибрид карате, дзюдо, дзюдзюцу, кэмпо и бокса."
+    },
+    {
+      "id": 92,
+      "name": "MMA",
+      "region": "Международный спорт",
+      "focus": "Переходы между ударной дистанцией, клинчем и партером.",
+      "assigned_fighter_id": "ivan",
+      "game_translation": "Переходы между ударной дистанцией, клинчем и партером."
+    },
+    {
+      "id": 93,
+      "name": "Grappling (ADCC / UWW)",
+      "region": "Международный спорт",
+      "focus": "Борьба без ги до позиционного контроля или сдачи.",
+      "assigned_fighter_id": "skech",
+      "game_translation": "Борьба без ги до позиционного контроля или сдачи."
+    },
+    {
+      "id": 94,
+      "name": "Historical Medieval Combat (Buhurt)",
+      "region": "Европа",
+      "focus": "Доспешная спортивная пластика, тяжёлые шаги и клинч.",
+      "assigned_fighter_id": "max",
+      "game_translation": "Доспешная спортивная пластика, тяжёлые шаги и клинч."
+    },
+    {
+      "id": 95,
+      "name": "HEMA",
+      "region": "Европа",
+      "focus": "Историческое фехтование по европейским трактатам.",
+      "assigned_fighter_id": "vera",
+      "game_translation": "Историческое фехтование по европейским трактатам."
+    },
+    {
+      "id": 96,
+      "name": "Sport Fencing",
+      "region": "Европа",
+      "focus": "Работа рапирой, шпагой и саблей с точной дистанцией.",
+      "assigned_fighter_id": "vera",
+      "game_translation": "Работа рапирой, шпагой и саблей с точной дистанцией."
+    },
+    {
+      "id": 97,
+      "name": "Kenpo Karate",
+      "region": "Япония / США",
+      "focus": "Динамичная ударно-захватная система.",
+      "assigned_fighter_id": "ivan",
+      "game_translation": "Динамичная ударно-захватная система."
+    },
+    {
+      "id": 98,
+      "name": "Dambe",
+      "region": "Нигерия",
+      "focus": "Традиционный кулачный бой с обмотанной рукой.",
+      "assigned_fighter_id": "max",
+      "game_translation": "Традиционный кулачный бой с обмотанной рукой."
+    },
+    {
+      "id": 99,
+      "name": "Nguni Stick Fighting",
+      "region": "Южная Африка",
+      "focus": "Традиционный спортивный бой на палках.",
+      "assigned_fighter_id": "max",
+      "game_translation": "Традиционный спортивный бой на палках."
+    },
+    {
+      "id": 100,
+      "name": "Zulu Stick Fighting / Laamb (alternative entry)",
+      "region": "Южная Африка / Сенегал (альтернативы в исходном перечне)",
+      "focus": "Запись сохраняет варианты из исходного списка: зулусская палочная традиция; в некоторых перечнях вместо неё указывается сенегальская борьба Laamb.",
+      "assigned_fighter_id": "max",
+      "game_translation": "Запись сохраняет варианты из исходного списка: зулусская палочная традиция; в некоторых перечнях вместо неё указывается сенегальская борьба Laamb."
+    }
+  ]
+}
