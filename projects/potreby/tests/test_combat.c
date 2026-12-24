@@ -104,6 +104,30 @@ static void test_input_queued_during_hitstop_survives_the_freeze(void) {
     assert(match.fighters[0].state == POTREBY_STATE_STARTUP);
 }
 
+static void test_frame_data_limits_match_reaper_policy(void) {
+    const PotrebyFighterDefinition *original = potreby_fighter_find("ivan");
+    PotrebyFighterDefinition candidate;
+    assert(original != NULL);
+    assert(POTREBY_MAX_STARTUP_FRAMES == 120U);
+    assert(POTREBY_MAX_ACTIVE_FRAMES == 60U);
+    assert(POTREBY_MAX_RECOVERY_FRAMES == 180U);
+
+    candidate = *original;
+    candidate.moves[POTREBY_MOVE_LIGHT].startup_frames =
+        (uint16_t)(POTREBY_MAX_STARTUP_FRAMES + 1U);
+    assert(potreby_fighter_definition_validate(&candidate) == POTREBY_INVALID_DEFINITION);
+
+    candidate = *original;
+    candidate.moves[POTREBY_MOVE_LIGHT].active_frames =
+        (uint16_t)(POTREBY_MAX_ACTIVE_FRAMES + 1U);
+    assert(potreby_fighter_definition_validate(&candidate) == POTREBY_INVALID_DEFINITION);
+
+    candidate = *original;
+    candidate.moves[POTREBY_MOVE_LIGHT].recovery_frames =
+        (uint16_t)(POTREBY_MAX_RECOVERY_FRAMES + 1U);
+    assert(potreby_fighter_definition_validate(&candidate) == POTREBY_INVALID_DEFINITION);
+}
+
 static void test_zero_recovery_is_valid_and_skips_recovery_state(void) {
     const PotrebyFighterDefinition *original = potreby_fighter_find("ivan");
     PotrebyFighterDefinition zero_recovery;
@@ -481,6 +505,7 @@ int main(void) {
     test_invalid_arena_and_duplicate_fighters_are_rejected();
     test_input_sequence_and_eight_slot_buffer_are_bounded();
     test_input_queued_during_hitstop_survives_the_freeze();
+    test_frame_data_limits_match_reaper_policy();
     test_zero_recovery_is_valid_and_skips_recovery_state();
     test_ivan_light_attack_uses_startup_active_recovery_and_hurtbox();
     test_hitstop_freezes_timer_and_hitstun_keeps_full_frame_count();
