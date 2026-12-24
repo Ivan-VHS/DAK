@@ -87,10 +87,6 @@ class IllidiaTests(unittest.TestCase):
     def test_first_launch_requires_digest_review_and_uses_shell_free_argv(self) -> None:
         binary = self.make_pe(self.root / "sample.exe")
         illidia.add_game(binary, name="Sample", arguments=["two words"], library_path=self.library_path)
-        runtime_inventory = {
-            "schema": "dak.illidia-runtime-inventory.v1",
-            "runtimes": [{"id": "wine", "available": True, "command": "/usr/bin/wine"}],
-        }
         calls = []
 
         def fake_popen(argv, **kwargs):
@@ -126,6 +122,48 @@ class IllidiaTests(unittest.TestCase):
         self.assertEqual(calls[0][1]["env"]["WINEPREFIX"], str(self.library_path.parent / "compatdata" / "sample"))
         self.assertEqual(illidia.inspect_game("sample", self.library_path)["trust"], "approved-digest")
 
+    def test_native_linux_host_launches_elf_with_literal_argv(self) -> None:
+        binary = self.make_elf(self.root / "native-game")
+        illidia.add_game(binary, name="Native Game", library_path=self.library_path)
+        calls = []
+
+        def fake_popen(argv, **kwargs):
+            calls.append((argv, kwargs))
+            return FakeProcess()
+
+        with patch("dak.illidia._host_os", return_value="linux"), patch(
+            "dak.illidia._host_architecture", return_value="x86_64"
+        ):
+            result = illidia.launch_game(
+                "native-game", confirm_unverified=True, backend="native",
+                library_path=self.library_path, popen=fake_popen,
+            )
+
+        self.assertEqual(result["backend"], "native")
+        self.assertEqual(calls[0][0][0], str(binary.resolve()))
+        self.assertFalse(calls[0][1]["shell"])
+
+    def test_windows_host_launches_pe_natively(self) -> None:
+        binary = self.make_pe(self.root / "game.exe")
+        illidia.add_game(binary, name="Windows Game", library_path=self.library_path)
+        calls = []
+
+        def fake_popen(argv, **kwargs):
+            calls.append((argv, kwargs))
+            return FakeProcess()
+
+        with patch("dak.illidia._host_os", return_value="windows"), patch(
+            "dak.illidia._host_architecture", return_value="x86_64"
+        ):
+            result = illidia.launch_game(
+                "windows-game", confirm_unverified=True,
+                library_path=self.library_path, popen=fake_popen,
+            )
+
+        self.assertEqual(result["backend"], "native")
+        self.assertEqual(calls[0][0][0], str(binary.resolve()))
+        self.assertFalse(calls[0][1]["shell"])
+
     def test_native_elf_requires_matching_host_architecture(self) -> None:
         binary = self.make_elf(self.root / "native-game", machine=183)
         illidia.add_game(binary, name="Native Game", library_path=self.library_path)
@@ -137,6 +175,33 @@ class IllidiaTests(unittest.TestCase):
                     "native-game", confirm_unverified=True, backend="native",
                     library_path=self.library_path, popen=lambda *_a, **_kw: FakeProcess(),
                 )
+
+    def test_potreby_build_rejects_unreviewed_manifest_commands(self) -> None:
+        (self.root / "projects" / "potreby").mkdir(parents=True)
+        (self.root / "projects" / "potreby" / "CMakeLists.txt").write_text("", encoding="utf-8")
+        manifest_path = self.root / "apps" / "potreby"
+        manifest_path.mkdir(parents=True)
+        entry = {
+            "schema": "dak.illidia-game-entry.v1",
+            "id": "potreby",
+            "name": "Potreby",
+            "source": {
+                "repository": "Ivan-VHS/Potreby",
+                "object_format": "sha256",
+                "commit": "a" * 64,
+            },
+            "build": {
+                "build_directory": "build/potreby",
+                "target": "potreby_native",
+                "executable_candidates": ["build/potreby/potreby_native"],
+                "commands": [["python", "unexpected-script.py"]],
+            },
+        }
+        (manifest_path / "illidia-entry.v1.json").write_text(json.dumps(entry), encoding="utf-8")
+        with patch("dak.illidia.subprocess.run") as run:
+            with self.assertRaisesRegex(illidia.IllidiaError, "reviewed DAK command allowlist"):
+                illidia.build_potreby(self.root)
+        run.assert_not_called()
 
     def test_runtime_inventory_uses_duckbridge_without_starting_or_installing(self) -> None:
         bridge_inventory = {
