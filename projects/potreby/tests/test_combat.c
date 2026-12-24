@@ -39,6 +39,9 @@ static void test_roster_contains_fifteen_named_fighters(void) {
 }
 
 static void test_match_uses_fixed_60_hz_and_bounded_round_timer(void) {
+    assert(POTREBY_ABI_MAJOR == 1U);
+    assert(POTREBY_ABI_MINOR == 2U);
+    assert(POTREBY_REPLAY_VERSION == 2U);
     PotrebyMatch match;
     PotrebyMatchSnapshot snapshot;
     assert(POTREBY_FRAME_RATE_HZ == 60U);
