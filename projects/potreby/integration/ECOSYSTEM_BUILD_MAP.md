@@ -10,7 +10,7 @@ The canonical game build is `Ivan-VHS/DAK/projects/potreby`. The separate `Ivan-
 - **OPlague** supplies a read-only audit of the versioned game-engine subsystem manifest. It runs as validation, never as a game runtime.
 - **Pytyliki** supplies whole-host telemetry analysis for post-build/session QA. It is not a per-process profiler and does not enter the game binary.
 - **VentuSample** supplies an optional deterministic game-audio pack generator. CI builds it separately and uploads a review artifact. The game package does not consume unreviewed audio automatically.
-- **Potreby** supplies the game canon/content snapshot and legacy visual references. The build does not replace current DAK asset registries with legacy content.
+- **Potreby** supplies the game canon and the current 15-fighter full-body atlas. The atlas was copied to DAK's indexed path only after its SHA-256 matched the existing DAK index exactly.
 - **Kaskad** and **Kungen** remain reference sources: the audited materials are documentation/technique references, not build libraries.
 
 The exact audited source revisions and integration paths are in `ecosystem-dependencies.v1.json`.
@@ -41,6 +41,8 @@ The existing `PotrebyDakAnimationBridge` source and its README describe a newer 
 
 ## Art readiness
 
-The current DAK fighter sprite index references full-body atlas files that are absent from the project asset tree. The standalone Potreby atlas is a 64x64 portrait sheet; it cannot supply full-body animation frames, collision geometry or frame timing. Those assets remain an explicit art/build gap instead of being silently substituted.
+The first roster atlas is now included at `assets/fighters/fighter-sprite-atlas-1.png`. It is 1280×864, uses a 5×3 grid of 256×288 cells and contains one full-body source pose for each of the current 15 fighters. Its SHA-256 (`c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657`) matches the checksum already recorded in the Potreby sprite index. The package step checks this checksum again before staging the atlas and index.
 
-Generated audio and reference art are never auto-imported into the release package. They require review and a deliberate update to the Potreby asset manifest.
+The sprite index is scoped to the active 15-fighter roster. The separate 64×64 portrait atlas is not used as a fight sprite. This first atlas provides source poses, not frame-by-frame move animations, hitboxes or timing data; the DAK animation bridge remains blocked until its public API is reconciled. The second atlas for IDs 16–30 is not present and is outside the current roster.
+
+Generated audio from VentuSample remains a review artifact and is not automatically added to the release package.
