@@ -9,7 +9,7 @@
 
 BAV presents one security workbench for local file scanning, quarantine and user-selected network block rules. The firewall page stores a local draft and applies it only after a separate operator confirmation.
 
-The Linux adapter uses the host `nft` utility and remains separate from the native DAK policy core. DAK now has a bounded C11 IPv4 rule evaluator, a raw Ethernet/IPv4 frame evaluation entry point and ingress/egress checks in the UDP socket table. The Stage 1 freestanding image initializes the static policy table. However, no operational NIC driver currently feeds frames to this stack, TCP socket enforcement is not wired, and BAV has no capability-authorized IPC broker to configure the kernel table. The host adapter is not proof of those missing native integrations.
+The Linux adapter uses the host `nft` utility and remains separate from the native DAK policy core. DAK now has a bounded C11 IPv4 rule evaluator, a raw Ethernet/IPv4 frame evaluation entry point and ingress/egress checks in the UDP socket table. The Stage 1 freestanding image initializes the static policy table and a kernel-internal control API that reserves and commits rule changes through a DAK_CAP_CONTROL capability scoped to DAK_RESOURCE_NETWORK. However, no operational NIC driver currently feeds frames to this stack, TCP socket enforcement is not wired, and BAV has no authenticated IPC broker or process-owned capability-handle bridge to configure the kernel table. The host adapter is not proof of those missing native integrations.
 
 ## Owned ruleset
 
@@ -41,8 +41,8 @@ The user may disable the adapter from the firewall page. The adapter never silen
 
 - **Implemented:** local policy persistence, strict input validation, nftables script generation, narrow table ownership checks, explicit apply/disable flow, UI status and audit messages, unit and headless UI tests.
 - **Host-dependent:** live rule application requires Linux, `nft`, network-administration privilege and a functioning authorization agent if `pkexec` is used.
-- **Implemented, partial native core:** fixed-capacity IPv4 policy table, Ethernet/IPv4 frame evaluator, remote-address/protocol/destination-port matches, boot-owned policy singleton and UDP socket ingress/egress rejection hooks.
-- **Not implemented:** operational network-device drivers, a complete RX/TX packet datapath, TCP socket enforcement, IPv6, per-process network attribution, a DAK-native privileged policy broker and BAV UI-to-kernel policy IPC, connection tracking, payload inspection and system-wide network isolation.
+- **Implemented, partial native core:** fixed-capacity IPv4 policy table, Ethernet/IPv4 frame evaluator, remote-address/protocol/destination-port matches, boot-owned policy singleton, UDP socket ingress/egress rejection hooks and a kernel-internal rule mutation API gated by Capability Ledger reservations/commits.
+- **Not implemented:** operational network-device drivers, a complete RX/TX packet datapath, TCP socket enforcement, IPv6, per-process network attribution, the authenticated BAV UI-to-kernel IPC bridge and process-owned capability-handle mapping, connection tracking, payload inspection and system-wide network isolation.
 
 A successful native policy test proves only the exercised C11 evaluator and attached UDP socket path. It does not prove NIC packet interception: the operational device driver and complete RX/TX path are absent. The Linux host adapter must separately be verified on a Linux target with `nft list table inet dak_bav_guard` and a controlled traffic test. A CI pass on a non-Linux host does not establish live firewall activation.
 
