@@ -1,9 +1,16 @@
-name: Potreby visual standard v1
+name: Potreby visual standard v2 (100-rule expanded)
 
 on:
   pull_request:
     paths:
       - "apps/potreby/**"
+      - "projects/potreby/visual/**"
+      - "projects/potreby/docs/VISUAL_STANDARD_100_EXPANDED_V2.md"
+      - "projects/potreby/src/visual_contract.c"
+      - "projects/potreby/include/potreby/visual_contract.h"
+      - "projects/potreby/tests/test_visual_contract.c"
+      - "projects/potreby/CMakeLists.txt"
+      - "projects/potreby/cmake/package.cmake"
       - "projects/potreby/visual/**"
       - "projects/potreby/docs/VISUAL_STANDARD_100_EXPANDED_V2.md"
       - "projects/potreby/src/visual_contract.c"
@@ -22,6 +29,13 @@ on:
     branches: ["**"]
     paths:
       - "apps/potreby/**"
+      - "projects/potreby/visual/**"
+      - "projects/potreby/docs/VISUAL_STANDARD_100_EXPANDED_V2.md"
+      - "projects/potreby/src/visual_contract.c"
+      - "projects/potreby/include/potreby/visual_contract.h"
+      - "projects/potreby/tests/test_visual_contract.c"
+      - "projects/potreby/CMakeLists.txt"
+      - "projects/potreby/cmake/package.cmake"
       - "policy/specs/gaming/potreby_visual_standard.rpr"
       - "policy/tests/potreby_visual_standard_v1.rpr"
       - "schemas/dak.potreby-visual-profile.v1.schema.json"
