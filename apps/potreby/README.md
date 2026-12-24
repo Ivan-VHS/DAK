@@ -1,19 +1,20 @@
 # Potreby
 
-Potreby is the DAK fighting-game package. This increment adds the 100-rule visual standard and a validation layer built around Reaper policy and a native DAK C17 contract.
+Potreby is the DAK fighting-game package. This increment keeps the visual rules and validation layer while removing the previous character concepts and all artwork registered for them.
 
-## Included
+## Current roster and artwork state
 
-- The complete 100-rule source standard in `visual/standard.v1.ru.md`.
-- A machine-readable baseline in `visual/profile.v1.json`: 480×270 logical canvas, integer 3× scale, 24-color fighter palette budget, 800‰ background saturation, 60 Hz logic, one key light, and a readable HUD profile.
-- A roster containing only Ivan and Mora, redesigned as fully nonhuman entities. Public screenshots show callsigns only (`AXIS-7`, `LOOM-3`); internal roster names are not rendered.
-- Ivan is **Obelisk Drift**: five asymmetric basalt/ceramic plates orbit an empty offset axis; no head, face, limbs or torso.
-- Mora is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
-- Original geometric SVG source art is included in `art/`; `art/lineup.v1.svg` shows the two silhouettes. These are abstract vector creature sources, not yet rasterized sprite atlases.
-- Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
-- Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
-- A native C17 validator for the measured numeric render profile, with regression coverage.
-- CI checks for Reaper's reference runtime and VM, JSON profile data and native C17 tests.
+- The roster retains Ivan and Mora as ordinary fighter identities.
+- Neither fighter has a special alias or a concept-art binding.
+- The app-level art registry contains no fighter artwork. Production sprites, animation frames, and atlases remain pending approval.
+- Fighter visuals must be complete illustrated forms with clean silhouettes and transparent sprite bounds. Flat colored rectangles, primitive stand-ins, and placeholder bodies are not acceptable production assets.
+- The visual profile sets palette, scale, lighting, animation, HUD, and rendering requirements without prescribing a specific fighter body plan.
+
+## Visual and policy checks
+
+The complete 100-rule source standard remains in `visual/standard.v1.ru.md`. The machine-readable baseline in `visual/profile.v1.json` defines a 480×270 logical canvas, integer 3× scale, a 24-color fighter palette budget, 800‰ background saturation, 60 Hz logic, one key light, and readable HUD constraints.
+
+Reaper contracts validate the general fighter, roster, arena, HUD, animation, and VFX profiles. The native C17 contract validates numeric renderer metadata only.
 
 ## Verification
 
@@ -21,9 +22,10 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --target dak_game_visual_contract_tests --parallel
 ctest --test-dir build --output-on-failure -R dak-game-visual-contract
+python -m unittest tests.test_potreby_visual_profile -v
 ```
 
-With the pinned Reaper checkout initialized:
+With the pinned Reaper checkout initialized, also run:
 
 ```sh
 PYTHONPATH=projects/reaper python -m reaper --check policy/specs/gaming/potreby_visual_standard.rpr
@@ -36,4 +38,4 @@ Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 
 ## Delivery boundary
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create raster sprite atlases, arenas, animation frames, a HUD renderer, hitboxes, move data or a playable match. The two original vector creature sources are present, but the renderer and atlas pipeline are still not integrated. Pixel-level checks, atlas import/build, golden frames, visual diffs and real-match qualification remain later stages.
+DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or a production sprite pipeline. This integration validates style declarations and numeric metadata; it does not claim final fighter atlases, animation frames, arena art, a HUD renderer, or a fully qualified playable release. The native renderer and approved production fighter artwork remain separate integration gates.

@@ -1,5 +1,3 @@
-#include "dak/game/visual_contract.h"
-
 #define DAK_GAME_VISUAL_KNOWN_FLAGS \
     (DAK_GAME_VISUAL_NEAREST_NEIGHBOR | DAK_GAME_VISUAL_BILINEAR_FILTER | \
      DAK_GAME_VISUAL_PIXEL_SNAP | DAK_GAME_VISUAL_ROOT_CENTER_PIVOT | \
@@ -8,10 +6,7 @@
      DAK_GAME_VISUAL_REDUCED_SHAKE | DAK_GAME_VISUAL_HUD_16_9 | \
      DAK_GAME_VISUAL_HUD_16_10 | DAK_GAME_VISUAL_HUD_21_9 | \
      DAK_GAME_VISUAL_SELECTIVE_OUTLINE | DAK_GAME_VISUAL_CANONICAL_WHITE | \
-     DAK_GAME_VISUAL_MINIMAL_HUD | DAK_GAME_VISUAL_HEADLESS | \
-     DAK_GAME_VISUAL_FACELESS | DAK_GAME_VISUAL_LIMBLESS | \
-     DAK_GAME_VISUAL_NON_BILATERAL | DAK_GAME_VISUAL_NO_SKIN_OR_HAIR | \
-     DAK_GAME_VISUAL_NO_PHOTOGRAPHIC_LIKENESS | DAK_GAME_VISUAL_NO_HUMAN_CLOTHING)
+     DAK_GAME_VISUAL_MINIMAL_HUD)
 
 #define DAK_GAME_VISUAL_REQUIRED_FLAGS \
     (DAK_GAME_VISUAL_NEAREST_NEIGHBOR | DAK_GAME_VISUAL_PIXEL_SNAP | \
@@ -20,11 +15,7 @@
      DAK_GAME_VISUAL_REDUCED_FLASH | DAK_GAME_VISUAL_REDUCED_SHAKE | \
      DAK_GAME_VISUAL_HUD_16_9 | DAK_GAME_VISUAL_HUD_16_10 | \
      DAK_GAME_VISUAL_HUD_21_9 | DAK_GAME_VISUAL_SELECTIVE_OUTLINE | \
-     DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD | \
-     DAK_GAME_VISUAL_HEADLESS | DAK_GAME_VISUAL_FACELESS | \
-     DAK_GAME_VISUAL_LIMBLESS | DAK_GAME_VISUAL_NON_BILATERAL | \
-     DAK_GAME_VISUAL_NO_SKIN_OR_HAIR | DAK_GAME_VISUAL_NO_PHOTOGRAPHIC_LIKENESS | \
-     DAK_GAME_VISUAL_NO_HUMAN_CLOTHING)
+     DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD)
 
 DakGameVisualStatus dak_game_visual_profile_validate(const DakGameVisualProfile *profile) {
     if (profile == 0) return DAK_GAME_VISUAL_INVALID_ARGUMENT;
@@ -75,8 +66,8 @@ const char *dak_game_visual_status_name(DakGameVisualStatus status) {
         case DAK_GAME_VISUAL_INVALID_HUD_MARGIN: return "invalid HUD safe margin";
         case DAK_GAME_VISUAL_INVALID_ATLAS_PADDING: return "atlas padding must be 2-4 pixels";
         case DAK_GAME_VISUAL_INVALID_OUTLINE: return "outline must be one base pixel";
-        case DAK_GAME_VISUAL_INVALID_SHAPE_MODULES: return "nonhuman silhouette must use 3-8 separated shape modules";
-        case DAK_GAME_VISUAL_INVALID_MATERIAL_RAMP: return "nonhuman material ramp must use 2-4 stops";
+        case DAK_GAME_VISUAL_INVALID_SHAPE_MODULES: return "fighter silhouette must use 3-8 shape modules";
+        case DAK_GAME_VISUAL_INVALID_MATERIAL_RAMP: return "fighter materials must use 2-4 shading stops";
         case DAK_GAME_VISUAL_INVALID_FRAME_RATE: return "logic frame rate must be 60 FPS";
         case DAK_GAME_VISUAL_INVALID_LIGHTING: return "scene must declare one main light source";
         case DAK_GAME_VISUAL_INVALID_VFX_OCCLUSION: return "VFX may occlude the fighter for at most three frames";
