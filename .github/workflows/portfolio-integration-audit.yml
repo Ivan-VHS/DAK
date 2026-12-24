@@ -1,0 +1,128 @@
+name: Ivan-VHS portfolio integration audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/portfolio_monolith_audit.py"
+      - "tests/test_portfolio_monolith_audit.py"
+      - ".architecture/monolith-binding.v1.json"
+      - ".github/workflows/portfolio-integration-audit.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivhs-portfolio-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-inventory-and-contracts:
+    name: Full portfolio inventory and ownership verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out DAK audit tooling
+        uses: actions/checkout@v7
+        with:
+          path: workspace/DAK
+          persist-credentials: false
+
+      - name: Check out Reaper
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: main
+          path: workspace/Reaper
+          persist-credentials: false
+
+      - name: Check out VentuSample
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/VentuSample
+          ref: main
+          path: workspace/VentuSample
+          persist-credentials: false
+
+      - name: Check out Pytyliki
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Pytyliki
+          ref: main
+          path: workspace/Pytyliki
+          persist-credentials: false
+
+      - name: Check out OPlague
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/OPlague
+          ref: main
+          path: workspace/OPlague
+          persist-credentials: false
+
+      - name: Check out SAM
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/SAM
+          ref: main
+          path: workspace/SAM
+          persist-credentials: false
+
+      - name: Check out MEMENTO
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/MEMENTO
+          ref: main
+          path: workspace/MEMENTO
+          persist-credentials: false
+
+      - name: Check out Kaskad
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Kaskad
+          ref: main
+          path: workspace/Kaskad
+          persist-credentials: false
+
+      - name: Check out Ynifed
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Ynifed
+          ref: main
+          path: workspace/Ynifed
+          persist-credentials: false
+
+      - name: Check out Kungen
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Kungen
+          ref: main
+          path: workspace/Kungen
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify audit tool syntax and unit tests
+        run: |
+          python -m py_compile workspace/DAK/tools/portfolio_monolith_audit.py
+          python -m unittest discover -s workspace/DAK/tests -p "test_portfolio_monolith_audit.py" -v
+
+      - name: Inventory every tracked file, function-like symbol, dependency and duplicate
+        run: |
+          python workspace/DAK/tools/portfolio_monolith_audit.py \
+            --root workspace \
+            --output audit-output
+
+      - name: Publish machine-readable and human-readable audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ivhs-portfolio-monolith-audit-${{ github.run_id }}
+          path: audit-output/
+          if-no-files-found: warn
+          retention-days: 30

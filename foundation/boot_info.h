@@ -1,8 +1,5 @@
 #ifndef DAK_BOOT_INFO_H
 #define DAK_BOOT_INFO_H
-#ifndef DAK_BOOT_INFO_H
-#define DAK_BOOT_INFO_H 1
-#endif
 
 #include <stddef.h>
 #include <stdint.h>
