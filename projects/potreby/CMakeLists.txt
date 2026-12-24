@@ -37,9 +37,11 @@ add_library(dak_potreby_hyr_engine STATIC
     src/hyr_engine.c
     vendor/hope_you_rise/hyr/hyr.c
     vendor/hope_you_rise/hyr/render.c
+    vendor/hope_you_rise/hyr/audio.c
     vendor/hope_you_rise/presentation/hope_you_rise_presentation.c
     include/potreby/hyr_engine.h
     vendor/hope_you_rise/include/hyr/hyr.h
+    vendor/hope_you_rise/include/hyr/audio.h
     vendor/hope_you_rise/include/reaper/hope_you_rise_presentation.h
 )
 target_include_directories(dak_potreby_hyr_engine PUBLIC
@@ -47,6 +49,9 @@ target_include_directories(dak_potreby_hyr_engine PUBLIC
     ${PROJECT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/include
 )
+if(UNIX)
+    target_link_libraries(dak_potreby_hyr_engine PUBLIC m)
+endif()
 set_target_properties(dak_potreby_hyr_engine PROPERTIES
     C_STANDARD 17
     C_STANDARD_REQUIRED ON
@@ -63,6 +68,16 @@ if(POTREBY_HYR_PROFILE_ERROR OR POTREBY_HYR_SCHEMA_ERROR OR
    NOT POTREBY_HYR_PROFILE_ID STREQUAL "potreby.hope-you-rise-adapter.v1" OR
    NOT POTREBY_HYR_SCHEMA_DRAFT STREQUAL "https://json-schema.org/draft/2020-12/schema")
     message(FATAL_ERROR "Potreby HopeYouRise profile/schema JSON contract is invalid")
+endif()
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-audio.v1.json" POTREBY_HYR_AUDIO_PROFILE_JSON)
+string(JSON POTREBY_HYR_AUDIO_PROFILE_SCHEMA ERROR_VARIABLE POTREBY_HYR_AUDIO_PROFILE_ERROR
+    GET "${POTREBY_HYR_AUDIO_PROFILE_JSON}" schema)
+string(JSON POTREBY_HYR_AUDIO_ABI_MAJOR ERROR_VARIABLE POTREBY_HYR_AUDIO_ABI_ERROR
+    GET "${POTREBY_HYR_AUDIO_PROFILE_JSON}" engine abi_major)
+if(POTREBY_HYR_AUDIO_PROFILE_ERROR OR POTREBY_HYR_AUDIO_ABI_ERROR OR
+   NOT POTREBY_HYR_AUDIO_PROFILE_SCHEMA STREQUAL "potreby.hope-you-rise-audio.v1" OR
+   NOT POTREBY_HYR_AUDIO_ABI_MAJOR STREQUAL "1")
+    message(FATAL_ERROR "Potreby HopeYouRise audio profile is invalid or ABI-incompatible")
 endif()
 if(MSVC)
     target_compile_options(dak_potreby_hyr_engine PRIVATE /W4 /sdl)
@@ -171,6 +186,24 @@ if(BUILD_TESTING)
         target_link_options(dak_potreby_hyr_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-potreby-hyr-engine COMMAND dak_potreby_hyr_engine_tests)
+
+    add_executable(dak_potreby_hyr_audio_tests tests/test_hyr_audio.c)
+    target_link_libraries(dak_potreby_hyr_audio_tests PRIVATE dak_potreby_hyr_engine)
+    set_target_properties(dak_potreby_hyr_audio_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_potreby_hyr_audio_tests PRIVATE /W4 /sdl /UNDEBUG)
+    else()
+        target_compile_options(dak_potreby_hyr_audio_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_potreby_hyr_audio_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_potreby_hyr_audio_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-potreby-hyr-audio COMMAND dak_potreby_hyr_audio_tests)
 endif()
 
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
@@ -191,6 +224,7 @@ add_custom_target(potreby-package
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
         -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
+        -DHYR_AUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-audio.v1.json
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
     DEPENDS dak_potreby_combat dak_potreby_hyr_engine
     VERBATIM
@@ -201,6 +235,7 @@ install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
+    data/hope-you-rise-audio.v1.json
     assets/audio/voice-bank.v1.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
