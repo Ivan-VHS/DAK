@@ -36,7 +36,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build ${{ matrix.c }}
+          sudo apt-get install -y cmake ninja-build python3-cairosvg python3-pil ${{ matrix.c }}
       - name: Configure DAK and Potreby
         run: |
           cmake -S . -B build -G Ninja \
@@ -56,7 +56,6 @@ jobs:
             potreby-package
       - name: Test Potreby and HopeYouRise
         run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core'
-
 
   offline-reaper-policy:
     name: Reaper offline policies / Tree-walk and VM
@@ -86,3 +85,4 @@ jobs:
             python -m reaper "$source"
             python -m reaper --engine vm "$source"
           done
+

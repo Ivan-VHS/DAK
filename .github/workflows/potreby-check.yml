@@ -32,7 +32,7 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libx11-dev libpng-dev xz-utils
+          sudo apt-get install -y cmake ninja-build g++ libx11-dev libpng-dev xz-utils python3-cairosvg python3-pil
       - name: Decode and verify canonical source bundle
         run: |
           base64 --decode projects/potreby/source-package-v0.5.0.tar.xz.b64 > "$RUNNER_TEMP/potreby-source.tar.xz"
