@@ -13,7 +13,7 @@ add_library(dak-ui-foundry-layout STATIC
     include/dak/ui_foundry_layout.h
 )
 target_include_directories(dak-ui-foundry-layout PUBLIC
-    "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 if(UNIX)
     target_link_libraries(dak-ui-foundry-layout PUBLIC m)
@@ -66,7 +66,7 @@ if(DAK_BUILD_UI_FOUNDRY_STUDIO)
             Qt6::QuickShapes
         )
         target_include_directories(dak-ui-foundry-studio PRIVATE
-            "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "${CMAKE_CURRENT_SOURCE_DIR}/include"
         )
         if(MSVC)
             target_compile_options(dak-ui-foundry-studio PRIVATE /W4 /permissive- /EHsc)
