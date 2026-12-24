@@ -7,9 +7,27 @@
     "key_art_is_gameplay_screenshot": false,
     "key_art_is_sprite_atlas": false,
     "concept_profiles_are_playable_fighters": false,
-    "sprite_atlases_included": false
+    "sprite_atlases_included": false,
+    "concept_atlas_reference_included": true
   },
-  "repository_assets": [],
+  "repository_assets": [
+    {
+      "filename": "potreby-fighter-roster-concept-atlas-2026-12-23.png",
+      "media_type": "image/png",
+      "width": 2172,
+      "height": 724,
+      "size_bytes": 2880246,
+      "sha256": "c780acfdb5fda029b1b0c2f1d1586e90a3beacbbd1d73558fc225ce2a9803f09",
+      "role": "fighter-roster-and-animation-concept-reference",
+      "repository_copy": true,
+      "status": "concept-reference-only",
+      "notes": [
+        "The roster cards are visual concepts and do not expand or rename the canonical playable roster.",
+        "The center animation strip is a sample concept sheet, not a production-ready runtime sprite atlas.",
+        "Do not import the sheet as a single fighter atlas; individual frame sheets, pivots, hit/hurt metadata, palettes and clip mappings are still required."
+      ]
+    }
+  ],
   "delivery_assets": [
     {
       "filename": "Arcade_Fighter_Final_Key_Art.png",
