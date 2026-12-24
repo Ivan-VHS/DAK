@@ -10,6 +10,10 @@ Compact navigation by function; all source paths remain unchanged.
 - **Contracts + tests:** [contracts/](contracts/) · [schemas/](schemas/) · [manifests/](manifests/) · [policy/](policy/) · [tests/](tests/) · [examples/](examples/)
 - **Docs + tools:** [docs/](docs/) · [assets/](assets/) · [design-system/](design-system/) · [tools/](tools/) · [scripts/](scripts/) · [.github/](.github/)
 - **Operations + governance:** [ops/](ops/) · [packaging/](packaging/) · [distribution/](distribution/) · [audit/](audit/) · [evidence/](evidence/) · [.architecture/](.architecture/) · [.vhs/](.vhs/)
+## Ecosystem model
+
+[Unified ownership, integration and delivery rules](docs/ECOSYSTEM_CONSOLIDATION.md) — the nine-repository operating model and the staged consolidation baseline.
+
 ## Visual overview
 
 ![DAK desktop shell preview](assets/screenshots/dak-desktop.png)
