@@ -110,7 +110,9 @@
         "network_memory_scanning",
         "kernel_enforcement",
         "self_protection",
-        "trusted_source_authentication"
+        "trusted_source_authentication",
+        "firewall_host_adapter",
+        "dak_native_firewall"
       ],
       "properties": {
         "on_demand_file_scan": {
@@ -151,13 +153,19 @@
         },
         "trusted_source_authentication": {
           "const": "upstream-adapter-not-implemented"
+        },
+        "firewall_host_adapter": {
+          "const": "available-linux-nftables-user-space"
+        },
+        "dak_native_firewall": {
+          "const": "not-implemented"
         }
       }
     },
     "component_registry": {
       "type": "array",
-      "minItems": 6,
-      "maxItems": 6,
+      "minItems": 7,
+      "maxItems": 7,
       "uniqueItems": true,
       "items": {
         "type": "object",
