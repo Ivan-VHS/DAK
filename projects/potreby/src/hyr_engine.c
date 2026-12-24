@@ -138,8 +138,16 @@ PotrebyHyrEngineStatus potreby_hyr_engine_sync_match(
             ((int32_t)pushbox.height * HYR_Q16_ONE) / 2,
             UINT32_C(1), UINT32_C(1)
         };
+        /* AXIS-7 and LOOM-3 are rendered from their authored vector art by
+         * the native host. Keep their HYR collision proxies, but do not draw
+         * the old solid-colour placeholder rectangle underneath the artwork. */
+        const uint32_t render_color =
+            (strcmp(definition->id, "ivan") == 0 ||
+             strcmp(definition->id, "mora") == 0)
+                ? UINT32_C(0x00000000)
+                : definition->accent_argb;
         sprite = (HyrSprite){
-            definition->accent_argb,
+            render_color,
             (int32_t)pushbox.width,
             (int32_t)pushbox.height,
             100 + (int32_t)index
