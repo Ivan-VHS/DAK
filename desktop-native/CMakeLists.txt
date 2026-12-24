@@ -18,13 +18,12 @@ add_subdirectory(
 )
 
 add_library(reaper-dabi64-host-abi STATIC
-    ../projects/reaper/src/system.c
-    ../projects/reaper/src/dabi64_desktop.c
+    ../native/reaper/src/system.c
+    ../native/reaper/src/dabi64_desktop.c
     ../foundation/desktop_ipc.c
     ../foundation/desktop_capability.c
 )
 target_include_directories(reaper-dabi64-host-abi PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../projects/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../native/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
