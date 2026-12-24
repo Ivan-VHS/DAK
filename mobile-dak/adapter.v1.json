@@ -35,8 +35,8 @@
       "delivery": "Browser/PWA surface; no Android system privileges"
     },
     "ios": {
-      "status": "responsive-web-profile",
-      "delivery": "Safari-compatible web surface where supported; no iOS entitlements"
+      "status": "pwa-installable",
+      "delivery": "Installable Safari web app via Add to Home Screen; standalone window and offline shell cache where supported; no iOS entitlements or native OS privileges."
     },
     "linux_mobile": {
       "status": "responsive-web-profile",
