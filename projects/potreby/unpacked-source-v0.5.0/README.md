@@ -45,3 +45,15 @@ Native C++20/X11 host реализует обновлённый восьмияч
     cmake --build build/potreby --parallel 2
     ctest --test-dir build/potreby --output-on-failure
     projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test
+
+## Presentation refresh
+
+The native renderer now uses a cohesive premium-arcade visual language across the title screen, fighter selection, eight-cell tactical setup, arenas, live combat HUD, match results, Training Dojo and fighter gallery.
+
+- Dark layered surfaces, restrained yellow system accents and fighter-specific colors.
+- Deeper arena gradients, skyline depth, perspective floor geometry and arena-specific lighting motifs.
+- Fighter grounding/shadow rings and action-state visual accents that retain the existing sprite-atlas and procedural fallback paths.
+- A clearer combat HUD with fighter identity, health, segmented meter, round/cell status and an eight-beat sequence strip.
+- Improved contrast and consistent card/timeline treatments across navigation and match screens.
+
+The refresh changes presentation only. It does not claim new production sprite sheets, a completed GPU backend, screenshot visual regression or online rollback support; those remain separate release gates.
