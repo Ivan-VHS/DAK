@@ -126,6 +126,7 @@ compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
 compile_kernel_c kernel/net/netstack.c netstack.o
 compile_kernel_c kernel/net/udp_sockets.c udp-sockets.o
 compile_kernel_c kernel/net/firewall.c net-firewall.o
+compile_kernel_c kernel/net/firewall_control.c net-firewall-control.o
 compile_kernel_c kernel/net/firewall_system.c net-firewall-system.o
 compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
@@ -156,6 +157,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/netstack.o" \
     "$WORK_DIR/objects/udp-sockets.o" \
     "$WORK_DIR/objects/net-firewall.o" \
+    "$WORK_DIR/objects/net-firewall-control.o" \
     "$WORK_DIR/objects/net-firewall-system.o" \
     "$WORK_DIR/objects/event-journal.o" \
     "$WORK_DIR/objects/idt.o" \
