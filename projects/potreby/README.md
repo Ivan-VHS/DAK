@@ -37,6 +37,30 @@ PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_direct
 PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr
 ```
 
+## Reaper eight-cell combat and BO3 reference loop
+
+The Reaper source in `policy/match_cycle_v1.rpr` now provides a deterministic, executable match loop over two independently selected eight-cell plans. Each cell selects exactly one action: hand attack, leg attack or guard/footwork. The reference simulation runs at 60 Hz, moves both fighters continuously, performs authored hops with gravity, and confirms an attack only when the fighters' body rectangles overlap. A distant active strike cannot deal damage. Guard resolves a touching strike as a block with bounded chip damage.
+
+The same module runs a timed round, resolves KO or timer expiry by remaining HP (equal HP is a draw), tracks current and best confirmed-hit streaks, and runs a maximum-three-round BO3 match. Draws consume a round but do not award a win; the match ends early when a fighter reaches two round wins. Match-best streaks and the round summaries are retained.
+
+Replay payloads are versioned and contain both eight-cell plans, seed, timer, round summaries, match counters and a deterministic two-lane modular digest. `potreby_match_replay_verify()` re-simulates the match and rejects a modified summary or digest. This digest is an integrity/regression check, **not** a cryptographic signature or anti-cheat mechanism, and the Reaper replay payload is not the native serialized `.rpl` file format.
+
+Run the acceptance tests in both Reaper execution engines:
+
+```sh
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/match_cycle_v1.rpr
+PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/match_cycle_v1_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/match_cycle_v1_tests.rpr
+```
+
+Run the full 99-second-per-round demonstration and replay verification:
+
+```sh
+PYTHONPATH=projects/reaper python -m reaper --steps 8000000 projects/potreby/policy/match_demo.rpr
+```
+
+This `.rpr` module is the deterministic Reaper reference simulation and replay conformance layer. The native C17 host remains a separate runtime/presentation integration boundary; this change does not claim that the Qt renderer or native host input adapter has already been switched to the Reaper loop.
+
 ## Replay contract
 
 The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after every accepted input sample, `potreby_replay_record_step()` after every successful host step (including hitstop), and `potreby_replay_record_round_transition()` immediately after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
