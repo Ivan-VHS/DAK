@@ -57,6 +57,7 @@ private:
     int fade_elapsed_ms_ = 0;
     int fade_duration_ms_ = 900;
     qreal music_volume_ = 0.62;
+    int voice_volume_percent_ = 55;
     bool enabled_ = true;
     bool paused_ = false;
     std::array<QMediaPlayer, 2> players_{};
