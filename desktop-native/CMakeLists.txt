@@ -146,6 +146,12 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-native-surface-theme-tests tests/test_native_surface_theme.cpp)
+    target_link_libraries(dak-native-surface-theme-tests PRIVATE Qt6::Widgets)
+    target_include_directories(dak-native-surface-theme-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    add_test(NAME native-desktop-surface-theme COMMAND dak-native-surface-theme-tests)
+    set_tests_properties(native-desktop-surface-theme PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
     target_compile_definitions(dak-desktop-catalog-tests PRIVATE
@@ -222,7 +228,7 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
 
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
