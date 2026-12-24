@@ -24,6 +24,7 @@ class QLabel;
 class QLineEdit;
 class QResizeEvent;
 class QScrollArea;
+class QSpacerItem;
 class QWidget;
 class MoraInnovationHub;
 
@@ -74,6 +75,7 @@ private:
     uint32_t gridPolicyColumns_ = 4u;
     QString layoutLabel_ = QStringLiteral("DESKTOP");
     QLineEdit *search_ = nullptr;
+    QComboBox *workspaceSelector_ = nullptr;
     QComboBox *category_ = nullptr;
     QGridLayout *grid_ = nullptr;
     QWidget *gridHost_ = nullptr;

@@ -153,6 +153,27 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
+    add_executable(dak-mora-shell-tests
+        tests/test_mora_shell.cpp
+        src/desktop_window.cpp
+        src/desktop_window.hpp
+        src/native_apps.cpp
+        src/native_apps.hpp
+        src/native_hardware_panels.cpp
+        src/native_hardware_panels.hpp
+    )
+    target_link_libraries(dak-mora-shell-tests PRIVATE
+        dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+    target_include_directories(dak-mora-shell-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_compile_definitions(dak-mora-shell-tests PRIVATE
+        DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+        DAK_DESKTOP_VERSION="${PROJECT_VERSION}")
+    add_test(NAME native-mora-shell-composition COMMAND dak-mora-shell-tests)
+    set_tests_properties(native-mora-shell-composition PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 20)
+
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
@@ -222,7 +243,7 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
 
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
