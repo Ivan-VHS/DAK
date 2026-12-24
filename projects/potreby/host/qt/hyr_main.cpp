@@ -1,6 +1,7 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
+#include "potreby_audio_system.h"
 #include "potreby/replay.h"
 
 #include <QApplication>
@@ -102,7 +103,15 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
-        load_voice_effects();
+        if (start_timer) {
+            QString audio_error;
+            if (audio_.initialize(&audio_error)) {
+                audio_.setMasterVolume(master_volume_);
+                audio_.playMenuMusic();
+            } else {
+                show_notice(QStringLiteral("Audio unavailable: %1").arg(audio_error));
+            }
+        }
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -157,14 +166,24 @@ protected:
         const int key = event->key();
         switch (screen_) {
         case FrontendScreen::MainMenu:
-            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 4) % 5;
-            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 5;
-            else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) activate_main_menu_item();
+            if (key == Qt::Key_Up || key == Qt::Key_W) {
+                menu_index_ = (menu_index_ + 4) % 5;
+                audio_.playSfx(QStringLiteral("ui_move"));
+            } else if (key == Qt::Key_Down || key == Qt::Key_S) {
+                menu_index_ = (menu_index_ + 1) % 5;
+                audio_.playSfx(QStringLiteral("ui_move"));
+            } else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) {
+                audio_.playSfx(QStringLiteral("ui_confirm"));
+                activate_main_menu_item();
+            }
             else if (key == Qt::Key_Escape) close();
             break;
         case FrontendScreen::CharacterSelect:
-            if (key == Qt::Key_C) cpu_opponent_ = !cpu_opponent_;
-            else if (key == Qt::Key_Tab) {
+            if (key == Qt::Key_C) {
+                cpu_opponent_ = !cpu_opponent_;
+                audio_.playSfx(QStringLiteral("ui_select"));
+            } else if (key == Qt::Key_Tab) {
+                audio_.playSfx(QStringLiteral("ui_move"));
                 const uint8_t next = static_cast<uint8_t>(1U - selection_player_);
                 if (!selection_locked_[next]) selection_player_ = next;
             } else if (key == Qt::Key_A || key == Qt::Key_Left) cycle_selected_fighter(-1);
@@ -173,6 +192,8 @@ protected:
             else if (key == Qt::Key_S || key == Qt::Key_Down) cycle_selected_fighter(5);
             else if (key == Qt::Key_Return || key == Qt::Key_Enter) confirm_selected_fighter();
             else if (key == Qt::Key_Escape) {
+                audio_.playSfx(QStringLiteral("ui_back"));
+                audio_.playMenuMusic();
                 selecting_ = true; screen_ = FrontendScreen::MainMenu;
                 selection_player_ = 0U; selection_locked_ = {{false, false}}; timer_.stop();
             }
@@ -217,7 +238,11 @@ protected:
             }
             break;
         case FrontendScreen::Match:
-            if (key == Qt::Key_P || key == Qt::Key_Escape) {
+            if (key == Qt::Key_F2) {
+                audio_.setEnabled(!audio_.isEnabled());
+            } else if (key == Qt::Key_P || key == Qt::Key_Escape) {
+                audio_.playSfx(QStringLiteral("sfx_pause"));
+                audio_.setPaused(true);
                 paused_ = true; screen_ = FrontendScreen::PauseMenu; pause_menu_index_ = 0; timer_.stop();
             } else if (key == Qt::Key_R) reset_match();
             else if (key == Qt::Key_C) toggle_cpu_opponent();
@@ -376,9 +401,7 @@ private:
         }
         if (settings_category_ == 1) {
             master_volume_ = qBound(0, master_volume_ + direction * 5, 100);
-            for (QSoundEffect &effect : voice_effects_) {
-                effect.setVolume(static_cast<qreal>(master_volume_) / 100.0);
-            }
+            audio_.setMasterVolume(master_volume_);
             show_notice(QStringLiteral("Fighter voice volume: %1%.").arg(master_volume_));
         } else if (settings_category_ == 2) {
             show_notice(QStringLiteral("The current keyboard map is fixed; key remapping is not exposed in this build."));
@@ -450,6 +473,8 @@ private:
     void resume_match()
     {
         paused_ = false;
+        audio_.setPaused(false);
+        audio_.playSfx(QStringLiteral("sfx_resume"));
         screen_ = FrontendScreen::Match;
         last_ns_ = clock_.nsecsElapsed();
         timer_.start(16);
@@ -474,6 +499,8 @@ private:
             paused_ = false;
             selecting_ = true;
             screen_ = FrontendScreen::MainMenu;
+            audio_.setPaused(false);
+            audio_.playMenuMusic();
             break;
         }
     }
@@ -511,6 +538,8 @@ private:
                 }
             }
             if (!sync_hyr_world()) return;
+            audio_.playRoundStart();
+            audio_.setPaused(false);
             screen_ = FrontendScreen::Match;
             paused_ = false;
             last_ns_ = clock_.nsecsElapsed();
@@ -1613,6 +1642,7 @@ private:
             if (selection_player_ == 0U || next != selected_fighters_[0]) break;
         }
         selected_fighters_[selection_player_] = next;
+        audio_.playSfx(QStringLiteral("ui_move"));
         update();
     }
 
@@ -1620,6 +1650,7 @@ private:
     {
         if (selection_locked_[selection_player_]) return;
         if (selection_player_ == 0U) {
+            audio_.playSfx(QStringLiteral("ui_select"));
             selection_locked_[0] = true;
             selection_player_ = 1U;
             if (selected_fighters_[1] == selected_fighters_[0]) {
@@ -1633,21 +1664,10 @@ private:
             cycle_selected_fighter(1);
             return;
         }
+        audio_.playSfx(QStringLiteral("ui_confirm"));
         selection_locked_[1] = true;
         selecting_ = false;
         reset_match();
-    }
-
-    void load_voice_effects()
-    {
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr) continue;
-            QSoundEffect &effect = voice_effects_[index];
-            effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
-                .arg(QString::fromLatin1(fighter->id))));
-            effect.setVolume(static_cast<qreal>(master_volume_) / 100.0);
-        }
     }
 
     void play_voice_transition(
@@ -1656,22 +1676,20 @@ private:
         PotrebyFighterState current)
     {
         if (fighter_index >= POTREBY_FIGHTER_COUNT || previous == current) return;
-        if (current == POTREBY_STATE_ACTIVE ||
-            current == POTREBY_STATE_HITSTUN ||
-            current == POTREBY_STATE_BLOCKSTUN ||
-            current == POTREBY_STATE_KO) {
-            const char *fighter_id = match_.fighters[fighter_index].definition != nullptr
-                ? match_.fighters[fighter_index].definition->id : nullptr;
-            if (fighter_id == nullptr) return;
-            for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-                const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
-                if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
-                    QSoundEffect &effect = voice_effects_[index];
-                    effect.stop();
-                    effect.play();
-                    return;
-                }
-            }
+        const PotrebyFighterDefinition *fighter = match_.fighters[fighter_index].definition;
+        if (fighter == nullptr || fighter->id == nullptr) return;
+
+        if (current == POTREBY_STATE_ACTIVE || current == POTREBY_STATE_HITSTUN ||
+            current == POTREBY_STATE_BLOCKSTUN || current == POTREBY_STATE_KO) {
+            audio_.playVoice(QString::fromLatin1(fighter->id));
+        }
+        if (current == POTREBY_STATE_HITSTUN) {
+            const PotrebyFighter &attacker = match_.fighters[1U - fighter_index];
+            audio_.playImpact(attacker.current_move);
+        } else if (current == POTREBY_STATE_BLOCKSTUN) {
+            audio_.playSfx(QStringLiteral("sfx_guard"));
+        } else if (current == POTREBY_STATE_KO) {
+            audio_.playSfx(QStringLiteral("sfx_ko"));
         }
     }
 
@@ -1760,13 +1778,32 @@ private:
             const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
                 match_.fighters[0].state, match_.fighters[1].state
             };
+            const uint16_t previous_health[POTREBY_FIGHTER_COUNT] = {
+                match_.fighters[0].health, match_.fighters[1].health
+            };
+            const uint16_t previous_combos[POTREBY_FIGHTER_COUNT] = {
+                match_.fighters[0].combo_hits, match_.fighters[1].combo_hits
+            };
+            const PotrebyRoundState previous_round_state = match_.state;
             const PotrebyStatus step_status = potreby_match_step(&match_);
             if (step_status == POTREBY_OK) {
                 record_replay_step();
                 for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
-                    play_voice_transition(fighter_index, previous_states[fighter_index],
-                        match_.fighters[fighter_index].state);
+                    const PotrebyFighter &fighter = match_.fighters[fighter_index];
+                    play_voice_transition(fighter_index, previous_states[fighter_index], fighter.state);
+                    if (fighter.definition != nullptr && fighter.definition->max_health > 0U &&
+                        previous_health[fighter_index] > static_cast<uint32_t>(fighter.definition->max_health) * 35U / 100U &&
+                        fighter.health <= static_cast<uint32_t>(fighter.definition->max_health) * 35U / 100U) {
+                        audio_.playSfx(QStringLiteral("sfx_low_hp"));
+                    }
+                    if (fighter.combo_hits > previous_combos[fighter_index]) {
+                        audio_.playSfx(QStringLiteral("sfx_combo_confirm"));
+                    }
                 }
+            }
+            if (previous_round_state == POTREBY_ROUND_FIGHTING &&
+                match_.state == POTREBY_MATCH_OVER) {
+                audio_.playResultMusic(match_.result == POTREBY_RESULT_PLAYER_ONE);
             }
             if (step_status != POTREBY_OK) {
                 if (step_status != POTREBY_MATCH_FINISHED) {
@@ -1860,6 +1897,9 @@ private:
         screen_ = FrontendScreen::Match;
         initialize_replay_recording();
         if (!sync_hyr_world()) return;
+        audio_.playBattleMusic();
+        audio_.playRoundStart();
+        audio_.setPaused(false);
         last_ns_ = clock_.nsecsElapsed();
         timer_.start(16);
         update();
@@ -1872,7 +1912,7 @@ private:
     PotrebyReplay replay_{};
     PotrebyReplayPlayback replay_playback_{};
     std::vector<PotrebyReplayEvent> replay_event_storage_;
-    std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
+    PotrebyAudioSystem audio_{};
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
     FrontendScreen screen_ = FrontendScreen::MainMenu;
