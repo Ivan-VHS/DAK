@@ -27,6 +27,7 @@ public:
     void playImpact(unsigned move_kind);
     void playRoundStart();
     void setPaused(bool paused);
+    void setMasterVolume(int percent);
     void setEnabled(bool enabled);
     bool isEnabled() const noexcept { return enabled_; }
 
