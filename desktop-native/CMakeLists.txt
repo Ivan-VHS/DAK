@@ -25,6 +25,7 @@ add_library(reaper-dabi64-host-abi STATIC
 )
 target_include_directories(reaper-dabi64-host-abi PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../projects/reaper/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../native/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
 if(MSVC)
@@ -222,7 +223,7 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
 
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
