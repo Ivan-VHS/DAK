@@ -3,7 +3,7 @@
 #shell.app-shell{
   --native-ink:#090A0C;--native-bar:#121416;--native-panel:#17191C;
   --native-raised:#202326;--native-line:#3B4042;--native-yellow:#FFD600;
-  --native-paper:#F2F2E8;
+  --native-paper:#F2F2E8;--mora-wallpaper:url('mora-native-hero.svg');
   grid-template-columns:248px minmax(0,1fr);
   background:var(--native-ink);border:0;border-radius:0;box-shadow:none;
 }
