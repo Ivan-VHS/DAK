@@ -61,3 +61,7 @@ Run:
     python3 -m unittest discover -s apps/beelzebub-av/tools/signature-intelligence/tests -v
 
 Tests cover strict record validation, severity validation, deduplication, sorted shard output and the unsigned trust state. The provider importer is network-dependent and requires an operator-supplied API key.
+
+## Current BAV scanner integration limit
+
+The current Swing scanner's in-memory SignatureCatalog is intentionally capped at 250,000 indicators and a 32 MiB feed file. It accepts HIGH and CRITICAL entries only. The compressed shard pack created here is an archival/distribution format; the current scanner does not load the multi-shard pack directly. A separate file-backed or memory-mapped lookup adapter and signed-pack activation path are required before terabyte-scale packs can be used during endpoint scans. Do not bypass these guards by splitting imports into repeated manual loads.
