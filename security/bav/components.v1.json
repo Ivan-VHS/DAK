@@ -185,7 +185,9 @@
         "kernel/net/firewall_system.c",
         "kernel/net/udp_sockets.c",
         "kernel/net/netstack.c",
-        "kernel/boot/entry.c"
+        "kernel/boot/entry.c",
+        "kernel/net/firewall_control.h",
+        "kernel/net/firewall_system.h"
       ],
       "scope": "bounded IPv4 firewall policy with capability-ledger-authorized kernel rule mutation and UDP socket ingress/egress hooks",
       "runtime": "C11 freestanding kernel",
@@ -195,13 +197,15 @@
         "Ethernet/IPv4 frame parser and firewall evaluator",
         "UDP socket send and datagram-delivery paths reject denied or invalid policy decisions when attached",
         "firewall rule add/remove operations reserve and commit DAK_CAP_CONTROL against a DAK_RESOURCE_NETWORK capability",
-        "Stage 1 boot graph compiles the network firewall core and initializes its reserved internal service capability"
+        "Stage 1 boot graph compiles the network firewall core and initializes its reserved internal service capability",
+        "kernel-internal rule mutation service validates DAK_CAP_CONTROL scoped to DAK_RESOURCE_NETWORK before reserve/commit",
+        "bounded child capabilities can be delegated to a kernel-authenticated process principal for future IPC handle mapping"
       ],
       "limitations": [
         "no operational NIC driver or complete hardware RX/TX datapath",
         "TCP socket enforcement and IPv6 are not implemented",
-        "BAV has no user-process IPC broker or process-owned capability-handle bridge to the kernel firewall service",
-        "native policy core tests do not prove packet interception on physical or virtual network hardware"
+        "native policy core tests do not prove packet interception on physical or virtual network hardware",
+        "the authenticated BAV IPC broker and process-owned capability-handle table bridge are not implemented"
       ]
     }
   ],
@@ -222,6 +226,6 @@
     "cross_repository_report_aggregator": "not fully implemented; connected repository audit and specialist reports remain distinct evidence types",
     "signed_bundle_activation": "not implemented",
     "kernel_enforcement": "not implemented",
-    "native_network_firewall": "partial_ipv4_policy_udp_socket_hooks_no_operational_nic"
+    "native_network_firewall": "partial_ipv4_policy_udp_hooks_capability_control_no_operational_nic"
   }
 }
