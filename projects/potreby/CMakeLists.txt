@@ -1,3 +1,5 @@
+include(GNUInstallDirs)
+
 add_library(dak_potreby_combat STATIC
     src/combat.c
     src/replay.c
