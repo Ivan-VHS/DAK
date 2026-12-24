@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/dak.game-sprite-import.v1.schema.json",
+  "title": "DAK Game Sprite Import Receipt v1",
+  "description": "Metadata receipt for one decoded, registered and platform-uploaded DAK sprite asset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "asset_id",
+    "version",
+    "content_hash",
+    "source_format",
+    "width",
+    "height",
+    "pixel_format",
+    "alpha_mode",
+    "page_id",
+    "texture_set_id",
+    "texture_layer",
+    "mip_levels"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.game-sprite-import.v1"
+    },
+    "asset_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "Lowercase hexadecimal FNV-1a 64-bit fingerprint of premultiplied RGBA8 pixel rows."
+    },
+    "source_format": {
+      "enum": ["bmp24", "tga24", "tga32", "png", "webp", "rgba8"]
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4096
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4096
+    },
+    "pixel_format": {
+      "const": "rgba8"
+    },
+    "alpha_mode": {
+      "const": "premultiplied"
+    },
+    "page_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "texture_set_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "texture_layer": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "mip_levels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    }
+  }
+}

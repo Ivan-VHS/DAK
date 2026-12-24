@@ -48,7 +48,13 @@ An entity handle consists of world generation, slot index and slot generation. D
 | Velocity | Q16.16 x/y units per second | Fixed-step motion |
 | Sprite | Opaque asset ID, ARGB tint, layer | Render intent only |
 
-The asset ID is an opaque identity issued by a future resource service. It is not a pointer, file path, memory mapping or permission.
+The asset ID is an opaque identity issued by the user-space asset importer/host. It is not a pointer, file path, memory mapping or permission.
+
+### Sprite asset import
+
+The C17 `dak_game_sprite_import` target decodes bounded BMP/TGA input and optional system PNG/WebP codecs, converts decoded images to premultiplied RGBA8, registers versioned sprite assets in `DakGameAssetRegistry`, and publishes sorted page/frame records into `DakGameRenderCatalog`. The platform host supplies texture-array upload/destroy callbacks. See [DAK Game Sprite Import v1](DAK_GAME_SPRITE_IMPORT_V1.md) for format support, limits, rollback behavior and the Reaper Sprite Forge hand-off.
+
+This does not mean the GPU backend is complete: the callback must still be implemented by a qualified platform renderer, and actual instance submission/presentation remains a separate host integration gate.
 
 ### Deterministic fixed-step simulation
 
@@ -119,7 +125,7 @@ This first native slice provides a deterministic 2D world substrate, not a compl
 - 3D scene graph, cameras, transforms hierarchy, spatial partitioning or culling;
 - collision detection, rigid-body/soft-body physics, constraints or deterministic solver;
 - full animation graphs/blend trees, skeletal deformation, particles or navigation (the separate sprite clip player is documented above);
-- asset/package loading, decompression, streaming, resource residency or hot reload;
+- signed package manifests, asynchronous asset streaming/cancellation, package-level dependency resolution and transactional hot reload (the bounded BMP/TGA plus optional PNG/WebP sprite importer and texture-provider registration path are implemented separately);
 - Vulkan/graphics API, GPU command recording/submission, swapchains, presentation feedback, shader compilation or direct scanout;
 - audio graph, DSP/mixing, spatial audio, device streams or audio DMA;
 - real HID/input driver delivery, hotplug service or controller mapping runtime;
@@ -133,7 +139,7 @@ Those are separate modules with their own ABI, owner, lifecycle, bounds, tests a
 
 1. Add generation-safe scene hierarchy, deterministic command batching and transaction/rollback for world mutations.
 2. Add broad-phase spatial indexing and a fixed-point collision/physics module with replay fixtures.
-3. Add resource handles, package/asset manifests, async asset streaming and cancellation/backpressure contracts.
+3. Extend the sprite importer with signed package/asset manifests, async streaming, cancellation/backpressure and versioned hot reload contracts.
 4. Add camera, render graph, material/texture/shader artifact contracts and a host renderer interface.
 5. Integrate a qualified Vulkan user-space provider and presentation feedback; require device-specific CI/hardware evidence.
 6. Add input routing and a real-time-safe audio graph through Pytyliki-owned device providers.
