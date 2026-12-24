@@ -16,7 +16,7 @@ The library stores a stable game ID, display name, canonical executable path, PE
 - PE files are checked for a bounded DOS/PE header, supported machine type and PE32/PE32+ optional-header magic.
 - ELF files are checked for ELF class, byte order, executable/shared-object type and supported machine type.
 - The target must resolve to a regular local file within the supported size bound.
-- ELF launch requires the host OS and CPU architecture to match, plus the existing execute bit. Illidia does not run chmod or use an unqualified QEMU translation.
+- Native ELF launch requires a Linux host, matching CPU architecture and the existing execute bit. For supported mismatches, the shared DuckBridge planner may select Box64 or QEMU user-mode translation; the required target sysroot and libraries remain the caller's responsibility. Illidia does not run chmod or install a translator.
 - Windows hosts start compatible PE files directly. Linux x86-64 hosts select Proton or Wine, or a user-named existing Bottles/CrossOver environment.
 - Automatic Linux PE selection prefers Proton, then Wine. The per-game compatibility-data directory is isolated under the Illidia data root.
 - Runtime discovery reads local executable paths and Steam installation locations only. It does not install or initialize runtimes.
