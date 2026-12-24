@@ -12,8 +12,8 @@ public final class ScannerEngineBudgetSelfTest {
 
     public static void main(String[] args) throws Exception {
         Path temporary = Files.createTempDirectory("bav-scan-budget-self-test-");
-        String previousData = System.getProperty("dak.bav.data");
-        System.setProperty("dak.bav.data", temporary.resolve("data").toString());
+        String previousData = System.getProperty("duckos.beelzebub.data");
+        System.setProperty("duckos.beelzebub.data", temporary.resolve("data").toString());
         try {
             SignatureCatalog signatures = new SignatureCatalog();
             testVisitedEntryLimit(temporary, signatures);
@@ -25,9 +25,9 @@ public final class ScannerEngineBudgetSelfTest {
             System.out.println("BAV scan-budget self-test: PASS (entry/file/byte/time limits, cancellation, incomplete coverage)");
         } finally {
             if (previousData == null) {
-                System.clearProperty("dak.bav.data");
+                System.clearProperty("duckos.beelzebub.data");
             } else {
-                System.setProperty("dak.bav.data", previousData);
+                System.setProperty("duckos.beelzebub.data", previousData);
             }
             try (var paths = Files.walk(temporary)) {
                 paths.sorted(Comparator.reverseOrder()).forEach(path -> {
