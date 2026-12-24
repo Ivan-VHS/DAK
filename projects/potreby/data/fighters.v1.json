@@ -16,7 +16,7 @@
   "fighters": [
     {
       "id": "ivan",
-      "name": "Ivan",
+      "name": "Kade",
       "fighter_id": 1,
       "archetype": "Balanced street fighter",
       "max_health": 1000,
@@ -95,7 +95,7 @@
     },
     {
       "id": "mora",
-      "name": "Mora",
+      "name": "Nyra",
       "fighter_id": 2,
       "archetype": "Agile all-rounder",
       "max_health": 1000,
@@ -174,7 +174,7 @@
     },
     {
       "id": "kurt",
-      "name": "Kurt",
+      "name": "Blaise",
       "fighter_id": 3,
       "archetype": "Power striker",
       "max_health": 1020,
@@ -253,7 +253,7 @@
     },
     {
       "id": "vita",
-      "name": "Vita",
+      "name": "Vexa",
       "fighter_id": 4,
       "archetype": "Quick technical fighter",
       "max_health": 950,
@@ -332,7 +332,7 @@
     },
     {
       "id": "r01",
-      "name": "R-01",
+      "name": "Axiom",
       "fighter_id": 5,
       "archetype": "Armored machine",
       "max_health": 1100,
@@ -411,7 +411,7 @@
     },
     {
       "id": "blop",
-      "name": "Blop",
+      "name": "Bront",
       "fighter_id": 6,
       "archetype": "Heavyweight brawler",
       "max_health": 1150,
@@ -490,7 +490,7 @@
     },
     {
       "id": "shadow",
-      "name": "Shadow",
+      "name": "Nox",
       "fighter_id": 7,
       "archetype": "Shadow rushdown",
       "max_health": 920,
@@ -569,7 +569,7 @@
     },
     {
       "id": "skech",
-      "name": "Skech",
+      "name": "Cipher",
       "fighter_id": 8,
       "archetype": "Counter tactician",
       "max_health": 940,
@@ -648,7 +648,7 @@
     },
     {
       "id": "vera",
-      "name": "Vera",
+      "name": "Sable",
       "fighter_id": 9,
       "archetype": "Precision counter fighter",
       "max_health": 980,
@@ -727,7 +727,7 @@
     },
     {
       "id": "leya",
-      "name": "Leya",
+      "name": "Lynx",
       "fighter_id": 10,
       "archetype": "Tempo rushdown",
       "max_health": 930,
@@ -806,7 +806,7 @@
     },
     {
       "id": "marta",
-      "name": "Marta",
+      "name": "Rhea",
       "fighter_id": 11,
       "archetype": "Zone-control specialist",
       "max_health": 960,
@@ -885,7 +885,7 @@
     },
     {
       "id": "nika",
-      "name": "Nika",
+      "name": "Kestrel",
       "fighter_id": 12,
       "archetype": "Evasive striker",
       "max_health": 920,
@@ -964,7 +964,7 @@
     },
     {
       "id": "boris",
-      "name": "Boris",
+      "name": "Grom",
       "fighter_id": 13,
       "archetype": "Heavy tank",
       "max_health": 1200,
@@ -1043,7 +1043,7 @@
     },
     {
       "id": "max",
-      "name": "Max",
+      "name": "Jett",
       "fighter_id": 14,
       "archetype": "Showman brawler",
       "max_health": 1000,
@@ -1122,7 +1122,7 @@
     },
     {
       "id": "shcherbaty",
-      "name": "Shcherbaty",
+      "name": "Rask",
       "fighter_id": 15,
       "archetype": "Wild pressure fighter",
       "max_health": 1050,
