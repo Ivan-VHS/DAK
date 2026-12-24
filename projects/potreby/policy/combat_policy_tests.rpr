@@ -11,6 +11,7 @@ each fighter_id in ["ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "sk
 }
 assert(not combat["potreby_fighter_id_valid"]("unknown"), "unknown fighter is rejected")
 assert(combat["POTREBY_ROSTER_COUNT"] == 15, "canonical roster size is fifteen")
+assert(combat["POTREBY_REPLAY_VERSION"] == 2, "replay ruleset version is current")
 assert(combat["potreby_input_valid"](input_one, 81, "ivan"), "valid input command is accepted")
 assert(combat["potreby_input_stream_valid"]([input_one, input_two], 81, "ivan", 0, 0), "ordered input stream is accepted")
 assert(not combat["potreby_input_valid"](input_one, 82, "ivan"), "cross-world input is rejected")
