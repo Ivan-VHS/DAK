@@ -340,6 +340,34 @@ if(POTREBY_BUILD_NATIVE)
     set(CMAKE_CXX_EXTENSIONS OFF)
 endif()
 
+# Native IPv4 firewall policy and UDP socket enforcement path. The current
+# network driver inventory is discovery-only; this target does not imply a NIC.
+add_library(dak_kernel_net STATIC
+    kernel/net/netstack.c
+    kernel/net/udp_sockets.c
+    kernel/net/firewall.c
+    kernel/net/firewall_system.c
+    kernel/net/netstack.h
+    kernel/net/udp_sockets.h
+    kernel/net/firewall.h
+    kernel/net/firewall_system.h
+)
+target_include_directories(dak_kernel_net PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+)
+set_target_properties(dak_kernel_net PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_net PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_net PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 include(CTest)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
@@ -349,6 +377,17 @@ add_subdirectory(projects/potreby)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
+    target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
+    if(MSVC)
+        target_compile_options(dak_kernel_net_firewall_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_net_firewall_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Werror
+        )
+    endif()
+    add_test(NAME dak-kernel-net-firewall COMMAND dak_kernel_net_firewall_tests)
 
     add_executable(dak_product_identity_tests tests/test_product_identity.c)
     target_link_libraries(dak_product_identity_tests PRIVATE dak_product_identity)
