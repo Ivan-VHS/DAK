@@ -27,6 +27,12 @@ The build targets JDK 21 and uses no third-party Java runtime libraries in the s
 
 The CI Windows package job builds a portable app-image containing `BeelzebubAV.exe` (GUI) and `BAVCLI.exe` (console) with a bundled JRE. It executes `BAVCLI.exe --version`, `--help` and `--self-test` before creating the ZIP artifact. The output is a ZIP app-image; it is not an MSI installer.
 
+## Quiet-defense decision layer
+
+BAV remains the single unified antivirus application. The quiet-defense layer adds an explainable response decision without creating a second scanner or privileged Java daemon. Its Java decision mirror is exercised by the CLI scan report; the Reaper contract is at [DAK/security/bav_guard.rpr](../../DAK/security/bav_guard.rpr), with the full trust boundary documented in [BAV quiet-defense policy v1](../../docs/BAV_QUIET_DEFENSE_POLICY_V1.md).
+
+A complete scan with no local match is reported as `NO_LOCAL_MATCH`, never as an unconditional clean verdict. Incomplete coverage, heuristics and unsigned local indicators require review. EICAR is kept as a test signal. Quarantine readiness requires fresh confirmed evidence, an explicit operator request and approval, and a separately granted capability. The Java policy only reports readiness; it never moves or deletes a file. Kernel file interception and process-execution blocking remain unimplemented.
+
 ## Integrated components
 
 - **Quick File Scanner:** recursive on-demand scan with local SHA-256 list, EICAR test-string detection and conservative script heuristics. This local/unsigned profile may report no local matches, but it never claims vendor-grade `CLEAN` status.

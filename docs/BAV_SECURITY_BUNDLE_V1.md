@@ -2,7 +2,7 @@
 
 **Document ID:** DAK-BAV-SEC-001  
 **Version:** 1.0  
-**Status:** .bav declarative bundle contract specified; Java 21 user-space Quick and Advanced scanners implemented; detached Ed25519 SHA-256 feed verification implemented; .bav bundle activation verifier and privileged OS enforcement remain unimplemented  
+**Status:** .bav declarative bundle contract specified; Java 21 user-space Quick and Advanced scanners implemented; detached Ed25519 SHA-256 feed verification implemented; quiet-defense Java decision mirror and Reaper reference contract implemented; .bav bundle activation verifier and privileged OS enforcement remain unimplemented  
 **Scope:** Beelzebub AV (BAV) for DAK  
 **Canonical bundle extension:** .bav  
 **Machine-readable contract:** ../schemas/bav-security-bundle.v1.schema.json  
@@ -29,6 +29,7 @@ This document specifies the .bav package contract and service boundaries. It doe
 | BAV Swing workbench | implemented foundation | Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel; UI is not the security boundary |
 | Context classifier | implemented foundation | Bounded Java 21 whole-phrase classifier and packaged taxonomy; descriptive tags only, no malware verdict |
 | AppGuard / sandbox admission | specified | Reaper capability, trust, MAC and desktop/plugin admission policies; no privileged broker is wired |
+| Quiet-defense response policy | implemented reference decision layer | Java CLI report and DAK Reaper policy share stable decision codes; policy does not enforce kernel operations |
 | Behavioral host-risk engine | implemented advisory core | C11 bounded event/risk evaluator and Reaper predictive guard; live native sensors and enforcement remain gated |
 
 The canonical maturity vocabulary in the unified documentation standard applies. Schema validation proves structural validity only; it does not prove a signature, malware verdict or enforcement. The native C11 security core also exposes a default-deny FILE_QUARANTINE authorization predicate requiring verified malicious evidence and human approval; this predicate is not itself a privileged broker.
