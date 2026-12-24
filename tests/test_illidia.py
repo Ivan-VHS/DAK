@@ -97,9 +97,22 @@ class IllidiaTests(unittest.TestCase):
             calls.append((argv, kwargs))
             return FakeProcess()
 
+        def fake_bridge_plan(path, **kwargs):
+            selected = "wine" if kwargs.get("backend") == "auto" else kwargs.get("backend")
+            environment = {}
+            if selected == "wine" and kwargs.get("wine_prefix") is not None:
+                environment["WINEPREFIX"] = str(kwargs["wine_prefix"])
+            return {
+                "status": "ready",
+                "backend": selected,
+                "argv": ["/usr/bin/wine", str(path), *kwargs.get("arguments", [])],
+                "environment": environment,
+                "warnings": [],
+            }
+
         with patch("dak.illidia._host_os", return_value="linux"), patch(
             "dak.illidia._host_architecture", return_value="x86_64"
-        ), patch("dak.illidia.detect_runtimes", return_value=runtime_inventory):
+        ), patch("dak.illidia.build_bridge_launch_plan", side_effect=fake_bridge_plan):
             with self.assertRaisesRegex(illidia.IllidiaError, "explicit digest approval"):
                 illidia.launch_game("sample", library_path=self.library_path, popen=fake_popen)
             result = illidia.launch_game(
@@ -124,6 +137,22 @@ class IllidiaTests(unittest.TestCase):
                     "native-game", confirm_unverified=True,
                     library_path=self.library_path, popen=lambda *_a, **_kw: FakeProcess(),
                 )
+
+    def test_runtime_inventory_uses_duckbridge_without_starting_or_installing(self) -> None:
+        bridge_inventory = {
+            "runtimes": [{
+                "id": "wine", "label": "Wine", "available": True,
+                "command": ["/usr/bin/wine"], "formats": ["pe"], "note": "test runtime",
+            }],
+            "discovery_performed_network_access": False,
+            "runtime_processes_started": False,
+        }
+        with patch("dak.illidia.detect_bridge_runtimes", return_value=bridge_inventory):
+            inventory = illidia.detect_runtimes()
+        self.assertFalse(inventory["runtime_installation_performed"])
+        self.assertFalse(inventory["runtime_processes_started"])
+        self.assertFalse(inventory["discovery_performed_network_access"])
+        self.assertEqual(inventory["runtimes"][0]["command"], ["/usr/bin/wine"])
 
     def test_potreby_catalog_reports_needs_build_without_executing_source(self) -> None:
         (self.root / "projects" / "potreby").mkdir(parents=True)
