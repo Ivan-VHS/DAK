@@ -54,6 +54,14 @@ parsers and driver-package transaction policy.
 - The class catalogue reports a candidate protocol; it does not claim that a
   corresponding endpoint controller is started or operational.
 
+### Native network policy
+
+- `kernel/net/firewall.c` provides a fixed-capacity IPv4 policy table with explicit ingress/egress direction, remote IPv4, IP protocol and TCP/UDP destination-port matches.
+- `dak_net_firewall_filter_frame` parses and evaluates Ethernet/IPv4 frames; malformed, fragmented or unsupported frames return an invalid decision for the caller to drop.
+- `kernel/net/udp_sockets.c` evaluates an attached firewall before UDP transmit callbacks and before enqueueing received datagrams. A denied or invalid decision prevents that UDP operation.
+- The Stage 1 freestanding source graph compiles the parser, UDP table and firewall policy core; boot initializes a static policy table.
+- This does **not** establish an operational NIC driver or complete RX/TX path. TCP has a parser/evaluator but no wired TCP socket enforcement; IPv6, per-process network attribution and the BAV policy broker remain unimplemented.
+
 ### Driver selection, architecture and package recovery
 
 - Bounded, versioned C11 driver registry with specificity-based ID matching,
