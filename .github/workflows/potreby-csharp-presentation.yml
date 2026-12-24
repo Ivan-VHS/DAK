@@ -1,0 +1,41 @@
+name: Potreby C# presentation runtime
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "projects/potreby/csharp/**"
+      - ".github/workflows/potreby-csharp-presentation.yml"
+  pull_request:
+    paths:
+      - "projects/potreby/csharp/**"
+      - ".github/workflows/potreby-csharp-presentation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  managed-presentation:
+    name: .NET 10 / impact cue contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Verify and unpack managed source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/potreby-csharp-presentation-v1.tar.gz"
+          base64 --decode projects/potreby/csharp/potreby-csharp-presentation-v1.tar.gz.b64 > "$archive"
+          printf '%s  %s\n' 'f0dfd7a366b33d1ab5f9ae3ffef223b63a57d31f219f61e76c6978e9ae7aed2b' "$archive" | sha256sum --check
+          tar -xzf "$archive" -C projects/potreby/csharp
+      - name: Build managed presentation runtime
+        run: dotnet build projects/potreby/csharp/Potreby.Presentation.csproj --configuration Release
+      - name: Run contract smoke tests
+        run: dotnet run --project projects/potreby/csharp/tests/Potreby.Presentation.Tests.csproj --configuration Release
