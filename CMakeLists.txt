@@ -70,6 +70,20 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
+# Host-testable C11 policy core for bounded service recovery and crash-loop control.
+add_library(dak_service_recovery STATIC
+    foundation/service_recovery.c
+    foundation/service_recovery.h
+)
+target_include_directories(dak_service_recovery PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_service_recovery PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -511,6 +525,24 @@ if(BUILD_TESTING)
         target_compile_options(dak_event_journal_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+
+    add_executable(dak_service_recovery_tests tests/test_service_recovery.c)
+    target_link_libraries(dak_service_recovery_tests PRIVATE dak_service_recovery)
+    set_target_properties(dak_service_recovery_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_service_recovery_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_service_recovery_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_service_recovery_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_service_recovery_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-service-recovery-contracts COMMAND dak_service_recovery_tests)
 
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)

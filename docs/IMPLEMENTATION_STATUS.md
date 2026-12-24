@@ -1,5 +1,15 @@
 # DAK implementation status
 
+## DAK Service Recovery Guard v1 — 2026-12-22
+
+- [x] Added deterministic Reaper policy for capped exponential backoff, bounded retries, fixed-duration failure windows and explicit quarantine.
+- [x] Added a host-testable C11 counterpart and CTest regression target, including malformed-state and monotonic-time rejection.
+- [x] Added Reaper reference-runtime and VM workflow checks.
+- [ ] Integrate the C policy into the live DAK service supervisor and application lifecycle broker.
+- [ ] Qualify trusted timer delivery, durable recovery state, process-generation handling and reboot recovery.
+
+**Maturity:** source and regression coverage added in the feature branch; CI execution is pending. This is not yet a live native process supervisor.
+
 ## Kavun Visual Web Search v1 — 2026-12-07
 
 - [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.

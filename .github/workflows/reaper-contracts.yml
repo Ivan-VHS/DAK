@@ -52,6 +52,20 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/dabi64.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/services/ipc_contract.rpr"
+      - name: Check and execute DAK service recovery policy on both Reaper engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          policy="$GITHUB_WORKSPACE/Dak/policy/specs/services/supervisor.rpr"
+          tests="$GITHUB_WORKSPACE/Dak/tests/reaper/service_recovery_policy_tests.rpr"
+          python -m reaper --check "$policy"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee service-recovery-reference.txt
+          grep -qx "DAK_SERVICE_RECOVERY_POLICY_V1:PASS" service-recovery-reference.txt
+          python -m reaper --engine vm "$tests" | tee service-recovery-vm.txt
+          grep -qx "DAK_SERVICE_RECOVERY_POLICY_V1:PASS" service-recovery-vm.txt
+
       - name: Check Digital Necropolis Reaper source modules
         shell: bash
         run: |

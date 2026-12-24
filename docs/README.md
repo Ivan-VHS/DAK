@@ -82,6 +82,8 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## System services
 
+- [DAK Service Recovery Policy v1](DAK_SERVICE_RECOVERY_POLICY_V1.md) — bounded restart attempts, exponential backoff, rolling failure windows and explicit quarantine; native supervisor integration remains pending.
+
 - [AETHER-PULSE v1 — opt-in desktop/mobile performance coordination](AETHER_PULSE_ARCHITECTURE_V1.md) — explicit consent, local aggregate metrics, bounded profile recommendations and RMSP-based bilateral sync; architecture/policy only, no release binaries.
 - [DAK Mesh Sync Service — RMSP v1](DAK_MESH_SYNC_PROTOCOL_V1.md) — authenticated QUIC-based Desktop/Mobile session replication, causal metadata, durable delta delivery, Global Hive peer admission reuse, conflict policy and mobile offline behavior; specified-only.
 
