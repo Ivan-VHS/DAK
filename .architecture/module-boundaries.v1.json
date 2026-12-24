@@ -4,17 +4,17 @@
   "repository": "Ivan-VHS/DAK",
   "status": "target-contract",
   "authority": {
-    "os_policy": "Reaper",
-    "native_mechanisms": "Pytyliki",
+    "os_policy": "DAK",
+    "native_mechanisms": "DAK",
     "compatibility_sources": "bootstrap-only-until-parity",
-    "abi_owner": "versioned-contract"
+    "abi_owner": "DAK"
   },
   "dependency_direction": [
-    "contracts-and-schemas",
-    "reaper-policy",
-    "explicit-native-request",
-    "pytyliki-capability-gate",
-    "privileged-mechanism"
+    "versioned-contracts",
+    "reaper-language-toolchain-contracts",
+    "pytyliki-characterization-evidence",
+    "dak-system-policy",
+    "dak-capability-and-privileged-mechanisms"
   ],
   "layers": [
     {
@@ -22,7 +22,7 @@
       "current_paths": [
         "boot/"
       ],
-      "owner": "pytyliki-native-boundary",
+      "owner": "dak",
       "responsibility": "Firmware handoff, image construction and boot-stage transitions.",
       "status": "existing-boundary",
       "may_depend_on": [
@@ -32,7 +32,8 @@
         "desktop",
         "host-compatibility",
         "python-runtime"
-      ]
+      ],
+      "legacy_owner": "pytyliki-native-boundary"
     },
     {
       "id": "native-kernel",
@@ -40,7 +41,7 @@
         "kernel/",
         "foundation/"
       ],
-      "owner": "pytyliki",
+      "owner": "dak",
       "responsibility": "Privileged and hardware-facing mechanisms; current native sources remain bootstrap compatibility until replacement parity.",
       "status": "migration-boundary",
       "may_depend_on": [
@@ -50,7 +51,8 @@
         "reaper-policy",
         "desktop",
         "host-compatibility"
-      ]
+      ],
+      "legacy_owner": "pytyliki"
     },
     {
       "id": "system-policy",
@@ -64,7 +66,7 @@
         "DAK/system/",
         "DAK/gaming/"
       ],
-      "owner": "reaper",
+      "owner": "dak",
       "responsibility": "Policy, admission, service orchestration and declarative OS behavior.",
       "status": "mixed-legacy-root",
       "may_depend_on": [
@@ -74,7 +76,8 @@
       "must_not_depend_on": [
         "native-implementation-details",
         "host-compatibility"
-      ]
+      ],
+      "legacy_owner": "reaper"
     },
     {
       "id": "desktop-applications",
@@ -85,7 +88,7 @@
         "portal/",
         "DAK/ui/"
       ],
-      "owner": "reaper-and-host-adapters",
+      "owner": "dak",
       "responsibility": "Application behavior, desktop policy, session contracts and host UI adapters.",
       "status": "existing-mixed-boundary",
       "may_depend_on": [
@@ -94,7 +97,8 @@
       ],
       "must_not_depend_on": [
         "kernel-implementation-details"
-      ]
+      ],
+      "legacy_owner": "reaper-and-host-adapters"
     },
     {
       "id": "compatibility",
@@ -107,7 +111,7 @@
         "dak/component_fabric/",
         "src/component_fabric.c"
       ],
-      "owner": "bootstrap-and-host-tooling",
+      "owner": "dak",
       "responsibility": "Read-only inspection, component discovery and dependency planning, migration support and compatibility entry points.",
       "status": "temporary",
       "may_depend_on": [
@@ -116,7 +120,8 @@
       "must_not_depend_on": [
         "canonical-policy-ownership",
         "privileged-mutation"
-      ]
+      ],
+      "legacy_owner": "bootstrap-and-host-tooling"
     },
     {
       "id": "contract-evidence",
