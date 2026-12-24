@@ -13,6 +13,7 @@
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
+#include "../net/firewall_system.h"
 #include "../../foundation/rule_epoch.h"
 #include "../../foundation/predictive_guard.h"
 
@@ -730,6 +731,10 @@ void _start(void) {
         boot_failure("could not initialize boot capability ledger and audit journal");
     }
     serial_write("security=capability-ledger-v1 audit=bounded-memory-journal\n");
+    if (dak_net_firewall_system_init() != DAK_NET_FIREWALL_OK) {
+        boot_failure("could not initialize native network firewall policy core");
+    }
+    serial_write("network_firewall=ipv4-policy-core ready nic_datapath=not-bound\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
