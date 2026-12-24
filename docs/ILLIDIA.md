@@ -6,12 +6,12 @@ Illidia is the local game catalogue and explicit process-launch entry point for 
 
 | File | Host | Launch path |
 |---|---|---|
-| Linux ELF32/ELF64 | Linux, matching CPU architecture | Direct native process |
+| Linux ELF32/ELF64 | Linux, matching CPU architecture | Direct native process; otherwise supported Box64/QEMU user-mode translation when its target libraries and ABI are present |
 | Windows PE32/PE32+ | Windows, matching CPU architecture (x86 on x86-64 is allowed) | Native Windows process |
 | Windows PE32/PE32+ | Linux x86-64 | Installed Proton or Wine; optionally a named existing Bottles or CrossOver bottle |
 | Other host/architecture combinations | Any | Rejected with a diagnostic; no unqualified translation is attempted |
 
-Illidia reads the PE/ELF headers before registration. It does not infer that a file is safe or compatible merely because its header parses. ELF files must have execute permission. Illidia never changes file permissions for the user.
+Illidia reads the PE/ELF headers before registration. It does not infer that a file is safe or compatible merely because its header parses. ELF files must have execute permission. Illidia never changes file permissions for the user. The shared DuckBridge planner may select Box64 or QEMU user mode for a supported non-native ELF architecture; this is CPU/ABI translation only and does not supply a target sysroot or libraries.
 
 On Linux, runtime discovery is local and read-only. Automatic PE selection prefers Proton, then Wine. Bottles and CrossOver require an explicit existing bottle name. Illidia does not download, install, update or initialize a system runtime. Proton and Wine receive a per-game compatibility-data directory under the Illidia data root. Bottles and CrossOver manage their own named environments.
 
