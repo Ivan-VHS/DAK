@@ -70,21 +70,21 @@ public final class Main {
 
     private static String json(ScanResult r) {
         QuietDefensePolicy.Decision policy = policyDecision(r);
-        StringBuilder out = new StringBuilder("{\\"schema\\":\\"beelzebub.scan-report.v1\\",\\"target\\":\\"")
-                .append(escape(r.target().toString())).append("\\",\\"files_scanned\\":").append(r.filesScanned())
-                .append(",\\"bytes_scanned\\":").append(r.bytesScanned()).append(",\\"skipped\\":").append(r.skipped())
-                .append(",\\"failures\\":").append(r.failures()).append(",\\"cancelled\\":").append(r.cancelled())
-                .append(",\\"coverage_complete\\":").append(coverageComplete(r))
-                .append(",\\"policy_action\\":\\"").append(policy.action().name()).append('\\"')
-                .append(",\\"policy_code\\":\\"").append(policy.code()).append('\\"')
-                .append(",\\"policy_reason\\":\\"").append(escape(policy.reason())).append('\\"')
-                .append(",\\"active_kernel_enforcement\\":false")
-                .append(",\\"duration_ms\\":").append(r.duration().toMillis()).append(",\\"findings\\":[");
+        StringBuilder out = new StringBuilder("{\"schema\":\"beelzebub.scan-report.v1\",\"target\":\"")
+                .append(escape(r.target().toString())).append("\",\"files_scanned\":").append(r.filesScanned())
+                .append(",\"bytes_scanned\":").append(r.bytesScanned()).append(",\"skipped\":").append(r.skipped())
+                .append(",\"failures\":").append(r.failures()).append(",\"cancelled\":").append(r.cancelled())
+                .append(",\"coverage_complete\":").append(coverageComplete(r))
+                .append(",\"policy_action\":\"").append(policy.action().name()).append('"')
+                .append(",\"policy_code\":\"").append(policy.code()).append('"')
+                .append(",\"policy_reason\":\"").append(escape(policy.reason())).append('"')
+                .append(",\"active_kernel_enforcement\":false")
+                .append(",\"duration_ms\":").append(r.duration().toMillis()).append(",\"findings\":[");
         for (int i=0;i<r.findings().size();i++) {
             var f=r.findings().get(i); if(i>0) out.append(',');
-            out.append("{\\"path\\":\\"").append(escape(f.path().toString())).append("\\",\\"sha256\\":\\"").append(f.sha256())
-                    .append("\\",\\"name\\":\\"").append(escape(f.name())).append("\\",\\"severity\\":\\"").append(f.severity())
-                    .append("\\",\\"reason\\":\\"").append(escape(f.reason())).append("\\",\\"size\\":").append(f.size()).append('}');
+            out.append("{\"path\":\"").append(escape(f.path().toString())).append("\",\"sha256\":\"").append(f.sha256())
+                    .append("\",\"name\":\"").append(escape(f.name())).append("\",\"severity\":\"").append(f.severity())
+                    .append("\",\"reason\":\"").append(escape(f.reason())).append("\",\"size\":").append(f.size()).append('}');
         }
         return out.append("]}").toString();
     }
