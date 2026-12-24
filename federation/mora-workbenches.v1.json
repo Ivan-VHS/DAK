@@ -5,7 +5,8 @@
     "browser_launch": "panel-only",
     "external_process_launch": false,
     "auto_execute": false,
-    "source_root": "projects"
+    "source_root": "projects",
+    "host_launcher": "Illidia"
   },
   "workbenches": [
     {
@@ -61,15 +62,18 @@
       "name": "Potreby",
       "project": "potreby",
       "path": "projects/potreby",
-      "entrypoint": "release/bin/potreby",
+      "entrypoint": "build/potreby/projects/potreby/potreby_native",
       "license": "NOASSERTION",
-      "runtime_boundary": "Native C++20/X11 tactical fighting-game prototype. Complete text-source bundle is committed at projects/potreby/source-package-v0.3.0.tar.xz. Reaper 60 Hz combat source is included but its runtime tests are not yet executed and the simulation is not connected to native renderer/input.",
-      "build": "tar -xJf projects/potreby/source-package-v0.3.0.tar.xz -C projects/potreby && cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON && cmake --build build/potreby --parallel",
-      "test": "ctest --test-dir build/potreby --output-on-failure",
-      "documentation": "projects/potreby/README.md",
+      "runtime_boundary": "native unprivileged user-space app; explicit launch is delegated to Illidia",
+      "build": "cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON && cmake --build build/potreby --target potreby_native --parallel 2",
+      "test": "ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core|potreby-native-smoke'",
+      "documentation": "docs/POTREBY_DAK_INTEGRATION_V1.md",
       "domain": "fighting-game",
       "category": "Games",
-      "source_bundle": "projects/potreby/source-package-v0.3.0.tar.xz"
+      "source_bundle": "projects/potreby/source-package-v0.3.0.tar.xz",
+      "illidia_entry": "apps/potreby/illidia-entry.v1.json",
+      "launch_authority": "Illidia",
+      "source_reference": "federation/potreby-source.v1.json"
     }
   ]
 }
