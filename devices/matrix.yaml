@@ -1,0 +1,68 @@
+{
+  "$schema": "./matrix.schema.json",
+  "schema_version": "1.0.0",
+  "product": "DAK ANTHEM",
+  "policy": {
+    "universal_compatibility": false,
+    "allow_unlisted_devices": false,
+    "release_requires_flashable_profile": true,
+    "unsigned_artifacts_are_non_flashable": true,
+    "matrix_encoding": "json-compatible-yaml-1.2"
+  },
+  "targets": [
+    {
+      "id": "android-reference-device-pending",
+      "enabled": false,
+      "support_status": "blocked",
+      "device": {
+        "manufacturer": null,
+        "model": null,
+        "codename": null,
+        "soc": null,
+        "board_revision": null,
+        "architecture": "aarch64"
+      },
+      "boot": {
+        "boot_chain": "unqualified",
+        "unlock_method": "unqualified",
+        "signing_policy": "unselected",
+        "key_reference": null,
+        "avb_required": true,
+        "rollback_protection_required": true,
+        "rollback_index": null
+      },
+      "partition_layout": {
+        "source": null,
+        "table": null,
+        "total_size_bytes": null,
+        "alignment_bytes": 4096,
+        "entries": []
+      },
+      "required_blobs": [],
+      "manifest_files": [],
+      "image_formats": [],
+      "flash_prerequisites": {
+        "installable": false,
+        "method": "not-selected",
+        "bootloader_unlock_approved": false,
+        "data_backup_verified": false,
+        "partition_map_verified": false,
+        "avb_rollback_compatible": false,
+        "recovery_path_tested": false,
+        "operator_ack_required": true
+      },
+      "build": {
+        "entrypoint": null,
+        "entrypoint_type": null,
+        "output_directory": "out/os-images/android-reference-device-pending",
+        "expected_outputs": []
+      },
+      "blockers": [
+        "An exact supported phone model, codename, SoC and board revision have not been selected.",
+        "No device-specific boot chain, partition map, kernel/device tree or vendor firmware bundle is qualified.",
+        "No device-specific AVB signing and anti-rollback configuration is available.",
+        "No tested device recovery path or authorized installation method is recorded."
+      ]
+    }
+  ]
+}
