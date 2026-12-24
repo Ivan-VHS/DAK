@@ -1,5 +1,5 @@
 # Runnable Potreby eight-cell BO3 example. Run with --steps 8000000.
-import "projects/potreby/policy/match_cycle_v1.rpr" as cycle
+import "match_cycle_v1.rpr" as cycle
 
 make ivan_plan := [0, 0, 1, 0, 2, 0, 1, 2]
 make mora_plan := [1, 0, 2, 1, 0, 2, 0, 1]
