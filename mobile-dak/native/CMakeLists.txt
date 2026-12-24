@@ -82,21 +82,6 @@ foreach(_ventu_target IN ITEMS
     endif()
 endforeach()
 
-set(MEMENTO_RIFT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/memento-rift")
-add_library(dak_memento_rift STATIC
-    "${MEMENTO_RIFT_DIR}/src/rift.c"
-    "${MEMENTO_RIFT_DIR}/src/capsule.c"
-    "${MEMENTO_RIFT_DIR}/include/memento/rift.h"
-)
-target_include_directories(dak_memento_rift PUBLIC "${MEMENTO_RIFT_DIR}/include")
-set_target_properties(dak_memento_rift PROPERTIES POSITION_INDEPENDENT_CODE ON)
-if(NOT MSVC)
-    target_compile_options(dak_memento_rift PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    target_link_libraries(dak_memento_rift PUBLIC m)
-else()
-    target_compile_options(dak_memento_rift PRIVATE /W4 /sdl)
-endif()
-
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
     src/repository_adapters.c
