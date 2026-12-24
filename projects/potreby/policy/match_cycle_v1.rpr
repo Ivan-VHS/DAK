@@ -121,7 +121,7 @@ export craft potreby_match_apply_contact(fighter, damage_received, own_clean_hit
     vary blocks := fighter[8]
     vary last_attack_cell := fighter[9]
     vary last_hit_tick := fighter[10]
-    make next_hp := fighter[3] - damage_received
+    vary next_hp := fighter[3] - damage_received
     when next_hp < 0 { change next_hp := 0 }
 
     when current_streak > 0 and tick - last_hit_tick > POTREBY_MATCH_COMBO_TIMEOUT_FRAMES {
@@ -162,8 +162,8 @@ export craft potreby_match_apply_contact(fighter, damage_received, own_clean_hit
 export craft potreby_match_separate_after_contact(fighter_one, fighter_two, pushback, arena_width) {
     when pushback <= 0 { yield [fighter_one, fighter_two] }
     make half_push := pushback // 2
-    make one_x := fighter_one[0]
-    make two_x := fighter_two[0]
+    vary one_x := fighter_one[0]
+    vary two_x := fighter_two[0]
     when one_x <= two_x {
         change one_x := potreby_match_clamp(one_x - half_push, 60, arena_width - 60)
         change two_x := potreby_match_clamp(two_x + half_push, 60, arena_width - 60)
@@ -240,10 +240,10 @@ export craft potreby_match_cycle_step(fighter_one, fighter_two, plan_one, plan_t
     }
     when blocked_two { change damage_to_two := 3 }
 
-    make next_one := potreby_match_apply_contact(
+    vary next_one := potreby_match_apply_contact(
         moved_one, damage_to_one, clean_hit_one, blocked_one, attempt_one, slot_token, tick
     )
-    make next_two := potreby_match_apply_contact(
+    vary next_two := potreby_match_apply_contact(
         moved_two, damage_to_two, clean_hit_two, blocked_two, attempt_two, slot_token, tick
     )
 
