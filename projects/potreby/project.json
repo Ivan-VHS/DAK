@@ -54,8 +54,7 @@
     "dependencies": [
       "Qt6 Widgets",
       "dak_potreby_combat",
-      "dak_potreby_hyr_engine",
-      null
+      "dak_potreby_hyr_engine"
     ],
     "cpu_toggle": "C",
     "smoke_test": "potreby-native-smoke",
