@@ -4,21 +4,21 @@
 
 | Slot | Fighter | Audio assignment |
 |---:|---|---|
-| 01 | Ivan | `potreby.audio.ivan` |
-| 02 | Mora | `potreby.audio.mora` |
-| 03 | Kurt | `potreby.audio.kurt` |
-| 04 | Vita | `potreby.audio.vita` |
-| 05 | R-01 | `potreby.audio.r01` |
-| 06 | Blop | `potreby.audio.blop` |
-| 07 | Shadow | `potreby.audio.shadow` |
-| 08 | Skech | `potreby.audio.skech` |
-| 09 | Vera | `potreby.audio.vera` |
-| 10 | Leya | `potreby.audio.leya` |
-| 11 | Marta | `potreby.audio.marta` |
-| 12 | Nika | `potreby.audio.nika` |
-| 13 | Boris | `potreby.audio.boris` |
-| 14 | Max | `potreby.audio.max` |
-| 15 | Shcherbaty (Щербатый) | `potreby.audio.shcherbaty` |
+| 01 | Kade | `potreby.audio.ivan` |
+| 02 | Nyra | `potreby.audio.mora` |
+| 03 | Blaise | `potreby.audio.kurt` |
+| 04 | Vexa | `potreby.audio.vita` |
+| 05 | Axiom | `potreby.audio.r01` |
+| 06 | Bront | `potreby.audio.blop` |
+| 07 | Nox | `potreby.audio.shadow` |
+| 08 | Cipher | `potreby.audio.skech` |
+| 09 | Sable | `potreby.audio.vera` |
+| 10 | Lynx | `potreby.audio.leya` |
+| 11 | Rhea | `potreby.audio.marta` |
+| 12 | Kestrel | `potreby.audio.nika` |
+| 13 | Grom | `potreby.audio.boris` |
+| 14 | Jett | `potreby.audio.max` |
+| 15 | Rask | `potreby.audio.shcherbaty` |
 
 The first 14 identities match the saved Potreby art index. Shcherbaty is the fifteenth portrait visible in the 15-fighter select poster and is now explicitly assigned slot 15. No unnamed portraits are promoted into the roster.
 
