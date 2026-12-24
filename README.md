@@ -1,5 +1,17 @@
 # DAK
 
+## Repository map
+
+> One-screen navigation by functional area. Paths are unchanged; this map groups the existing tree.
+
+- **Boot and kernel:** [boot/](boot/) · [dakboot/](dakboot/) · [duckboot/](duckboot/) · [kernel/](kernel/) · [rootfs/](rootfs/) · [systemd/](systemd/) · [runtime/](runtime/) · [services/](services/)
+- **Native platform:** [native/](native/) · [src/](src/) · [include/](include/) · [foundation/](foundation/) · [dak/](dak/) · [dakos/](dakos/) · [DAK/](DAK/) · [bindings/](bindings/) · [virtualization/](virtualization/)
+- **Desktop and apps:** [applications/](applications/) · [apps/](apps/) · [desktop/](desktop/) · [desktop-native/](desktop-native/) · [mobile/](mobile/) · [mobile-dak/](mobile-dak/) · [mobile-os/](mobile-os/) · [mora/](mora/) · [workbench/](workbench/) · [projects/](projects/)
+- **Contracts and tests:** [contracts/](contracts/) · [schemas/](schemas/) · [manifests/](manifests/) · [policy/](policy/) · [spec/](spec/) · [tests/](tests/) · [examples/](examples/)
+- **Docs and product assets:** [docs/](docs/) · [assets/](assets/) · [design-system/](design-system/) · [catalogs/](catalogs/) · [site/](site/)
+- **Build and operations:** [.github/](.github/) · [scripts/](scripts/) · [tools/](tools/) · [ops/](ops/) · [packaging/](packaging/) · [distribution/](distribution/)
+- **Evidence and governance:** [audit/](audit/) · [evidence/](evidence/) · [governance/](governance/) · [.architecture/](.architecture/) · [.vhs/](.vhs/) · [security/](security/)
+- **Root:** [CMakeLists.txt](CMakeLists.txt) · [CMakePresets.json](CMakePresets.json) · [package.json](package.json) · [Makefile](Makefile) · [README.md](README.md)
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
@@ -126,21 +138,6 @@ The Qt desktop is a host application and is built separately from the kernel. Co
 The early boot path validates boot information, initializes early structures, performs the currently implemented memory work, emits diagnostics and stops. It does not yet provide a complete user-space session.
 
 Do not treat process isolation, a complete scheduler, syscall execution, full virtual-memory and page-table lifecycle, VFS and filesystem drivers, device enumeration, native networking, general driver loading or a complete graphics stack as completed kernel capabilities unless implementation status and tests explicitly say so.
-
-## Repository map
-
-| Path | Responsibility |
-|---|---|
-| projects/duckid/ | Separate DuckID identity authority, app registry, OIDC federation, OS-backed credential vault and Git helper |
-| native/services/ | DAK user-space services, including the separate DuckID integration bridge |
-| kernel/ | Early kernel source and boot path |
-| foundation/ | Boot metadata and low-level contracts |
-| native/ | Native kernel, initramfs, platform services and utilities |
-| desktop/ | Browser reference desktop |
-| desktop-native/ | Host-native Qt desktop |
-| mobile-dak/ | Mobile PWA and integration scaffolding |
-| projects/ | Integrated project sources |
-| docs/ | Architecture, implementation status and release records |
 
 ## Engineering documentation
 
