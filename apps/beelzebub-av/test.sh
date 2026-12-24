@@ -67,5 +67,6 @@ fi
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.BytePatternSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.PeInspectorSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.QuarantineSelfTest
+java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.ScannerEngineBudgetSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.context.ContextClassifierSelfTest "$APP_ROOT/src/main/resources/defense-context.v1.tsv"
 cmp "$REPO_ROOT/security/defense-context.v1.tsv" "$APP_ROOT/src/main/resources/defense-context.v1.tsv"

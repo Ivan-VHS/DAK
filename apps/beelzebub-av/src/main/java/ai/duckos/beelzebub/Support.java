@@ -116,9 +116,17 @@ final class SignatureCatalog {
 }
 
 record ScanResult(Path target, long filesScanned, long bytesScanned, long skipped, long failures,
-                  boolean cancelled, Duration duration, List<Finding> findings) {
+                  boolean cancelled, Duration duration, List<Finding> findings,
+                  boolean timedOut, boolean budgetExceeded) {
     record Finding(Path path, String sha256, String name, String severity, String reason, long size) {}
+    ScanResult(Path target, long filesScanned, long bytesScanned, long skipped, long failures,
+               boolean cancelled, Duration duration, List<Finding> findings) {
+        this(target, filesScanned, bytesScanned, skipped, failures, cancelled, duration, findings, false, false);
+    }
     long threatsFound() { return findings.size(); }
+    boolean coverageComplete() {
+        return !cancelled && !timedOut && !budgetExceeded && skipped == 0L && failures == 0L;
+    }
 }
 
 final class QuarantineService {

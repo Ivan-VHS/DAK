@@ -13,6 +13,7 @@ public final class Main {
             ScanResult result = new ScannerEngine(new SignatureCatalog()).scan(Path.of(args[1]), new AtomicBoolean(), null);
             System.out.println(json(result));
             if (result.threatsFound() > 0) System.exit(1);
+            if (!result.coverageComplete()) System.exit(2);
             return;
         }
         BeelzebubAV.open();
@@ -42,6 +43,9 @@ public final class Main {
                 .append(escape(r.target().toString())).append("\",\"files_scanned\":").append(r.filesScanned())
                 .append(",\"bytes_scanned\":").append(r.bytesScanned()).append(",\"skipped\":").append(r.skipped())
                 .append(",\"failures\":").append(r.failures()).append(",\"cancelled\":").append(r.cancelled())
+                .append(",\"timed_out\":").append(r.timedOut())
+                .append(",\"budget_exceeded\":").append(r.budgetExceeded())
+                .append(",\"coverage_complete\":").append(r.coverageComplete())
                 .append(",\"duration_ms\":").append(r.duration().toMillis()).append(",\"findings\":[");
         for (int i=0;i<r.findings().size();i++) {
             var f=r.findings().get(i); if(i>0) out.append(',');
