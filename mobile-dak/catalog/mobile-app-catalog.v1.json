@@ -636,6 +636,33 @@
         "Catalogue entry makes this app discoverable; it does not imply a complete native mobile implementation.",
         "Sensor, network, file, process and privileged behavior requires a separately tested native capability."
       ]
+    },
+    {
+      "id": "porog-school",
+      "name": "Порог",
+      "category": "creative-learning",
+      "domain": "creative-learning",
+      "maturity": "integrated_browser_mobile_web_app",
+      "summary": "Школа графического мышления, авторской иллюстрации и концепт-арта: 12 модулей, художественная галерея, методика и локальный прогресс.",
+      "source": {
+        "repository": "Ivan-VHS/DAK",
+        "path": "mobile-dak/apps/porog",
+        "url": "https://github.com/Ivan-VHS/DAK/blob/feat/porog-school-app/mobile-dak/apps/porog/index.html"
+      },
+      "mobileStatus": "browser-pwa",
+      "mobileStatusLabel": "DAK ANTHEM · ВСТРОЕННОЕ ПРИЛОЖЕНИЕ",
+      "mobileFeatures": [
+        "Автономная адаптивная HTML-среда обучения для мыши и сенсорного экрана.",
+        "12 модулей с заданиями, результатами и критериями приёмки.",
+        "Галерея из четырёх встроенных векторных художественных исследований: натюрморт, портрет, архитектура и материалы.",
+        "Методика из шести этапов и оценочная рубрика на 100 баллов.",
+        "Локальный прогресс прохождения 12 модулей на текущем устройстве."
+      ],
+      "limitations": [
+        "Приложение работает как изолированная browser/PWA-поверхность; нативный процесс и привилегии ядра не заявляются.",
+        "Прогресс остаётся в localStorage этого устройства и не синхронизируется между устройствами.",
+        "Для открытия нужен современный браузер с поддержкой iframe, диалоговых окон и localStorage."
+      ]
     }
   ],
   "repositoryWorkbenches": [
