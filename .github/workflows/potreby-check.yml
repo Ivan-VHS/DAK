@@ -70,6 +70,17 @@ jobs:
             potreby-package
       - name: Test
         run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core'
+      - name: Validate Reaper combat and composite input policies
+        run: |
+          set -euo pipefail
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy.rpr
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/combat_policy_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/combat_policy_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper --module-graph projects/potreby/policy/composite_input_buffer_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/input_buffer.neka.rpr
+          PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/composite_input_buffer_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/composite_input_buffer_tests.rpr
       - name: Whitespace check
         run: git diff --check
       - name: Materialize editable source snapshot
