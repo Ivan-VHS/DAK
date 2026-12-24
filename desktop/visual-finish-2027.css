@@ -1,0 +1,707 @@
+/* Duck / Mora — unified 2027 surface finish.
+   Scope: browser-native Duck desktop shell. Presentation only; no behavior or capability changes.
+   Design rule: matte black/white structure, signal-yellow action accent, restrained semantic status colors. */
+
+  #shell {
+    --duck-canvas: #08090B;
+    --duck-page: #0D0F12;
+    --duck-surface: #12151A;
+    --duck-raised: #191D23;
+    --duck-raised-2: #222730;
+    --duck-ink: #F6F7F4;
+    --duck-secondary: #D2D5D9;
+    --duck-muted: #A5ABB4;
+    --duck-quiet: #7F8792;
+    --duck-edge: rgba(255,255,255,.105);
+    --duck-edge-strong: rgba(255,255,255,.17);
+    --duck-accent: #FFE600;
+    --duck-accent-soft: rgba(255,230,0,.105);
+    --duck-accent-edge: rgba(255,230,0,.34);
+    --duck-on-accent: #11120A;
+    --duck-success: #78C69B;
+    --duck-warning: #F0C65A;
+    --duck-danger: #E37C78;
+    --duck-info: #9CBAD4;
+    --duck-radius-window: 22px;
+    --duck-radius-panel: 16px;
+    --duck-radius-card: 13px;
+    --duck-radius-control: 10px;
+    --duck-motion-fast: 120ms;
+    --duck-motion-ui: 170ms;
+    --duck-shadow-window: 0 30px 90px rgba(0,0,0,.48);
+    --duck-shadow-panel: 0 14px 36px rgba(0,0,0,.23);
+    --duck-inset: inset 0 1px 0 rgba(255,255,255,.045);
+    color-scheme: dark;
+    color: var(--duck-ink);
+    font-family: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -.012em;
+    background: var(--duck-canvas);
+    border-color: var(--duck-edge);
+    border-radius: var(--duck-radius-window);
+    box-shadow: var(--duck-shadow-window);
+  }
+
+  #shell[data-theme="light"] {
+    --duck-canvas: #EAECEB;
+    --duck-page: #F3F4F1;
+    --duck-surface: #FBFCF9;
+    --duck-raised: #FFFFFF;
+    --duck-raised-2: #E9ECE8;
+    --duck-ink: #151719;
+    --duck-secondary: #41464B;
+    --duck-muted: #626A70;
+    --duck-quiet: #737B81;
+    --duck-edge: rgba(15,18,20,.12);
+    --duck-edge-strong: rgba(15,18,20,.2);
+    --duck-accent: #B99200;
+    --duck-accent-soft: rgba(185,146,0,.12);
+    --duck-accent-edge: rgba(155,119,0,.36);
+    --duck-on-accent: #11120A;
+    --duck-success: #24764B;
+    --duck-warning: #805D00;
+    --duck-danger: #A43E3B;
+    --duck-info: #315F83;
+    --duck-shadow-window: 0 24px 72px rgba(25,30,32,.14);
+    --duck-shadow-panel: 0 10px 28px rgba(25,30,32,.08);
+    --duck-inset: inset 0 1px 0 rgba(255,255,255,.85);
+    color-scheme: light;
+  }
+
+  #shell *,
+  #shell *::before,
+  #shell *::after { box-sizing: border-box; }
+
+  #shell .topbar {
+    min-height: 64px;
+    padding-inline: 22px;
+    border-bottom: 1px solid var(--duck-edge);
+    background: var(--duck-surface);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  #shell .brand {
+    gap: 10px;
+    color: var(--duck-ink);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.045em;
+  }
+
+  #shell .brand-mark {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--duck-accent-edge);
+    border-radius: 11px;
+    background: var(--duck-raised);
+    box-shadow: var(--duck-inset);
+  }
+
+  #shell .brand-channel {
+    padding: 5px 8px;
+    border: 1px solid var(--duck-edge);
+    border-radius: 7px;
+    background: var(--duck-raised);
+    color: var(--duck-muted);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .15em;
+  }
+
+  #shell .top-context,
+  #shell .top-context strong { color: var(--duck-secondary); }
+
+  #shell .context-dot,
+  #shell .online-indicator,
+  #shell .status-dot {
+    box-shadow: none;
+  }
+
+  #shell .context-dot { background: var(--duck-accent); }
+
+  #shell .sidebar {
+    border-right: 1px solid var(--duck-edge);
+    background: var(--duck-page);
+    box-shadow: none;
+  }
+
+  #shell .sidebar-heading,
+  #shell .sidebar-heading-spaced {
+    padding-inline: 11px;
+    color: var(--duck-quiet);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .16em;
+  }
+
+  #shell .nav-item,
+  #shell .project-item {
+    min-height: 42px;
+    margin: 2px 7px;
+    padding: 8px 11px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--duck-secondary);
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    transition: color var(--duck-motion-fast) ease, background var(--duck-motion-fast) ease,
+      border-color var(--duck-motion-fast) ease;
+  }
+
+  #shell .nav-item:hover,
+  #shell .project-item:hover {
+    color: var(--duck-ink);
+    border-color: var(--duck-edge);
+    background: var(--duck-raised);
+    box-shadow: none;
+    transform: none;
+  }
+
+  #shell .nav-item.active,
+  #shell .project-item.active {
+    color: var(--duck-ink);
+    border-color: var(--duck-accent-edge);
+    background: var(--duck-accent-soft);
+    box-shadow: inset 3px 0 var(--duck-accent);
+  }
+
+  #shell .nav-icon,
+  #shell .project-glyph { filter: none; }
+
+  #shell .workspace {
+    min-width: 0;
+    color: var(--duck-ink);
+    background: var(--duck-canvas);
+  }
+
+  #shell .section-heading { margin-bottom: 18px; }
+
+  #shell .section-heading h1,
+  #shell .section-heading h2,
+  #shell .section-heading h3 {
+    color: var(--duck-ink);
+    font-weight: 760;
+    letter-spacing: -.045em;
+    line-height: 1.14;
+  }
+
+  #shell .eyebrow,
+  #shell .section-kicker,
+  #shell .panel-heading small,
+  #shell .mora-kicker {
+    color: var(--duck-accent);
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+
+  #shell .surface,
+  #shell .metric-card,
+  #shell .quick-control,
+  #shell .files-panel,
+  #shell .network-panel,
+  #shell .file-workbench,
+  #shell .quick-panel,
+  #shell .notifications-panel,
+  #shell .app-dialog,
+  #shell .command-dialog,
+  #shell .mora-system-app-card,
+  #shell .mora-cloud-card,
+  #shell .mora-workspace-card,
+  #shell .mora-system-metric,
+  #shell .mora-catalog-panel,
+  #shell .mora-detail-dialog,
+  #shell .mora-setting-row,
+  #shell .mora-terminal {
+    min-width: 0;
+    border: 1px solid var(--duck-edge);
+    border-radius: var(--duck-radius-panel);
+    color: var(--duck-ink);
+    background: var(--duck-surface);
+    box-shadow: var(--duck-shadow-panel), var(--duck-inset);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  #shell .metric-card,
+  #shell .mora-system-metric { border-radius: var(--duck-radius-card); }
+
+  #shell .metric-number,
+  #shell .metric-card strong,
+  #shell .mora-system-metric strong,
+  #shell .file-size,
+  #shell .network-values,
+  #shell .mora-catalog-counts {
+    font-variant-numeric: tabular-nums;
+  }
+
+  #shell .panel-heading,
+  #shell .mora-system-toolbar,
+  #shell .mora-catalog-head {
+    color: var(--duck-ink);
+  }
+
+  #shell .panel-heading h2,
+  #shell .mora-system-toolbar h2,
+  #shell .mora-catalog-head h2 {
+    color: var(--duck-ink);
+    letter-spacing: -.035em;
+  }
+
+  #shell .panel-heading p,
+  #shell .panel-footnote,
+  #shell .mora-system-app-copy p,
+  #shell .mora-system-toolbar p,
+  #shell .mora-detail-body,
+  #shell .file-meta,
+  #shell .file-size,
+  #shell .network-footer,
+  #shell .mora-catalog-copy,
+  #shell .mora-system-footer-note {
+    color: var(--duck-muted);
+  }
+
+  #shell .quick-controls { gap: 10px; }
+
+  #shell .quick-control {
+    min-height: 104px;
+    padding: 15px;
+    border-radius: var(--duck-radius-card);
+    transition: border-color var(--duck-motion-ui) ease, background var(--duck-motion-ui) ease,
+      transform var(--duck-motion-ui) ease;
+  }
+
+  #shell .quick-control:hover,
+  #shell .mora-system-app-card:hover,
+  #shell .mora-workspace-card:hover {
+    border-color: var(--duck-accent-edge);
+    background: var(--duck-raised);
+    transform: translateY(-1px);
+  }
+
+  #shell .quick-symbol,
+  #shell .metric-icon,
+  #shell .panel-icon {
+    color: var(--duck-accent);
+  }
+
+  #shell .primary-button,
+  #shell .mora-system-button,
+  #shell .dialog-ok {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--duck-accent-edge);
+    border-radius: var(--duck-radius-control);
+    color: var(--duck-on-accent);
+    background: var(--duck-accent);
+    font-weight: 800;
+    box-shadow: none;
+    text-decoration: none;
+    transition: filter var(--duck-motion-fast) ease, transform var(--duck-motion-fast) ease;
+  }
+
+  #shell .primary-button:hover,
+  #shell .mora-system-button:hover,
+  #shell .dialog-ok:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  #shell .quiet-button,
+  #shell .text-button,
+  #shell .mora-system-icon-button,
+  #shell .icon-button,
+  #shell .more-button,
+  #shell .mora-system-close,
+  #shell .dialog-close,
+  #shell .mora-dialog-close {
+    min-height: 40px;
+    border: 1px solid var(--duck-edge);
+    border-radius: var(--duck-radius-control);
+    color: var(--duck-secondary);
+    background: var(--duck-raised);
+    box-shadow: none;
+  }
+
+  #shell .icon-button {
+    min-width: 40px;
+    padding: 0 10px;
+  }
+
+  #shell .quiet-button:hover,
+  #shell .text-button:hover,
+  #shell .mora-system-icon-button:hover,
+  #shell .icon-button:hover,
+  #shell .more-button:hover,
+  #shell .mora-system-close:hover,
+  #shell .dialog-close:hover,
+  #shell .mora-dialog-close:hover {
+    border-color: var(--duck-accent-edge);
+    color: var(--duck-ink);
+    background: var(--duck-accent-soft);
+  }
+
+  #shell :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--duck-accent);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+
+  #shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  #shell select,
+  #shell textarea,
+  #shell .mora-catalog-search,
+  #shell .fm-search,
+  #shell .command-dialog input {
+    min-height: 42px;
+    border: 1px solid var(--duck-edge-strong);
+    border-radius: var(--duck-radius-control);
+    color: var(--duck-ink);
+    background: var(--duck-page);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.12);
+  }
+
+  #shell input::placeholder,
+  #shell textarea::placeholder { color: var(--duck-quiet); opacity: 1; }
+
+  #shell input[type="checkbox"],
+  #shell input[type="radio"] { accent-color: var(--duck-accent); }
+
+  #shell input[type="range"] { accent-color: var(--duck-accent); }
+
+  #shell table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--duck-secondary);
+  }
+
+  #shell thead th {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--duck-edge-strong);
+    color: var(--duck-quiet);
+    background: var(--duck-page);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-align: left;
+  }
+
+  #shell tbody td {
+    padding: 12px;
+    border-bottom: 1px solid var(--duck-edge);
+    color: var(--duck-secondary);
+  }
+
+  #shell tbody tr:hover td { background: var(--duck-accent-soft); }
+
+  #shell .mora-system-overlay {
+    padding: clamp(12px, 2vw, 28px);
+    background: rgba(0,0,0,.76);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  #shell .mora-system-window {
+    border: 1px solid var(--duck-edge-strong);
+    border-radius: var(--duck-radius-window);
+    color: var(--duck-ink);
+    background: var(--duck-page);
+    box-shadow: var(--duck-shadow-window);
+  }
+
+  #shell .mora-system-head {
+    min-height: 76px;
+    padding: 17px 22px;
+    border-bottom: 1px solid var(--duck-edge);
+    background: var(--duck-surface);
+  }
+
+  #shell .mora-system-brand { color: var(--duck-ink); }
+  #shell .mora-system-brand i,
+  #shell .mora-system-kicker,
+  #shell .mora-system-app-copy span { color: var(--duck-accent); }
+
+  #shell .mora-system-mark,
+  #shell .mora-system-app-icon {
+    border: 1px solid var(--duck-accent-edge);
+    border-radius: 12px;
+    color: var(--duck-accent);
+    background: var(--duck-raised);
+    box-shadow: var(--duck-inset);
+  }
+
+  #shell .mora-system-app-grid,
+  #shell .mora-workspace-grid,
+  #shell .mora-cloud-grid { gap: 12px; }
+
+  #shell .mora-system-app-card,
+  #shell .mora-cloud-card,
+  #shell .mora-workspace-card {
+    padding: 16px;
+    border-radius: var(--duck-radius-card);
+  }
+
+  #shell .mora-system-status,
+  #shell .mora-system-chip,
+  #shell .live-tag,
+  #shell .nav-count {
+    min-height: 26px;
+    padding: 5px 9px;
+    border: 1px solid var(--duck-edge);
+    border-radius: 999px;
+    color: var(--duck-secondary);
+    background: var(--duck-raised);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .07em;
+  }
+
+  #shell .mora-system-status { border-color: var(--duck-accent-edge); color: var(--duck-accent); background: var(--duck-accent-soft); }
+
+  #shell .mora-catalog-panel { overflow: hidden; }
+
+  #shell .mora-catalog-bar,
+  #shell .mora-catalog-head,
+  #shell .mora-catalog-foot,
+  #shell .fm-toolbar,
+  #shell .fm-list-head,
+  #shell .fm-footer {
+    border-color: var(--duck-edge);
+    color: var(--duck-secondary);
+    background: var(--duck-surface);
+  }
+
+  #shell .mora-catalog-search,
+  #shell .fm-search { padding-inline: 12px; }
+
+  #shell .mora-filter-group,
+  #shell .mora-catalog-counts { color: var(--duck-muted); }
+
+  #shell .mora-system-nav .nav-item,
+  #shell .main-nav .nav-item,
+  #shell .project-nav .project-item { border-radius: 9px; }
+
+  #shell .fm-browser {
+    overflow: hidden;
+    border: 1px solid var(--duck-edge);
+    border-radius: var(--duck-radius-panel);
+    background: var(--duck-page);
+  }
+
+  #shell .fm-content { background: var(--duck-page); }
+
+  #shell .file-row {
+    min-height: 48px;
+    border-bottom: 1px solid var(--duck-edge);
+    color: var(--duck-secondary);
+    transition: background var(--duck-motion-fast) ease;
+  }
+
+  #shell .file-row:hover,
+  #shell .file-row.selected {
+    color: var(--duck-ink);
+    background: var(--duck-accent-soft);
+  }
+
+  #shell .file-type { color: var(--duck-muted); }
+  #shell .fm-inspector { border-left: 1px solid var(--duck-edge); background: var(--duck-surface); }
+
+  #shell .mora-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--duck-radius-card);
+    box-shadow: none;
+  }
+
+  #shell .mora-settings-list { display: grid; gap: 9px; }
+
+  #shell .mora-terminal {
+    overflow: hidden;
+    background: #08090A;
+    border-color: var(--duck-edge-strong);
+    box-shadow: var(--duck-shadow-panel);
+  }
+
+  #shell .mora-terminal-bar {
+    min-height: 38px;
+    border-bottom: 1px solid var(--duck-edge);
+    color: var(--duck-muted);
+    background: var(--duck-surface);
+  }
+
+  #shell .mora-terminal-output,
+  #shell .mora-terminal-result,
+  #shell .mora-terminal-command {
+    color: var(--duck-ink);
+    font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #shell .command-dialog,
+  #shell .app-dialog,
+  #shell .mora-detail-dialog,
+  #shell .mora-windows-dialog {
+    border: 1px solid var(--duck-edge-strong);
+    border-radius: var(--duck-radius-window);
+    background: var(--duck-surface);
+    box-shadow: var(--duck-shadow-window);
+  }
+
+  #shell .command-head,
+  #shell .dialog-top,
+  #shell .mora-dialog-head {
+    border-bottom: 1px solid var(--duck-edge);
+    background: var(--duck-surface);
+  }
+
+  #shell .command-label,
+  #shell .command-results,
+  #shell .dialog-note,
+  #shell .mora-dialog-heading { color: var(--duck-muted); }
+
+  #shell .command-results [aria-selected="true"],
+  #shell .command-results .active {
+    color: var(--duck-ink);
+    background: var(--duck-accent-soft);
+  }
+
+  #shell .notifications-panel,
+  #shell .quick-panel,
+  #shell .mora-tray-panel {
+    border: 1px solid var(--duck-edge-strong);
+    border-radius: var(--duck-radius-panel);
+    color: var(--duck-ink);
+    background: var(--duck-surface);
+    box-shadow: var(--duck-shadow-window);
+  }
+
+  #shell .notification-row { border-bottom: 1px solid var(--duck-edge); }
+  #shell .notification-row:hover { background: var(--duck-accent-soft); }
+  #shell .notification-dot { background: var(--duck-accent); box-shadow: none; }
+
+  #shell .dock {
+    border: 1px solid var(--duck-edge-strong);
+    border-radius: 18px;
+    background: rgba(18,21,26,.94);
+    box-shadow: var(--duck-shadow-panel);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  #shell[data-theme="light"] .dock {
+    background: rgba(251,252,249,.96);
+  }
+
+  #shell .dock-app,
+  #shell .dock-home {
+    border-radius: 11px;
+    transition: background var(--duck-motion-fast) ease, transform var(--duck-motion-fast) ease;
+  }
+
+  #shell .dock-app:hover,
+  #shell .dock-home:hover {
+    background: var(--duck-accent-soft);
+    transform: translateY(-2px);
+  }
+
+  #shell .dock-separator { background: var(--duck-edge-strong); }
+
+  #shell[data-theme="light"] .topbar,
+  #shell[data-theme="light"] .sidebar,
+  #shell[data-theme="light"] .surface,
+  #shell[data-theme="light"] .metric-card,
+  #shell[data-theme="light"] .quick-control,
+  #shell[data-theme="light"] .files-panel,
+  #shell[data-theme="light"] .network-panel,
+  #shell[data-theme="light"] .file-workbench,
+  #shell[data-theme="light"] .quick-panel,
+  #shell[data-theme="light"] .notifications-panel,
+  #shell[data-theme="light"] .app-dialog,
+  #shell[data-theme="light"] .command-dialog,
+  #shell[data-theme="light"] .mora-system-window,
+  #shell[data-theme="light"] .mora-system-head,
+  #shell[data-theme="light"] .mora-catalog-panel,
+  #shell[data-theme="light"] .mora-detail-dialog,
+  #shell[data-theme="light"] .mora-setting-row,
+  #shell[data-theme="light"] .fm-browser,
+  #shell[data-theme="light"] .fm-inspector {
+    color: var(--duck-ink);
+    background: var(--duck-surface);
+    border-color: var(--duck-edge);
+    box-shadow: var(--duck-shadow-panel), var(--duck-inset);
+  }
+
+  #shell[data-theme="light"] .workspace,
+  #shell[data-theme="light"] .mora-system-content,
+  #shell[data-theme="light"] .fm-content { background: var(--duck-canvas); }
+
+  #shell[data-theme="light"] .mora-system-button,
+  #shell[data-theme="light"] .primary-button,
+  #shell[data-theme="light"] .dialog-ok { color: var(--duck-on-accent); background: var(--duck-accent); }
+
+  #shell :where(.success, [data-status="success"]) { color: var(--duck-success); }
+  #shell :where(.warning, [data-status="warning"]) { color: var(--duck-warning); }
+  #shell :where(.danger, .error, [data-status="error"]) { color: var(--duck-danger); }
+  #shell :where(.info, [data-status="info"]) { color: var(--duck-info); }
+
+  @media (max-width: 1080px) {
+    #shell { border-radius: 16px; }
+    #shell .topbar { padding-inline: 16px; }
+    #shell .mora-system-head { gap: 14px; padding-inline: 16px; }
+    #shell .mora-system-app-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #shell .fm-inspector { display: none; }
+  }
+
+  @media (max-width: 760px) {
+    #shell { border-radius: 0; border-inline: 0; }
+    #shell .topbar { min-height: 56px; padding-inline: 12px; }
+    #shell .top-context { display: none; }
+    #shell .sidebar { width: 64px; padding-inline: 4px; }
+    #shell .sidebar-heading,
+    #shell .sidebar-heading-spaced,
+    #shell .nav-item .nav-label,
+    #shell .project-item .project-label { display: none; }
+    #shell .nav-item,
+    #shell .project-item { justify-content: center; min-height: 46px; margin-inline: 2px; padding: 6px; }
+    #shell .section-heading h1,
+    #shell .section-heading h2 { font-size: clamp(20px, 5vw, 26px); }
+    #shell .mora-system-overlay { padding: 0; }
+    #shell .mora-system-window { width: 100%; height: 100%; min-height: 100dvh; border-radius: 0; }
+    #shell .mora-system-app-grid { grid-template-columns: minmax(0,1fr); }
+    #shell .mora-system-head { grid-template-columns: minmax(0,1fr) 40px; }
+    #shell .mora-system-brand { display: none; }
+    #shell .mora-catalog-bar,
+    #shell .fm-toolbar { flex-wrap: wrap; }
+    #shell .mora-setting-row { align-items: flex-start; flex-direction: column; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #shell *,
+    #shell *::before,
+    #shell *::after {
+      scroll-behavior: auto !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    #shell :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+      outline: 2px solid Highlight;
+    }
+    #shell .nav-item.active,
+    #shell .project-item.active,
+    #shell .file-row.selected {
+      outline: 1px solid Highlight;
+    }
+  }
