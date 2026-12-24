@@ -76,3 +76,17 @@ A checked-in Gradle wrapper and dependency-verification/lockfiles are still requ
 - An Android ROM/firmware track is separate: target device, kernel/HAL/boot chain, verified boot, recovery, OTA and physical-device qualification are required.
 
 See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [native continuum](docs/DAK_ANTHEM_NATIVE_CONTINUUM_V1.md), [threat model](docs/DAK_ANTHEM_THREAT_MODEL_V1.md) and [release gates](docs/DAK_ANTHEM_RELEASE_GATES.md).
+
+
+## Published device preview bundles
+
+The DAK repository owns the preview build jobs and exact artifact names:
+[device artifact contract](deployment/README.md) · [target manifest](deployment/targets.v1.json) · [release workflow](../.github/workflows/dak-device-artifacts.yml).
+
+After a `dak-v*` prerelease has completed successfully, the release may contain:
+
+- `DAK-Stage1-x86_64.iso`: experimental x86_64 PC boot image.
+- `DAK-ANTHEM-pwa.zip`: the PWA bundle with its shared static CSS dependencies. Extract it to a web host, serve over HTTPS, then open `/mobile-dak/` and use the browser's Add to Home Screen action.
+- `DAK-ANTHEM-android-debug-universal.apk`: debug-signed preview for Android API 26+ on arm64-v8a or x86_64.
+
+Preview assets are not production OS installers or universal firmware. Reaper's `dak-deploy` command discovers the exact allowlisted assets and verifies the GitHub-published SHA-256 digest before saving them. It does not execute, flash or install them.
