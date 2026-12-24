@@ -12,9 +12,9 @@
 **Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg).
 
 
-**An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
+**DAK is the desktop operating-system project; DAK ANTHEM is its separate smartphone operating-system product.**
 
-DAK develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
+DAK develops the native x86_64 desktop kernel and Mora session. DAK ANTHEM is the mobile OS product, with an AOSP/GKI/Treble first-port baseline. Its PWA and Android companion are development surfaces, not evidence of a bootable mobile system image.
 
 [![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
@@ -40,30 +40,33 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
 | MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
-| Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| DAK ANTHEM mobile OS | Native policy/core under mobile-os/; AOSP/GKI/Treble device-port baseline | No reference phone, bootable image, HAL integration or physical-device qualification yet |
+| DAK ANTHEM companion | Touch-first PWA and Android companion under mobile-dak/ | PWA/APK surfaces are not a mobile OS image or privileged system session |
 | DuckID identity platform | Independent local Duck profile and loopback OIDC authority, per-app SSO/PKCE, Ed25519/JWKS signing, rotating sessions, GitHub App/OAuth and generic external OIDC federation | Host-side identity service; does not replace OS account authentication or create a public identity service |
 | Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
 
 ## Canonical product identity
 
-The operating system's only product name is **DAK**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+The desktop operating system's product name is **DAK**; the mobile operating system's product name is **DAK ANTHEM**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) and the [DAK + DAK ANTHEM system completion program](docs/DAK_AND_DAK_ANTHEM_SYSTEM_COMPLETION_V1.md) for product boundaries, implementation status and release gates.
 
 ## Architecture
 
-~~~text
-                        DAK
-                         |
-          +--------------+---------------+
-          |              |               |
-          v              v               v
-     x86_64 boot     native contracts   host surfaces
-          |              |            /      |      \\
-          v              v           v       v       v
-      early kernel   tested C APIs  MORA   browser   mobile PWA
-                                      desktop shell
-~~~
+```text
+                         DAK
+                          |
+              +-----------+-----------+
+              |                       |
+              v                       v
+       x86_64 desktop OS        DAK ANTHEM mobile OS
+              |                       |
+        kernel + DABI64          AOSP / Linux GKI
+              |                       |
+         Mora session            ANTHEM shell
+              |                       |
+              +---- shared contracts-+
+```
 
-The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
+The two products share selected contracts and ecosystem applications, but use separate kernels, device interfaces and release evidence. The DAK native desktop must be launched by its kernel; the DAK ANTHEM mobile image must boot on a qualified phone. Host Qt, browser PWA and Android companion surfaces are development surfaces, not proof of either native OS session.
 
 ## Run the browser desktop
 
@@ -138,7 +141,8 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 | native/ | Native kernel, initramfs, platform services and utilities |
 | desktop/ | Browser reference desktop |
 | desktop-native/ | Host-native Qt desktop |
-| mobile-dak/ | Mobile PWA and integration scaffolding |
+| mobile-os/ | DAK ANTHEM native mobile policy/core and device-port foundation |
+| mobile-dak/ | DAK ANTHEM PWA, Android companion and integration scaffolding |
 | projects/ | Integrated project sources |
 | docs/ | Architecture, implementation status and release records |
 
@@ -157,7 +161,9 @@ Do not treat process isolation, a complete scheduler, syscall execution, full vi
 - [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
 - [MORA desktop](docs/DAK_DESKTOP.md)
 - [Native desktop qualification](docs/NATIVE_DESKTOP_QUALIFICATION.md) — real windows, Per-Monitor-V2 DPI and multi-monitor checks.
-- [Mobile shell](mobile-dak/README.md)
+- [DAK + DAK ANTHEM system completion program](docs/DAK_AND_DAK_ANTHEM_SYSTEM_COMPLETION_V1.md)
+- [DAK ANTHEM native mobile OS](mobile-os/README.md)
+- [DAK ANTHEM companion shell](mobile-dak/README.md)
 - [Native platform notes](native/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
