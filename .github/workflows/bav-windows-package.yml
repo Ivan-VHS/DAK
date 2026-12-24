@@ -79,6 +79,17 @@ jobs:
           if (-not $msi) { throw "Windows MSI package was not produced." }
           if ($msi.Length -lt 1000000) { throw "Windows MSI package is unexpectedly small." }
           Write-Host "Windows installer package: $($msi.FullName) ($($msi.Length) bytes)"
+          $install = Start-Process -FilePath "msiexec.exe" -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart") -Wait -PassThru
+          if ($install.ExitCode -notin @(0, 3010)) { throw "Windows MSI install failed with exit code $($install.ExitCode)." }
+          $cli = "C:\Program Files\BeelzebubAV\BAVCLI.exe"
+          if (-not (Test-Path $cli)) { throw "Installed BAVCLI.exe was not found at $cli." }
+          $env:BAV_DATA_DIR = Join-Path $env:RUNNER_TEMP "bav-msi-installed-cli-test"
+          & $cli --version
+          if ($LASTEXITCODE -ne 0) { throw "Installed MSI CLI version check failed." }
+          & $cli --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Installed MSI CLI self-test failed." }
+          $uninstall = Start-Process -FilePath "msiexec.exe" -ArgumentList @("/x", $msi.FullName, "/qn", "/norestart") -Wait -PassThru
+          if ($uninstall.ExitCode -notin @(0, 3010)) { throw "Windows MSI uninstall failed with exit code $($uninstall.ExitCode)." }
       - name: Publish Windows MSI installer
         uses: actions/upload-artifact@v4
         with:
@@ -178,6 +189,34 @@ jobs:
           "$CLI" --help
           "$CLI" --self-test
           test -s "$DEB"
+          sudo dpkg -i "$DEB"
+          INSTALLED_CLI="$(dpkg -L beelzebub-av | grep -E '/bin/BAVCLI
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Linux-x64-DEB
+          path: dist/packages/*.deb
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish tested Java engine core
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Core-JAR-Linux
+          path: dist/BeelzebubAV-Core.jar
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish verified Linux portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Linux-x64
+          path: dist/BeelzebubAV-Linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+ | head -n 1)"
+          test -n "$INSTALLED_CLI"
+          export BAV_DATA_DIR="$RUNNER_TEMP/bav-deb-installed-cli-test"
+          "$INSTALLED_CLI" --version
+          "$INSTALLED_CLI" --self-test
+          sudo dpkg -r beelzebub-av
       - name: Publish verified Linux DEB installer
         uses: actions/upload-artifact@v4
         with:
