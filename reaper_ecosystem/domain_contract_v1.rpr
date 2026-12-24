@@ -13,8 +13,11 @@ export craft boot_stage_valid(stage) {
     when kind(stage[2]) != "number" or stage[2] % 1 != 0 or
          stage[2] <= 0 or stage[2] > DAK_MAX_STAGE_TIMEOUT_MS { yield false }
     when stage[3] != "read-only" and stage[3] != "bounded-init" { yield false }
+    vary seen_dependencies := []
     each dependency in stage[1] {
         when kind(dependency) != "text" or size(dependency) == 0 { yield false }
+        when contains(seen_dependencies, dependency) { yield false }
+        change seen_dependencies := push(seen_dependencies, dependency)
     }
     yield true
 }
