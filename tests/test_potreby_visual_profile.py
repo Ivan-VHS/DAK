@@ -47,19 +47,42 @@ class PotrebyVisualProfileTests(unittest.TestCase):
         self.assertEqual(13, len(roster["fighters"]))
         self.assertFalse(retired.intersection(fighter["id"] for fighter in roster["fighters"]))
 
-        for filename, key in (
-            ("audio.v1.json", "fighters"),
-            ("fighter-art-index.v1.json", "fighters"),
-            ("fighter-sprite-index.v1.json", "fighters"),
-        ):
+        for filename in ("fighter-art-index.v1.json", "fighter-sprite-index.v1.json"):
             data = json.loads((ROOT / "projects/potreby/data" / filename).read_text(encoding="utf-8"))
-            self.assertFalse(retired.intersection(fighter.get("id", fighter.get("fighter_id")) for fighter in data[key]))
+            self.assertFalse(
+                retired.intersection(
+                    fighter.get("id", fighter.get("fighter_id"))
+                    for fighter in data["fighters"]
+                )
+            )
+
+        self.assertFalse((ROOT / "projects/potreby/data/audio.v1.json").exists())
+        self.assertFalse((ROOT / "projects/potreby/docs/ROSTER_AUDIO_V1.md").exists())
+        self.assertTrue((ROOT / "projects/potreby/docs/ROSTER_V1.md").exists())
 
         asset_manifest = json.loads((ROOT / "projects/potreby/assets/assets.v1.json").read_text(encoding="utf-8"))
         self.assertEqual(13, len(asset_manifest["roster_order"]))
+        self.assertEqual(13, len(asset_manifest["sprites"]))
         self.assertFalse(retired.intersection(asset_manifest["roster_order"]))
-        for item in asset_manifest["sprites"] + asset_manifest["voice_profiles"]:
-            self.assertNotIn(item.get("fighter_id"), retired)
+        self.assertNotIn("voice_bank", asset_manifest)
+        self.assertNotIn("voice_profiles", asset_manifest)
+
+        fighter_data = json.loads((ROOT / "projects/potreby/data/fighters.v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(13, len(fighter_data["fighters"]))
+        for fighter in fighter_data["fighters"]:
+            self.assertNotIn("voice_key", fighter)
+
+        host_text = (ROOT / "projects/potreby/host/qt/hyr_main.cpp").read_text(encoding="utf-8")
+        self.assertNotIn("QSoundEffect", host_text)
+        self.assertNotIn("play_voice_transition", host_text)
+
+        native_cmake = (ROOT / "projects/potreby/CMakeLists.txt").read_text(encoding="utf-8")
+        package_cmake = (ROOT / "projects/potreby/cmake/package.cmake").read_text(encoding="utf-8")
+        native_workflow = (ROOT / ".github/workflows/potreby-native.yml").read_text(encoding="utf-8")
+        self.assertNotIn("Qt6::Multimedia", native_cmake)
+        self.assertNotIn("AUDIO_PROFILE", package_cmake)
+        self.assertNotIn("AUDIO_BANK", package_cmake)
+        self.assertNotIn("qt6-multimedia-dev", native_workflow)
 
         for path in (
             ROOT / "apps/potreby/art/ivan-axis-7.svg",
