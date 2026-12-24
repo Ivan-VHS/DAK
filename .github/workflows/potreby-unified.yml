@@ -37,6 +37,13 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest jsonschema playwright pillow cairosvg
           python -m playwright install --with-deps chromium
+      - name: Verify Reaper offline-session policy in both engines
+        run: |
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/offline_profile.rpr
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/offline_profile_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/offline_profile_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/offline_profile_tests.rpr
+
       - name: Run Potreby data, asset, browser and integration contracts
         run: |
           python -m pytest -q \
@@ -47,7 +54,8 @@ jobs:
             tests/test_potreby_playable_arena_browser.py \
             tests/test_potreby_host_release_contract.py \
             tests/test_potreby_runtime_contract.py \
-            tests/test_potreby_native_fullbody_art.py
+            tests/test_potreby_native_fullbody_art.py \
+            tests/test_potreby_library_audit.py
 
   native-host:
     runs-on: ubuntu-latest
@@ -56,7 +64,7 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ libx11-dev libpng-dev python3-cairosvg python3-pil python3-cairosvg python3-pil
+          sudo apt-get install -y cmake g++ libx11-dev libpng-dev
       - name: Configure native host
         run: |
           cmake -S projects/potreby/unpacked-source-v0.5.0 \

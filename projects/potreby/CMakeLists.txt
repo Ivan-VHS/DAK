@@ -77,6 +77,7 @@ endif()
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
     add_executable(potreby_native host/qt/hyr_main.cpp)
+    set_target_properties(potreby_native PROPERTIES AUTORCC ON)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         dak_potreby_combat
@@ -201,6 +202,3 @@ install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.jso
     DESTINATION share/potreby)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
     DESTINATION share/potreby/third_party/hope_you_rise)
-
-install(DIRECTORY assets/fighters/ DESTINATION share/potreby/assets/fighters)
-install(FILES assets/assets.v1.json data/arsenal.v1.json DESTINATION share/potreby)
