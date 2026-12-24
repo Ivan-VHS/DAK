@@ -63,6 +63,14 @@ Advanced Multi-Engine exit codes:
 
 JSON reports expose `timed_out`, `budget_exceeded` and `coverage_complete`. A missing finding is not evidence of a clean scan when coverage is incomplete. BAV's quarantine directory is excluded from ordinary scanning and is not silently counted as inspected content.
 
+## Large signature intelligence pipeline
+
+The optional provider-ingestion and shard-building tools live in [tools/signature-intelligence](tools/signature-intelligence/README.md). They import MalwareBazaar SHA-256 metadata only (no malware samples), preserve provenance, deduplicate through a disk-backed index and emit compressed hash-prefix shards. MalwareBazaar API access requires an operator-provisioned Auth-Key; commercial/for-profit use may require enhanced access under the provider's terms.
+
+The packer output is explicitly unsigned. It is not an activated trusted database, and the current Swing scanner does not load compressed shards directly. Its in-memory SignatureCatalog is capped at 250,000 indicators and a 32 MiB feed file. Terabyte-scale scanning requires a dedicated file-backed or memory-mapped index, shard activation and BAV Ed25519 signing/verification integration. Do not bypass current limits by repeatedly importing split feeds.
+
+GitHub stores only the tools, schemas and small manifests. Multi-terabyte data packs require an operator-provisioned object-storage bucket or dedicated mirror; this repository change does not upload a data archive or provision such storage.
+
 ## Local data and privacy
 
 Data is stored under `%LOCALAPPDATA%/DAK/BAV` on Windows, or `$XDG_DATA_HOME/dak/bav` (default `~/.local/share/dak/bav`) on Linux/macOS. Set `BAV_DATA_DIR` or the `dak.bav.data` system property to use an isolated data directory for tests or portable deployments.
