@@ -79,7 +79,7 @@ projects/potreby/release/bin/potreby
 
 **Граница готовности:** key art — статичная композиция, а не игровой скриншот или sprite atlas. Оно не заменяет покадровые анимации, pivot, hitbox/hurtbox, frame data и игровые данные бойцов.
 
-В восстановленной версии 0.2.0 сохраняется исторический ростер из 16 бойцов. Иван и Мора зафиксированы как целевые кастомные бойцы следующего этапа; они не объявляются доступными в исполняемом файле до подготовки индивидуальных атласов, анимаций, параметров, боевой интеграции и регрессионных тестов.
+Восстановленная версия 0.2.0 сохраняет исторический ростер из 16 бойцов и рассматривается как отдельный миграционный baseline. В актуальном native host для DAK доступен утверждённый ростер из двух кастомных нечеловеческих бойцов: AXIS-7 (Obelisk Drift) и LOOM-3 (Tidal Lattice). Старые записи остаются в исходных данных, но не предлагаются в текущем выборе персонажа.
 
 
 
@@ -89,13 +89,15 @@ Potreby использует HopeYouRise как игровой C17 engine stack,
 
 Отдельная библиотека `dak_potreby_hyr_engine` синхронизирует двух бойцов Potreby в HYR world для рендеринга и диагностики. Потrебy остаётся единственным владельцем боевой симуляции и подтверждения попаданий; HYR AABB-пары не наносят урон и не заменяют hitbox-проверку.
 
-Добавлен native host `potreby_native` на Qt 6. Он использует HYR fixed-step accumulator, выполняет каждый рассчитанный тик через Potreby и рисует арену через HYR software renderer. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн.
+Native host `potreby_native` на Qt 6 использует HYR fixed-step accumulator и выполняет каждый рассчитанный тик через авторитетную боевую симуляцию Potreby. Мастера `ivan-axis-7.svg` и `mora-loom-3.svg` встроены в приложение как Qt resources и отрисовываются в выборе бойца и в реальном игровом окне. Положение, ориентация и выразительные позы зависят от боевого состояния на частоте 60 Hz: idle, startup, active, recovery, hitstun, blockstun и KO. Добавлены контактные тени и короткие эффекты атаки, блока и попадания без перекрытия силуэтов.
 
-Рендерер спрайтов и clip/event API подключены, но утверждённые атласы бойцов и выбор art clips в host ещё не поставлены. GPU backend не заявляется.
+Для AXIS-7 и LOOM-3 отключены старые прямоугольные спрайты HYR, но сохранены их collision proxies; подтверждение попаданий по-прежнему принадлежит Potreby. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн. Smoke test проверяет загрузку и фактическую отрисовку обоих бойцов.
+
+Покадровые production sprite atlases, законченные arena art, полная HUD skinning, GPU backend и финальная golden-frame квалификация остаются отдельными задачами; наличие Qt vector rendering не выдаётся за готовый GPU или frame-atlas backend.
 
 Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
-Для native host установите Qt 6 Widgets и C++17 compiler, затем из корня DAK:
+Для native host установите C++17 compiler и Qt 6 Widgets, Multimedia и SVG development modules (Ubuntu 24.04: `qt6-base-dev qt6-multimedia-dev qt6-svg-dev`), затем из корня DAK:
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
