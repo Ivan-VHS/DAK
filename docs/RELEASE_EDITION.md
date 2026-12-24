@@ -49,7 +49,7 @@ The payload checksum list is SHA256SUMS at the root of the payload. Verify it af
 
 The ISO itself also has a .sha256 sidecar next to the downloaded image.
 
-## Build and verify
+## Developer build and verify
 
 On Ubuntu 24.04 x86_64 install GCC/G++, CMake, Python 3.12, Node.js 22, Qt 6 Widgets, QEMU x86, OVMF, xorriso, curl, tar and standard build tools. Then:
 
