@@ -14,7 +14,7 @@
 
 | Audit area | Current evidence | Remaining boundary |
 |---|---|---|
-| A1 — fixed 60 Hz | One `potreby_match_step()` is one authoritative frame; the engine host schedules 60 Hz ticks. | Wall-clock accumulator and frame pacing remain host responsibilities. |
+| A1 — fixed 60 Hz | `potreby_match_step()` is one authoritative frame. The Qt host feeds elapsed nanoseconds to `potreby_hyr_engine_advance_clock()`, which accumulates `elapsed_ns * 60` against a `1,000,000,000` threshold and caps catch-up to 16 steps. The 16 ms Qt timer is only a wake-up; it is not the simulation delta. | Other hosts must use the same rational 1/60-second accumulator and retain bounded catch-up. |
 | A2 — buffered input | Eight-slot ring, eight-frame expiry, monotonic input sequence; regression checks queue retention through hit-stop. | Controller polling and event timestamps are host responsibilities. |
 | A3 — replay | Version 2 little-endian `.rpl`, CRC32, input events and per-step state digests; 20 seeded replay round trips added. | The corpus checks deterministic playback against recorded step digests; it is not a signed anti-cheat format or a set of externally certified golden hashes. |
 | B1 — fighter FSM | Idle, Startup, Active, Recovery, Hitstun, Blockstun and KO are authoritative. | Walk and Jump are not separate combat states in this ABI. |
