@@ -32,4 +32,24 @@ fi
 tar -xzf "$TMP" -C "$ROOT"
 test -f "$ROOT/security/beelzebub-av/pom.xml"
 test -f "$ROOT/duckos/security/beelzebub.py"
+
+# The bundled Swing workbench imports both java.awt.* and java.util.*.
+# Qualify this collection type to avoid the java.awt.List/java.util.List clash.
+JAVA_UI="$ROOT/security/beelzebub-av/src/main/java/ai/dak/beelzebub/BeelzebubAV.java"
+if [[ ! -f "$JAVA_UI" ]]; then
+  echo "Expected bundled Beelzebub workbench source is missing: $JAVA_UI" >&2
+  exit 2
+fi
+ambiguous_lists="$(grep -Foc 'List<Path> logs=new ArrayList<>();' "$JAVA_UI" || true)"
+if [[ "$ambiguous_lists" -gt 1 ]]; then
+  echo "Unexpected repeated ambiguous List declaration in bundled Beelzebub workbench." >&2
+  exit 3
+elif [[ "$ambiguous_lists" -eq 1 ]]; then
+  sed -i 's/List<Path> logs=new ArrayList<>();/java.util.List<Path> logs=new ArrayList<>();/' "$JAVA_UI"
+fi
+if grep -Fq 'List<Path> logs=new ArrayList<>();' "$JAVA_UI"; then
+  echo "Could not resolve the bundled Beelzebub java.util.List ambiguity." >&2
+  exit 3
+fi
+
 echo "Verified and reconstructed Beelzebub AV source bundle."
