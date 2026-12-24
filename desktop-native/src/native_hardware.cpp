@@ -402,7 +402,7 @@ public:
             wchar_t program_files[32768]{};
             const DWORD length = GetEnvironmentVariableW(
                 L"ProgramW6432", program_files,
-                static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0]));
+                static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0])));
             if (length > 0u && length < std::size(program_files)) {
                 const std::wstring path = std::wstring(program_files, length) +
                     L"\\NVIDIA Corporation\\NVSMI\\nvml.dll";
