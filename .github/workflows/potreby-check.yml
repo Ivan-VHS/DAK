@@ -65,6 +65,26 @@ jobs:
           assert len(arenas) == 9
           print("Potreby canonical content: PASS")
           PY
+      - name: Verify Potreby full-body roster atlas
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("projects/potreby")
+          manifest = json.loads((root / "assets/assets.v1.json").read_text(encoding="utf-8"))
+          index = json.loads((root / "data/fighter-sprite-index.v1.json").read_text(encoding="utf-8"))
+          atlas = root / "assets/fighters/fighter-sprite-atlas-1.png"
+          expected = index["atlases"][0]["sha256"]
+          actual = hashlib.sha256(atlas.read_bytes()).hexdigest()
+          assert len(manifest["roster_order"]) == 15
+          assert len(manifest["sprites"]) == 15
+          assert all(sprite["status"] == "ready" for sprite in manifest["sprites"])
+          assert len(index["atlases"]) == 1 and len(index["fighters"]) == 15
+          assert actual == expected == "c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657"
+          print(f"Potreby fighter atlas: PASS ({actual})")
+          PY
       - name: Configure DAK and Potreby
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
       - name: Build C17 combat and HopeYouRise runtime
