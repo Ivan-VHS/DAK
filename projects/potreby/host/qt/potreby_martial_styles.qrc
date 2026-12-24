@@ -1,0 +1,6 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/potreby">
+    <file alias="data/martial-arts-motion.v1.json">../../data/martial-arts-motion.v1.json</file>
+  </qresource>
+</RCC>
