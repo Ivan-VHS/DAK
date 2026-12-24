@@ -51,6 +51,19 @@ dak_net_firewall_control_status dak_net_firewall_control_init(
  * DAK_RESOURCE_NETWORK capability. The broker serializes calls for one policy.
  * The time argument is the kernel monotonic capability clock, not user input.
  */
+/*
+ * Only a kernel broker with an authenticated process principal may delegate
+ * a narrower process-owned capability. The returned handle remains kernel
+ * metadata and must be installed in that process's handle table by the broker.
+ */
+dak_net_firewall_control_status dak_net_firewall_control_delegate(
+    dak_net_firewall_control *control,
+    dak_capability_principal authenticated_child,
+    uint64_t operation_quota,
+    uint64_t expires_at,
+    uint64_t now,
+    dak_capability_handle *out_child_capability);
+
 dak_net_firewall_control_status dak_net_firewall_control_add(
     dak_net_firewall_control *control,
     const dak_net_firewall_rule_v1 *rule,
