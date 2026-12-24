@@ -43,16 +43,35 @@ class GameCatalogueTests(unittest.TestCase):
             self.assertFalse(game["launchable"], game["id"])
             self.assertIn(game["status"], {"in_review", "external_pending", "planned"})
 
-    def test_potreby_keeps_the_canonical_ivan_and_mora_scope(self) -> None:
+    def test_potreby_metadata_matches_merged_v0_6_release_scope(self) -> None:
         game = next(item for item in self.catalogue["games"] if item["id"] == "potreby")
-        self.assertIn("Ивана и Моры", game["summary"])
-        self.assertIn("Иван и Мора", game["summary"])
+        self.assertIn("15 бойцов", game["summary"])
+        self.assertIn("9 арен", game["summary"])
+        self.assertIn("8 яче", game["summary"])
+        self.assertIn("/projects/potreby", game["source_url"])
+        self.assertFalse(game["launchable"])
 
-    def test_planned_orbital_breach_has_no_fake_source_or_launch_target(self) -> None:
+    def test_arcade_dx_pack_is_registered_but_not_claimed_native(self) -> None:
+        for game_id in ("pendulum-latch-dx", "phase-shift-dx", "pulse-vault-dx"):
+            game = next(item for item in self.catalogue["games"] if item["id"] == game_id)
+            self.assertEqual(game["status"], "in_review")
+            self.assertIn("ARCADE1B_DX_INTEGRATION.md", game["source_url"])
+            self.assertIn("внешним", game["summary"])
+            self.assertFalse(game["launchable"])
+
+    def test_ponble_keeps_its_external_host_boundary(self) -> None:
+        game = next(item for item in self.catalogue["games"] if item["id"] == "ponble")
+        self.assertEqual(game["status"], "external_pending")
+        self.assertIn("/projects/ponble", game["source_url"])
+        self.assertIn("не запускает", game["summary"])
+        self.assertFalse(game["launchable"])
+
+    def test_orbital_breach_is_not_misreported_as_a_missing_concept(self) -> None:
         game = next(item for item in self.catalogue["games"] if item["id"] == "orbital-breach")
-        self.assertEqual(game["status"], "planned")
-        self.assertIsNone(game["source_url"])
+        self.assertEqual(game["status"], "in_review")
+        self.assertIn("/projects/orbital-breach", game["source_url"])
         self.assertIsNone(game["tracking_url"])
+        self.assertIn("headless core tests", game["summary"])
         self.assertFalse(game["launchable"])
 
 
