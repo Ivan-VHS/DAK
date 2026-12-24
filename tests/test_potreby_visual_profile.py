@@ -17,6 +17,8 @@ class PotrebyVisualProfileTests(unittest.TestCase):
         cls.roster = json.loads((ROOT / "apps/potreby/data/roster.v1.json").read_text(encoding="utf-8"))
         cls.creature_schema = json.loads((ROOT / "schemas/potreby.creature-identities.v1.schema.json").read_text(encoding="utf-8"))
         cls.creatures = json.loads((ROOT / "apps/potreby/data/creature-identities.v1.json").read_text(encoding="utf-8"))
+        cls.expanded_standard = json.loads((ROOT / "projects/potreby/visual/standard.v2.json").read_text(encoding="utf-8"))
+        cls.potreby_assets = json.loads((ROOT / "projects/potreby/assets/assets.v1.json").read_text(encoding="utf-8"))
         cls.validator = Draft202012Validator(cls.schema)
         cls.creature_validator = Draft202012Validator(cls.creature_schema)
 
