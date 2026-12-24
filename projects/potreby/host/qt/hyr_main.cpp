@@ -22,6 +22,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace {
 
@@ -38,7 +39,7 @@ uint16_t button_mask(const QSet<int> &keys, uint8_t player)
     if (player == 0U) {
         if (keys.contains(Qt::Key_A)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_LEFT);
         if (keys.contains(Qt::Key_D)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_RIGHT);
-        if (keys.contains(Qt::Key_F)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_LIGHT);
+        if (keys.contains(Qt::Key_F) || keys.contains(Qt::Key_Space)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_LIGHT);
         if (keys.contains(Qt::Key_G)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_HEAVY);
         if (keys.contains(Qt::Key_H)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_SPECIAL);
         if (keys.contains(Qt::Key_S)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_GUARD);
@@ -153,8 +154,8 @@ protected:
                                 static_cast<qreal>(width()) - 48.0, 24.0),
             Qt::AlignCenter,
             cpu_opponent_
-                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
-                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE"));
+                ? QStringLiteral("P1  A / D MOVE · F / G / H ATTACK · S GUARD · SPACE LIGHT   ·   C LOCAL 2P   ·   P PAUSE")
+                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       SPACE LIGHT · C CPU · P PAUSE"));
 
         QFont hud = painter.font();
         hud.setPointSize(9);
@@ -524,17 +525,7 @@ private:
         }
 
         for (uint32_t step = 0U; step < clock_report.clock.steps; ++step) {
-            uint16_t player_one_buttons = 0U;
-            if (pressed_keys_.contains(Qt::Key_Space)) {
-                if (space_hold_ticks_ == 0U) {
-                    player_one_buttons = POTREBY_BUTTON_LIGHT;
-                } else {
-                    player_one_buttons = POTREBY_BUTTON_GUARD;
-                }
-                if (space_hold_ticks_ < UINT32_MAX) ++space_hold_ticks_;
-            } else {
-                space_hold_ticks_ = 0U;
-            }
+            const uint16_t player_one_buttons = button_mask(pressed_keys_, 0U);
             const PotrebyStatus player_one_status = potreby_match_submit_input(
                 &match_, 0U, input_sequences_[0]++, player_one_buttons);
             if (player_one_status != POTREBY_OK) {
@@ -674,7 +665,6 @@ private:
     bool selecting_ = true;
     bool cpu_opponent_ = true;
     bool paused_ = false;
-    uint32_t space_hold_ticks_ = 0U;
     QSet<int> pressed_keys_;
     QTimer timer_;
     QElapsedTimer clock_;

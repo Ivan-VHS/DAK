@@ -30,77 +30,77 @@
     {
       "key": "potreby.ivan.body",
       "fighter_id": "ivan",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.mora.body",
       "fighter_id": "mora",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.kurt.body",
       "fighter_id": "kurt",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.vita.body",
       "fighter_id": "vita",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.r01.body",
       "fighter_id": "r01",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.blop.body",
       "fighter_id": "blop",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.shadow.body",
       "fighter_id": "shadow",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.skech.body",
       "fighter_id": "skech",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.vera.body",
       "fighter_id": "vera",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.leya.body",
       "fighter_id": "leya",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.marta.body",
       "fighter_id": "marta",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.nika.body",
       "fighter_id": "nika",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.boris.body",
       "fighter_id": "boris",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.max.body",
       "fighter_id": "max",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     },
     {
       "key": "potreby.shcherbaty.body",
       "fighter_id": "shcherbaty",
-      "status": "awaiting_source_art"
+      "status": "static_reference_available_animation_pending"
     }
   ],
   "voice_bank": "audio/voice-bank.v1.json",
@@ -271,5 +271,11 @@
       ]
     }
   ],
-  "palettes": []
+  "palettes": [],
+  "notes": [
+    "The executable roster and move definitions live in src/combat.c; the JSON roster is a content metadata contract.",
+    "Static character pose concepts exist in the production library, but no approved per-fighter animation atlas is packaged in this repository.",
+    "All 15 fighter voice clips are bundled as PCM16 mono 48 kHz WAV resources through host/qt/potreby_audio.qrc.",
+    "No soundtrack or audio-production subsystem is included."
+  ]
 }
