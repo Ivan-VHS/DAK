@@ -112,7 +112,9 @@
         "self_protection",
         "trusted_source_authentication",
         "firewall_host_adapter",
-        "dak_native_firewall"
+        "dak_native_firewall",
+        "dak_native_firewall_packet_coverage",
+        "native_firewall_ui_broker"
       ],
       "properties": {
         "on_demand_file_scan": {
@@ -158,14 +160,20 @@
           "const": "available-linux-nftables-user-space"
         },
         "dak_native_firewall": {
+          "const": "partial-ipv4-policy-and-udp-hooks"
+        },
+        "dak_native_firewall_packet_coverage": {
+          "const": "ipv4-evaluator-and-udp-socket-hooks-no-active-nic"
+        },
+        "native_firewall_ui_broker": {
           "const": "not-implemented"
         }
       }
     },
     "component_registry": {
       "type": "array",
-      "minItems": 7,
-      "maxItems": 7,
+      "minItems": 8,
+      "maxItems": 8,
       "uniqueItems": true,
       "items": {
         "type": "object",
