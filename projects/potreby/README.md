@@ -71,9 +71,11 @@ Potreby uses HopeYouRise as a native C17 game-engine technology stack, not only 
 
 The separate `dak_potreby_hyr_engine` library synchronizes Potreby's two authoritative fighters into a HYR world for presentation and diagnostics. Potreby remains the sole owner of combat simulation and hit confirmation; HYR AABB pairs never confirm hits or apply damage.
 
-The new `potreby_native` Qt 6 host uses the HYR tick budget, processes each due step through Potreby's combat runtime and displays the HYR software-rendered stage. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
+The new `potreby_native` Qt 6 host uses the HYR tick budget, processes each due step through Potreby's combat runtime and displays the stage in the native window. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
 
-The sprite-atlas renderer and clip/event API are connected, but approved fighter atlases and host-side art selection are not yet packaged. No native GPU backend is claimed.
+The approved roster is AXIS-7 and LOOM-3. Their reviewed SVG masters are embedded as Qt resources and rendered in the live match and fighter-select screen. Idle drift, startup, active, recovery, hitstun, blockstun and KO poses are driven by the authoritative 60 Hz combat state; brief attack, guard and impact cues preserve the silhouette. The HYR collision proxies remain active, while their old solid-colour placeholders are disabled for these two vector fighters. The native smoke test verifies that both assets load and are actually drawn. The legacy 13-entry data catalogue remains in source, but those unapproved entries are not selectable in this host.
+
+The independent raster-atlas and composite animation API remains available for future authored frame sequences. This vector-host integration does not claim a GPU backend or a finished frame-by-frame sprite atlas.
 
 See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
