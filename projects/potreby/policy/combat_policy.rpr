@@ -8,7 +8,7 @@ export make POTREBY_MAX_FRAME := 9007199254740991
 export make POTREBY_INPUT_CAPACITY := 8
 export make POTREBY_INPUT_WINDOW_FRAMES := 8
 export make POTREBY_BUTTON_MASK := 63
-export make POTREBY_REPLAY_VERSION := 1
+export make POTREBY_REPLAY_VERSION := 2
 export make POTREBY_ROSTER_COUNT := 15
 
 export craft potreby_integer_between(value, minimum, maximum) {
