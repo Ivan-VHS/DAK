@@ -96,7 +96,7 @@ public:
             return;
         }
         const PotrebyHyrAiStatus cpu_status = potreby_hyr_ai_init(
-            &cpu_agent_, 1U, POTREBY_HYR_AI_STYLE_DUELIST);
+            &cpu_agent_, 1U, cpu_style_);
         if (cpu_status != POTREBY_HYR_AI_OK) {
             error_ = QString::fromLatin1(potreby_hyr_ai_status_name(cpu_status));
             return;
@@ -1674,7 +1674,8 @@ private:
 
     void advance_elapsed(uint64_t elapsed_ns)
     {
-        if (!valid() || match_.state != POTREBY_ROUND_FIGHTING) {
+        if (!valid() || screen_ != FrontendScreen::Match ||
+            match_.state != POTREBY_ROUND_FIGHTING) {
             timer_.stop();
             update();
             return;
@@ -1707,34 +1708,41 @@ private:
             } else {
                 space_hold_ticks_ = 0U;
             }
+            const uint64_t player_one_sequence = input_sequences_[0]++;
             const PotrebyStatus player_one_status = potreby_match_submit_input(
-                &match_, 0U, input_sequences_[0]++, player_one_buttons);
+                &match_, 0U, player_one_sequence, player_one_buttons);
             if (player_one_status != POTREBY_OK) {
                 error_ = QString::fromLatin1(potreby_status_name(player_one_status));
                 timer_.stop();
                 update();
                 return;
             }
+            record_replay_input(0U, player_one_sequence, player_one_buttons);
 
             if (cpu_opponent_) {
                 PotrebyHyrAiDecision decision{};
+                const uint64_t player_two_sequence = input_sequences_[1]++;
                 const PotrebyHyrAiStatus ai_status = potreby_hyr_ai_submit(
-                    &match_, &cpu_agent_, input_sequences_[1]++, &decision);
+                    &match_, &cpu_agent_, player_two_sequence, &decision);
                 if (ai_status != POTREBY_HYR_AI_OK) {
                     error_ = QString::fromLatin1(potreby_hyr_ai_status_name(ai_status));
                     timer_.stop();
                     update();
                     return;
                 }
+                record_replay_input(1U, player_two_sequence, decision.buttons);
             } else {
+                const uint64_t player_two_sequence = input_sequences_[1]++;
+                const uint16_t player_two_buttons = button_mask(pressed_keys_, 1U);
                 const PotrebyStatus player_two_status = potreby_match_submit_input(
-                    &match_, 1U, input_sequences_[1]++, button_mask(pressed_keys_, 1U));
+                    &match_, 1U, player_two_sequence, player_two_buttons);
                 if (player_two_status != POTREBY_OK) {
                     error_ = QString::fromLatin1(potreby_status_name(player_two_status));
                     timer_.stop();
                     update();
                     return;
                 }
+                record_replay_input(1U, player_two_sequence, player_two_buttons);
             }
 
             const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
@@ -1742,6 +1750,7 @@ private:
             };
             const PotrebyStatus step_status = potreby_match_step(&match_);
             if (step_status == POTREBY_OK) {
+                record_replay_step();
                 for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
                     play_voice_transition(fighter_index, previous_states[fighter_index],
                         match_.fighters[fighter_index].state);
@@ -1752,10 +1761,13 @@ private:
                     error_ = QString::fromLatin1(potreby_status_name(step_status));
                 }
                 timer_.stop();
+                if (match_.state != POTREBY_ROUND_FIGHTING) screen_ = FrontendScreen::Results;
                 break;
             }
             if (match_.state != POTREBY_ROUND_FIGHTING) {
                 timer_.stop();
+                screen_ = FrontendScreen::Results;
+                paused_ = false;
                 break;
             }
         }
@@ -1774,7 +1786,7 @@ private:
         input_sequences_[1] = match_.fighters[1].last_input_sequence + 1U;
         if (cpu_opponent_) {
             const PotrebyHyrAiStatus status = potreby_hyr_ai_init(
-                &cpu_agent_, 1U, POTREBY_HYR_AI_STYLE_DUELIST);
+                &cpu_agent_, 1U, cpu_style_);
             if (status != POTREBY_HYR_AI_OK) {
                 cpu_opponent_ = true;
                 error_ = QString::fromLatin1(potreby_hyr_ai_status_name(status));
@@ -1801,7 +1813,7 @@ private:
         }
         const PotrebyStatus match_status = potreby_match_init_seeded(
             &match_, player_one->id, player_two->id, static_cast<uint16_t>(stage_width_px),
-            POTREBY_DEFAULT_ROUND_SECONDS,
+            round_duration_seconds_,
             UINT64_C(0x5054524542594859) + world_serial_ + 1U);
         if (match_status != POTREBY_OK) {
             error_ = QString::fromLatin1(potreby_status_name(match_status));
@@ -1820,7 +1832,7 @@ private:
         }
         if (cpu_opponent_) {
             const PotrebyHyrAiStatus ai_status = potreby_hyr_ai_init(
-                &cpu_agent_, 1U, POTREBY_HYR_AI_STYLE_DUELIST);
+                &cpu_agent_, 1U, cpu_style_);
             if (ai_status != POTREBY_HYR_AI_OK) {
                 error_ = QString::fromLatin1(potreby_hyr_ai_status_name(ai_status));
                 timer_.stop();
@@ -1829,9 +1841,15 @@ private:
             }
         }
         error_.clear();
+        paused_ = false;
+        selecting_ = false;
+        replay_loaded_ = false;
+        replay_playing_ = false;
+        screen_ = FrontendScreen::Match;
+        initialize_replay_recording();
         if (!sync_hyr_world()) return;
         last_ns_ = clock_.nsecsElapsed();
-        if (!timer_.isActive()) timer_.start(16);
+        timer_.start(16);
         update();
     }
 
@@ -1839,13 +1857,37 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
+    PotrebyReplay replay_{};
+    PotrebyReplayPlayback replay_playback_{};
+    std::vector<PotrebyReplayEvent> replay_event_storage_;
     std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
+    FrontendScreen screen_ = FrontendScreen::MainMenu;
+    FrontendScreen settings_return_screen_ = FrontendScreen::MainMenu;
+    FrontendScreen replay_return_screen_ = FrontendScreen::MainMenu;
     uint8_t selection_player_ = 0U;
+    int menu_index_ = 0;
+    int pause_menu_index_ = 0;
+    int settings_category_ = 0;
+    int settings_focus_ = 0;
+    int selected_replay_ = 0;
+    int master_volume_ = 55;
+    uint16_t round_duration_seconds_ = POTREBY_DEFAULT_ROUND_SECONDS;
+    PotrebyHyrAiStyle cpu_style_ = POTREBY_HYR_AI_STYLE_DUELIST;
+    QFileInfoList replay_files_;
+    QString replay_file_name_;
+    QString recording_note_;
+    QString notice_;
+    QString error_;
     bool selecting_ = true;
     bool cpu_opponent_ = true;
     bool paused_ = false;
+    bool full_screen_ = false;
+    bool high_contrast_ = false;
+    bool replay_recording_ = false;
+    bool replay_loaded_ = false;
+    bool replay_playing_ = false;
     uint32_t space_hold_ticks_ = 0U;
     QSet<int> pressed_keys_;
     QTimer timer_;
@@ -1854,12 +1896,12 @@ private:
     qint64 last_ns_ = 0;
     uint64_t world_serial_ = 0U;
     uint64_t input_sequences_[POTREBY_FIGHTER_COUNT]{1U, 1U};
-    QString error_;
 };
 
 int main(int argc, char *argv[])
 {
     QApplication application(argc, argv);
+    application.setOrganizationName(QStringLiteral("DAK"));
     application.setApplicationName(QStringLiteral("Potreby"));
 
     const bool self_test = application.arguments().contains(QStringLiteral("--self-test"));
@@ -1878,7 +1920,9 @@ int main(int argc, char *argv[])
         return game.engine_hash() != 0U ? 0 : 3;
     }
 
-    game.show();
+    game.resize(1360, 850);
+    if (game.isVisible()) game.show();
+    else game.show();
     game.setFocus();
     return application.exec();
 }
