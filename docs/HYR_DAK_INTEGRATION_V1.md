@@ -3,7 +3,7 @@
 **HYR identity:** general-purpose game engine only  
 **Engine source:** Ivan-VHS/Reaper, pinned as a native C17 dependency  
 **DAK role:** unprivileged user-space host and platform boundary  
-**Status:** host adapter implementation is present on the HYR integration branch; platform providers and release qualification remain separate gates.
+**Status:** generic HYR host adapter is present on the integration branch; platform providers and release qualification remain separate gates.
 
 ## 1. Product and runtime boundary
 
@@ -16,7 +16,7 @@ HYR must not be copied into the DAK kernel or loaded as a kernel module. The int
 | Layer | Owner | Responsibility |
 |---|---|---|
 | Generic game engine | HYR | Bounded world storage, generation-safe entities, Q16.16 fixed ticks, AABB candidate queries and CPU reference renderer |
-| Language and policy | Reaper | Versioned .rpr contracts, command admission, game policies, rendering/pipeline descriptors and conformance tests |
+| Language and policy | Reaper | Versioned Reaper contracts, command admission, game policies, rendering/pipeline descriptors and conformance tests |
 | User-space host | DAK | Session lifecycle, capability checks, ordered input ingestion, monotonic clock, surface lifecycle and presentation callback |
 | Hardware providers | DAK platform services / qualified native backend | Real keyboard/controller, window/surface, GPU and other device operations |
 | Game-specific simulation | Consuming game | Authoritative gameplay state, rules, match/level lifecycle and domain data |
@@ -51,7 +51,7 @@ Use this mode when the game or DAK Game Engine already owns the authoritative si
 
 Do not instantiate a second mutable HYR world to simulate the same match. The application manifest must declare which mode is active.
 
-**Potreby uses mode B:** its native C17 combat runtime owns fighter state, hit confirmation, damage, rounds and replay. The HYR presentation adapter consumes Potreby match snapshots; it does not create another combat world.
+**Potreby is designed for mode B:** its native C17 combat runtime remains the authority for fighter state, hit confirmation, damage, rounds and replay. The intended HYR presentation path consumes Potreby match snapshots; it must not create another combat world.
 
 ## 4. Build composition
 
@@ -82,13 +82,13 @@ The platform callback table owns only the host-side boundary:
 
 The adapter is allocation-free after initialization and uses caller-owned engine/session storage. It does not grant access to files, processes, the network, GPU devices or kernel facilities.
 
-## 6. Potreby presentation bridge
+## 6. Potreby bridge status
 
-The separate Potreby integration maps the authoritative match snapshot to a bounded presentation state: idle, walk, light, heavy, special, guard and hit reaction. Animation advances from the match's 60 Hz frame index and freezes during Potreby hitstop.
+The target Potreby profile is external-world presentation. The game remains the authoritative simulation; HYR presentation must only consume a read-only, generation-bound snapshot.
 
-The host still has to decode approved SVG atlas sources into caller-owned ARGB8888 buffers and composite the HYR output with the arena and HUD. A library link-test is not evidence that the live game window uses the output.
+An earlier Potreby adapter proposal in DAK PR #768 described mapping the authoritative match snapshot to seven visual motions (idle, walk, light, heavy, special, guard and hit reaction) and freezing clip time during Potreby hitstop. However, the newer DAK integration audit in PR #898 records that the proposed adapter does not match the current public animation/render APIs and references undeclared CMake targets. The bridge was deferred pending interface reconciliation. Do not treat PR #768 as a working or merge-ready implementation.
 
-Potreby remains the sole combat authority. No duplicate HYR combat simulation, audio mixer, device access, network service or privileged code is introduced by this bridge.
+Before implementing the bridge, reconcile the snapshot schema, public DAK animation/render ABI, declared CMake targets and test fixtures. Then add a new adapter path that consumes the game-owned snapshot without creating a second mutable world. Atlas decoding, ARGB8888 buffer production and composition with the Potreby arena/HUD must be qualified in the live window host.
 
 ## 7. Verification
 
@@ -112,6 +112,7 @@ CI evidence must be checked on the exact branch head before any capability is ma
 - Keyboard/controller provider with hotplug, remapping and ordered input delivery.
 - Native window/surface provider and user-visible presentation lifecycle.
 - Mora application catalogue/launch integration and offline package delivery.
+- Reconcile the Potreby snapshot adapter with the current public animation/render ABI and CMake targets.
 - Production sprite-atlas decoding, composition with arena/HUD and screenshot parity.
 - Qualified GPU provider, resource lifetime, device-loss handling and performance evidence.
 - Target-hardware soak, sanitizer and failure-injection evidence.
