@@ -66,7 +66,7 @@ jobs:
                   "bav.native.firewall"} <= set(ids)
           assert registry["integration_status"]["signed_bundle_activation"] == "not_implemented"
           assert registry["integration_status"]["kernel_enforcement"] == "not_implemented"
-          assert registry["integration_status"]["native_network_firewall"] == "partial_ipv4_policy_udp_socket_hooks_no_operational_nic"
+          assert registry["integration_status"]["native_network_firewall"] == "partial_ipv4_policy_udp_hooks_capability_control_no_operational_nic"
           print(f"BAV registry PASS: {len(ids)} isolated components")
           PY
 
