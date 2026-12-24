@@ -217,6 +217,8 @@ add_custom_target(potreby-package
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
         -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
+        -DFIGHTER_SPRITE_INDEX=${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-sprite-index.v1.json
+        -DFIGHTER_ATLAS_1=${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighter-sprite-atlas-1.png
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
     DEPENDS dak_potreby_combat dak_potreby_hyr_engine
     VERBATIM
@@ -240,3 +242,8 @@ install(FILES vendor/sam/ecosystem_frame_input_v1.h
     DESTINATION include/potreby/vendor/sam)
 install(FILES vendor/sam/LICENSE
     DESTINATION share/potreby/third_party/sam)
+
+install(FILES data/fighter-sprite-index.v1.json
+    DESTINATION share/potreby/assets/fighters)
+install(FILES assets/fighters/fighter-sprite-atlas-1.png
+    DESTINATION share/potreby/assets/fighters)
