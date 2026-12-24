@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="mora-native-title mora-native-desc">
+<title id="mora-native-title">mora native visual atmosphere</title>
+<desc id="mora-native-desc">Original layered vector atmosphere with gradients, fine technical geometry and controlled luminous accents.</desc>
+
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#090A0C"/><stop offset="1" stop-color="#141719"/></linearGradient><radialGradient id="sun"><stop stop-color="#FFD600" stop-opacity=".28"/><stop offset="1" stop-color="#FFD600" stop-opacity="0"/></radialGradient><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#AEB5B7" stroke-opacity=".12"/></pattern><filter id="blur"><feGaussianBlur stdDeviation="26"/></filter></defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<ellipse cx="1180" cy="210" rx="520" ry="390" fill="url(#sun)" filter="url(#blur)"/>
+<g fill="none" stroke-linecap="round"><circle cx="1180" cy="215" r="270" stroke="#FFD600" stroke-opacity=".55" stroke-width="2"/><circle cx="1180" cy="215" r="314" stroke="#FFD600" stroke-opacity=".18" stroke-width="1"/><circle cx="1180" cy="215" r="360" stroke="#F2F2E8" stroke-opacity=".10" stroke-width="1"/><path d="M800 215H1600M1180 0V620M820 590L1510 30M870 20L1510 610" stroke="#D8DAD5" stroke-opacity=".13" stroke-width="2"/><path d="M935 215H1425M1180 -20V450" stroke="#FFD600" stroke-opacity=".50" stroke-width="4"/></g>
+<g fill="#FFD600"><circle cx="1180" cy="215" r="5"/><circle cx="935" cy="215" r="4"/><circle cx="1425" cy="215" r="4"/><circle cx="1180" cy="-20" r="4"/></g>
+<path d="M0 720H1600M0 760H1600M0 800H1600" stroke="#F2F2E8" stroke-opacity=".10"/><path d="M1020 900L1180 620L1340 900M900 900L1180 570L1460 900" fill="none" stroke="#FFD600" stroke-opacity=".12" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="900" fill="#060708" opacity=".16"/>
+</svg>
