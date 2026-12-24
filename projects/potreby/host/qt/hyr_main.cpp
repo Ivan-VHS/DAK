@@ -1,29 +1,43 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
+#include "potreby/replay.h"
 
 #include <QApplication>
 #include <QColor>
+#include <QDateTime>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QSoundEffect>
-#include <QUrl>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFont>
 #include <QImage>
 #include <QKeyEvent>
+#include <QMessageBox>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPen>
+#include <QSaveFile>
 #include <QSet>
+#include <QSettings>
+#include <QSoundEffect>
+#include <QStandardPaths>
+#include <QStringList>
 #include <QTimer>
+#include <QUrl>
 #include <QWidget>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
+#include <vector>
 
 namespace {
+
+enum class FrontendScreen { MainMenu, CharacterSelect, Settings, ReplayTheater, ReplayViewer, Match, PauseMenu, Results };
 
 constexpr uint32_t stage_width_px = 960U;
 constexpr uint32_t stage_height_px = 540U;
@@ -58,8 +72,9 @@ public:
     explicit PotrebyWidget(bool start_timer, QWidget *parent = nullptr)
         : QWidget(parent)
     {
-        setWindowTitle(QStringLiteral("POTREBY: QUICK DUEL · HopeYouRise Engine"));
-        setMinimumSize(960, 600);
+        setWindowTitle(QStringLiteral("POTREBY // ARCADE DIVISION"));
+        setMinimumSize(1080, 700);
+        load_settings();
         setFocusPolicy(Qt::StrongFocus);
         stage_image_ = QImage(
             static_cast<int>(stage_width_px),
@@ -68,7 +83,7 @@ public:
 
         const PotrebyStatus match_status = potreby_match_init_seeded(
             &match_, "ivan", "mora", static_cast<uint16_t>(stage_width_px),
-            POTREBY_DEFAULT_ROUND_SECONDS, UINT64_C(0x5054524542594859));
+            round_duration_seconds_, UINT64_C(0x5054524542594859));
         if (match_status != POTREBY_OK) {
             error_ = QString::fromLatin1(potreby_status_name(match_status));
             return;
@@ -91,8 +106,11 @@ public:
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
-        connect(&timer_, &QTimer::timeout, this, [this]() { advance_simulation(); });
-        if (start_timer && !selecting_) timer_.start(16);
+        connect(&timer_, &QTimer::timeout, this, [this]() {
+            if (screen_ == FrontendScreen::ReplayViewer) advance_replay();
+            else advance_simulation();
+        });
+        if (start_timer && screen_ == FrontendScreen::Match) timer_.start(16);
     }
 
     bool valid() const noexcept { return error_.isEmpty(); }
@@ -108,152 +126,160 @@ protected:
     void paintEvent(QPaintEvent *) override
     {
         QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing, false);
-        painter.fillRect(rect(), QColor(QStringLiteral("#0D0F13")));
-
+        painter.setRenderHint(QPainter::Antialiasing, true);
         if (!valid()) {
-            painter.setPen(Qt::white);
+            painter.fillRect(rect(), QColor(QStringLiteral("#10100E")));
+            painter.setPen(QColor(QStringLiteral("#F2E52E")));
             painter.drawText(rect(), Qt::AlignCenter, error_);
             return;
         }
-        if (selecting_) {
-            paint_roster_select(painter);
-            return;
+        switch (screen_) {
+        case FrontendScreen::MainMenu: paint_main_menu(painter); break;
+        case FrontendScreen::CharacterSelect: paint_roster_select(painter); break;
+        case FrontendScreen::Settings: paint_settings(painter); break;
+        case FrontendScreen::ReplayTheater: paint_replay_theater(painter); break;
+        case FrontendScreen::ReplayViewer: paint_replay_viewer(painter); break;
+        case FrontendScreen::Match: paint_match_screen(painter); break;
+        case FrontendScreen::PauseMenu: paint_pause_menu(painter); break;
+        case FrontendScreen::Results: paint_result_screen(painter); break;
         }
-
-        if (!render_hyr_surface()) {
-            painter.setPen(QColor(QStringLiteral("#FF7777")));
-            painter.drawText(rect(), Qt::AlignCenter, error_);
-            return;
-        }
-
-        const qreal available_width = static_cast<qreal>(width() - 64);
-        const qreal available_height = static_cast<qreal>(height() - 170);
-        const qreal scale = qMin(
-            available_width / static_cast<qreal>(stage_width_px),
-            available_height / static_cast<qreal>(stage_height_px));
-        const qreal stage_width = static_cast<qreal>(stage_width_px) * scale;
-        const qreal stage_height = static_cast<qreal>(stage_height_px) * scale;
-        const qreal origin_x = (static_cast<qreal>(width()) - stage_width) / 2.0;
-        const qreal origin_y = 108.0 + qMax(0.0, (available_height - stage_height) / 2.0);
-        const QRectF stage_rect(origin_x, origin_y, stage_width, stage_height);
-        const qreal floor_y = origin_y + static_cast<qreal>(floor_y_px) * scale;
-
-        painter.fillRect(stage_rect, QColor(QStringLiteral("#171B22")));
-        painter.drawImage(stage_rect, stage_image_);
-        painter.setPen(QPen(QColor(QStringLiteral("#697481")), 2.0));
-        painter.drawLine(QPointF(origin_x, floor_y), QPointF(origin_x + stage_width, floor_y));
-
-        draw_health_bar(painter, 32.0, 24.0, 390.0, match_.fighters[0], false);
-        draw_health_bar(painter, static_cast<qreal>(width()) - 422.0, 24.0,
-                        390.0, match_.fighters[1], true);
-
-        painter.setPen(QColor(QStringLiteral("#D9DEE7")));
-        painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 44.0,
-                                static_cast<qreal>(width()) - 48.0, 24.0),
-            Qt::AlignCenter,
-            cpu_opponent_
-                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
-                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE"));
-
-        QFont hud = painter.font();
-        hud.setPointSize(9);
-        painter.setFont(hud);
-        painter.setPen(QColor(QStringLiteral("#9AA6B2")));
-        painter.drawText(QRectF(24.0, 78.0, static_cast<qreal>(width()) - 48.0, 20.0),
-            Qt::AlignCenter,
-            QStringLiteral("HYR 60 Hz  ·  tick %1  ·  AABB pairs %2  ·  world %3")
-                .arg(static_cast<qulonglong>(hyr_report_.clock.tick))
-                .arg(static_cast<qulonglong>(hyr_report_.collision_pair_count))
-                .arg(static_cast<qulonglong>(hyr_report_.world_state_hash), 16, 16, QLatin1Char('0')));
-
-        if (paused_) {
-            painter.fillRect(stage_rect, QColor(8, 10, 14, 190));
-            QFont pause_font = painter.font();
-            pause_font.setPointSize(26);
-            pause_font.setBold(true);
-            painter.setFont(pause_font);
-            painter.setPen(QColor(QStringLiteral("#F2C94C")));
-            painter.drawText(stage_rect, Qt::AlignCenter, QStringLiteral("PAUSED  ·  PRESS P"));
-        }
-
-        if (match_.state != POTREBY_ROUND_FIGHTING) {
-            QFont title = painter.font();
-            title.setPointSize(24);
-            title.setBold(true);
-            painter.setFont(title);
-            painter.setPen(QColor(QStringLiteral("#F2C94C")));
-            painter.drawText(QRectF(0.0, origin_y + 80.0, static_cast<qreal>(width()), 48.0),
-                Qt::AlignCenter,
-                match_.state == POTREBY_MATCH_OVER
-                    ? QStringLiteral("MATCH OVER")
-                    : QStringLiteral("ROUND OVER  ·  PRESS R"));
-        }
+        paint_notice(painter);
     }
 
     void keyPressEvent(QKeyEvent *event) override
     {
-        if (selecting_ && !event->isAutoRepeat()) {
-            if (event->key() == Qt::Key_C) {
-                cpu_opponent_ = !cpu_opponent_;
-                update();
-                event->accept();
-                return;
+        if (event->isAutoRepeat()) { event->accept(); return; }
+        const int key = event->key();
+        switch (screen_) {
+        case FrontendScreen::MainMenu:
+            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 4) % 5;
+            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 5;
+            else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) activate_main_menu_item();
+            else if (key == Qt::Key_Escape) close();
+            break;
+        case FrontendScreen::CharacterSelect:
+            if (key == Qt::Key_C) cpu_opponent_ = !cpu_opponent_;
+            else if (key == Qt::Key_Tab) {
+                const uint8_t next = static_cast<uint8_t>(1U - selection_player_);
+                if (!selection_locked_[next]) selection_player_ = next;
+            } else if (key == Qt::Key_A || key == Qt::Key_Left) cycle_selected_fighter(-1);
+            else if (key == Qt::Key_D || key == Qt::Key_Right) cycle_selected_fighter(1);
+            else if (key == Qt::Key_W || key == Qt::Key_Up) cycle_selected_fighter(-5);
+            else if (key == Qt::Key_S || key == Qt::Key_Down) cycle_selected_fighter(5);
+            else if (key == Qt::Key_Return || key == Qt::Key_Enter) confirm_selected_fighter();
+            else if (key == Qt::Key_Escape) {
+                selecting_ = true; screen_ = FrontendScreen::MainMenu;
+                selection_player_ = 0U; selection_locked_ = {{false, false}}; timer_.stop();
             }
-            if (event->key() == Qt::Key_Tab) {
-                const uint8_t next_player = static_cast<uint8_t>(1U - selection_player_);
-                if (!selection_locked_[next_player]) selection_player_ = next_player;
-                update();
-                event->accept();
-                return;
+            break;
+        case FrontendScreen::Settings:
+            if (key == Qt::Key_Escape || key == Qt::Key_Backspace) screen_ = settings_return_screen_;
+            else if (key == Qt::Key_Left) { if (settings_category_ > 0) --settings_category_; settings_focus_ = 0; }
+            else if (key == Qt::Key_Right) { settings_category_ = (settings_category_ + 1) % 5; settings_focus_ = 0; }
+            else if (key == Qt::Key_Up || key == Qt::Key_Down) settings_focus_ = settings_focus_ == 0 ? 1 : 0;
+            else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_D) adjust_setting(1);
+            else if (key == Qt::Key_A) adjust_setting(-1);
+            break;
+        case FrontendScreen::ReplayTheater:
+            if (key == Qt::Key_Escape || key == Qt::Key_Backspace) screen_ = replay_return_screen_;
+            else if (key == Qt::Key_Up) {
+                refresh_replay_files();
+                if (!replay_files_.isEmpty()) selected_replay_ = (selected_replay_ + replay_files_.size() - 1) % replay_files_.size();
+            } else if (key == Qt::Key_Down) {
+                refresh_replay_files();
+                if (!replay_files_.isEmpty()) selected_replay_ = (selected_replay_ + 1) % replay_files_.size();
+            } else if (key == Qt::Key_Return || key == Qt::Key_Enter) load_selected_replay();
+            else if (key == Qt::Key_I) import_replay();
+            else if (key == Qt::Key_E) export_selected_replay();
+            else if (key == Qt::Key_Delete) delete_selected_replay();
+            else if (key == Qt::Key_R) refresh_replay_files();
+            break;
+        case FrontendScreen::ReplayViewer:
+            if (key == Qt::Key_Escape || key == Qt::Key_Backspace) {
+                timer_.stop(); replay_playing_ = false;
+                screen_ = FrontendScreen::ReplayTheater; refresh_replay_files();
+            } else if (key == Qt::Key_Space) {
+                replay_playing_ = !replay_playing_;
+                if (replay_playing_) timer_.start(16); else timer_.stop();
+            } else if (key == Qt::Key_Right) {
+                replay_playing_ = true; advance_replay(); replay_playing_ = false; timer_.stop();
+            } else if (key == Qt::Key_Left) {
+                show_notice(QStringLiteral("Replay format v1 supports forward deterministic playback; reverse stepping is unavailable."));
             }
-            if (event->key() == Qt::Key_A || event->key() == Qt::Key_Left) {
-                cycle_selected_fighter(-1);
-                event->accept();
-                return;
-            }
-            if (event->key() == Qt::Key_D || event->key() == Qt::Key_Right) {
-                cycle_selected_fighter(1);
-                event->accept();
-                return;
-            }
-            if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
-                confirm_selected_fighter();
-                event->accept();
-                return;
-            }
-            if (event->key() == Qt::Key_Escape) {
-                selection_player_ = 0U;
-                selection_locked_ = {{false, false}};
-                selected_fighters_ = {{0, 1}};
-                update();
-                event->accept();
-                return;
-            }
+            break;
+        case FrontendScreen::Match:
+            if (key == Qt::Key_P || key == Qt::Key_Escape) {
+                paused_ = true; screen_ = FrontendScreen::PauseMenu; pause_menu_index_ = 0; timer_.stop();
+            } else if (key == Qt::Key_R) reset_match();
+            else if (key == Qt::Key_C) toggle_cpu_opponent();
+            else if (key == Qt::Key_F11) toggle_fullscreen();
+            else pressed_keys_.insert(key);
+            break;
+        case FrontendScreen::PauseMenu:
+            if (key == Qt::Key_Escape || key == Qt::Key_P) resume_match();
+            else if (key == Qt::Key_Up || key == Qt::Key_W) pause_menu_index_ = (pause_menu_index_ + 5) % 6;
+            else if (key == Qt::Key_Down || key == Qt::Key_S) pause_menu_index_ = (pause_menu_index_ + 1) % 6;
+            else if (key == Qt::Key_Return || key == Qt::Key_Enter) activate_pause_menu_item();
+            break;
+        case FrontendScreen::Results:
+            if (key == Qt::Key_S) save_current_replay();
+            else if (key == Qt::Key_E) open_replay_theater(FrontendScreen::Results);
+            else if (key == Qt::Key_Return || key == Qt::Key_Enter) continue_after_result();
+            else if (key == Qt::Key_Escape) { timer_.stop(); screen_ = FrontendScreen::MainMenu; }
+            break;
         }
-        if (event->key() == Qt::Key_R && !event->isAutoRepeat()) {
-            reset_match();
-            event->accept();
-            return;
-        }
-        if (event->key() == Qt::Key_C && !event->isAutoRepeat()) {
-            toggle_cpu_opponent();
-            event->accept();
-            return;
-        }
-        if (event->key() == Qt::Key_P && !event->isAutoRepeat()) {
-            paused_ = !paused_;
-            event->accept();
-            update();
-            return;
-        }
-        if (!event->isAutoRepeat()) pressed_keys_.insert(event->key());
+        update();
         event->accept();
     }
 
     void keyReleaseEvent(QKeyEvent *event) override
     {
-        if (!event->isAutoRepeat()) pressed_keys_.remove(event->key());
+        if (!event->isAutoRepeat() && screen_ == FrontendScreen::Match) pressed_keys_.remove(event->key());
+        event->accept();
+    }
+
+    void mousePressEvent(QMouseEvent *event) override
+    {
+        const QPoint point = event->position().toPoint();
+        if (screen_ == FrontendScreen::MainMenu) {
+            const int top = height() / 2 - 42;
+            if (point.x() < width() * 5 / 12 && point.y() >= top && point.y() < top + 5 * 58) {
+                menu_index_ = qBound(0, (point.y() - top) / 58, 4);
+                activate_main_menu_item();
+            }
+        } else if (screen_ == FrontendScreen::CharacterSelect) {
+            const int left = width() / 3 + 40, top = 142;
+            const int grid_width = width() - left - 36;
+            const int card_width = (grid_width - 4 * 8) / 5;
+            if (point.x() >= left && point.y() >= top) {
+                const int column = (point.x() - left) / (card_width + 8);
+                const int row = (point.y() - top) / 112;
+                const int index = row * 5 + column;
+                if (column >= 0 && column < 5 && row >= 0 && row < 3 &&
+                    index < static_cast<int>(potreby_fighter_roster_count())) {
+                    const int previous = selected_fighters_[selection_player_];
+                    selected_fighters_[selection_player_] = index;
+                    if (previous == index) confirm_selected_fighter();
+                }
+            }
+        } else if (screen_ == FrontendScreen::ReplayTheater) {
+            if (point.x() < width() * 2 / 3 && point.y() >= 156) {
+                const int index = (point.y() - 156) / 66;
+                if (index >= 0 && index < replay_files_.size()) selected_replay_ = index;
+            }
+        } else if (screen_ == FrontendScreen::Settings && point.y() >= 78 && point.y() <= 126) {
+            const int segment = qMax(1, width() / 5);
+            settings_category_ = qBound(0, point.x() / segment, 4);
+            settings_focus_ = 0;
+        }
+        update();
+        event->accept();
+    }
+
+    void mouseDoubleClickEvent(QMouseEvent *event) override
+    {
+        if (screen_ == FrontendScreen::ReplayTheater) load_selected_replay();
+        update();
         event->accept();
     }
 
@@ -1116,7 +1142,7 @@ private:
             QSoundEffect &effect = voice_effects_[index];
             effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
                 .arg(QString::fromLatin1(fighter->id))));
-            effect.setVolume(0.55);
+            effect.setVolume(static_cast<qreal>(master_volume_) / 100.0);
         }
     }
 
