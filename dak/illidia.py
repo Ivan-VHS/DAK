@@ -600,7 +600,7 @@ def _expected_potreby_build_commands() -> list[list[str]]:
         ],
         [
             "ctest", "--test-dir", "build/potreby", "--output-on-failure",
-            "-R", "dak-game-engine-core|dak-potreby|potreby-native-smoke",
+            "-R", "dak-potreby|dak-game-engine-core|potreby-native-smoke",
         ],
     ]
 
