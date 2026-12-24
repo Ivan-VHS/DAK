@@ -14,6 +14,7 @@ make replay_ok := cycle["potreby_match_replay_verify"](replay)
 
 emit "Potreby BO3 — Иван vs Мора"
 emit "Rounds played: " ++ text(replay[6])
+emit "Timer remaining in last round (seconds): " ++ text(replay[7][replay[6] - 1][9] // 60)
 emit "P1 round wins: " ++ text(replay[9])
 emit "P2 round wins: " ++ text(replay[10])
 emit "Draws: " ++ text(replay[11])
