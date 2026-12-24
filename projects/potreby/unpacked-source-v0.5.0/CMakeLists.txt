@@ -5,8 +5,36 @@ include(CTest)
 include(GNUInstallDirs)
 find_package(X11 REQUIRED)
 find_package(PNG REQUIRED)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 option(POTREBY_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
+
+set(POTREBY_SVG_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../assets/fighters")
+set(POTREBY_GENERATED_ASSET_DIR "${CMAKE_CURRENT_BINARY_DIR}/assets/fighters")
+set(POTREBY_FIGHTER_ATLAS "${POTREBY_GENERATED_ASSET_DIR}/fighter-sprite-atlas-1.png")
+set(POTREBY_FIGHTER_IDS
+    ivan mora kurt vita r01 blop shadow skech vera leya marta nika boris max shcherbaty)
+set(POTREBY_FIGHTER_SVG_INPUTS)
+foreach(fighter_id IN LISTS POTREBY_FIGHTER_IDS)
+    list(APPEND POTREBY_FIGHTER_SVG_INPUTS "${POTREBY_SVG_ASSET_DIR}/${fighter_id}.svg")
+endforeach()
+
+add_custom_command(
+    OUTPUT "${POTREBY_FIGHTER_ATLAS}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${POTREBY_GENERATED_ASSET_DIR}"
+    COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/rasterize_fighter_atlas.py"
+            --svg-dir "${POTREBY_SVG_ASSET_DIR}"
+            --roster "${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json"
+            --output "${POTREBY_FIGHTER_ATLAS}"
+    DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/rasterize_fighter_atlas.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json"
+        ${POTREBY_FIGHTER_SVG_INPUTS}
+    VERBATIM
+)
+add_custom_target(potreby_fighter_art DEPENDS "${POTREBY_FIGHTER_ATLAS}")
 
 add_executable(potreby source/main.cpp)
 target_compile_features(potreby PRIVATE cxx_std_20)
@@ -14,7 +42,9 @@ target_include_directories(potreby PRIVATE ${X11_INCLUDE_DIR})
 target_link_libraries(potreby PRIVATE ${X11_LIBRARIES} PNG::PNG)
 target_compile_definitions(potreby PRIVATE
     POTREBY_VERSION="${PROJECT_VERSION}"
-    POTREBY_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters")
+    POTREBY_ASSET_DIR="${POTREBY_GENERATED_ASSET_DIR}"
+    POTREBY_INSTALL_FIGHTER_DIR="${CMAKE_INSTALL_FULL_DATADIR}/potreby/fighters")
+add_dependencies(potreby potreby_fighter_art)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(potreby PRIVATE
@@ -44,6 +74,8 @@ install(TARGETS potreby RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES
     assets/fighters/fighters_atlas.png
     assets/fighters/fighter-art-index.json
+    "${POTREBY_FIGHTER_ATLAS}"
+    assets/fighters/fighter-fullbody-index.v1.json
     DESTINATION ${CMAKE_INSTALL_DATADIR}/potreby/fighters)
 install(FILES
     data/fighters.v1.json
