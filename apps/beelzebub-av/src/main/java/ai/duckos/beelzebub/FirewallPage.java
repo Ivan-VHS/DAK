@@ -25,7 +25,7 @@ final class FirewallPage extends JPanel {
     private final DefaultListModel<FirewallService.Rule> ruleModel = new DefaultListModel<>();
     private final JList<FirewallService.Rule> ruleList = new JList<>(ruleModel);
     private final JLabel hostState = label("Проверка nftables…", 13, YELLOW);
-    private final JLabel nativeState = label("НЕ ПОДКЛЮЧЁН", 14, RED);
+    private final JLabel nativeState = label("UDP HOOK · NIC ОТСУТСТВУЕТ", 12, YELLOW);
     private final JLabel ruleCount = label("0", 25, WHITE);
     private final JTextArea activity = new JTextArea(5, 40);
     private final JTextField addressInput = new JTextField();
@@ -79,7 +79,7 @@ final class FirewallPage extends JPanel {
         JPanel dashboard = new JPanel(new GridLayout(1, 3, 12, 0));
         dashboard.setOpaque(false);
         dashboard.add(statusCard("LINUX NFTABLES", hostState, "Отдельная таблица BAV"));
-        dashboard.add(statusCard("ФИЛЬТР ЯДРА DAK", nativeState, "Нативный broker ещё не подключён"));
+        dashboard.add(statusCard("ФИЛЬТР ЯДРА DAK", nativeState, "IPv4 policy core собран; драйвер и IPC ещё не интегрированы"));
         dashboard.add(statusCard("ЛОКАЛЬНЫЕ ПРАВИЛА", ruleCount, "Сохранённая политика BAV"));
         main.add(dashboard, BorderLayout.NORTH);
 
