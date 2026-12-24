@@ -64,6 +64,7 @@ if [ "${BAV_SKIP_POSIX_ONLY_SECURITY_SELFTEST:-0}" = "1" ]; then
 else
   java -ea -cp "$CLASSES:$TEST_CLASSES" dev.ivanvhs.beelzebub.SecuritySelfTest
 fi
+java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.QuietDefensePolicySelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.BytePatternSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.PeInspectorSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.QuarantineSelfTest
