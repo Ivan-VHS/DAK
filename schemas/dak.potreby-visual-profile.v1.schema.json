@@ -77,7 +77,7 @@
           "const": 1
         },
         "pivot": {
-          "const": "root-center"
+          "const": "feet_center"
         },
         "hit_reaction_archetypes": {
           "type": "integer",
