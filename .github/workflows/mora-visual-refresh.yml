@@ -1,0 +1,17 @@
+name: Mora Visual Refresh
+on:
+  push:
+    paths: ["ecosystem/mora/**", ".github/workflows/mora-visual-refresh.yml"]
+  pull_request:
+    paths: ["ecosystem/mora/**", ".github/workflows/mora-visual-refresh.yml"]
+  workflow_dispatch:
+jobs:
+  visual-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node ecosystem/mora/tools/test_visual_refresh.mjs
+      - run: node --check ecosystem/mora/app.js
