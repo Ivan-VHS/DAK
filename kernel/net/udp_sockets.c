@@ -1,5 +1,17 @@
 #include "udp_sockets.h"
-#include <string.h>
+
+static void bytes_zero(void *destination, size_t count) {
+    uint8_t *bytes = (uint8_t *)destination;
+    size_t index;
+    for (index = 0u; index < count; ++index) bytes[index] = 0u;
+}
+
+static void bytes_copy(void *destination, const void *source, size_t count) {
+    uint8_t *output = (uint8_t *)destination;
+    const uint8_t *input = (const uint8_t *)source;
+    size_t index;
+    for (index = 0u; index < count; ++index) output[index] = input[index];
+}
 static dak_udp_socket *resolve(dak_udp_table *table, dak_udp_handle handle) {
     dak_udp_socket *socket;
     if (table == NULL || table->sockets == NULL || table->capacity == 0u ||
@@ -15,13 +27,24 @@ dak_udp_status dak_udp_table_init(
     if (table == NULL || storage == NULL || capacity == 0u ||
         capacity > DAK_UDP_MAX_SOCKETS || transmit == NULL)
         return DAK_UDP_INVALID_ARGUMENT;
-    memset(storage, 0, capacity * sizeof(*storage));
+    bytes_zero(storage, capacity * sizeof(*storage));
     table->sockets = storage;
     table->capacity = capacity;
     table->next_generation = 1u;
     table->transmit_context = transmit_context;
     table->transmit = transmit;
+    table->firewall = NULL;
     return DAK_UDP_OK;
+}
+
+dak_udp_status dak_udp_table_attach_firewall(
+    dak_udp_table *table, dak_net_firewall *firewall) {
+    if (table == NULL || table->sockets == NULL || firewall == NULL ||
+        dak_net_firewall_validate(firewall) != DAK_NET_FIREWALL_OK)
+        return DAK_UDP_INVALID_ARGUMENT;
+    table->firewall = firewall;
+    return DAK_UDP_OK;
+}
 }
 dak_udp_status dak_udp_socket_open(dak_udp_table *table, dak_udp_handle *handle) {
     size_t index;
@@ -34,7 +57,7 @@ dak_udp_status dak_udp_socket_open(dak_udp_table *table, dak_udp_handle *handle)
     for (index = 0u; index < table->capacity; ++index)
         if (table->sockets[index].active == 0u) break;
     if (index == table->capacity) return DAK_UDP_LIMIT;
-    memset(&table->sockets[index], 0, sizeof(table->sockets[index]));
+    bytes_zero(&table->sockets[index], sizeof(table->sockets[index]));
     table->sockets[index].handle.slot = (uint32_t)index;
     table->sockets[index].handle.generation = table->next_generation++;
     table->sockets[index].active = 1u;
@@ -76,6 +99,17 @@ dak_udp_status dak_udp_socket_send(
     socket = resolve(table, handle);
     if (socket == NULL) return DAK_UDP_STALE_HANDLE;
     if (socket->bound == 0u) return DAK_UDP_NOT_BOUND;
+    if (table->firewall != NULL) {
+        dak_net_packet packet = {0};
+        packet.source_ipv4 = socket->local_ipv4;
+        packet.destination_ipv4 = destination_ipv4;
+        packet.source_port = socket->local_port;
+        packet.destination_port = destination_port;
+        packet.protocol = (uint8_t)DAK_NET_TRANSPORT_UDP;
+        if (dak_net_firewall_evaluate(table->firewall,
+                DAK_NET_FIREWALL_EGRESS, &packet, NULL) != DAK_NET_FIREWALL_ALLOW)
+            return DAK_UDP_FIREWALL_REJECTED;
+    }
     if (table->transmit(table->transmit_context, socket->local_ipv4,
         destination_ipv4, socket->local_port, destination_port,
         payload, payload_bytes) != 0) return DAK_UDP_TRANSPORT_FAILURE;
@@ -89,6 +123,10 @@ dak_udp_status dak_udp_deliver(
         packet->protocol != DAK_NET_TRANSPORT_UDP ||
         packet->payload == NULL || packet->payload_bytes > DAK_UDP_MAX_PAYLOAD)
         return DAK_UDP_INVALID_ARGUMENT;
+    if (table->firewall != NULL &&
+        dak_net_firewall_evaluate(table->firewall,
+            DAK_NET_FIREWALL_INGRESS, packet, NULL) != DAK_NET_FIREWALL_ALLOW)
+        return DAK_UDP_FIREWALL_REJECTED;
     for (index = 0u; index < table->capacity; ++index) {
         dak_udp_socket *socket = &table->sockets[index];
         uint16_t tail;
@@ -111,7 +149,7 @@ dak_udp_status dak_udp_deliver(
         datagram->source_port = packet->source_port;
         datagram->length = (uint16_t)packet->payload_bytes;
         if (packet->payload_bytes != 0u)
-            memcpy(datagram->bytes, packet->payload, packet->payload_bytes);
+            bytes_copy(datagram->bytes, packet->payload, packet->payload_bytes);
         ++socket->queue_count;
     }
     return matched != 0 ? DAK_UDP_OK : DAK_UDP_NOT_BOUND;
@@ -123,7 +161,7 @@ dak_udp_status dak_udp_socket_receive(
     dak_udp_datagram *datagram;
     if (table == NULL || buffer == NULL || received == NULL)
         return DAK_UDP_INVALID_ARGUMENT;
-    memset(received, 0, sizeof(*received));
+    bytes_zero(received, sizeof(*received));
     socket = resolve(table, handle);
     if (socket == NULL) return DAK_UDP_STALE_HANDLE;
     if (socket->bound == 0u) return DAK_UDP_NOT_BOUND;
@@ -133,11 +171,11 @@ dak_udp_status dak_udp_socket_receive(
     if (socket->queue_count == 0u) return DAK_UDP_EMPTY;
     datagram = &socket->queue[socket->queue_head];
     if (buffer_capacity < datagram->length) return DAK_UDP_BUFFER_TOO_SMALL;
-    if (datagram->length != 0u) memcpy(buffer, datagram->bytes, datagram->length);
+    if (datagram->length != 0u) bytes_copy(buffer, datagram->bytes, datagram->length);
     received->source_ipv4 = datagram->source_ipv4;
     received->source_port = datagram->source_port;
     received->length = datagram->length;
-    memset(datagram, 0, sizeof(*datagram));
+    bytes_zero(datagram, sizeof(*datagram));
     socket->queue_head = (uint16_t)((socket->queue_head + 1u) % DAK_UDP_QUEUE_DEPTH);
     --socket->queue_count;
     return DAK_UDP_OK;
@@ -147,7 +185,7 @@ dak_udp_status dak_udp_socket_close(dak_udp_table *table, dak_udp_handle handle)
     if (table == NULL || table->sockets == NULL) return DAK_UDP_INVALID_ARGUMENT;
     socket = resolve(table, handle);
     if (socket == NULL) return DAK_UDP_STALE_HANDLE;
-    memset(socket, 0, sizeof(*socket));
+    bytes_zero(socket, sizeof(*socket));
     return DAK_UDP_OK;
 }
 const char *dak_udp_status_name(dak_udp_status status) {
@@ -163,6 +201,7 @@ const char *dak_udp_status_name(dak_udp_status status) {
         case DAK_UDP_EMPTY: return "empty";
         case DAK_UDP_BUFFER_TOO_SMALL: return "buffer too small";
         case DAK_UDP_TRANSPORT_FAILURE: return "transport failure";
+        case DAK_UDP_FIREWALL_REJECTED: return "firewall rejected";
         default: return "unknown UDP status";
     }
 }
