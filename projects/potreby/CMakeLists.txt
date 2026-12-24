@@ -75,12 +75,13 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 if(POTREBY_BUILD_NATIVE)
-    find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc)
+    find_package(Qt6 6.4 COMPONENTS Widgets Multimedia Svg REQUIRED)
+    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc host/qt/potreby_art.qrc)
     set_target_properties(potreby_native PROPERTIES AUTORCC ON)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         Qt6::Multimedia
+        Qt6::Svg
         dak_potreby_combat
         dak_potreby_hyr_engine
     )
