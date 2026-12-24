@@ -132,3 +132,34 @@ if(DAK_MOBILE_POLICY_BUILD_TESTS)
     endif()
     add_test(NAME dak-anthem-runtime-contracts COMMAND dak_anthem_runtime_tests)
 endif()
+
+# Shared local IPC framing and capability envelope used by desktop/mobile adapters.
+add_library(dak_anthem_bus STATIC
+    src/anthem_bus.c
+    include/dak_anthem_bus.h
+)
+target_include_directories(dak_anthem_bus PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set_target_properties(dak_anthem_bus PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_anthem_bus PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_anthem_bus PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+if(DAK_MOBILE_POLICY_BUILD_TESTS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(dak_anthem_bus_tests tests/test_anthem_bus.c)
+    target_link_libraries(dak_anthem_bus_tests PRIVATE dak_anthem_bus)
+    if(MSVC)
+        target_compile_options(dak_anthem_bus_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_anthem_bus_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-anthem-bus-protocol COMMAND dak_anthem_bus_tests)
+endif()

@@ -27,7 +27,7 @@ android {
         targetSdk = 35
         versionCode = 3
         versionName = "0.3.0-ecosystem-preview"
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
         externalNativeBuild {
             cmake {
                 cppFlags += listOf("-std=c++20", "-fvisibility=hidden")

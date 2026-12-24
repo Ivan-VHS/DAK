@@ -1,0 +1,18 @@
+{
+  "schema": "dak.phone-profile-registry.v1",
+  "policy": {
+    "supportLevels": ["P0", "P1", "P2", "P3"],
+    "deviceIdentityKeys": [
+      "manufacturer",
+      "model",
+      "codename",
+      "socModel",
+      "boardRevision"
+    ],
+    "neverGuessHardwareIdentity": true,
+    "readOnlyDetectionByDefault": true,
+    "firmwareInstallRequiresQualifiedProfile": true,
+    "preserveCompanionFallback": true
+  },
+  "profiles": []
+}
