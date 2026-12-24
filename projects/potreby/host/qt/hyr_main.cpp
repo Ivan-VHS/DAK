@@ -14,6 +14,9 @@
 #include <QImage>
 #include <QKeyEvent>
 #include <QPainter>
+#include <QPainterPath>
+#include <QRadialGradient>
+#include <QSvgRenderer>
 #include <QPen>
 #include <QSet>
 #include <QTimer>
@@ -22,6 +25,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cmath>
+#include <cstring>
 
 namespace {
 
@@ -31,6 +36,19 @@ constexpr int32_t floor_y_px = 385;
 constexpr uint64_t max_frame_delta_ns = UINT64_C(250000000);
 constexpr uint32_t max_steps_per_frame = 16U;
 constexpr uint64_t world_id_prefix = UINT64_C(0x5054525948595200);
+
+QString fighter_public_label(const char *fighter_id, const char *display_name)
+{
+    if (fighter_id != nullptr && std::strcmp(fighter_id, "ivan") == 0) {
+        return QStringLiteral("AXIS-7");
+    }
+    if (fighter_id != nullptr && std::strcmp(fighter_id, "mora") == 0) {
+        return QStringLiteral("LOOM-3");
+    }
+    return display_name != nullptr
+        ? QString::fromUtf8(display_name)
+        : QStringLiteral("FIGHTER");
+}
 
 uint16_t button_mask(const QSet<int> &keys, uint8_t player)
 {
@@ -65,6 +83,14 @@ public:
             static_cast<int>(stage_width_px),
             static_cast<int>(stage_height_px),
             QImage::Format_ARGB32);
+
+        /* Embed the same reviewed SVG masters used by the source-art QA. */
+        if (!fighter_art_[0].load(QStringLiteral(":/potreby/art/ivan-axis-7.svg")) ||
+            !fighter_art_[1].load(QStringLiteral(":/potreby/art/mora-loom-3.svg")) ||
+            !fighter_art_[0].isValid() || !fighter_art_[1].isValid()) {
+            error_ = QStringLiteral("Potreby fighter artwork resources failed to load");
+            return;
+        }
 
         const PotrebyStatus match_status = potreby_match_init_seeded(
             &match_, "ivan", "mora", static_cast<uint16_t>(stage_width_px),
@@ -104,6 +130,17 @@ public:
         advance_elapsed(elapsed_ns);
     }
 
+    void begin_gameplay_for_test() noexcept
+    {
+        selecting_ = false;
+        paused_ = false;
+    }
+
+    int art_draw_count() const noexcept
+    {
+        return art_draw_count_;
+    }
+
 protected:
     void paintEvent(QPaintEvent *) override
     {
@@ -141,6 +178,7 @@ protected:
 
         painter.fillRect(stage_rect, QColor(QStringLiteral("#171B22")));
         painter.drawImage(stage_rect, stage_image_);
+        draw_gameplay_art(painter, origin_x, origin_y, scale);
         painter.setPen(QPen(QColor(QStringLiteral("#697481")), 2.0));
         painter.drawLine(QPointF(origin_x, floor_y), QPointF(origin_x + stage_width, floor_y));
 
@@ -264,6 +302,161 @@ protected:
     }
 
 private:
+    QSvgRenderer *art_renderer(const char *fighter_id) noexcept
+    {
+        if (fighter_id == nullptr) return nullptr;
+        if (std::strcmp(fighter_id, "ivan") == 0) return &fighter_art_[0];
+        if (std::strcmp(fighter_id, "mora") == 0) return &fighter_art_[1];
+        return nullptr;
+    }
+
+    void draw_gameplay_art(
+        QPainter &painter,
+        qreal origin_x,
+        qreal origin_y,
+        qreal scale)
+    {
+        art_draw_count_ = 0;
+        painter.save();
+        painter.setClipRect(QRectF(
+            origin_x, origin_y,
+            static_cast<qreal>(stage_width_px) * scale,
+            static_cast<qreal>(stage_height_px) * scale));
+        painter.translate(origin_x, origin_y);
+        painter.scale(scale, scale);
+
+        for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
+            const PotrebyFighter &fighter = match_.fighters[index];
+            if (fighter.definition == nullptr) continue;
+            QSvgRenderer *renderer = art_renderer(fighter.definition->id);
+            if (renderer == nullptr || !renderer->isValid()) continue;
+
+            const bool is_axis = std::strcmp(fighter.definition->id, "ivan") == 0;
+            const qreal art_height = is_axis ? 170.0 : 154.0;
+            const qreal art_width = is_axis ? 142.0 : 168.0;
+            const qreal center_x = static_cast<qreal>(
+                fighter.x_px + fighter.definition->pushbox.x +
+                fighter.definition->pushbox.width / 2);
+            const qreal floor_y = static_cast<qreal>(floor_y_px);
+            const qreal phase = static_cast<qreal>(
+                (match_.frame_index + static_cast<uint64_t>(index) * 29U) % 120U)
+                * 0.05235987755982989;
+            const qreal bob = std::sin(phase) * 2.2;
+            const qreal facing = fighter.facing >= 0 ? 1.0 : -1.0;
+            qreal rotation = std::sin(phase * 0.5) * 1.4;
+            qreal scale_x = 1.0;
+            qreal scale_y = 1.0;
+            qreal opacity = 1.0;
+
+            if (fighter.state == POTREBY_STATE_STARTUP) {
+                rotation -= facing * 8.0;
+                scale_x = 0.94;
+                scale_y = 1.04;
+            } else if (fighter.state == POTREBY_STATE_ACTIVE) {
+                rotation += facing * 4.0;
+                scale_x = 1.12;
+                scale_y = 0.92;
+            } else if (fighter.state == POTREBY_STATE_RECOVERY) {
+                rotation -= facing * 3.0;
+                scale_x = 1.03;
+                scale_y = 0.97;
+            } else if (fighter.state == POTREBY_STATE_HITSTUN) {
+                rotation -= facing * 13.0;
+                scale_x = 0.91;
+                scale_y = 1.06;
+                opacity = 0.94;
+            } else if (fighter.state == POTREBY_STATE_BLOCKSTUN) {
+                rotation += facing * 2.0;
+                scale_x = 0.96;
+                scale_y = 1.02;
+            } else if (fighter.state == POTREBY_STATE_KO) {
+                const qreal tumble = std::min<qreal>(fighter.state_frames, 22.0);
+                rotation += facing * (tumble * 2.6);
+                scale_x = 0.94;
+                scale_y = 0.82;
+                opacity = 0.82;
+            }
+
+            const int32_t movement_delta = fighter.x_px - fighter.previous_x_px;
+            if (fighter.state == POTREBY_STATE_IDLE && movement_delta != 0) {
+                rotation += std::clamp<qreal>(
+                    static_cast<qreal>(movement_delta) * 0.7, -7.0, 7.0);
+            }
+
+            /* A soft contact shadow is anchored to the floor, not the sprite root. */
+            QRadialGradient shadow(center_x, floor_y - 1.0, art_width * 0.52);
+            shadow.setColorAt(0.0, QColor(0, 0, 0, 132));
+            shadow.setColorAt(0.62, QColor(0, 0, 0, 64));
+            shadow.setColorAt(1.0, QColor(0, 0, 0, 0));
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(shadow);
+            painter.drawEllipse(QRectF(
+                center_x - art_width * 0.52,
+                floor_y - 9.0,
+                art_width * 1.04,
+                18.0));
+
+            /* Short, state-bounded cues preserve the fighter silhouette. */
+            if (fighter.state == POTREBY_STATE_ACTIVE && fighter.state_frames <= 3U) {
+                QPainterPath trail;
+                trail.moveTo(center_x + facing * art_width * 0.18,
+                             floor_y - art_height * 0.62);
+                trail.cubicTo(
+                    center_x + facing * art_width * 0.40,
+                    floor_y - art_height * 0.88,
+                    center_x + facing * art_width * 0.67,
+                    floor_y - art_height * 0.72,
+                    center_x + facing * art_width * 0.82,
+                    floor_y - art_height * 0.48);
+                painter.setPen(QPen(
+                    QColor(226, 179, 98, 182), 4.0,
+                    Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+                painter.setBrush(Qt::NoBrush);
+                painter.drawPath(trail);
+                painter.setPen(QPen(
+                    QColor(213, 236, 239, 150), 1.5,
+                    Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+                painter.drawPath(trail);
+            } else if (fighter.state == POTREBY_STATE_BLOCKSTUN) {
+                painter.setPen(QPen(QColor(124, 188, 205, 138), 2.5));
+                painter.setBrush(Qt::NoBrush);
+                painter.drawEllipse(QRectF(
+                    center_x - art_width * 0.58,
+                    floor_y - art_height * 0.88,
+                    art_width * 1.16,
+                    art_height * 0.78));
+            } else if (fighter.state == POTREBY_STATE_HITSTUN &&
+                       fighter.state_frames <= 3U) {
+                painter.setPen(QPen(QColor(231, 190, 116, 168), 2.0,
+                                    Qt::SolidLine, Qt::RoundCap));
+                for (int ray = 0; ray < 5; ++ray) {
+                    const qreal angle = (static_cast<qreal>(ray) * 1.2566370614359172)
+                        + phase;
+                    const QPointF inner(
+                        center_x + std::cos(angle) * art_width * 0.28,
+                        floor_y - art_height * 0.56 + std::sin(angle) * art_height * 0.23);
+                    const QPointF outer(
+                        center_x + std::cos(angle) * art_width * 0.39,
+                        floor_y - art_height * 0.56 + std::sin(angle) * art_height * 0.32);
+                    painter.drawLine(inner, outer);
+                }
+            }
+
+            painter.save();
+            painter.translate(center_x, floor_y + bob - art_height * 0.5);
+            painter.rotate(rotation);
+            painter.scale(facing * scale_x, scale_y);
+            painter.setOpacity(opacity);
+            renderer->render(
+                &painter,
+                QRectF(-art_width * 0.5, -art_height * 0.5, art_width, art_height));
+            painter.restore();
+            ++art_draw_count_;
+        }
+
+        painter.restore();
+    }
+
     uint64_t next_world_id() noexcept
     {
         ++world_serial_;
@@ -326,7 +519,7 @@ private:
 
         painter.setPen(QColor(QStringLiteral("#E6EAF0")));
         const QString label = fighter.definition != nullptr
-            ? QString::fromUtf8(fighter.definition->display_name)
+            ? fighter_public_label(fighter.definition->id, fighter.definition->display_name)
             : QStringLiteral("FIGHTER");
         painter.drawText(QRectF(x, y + 20.0, width, 18.0),
             right_aligned ? Qt::AlignRight : Qt::AlignLeft, label.toUpper());
@@ -375,23 +568,43 @@ private:
             painter.drawText(QRectF(x + 8.0, y + 6.0, card_width - 16.0, 18.0),
                 Qt::AlignLeft | Qt::AlignVCenter,
                 QStringLiteral("%1").arg(static_cast<int>(index + 1U), 2, 10, QLatin1Char('0')));
+            QSvgRenderer *art = art_renderer(fighter->id);
+            const bool has_custom_art = art != nullptr && art->isValid();
+            if (has_custom_art) {
+                const qreal art_width = std::min<qreal>(58.0, card_width - 28.0);
+                const qreal art_height = 45.0;
+                art->render(&painter, QRectF(
+                    x + (card_width - art_width) / 2.0,
+                    y + 21.0,
+                    art_width,
+                    art_height));
+            }
+
             QFont name_font = painter.font();
-            name_font.setPointSize(14);
+            name_font.setPointSize(has_custom_art ? 10 : 14);
             name_font.setBold(true);
             painter.setFont(name_font);
             painter.setPen(Qt::white);
-            painter.drawText(QRectF(x + 8.0, y + 28.0, card_width - 16.0, 28.0),
-                Qt::AlignCenter, QString::fromUtf8(fighter->display_name));
-            QFont stat_font = painter.font();
-            stat_font.setPointSize(8);
-            stat_font.setBold(false);
-            painter.setFont(stat_font);
-            painter.setPen(QColor(QStringLiteral("#AEB8C4")));
-            painter.drawText(QRectF(x + 8.0, y + 61.0, card_width - 16.0, 16.0),
+            const QString fighter_label = fighter_public_label(fighter->id, fighter->display_name);
+            painter.drawText(
+                has_custom_art
+                    ? QRectF(x + 6.0, y + 67.0, card_width - 12.0, 16.0)
+                    : QRectF(x + 8.0, y + 28.0, card_width - 16.0, 28.0),
                 Qt::AlignCenter,
-                QStringLiteral("HP %1  ·  SPD %2")
-                    .arg(fighter->max_health)
-                    .arg(fighter->walk_speed_px_per_frame));
+                fighter_label);
+
+            if (!has_custom_art) {
+                QFont stat_font = painter.font();
+                stat_font.setPointSize(8);
+                stat_font.setBold(false);
+                painter.setFont(stat_font);
+                painter.setPen(QColor(QStringLiteral("#AEB8C4")));
+                painter.drawText(QRectF(x + 8.0, y + 61.0, card_width - 16.0, 16.0),
+                    Qt::AlignCenter,
+                    QStringLiteral("HP %1  ·  SPD %2")
+                        .arg(fighter->max_health)
+                        .arg(fighter->walk_speed_px_per_frame));
+            }
             if (selected_fighters_[0] == static_cast<int>(index)) {
                 painter.setPen(QColor(QStringLiteral("#F2C94C")));
                 painter.drawText(QRectF(x + 8.0, y + 80.0, card_width / 2.0 - 8.0, 16.0),
@@ -679,6 +892,8 @@ private:
     QTimer timer_;
     QElapsedTimer clock_;
     QImage stage_image_;
+    std::array<QSvgRenderer, 2> fighter_art_{};
+    int art_draw_count_ = 0;
     qint64 last_ns_ = 0;
     uint64_t world_serial_ = 0U;
     uint64_t input_sequences_[POTREBY_FIGHTER_COUNT]{1U, 1U};
@@ -699,11 +914,12 @@ int main(int argc, char *argv[])
 
     if (self_test) {
         game.resize(1024, 720);
+        game.begin_gameplay_for_test();
         game.advance_for_test(UINT64_C(16666667));
         QImage smoke_image(game.size(), QImage::Format_ARGB32);
         smoke_image.fill(Qt::transparent);
         game.render(&smoke_image);
-        return game.engine_hash() != 0U ? 0 : 3;
+        return game.engine_hash() != 0U && game.art_draw_count() == 2 ? 0 : 3;
     }
 
     game.show();
