@@ -259,7 +259,12 @@ protected:
             if (key == Qt::Key_S) save_current_replay();
             else if (key == Qt::Key_E) open_replay_theater(FrontendScreen::Results);
             else if (key == Qt::Key_Return || key == Qt::Key_Enter) continue_after_result();
-            else if (key == Qt::Key_Escape) { timer_.stop(); screen_ = FrontendScreen::MainMenu; }
+            else if (key == Qt::Key_Escape) {
+                audio_.playSfx(QStringLiteral("ui_back"));
+                audio_.playMenuMusic();
+                timer_.stop();
+                screen_ = FrontendScreen::MainMenu;
+            }
             break;
         }
         update();
