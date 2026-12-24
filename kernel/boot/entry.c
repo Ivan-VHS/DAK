@@ -110,6 +110,9 @@ static dak_predictor install_predictor;
 static dak_event_journal boot_audit_journal;
 static dak_event_record boot_audit_storage[DAK_BOOT_AUDIT_RECORDS];
 static dak_capability_ledger boot_capabilities;
+static const dak_capability_principal boot_kernel_authority = {
+    UINT64_C(1), UINT64_C(1)
+};
 static uint64_t boot_audit_tick;
 static int boot_audit_ready;
 
@@ -598,10 +601,6 @@ static int append_boot_event(uint16_t code, uint8_t severity, const char *messag
 }
 
 static int initialize_boot_security(void) {
-    const dak_capability_principal kernel_authority = {
-        UINT64_C(1), UINT64_C(1)
-    };
-
     if (dak_event_journal_init(
             &boot_audit_journal,
             boot_audit_storage,
@@ -620,7 +619,7 @@ static int initialize_boot_security(void) {
     if (dak_capability_ledger_init(
             &boot_capabilities,
             UINT64_C(1),
-            kernel_authority,
+            boot_kernel_authority,
             NULL
         ) != DAK_CAPABILITY_OK) {
         (void)append_boot_event(
@@ -734,7 +733,12 @@ void _start(void) {
     if (dak_net_firewall_system_init() != DAK_NET_FIREWALL_OK) {
         boot_failure("could not initialize native network firewall policy core");
     }
-    serial_write("network_firewall=ipv4-policy-core ready nic_datapath=not-bound\n");
+    if (dak_net_firewall_system_control_init(
+            &boot_capabilities, boot_kernel_authority, boot_audit_tick
+        ) != DAK_NET_FIREWALL_CONTROL_OK) {
+        boot_failure("could not authorize native network firewall service");
+    }
+    serial_write("network_firewall=ipv4-policy-core control=capability-ledger nic_datapath=not-bound\n");
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
