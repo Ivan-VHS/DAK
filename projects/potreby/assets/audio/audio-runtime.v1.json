@@ -1,0 +1,446 @@
+{
+  "schema": "potreby.audio-runtime.v1",
+  "version": 1,
+  "offline": true,
+  "simulation_impact": false,
+  "music": {
+    "root": "music",
+    "format": "WAV_PCM_S16LE",
+    "sample_rate_hz": 22050,
+    "channels": 1,
+    "default_volume": 0.62,
+    "crossfade_ms": 900,
+    "loop": "infinite",
+    "playlists": {
+      "menu": [
+        "ost_14_phantom_ringwalk.wav"
+      ],
+      "battle": [
+        "ost_01_iron_crown.wav",
+        "ost_02_boss_arena_blackout.wav",
+        "ost_03_terminal_knockout.wav",
+        "ost_04_round_zero_pressure.wav",
+        "ost_05_neon_dojo_riot.wav",
+        "ost_06_last_bell_overdrive.wav",
+        "ost_07_concrete_kingpin.wav",
+        "ost_08_valkyrie_breaker.wav",
+        "ost_09_redline_tournament.wav",
+        "ost_10_shadow_clinch.wav",
+        "ost_11_dragon_gate_collision.wav",
+        "ost_12_counterstrike_syndicate.wav",
+        "ost_13_no_mercy_meter.wav",
+        "ost_14_phantom_ringwalk.wav",
+        "ost_15_steel_city_showdown.wav",
+        "ost_16_apex_cage_match.wav",
+        "ost_17_final_round_protocol.wav",
+        "ost_18_rising_champion.wav",
+        "ost_19_night_market_brawl.wav",
+        "ost_20_heavyweight_crown.wav",
+        "ost_21_perfect_guard_havoc.wav",
+        "ost_22_champions_after_dark.wav"
+      ],
+      "victory": [
+        "ost_18_rising_champion.wav",
+        "ost_22_champions_after_dark.wav"
+      ],
+      "defeat": [
+        "ost_03_terminal_knockout.wav",
+        "ost_20_heavyweight_crown.wav"
+      ]
+    },
+    "tracks": [
+      {
+        "file": "ost_01_iron_crown.wav",
+        "bpm": 96,
+        "duration_seconds": 160,
+        "sha256": "aa4bf3ea733b8fd46f7b48137f7c7c4e06d1f0f572f75aa68cb2500a2a068c",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_02_boss_arena_blackout.wav",
+        "bpm": 142,
+        "duration_seconds": 108.169,
+        "sha256": "9e81022e584c82c2ee75539b3cd035df61106047cc8cc05be64ca976ab9a176e",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_03_terminal_knockout.wav",
+        "bpm": 148,
+        "duration_seconds": 103.784,
+        "sha256": "10e648844ae411859083785e301f3ea4b4692da7f3bfb1d3f40dd4947a71ac7f",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_04_round_zero_pressure.wav",
+        "bpm": 132,
+        "duration_seconds": 116.364,
+        "sha256": "9245f3dbb3eaf5b631777ea45477f8ddad07bb18d1eefda2ac145f498f1cb747",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_05_neon_dojo_riot.wav",
+        "bpm": 126,
+        "duration_seconds": 121.905,
+        "sha256": "4424aca31f17cf5dcad8069f9c147a41d59fa6283fecdc15f8a0fb16f9c1f071",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_06_last_bell_overdrive.wav",
+        "bpm": 155,
+        "duration_seconds": 99.097,
+        "sha256": "054721811706da051d23dbb1069ee367f4bccfbdb2bfc9b20374e679aeda5ca5",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_07_concrete_kingpin.wav",
+        "bpm": 98,
+        "duration_seconds": 156.735,
+        "sha256": "501e1ea1d87ddfb7e6a3900096cf902b9b79a346657c5c32b86c88e64135f7c1",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_08_valkyrie_breaker.wav",
+        "bpm": 136,
+        "duration_seconds": 112.941,
+        "sha256": "5bb67b6428f867dee66fd719ee011c05bee8ed0d8d60d14d578b492bb34d6629",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_09_redline_tournament.wav",
+        "bpm": 144,
+        "duration_seconds": 106.667,
+        "sha256": "71f944bcdb517144da741afed1a39883c37774b7637e4055e038c65f6fef9fef",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_10_shadow_clinch.wav",
+        "bpm": 108,
+        "duration_seconds": 142.222,
+        "sha256": "494619e48adf0a28ee7320666ec1f7fb6db6306ec4be3959983bedea7f81a7f3",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_11_dragon_gate_collision.wav",
+        "bpm": 150,
+        "duration_seconds": 102.4,
+        "sha256": "61122666149171b1fedf5c647298f5542dda45187d5224a4d66bff8b8c704f1e",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_12_counterstrike_syndicate.wav",
+        "bpm": 128,
+        "duration_seconds": 120,
+        "sha256": "d45c93429bb854ccf1b3cbd8d5511c34f0368f575b988f0226f173b4d3ed376f",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_13_no_mercy_meter.wav",
+        "bpm": 158,
+        "duration_seconds": 97.215,
+        "sha256": "e720bee891204ab2873e2c1f210017a607584f7106127d82a48495bb70326034",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_14_phantom_ringwalk.wav",
+        "bpm": 94,
+        "duration_seconds": 163.404,
+        "sha256": "f1be01b07c0aacc4fb0c359910ad80dbe8af679ed59557be059b84a4b4f492ba",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_15_steel_city_showdown.wav",
+        "bpm": 134,
+        "duration_seconds": 114.627,
+        "sha256": "de15ff8b371d2b24a8d877db1b029aa8351c0a8dd1f3ac18689b7e30b9afd49d",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_16_apex_cage_match.wav",
+        "bpm": 146,
+        "duration_seconds": 105.205,
+        "sha256": "56eaa9d4797b61d2b55f949070462aec4de138649e042903e230c289c94083b1",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_17_final_round_protocol.wav",
+        "bpm": 152,
+        "duration_seconds": 101.053,
+        "sha256": "1bb96b2b9677a8c1838497e889c2de0a720bde7328214867156f0212093bf558",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_18_rising_champion.wav",
+        "bpm": 124,
+        "duration_seconds": 123.871,
+        "sha256": "7310db84b29f2f58b155e6fb92df94d9aec79f1d0f748ab83ab0124054032a3e",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_19_night_market_brawl.wav",
+        "bpm": 116,
+        "duration_seconds": 132.414,
+        "sha256": "4271e1367770ac1a4a4c685edfe226bd8954477d9dc6b707ce8edef1f6ee2950",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_20_heavyweight_crown.wav",
+        "bpm": 100,
+        "duration_seconds": 153.6,
+        "sha256": "ee77901a682af1c82c0ca6da8f3da4413b6db34a5f9971ef401b7ac98ee91dd7",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_21_perfect_guard_havoc.wav",
+        "bpm": 138,
+        "duration_seconds": 111.304,
+        "sha256": "8ec4fb5091107f6f016f6115f9e751f13c32542cf94e8121b965549975141c99",
+        "provenance": "native_generated_cpp20"
+      },
+      {
+        "file": "ost_22_champions_after_dark.wav",
+        "bpm": 130,
+        "duration_seconds": 118.154,
+        "sha256": "7293cd61b0290e274f642ace1cec982f92c3440d4914ba04ea3eae331a0ee229",
+        "provenance": "native_generated_cpp20"
+      }
+    ]
+  },
+  "sfx": {
+    "root": "sfx",
+    "format": "WAV_PCM_S16LE",
+    "sample_rate_hz": 48000,
+    "channels": 1,
+    "default_volume": 0.72,
+    "events": [
+      {
+        "key": "sfx_armor_break",
+        "file": "sfx_armor_break.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_combo_confirm",
+        "file": "sfx_combo_confirm.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_defeat",
+        "file": "sfx_defeat.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_evade",
+        "file": "sfx_evade.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_fakeout",
+        "file": "sfx_fakeout.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_guard",
+        "file": "sfx_guard.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_hit_heavy",
+        "file": "sfx_hit_heavy.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_hit_light",
+        "file": "sfx_hit_light.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_just_guard",
+        "file": "sfx_just_guard.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_kick_heavy",
+        "file": "sfx_kick_heavy.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_kick_light",
+        "file": "sfx_kick_light.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_ko",
+        "file": "sfx_ko.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_low_hp",
+        "file": "sfx_low_hp.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_overdrive",
+        "file": "sfx_overdrive.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_pause",
+        "file": "sfx_pause.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_resume",
+        "file": "sfx_resume.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_round_start",
+        "file": "sfx_round_start.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_victory",
+        "file": "sfx_victory.wav",
+        "loop": false
+      },
+      {
+        "key": "sfx_wall_splat",
+        "file": "sfx_wall_splat.wav",
+        "loop": false
+      },
+      {
+        "key": "ui_back",
+        "file": "ui_back.wav",
+        "loop": false
+      },
+      {
+        "key": "ui_confirm",
+        "file": "ui_confirm.wav",
+        "loop": false
+      },
+      {
+        "key": "ui_move",
+        "file": "ui_move.wav",
+        "loop": false
+      },
+      {
+        "key": "ui_select",
+        "file": "ui_select.wav",
+        "loop": false
+      }
+    ]
+  },
+  "ambience": {
+    "root": "ambience",
+    "default_volume": 0.22,
+    "menu": "ambience_menu.wav",
+    "battle": "ambience_arena_crowd.wav",
+    "assets": [
+      "ambience_arena_crowd.wav",
+      "ambience_menu.wav",
+      "arena_01.wav",
+      "arena_02.wav",
+      "arena_03.wav",
+      "arena_04.wav",
+      "arena_05.wav",
+      "arena_06.wav",
+      "arena_07.wav",
+      "arena_08.wav",
+      "arena_09.wav"
+    ]
+  },
+  "voices": {
+    "bank": "banks/voice-bank.v1.json",
+    "schema": "potreby.voice-bank.v1",
+    "sample_rate_hz": 48000,
+    "channels": 1,
+    "encoding": "PCM_S16LE",
+    "fighters": [
+      {
+        "fighter_id": "ivan",
+        "clip_key": "potreby.audio.ivan"
+      },
+      {
+        "fighter_id": "mora",
+        "clip_key": "potreby.audio.mora"
+      },
+      {
+        "fighter_id": "kurt",
+        "clip_key": "potreby.audio.kurt"
+      },
+      {
+        "fighter_id": "vita",
+        "clip_key": "potreby.audio.vita"
+      },
+      {
+        "fighter_id": "r01",
+        "clip_key": "potreby.audio.r01"
+      },
+      {
+        "fighter_id": "blop",
+        "clip_key": "potreby.audio.blop"
+      },
+      {
+        "fighter_id": "shadow",
+        "clip_key": "potreby.audio.shadow"
+      },
+      {
+        "fighter_id": "skech",
+        "clip_key": "potreby.audio.skech"
+      },
+      {
+        "fighter_id": "vera",
+        "clip_key": "potreby.audio.vera"
+      },
+      {
+        "fighter_id": "leya",
+        "clip_key": "potreby.audio.leya"
+      },
+      {
+        "fighter_id": "marta",
+        "clip_key": "potreby.audio.marta"
+      },
+      {
+        "fighter_id": "nika",
+        "clip_key": "potreby.audio.nika"
+      },
+      {
+        "fighter_id": "boris",
+        "clip_key": "potreby.audio.boris"
+      },
+      {
+        "fighter_id": "max",
+        "clip_key": "potreby.audio.max"
+      },
+      {
+        "fighter_id": "shcherbaty",
+        "clip_key": "potreby.audio.shcherbaty"
+      }
+    ],
+    "events": [
+      "attack_active",
+      "hitstun",
+      "blockstun",
+      "ko"
+    ]
+  },
+  "impact_variants": {
+    "bank": "banks/effect-bank.v1.json",
+    "schema": "potreby.effect-bank.v1",
+    "keys": [
+      "potreby.sfx.hit.classic_arcade",
+      "potreby.sfx.hit.neo_digital",
+      "potreby.sfx.hit.heavyweight_cinematic"
+    ],
+    "routing": {
+      "light": "potreby.sfx.hit.classic_arcade",
+      "heavy": "potreby.sfx.hit.neo_digital",
+      "special": "potreby.sfx.hit.heavyweight_cinematic"
+    }
+  },
+  "rights_and_provenance": {
+    "music": "22 internally generated C++20 compositions; no user-uploaded MP3 is part of runtime.",
+    "mp3_reference_policy": "user-uploaded MP3 files remain reference-only/hold until rights are documented.",
+    "legacy_character_power_sfx": "16 retired-roster power signatures are not routed to the current 15-fighter roster.",
+    "generated_source_manifest": "provenance/generated-ost-source-manifest.v1.json"
+  }
+}
