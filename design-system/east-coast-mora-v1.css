@@ -1,0 +1,44 @@
+/* East Coast Mora v1 — polished desktop-shell surfaces; behavior stays in the application. */
+:root{
+  --page:#080a0d;--surface:#121820;--raised:#202933;--ink:#f4f1e8;--muted:#a9adb2;
+  --line:rgba(242,207,85,.2);--blue:#f2cf55;--red:#b75b4c;--good:#6bb48f;
+  --shadow:0 24px 70px rgba(0,0,0,.38)
+}
+[data-theme=light]{
+  --page:#f3eee3;--surface:#fffdf7;--raised:#eae2d4;--ink:#172027;--muted:#5b6570;
+  --line:rgba(23,32,39,.15);--blue:#725000;--red:#9d4037;--good:#176b45;
+  --shadow:0 24px 70px rgba(23,32,39,.12)
+}
+body{
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse 64% 48% at 8% 0%,rgba(242,207,85,.13),transparent 70%),
+    radial-gradient(ellipse 42% 48% at 100% 94%,rgba(173,81,72,.11),transparent 72%),
+    linear-gradient(rgba(242,207,85,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(242,207,85,.025) 1px,transparent 1px),
+    var(--page);
+  background-size:auto,auto,64px 64px,64px 64px,auto;
+}
+.shell{max-width:1640px}
+.topbar{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.brandmark{
+  border:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(145deg,#f8df83,#d7ad39 68%,#ad5148);
+  box-shadow:0 10px 28px rgba(242,207,85,.17),inset 0 1px rgba(255,255,255,.45)
+}
+:where(.nav-item,.icon-button,.quiet-button,.primary-button,.launch-button,.card-link,.app-card,.notice,.dock,.dialog-head,.dialog-body){
+  transition:border-color 160ms ease,background 160ms ease,box-shadow 160ms ease,transform 160ms ease
+}
+.nav-item{border-radius:12px}
+.nav-item.active{border-color:var(--line);box-shadow:inset 3px 0 var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--surface))}
+:where(.card-link,.app-card,.workspace,.notice,.dock,.dialog-head,.dialog-body){
+  border-color:var(--line);box-shadow:0 12px 34px rgba(0,0,0,.13)
+}
+:where(.card-link,.app-card):hover{border-color:var(--blue);box-shadow:var(--shadow);transform:translateY(-2px)}
+.app-icon{border:1px solid var(--line);box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.primary-button,.launch-button{
+  border-color:var(--blue);box-shadow:0 8px 24px rgba(242,207,85,.15);font-weight:750
+}
+.primary-button:hover,.launch-button:hover{box-shadow:0 12px 30px rgba(242,207,85,.22);transform:translateY(-2px)}
+:where(button,input,a):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
