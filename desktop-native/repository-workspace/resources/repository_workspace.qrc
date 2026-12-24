@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/repository-workspace">
+    <file alias="repositories.json">../data/repositories.json</file>
+    <file alias="native-application-2026.tokens.json">../../../design-system/native-application-2026.tokens.json</file>
+  </qresource>
+</RCC>
