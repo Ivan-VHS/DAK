@@ -127,10 +127,10 @@
   </g>
   <g fill="#E7ECEB" font-family="Arial, sans-serif" font-size="15" letter-spacing="3" text-anchor="middle">
     <text x="107" y="245">AXIS-7</text>
-    <text x="359" y="245">LOOM-3</text>
+    <text x="336" y="245">LOOM-3</text>
   </g>
   <g stroke="#D2A254" stroke-width="2">
     <path d="M77 253 H137"/>
-    <path d="M329 253 H389"/>
+    <path d="M306 253 H366"/>
   </g>
 </svg>
