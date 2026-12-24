@@ -1,0 +1,78 @@
+/* Mora Native / Figma 2026 — matte graphite, ivory text, signal yellow.
+   Loaded after the compatibility layers; this file only refines the shell chrome. */
+#shell.app-shell{
+  --native-ink:#090A0C;--native-bar:#121416;--native-panel:#17191C;
+  --native-raised:#202326;--native-line:#3B4042;--native-yellow:#FFD600;
+  --native-paper:#F2F2E8;
+  grid-template-columns:248px minmax(0,1fr);
+  background:var(--native-ink);border:0;border-radius:0;box-shadow:none;
+}
+#shell .topbar{
+  min-height:64px;padding:0 24px;gap:18px;background:#101214;
+  border-bottom:1px solid var(--native-line);box-shadow:0 8px 24px #0005;
+}
+#shell .brand{font-family:"Segoe UI Variable","Segoe UI",sans-serif;font-size:19px;letter-spacing:-.04em}
+#shell .brand-mark{width:38px;height:38px;border-radius:10px;background:var(--native-yellow);border:1px solid #FFF0A0;box-shadow:0 0 0 3px #FFD60018}
+#shell .brand-mark svg{width:30px;height:30px}
+#shell .brand-channel{color:#E8E8E2;background:#242629;border:1px solid #44484C;border-radius:5px;letter-spacing:.12em}
+#shell .top-context{font-size:12px;color:#B9BDBF;letter-spacing:.02em}
+#shell .context-dot{background:#C5D7A4;box-shadow:0 0 0 4px #C5D7A411}
+#shell .icon-button,#shell .user-chip{min-height:40px;border:1px solid #35393D;border-radius:9px;background:#1B1E21;color:#F2F2E8}
+#shell .icon-button:hover,#shell .user-chip:hover{background:#2A2E32;border-color:#62686D}
+#shell .sidebar{background:#141619;border-right:1px solid #34383C;padding:22px 14px}
+#shell .sidebar-heading{padding:0 12px 12px;color:#8D969B;font-size:10px;letter-spacing:.18em}
+#shell .nav-item,#shell .project-item{
+  min-height:46px;border:1px solid transparent;border-radius:9px;
+  color:#D8DAD7;font-size:13px;transition:background .14s,border-color .14s;
+}
+#shell .nav-item:hover,#shell .project-item:hover{background:#202427;border-color:#40464A}
+#shell .nav-item.active,#shell .project-item.active{
+  color:#FFF;background:#292D30;border-color:#4B5054;
+  box-shadow:inset 3px 0 var(--native-yellow);
+}
+#shell .nav-item.active .nav-icon,#shell .project-item.active .project-glyph{color:var(--native-yellow)}
+#shell .workspace{
+  background-color:#090A0C;color:var(--native-paper);
+  background-image:linear-gradient(112deg,#090A0CF2,#090A0CDB 52%,#090A0CF2),var(--mora-wallpaper);
+  background-size:cover;background-position:center;
+}
+#shell .welcome-copy h1{font-family:"Segoe UI Variable","Segoe UI",sans-serif;font-weight:760;letter-spacing:-.055em;line-height:1.02}
+#shell .welcome-copy h1 span,#shell .eyebrow,#shell .section-kicker{color:var(--native-yellow)}
+#shell .welcome-copy p,#shell .workspace .muted{color:#B8BFC0}
+#shell .metric-card,#shell .surface,#shell .quick-control,#shell .files-panel,
+#shell .network-panel,#shell .notifications-panel{
+  color:var(--native-paper);background:linear-gradient(145deg,#1C1F22,#141619);
+  border:1px solid #3A3F43;border-radius:14px;
+  box-shadow:0 14px 32px #0005,inset 0 1px #FFFFFF0A;backdrop-filter:none;
+}
+#shell .metric-card:hover,#shell .surface:hover{border-color:#8E7B2C;box-shadow:0 16px 34px #0006,inset 0 1px #FFFFFF10}
+#shell .metric-icon,#shell .panel-icon,#shell .quick-symbol{color:var(--native-yellow);background:#292D30;border:1px solid #454A4E}
+#shell .metric-number{color:#FFF}
+#shell .primary-button{min-height:46px;background:var(--native-yellow);border:1px solid #FFE56A;color:#111214;border-radius:9px;box-shadow:0 5px 18px #FFD6001C;font-weight:750}
+#shell .primary-button:hover{background:#FFE65C;border-color:#FFF0A0;transform:translateY(-1px)}
+#shell .text-button,#shell .quiet-button,#shell .more-button{color:#F5D85C}
+#shell .dock{background:#202326;border:1px solid #50565A;border-radius:13px;box-shadow:0 15px 36px #0008;backdrop-filter:none}
+#shell .dock-app{min-width:46px;min-height:46px;border-radius:9px;color:#F2F2E8}
+#shell .dock-app:hover{background:#30353A}
+#shell .dock-app.selected{background:var(--native-yellow);color:#101214;box-shadow:0 3px 12px #FFD60030}
+#shell .dock-separator{background:#555B5F}
+#shell .app-dialog,#shell .command-dialog,#shell .quick-panel,#shell .file-workbench{
+  background:#171A1D;border:1px solid #53595D;color:#F2F2E8;border-radius:15px;
+  box-shadow:0 28px 80px #000B;backdrop-filter:none;
+}
+#shell .dialog-note{background:#202428;border:1px solid #444B50;color:#D6D9D6}
+#shell .dialog-mark{background:var(--native-yellow);color:#111214}
+#shell button:focus-visible,#shell a:focus-visible,#shell input:focus-visible,#shell select:focus-visible{
+  outline:2px solid var(--native-yellow);outline-offset:3px;
+}
+#shell .dock-app,#shell .nav-item,#shell .project-item,#shell .primary-button{transition:background .14s,border-color .14s,transform .14s}
+#shell .wallpaper-picker select{background:#202326;color:#F2F2E8;border:1px solid #4A5054}
+#shell[data-theme="light"] .workspace{background-image:linear-gradient(112deg,#F3F2EAF5,#F3F2EAE8 52%,#F3F2EAF5),var(--mora-wallpaper);color:#141619}
+#shell[data-theme="light"] .metric-card,#shell[data-theme="light"] .surface,#shell[data-theme="light"] .quick-control,
+#shell[data-theme="light"] .files-panel,#shell[data-theme="light"] .network-panel,#shell[data-theme="light"] .notifications-panel{
+  background:#FFFFFF;border-color:#D8D9D4;color:#17191B;box-shadow:0 9px 24px #1515150B;
+}
+#shell[data-theme="light"] .app-dialog,#shell[data-theme="light"] .command-dialog,#shell[data-theme="light"] .quick-panel,#shell[data-theme="light"] .file-workbench{background:#FFF;color:#17191B;border-color:#D4D6D1}
+@media(max-width:1120px){#shell.app-shell{grid-template-columns:76px minmax(0,1fr)}}
+@media(max-width:760px){#shell.app-shell{display:block}#shell .workspace{min-height:calc(100dvh - 54px)}}
+@media(prefers-reduced-motion:reduce){#shell *,#shell *::before,#shell *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
