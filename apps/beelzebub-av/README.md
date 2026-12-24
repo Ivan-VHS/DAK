@@ -1,6 +1,6 @@
 # BAV / Beelzebub AntiVirus
 
-BAV is DAK's local-first user-space security application. The canonical implementation is a unified Java 21+ scanner and Swing workbench. The build verifies and reconstructs the checksum-pinned advanced engine bundle, then compiles it together with the BAV application sources into one JAR. It brings file inspection, bounded archive analysis, reversible quarantine, selected-folder observation, context review and local honeypot telemetry into one product surface while preserving separate evidence channels.
+BAV is DAK's local-first user-space security application. The canonical implementation is a unified Java 21+ scanner and Swing workbench. The build verifies and reconstructs the checksum-pinned advanced engine bundle, then compiles it together with the BAV application sources into one JAR. It brings file inspection, bounded archive analysis, reversible quarantine, selected-folder observation, context review, local honeypot telemetry and an explicitly operated Linux nftables firewall adapter into one product surface while preserving separate evidence channels.
 
 The Java application is not the similarly named Go honeypot runtime. The Go component is an optional event bridge and is not the file scanner.
 
@@ -21,7 +21,7 @@ java -jar build/beelzebub-av.jar advanced scan "$HOME/Downloads" --clam-port 331
 ./test.sh
 ```
 
-The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The Swing workbench uses the DAK Mora visual language. Available pages are Overview, Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel. The shell has three switchable visual skins in the window header: **Brutalist Core** (black / white / duck yellow), **Neon Glass** (midnight blue / cyan) and **Nature Tech** (forest green / gold). All skins share the same scanner, quarantine and reporting workflows.
+The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The Swing workbench uses the DAK Mora visual language. Available pages include Overview, Quick Scanner, Network Defender / Firewall, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel. The shell has three switchable visual skins in the window header: **Brutalist Core** (black / white / duck yellow), **Neon Glass** (midnight blue / cyan) and **Nature Tech** (forest green / gold). All skins share the same scanner, quarantine and reporting workflows.
 
 ## Windows executable package
 
@@ -37,6 +37,7 @@ The CI Windows package job builds a portable app-image containing `BeelzebubAV.e
 - **Quick Quarantine / Recovery:** explicit user-approved move into chunked AES-256-GCM encrypted storage (BAVQ2, independently authenticated 64 KiB records), digest/path-bound restore, tamper rejection and no-overwrite recovery. The encrypted original is deleted only after the encrypted blob and metadata are committed and the source is revalidated; a failed transaction rolls back or retains evidence.
 - **Advanced Encrypted Evidence Store:** the multi-engine path retains an encrypted snapshot for engine inspection and audit; the original is not modified by that analysis flow. Its owner-managed key is provisioned separately with `java -jar build/beelzebub-av.jar advanced keygen --output /secure/path/bav.key`.
 - **Live Guard:** Java WatchService observation for explicitly selected directories. It is not a kernel filter and may miss transient events or changes outside watched trees.
+- **Network Defender / Firewall:** local policy editor plus an optional Linux `nftables` host adapter. It owns only `inet dak_bav_guard`, blocks operator-selected IP addresses and TCP/UDP destination ports, keeps base-chain policy `ACCEPT`, and requires explicit authorization and confirmation. This host adapter is not a native DAK kernel firewall or per-process network broker; see [BAV Firewall Adapter v1](../../docs/BAV_FIREWALL_ADAPTER_V1.md).
 - **Context Review:** bounded Java 21 NFKC whole-phrase classifier, loaded from the packaged `defense-context.v1.tsv`. It works on an explicitly selected text/source file and emits descriptive category/term tags only. It does not infer intent or create malware verdicts.
 - **Honeypot Intel:** optional local Go event bridge with authenticated loopback ingestion and redacted event persistence. Honeypot events are decoy telemetry, not proof of host compromise, and never trigger quarantine.
 - **Beelzebul 66-rule audit:** repository/source assurance remains a separate read-only specialist; it is not relabelled as endpoint malware detection.
@@ -71,7 +72,7 @@ File scanning and Context Review run locally. The app does not automatically upl
 
 ## Important coverage limits
 
-BAV is a user-space scanner foundation, not a complete endpoint-protection platform. It does not currently provide a kernel minifilter, system-wide file interception, process execution blocking, process termination, process-memory scanning, network packet inspection, boot/UEFI/firmware scanning, kernel rootkit detection or system-wide network isolation.
+BAV is a user-space security foundation, not a complete endpoint-protection platform. It does not currently provide a DAK-native kernel minifilter, system-wide file interception, process execution blocking, process termination, process-memory scanning, payload/deep-packet inspection, boot/UEFI/firmware scanning, kernel rootkit detection, per-process network attribution or a DAK-native network-isolation broker. The optional Linux nftables adapter filters only the exact IP addresses and TCP/UDP destination ports the operator adds to its separately owned host table; it does not replace native DAK enforcement.
 
 The quick-scan SHA-256 catalogue contains no third-party malware corpus, and quick imports are unsigned. The advanced engine's Ed25519 verifier and local anti-rollback ledger validate an operator-provisioned feed; this does not provision a trusted publisher or provide revocation service automatically. The `.bav` schema remains a separate declarative bundle contract. The native C11 event/risk evaluator has no live kernel sensor or privileged broker connected to the Java application. Do not interpret policy recommendations as actions already enforced by the operating system.
 
@@ -79,4 +80,4 @@ The quick-scan SHA-256 catalogue contains no third-party malware corpus, and qui
 
 Run `./test.sh` with JDK 21 or newer. It compiles the application, runs the quick scanner self-test, verifies CLI `--version`/`--help`, performs a persistent signature-import-to-scan round trip, and quarantines/lists/restores a file through the same CLI. The Java regression suite covers streaming byte signatures across a 64 KiB boundary, malformed/high-entropy PE fixtures, chunked AES-256-GCM quarantine, multi-chunk restore, collision refusal, ciphertext tampering and restore-path tampering. The ContextClassifier tests cover the packaged taxonomy and boundary cases. The POSIX permission probe in the advanced security self-test runs on Linux; Windows CI skips only that POSIX-specific probe and still compiles the full source tree and runs the cross-platform scanner/quarantine/CLI tests.
 
-The CI workflow separately runs Java 21 integrated application/source-bundle tests, Go bridge tests and strict C11 authorization tests. A CI pass proves only the exercised tests; it does not prove complete host protection.
+The CI workflow separately runs Java 21 integrated application/source-bundle tests, Go bridge tests and strict C11 authorization tests. The firewall policy and headless UI tests validate input handling and generated nftables rules, not live packet enforcement; that requires a controlled Linux target test. A CI pass proves only the exercised tests; it does not prove complete host protection.
