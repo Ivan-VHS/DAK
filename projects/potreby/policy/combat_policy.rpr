@@ -10,6 +10,9 @@ export make POTREBY_INPUT_WINDOW_FRAMES := 8
 export make POTREBY_BUTTON_MASK := 63
 export make POTREBY_REPLAY_VERSION := 2
 export make POTREBY_ROSTER_COUNT := 15
+export make POTREBY_MAX_STARTUP_FRAMES := 120
+export make POTREBY_MAX_ACTIVE_FRAMES := 60
+export make POTREBY_MAX_RECOVERY_FRAMES := 180
 
 export craft potreby_integer_between(value, minimum, maximum) {
     when kind(value) != "number" or value % 1 != 0 { yield false }
