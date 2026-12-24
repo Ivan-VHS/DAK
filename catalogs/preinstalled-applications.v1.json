@@ -4,7 +4,7 @@
   "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAK services or boot-image inclusion.",
+  "note": "Product specification and host-application registry. Native applications remain separate from the kernel and boot image unless explicitly integrated.",
   "applications": [
     {
       "id": "cockos",
@@ -120,6 +120,30 @@
       ]
     },
     {
+      "id": "mora-browser",
+      "name": "Mora Browser",
+      "domain": "web_browser",
+      "maturity_status": "specified",
+      "capabilities": [
+        "chromium_based_web_navigation",
+        "tabbed_browsing",
+        "address_bar_search",
+        "local_bookmarks",
+        "local_browsing_history",
+        "user_confirmed_downloads",
+        "ephemeral_private_tabs",
+        "youtube_tube_mode_using_official_player"
+      ],
+      "boundaries": [
+        "A separate user-space Qt WebEngine application; it is not a kernel browser or an embedded Mora browser panel",
+        "The browser target is available only when Qt6 WebEngineWidgets is installed and the dak-browser executable is built",
+        "Private tabs use a transient profile and are not an anonymity service; network providers and visited sites can still observe requests",
+        "Tube mode uses official YouTube search pages and the official privacy-enhanced embed player; platform ads, sign-in and content restrictions remain in force",
+        "Downloads require a user-selected save path; external protocols, file URLs and insecure mixed content are not opened"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
       "id": "illidia",
       "name": "Illidia",
       "domain": "gaming",
@@ -147,19 +171,6 @@
       "name": "Unify",
       "domain": "device_connectivity",
       "maturity_status": "specified",
-      "capabilities": [
-        "paired_device_clipboard",
-        "phone_notification_forwarding",
-        "one_touch_file_transfer",
-        "selected_settings_sync",
-        "browser_tab_sync",
-        "lost_device_discovery"
-      ],
-      "boundaries": [
-        "Pairing must be authenticated and revocable",
-        "Sharing permissions are configurable per data type",
-        "Lost-device discovery is not guaranteed live location tracking"
-      ],
       "capabilities": [
         "component_formula_parser",
         "bounded_integration_graph",

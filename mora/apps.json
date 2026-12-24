@@ -37,6 +37,15 @@
       "panel": "mora/app.js#po"
     },
     {
+      "id": "mora-browser",
+      "name": "Mora Browser",
+      "category": "internet",
+      "description": "Native Chromium browser with private tabs and a custom YouTube Tube workspace.",
+      "execution_surface": "native-process",
+      "native_process_launch": "native_allowlisted_user_confirmed",
+      "maturity": "native_host_optional_qt_webengine"
+    },
+    {
       "id": "illidia",
       "name": "Illidia",
       "category": "games",
