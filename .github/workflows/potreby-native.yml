@@ -15,6 +15,10 @@ on:
     paths:
       - "CMakeLists.txt"
       - "projects/potreby/**"
+      - "ecosystem/Reaper"
+      - "ecosystem/OPlague"
+      - "ecosystem/Pytyliki"
+      - "ecosystem/VentuSample"
       - ".github/workflows/potreby-native.yml"
 
 permissions:
