@@ -374,6 +374,12 @@ static void test_replay_round_trip_and_digest_verification(void) {
         assert(status == POTREBY_REPLAY_OK);
     }
     assert(potreby_match_state_digest(&live) == potreby_match_state_digest(&playback_match));
+    bytes[8U] = UINT8_C(1);
+    bytes[9U] = UINT8_C(0);
+    assert(potreby_replay_decode(bytes, written, &decoded, decoded_events, 160U) ==
+        POTREBY_REPLAY_UNSUPPORTED_VERSION);
+    bytes[8U] = UINT8_C(2);
+    bytes[9U] = UINT8_C(0);
     bytes[written - 1U] ^= UINT8_C(0x01);
     assert(potreby_replay_decode(bytes, written, &decoded, decoded_events, 160U) == POTREBY_REPLAY_CORRUPT);
 }
