@@ -108,7 +108,7 @@
     "runtime_owner": "HopeYouRise HYR",
     "native_language": "C17",
     "runtime_library": "dak_potreby_hyr_engine",
-    "combat_policy": "HopeYouRise deterministic combat policy",
+    "combat_policy": "Potreby src/combat.c is authoritative; HYR is presentation-only",
     "decision_adapter": "dak_potreby_combat",
     "fixed_step_rate_hz": 60,
     "simulation_authority": "Potreby",
@@ -126,7 +126,7 @@
     "network_required": false,
     "host_integration": {
       "host_owns": "input-devices-window-surface-presentation-and-asset-decoding",
-      "Potreby_owns": "fighter-state-combat-hit-confirmation-damage-stun-rounds-and-replays",
+      "Potreby_owns": "fighter-state, combat hit-confirmation, damage, stun, rounds and replays",
       "HYR_owns": "fixed-step-budget-entity-projection-broadphase-hash-and-presentation"
     },
     "release_boundaries": {
