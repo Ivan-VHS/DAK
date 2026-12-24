@@ -500,6 +500,26 @@ def _potreby_entry(root: Path) -> dict[str, Any]:
         raise IllidiaError(f"cannot read Potreby Illidia entry: {error}") from error
     if not isinstance(payload, dict) or payload.get("schema") != "dak.illidia-game-entry.v1":
         raise IllidiaError("Potreby Illidia entry has an unsupported schema")
+    source = payload.get("source")
+    if (
+        payload.get("id") != "potreby"
+        or payload.get("name") != "Potreby"
+        or not isinstance(source, dict)
+        or source.get("repository") != "Ivan-VHS/Potreby"
+        or source.get("object_format") != "sha256"
+        or not isinstance(source.get("commit"), str)
+        or not re.fullmatch(r"[0-9a-f]{64}", source["commit"])
+    ):
+        raise IllidiaError("Potreby source identity or immutable upstream pin is invalid")
+    build = payload.get("build")
+    if (
+        not isinstance(build, dict)
+        or build.get("build_directory") != "build/potreby"
+        or build.get("target") != "potreby_native"
+        or not isinstance(build.get("executable_candidates"), list)
+        or not all(isinstance(item, str) for item in build["executable_candidates"])
+    ):
+        raise IllidiaError("Potreby build target metadata is invalid")
     return payload
 
 
@@ -550,11 +570,39 @@ def register_potreby(root: str | Path | None = None, *, library_path: str | Path
     return {"schema": "dak.illidia-register-result.v1", "registered": True, "state": "registered", "game": record}
 
 
+def _expected_potreby_build_commands() -> list[list[str]]:
+    return [
+        [
+            "cmake", "-S", ".", "-B", "build/potreby",
+            "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=ON",
+            "-DDAK_BUILD_NATIVE_MORA=OFF", "-DPOTREBY_BUILD_NATIVE=ON",
+        ],
+        [
+            "cmake", "--build", "build/potreby",
+            "--target", "dak_game_engine_tests",
+            "dak_potreby_combat_tests", "dak_potreby_round_director_tests",
+            "dak_potreby_hyr_ai_tests", "dak_potreby_hyr_engine_tests",
+            "potreby_native", "potreby-package", "--parallel", "2",
+        ],
+        [
+            "ctest", "--test-dir", "build/potreby", "--output-on-failure",
+            "-R", "dak-game-engine-core|dak-potreby|potreby-native-smoke",
+        ],
+    ]
+
+
 def build_potreby(root: str | Path | None = None) -> dict[str, Any]:
     repository = _repository_root(root)
     entry = _potreby_entry(repository)
+    commands = entry.get("build", {}).get("commands")
+    expected = _expected_potreby_build_commands()
+    if commands != expected:
+        raise IllidiaError(
+            "Potreby build command manifest differs from the reviewed DAK command allowlist; "
+            "refusing to execute unreviewed build instructions"
+        )
     results: list[dict[str, Any]] = []
-    for command in entry["build"]["commands"]:
+    for command in expected:
         try:
             completed = subprocess.run(
                 command, cwd=repository, check=False, capture_output=True, text=True,
