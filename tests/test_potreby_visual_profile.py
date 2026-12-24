@@ -207,6 +207,11 @@ class PotrebyVisualProfileTests(unittest.TestCase):
         self.assertIn('return QStringLiteral("LOOM-3")', host)
         self.assertIn('UINT32_C(0x00000000)', hyr_engine)
         self.assertIn("qt6-svg-dev", native_workflow)
+        self.assertIn("constexpr size_t approved_fighter_count = 2U", host)
+        self.assertIn("index < approved_fighter_count", host)
+        self.assertIn("FIGHTER SELECT  ·  2 APPROVED FIGHTERS", host)
+        self.assertIn("approved_axis->id, \"ivan\"", host)
+        self.assertIn("approved_loom->id, \"mora\"", host)
 
 
 if __name__ == "__main__":
