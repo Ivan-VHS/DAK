@@ -37,6 +37,7 @@ constexpr int32_t floor_y_px = 385;
 constexpr uint64_t max_frame_delta_ns = UINT64_C(250000000);
 constexpr uint32_t max_steps_per_frame = 16U;
 constexpr uint64_t world_id_prefix = UINT64_C(0x5054525948595200);
+constexpr size_t approved_fighter_count = 2U;
 
 QString fighter_public_label(const char *fighter_id, const char *display_name)
 {
@@ -93,8 +94,17 @@ public:
             return;
         }
 
+        const PotrebyFighterDefinition *approved_axis = potreby_fighter_at(0U);
+        const PotrebyFighterDefinition *approved_loom = potreby_fighter_at(1U);
+        if (approved_axis == nullptr || approved_loom == nullptr ||
+            std::strcmp(approved_axis->id, "ivan") != 0 ||
+            std::strcmp(approved_loom->id, "mora") != 0) {
+            error_ = QStringLiteral("Potreby approved roster must be AXIS-7 and LOOM-3");
+            return;
+        }
+
         const PotrebyStatus match_status = potreby_match_init_seeded(
-            &match_, "ivan", "mora", static_cast<uint16_t>(stage_width_px),
+            &match_, approved_axis->id, approved_loom->id, static_cast<uint16_t>(stage_width_px),
             POTREBY_DEFAULT_ROUND_SECONDS, UINT64_C(0x5054524542594859));
         if (match_status != POTREBY_OK) {
             error_ = QString::fromLatin1(potreby_status_name(match_status));
@@ -535,7 +545,7 @@ private:
         heading.setBold(true);
         painter.setFont(heading);
         painter.drawText(QRectF(24.0, 20.0, static_cast<qreal>(width()) - 48.0, 44.0),
-            Qt::AlignCenter, QStringLiteral("POTREBY  ·  FIGHTER SELECT  ·  15"));
+            Qt::AlignCenter, QStringLiteral("POTREBY  ·  FIGHTER SELECT  ·  2 APPROVED FIGHTERS"));
         QFont small = painter.font();
         small.setPointSize(10);
         small.setBold(false);
@@ -549,16 +559,16 @@ private:
             QStringLiteral("%1     ·     P2: %2")
                 .arg(active, cpu_opponent_ ? QStringLiteral("HOPE YOUR RISE CPU")
                                            : QStringLiteral("LOCAL HUMAN")));
-        const qreal margin = 34.0;
-        const qreal gap = 10.0;
-        const qreal card_width = (static_cast<qreal>(width()) - 2.0 * margin - 4.0 * gap) / 5.0;
-        const qreal card_height = 100.0;
-        const qreal top = 112.0;
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+        const qreal margin = 54.0;
+        const qreal gap = 24.0;
+        const qreal card_width = (static_cast<qreal>(width()) - 2.0 * margin - gap) / 2.0;
+        const qreal card_height = 350.0;
+        const qreal top = 126.0;
+        for (size_t index = 0U; index < approved_fighter_count; ++index) {
             const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
             if (fighter == nullptr) continue;
-            const qreal x = margin + static_cast<qreal>(index % 5U) * (card_width + gap);
-            const qreal y = top + static_cast<qreal>(index / 5U) * (card_height + gap);
+            const qreal x = margin + static_cast<qreal>(index) * (card_width + gap);
+            const qreal y = top;
             const QRectF card(x, y, card_width, card_height);
             const QColor accent = QColor::fromRgba(fighter->accent_argb);
             painter.fillRect(card, QColor(QStringLiteral("#171C24")));
@@ -572,24 +582,25 @@ private:
             QSvgRenderer *art = art_renderer(fighter->id);
             const bool has_custom_art = art != nullptr && art->isValid();
             if (has_custom_art) {
-                const qreal art_width = std::min<qreal>(58.0, card_width - 28.0);
-                const qreal art_height = 45.0;
+                const bool axis_art = std::strcmp(fighter->id, "ivan") == 0;
+                const qreal art_width = axis_art ? 160.0 : 208.0;
+                const qreal art_height = 190.0;
                 art->render(&painter, QRectF(
                     x + (card_width - art_width) / 2.0,
-                    y + 21.0,
+                    y + 28.0,
                     art_width,
                     art_height));
             }
 
             QFont name_font = painter.font();
-            name_font.setPointSize(has_custom_art ? 10 : 14);
+            name_font.setPointSize(has_custom_art ? 22 : 14);
             name_font.setBold(true);
             painter.setFont(name_font);
             painter.setPen(Qt::white);
             const QString fighter_label = fighter_public_label(fighter->id, fighter->display_name);
             painter.drawText(
                 has_custom_art
-                    ? QRectF(x + 6.0, y + 67.0, card_width - 12.0, 16.0)
+                    ? QRectF(x + 8.0, y + 228.0, card_width - 16.0, 32.0)
                     : QRectF(x + 8.0, y + 28.0, card_width - 16.0, 28.0),
                 Qt::AlignCenter,
                 fighter_label);
@@ -608,13 +619,14 @@ private:
             }
             if (selected_fighters_[0] == static_cast<int>(index)) {
                 painter.setPen(QColor(QStringLiteral("#F2C94C")));
-                painter.drawText(QRectF(x + 8.0, y + 80.0, card_width / 2.0 - 8.0, 16.0),
-                    Qt::AlignLeft, QStringLiteral("P1"));
+                painter.drawText(QRectF(x + 12.0, y + 312.0, card_width / 2.0 - 18.0, 22.0),
+                    Qt::AlignLeft, QStringLiteral("PLAYER 1"));
             }
             if (selected_fighters_[1] == static_cast<int>(index)) {
                 painter.setPen(QColor(QStringLiteral("#9C8BFF")));
-                painter.drawText(QRectF(x + card_width / 2.0, y + 80.0, card_width / 2.0 - 8.0, 16.0),
-                    Qt::AlignRight, QStringLiteral("P2"));
+                painter.drawText(QRectF(x + card_width / 2.0, y + 312.0,
+                                        card_width / 2.0 - 18.0, 22.0),
+                    Qt::AlignRight, QStringLiteral("PLAYER 2"));
             }
         }
         QFont footer = painter.font();
@@ -637,7 +649,7 @@ private:
     {
         if (selection_locked_[selection_player_]) return;
         int next = selected_fighters_[selection_player_];
-        const int roster_count = static_cast<int>(potreby_fighter_roster_count());
+        const int roster_count = static_cast<int>(approved_fighter_count);
         for (int attempt = 0; attempt < roster_count; ++attempt) {
             next = (next + direction + roster_count) % roster_count;
             if (selection_player_ == 0U || next != selected_fighters_[0]) break;
