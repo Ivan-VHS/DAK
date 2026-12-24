@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - "apps/beelzebub-av/**"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
       - "security/bav/**"
       - "security/beelzebul.v1.json"
       - "schemas/bav-components.v1.schema.json"
@@ -15,6 +21,12 @@ on:
     branches: [main, "bav/**", "feat/bav-unified-defender"]
     paths:
       - "apps/beelzebub-av/**"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
       - "security/bav/**"
       - "security/beelzebul.v1.json"
       - "schemas/bav-components.v1.schema.json"
