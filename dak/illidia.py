@@ -372,6 +372,11 @@ def _launch_plan(
     if info["format"].startswith("PE") and _host_os() != "linux":
         raise IllidiaError("Windows PE launch is supported natively on Windows or through Wine-compatible runtimes on Linux")
 
+    if info["format"].startswith("ELF") and backend not in {"auto", "native"}:
+        raise IllidiaError("Linux ELF applications use auto or native launch; PE compatibility backends do not apply")
+    if info["format"].startswith("PE") and backend == "native":
+        raise IllidiaError("the native backend is not available for Windows PE files on Linux")
+
     if backend == "native":
         if not info["format"].startswith("ELF"):
             raise IllidiaError("the native backend is reserved for Linux ELF applications")
@@ -384,34 +389,43 @@ def _launch_plan(
         return [str(executable), *arguments], dict(os.environ), "native", None
 
     compat_data: str | None = None
-    plan = build_bridge_launch_plan(
-        executable,
-        purpose="game",
-        backend=backend,
-        bottle=bottle,
-        arguments=arguments,
-    )
+    try:
+        plan = build_bridge_launch_plan(
+            executable,
+            purpose="game",
+            backend=backend,
+            bottle=bottle,
+            arguments=arguments,
+        )
+    except DAKBridgeError as error:
+        raise IllidiaError(f"DuckBridge rejected the launch request: {error}") from error
     selected_backend = plan.get("backend")
     if plan.get("status") == "needs_configuration" and selected_backend == "proton":
         compat_data = str(_compatibility_directory(record["id"], library_path))
-        plan = build_bridge_launch_plan(
-            executable,
-            purpose="game",
-            backend="proton",
-            bottle=bottle,
-            compat_data=compat_data,
-            arguments=arguments,
-        )
+        try:
+            plan = build_bridge_launch_plan(
+                executable,
+                purpose="game",
+                backend="proton",
+                bottle=bottle,
+                compat_data=compat_data,
+                arguments=arguments,
+            )
+        except DAKBridgeError as error:
+            raise IllidiaError(f"DuckBridge rejected the Proton launch request: {error}") from error
     elif plan.get("status") == "ready" and selected_backend == "wine":
         compat_data = str(_compatibility_directory(record["id"], library_path))
-        plan = build_bridge_launch_plan(
-            executable,
-            purpose="game",
-            backend="wine",
-            bottle=bottle,
-            wine_prefix=compat_data,
-            arguments=arguments,
-        )
+        try:
+            plan = build_bridge_launch_plan(
+                executable,
+                purpose="game",
+                backend="wine",
+                bottle=bottle,
+                wine_prefix=compat_data,
+                arguments=arguments,
+            )
+        except DAKBridgeError as error:
+            raise IllidiaError(f"DuckBridge rejected the Wine launch request: {error}") from error
 
     if plan.get("status") != "ready" or not plan.get("argv"):
         details = "; ".join(plan.get("warnings", [])) or plan.get("status", "no launch plan")
