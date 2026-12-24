@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com https://github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
+  <meta name="theme-color" content="#090909">
+  <title>DAK · Центр загрузки</title>
+  <link rel="stylesheet" href="loader.css">
+  <script src="loader.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="wordmark" href="../index.html" aria-label="DAK ANTHEM">DAK<span>/</span>ANTHEM</a>
+      <span class="eyebrow">DEVICE DELIVERY · V1</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">ЕДИНЫЙ ЦЕНТР ЗАГРУЗКИ</p>
+      <h1>Одна точка входа.<br><span>Честная совместимость.</span></h1>
+      <p class="intro">Выберите способ получить DAK или DAK ANTHEM. Центр проверяет опубликованные релизы и контрольные суммы. Он не прошивает устройства, не разблокирует загрузчики и не меняет разделы диска.</p>
+      <div class="guardrail"><span class="guard-dot"></span> Только HTTPS · SHA-256 · без скрытой записи на устройство</div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / ПЛАТФОРМЫ</p><h2>Доступные сборки</h2></div>
+        <span id="release-state" class="state">Проверяем релизы…</span>
+      </div>
+      <div id="target-list" class="target-list" aria-live="polite">
+        <article class="target-card"><p>Загрузка каталога совместимости…</p></article>
+      </div>
+    </section>
+
+    <section class="section integrity">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 / ЦЕЛОСТНОСТЬ</p><h2>Проверить скачанный файл</h2></div>
+      </div>
+      <p class="muted">После загрузки выберите файл. Браузер сравнит его SHA-256 с дайджестом, опубликованным GitHub Releases. Для файлов больше 128 МиБ используйте CLI — он считает хеш потоково.</p>
+      <div class="verify-row">
+        <label class="file-picker">Выбрать файл<input id="artifact-file" type="file"></label>
+        <button id="verify-file" type="button" disabled>Проверить SHA-256</button>
+      </div>
+      <p id="verify-result" class="verify-result" role="status">Файл ещё не выбран.</p>
+      <p id="expected-digest" class="digest"></p>
+    </section>
+
+    <section class="section cli">
+      <p class="eyebrow">03 / КОМАНДНАЯ СТРОКА</p>
+      <h2>Тот же каталог — в CLI</h2>
+      <pre><code>python tools/dak_device_loader.py targets
+python tools/dak_device_loader.py download --product dak --target desktop-x86_64 --output-dir ./downloads</code></pre>
+      <p class="muted">Python-загрузчик скачивает файл только из релиза DAK, проверяет sidecar SHA-256 и сохраняет его атомарно. Он не запускает содержимое и не пишет на USB или диск.</p>
+    </section>
+
+    <footer class="footer">
+      <a href="https://github.com/Ivan-VHS/DAK/releases" rel="noopener noreferrer">Релизы DAK</a>
+      <a href="https://github.com/Ivan-VHS/DAK/actions/workflows/dak-anthem-release.yml" rel="noopener noreferrer">Сборка DAK ANTHEM</a>
+      <a href="../index.html">Открыть DAK ANTHEM</a>
+    </footer>
+  </main>
+</body>
+</html>
