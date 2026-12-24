@@ -173,3 +173,7 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## HopeYouRise game-audio runtime
+
+DAK now consumes the complete Reaper revision through both pinned Reaper submodule entries. The HYR audio core supplies bounded game music/SFX mixing and realtime DSP; the DAK user-space callback bridge handles negotiated float32 or signed 16-bit mono/stereo buffers, stream generations and callback lifecycle. The bridge is available to the Potreby host target through dak_potreby_hyr_engine. Native device providers and physical-hardware latency/underrun qualification remain platform-specific work. See docs/HYR_AUDIO_ENGINE_V1.md.
