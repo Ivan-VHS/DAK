@@ -111,7 +111,9 @@ bool PotrebyAudioSystem::initialize(QString *error_out)
         return false;
     if (!loadBank(QDir(audio_root_).filePath(QStringLiteral("banks/effect-bank.v1.json")), false, error_out))
         return false;
-    return loadLooseEffects(error_out);
+    if (!loadLooseEffects(error_out)) return false;
+    setMasterVolume(55);
+    return true;
 }
 
 bool PotrebyAudioSystem::loadManifest(QString *error_out)
@@ -347,10 +349,18 @@ void PotrebyAudioSystem::setPaused(bool paused)
         else if (player.playbackState() == QMediaPlayer::PausedState) player.play();
     }
 }
+void PotrebyAudioSystem::setMasterVolume(int percent)
+{
+    const qreal scale = static_cast<qreal>(qBound(0, percent, 100)) / 100.0;
+    for (const SoundEntry &entry : voices_)
+        if (entry.effect) entry.effect->setVolume(enabled_ ? entry.volume * scale : 0.0);
+}
+
 void PotrebyAudioSystem::setEnabled(bool enabled)
 {
     enabled_ = enabled;
     for (const SoundEntry &entry : sounds_)
         if (entry.effect) entry.effect->setVolume(enabled_ ? entry.volume : 0.0);
+    setMasterVolume(55);
     refreshMusicVolumes();
 }
