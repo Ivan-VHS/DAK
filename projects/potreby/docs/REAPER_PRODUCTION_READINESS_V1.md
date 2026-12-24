@@ -16,7 +16,7 @@
 |---|---|---|
 | A1 — fixed 60 Hz | One `potreby_match_step()` is one authoritative frame; the engine host schedules 60 Hz ticks. | Wall-clock accumulator and frame pacing remain host responsibilities. |
 | A2 — buffered input | Eight-slot ring, eight-frame expiry, monotonic input sequence; regression checks queue retention through hit-stop. | Controller polling and event timestamps are host responsibilities. |
-| A3 — replay | Versioned little-endian `.rpl`, CRC32, input events and per-step state digests; 20 seeded replay round trips added. | The corpus checks deterministic playback against recorded step digests; it is not a signed anti-cheat format or a set of externally certified golden hashes. |
+| A3 — replay | Version 2 little-endian `.rpl`, CRC32, input events and per-step state digests; 20 seeded replay round trips added. | The corpus checks deterministic playback against recorded step digests; it is not a signed anti-cheat format or a set of externally certified golden hashes. |
 | B1 — fighter FSM | Idle, Startup, Active, Recovery, Hitstun, Blockstun and KO are authoritative. | Walk and Jump are not separate combat states in this ABI. |
 | B2 — frame-data | Native and Reaper validation require positive Startup/Active; Recovery accepts zero and is bounded. | Animation-budget validation needs final per-move clip lengths and approved frame data. |
 | B3 — cancels | Recovery does not currently admit a move cancel. | `can_cancel_on_hit` and explicit cancel windows are not implemented; do not expose them as enabled. |
