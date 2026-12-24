@@ -712,6 +712,10 @@ void DesktopWindow::buildUi()
 
     connect(search_, &QLineEdit::textChanged, this, [this](const QString &) { rebuildGrid(); });
     connect(category_, &QComboBox::currentTextChanged, this, [this](const QString &) { rebuildGrid(); });
+    connect(workspaceSelector_, qOverload<int>(&QComboBox::currentIndexChanged),
+            this, [this](int index) {
+                if (index >= 0) setWorkspace(workspaceSelector_->itemData(index).toString());
+            });
     connect(workspaceSelector_, &QComboBox::currentIndexChanged, this, [this](int index) {
         if (index >= 0) setWorkspace(workspaceSelector_->itemData(index).toString());
     });
