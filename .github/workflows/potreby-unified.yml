@@ -35,7 +35,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest jsonschema playwright
+          python -m pip install pytest jsonschema playwright pillow cairosvg
           python -m playwright install --with-deps chromium
       - name: Run Potreby data, asset, browser and integration contracts
         run: |
@@ -47,6 +47,7 @@ jobs:
             tests/test_potreby_playable_arena_browser.py \
             tests/test_potreby_host_release_contract.py \
             tests/test_potreby_runtime_contract.py \
+            tests/test_potreby_native_fullbody_art.py \
             tests/test_potreby_library_audit.py
 
   native-host:
