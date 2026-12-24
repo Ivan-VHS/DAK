@@ -30,7 +30,7 @@ class SignaturePackTests(unittest.TestCase):
             output = root / "pack"
             a, b = "a" * 64, "b" * 64
             feed.write_text(
-                f"{a}|HIGH|Family.A\n{a}|HIGH|Family.A\n{b}|MEDIUM|Family.B\n",
+                f"{a}|HIGH|Family.A\n{a}|HIGH|Family.A\n{b}|CRITICAL|Family.B\n",
                 encoding="utf-8",
             )
             old_argv = sys.argv
