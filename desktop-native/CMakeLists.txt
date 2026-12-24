@@ -122,7 +122,7 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_executable(dak-desktop WIN32
+add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -222,7 +222,7 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS dak-desktop RUNTIME DESTINATION release/bin BUNDLE DESTINATION release)
 
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
