@@ -1,15 +1,15 @@
 {
   "schema": "potreby.visual-profile.v1",
   "logical_canvas": {
-    "width": 480,
-    "height": 270
+    "width": 320,
+    "height": 180
   },
   "integer_scale": 3,
   "fighter": {
     "palette_colors": 24,
     "atlas_padding_px": 3,
     "outline_width_px": 1,
-    "pivot": "root-center",
+    "pivot": "feet_center",
     "hit_reaction_archetypes": 5,
     "shape_modules": 5,
     "material_ramp_stops": 4
