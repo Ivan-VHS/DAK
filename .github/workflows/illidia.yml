@@ -5,6 +5,8 @@ on:
     branches: [main, "feat/**"]
     paths:
       - "dak/illidia.py"
+      - "tools/compat/__init__.py"
+      - "tools/compat/dak/compat/**"
       - "dak/cli.py"
       - "pyproject.toml"
       - "tests/test_illidia.py"
