@@ -134,7 +134,7 @@ PotrebyStatus potreby_fighter_definition_validate(const PotrebyFighterDefinition
     for (uint32_t index = 0U; index < POTREBY_MOVE_COUNT; ++index) {
         const PotrebyMoveDefinition *move = &definition->moves[index];
         if (move->startup_frames == 0U || move->active_frames == 0U ||
-            move->recovery_frames == 0U || move->damage == 0U ||
+            move->damage == 0U ||
             move->hitstun_frames == 0U || move->hitstun_frames > POTREBY_MAX_STUN_FRAMES ||
             move->blockstun_frames == 0U || move->blockstun_frames > POTREBY_MAX_STUN_FRAMES ||
             move->hitstop_frames > 30U || move->chip_percent > 100U ||
@@ -498,7 +498,10 @@ static void advance_fighter_state(PotrebyFighter *fighter) {
         case POTREBY_STATE_ACTIVE: {
             const PotrebyMoveDefinition *move = &fighter->definition->moves[fighter->current_move];
             if (fighter->state_frames < UINT16_MAX) ++fighter->state_frames;
-            if (fighter->state_frames >= move->active_frames) enter_state(fighter, POTREBY_STATE_RECOVERY);
+            if (fighter->state_frames >= move->active_frames) {
+                enter_state(fighter, move->recovery_frames == 0U
+                    ? POTREBY_STATE_IDLE : POTREBY_STATE_RECOVERY);
+            }
             break;
         }
         case POTREBY_STATE_RECOVERY: {
