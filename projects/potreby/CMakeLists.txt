@@ -77,7 +77,7 @@ endif()
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
     add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc)
-    set_target_properties(potreby_native PROPERTIES AUTORCC ON)
+    set_target_properties(potreby_native PROPERTIES AUTORCC ON OUTPUT_NAME "potreby")
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         Qt6::Multimedia
@@ -91,6 +91,7 @@ if(POTREBY_BUILD_NATIVE)
         target_compile_options(potreby_native PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     install(TARGETS potreby_native RUNTIME DESTINATION bin)
+    set(POTREBY_PACKAGE_NATIVE_ARGS "-DNATIVE_EXECUTABLE=$<TARGET_FILE:potreby_native>")
     if(BUILD_TESTING)
         add_test(NAME potreby-native-smoke COMMAND potreby_native --self-test)
         set_tests_properties(potreby-native-smoke PROPERTIES
@@ -173,11 +174,60 @@ if(BUILD_TESTING)
     add_test(NAME dak-potreby-hyr-engine COMMAND dak_potreby_hyr_engine_tests)
 endif()
 
+# GDD profile is separately tested; C17 combat runtime remains the live authority.
+add_subdirectory(gdd-core)
+
+file(GLOB POTREBY_FIGHTER_ATLAS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/*.svg")
+list(LENGTH POTREBY_FIGHTER_ATLAS_FILES POTREBY_FIGHTER_ATLAS_COUNT)
+if(NOT POTREBY_FIGHTER_ATLAS_COUNT EQUAL 15)
+    message(FATAL_ERROR "Potreby requires exactly 15 committed fighter SVG atlases")
+endif()
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/arsenal.v1.json" POTREBY_ARSENAL_JSON)
+string(JSON POTREBY_ARSENAL_SCHEMA ERROR_VARIABLE POTREBY_ARSENAL_SCHEMA_ERROR GET "${POTREBY_ARSENAL_JSON}" schema)
+string(JSON POTREBY_ARSENAL_TECHNIQUE_COUNT ERROR_VARIABLE POTREBY_ARSENAL_TECHNIQUE_ERROR LENGTH "${POTREBY_ARSENAL_JSON}" techniques)
+string(JSON POTREBY_ARSENAL_SOURCE_COUNT ERROR_VARIABLE POTREBY_ARSENAL_SOURCE_ERROR LENGTH "${POTREBY_ARSENAL_JSON}" sources)
+string(JSON POTREBY_ARSENAL_FIGHTER_COUNT ERROR_VARIABLE POTREBY_ARSENAL_FIGHTER_ERROR GET "${POTREBY_ARSENAL_JSON}" selectable_fighter_count)
+if(POTREBY_ARSENAL_SCHEMA_ERROR OR POTREBY_ARSENAL_TECHNIQUE_ERROR OR POTREBY_ARSENAL_SOURCE_ERROR OR POTREBY_ARSENAL_FIGHTER_ERROR OR
+   NOT POTREBY_ARSENAL_SCHEMA STREQUAL "potreby.combat-arsenal.v1" OR
+   NOT POTREBY_ARSENAL_TECHNIQUE_COUNT EQUAL 40 OR NOT POTREBY_ARSENAL_SOURCE_COUNT EQUAL 40 OR
+   NOT POTREBY_ARSENAL_FIGHTER_COUNT EQUAL 15)
+    message(FATAL_ERROR "Potreby 40-technique source catalogue is inconsistent")
+endif()
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-presentation.v1.json" POTREBY_FIGHTER_PRESENTATION_JSON)
+string(JSON POTREBY_FIGHTER_PRESENTATION_SCHEMA ERROR_VARIABLE POTREBY_FIGHTER_PRESENTATION_SCHEMA_ERROR GET "${POTREBY_FIGHTER_PRESENTATION_JSON}" schema)
+string(JSON POTREBY_FIGHTER_PRESENTATION_COUNT ERROR_VARIABLE POTREBY_FIGHTER_PRESENTATION_COUNT_ERROR LENGTH "${POTREBY_FIGHTER_PRESENTATION_JSON}" fighters)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json" POTREBY_ASSET_MANIFEST_JSON)
+string(JSON POTREBY_ASSET_PRESENTATION_PROFILE ERROR_VARIABLE POTREBY_ASSET_PROFILE_ERROR GET "${POTREBY_ASSET_MANIFEST_JSON}" presentation_profile)
+string(JSON POTREBY_ASSET_SPRITE_COUNT ERROR_VARIABLE POTREBY_ASSET_SPRITE_ERROR LENGTH "${POTREBY_ASSET_MANIFEST_JSON}" sprites)
+string(JSON POTREBY_ASSET_PALETTE_COUNT ERROR_VARIABLE POTREBY_ASSET_PALETTE_ERROR LENGTH "${POTREBY_ASSET_MANIFEST_JSON}" palettes)
+if(POTREBY_FIGHTER_PRESENTATION_SCHEMA_ERROR OR POTREBY_FIGHTER_PRESENTATION_COUNT_ERROR OR POTREBY_ASSET_PROFILE_ERROR OR POTREBY_ASSET_SPRITE_ERROR OR POTREBY_ASSET_PALETTE_ERROR OR NOT POTREBY_FIGHTER_PRESENTATION_SCHEMA STREQUAL "potreby.fighter-presentation.v1" OR NOT POTREBY_FIGHTER_PRESENTATION_COUNT EQUAL 15 OR NOT POTREBY_ASSET_PRESENTATION_PROFILE STREQUAL "data/fighter-presentation.v1.json" OR NOT POTREBY_ASSET_SPRITE_COUNT EQUAL 15 OR NOT POTREBY_ASSET_PALETTE_COUNT EQUAL 15)
+    message(FATAL_ERROR "Potreby fighter art profile and 15-entry asset manifest are inconsistent")
+endif()
+
+if(BUILD_TESTING)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dak-potreby-fighter-presentation
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fighter_presentation.py)
+    else()
+        message(WARNING "Python 3 not found; Potreby fighter presentation test is not registered")
+    endif()
+endif()
+
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
 add_custom_target(potreby-package
     COMMAND ${CMAKE_COMMAND}
         -DLIBRARY=$<TARGET_FILE:dak_potreby_combat>
         -DHYR_ENGINE_LIBRARY=$<TARGET_FILE:dak_potreby_hyr_engine>
+        -DGDD_LIBRARY=$<TARGET_FILE:potreby_gdd_combat>
+        -DASSET_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/assets.v1.schema.json
+        -DARSENAL_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/arsenal.v1.json
+        -DARSENAL_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/arsenal.v1.schema.json
+        -DFIGHTER_PRESENTATION_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-presentation.v1.json
+        -DFIGHTER_ATLAS_DIR=${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters
+        ${POTREBY_PACKAGE_NATIVE_ARGS}
         -DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/package-staging
         -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
@@ -192,16 +242,21 @@ add_custom_target(potreby-package
         -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
         -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
-    DEPENDS dak_potreby_combat dak_potreby_hyr_engine
+    DEPENDS dak_potreby_combat dak_potreby_hyr_engine potreby_gdd_combat
     VERBATIM
 )
-install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION lib)
+if(POTREBY_BUILD_NATIVE)
+    add_dependencies(potreby-package potreby_native)
+endif()
+install(TARGETS dak_potreby_combat dak_potreby_hyr_engine potreby_gdd_combat ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY gdd-core/include/ DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
     assets/audio/voice-bank.v1.json
+    data/fighter-presentation.v1.json schemas/assets.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md

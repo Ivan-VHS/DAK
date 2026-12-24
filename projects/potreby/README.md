@@ -1,6 +1,6 @@
 # Potreby — deterministic combat module
 
-Potreby is a DAK-owned offline fighting-game module with a **15-fighter selectable roster** and two simultaneous match slots. Canonical source location: `projects/potreby/`.
+Potreby is a DAK-owned offline fighting game with a **15-fighter selectable roster** and exactly two active match slots. Canonical source location: `projects/potreby/`. See [UNIFIED_GAME_BUILD_RU.md](docs/UNIFIED_GAME_BUILD_RU.md) for the integration map and release gates.
 
 ## Implemented in this increment
 
@@ -10,7 +10,7 @@ Potreby is a DAK-owned offline fighting-game module with a **15-fighter selectab
 - Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
 - Strict fighter/asset/host manifests and Reaper input/replay policy.
-- CMake install rules and a `.pak` + SHA-256 package target.
+- CMake install rules and a `.pak` + SHA-256 package target. With `POTREBY_BUILD_NATIVE=ON`, the package contains the Qt executable at `bin/potreby` and the separately tested GDD compatibility library.
 - **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
 
 The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
@@ -49,13 +49,13 @@ The canonical roster is Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera,
 
 The uploaded `16-Bit Grunts.wav` source was split and pitch-shaped into 15 distinct short PCM-16 mono voice effects. The Qt host plays the selected fighter's voice when an attack becomes active and when that fighter enters hitstun, blockstun or KO. Sound playback is presentation-only and never changes combat state, frame timing or replay digests. See [Roster and Audio v1](docs/ROSTER_AUDIO_V1.md), `data/fighters.v1.json`, `data/fighter-art-index.v1.json` and `assets/audio/voice-bank.v1.json`.
 
-The asset manifest declares all 15 logical sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. The roster artwork exists as concept references in the Library; production sprite atlases and animation frames are not yet bundled, so the 15 sprite entries remain `awaiting_source_art`.
+The asset manifest now points to 15 committed SVG source atlases: one per canonical fighter, each 512×512 with an 8×8 grid of 64×64 frames. They are packaged as source art; the live Qt host still does not consume them, and the manifest marks `renderer_status` as `not_consumed_by_qt_host`.
 
 The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
 ## Remaining release gates
 
-- Approved 15-fighter sprite art, animation frame data, atlas packing, LUT palettes and visual regression.
+- SVG-to-runtime atlas import, clip selection in the Qt render loop, palette/LUT qualification and screenshot regression.
 - Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
 - Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
 - Actual Duck shell registrar and playable window host consuming the manifest.
@@ -73,7 +73,7 @@ The separate `dak_potreby_hyr_engine` library synchronizes Potreby's two authori
 
 The new `potreby_native` Qt 6 host uses the HYR tick budget, processes each due step through Potreby's combat runtime and displays the HYR software-rendered stage. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
 
-The sprite-atlas renderer and clip/event API are connected, but approved fighter atlases and host-side art selection are not yet packaged. No native GPU backend is claimed.
+The sprite-atlas renderer and clip/event API are present in HopeYouRise. Fifteen SVG source atlases are now packaged, but Qt-host SVG loading and sprite selection are not yet connected. No native GPU backend is claimed.
 
 See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
@@ -84,3 +84,8 @@ cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_
 cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
+
+
+## Visual contract
+
+The 15-fighter art bible is machine-readable in `data/fighter-presentation.v1.json`. All 15 source atlases are committed (64 frames each, 960 total), but their live-renderer status remains `not_consumed_by_qt_host`; palette references remain `concept_profile_only`. Reaper policy packs do not implement a second combat world.
