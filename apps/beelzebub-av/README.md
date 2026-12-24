@@ -23,9 +23,11 @@ java -jar build/beelzebub-av.jar advanced scan "$HOME/Downloads" --clam-port 331
 
 The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The Swing workbench uses the DAK Mora visual language. Available pages include Overview, Quick Scanner, Network Defender / Firewall, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel. The shell has three switchable visual skins in the window header: **Brutalist Core** (black / white / duck yellow), **Neon Glass** (midnight blue / cyan) and **Nature Tech** (forest green / gold). All skins share the same scanner, quarantine and reporting workflows.
 
-## Windows executable package
+## Portable application packages
 
-The CI Windows package job builds a portable app-image containing `BeelzebubAV.exe` (GUI) and `BAVCLI.exe` (console) with a bundled JRE. It executes `BAVCLI.exe --version`, `--help` and `--self-test` before creating the ZIP artifact. The output is a ZIP app-image; it is not an MSI installer.
+- **Windows x64:** CI builds a portable app-image containing `BeelzebubAV.exe` (GUI) and `BAVCLI.exe` (console) with a bundled Java 21 runtime. It executes the packaged CLI's `--version`, `--help` and `--self-test` before publishing `BeelzebubAV-Windows-x64.zip`. This is a ZIP app-image, not an MSI installer.
+- **Linux x64:** CI builds a `jpackage` app-image with a bundled Java 21 runtime, wraps the same launcher as `bin/BAVCLI`, runs the packaged `--version`, `--help` and `--self-test` checks, then publishes `BeelzebubAV-Linux-x64.tar.gz`.
+- Both packages are portable user-space applications. Neither is a DAK OS installer or a bootable DAK image; the DAK-native package manager and full network-device datapath are not available yet. The Linux host firewall requires host `nftables` and explicit authorization.
 
 ## Integrated components
 
