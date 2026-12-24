@@ -41,18 +41,20 @@ The CI Windows package job builds a portable app-image containing `BeelzebubAV.e
 - **Honeypot Intel:** optional local Go event bridge with authenticated loopback ingestion and redacted event persistence. Honeypot events are decoy telemetry, not proof of host compromise, and never trigger quarantine.
 - **Beelzebul 66-rule audit:** repository/source assurance remains a separate read-only specialist; it is not relabelled as endpoint malware detection.
 - **DAK AppGuard / Reaper policies:** capability, trust, MAC, desktop/plugin admission and predictive-guard contracts are represented in the Defender Map. They are policy definitions; no privileged app sandbox or BAV broker is wired.
-- **Native security core:** C11 bounded event/risk evaluation and a default-deny file-quarantine authorization predicate are present. The predicate requires fresh evidence, valid policy, verified content, authorised target, explicit human approval and a malicious verdict. It is an authorization contract, not a kernel enforcement service.
+- **Native security core:** C11 bounded event/risk evaluation and a default-deny file-quarantine authorization predicate are present. The predicate requires fresh evidence, valid policy, completed scan coverage, verified content, authorised target, explicit human approval and a malicious verdict. Partial, timed-out or budget-limited scans cannot authorize file quarantine. This is an authorization contract, not a kernel enforcement service.
 - **Audit:** append-only local SHA-256 hash-chain events and `advanced audit-verify` detect record changes/reordering. Local hash chaining is not remote tamper-proofing; a privileged attacker able to replace the complete local state can reset it.
 
 ## Scan coverage contract
 
-The scanner applies explicit limits for file bytes, total bytes, elapsed time, recursion depth, file count, archive count, ZIP entry count and archive expansion.
+The quick scanner applies concrete limits: 1 GiB per file, 4 GiB total bytes read, 100,000 completely scanned files, 200,000 visited files/directories, recursion depth 64 and 10 minutes wall-clock time. Files above the per-file limit are skipped; when a global limit is reached, the scan stops or skips further files as appropriate and reports the coverage as incomplete. File reads use a no-follow channel and compare file identity, size and modified time before and after inspection so a path swap or in-place modification is not silently treated as a completed scan.
 
 Quick Scanner CLI exit codes:
 
 - `0`: complete traversal with no matches in the limited local ruleset (not a vendor-grade clean verdict).
 - `1`: one or more local findings.
 - `2`: incomplete coverage, including skipped or unsupported content, cancellation, timeout, read failures or exhausted budgets.
+
+The CLI JSON includes `timed_out`, `budget_exceeded` and `coverage_complete`. The desktop workbench also displays `INCOMPLETE` rather than `CLEAN` whenever an object was skipped, a read failed, the scan was cancelled, or a budget expired.
 
 Advanced Multi-Engine exit codes:
 

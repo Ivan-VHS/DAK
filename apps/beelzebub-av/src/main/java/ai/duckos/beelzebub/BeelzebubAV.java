@@ -90,7 +90,7 @@ final class BeelzebubAV {
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
-        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
+        footer.add(label("JAVA 21+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
 
         JPanel header = new JPanel(new BorderLayout()); header.setBackground(BLACK);
         header.setBorder(BorderFactory.createEmptyBorder(20,26,16,26));
@@ -330,10 +330,17 @@ final class BeelzebubAV {
                 }));
                 SwingUtilities.invokeLater(()->{
                     scanning=false; progress.setIndeterminate(false); detections.setText(Long.toString(result.threatsFound()));
-                    state.setText(result.threatsFound()==0?"CLEAN · Совпадений не найдено":"ALERT · Нужна проверка");
-                    progressText.setText("Готово · "+result.filesScanned()+" файлов · "+result.threatsFound()+" находок · "+result.duration().toSeconds()+" сек.");
+                    boolean complete=result.coverageComplete();
+                    state.setText(result.threatsFound()>0?"ALERT · Нужна проверка":
+                            complete?"CLEAN · Покрытие полное":"INCOMPLETE · Чистота не подтверждена");
+                    progressText.setText((complete?"Покрытие полное":"Покрытие неполное")+" · "+
+                            result.filesScanned()+" файлов · "+result.threatsFound()+" находок · "+
+                            result.duration().toSeconds()+" сек.");
                     result.findings().forEach(f->{findingModel.addElement(f);append(f.severity()+" · "+f.name()+" · "+f.path()+" · "+f.reason());});
                     if(result.cancelled()) append("SCAN · Остановлено пользователем");
+                    if(result.timedOut()) append("SCAN · Превышен лимит времени");
+                    if(result.budgetExceeded()) append("SCAN · Достигнут лимит ресурсов");
+                    if(result.skipped()>0) append("SCAN · Пропущено объектов: "+result.skipped());
                     if(result.failures()>0) append("SCAN · Ошибок чтения: "+result.failures());
                 });
             }catch(Exception error){

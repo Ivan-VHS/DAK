@@ -1,0 +1,40 @@
+{
+  "schema": "dak.task.v1",
+  "id": "bav-scan-budget-v1",
+  "title": "Enforce bounded BAV scan coverage and fail-closed quarantine authorization",
+  "repository": "Ivan-VHS/DAK",
+  "status": "implemented_source_ci_pending",
+  "languages": [
+    {
+      "name": "Java",
+      "standard": "21",
+      "role": "Existing BAV user-space scanner, coverage reporting and desktop status"
+    },
+    {
+      "name": "C",
+      "standard": "11",
+      "role": "Native BAV file-quarantine authorization contract"
+    }
+  ],
+  "integration_components": [
+    "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/ScannerEngine.java",
+    "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Support.java",
+    "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Main.java",
+    "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/BeelzebubAV.java",
+    "foundation/security.h",
+    "foundation/security.c"
+  ],
+  "invariants": [
+    "The quick scanner enforces per-file, aggregate-byte, file-count, visited-entry, depth and wall-clock limits.",
+    "Files are opened without following symbolic links and their identity and metadata are checked after reading.",
+    "Skipped, failed, cancelled, timed-out or budget-limited scans are never presented as clean.",
+    "The CLI returns exit code 2 for incomplete coverage and emits explicit coverage fields.",
+    "Native file-quarantine authorization requires explicit complete-scan evidence in addition to existing trust, policy, content, target and human-approval checks.",
+    "Quarantine remains explicit, reversible and separately audited.",
+    "No kernel minifilter, process-blocking or system-wide interception capability is claimed."
+  ],
+  "verification": {
+    "java": "./apps/beelzebub-av/test.sh",
+    "native": "clang -std=c11 -Wall -Wextra -Werror -Ifoundation foundation/security.c native/tests/test_security_foundation.c -o /tmp/duckos-security-test && /tmp/duckos-security-test"
+  }
+}
