@@ -1,6 +1,6 @@
 {
   "schema": "dakos.av-integration.v1",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "owners": {
     "os_security": "Ivan-VHS/DAK",
     "policy_orchestration": "Ivan-VHS/Reaper",
@@ -36,7 +36,8 @@
     "firewall_host_adapter": "available-linux-nftables-user-space",
     "dak_native_firewall": "partial-ipv4-policy-and-udp-hooks",
     "dak_native_firewall_packet_coverage": "ipv4-evaluator-and-udp-socket-hooks-no-active-nic",
-    "native_firewall_ui_broker": "not-implemented"
+    "native_firewall_ui_broker": "not-implemented",
+    "native_firewall_control_api": "available-kernel-internal-capability-ledger"
   },
   "component_registry": [
     {
@@ -91,7 +92,7 @@
     {
       "id": "dak-kernel-net-firewall-core",
       "repository": "Ivan-VHS/DAK",
-      "role": "Fixed-capacity IPv4 firewall policy, Ethernet/IPv4 frame evaluation, boot-owned table and UDP socket ingress/egress enforcement hooks; no active NIC driver, TCP/IPv6 path or BAV broker.",
+      "role": "Fixed-capacity IPv4 policy, Ethernet/IPv4 frame evaluation, Capability Ledger-authorized rule mutation, boot-owned table and UDP ingress/egress hooks; no active NIC driver, TCP/IPv6 path or BAV process IPC broker.",
       "status": "partial",
       "path": "kernel/net/"
     }
@@ -104,7 +105,7 @@
     "Reaper policy/orchestration may consume the normalized finding, but privileged operations remain subject to DAK capability authorization.",
     "Pytyliki supplies bounded native mechanisms; OPlague contributes read-only evidence; VentuSample retains its repository/domain guard.",
     "The BAV UI stores user-selected IP/port rules locally and applies them only after explicit approval through a narrowly owned Linux nftables table; native DAK firewall enforcement remains separate and unimplemented.",
-    "The Stage 1 freestanding graph links and initializes the native IPv4 firewall policy core; attached UDP socket tables evaluate ingress and egress packets against bounded remote-address, protocol and destination-port rules."
+    "The Stage 1 freestanding graph links the native IPv4 firewall policy core and kernel-internal control API; rule mutations reserve/commit DAK_CAP_CONTROL against DAK_RESOURCE_NETWORK, and attached UDP socket tables evaluate ingress/egress packets."
   ],
   "safety_invariants": [
     "The C11 event engine checks the declared source_trust enum but does not authenticate the caller; a native adapter must authenticate producer identity before any downstream action, and that adapter is not implemented in this increment.",
@@ -120,6 +121,6 @@
     "An active Linux host nftables table is not evidence of native DAK kernel firewall integration, per-process network attribution or system-wide network isolation.",
     "The native DAK firewall currently enforces only packets that reach an attached UDP socket table; no operational NIC driver, complete packet datapath, TCP socket path or IPv6 enforcement exists.",
     "BAV's Linux nftables adapter and the native DAK IPv4 policy core are distinct enforcement paths; a host firewall result must not be presented as a DAK kernel verdict.",
-    "Runtime firewall policy mutation must remain behind a DAK Capability Ledger-authorized kernel service; the current BAV UI-to-kernel policy broker is not implemented."
+    "Runtime firewall policy mutation is gated by the DAK Capability Ledger in a kernel-internal service; BAV still lacks an authenticated process-identity IPC bridge and process-owned capability-handle mapping."
   ]
 }
