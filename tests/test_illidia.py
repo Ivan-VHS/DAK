@@ -134,7 +134,7 @@ class IllidiaTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(illidia.IllidiaError, "does not match host"):
                 illidia.launch_game(
-                    "native-game", confirm_unverified=True,
+                    "native-game", confirm_unverified=True, backend="native",
                     library_path=self.library_path, popen=lambda *_a, **_kw: FakeProcess(),
                 )
 
