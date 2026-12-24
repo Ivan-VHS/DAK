@@ -9,7 +9,9 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 - A roster containing only Ivan and Mora, redesigned as fully nonhuman entities. Public screenshots show callsigns only (`AXIS-7`, `LOOM-3`); internal roster names are not rendered.
 - Ivan is **Obelisk Drift**: five asymmetric basalt/ceramic plates orbit an empty offset axis; no head, face, limbs or torso.
 - Mora is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
-- Original geometric SVG source art is included in `art/`; `art/lineup.v1.svg` shows the two silhouettes. These are abstract vector creature sources, not yet rasterized sprite atlases.
+- Original vector source art in `art/`: faceted mineral plates for AXIS-7 and a continuous opaline ribbon with three distinct prisms for LOOM-3. Both standalone masters have transparent backgrounds and a protected clear edge.
+- `art/lineup.v1.svg` is a static public-call-sign preview. Its embedded character geometry is tested against the standalone master SVGs to prevent visual drift.
+- CI parses and rasterizes the SVG sources at the configured 3× integer scale; checks transparent margins, canvas bounds, palette budget, SVG safety and lineup/master parity. These checks qualify source-art integrity, not final gameplay rendering.
 - Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
 - Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
 - A native C17 validator for the measured numeric render profile, with regression coverage.
@@ -36,4 +38,4 @@ Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 
 ## Delivery boundary
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create raster sprite atlases, arenas, animation frames, a HUD renderer, hitboxes, move data or a playable match. The two original vector creature sources are present, but the renderer and atlas pipeline are still not integrated. Pixel-level checks, atlas import/build, golden frames, visual diffs and real-match qualification remain later stages.
+DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create production animation atlases, arenas, animation frame sequences, a HUD renderer, hitboxes, move data or a playable match. The original vector creature sources are checked by an actual 3× raster pass, but the renderer and gameplay atlas pipeline are still not integrated. Pixel-level gameplay comparisons, atlas import/build, golden frames, frame-by-frame visual diffs and real-match qualification remain separate release gates.
