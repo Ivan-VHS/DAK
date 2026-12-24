@@ -25,7 +25,7 @@
 | C3 — double-hit | `has_hit` prevents a move from confirming more than one hit in its active phase. | A globally unique `move_instance_id` is not part of the current ABI. |
 | D — optics | Nine stage records and the software renderer exist. | Helios depth-aware swirl-bokeh and Industar microcontrast/vignette are not integrated into a depth-aware host post-process. Reaper metadata alone cannot apply these pixels. |
 | E — audio | Host audio playback is presentation-only and does not alter combat timing or replay digests. | Real-time zero-allocation mixing, limiter measurements and sound-device qualification remain host-side gates; no separate Potreby audio module is introduced here. |
-| F1 — QA | 20 seeded replay scenarios are encoded, decoded and replayed with per-step digest checks; a 1,000-round headless soak is added. | Matchup certification and long-duration target-hardware soak remain open. |
+| F1 — QA | 20 seeded replay scenarios are encoded, decoded and replayed with per-step digest checks; a 1,000-round headless scripted-bot soak rotates through the 15-fighter roster. | Matchup certification and long-duration target-hardware soak remain open. |
 | F2 — performance | No claim is made from source inspection alone. | Measure p50/p95/p99 tick cost on target hardware; the <2 ms threshold is not yet certified. |
 | F3 — sanitizers | Existing CMake supports ASan/UBSan builds. | CI evidence must show the sanitizer build and all tests passing with no diagnostics. |
 | F4 — package | The existing `potreby-package` target creates the package and SHA-256 sidecar. | Clean release extraction, host asset completeness and update/rollback remain separate gates. |
