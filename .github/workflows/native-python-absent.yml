@@ -18,7 +18,7 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential cmake git ca-certificates
           rm -rf /var/lib/apt/lists/*
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Prove Python is absent
         run: |
           ! command -v python >/dev/null 2>&1

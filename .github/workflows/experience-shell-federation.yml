@@ -36,7 +36,7 @@ jobs:
       policy_commit: ${{ steps.load.outputs.policy_commit }}
     steps:
       - name: Check out federation manifest
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate schema and exact repository inventory
@@ -78,7 +78,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the exact Reaper policy revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: ${{ needs.manifest.outputs.policy_commit }}
@@ -108,7 +108,7 @@ jobs:
         shell: ${{ fromJSON(needs.manifest.outputs.shell_matrix) }}
     steps:
       - name: Check out the exact Reaper runtime revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: ${{ needs.manifest.outputs.policy_commit }}
@@ -116,7 +116,7 @@ jobs:
           persist-credentials: false
       - name: Check out DAK shell from the workflow revision
         if: matrix.shell.revision_policy == 'workflow-commit'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ matrix.shell.repository }}
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -124,7 +124,7 @@ jobs:
           persist-credentials: false
       - name: Check out pinned peer shell source
         if: matrix.shell.revision_policy == 'pinned-commit'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ matrix.shell.repository }}
           ref: ${{ matrix.shell.commit }}

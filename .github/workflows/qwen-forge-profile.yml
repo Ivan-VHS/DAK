@@ -21,7 +21,7 @@ jobs:
     name: Validate advisory repository profile
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate profile invariants
         env:
           EXPECTED_REPOSITORY: ${{ github.repository }}

@@ -25,7 +25,7 @@ jobs:
       IVHS_C_STANDARD: "11"
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install native toolchain
         run: |
@@ -62,7 +62,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Report Swift toolchain
         run: swift --version
@@ -85,7 +85,7 @@ jobs:
     name: C# 12 / .NET 8 over the C ABI
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"

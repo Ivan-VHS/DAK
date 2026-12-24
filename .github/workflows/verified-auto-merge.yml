@@ -310,7 +310,7 @@ jobs:
           echo "Review decision: ${decision}; one current non-author human approval found; all review threads resolved."
 
       - name: Check out trusted PNO evaluator from the base revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .pno-trusted
@@ -341,7 +341,7 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Check out trusted main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           persist-credentials: false

@@ -24,11 +24,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Check out pinned Reaper reference parser
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: 2030b13366eaee0b8df76001a8861c0ee44466ad
