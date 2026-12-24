@@ -38,3 +38,14 @@ Use `advanceAndPrepareRenderFrame` to advance the presentation pose with authori
 On `DAK_GAME_BUFFER_TOO_SMALL`, retain the returned pose, resize the caller-owned buffers outside the frame loop and call `prepareRenderFrame` again. Do not advance the same simulation ticks twice.
 
 For transparent layers, the packet builder sorts far-to-near and keeps stable authored order at equal depth; it does not trade alpha correctness for texture-set batching.
+
+
+## Approved vector fighter presentation in the native host
+
+The Qt 6 native host embeds `apps/potreby/art/ivan-axis-7.svg` and `apps/potreby/art/mora-loom-3.svg` through `host/qt/potreby_art.qrc`. Qt SVG renders those exact source masters in both the fighter-select cards and the live match window; there is no separately copied or manually renamed art file.
+
+The public native roster is deliberately limited to the two identities approved by `apps/potreby/visual/standard.v1.ru.md`: AXIS-7 and LOOM-3. The older catalogue entries remain migration data, not selectable placeholder fighters.
+
+Presentation transforms sample the authoritative `PotrebyFighterState` and 60 Hz match frame: idle drift, attack anticipation/active/recovery, hitstun, blockstun and KO. Contact shadows stay floor-anchored. Attack trails and defensive/impact marks are short state-bounded overlays; they do not replace or cover the underlying fighter silhouette. The host smoke test enters gameplay, renders a frame and requires both approved vector fighters to be drawn.
+
+The HYR world, collision broad phase, fixed-step clock and canonical hash remain unchanged as gameplay authorities. For AXIS-7 and LOOM-3 only, the old solid-colour HYR sprite rectangles are transparent so they cannot appear as duplicate blocks beneath the Qt SVG artwork. The software renderer and animation-atlas API remain available for other presentation use.
