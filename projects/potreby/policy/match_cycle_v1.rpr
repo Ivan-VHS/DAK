@@ -459,7 +459,7 @@ export craft potreby_match_replay_create(plan_one, plan_two, round_seconds, seed
 }
 
 export craft potreby_match_replay_verify(replay) {
-    when kind(replay) != "list" or size(replay) != 13 { yield false }
+    when kind(replay) != "list" or size(replay) != 15 { yield false }
     when replay[0] != POTREBY_MATCH_REPLAY_SCHEMA or replay[1] != POTREBY_MATCH_REPLAY_VERSION {
         yield false
     }
@@ -479,11 +479,13 @@ export craft potreby_match_replay_verify(replay) {
         replay[9] == rebuilt[0] and
         replay[10] == rebuilt[1] and
         replay[11] == rebuilt[2] and
-        replay[12] == rebuilt[6]
+        replay[12] == rebuilt[6] and
+        replay[13] == rebuilt[3] and
+        replay[14] == rebuilt[4]
 }
 
 export craft potreby_match_replay_hash_text(replay) {
-    when kind(replay) != "list" or size(replay) != 13 { yield "" }
+    when kind(replay) != "list" or size(replay) != 15 { yield "" }
     when kind(replay[8]) != "list" or size(replay[8]) != 2 { yield "" }
     yield text(replay[8][0]) ++ ":" ++ text(replay[8][1])
 }
