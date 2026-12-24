@@ -68,6 +68,7 @@ jobs:
         run: |
           dak-lco --help
           dak-digital-necropolis --help
+          dak-download --help
       - name: Verify current evidence and program-allocation contracts
         run: |
           python -m unittest discover -s tests -p 'test_new_schemas.py' -v
@@ -91,3 +92,29 @@ jobs:
         run: cmake --build build --parallel 2
       - name: Run native contract tests
         run: ctest --test-dir build --output-on-failure
+
+  delivery-center:
+    name: DAK cross-device delivery policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test safe release discovery and SHA-256 downloads
+        run: |
+          python -m py_compile dak/delivery.py dak/delivery_cli.py
+          python -m unittest discover -s tests -p "test_delivery.py" -v
+          python -m dak.delivery_cli --help
+          python - <<'PY'
+          from pathlib import Path
+          assert Path("dak/download-catalog.v1.json").read_bytes() == Path("distribution/download-catalog.v1.json").read_bytes()
+          PY
+      - name: Build and test C11 target policy
+        run: |
+          cmake -S native/delivery -B build/dak-delivery -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/dak-delivery --parallel
+          ctest --test-dir build/dak-delivery --output-on-failure
+      - name: Validate browser download centre script
+        run: node --check mobile-dak/downloads.js

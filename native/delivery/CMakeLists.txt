@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.21)
+project(dak_delivery_policy VERSION 1.0.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+add_library(dak_delivery_policy STATIC src/target_policy.c)
+target_include_directories(dak_delivery_policy PUBLIC include)
+if(MSVC)
+    target_compile_options(dak_delivery_policy PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_delivery_policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(dak_delivery_policy_tests tests/test_target_policy.c)
+    target_link_libraries(dak_delivery_policy_tests PRIVATE dak_delivery_policy)
+    add_test(NAME dak-delivery-target-policy COMMAND dak_delivery_policy_tests)
+endif()

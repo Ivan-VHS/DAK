@@ -33,6 +33,18 @@ jobs:
             PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --check "$source"
           done < <(find "$GITHUB_WORKSPACE/Dak/dakos" -type f -name '*.rpr' -print0)
 
+      - name: Check and execute DAK delivery policy contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/delivery.rpr"
+          source="$GITHUB_WORKSPACE/Dak/tests/delivery_policy.rpr"
+          python -m reaper "$source" | tee dak-delivery-reference.txt
+          grep -qx "DAK Delivery Reaper contracts passed." dak-delivery-reference.txt
+          python -m reaper --engine vm "$source" | tee dak-delivery-vm.txt
+          grep -qx "DAK Delivery Reaper contracts passed." dak-delivery-vm.txt
+
       - name: Execute DABI64, capability and bounded IPC contracts
         run: |
           set -euo pipefail
