@@ -1,4 +1,4 @@
-import "projects/potreby/policy/combat_policy.rpr" as combat
+import "combat_policy.rpr" as combat
 
 make ivan_light := [4, 2, 11, 60, 17, 10, 3, 10, 8]
 make mora_special := [12, 4, 27, 160, 30, 18, 7, 10, 20]
@@ -23,6 +23,9 @@ assert(combat["potreby_move_definition_valid"](ivan_light), "Ivan light frame da
 assert(combat["potreby_move_definition_valid"](mora_special), "Mora special frame data is valid")
 assert(combat["potreby_move_definition_valid"](zero_recovery), "zero recovery is valid")
 assert(not combat["potreby_move_definition_valid"]([0, 2, 11, 60, 17, 10, 3, 10, 8]), "zero startup is rejected")
+assert(not combat["potreby_move_definition_valid"]([121, 2, 11, 60, 17, 10, 3, 10, 8]), "startup above native limit is rejected")
+assert(not combat["potreby_move_definition_valid"]([4, 61, 11, 60, 17, 10, 3, 10, 8]), "active above native limit is rejected")
+assert(not combat["potreby_move_definition_valid"]([4, 2, 181, 60, 17, 10, 3, 10, 8]), "recovery above native limit is rejected")
 assert(not combat["potreby_move_definition_valid"]([4, 2, 11, 60, 601, 10, 3, 10, 8]), "unbounded hitstun is rejected")
 assert(combat["potreby_match_profile_valid"](60, 8, 8, 2, 99), "canonical match profile is valid")
 assert(not combat["potreby_match_profile_valid"](59, 8, 8, 2, 99), "non-60Hz simulation is rejected")
