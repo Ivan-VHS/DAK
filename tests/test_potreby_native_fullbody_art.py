@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "projects/potreby"
 NATIVE = PROJECT / "unpacked-source-v0.5.0"
 SVG_DIR = PROJECT / "assets/fighters"
-SCRIPT = NATIVE / "tools/rasterize_fighter_atlas.py"
+SCRIPT = ROOT / "tools/potreby/rasterize_fighter_atlas.py"
 PLAYABLE = ["ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "skech",
             "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty"]
 

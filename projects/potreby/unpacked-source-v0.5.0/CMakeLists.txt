@@ -24,12 +24,12 @@ add_custom_command(
     OUTPUT "${POTREBY_FIGHTER_ATLAS}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${POTREBY_GENERATED_ASSET_DIR}"
     COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tools/rasterize_fighter_atlas.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools/potreby/rasterize_fighter_atlas.py"
             --svg-dir "${POTREBY_SVG_ASSET_DIR}"
             --roster "${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json"
             --output "${POTREBY_FIGHTER_ATLAS}"
     DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/tools/rasterize_fighter_atlas.py"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../../tools/potreby/rasterize_fighter_atlas.py"
         "${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json"
         ${POTREBY_FIGHTER_SVG_INPUTS}
     VERBATIM

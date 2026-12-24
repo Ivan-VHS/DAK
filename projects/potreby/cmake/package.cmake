@@ -24,7 +24,7 @@ file(COPY
     DESTINATION "${STAGING_DIR}/assets/fighters")
 execute_process(
     COMMAND "${Python3_EXECUTABLE}"
-            "${POTREBY_ROOT}/unpacked-source-v0.5.0/tools/rasterize_fighter_atlas.py"
+            "${POTREBY_ROOT}/../../tools/potreby/rasterize_fighter_atlas.py"
             --svg-dir "${POTREBY_ROOT}/assets/fighters"
             --roster "${POTREBY_ROOT}/unpacked-source-v0.5.0/data/fighters.v1.json"
             --output "${STAGING_DIR}/assets/fighters/fighter-sprite-atlas-1.png"

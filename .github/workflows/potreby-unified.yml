@@ -56,7 +56,7 @@ jobs:
       - name: Install native build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ libx11-dev libpng-dev python3-cairosvg python3-pil
+          sudo apt-get install -y cmake g++ libx11-dev libpng-dev python3-cairosvg python3-pil python3-cairosvg python3-pil
       - name: Configure native host
         run: |
           cmake -S projects/potreby/unpacked-source-v0.5.0 \

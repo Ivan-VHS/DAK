@@ -10,7 +10,7 @@ The machine-readable mapping is `fighter-fullbody-index.v1.json`. Archived sourc
 
 ## Rendering and build
 
-CMake runs `tools/rasterize_fighter_atlas.py` to generate `build/potreby/assets/fighters/fighter-sprite-atlas-1.png`. It is also used by Potreby package staging. The native renderer reads this transparent atlas directly and mirrors within each 256px cell for player two. Collision and combat state remain controlled by the simulation, not the art.
+CMake runs `tools/potreby/rasterize_fighter_atlas.py` to generate `build/potreby/assets/fighters/fighter-sprite-atlas-1.png`. It is also used by Potreby package staging. The native renderer reads this transparent atlas directly and mirrors within each 256px cell for player two. Collision and combat state remain controlled by the simulation, not the art.
 
 If a source SVG is absent or duplicate art is detected, the build fails instead of displaying geometric fallback figures.
 
@@ -18,7 +18,7 @@ Verification:
 
 ```sh
 python -m pip install cairosvg pillow
-python projects/potreby/unpacked-source-v0.5.0/tools/rasterize_fighter_atlas.py \
+python projects/potreby/unpacked-source-v0.5.0/tools/potreby/rasterize_fighter_atlas.py \
   --svg-dir projects/potreby/assets/fighters \
   --roster projects/potreby/unpacked-source-v0.5.0/data/fighters.v1.json \
   --output build/potreby/assets/fighters/fighter-sprite-atlas-1.png
