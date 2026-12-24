@@ -1,4 +1,4 @@
-import "projects/potreby/policy/match_cycle_v1.rpr" as cycle
+import "match_cycle_v1.rpr" as cycle
 
 make attack_plan := [0, 0, 0, 0, 0, 0, 0, 0]
 make leg_plan := [1, 1, 1, 1, 1, 1, 1, 1]
