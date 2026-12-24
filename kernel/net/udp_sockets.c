@@ -45,7 +45,6 @@ dak_udp_status dak_udp_table_attach_firewall(
     table->firewall = firewall;
     return DAK_UDP_OK;
 }
-}
 dak_udp_status dak_udp_socket_open(dak_udp_table *table, dak_udp_handle *handle) {
     size_t index;
     if (table == NULL || handle == NULL || table->sockets == NULL ||
