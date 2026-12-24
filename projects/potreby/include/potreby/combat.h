@@ -21,6 +21,9 @@ extern "C" {
 #define POTREBY_MAX_ROUND_SECONDS 999U
 #define POTREBY_MAX_HEALTH 10000U
 #define POTREBY_MAX_STUN_FRAMES 600U
+#define POTREBY_MAX_STARTUP_FRAMES 120U
+#define POTREBY_MAX_ACTIVE_FRAMES 60U
+#define POTREBY_MAX_RECOVERY_FRAMES 180U
 #define POTREBY_FIGHTER_COUNT 2U /* fighters participating in one match */
 #define POTREBY_ROSTER_COUNT 15U /* selectable canonical roster */
 #define POTREBY_MOVE_COUNT 3U
