@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/duck/target-matrix.schema.json",
+  "title": "Duck target matrix",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "target_id",
+          "family",
+          "soc",
+          "board_revisions",
+          "launch_modes_allowed",
+          "partitions",
+          "min_battery_pct",
+          "anti_rollback_policy",
+          "recovery_entry",
+          "device_install_enabled"
+        ],
+        "properties": {
+          "target_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "enum": [
+              "android_aosp",
+              "linux_mobile",
+              "ios_diag_sim",
+              "custom_dev"
+            ]
+          },
+          "soc": {
+            "type": "string"
+          },
+          "board_revisions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "launch_modes_allowed": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "probe_only",
+                "dry_run",
+                "staged_dev"
+              ]
+            }
+          },
+          "partitions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "min_battery_pct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "anti_rollback_policy": {
+            "type": "string"
+          },
+          "recovery_entry": {
+            "type": "string"
+          },
+          "device_install_enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

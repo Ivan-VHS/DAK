@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "product": "Duck",
+  "bundle_version": "0.1.0-dev-template",
+  "images": [
+    {
+      "name": "duck-package-example",
+      "file": "artifacts/duck-package-example.tar.zst",
+      "platform": "linux",
+      "arch": "x86_64",
+      "download_url": "https://releases.example.invalid/replace-with-real-release/duck-package-example.tar.zst",
+      "size_bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "target_id": "download-only-host",
+      "partition": "download-only",
+      "slot_policy": "host-package-no-device-write",
+      "required_for_dry_run": true
+    }
+  ],
+  "provenance": {
+    "build_origin": "replace-with-repository-release-workflow",
+    "tool_version": "replace-with-pinned-build-toolchain",
+    "security_class": "UNSIGNED_DEV_ONLY",
+    "source_commit": "replace-with-full-git-commit",
+    "sbom_url": "https://releases.example.invalid/replace-with-real-release/sbom.spdx.json",
+    "sbom": {
+      "format": "Duck-SBOM-v1",
+      "generated_utc": "2026-12-23T18:00:00Z",
+      "artifacts": [
+        {
+          "name": "duck-package-example",
+          "build_origin": "replace-with-repository-release-workflow",
+          "tool_version": "replace-with-pinned-build-toolchain",
+          "license_classification": "UNSIGNED_DEV_ONLY"
+        }
+      ]
+    }
+  }
+}

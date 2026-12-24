@@ -1,0 +1,75 @@
+name: Duck Launch Pipeline Verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['duck-v*', 'duck-anthem-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Schema, Python tests, C11 probe, Reaper structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check Python
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -c 'import sys; assert sys.version_info >= (3, 10)'
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -v
+      - name: Compile and run C11 host probe
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Werror -pedantic native/duck_host_probe.c -o duck-host-probe
+          ./duck-host-probe > host-probe.json
+          python3 -c 'import json; d=json.load(open("host-probe.json", encoding="utf-8")); assert d["device_mutations"] == 0'
+      - name: Check JSON contracts and Reaper structure
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for path in [Path('schemas/target_matrix.schema.json'), Path('schemas/launch_bundle.schema.json'), Path('config/target_matrix.example.json'), Path('manifests/launch_bundle.example.json')]:
+              json.loads(path.read_text(encoding='utf-8-sig'))
+          rpr = Path('rpr/mobile_os_launch_core.rpr').read_text(encoding='utf-8')
+          required = ['module DuckUniversalLoader', 'pipeline DownloadDuck', 'pipeline LaunchSequence', 'safe_abort_exit', 'device_mutations_equals(0)']
+          missing = [item for item in required if item not in rpr]
+          if missing:
+              raise SystemExit('Reaper structural contract missing: ' + ', '.join(missing))
+          PY
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: duck-launch-verification
+          path: |
+            host-probe.json
+            **/launch_report.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release-gate:
+    name: Protected release gate (manual only)
+    if: startsWith(github.ref, 'refs/tags/duck-v') || startsWith(github.ref, 'refs/tags/duck-anthem-v')
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: duck-release-approval
+    permissions:
+      contents: read
+    steps:
+      - name: Require explicit release approval
+        run: |
+          set -euo pipefail
+          echo 'Release environment approval is required. This job does not flash or publish device images.'
