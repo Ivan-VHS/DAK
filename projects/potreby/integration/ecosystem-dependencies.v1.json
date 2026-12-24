@@ -32,6 +32,11 @@
       "notes": [
         "Portrait atlas is 64x64 presentation art, not a full-body animation atlas.",
         "Six loose full-body sprites in the standalone archive each contain one pose; they are not frame-by-frame animation sets."
+      ],
+      "source_materials": [
+        "Manifests/fighter-art-index.json",
+        "assets/fighters/README.md",
+        "02-Current-Source/v0.4.0/assets/fighters/fighters_atlas.png"
       ]
     },
     {
@@ -40,7 +45,12 @@
       "integration_path": "ecosystem/Reaper",
       "role": "policy_and_toolchain",
       "usage": "Pinned Reaper C17 compiler/runtime is configured by DAK CMake as reaper_core; game policy sources include stdlib/game_engine.rpr and games/hope_you_rise/*.rpr. Native combat execution remains DAK C17.",
-      "required": true
+      "required": true,
+      "source_materials": [
+        "stdlib/game_engine.rpr",
+        "games/hope_you_rise/fighter_core.rpr",
+        "games/hope_you_rise/presentation.rpr"
+      ]
     },
     {
       "name": "OPlague",
@@ -48,7 +58,12 @@
       "integration_path": "ecosystem/OPlague",
       "role": "static_manifest_audit",
       "usage": "Validate contracts/game-engine/subsystems.v1.json through game-engine-audit.opl. Read-only audit only; no runtime library/device/GPU ownership.",
-      "required": false
+      "required": false,
+      "source_materials": [
+        "contracts/game-engine/subsystems.v1.json",
+        "game-engine-audit.opl",
+        "tests/test_game_engine_manifest_audit.py"
+      ]
     },
     {
       "name": "Pytyliki",
@@ -56,7 +71,11 @@
       "integration_path": "ecosystem/Pytyliki",
       "role": "post_build_telemetry",
       "usage": "Run the bounded game-session report tests and use Watch snapshots for whole-host CPU/RAM/swap profiling. Not a per-process profiler and not a runtime game dependency.",
-      "required": false
+      "required": false,
+      "source_materials": [
+        "tools/game_session_report.py",
+        "tests/test_game_session_report.py"
+      ]
     },
     {
       "name": "VentuSample",
@@ -64,7 +83,12 @@
       "integration_path": "ecosystem/VentuSample",
       "role": "optional_game_audio_asset_pipeline",
       "usage": "Build ventusample_game_audio_pack and emit a reviewable audio artifact. Generated files are not auto-copied into the Potreby release package and require listening/mix/loop approval.",
-      "required": false
+      "required": false,
+      "source_materials": [
+        "src/game_audio_pack.cpp",
+        "tools/generate_game_audio_pack.cpp",
+        "tests/test_game_audio_pack.cpp"
+      ]
     },
     {
       "name": "SAM",
@@ -72,21 +96,31 @@
       "role": "native_input_abi",
       "usage": "Vendored Apache-2.0 EcosystemFrameInputV1 header plus a checked conversion into DakGameInputEvent; tested in the Potreby C17 build.",
       "required": false,
-      "source_path": "Ecosystem.Contracts/native/ecosystem_frame_input_v1.h"
+      "source_path": "Ecosystem.Contracts/native/ecosystem_frame_input_v1.h",
+      "source_materials": [
+        "Ecosystem.Contracts/native/ecosystem_frame_input_v1.h"
+      ]
     },
     {
       "name": "Kaskad",
       "commit": "f1ccadf2ff2f093c8047ed6c4303e929d247d442",
       "role": "reference_only",
       "usage": "Math/rendering standards are useful documentation, but no game runtime/build library was found.",
-      "required": false
+      "required": false,
+      "source_materials": [
+        "docs/MATH_RENDERING_STANDARD.md"
+      ]
     },
     {
       "name": "Kungen",
       "commit": "cad1f2815721b985ea3257b1a4690c6ecf2607b665d2b176a64a67c7831e49c3",
       "role": "combat_motion_reference",
       "usage": "Technique and movement research may inform authored moves after design review; not compiled or imported as executable gameplay logic.",
-      "required": false
+      "required": false,
+      "source_materials": [
+        "docs/method/selective-combat-synthesis.md",
+        "docs/techniques/01-punch-mechanics.svg"
+      ]
     }
   ],
   "build_policy": {
