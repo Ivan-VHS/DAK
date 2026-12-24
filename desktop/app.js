@@ -268,7 +268,7 @@ import * as ExperienceShell from "./experience-shell.js";
   }
 
   const appDetails = {
-    'Duck Everyday': 'Десять локальных приложений для расходов, чеков, поездок, смен, осмотров, еды, подписок, заметок, питомцев и событий.',
+    'DAK Everyday': 'Десять локальных приложений для расходов, чеков, поездок, смен, осмотров, еды, подписок, заметок, питомцев и событий.',
     'Обзор': 'Сводка рабочего пространства DAK.',
     'Примерочная': 'Moi — локальная виртуальная примерочная, каталог одежды и кодекс вертикальной сборки.',
     'Moi': 'AI-примерочная DAK: ручной резервный режим и дополнительный локальный AI-контур.',
@@ -310,7 +310,7 @@ import * as ExperienceShell from "./experience-shell.js";
 
   const coreServiceApps = new Set(['Kavun', 'Ka-bon', 'Gloverty', 'Po', 'Illidia', 'Unify']);
   const productThemes = {
-    Duck: 'mora',
+    DAK: 'mora',
     Reaper: 'reaper',
     Pytyliki: 'pytyliki',
     OPlague: 'security',
@@ -394,7 +394,7 @@ import * as ExperienceShell from "./experience-shell.js";
     const wardrobeFrame = document.getElementById('wardrobeFrame');
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
-    const isDuckEveryday = name === 'Duck Everyday';
+    const isDuckEveryday = name === 'DAK Everyday';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
     genericBody.hidden = isNewsroom || isFileManager || isWardrobe;
