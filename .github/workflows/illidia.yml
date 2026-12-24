@@ -1,0 +1,51 @@
+name: Illidia host launcher
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "dak/illidia.py"
+      - "dak/cli.py"
+      - "pyproject.toml"
+      - "tests/test_illidia.py"
+      - "schemas/illidia-*.schema.json"
+      - "apps/potreby/illidia-entry.v1.json"
+      - ".github/workflows/illidia.yml"
+  pull_request:
+    paths:
+      - "dak/illidia.py"
+      - "dak/cli.py"
+      - "pyproject.toml"
+      - "tests/test_illidia.py"
+      - "schemas/illidia-*.schema.json"
+      - "apps/potreby/illidia-entry.v1.json"
+      - ".github/workflows/illidia.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launcher-tests:
+    name: Illidia / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install DAK package
+        run: python -m pip install -e . --no-deps
+      - name: Compile Illidia
+        run: python -m compileall -q dak
+      - name: Verify CLI entry points
+        run: |
+          illidia --help
+          dak illidia --help
+      - name: Test PE and ELF inspection, library and safe launch boundaries
+        run: python -m unittest discover -s tests -p "test_illidia.py" -v
