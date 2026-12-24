@@ -1950,6 +1950,8 @@ private:
     uint64_t input_sequences_[POTREBY_FIGHTER_COUNT]{1U, 1U};
 };
 
+} // namespace
+
 int main(int argc, char *argv[])
 {
     QApplication application(argc, argv);
