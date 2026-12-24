@@ -346,15 +346,18 @@ add_library(dak_kernel_net STATIC
     kernel/net/netstack.c
     kernel/net/udp_sockets.c
     kernel/net/firewall.c
+    kernel/net/firewall_control.c
     kernel/net/firewall_system.c
     kernel/net/netstack.h
     kernel/net/udp_sockets.h
     kernel/net/firewall.h
+    kernel/net/firewall_control.h
     kernel/net/firewall_system.h
 )
 target_include_directories(dak_kernel_net PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
 )
+target_link_libraries(dak_kernel_net PUBLIC dak_capability_ledger)
 set_target_properties(dak_kernel_net PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
