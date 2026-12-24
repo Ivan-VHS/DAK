@@ -1,0 +1,24 @@
+name: Modular monolith graph audit
+description: Validate module ownership manifests, dependency references and cycles.
+inputs:
+  manifest:
+    description: Path to the repository's module-boundary manifest.
+    required: false
+    default: .architecture/module-boundaries.v1.json
+  repository:
+    description: Expected GitHub owner/name identity.
+    required: false
+    default: ${{ github.repository }}
+runs:
+  using: composite
+  steps:
+    - name: Validate module graph
+      shell: bash
+      env:
+        AUDIT_MANIFEST: ${{ inputs.manifest }}
+        AUDIT_REPOSITORY: ${{ inputs.repository }}
+      run: |
+        python3 "$GITHUB_ACTION_PATH/../../../scripts/validate_module_boundaries.py" \
+          --manifest "$AUDIT_MANIFEST" \
+          --repo-root "$GITHUB_WORKSPACE" \
+          --repository "$AUDIT_REPOSITORY"

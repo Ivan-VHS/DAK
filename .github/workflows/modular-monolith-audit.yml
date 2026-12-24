@@ -1,0 +1,37 @@
+name: Modular monolith audit
+
+on:
+  pull_request:
+    paths:
+      - ".architecture/**"
+      - "scripts/validate_module_boundaries.py"
+      - "scripts/test_validate_module_boundaries.py"
+      - ".github/actions/modular-monolith-audit/**"
+      - ".github/workflows/modular-monolith-audit.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".architecture/**"
+      - "scripts/validate_module_boundaries.py"
+      - "scripts/test_validate_module_boundaries.py"
+      - ".github/actions/modular-monolith-audit/**"
+      - ".github/workflows/modular-monolith-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  module-boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run validator regression tests
+        run: python3 -m unittest discover -s scripts -p "test_validate_module_boundaries.py"
+      - name: Audit repository module graph
+        uses: ./.github/actions/modular-monolith-audit
