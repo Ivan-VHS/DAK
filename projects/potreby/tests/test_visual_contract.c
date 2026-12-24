@@ -49,7 +49,7 @@ static void test_atlas_rejects_bleed_and_mip_errors(void) {
         128U, 128U, 3U, 2U, POTREBY_VISUAL_PIXEL_RGBA8, POTREBY_VISUAL_ALPHA_PREMULTIPLIED
     };
     PotrebyVisualSpriteFrame frame = {
-        3U, 3U, 32U, 48U, 16U, 48U, 3U, 0U,
+        0U, 3U, 3U, 32U, 48U, 16U, 48U, 3U, 0U,
         POTREBY_VISUAL_SAMPLER_NEAREST, 1U, 1U, {0U,0U,0U}
     };
     assert(potreby_visual_atlas_validate(&page, 1U, &frame, 1U, 24U) ==
