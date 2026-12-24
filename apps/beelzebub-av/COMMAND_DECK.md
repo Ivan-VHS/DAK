@@ -22,7 +22,8 @@
 - **Selected-folder watch:** optional Java WatchService monitoring; it can miss transient events and does not cover unselected paths.
 - **Quarantine and restore:** explicit user-approved reversible move, SHA-256 verification on restore, collision-safe destination handling; no automatic deletion.
 - **Network Defender:** local draft rules for numeric IPv4/IPv6 addresses and TCP/UDP destination ports. Apply requires explicit confirmation and Linux `pkexec` authorization; only the `inet dak_bav_guard` table is touched. Base-chain policy remains `accept`.
-- **Firewall boundary:** this is a Linux host `nftables` adapter, not the native DAK kernel firewall. The DAK-native enforcement path remains pending.
+- **Native DAK policy:** a fixed-capacity IPv4 policy core is compiled into the Stage 1 kernel graph and can be attached to UDP socket tables for ingress/egress filtering. The hardware network datapath is still unavailable because no operational NIC driver is present; the BAV UI is not connected to a DAK capability-authorized policy broker.
+- **Host firewall boundary:** `nftables` remains a separate Linux-host adapter. It is not proof of native DAK enforcement.
 
 ## Context Workbench
 
@@ -32,7 +33,7 @@ The workbench should expose the selected directory, scan-start action, cancellat
 
 - **Observed:** selected root, file count, bytes, skipped items, scan failures, SHA-256 and concrete match result from the completed scanner run.
 - **Derived:** heuristic severity and the distinction between confirmed test-string/hash match and suspicious script pattern.
-- **Pending:** trusted/signed indicator feed, automatic signature updates, publisher trust verdicts, native DAK firewall broker, kernel minifilter, process execution blocking, memory/payload/boot scanning and durable central event service.
+- **Pending:** trusted/signed indicator feed, automatic signature updates, publisher trust verdicts, BAV-to-kernel firewall IPC/capability broker, operational NIC drivers and complete TCP/IPv6 packet hooks, kernel minifilter, process execution blocking, memory/payload/boot scanning and durable central event service.
 - **Unknown:** files outside selected roots, transient changes missed by WatchService, unscanned files due limits or access failures.
 
 Every finding must preserve its evidence class. A heuristic is not a confirmed malware verdict. A quarantine move is not disinfection.
