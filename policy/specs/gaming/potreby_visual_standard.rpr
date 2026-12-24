@@ -46,7 +46,7 @@ export craft fighter_profile_valid(fighter) {
     when kind(fighter[4]) != "number" or fighter[4] < 2 or fighter[4] > 4 { yield false }
     when kind(fighter[5]) != "number" or fighter[5] < 2 or fighter[5] > 4 or fighter[6] != 1 { yield false }
     when kind(fighter[7]) != "text" or kind(fighter[8]) != "text" or kind(fighter[9]) != "number" { yield false }
-    when fighter[7] != "root-center" { yield false }
+    when fighter[7] != "feet_center" { yield false }
     when fighter[8] != "explicit" { yield false }
     when fighter[9] < 4 or fighter[9] > 6 { yield false }
     vary index := 10

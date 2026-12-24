@@ -152,7 +152,7 @@
       "evidence": "roster/profile separation and debug-overlay declaration; atlas CI, golden frames and visual diff await the asset pipeline"
     }
   ],
-  "claim_boundary": "Reaper/C validators check metadata and declarations only. They do not inspect rendered pixels or prove art quality.",
+  "claim_boundary": "C17 and JSON Schema validators check profile, atlas metadata, frame timing contracts, VFX limits and exception records. Pixel fidelity, rendered captures, readability and art quality still require real production assets and visual/manual QA.",
   "nonhuman_identity_override": {
     "purpose": "The source 100 rules are preserved verbatim; human-specific illustration guidance is overridden by the explicit nonhuman creature standard.",
     "rule_overrides": [
@@ -183,5 +183,8 @@
       "no real-person likeness",
       "callsigns only; hide internal roster names"
     ]
-  }
+  },
+  "expanded_contract_version": 2,
+  "expanded_contract": "projects/potreby/visual/standard.v2.json",
+  "runtime_validator": "projects/potreby/src/visual_contract.c"
 }

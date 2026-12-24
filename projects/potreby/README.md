@@ -10,6 +10,7 @@ Potreby is a DAK-owned offline fighting-game module with a **15-fighter selectab
 - Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
 - Strict fighter/asset/host manifests and Reaper input/replay policy.
+- **100-rule visual production contract v2:** expanded source registry, C17 profile/atlas/frame/VFX/exception validators and native-host startup gate. The full rules remain release-blocking until their evidence is present.
 - CMake install rules and a `.pak` + SHA-256 package target.
 - **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
 
@@ -19,8 +20,8 @@ The director never overrides human input and never decides collision, hit confir
 
 ```sh
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package --parallel
-ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director"
+cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests dak_potreby_visual_contract_tests potreby-package --parallel
+ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director|dak-potreby-visual-contract"
 
 ```
 
@@ -81,6 +82,13 @@ To build the native host, install Qt 6 Widgets and a C++17 compiler, then run fr
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
-cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests dak_potreby_visual_contract_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
+
+
+## Visual production contract v2
+
+The numbered source standard remains 100 rules. The expanded production text is `docs/VISUAL_STANDARD_100_EXPANDED_V2.md`; the machine-readable rule registry is `visual/standard.v2.json`. Native code in `src/visual_contract.c` validates the 320×180 / 3× canvas profile, feet-center pivot, indexed/RGBA atlas page compatibility, padding and mip extrusion, animation phase parity with authoritative combat frame data, VFX limits and documented exceptions. The Qt host refuses startup if the compiled visual profile is invalid.
+
+Metadata validation is not proof of visual completion. Production atlases, golden frames, rendered diffs and manual readability reviews remain separate release evidence gates.

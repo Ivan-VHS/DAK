@@ -1,9 +1,21 @@
-name: Potreby visual standard v1
+name: Potreby visual standard v2 (100-rule expanded)
 
 on:
   pull_request:
     paths:
       - "apps/potreby/**"
+      - "projects/potreby/visual/**"
+      - "projects/potreby/docs/VISUAL_STANDARD_100_EXPANDED_V2.md"
+      - "projects/potreby/src/visual_contract.c"
+      - "projects/potreby/include/potreby/visual_contract.h"
+      - "projects/potreby/tests/test_visual_contract.c"
+      - "projects/potreby/CMakeLists.txt"
+      - "projects/potreby/cmake/package.cmake"
+      - "projects/potreby/visual/**"
+      - "projects/potreby/docs/VISUAL_STANDARD_100_EXPANDED_V2.md"
+      - "projects/potreby/src/visual_contract.c"
+      - "projects/potreby/include/potreby/visual_contract.h"
+      - "projects/potreby/tests/test_visual_contract.c"
       - "policy/specs/gaming/potreby_visual_standard.rpr"
       - "policy/tests/potreby_visual_standard_v1.rpr"
       - "schemas/dak.potreby-visual-profile.v1.schema.json"
@@ -17,6 +29,13 @@ on:
     branches: ["**"]
     paths:
       - "apps/potreby/**"
+      - "projects/potreby/visual/**"
+      - "projects/potreby/docs/VISUAL_STANDARD_100_EXPANDED_V2.md"
+      - "projects/potreby/src/visual_contract.c"
+      - "projects/potreby/include/potreby/visual_contract.h"
+      - "projects/potreby/tests/test_visual_contract.c"
+      - "projects/potreby/CMakeLists.txt"
+      - "projects/potreby/cmake/package.cmake"
       - "policy/specs/gaming/potreby_visual_standard.rpr"
       - "policy/tests/potreby_visual_standard_v1.rpr"
       - "schemas/dak.potreby-visual-profile.v1.schema.json"
@@ -73,7 +92,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure C17 validator with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-      - name: Build visual contract tests
-        run: cmake --build build --target dak_game_visual_contract_tests --parallel
+      - name: Build DAK and Potreby visual contract tests
+        run: cmake --build build --target dak_game_visual_contract_tests dak_potreby_visual_contract_tests --parallel
       - name: Run visual contract tests
-        run: ctest --test-dir build --output-on-failure -R dak-game-visual-contract
+        run: ctest --test-dir build --output-on-failure -R "dak-game-visual-contract|dak-potreby-visual-contract"

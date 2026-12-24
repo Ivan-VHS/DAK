@@ -17,6 +17,8 @@ class PotrebyVisualProfileTests(unittest.TestCase):
         cls.roster = json.loads((ROOT / "apps/potreby/data/roster.v1.json").read_text(encoding="utf-8"))
         cls.creature_schema = json.loads((ROOT / "schemas/potreby.creature-identities.v1.schema.json").read_text(encoding="utf-8"))
         cls.creatures = json.loads((ROOT / "apps/potreby/data/creature-identities.v1.json").read_text(encoding="utf-8"))
+        cls.expanded_standard = json.loads((ROOT / "projects/potreby/visual/standard.v2.json").read_text(encoding="utf-8"))
+        cls.potreby_assets = json.loads((ROOT / "projects/potreby/assets/assets.v1.json").read_text(encoding="utf-8"))
         cls.validator = Draft202012Validator(cls.schema)
         cls.creature_validator = Draft202012Validator(cls.creature_schema)
 
@@ -68,6 +70,39 @@ class PotrebyVisualProfileTests(unittest.TestCase):
             visible_source = path.read_text(encoding="utf-8")
             self.assertNotIn("Ivan", visible_source)
             self.assertNotIn("Mora", visible_source)
+
+    def test_expanded_registry_contains_all_one_hundred_release_blocking_rules(self) -> None:
+        registry = self.expanded_standard
+        self.assertEqual("potreby.visual-rule-registry.v2", registry["schema"])
+        self.assertEqual(2, registry["version"])
+        self.assertEqual(100, registry["total_rules"])
+        rules = registry["rules"]
+        self.assertEqual(list(range(1, 101)), [rule["id"] for rule in rules])
+        for rule in rules:
+            self.assertTrue(rule["release_blocking"])
+            self.assertTrue(rule["source_rule"].strip())
+            self.assertGreaterEqual(len(rule["implementation"]), 80)
+            self.assertGreaterEqual(len(rule["acceptance"]), 2)
+            self.assertIn("automated_contract", rule["verification"])
+            self.assertIn("rendered_visual_review", rule["verification"])
+        for rule_id in ("2", "20", "29", "52", "61"):
+            self.assertIn(rule_id, registry["human_specific_overrides"])
+
+    def test_expanded_contract_matches_active_potreby_asset_profile(self) -> None:
+        invariants = self.expanded_standard["global_invariants"]
+        self.assertEqual({"width": 320, "height": 180}, invariants["logical_canvas"])
+        self.assertEqual(3, invariants["integer_scale"])
+        self.assertEqual({"width": 960, "height": 540}, invariants["output_canvas"])
+        self.assertEqual(60, invariants["logic_fps"])
+        self.assertEqual("feet_center", invariants["pivot"])
+        self.assertEqual(self.profile["logical_canvas"], invariants["logical_canvas"])
+        self.assertEqual(self.profile["integer_scale"], invariants["integer_scale"])
+        self.assertEqual(self.profile["fighter"]["pivot"], invariants["pivot"])
+        self.assertEqual(self.potreby_assets["grid"]["pivot"], invariants["pivot"])
+        self.assertEqual(invariants["atlas_padding_px"]["min"], self.potreby_assets["grid"]["atlas_padding_min_px"])
+        self.assertEqual(invariants["atlas_padding_px"]["max"], self.potreby_assets["grid"]["atlas_padding_max_px"])
+        self.assertEqual(invariants["palette_colors"]["min"], self.potreby_assets["grid"]["palette_colors_min"])
+        self.assertEqual(invariants["palette_colors"]["max"], self.potreby_assets["grid"]["palette_colors_max"])
 
     def test_lineup_preview_uses_public_callsigns_only(self) -> None:
         lineup = (ROOT / "apps/potreby/art/lineup.v1.svg").read_text(encoding="utf-8")

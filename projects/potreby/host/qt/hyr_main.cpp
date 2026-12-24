@@ -1,6 +1,7 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
+#include "potreby/visual_contract.h"
 
 #include <QApplication>
 #include <QColor>
@@ -58,6 +59,14 @@ public:
     explicit PotrebyWidget(bool start_timer, QWidget *parent = nullptr)
         : QWidget(parent)
     {
+        PotrebyVisualProfile visual_profile{};
+        const PotrebyVisualStatus visual_status = potreby_visual_profile_default(&visual_profile);
+        if (visual_status != POTREBY_VISUAL_OK ||
+            potreby_visual_profile_validate(&visual_profile) != POTREBY_VISUAL_OK) {
+            error_ = QString::fromLatin1(potreby_visual_status_name(
+                visual_status == POTREBY_VISUAL_OK ? POTREBY_VISUAL_INVALID_PROFILE : visual_status));
+            return;
+        }
         setWindowTitle(QStringLiteral("POTREBY: QUICK DUEL · HopeYouRise Engine"));
         setMinimumSize(960, 600);
         setFocusPolicy(Qt::StrongFocus);

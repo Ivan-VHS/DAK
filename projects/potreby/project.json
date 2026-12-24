@@ -15,8 +15,11 @@
     "reaper_game_data": "reaper/source/potreby_data.rpr",
     "reaper_cpu": "reaper/source/potreby_ai.rpr",
     "reaper_campaign": "reaper/source/potreby_arcade.rpr",
-    "visual_standard": "docs/visual-standard.md",
-    "implementation_status": "docs/status.md"
+    "visual_standard": "docs/VISUAL_STANDARD_100_EXPANDED_V2.md",
+    "implementation_status": "docs/status.md",
+    "visual_rule_registry": "visual/standard.v2.json",
+    "visual_contract_header": "include/potreby/visual_contract.h",
+    "visual_contract_source": "src/visual_contract.c"
   },
   "roster": [
     "ivan",
@@ -54,7 +57,8 @@
       "dak_potreby_hyr_engine"
     ],
     "cpu_toggle": "C",
-    "smoke_test": "potreby-native-smoke"
+    "smoke_test": "potreby-native-smoke",
+    "visual_contract_runtime": "dak_potreby_hyr_engine"
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
@@ -118,7 +122,8 @@
       "ARGB8888-software-fallback-renderer",
       "nearest-neighbour-sprite-atlas-renderer",
       "deterministic-tick-animation-clips-and-events",
-      "Aggressor-Duelist-Breaker-CPU-policy"
+      "Aggressor-Duelist-Breaker-CPU-policy",
+      "100-rule-visual-contract-validation"
     ],
     "offline_only": true,
     "network_required": false,

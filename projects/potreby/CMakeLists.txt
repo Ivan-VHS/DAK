@@ -35,6 +35,8 @@ endif()
 
 add_library(dak_potreby_hyr_engine STATIC
     src/hyr_engine.c
+    src/visual_contract.c
+    include/potreby/visual_contract.h
     vendor/hope_you_rise/hyr/hyr.c
     vendor/hope_you_rise/hyr/render.c
     vendor/hope_you_rise/presentation/hope_you_rise_presentation.c
@@ -53,6 +55,19 @@ set_target_properties(dak_potreby_hyr_engine PROPERTIES
     C_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
 )
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/visual/standard.v2.json" POTREBY_VISUAL_STANDARD_JSON)
+string(JSON POTREBY_VISUAL_RULE_COUNT ERROR_VARIABLE POTREBY_VISUAL_RULE_ERROR
+    GET "${POTREBY_VISUAL_STANDARD_JSON}" total_rules)
+string(JSON POTREBY_VISUAL_LOGIC_HZ ERROR_VARIABLE POTREBY_VISUAL_LOGIC_ERROR
+    GET "${POTREBY_VISUAL_STANDARD_JSON}" global_invariants logic_fps)
+string(JSON POTREBY_VISUAL_PIVOT ERROR_VARIABLE POTREBY_VISUAL_PIVOT_ERROR
+    GET "${POTREBY_VISUAL_STANDARD_JSON}" global_invariants pivot)
+if(POTREBY_VISUAL_RULE_ERROR OR POTREBY_VISUAL_LOGIC_ERROR OR POTREBY_VISUAL_PIVOT_ERROR OR
+   NOT POTREBY_VISUAL_RULE_COUNT STREQUAL "100" OR
+   NOT POTREBY_VISUAL_LOGIC_HZ STREQUAL "60" OR
+   NOT POTREBY_VISUAL_PIVOT STREQUAL "feet_center")
+    message(FATAL_ERROR "Potreby 100-rule visual registry v2 is invalid")
+endif()
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json" POTREBY_HYR_PROFILE_JSON)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/schemas/hope-you-rise-adapter.v1.schema.json" POTREBY_HYR_SCHEMA_JSON)
 string(JSON POTREBY_HYR_PROFILE_ID ERROR_VARIABLE POTREBY_HYR_PROFILE_ERROR
@@ -171,6 +186,24 @@ if(BUILD_TESTING)
         target_link_options(dak_potreby_hyr_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-potreby-hyr-engine COMMAND dak_potreby_hyr_engine_tests)
+
+    add_executable(dak_potreby_visual_contract_tests tests/test_visual_contract.c)
+    target_link_libraries(dak_potreby_visual_contract_tests PRIVATE dak_potreby_hyr_engine)
+    set_target_properties(dak_potreby_visual_contract_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_potreby_visual_contract_tests PRIVATE /W4 /sdl /UNDEBUG)
+    else()
+        target_compile_options(dak_potreby_visual_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_potreby_visual_contract_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_potreby_visual_contract_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-potreby-visual-contract COMMAND dak_potreby_visual_contract_tests)
 endif()
 
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
@@ -182,6 +215,7 @@ add_custom_target(potreby-package
         -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
+        -DVISUAL_STANDARD=${CMAKE_CURRENT_SOURCE_DIR}/visual/standard.v2.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
@@ -199,7 +233,7 @@ install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION li
 install(DIRECTORY include/ DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
-install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
+install(FILES os/app.manifest.v1.json assets/assets.v1.json visual/standard.v2.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
     assets/audio/voice-bank.v1.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
