@@ -1,38 +1,32 @@
-# Карта игровых наработок
+# Карта консолидации игровых наработок
 
-Potreby консолидирует два переданных GDD и Reaper-пакет. Рабочие книги сохранены в пользовательской библиотеке; исходные binary workbooks не заменяются этими сводками.
+`projects/potreby/` — единственная точка сборки файтинга. Рабочие книги и production library используются как источники требований и референсов; шаблонные placeholder-значения не превращаются в игровой контент.
 
-## `Fighting_Game_Design_48x272.xlsx` — 48 листов
+## Fighting_Game_Design_48x272.xlsx — 48 листов
 
-| Диапазон | Интеграция в Potreby |
+| Темы | Сведение в Potreby |
 |---|---|
-| 01–06: обзор, pillars, simulation loop, turn/realtime, state machine, input map | `reaper/source/potreby_engine.rpr`, `reaper/source/potreby.rpr` |
-| 07–15: procedural deformation, pixel pipeline, sprite parts, palette, parallax, VFX, camera, hitstop, ragdoll | `docs/visual-standard.md`, `assets/README.md`; финальный art pipeline ещё не завершён |
-| 16–22: fighter roster, frame data, hitboxes/hurtboxes, combos, specials, unlocks | `data/fighters.v1.json`, `reaper/source/potreby_data.rpr`; 15 играбельных бойцов: 14 именованных из Library (8 исходных + 6 NEW) и Щербатый/GAPJACK как сохранённый оригинальный персонаж проекта |
-| 23–31: 9 arcade levels, difficulty, AI, prediction, PvP, campaign, arenas, hazards, lighting | `reaper/source/potreby_arcade.rpr`, `reaper/source/potreby_ai.rpr`, `data/arenas.v1.json`; сеть/аренные hazard effects остаются задачами |
-| 32–37: music/SFX/voice, HUD, menu, localization | host event boundary описан; отдельные audio-production modules в игре не создаются |
-| 38–45: sprite auto-import, naming, performance, telemetry, QA, regression, content roadmap, sprite queue | `docs/visual-standard.md`, `docs/roadmap.md`; CI checks предстоит расширять |
-| 46–48: save schema, mod hooks, release checklist | не заявлены как готовые; остаются release gates |
+| 01–06: pillars, simulation loop, real-time/state machine, input | `src/combat.c`, `include/potreby/combat.h`, `docs/product-canon.md` |
+| 07–15: deformation, pixel pipeline, parts, palette, parallax, VFX, camera, hitstop, ragdoll | `docs/visual-standard.md`, `assets/assets.v1.json`; полные animation/atlas pipelines остаются gate |
+| 16–22: roster, frame data, hit/hurt, combos, specials, unlocks | `src/combat.c`, `data/fighters.v1.json`, `tests/test_combat.c` |
+| 23–31: arcade levels, AI, prediction, PvP, arenas, hazards, lighting | `src/hyr_ai.c`, `data/arenas.v1.json`; network/hazards/scene host ещё не завершены |
+| 32–37: music/SFX/voice, HUD/menu/localization | только 15 game voice clips и host event adapter включены; music/audio-production suites не импортируются |
+| 38–45: sprite import, naming, performance, telemetry, QA, regression, content queue | `docs/visual-standard.md`, `tests/`, workflow CI; art/runtime gates остаются |
+| 46–48: save schema, mod hooks, release checklist | контракт и будущая работа, не объявлены готовыми |
 
-## `Fighting_Game_Master_GDD_45x272.xlsx` — 45 листов
+## Fighting_Game_Master_GDD_45x272.xlsx — 45 листов
 
-Секции сгруппированы так:
+- 01–10: combat, frame data, collision boxes, input buffer, cancel/combo, movement, defense — сопоставлены с C17 combat API; throws/parry/advanced movement остаются backlog.
+- 11–18: grappling/style, meter, archetypes, movesets, matchup, AI — roster and CPU foundations exist; full style kits and balance chart не завершены.
+- 19–25: training, tutorial, ranked, stages, camera/game feel — stage data and renderer foundations exist; full interfaces/modes неполные.
+- 26–35: art, sprites, VFX, lighting, HUD/menu/accessibility — visual standards exist; approved production animation assets отсутствуют.
+- 36–45: soundtrack/voice, rollback, performance, replay/spectator, localization, QA/live ops — game voices and local replay primitives exist; music, online/rollback, spectator and live ops не входят в эту сборку.
 
-- 01–10: dashboard, gameplay loop, combat mechanics, frame data, collision boxes, input buffer, cancel routes, combo scaling, movement, defense/parry/guard.
-- 11–18: throws/grappling and martial arts style references, meter economy, roster archetypes, movesets, matchup chart, AI behaviour.
-- 19–25: training tools, tutorial, ranked matchmaking, stages, transitions, camera and game feel.
-- 26–35: art direction, 3D/2D assets, shaders, VFX, lighting, HUD/menu/typography/accessibility.
-- 36–45: sound/music/voice concepts, rollback netcode, performance, replay/spectator, localization, QA, balance patches and live operations.
+## Правила качества импорта
 
-В проект переносится архитектура систем и конкретные названия арен/состояния, а не автоматически все числовые значения или имена, полученные шаблонной генерацией.
-
-## Качество исходных таблиц
-
-В книгах присутствуют placeholder rows наподобие `Имя Бойца_001`, `Название Комбо_001`, `Условие_001`, а также произвольные числовые поля, которые нельзя трактовать как финальный balance/art contract. Канонический roster задаёт `data/fighters.v1.json`.
-
-## Принятые границы
-
-- Основной gameplay core — Reaper `.rpr`.
-- Native C++ tactical prototype — compatibility/playable presentation track, пока не подключён к Reaper runtime.
-- Не превращать безымянные портреты с расширенной доски в бойцов; legacy Ponble/PONDL artwork хранится отдельно от Potreby canon.
-- Не добавлять в Potreby отдельный production-audio generator/plugin suite; звуковая интеграция возможна только как game-event host adapter.
+1. Стабильный roster ID — единственный ключ персонажа.
+2. Placeholder rows типа `Имя Бойца_001`, `Название Комбо_001` и произвольные numeric placeholders не считаются каноном.
+3. Не назначать персонажей по безымянным портретным плиткам.
+4. Статичный pose sheet или key art не является sprite animation atlas.
+5. Числа из таблиц — design proposal до matchup review и regression.
+6. Hit confirmation, health и round state принадлежат `src/combat.c`; renderer, AI и procedural director не могут обходить resolver.

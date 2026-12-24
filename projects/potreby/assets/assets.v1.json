@@ -271,5 +271,11 @@
       ]
     }
   ],
-  "palettes": []
+  "palettes": [],
+  "notes": [
+    "The executable roster and move definitions live in src/combat.c; the JSON roster is the content metadata contract.",
+    "Character sprite entries remain awaiting approved production animation art. Portraits and static poses are references, not animation atlases.",
+    "All 15 fighter voice clips are bundled as PCM16 mono 48 kHz WAV resources through host/qt/potreby_audio.qrc.",
+    "No soundtrack or audio-production subsystem is included."
+  ]
 }

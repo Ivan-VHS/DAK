@@ -1,6 +1,6 @@
 {
   "schema": "potreby.project.v1",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "id": "potreby",
   "name": "Potreby",
   "product": "Duck",
@@ -8,14 +8,19 @@
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
   "source_of_truth": {
-    "fighter_roster": "data/fighters.v1.json",
+    "fighter_roster_runtime": "src/combat.c::potreby_fighter_at",
+    "fighter_roster_metadata": "data/fighters.v1.json",
     "arenas": "data/arenas.v1.json",
-    "reaper_public_api": "reaper/source/potreby.rpr",
-    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
-    "reaper_game_data": "reaper/source/potreby_data.rpr",
-    "reaper_cpu": "reaper/source/potreby_ai.rpr",
-    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
-    "visual_standard": "docs/visual-standard.md",
+    "combat_public_api": "include/potreby/combat.h",
+    "combat_runtime": "src/combat.c",
+    "replay": "src/replay.c",
+    "round_director": "src/round_director.c",
+    "cpu": "src/hyr_ai.c",
+    "hyr_presentation_adapter": "src/hyr_engine.c",
+    "native_host": "host/qt/hyr_main.cpp",
+    "audio_manifest": "data/audio.v1.json",
+    "voice_bank": "assets/audio/voice-bank.v1.json",
+    "asset_manifest": "assets/assets.v1.json",
     "implementation_status": "docs/status.md"
   },
   "roster": [
@@ -37,10 +42,15 @@
   ],
   "stage_count": 9,
   "canonical_runtime": {
-    "language": "Reaper",
-    "source_extension": ".rpr",
+    "language": "C17",
+    "host_language": "C++17",
     "simulation_rate_hz": 60,
-    "network_authority": "deterministic-local-simulation"
+    "authority": "src/combat.c",
+    "network_authority": "deterministic-local-simulation",
+    "modes": [
+      "offline-1p-vs-cpu",
+      "offline-local-2p"
+    ]
   },
   "host_prototype": {
     "language": "C++17",
@@ -50,6 +60,7 @@
     "build_target": "potreby_native",
     "dependencies": [
       "Qt6 Widgets",
+      "Qt6 Multimedia",
       "dak_potreby_combat",
       "dak_potreby_hyr_engine"
     ],
@@ -60,35 +71,26 @@
     "allow_unapproved_roster_entries": false,
     "allow_workbook_placeholders_as_game_content": false,
     "allow_audio_production_modules": false,
+    "game_voice_clips_only": true,
     "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false
+    "rollback_claimed": false,
+    "final_animation_assets_claimed": false
   },
   "artwork": {
-    "portrait_atlas": "assets/fighters/fighters_atlas.png",
-    "portrait_index": "assets/fighters/fighter-art-index.json",
+    "status": "reference-art-only",
+    "portrait_source": "Library:/Potreby/Character Art/Fighter Atlas/fighters_atlas.png",
+    "portrait_index_source": "Library:/Potreby/Character Art/Fighter Atlas/fighter-art-index.json",
     "portrait_count": 14,
-    "tile_size": [
-      64,
-      64
-    ],
-    "animation_references": [
-      "ChatGPT Library:/Potreby/Character Art/Animation References/vera-select-sequence.png"
-    ],
-    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops",
-    "procedural_fighter_portraits": [
-      "shcherbaty"
-    ],
-    "playable_fighters": 15
+    "playable_fighters": 15,
+    "production_animation_atlases": 0,
+    "note": "Portrait and static-pose sources remain in the Library; they are not yet packaged as production fighter animation atlases."
   },
   "release": {
-    "source_archive": "source-package-v0.5.0.tar.xz",
-    "art_sources": 8,
     "named_fighters": 15,
-    "arenas": 9,
-    "legacy_art_sources": 1,
-    "derived_portrait_crops": 14,
-    "library_artwork_fighters": 14,
-    "original_additions": 1
+    "arenas_in_metadata": 9,
+    "game_voice_clips": 15,
+    "online_modes": false,
+    "production_animation_atlases": 0
   },
   "animation_runtime": {
     "contract": "hope-you-rise.presentation/v1",
@@ -132,5 +134,22 @@
       "authored_sprite_atlases": "not-yet-packaged",
       "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
     }
-  }
+  },
+  "audio": {
+    "voice_bank": "assets/audio/voice-bank.v1.json",
+    "clips_directory": "assets/audio/fighters",
+    "format": "WAV PCM16 mono 48000 Hz",
+    "clip_count": 15,
+    "playback": "Qt QSoundEffect presentation events",
+    "simulation_impact": false,
+    "music": "not bundled"
+  },
+  "integration_gates": [
+    "Mora registrar and package-contained explicit launch",
+    "approved full-body animation atlases and clip authoring",
+    "nine playable arena scenes",
+    "training/replay UI",
+    "controller and accessibility qualification",
+    "online and rollback only after separate design and test gates"
+  ]
 }
