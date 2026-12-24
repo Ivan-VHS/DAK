@@ -20,7 +20,7 @@ This document records the v0.5.0 baseline and the current production-contract in
 - Zero-frame Recovery is valid and transitions directly from Active to Idle.
 - Reaper policy validates the complete 15-fighter roster and the same eight-slot/eight-frame input contract.
 - The `.neka` input-admission composite is built from explicit `.ne` stages and a `.ka` link; its Reaper test rejects malformed counts without mutating the native combat state.
-- Native combat CTest includes 20 seeded replay round trips and a 1,000-round headless soak.
+- Native combat CTest includes 20 seeded replay round trips and 1,000 headless scripted-bot rounds rotating through the 15-fighter roster.
 
 ## Integration boundaries
 
