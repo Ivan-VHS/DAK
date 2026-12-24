@@ -108,3 +108,8 @@ cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_
 cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
+
+
+## Reaper policy project
+
+The input/move and procedural round policies are grouped under [`policy/reaper.project.json`](policy/reaper.project.json). See [the static validation contract](docs/reaper-policy-validation.md). This manifest is validated after Reaper PR #1126 provides the project-level checker.
