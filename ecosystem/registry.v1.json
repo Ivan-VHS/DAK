@@ -42,7 +42,7 @@
       "status": "integrated_submodule",
       "repository": "Ivan-VHS/Reaper",
       "path": "ecosystem/Reaper",
-      "commit": "dbb58c87842de138f8ffad817e0806491649899b",
+      "commit": "e861041ffe528a2212ee6fdb1bc0d3d4aeb56e24",
       "contracts": [
         "reaper.oplage-comparison.v1"
       ],
