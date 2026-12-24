@@ -454,7 +454,9 @@ export craft potreby_match_replay_create(plan_one, plan_two, round_seconds, seed
         result[0],
         result[1],
         result[2],
-        result[6]
+        result[6],
+        result[3],
+        result[4]
     ]
 }
 
