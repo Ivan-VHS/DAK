@@ -59,9 +59,9 @@ export craft potreby_input_stream_valid(commands, world_generation, fighter_id, 
 # Move tuple: [startup, active, recovery, damage, hitstun, blockstun, hitstop, chip%, pushback]
 export craft potreby_move_definition_valid(move) {
     when kind(move) != "list" or size(move) != 9 { yield false }
-    yield potreby_integer_between(move[0], 1, 120) and
-        potreby_integer_between(move[1], 1, 60) and
-        potreby_integer_between(move[2], 0, 180) and
+    yield potreby_integer_between(move[0], 1, POTREBY_MAX_STARTUP_FRAMES) and
+        potreby_integer_between(move[1], 1, POTREBY_MAX_ACTIVE_FRAMES) and
+        potreby_integer_between(move[2], 0, POTREBY_MAX_RECOVERY_FRAMES) and
         potreby_integer_between(move[3], 1, 1000) and
         potreby_integer_between(move[4], 1, 600) and
         potreby_integer_between(move[5], 1, 600) and
