@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/mobile/bringup/device_profiles.schema.json",
+  "title": "DAK ANTHEM Device Compatibility Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profiles"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "profiles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/profile" }
+    }
+  },
+  "$defs": {
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendor", "model", "codename", "board_revision",
+        "soc_vendor", "soc_model", "soc_revision"
+      ],
+      "properties": {
+        "vendor": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "codename": { "type": "string", "minLength": 1 },
+        "board_revision": { "type": "string", "minLength": 1 },
+        "soc_vendor": { "type": "string", "minLength": 1 },
+        "soc_model": { "type": "string", "minLength": 1 },
+        "soc_revision": { "type": "string", "minLength": 1 }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "manifest_public_key_sha256", "device", "boot", "partitions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+        "status": { "enum": ["supported", "test-only"] },
+        "manifest_public_key_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "device": { "$ref": "#/$defs/device" },
+        "boot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requires_unlocked", "min_battery_percent",
+            "recovery_required", "rollback_floor"
+          ],
+          "properties": {
+            "requires_unlocked": { "type": "boolean" },
+            "min_battery_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "recovery_required": { "type": "boolean" },
+            "rollback_floor": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "partitions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capacity_bytes"],
+            "properties": {
+              "capacity_bytes": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "supported" } } },
+      "then": { "properties": { "manifest_public_key_sha256": { "type": "string" } } }
+    }
+  ]
+}
