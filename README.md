@@ -4,7 +4,7 @@
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md).
+**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md) · [Download Center](portal/downloads/).
 
 
 ![DAK — Boot Deck](docs/uiux/hero.svg)
