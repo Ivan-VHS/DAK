@@ -199,6 +199,6 @@ jobs:
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
       - name: Build game engine contract tests
-        run: cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests potreby-package --parallel
+        run: cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_hyr_host_tests dak_game_hope_you_rise_bridge_tests dak_hyr_engine_adapter_tests potreby-package --parallel
       - name: Run game engine contract tests
-        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat"
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-hyr-host-adapter|dak-game-hope-you-rise-bridge|dak-hyr-engine-adapter"
