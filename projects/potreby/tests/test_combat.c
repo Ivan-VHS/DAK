@@ -478,25 +478,45 @@ static void test_twenty_seeded_replay_scenarios_round_trip(void) {
     }
 }
 
-static void test_one_thousand_round_headless_soak(void) {
-    PotrebyMatch match;
-    assert(potreby_match_init_seeded(&match, "ivan", "mora", 960U, 1U,
-        UINT64_C(0x504F545245425931)) == POTREBY_OK);
+static void test_one_thousand_headless_bot_rounds(void) {
+    uint64_t total_steps = 0U;
+    uint64_t final_digest = 0U;
 
     for (uint32_t round = 0U; round < 1000U; ++round) {
-        for (uint32_t frame = 0U; frame < POTREBY_FRAME_RATE_HZ; ++frame) {
+        const PotrebyFighterDefinition *player_one =
+            potreby_fighter_at(round % POTREBY_ROSTER_COUNT);
+        const PotrebyFighterDefinition *player_two =
+            potreby_fighter_at((round + 1U) % POTREBY_ROSTER_COUNT);
+        PotrebyMatch match;
+        uint64_t sequence[POTREBY_FIGHTER_COUNT] = {1U, 1U};
+        assert(player_one != NULL && player_two != NULL);
+        assert(potreby_match_init_seeded(&match, player_one->id, player_two->id,
+            960U, 4U, UINT64_C(0x504F545245425931) + round) == POTREBY_OK);
+
+        for (uint32_t frame = 0U;
+             frame < 4U * POTREBY_FRAME_RATE_HZ && match.state == POTREBY_ROUND_FIGHTING;
+             ++frame) {
+            const uint16_t player_one_buttons = (uint16_t)(POTREBY_BUTTON_RIGHT |
+                ((frame % 11U) == 0U ? POTREBY_BUTTON_LIGHT : 0U));
+            const uint16_t player_two_buttons = (uint16_t)(POTREBY_BUTTON_LEFT |
+                ((frame % 13U) == 0U ? POTREBY_BUTTON_HEAVY : 0U));
+            assert(potreby_match_submit_input(&match, 0U, sequence[0]++,
+                player_one_buttons) == POTREBY_OK);
+            assert(potreby_match_submit_input(&match, 1U, sequence[1]++,
+                player_two_buttons) == POTREBY_OK);
             assert(potreby_match_step(&match) == POTREBY_OK);
         }
+
         assert(match.state == POTREBY_ROUND_OVER);
-        assert(match.result == POTREBY_RESULT_DRAW);
-        if (round + 1U < 1000U) {
-            assert(potreby_match_next_round(&match) == POTREBY_OK);
-        }
+        assert(match.result != POTREBY_RESULT_NONE);
+        assert(match.step_index > 0U);
+        total_steps += match.step_index;
+        final_digest = potreby_match_state_digest(&match);
+        assert(final_digest != 0U);
     }
 
-    assert(match.round_index == 1000U);
-    assert(match.step_index == UINT64_C(60000));
-    assert(potreby_match_state_digest(&match) != 0U);
+    assert(total_steps >= UINT64_C(60000));
+    assert(final_digest != 0U);
 }
 
 int main(void) {
@@ -519,7 +539,7 @@ int main(void) {
     test_seeded_rng_and_render_interpolation();
     test_replay_round_trip_and_digest_verification();
     test_twenty_seeded_replay_scenarios_round_trip();
-    test_one_thousand_round_headless_soak();
+    test_one_thousand_headless_bot_rounds();
     puts("POTREBY_COMBAT_V2:PASS");
     return 0;
 }
