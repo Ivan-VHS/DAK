@@ -18,6 +18,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from tools.compat.dak.compat.bridge import (
+    DAKBridgeError,
+    build_launch_plan as build_bridge_launch_plan,
+    detect_runtimes as detect_bridge_runtimes,
+)
+
 LIBRARY_SCHEMA = "dak.illidia-library.v1"
 LAUNCH_SCHEMA = "dak.illidia-launch.v1"
 MAX_LIBRARY_BYTES = 8 * 1024 * 1024
@@ -307,37 +313,26 @@ def _steam_roots(home: Path, environ: dict[str, str]) -> list[Path]:
 
 
 def detect_runtimes() -> dict[str, Any]:
-    environ, home = dict(os.environ), Path.home()
-    runtimes: dict[str, dict[str, Any]] = {}
-
-    def add(runtime_id: str, command: str | None, **metadata: Any) -> None:
-        runtimes[runtime_id] = {"id": runtime_id, "available": bool(command), "command": command, **metadata}
-
-    if _host_os() == "linux":
-        steam_root = None
-        proton = shutil.which("proton")
-        for root in _steam_roots(home, environ):
-            if steam_root is None:
-                steam_root = root.resolve()
-            candidates = sorted((root / "steamapps" / "common").glob("Proton*/proton"))
-            if candidates:
-                proton = str(candidates[-1].resolve())
-        add("proton", proton, steam_root=str(steam_root) if steam_root else None)
-        add("wine", shutil.which("wine64") or shutil.which("wine"))
-        add("bottles", shutil.which("bottles-cli"))
-        add("crossover", shutil.which("cxrun"))
-    else:
-        add("proton", None, reason="Proton is a Linux host runtime")
-        add("wine", None, reason="Wine launch is qualified on Linux hosts")
-        add("bottles", None, reason="Bottles launch is qualified on Linux hosts")
-        add("crossover", None, reason="CrossOver launch is qualified on Linux hosts")
-
+    """Read local DuckBridge runtime inventory; never start or install a runtime."""
+    inventory = detect_bridge_runtimes()
+    runtimes = []
+    for runtime in inventory["runtimes"]:
+        runtimes.append({
+            "id": runtime["id"],
+            "available": runtime["available"],
+            "command": runtime["command"],
+            "note": runtime["note"],
+            "formats": runtime["formats"],
+        })
     return {
         "schema": "dak.illidia-runtime-inventory.v1",
-        "host_os": _host_os(), "host_architecture": _host_architecture(),
-        "runtimes": list(runtimes.values()), "runtime_installation_performed": False,
+        "host_os": _host_os(),
+        "host_architecture": _host_architecture(),
+        "runtimes": runtimes,
+        "runtime_installation_performed": False,
+        "runtime_processes_started": False,
+        "discovery_performed_network_access": False,
     }
-
 
 def _compatibility_directory(game_id: str, library_path: str | Path | None) -> Path:
     root = (Path(library_path).expanduser() if library_path is not None else default_library_path()).parent / "compatdata"
@@ -362,84 +357,72 @@ def _launch_plan(
     backend = backend_override or record.get("backend", "auto")
     bottle = bottle_override or record.get("bottle")
 
-    if info["format"].startswith("ELF"):
+    if info["format"].startswith("PE") and _host_os() == "windows":
+        if info["architecture"] != _host_architecture() and not (
+            info["architecture"] == "x86" and _host_architecture() == "x86_64"
+        ):
+            raise IllidiaError("PE architecture does not match the Windows host")
         if backend not in {"auto", "native"}:
-            raise IllidiaError("Linux ELF executables use the native backend")
-        if _host_os() == "windows":
-            raise IllidiaError("Linux ELF executables cannot be started by the Windows host")
+            raise IllidiaError("Windows launches PE files natively; compatibility backends are Linux-only")
+        return [str(executable), *arguments], dict(os.environ), "native", None
+
+    if info["format"].startswith("ELF") and _host_os() != "linux":
+        raise IllidiaError("Linux ELF launch is currently supported only on Linux hosts")
+
+    if info["format"].startswith("PE") and _host_os() != "linux":
+        raise IllidiaError("Windows PE launch is supported natively on Windows or through Wine-compatible runtimes on Linux")
+
+    if backend == "native":
+        if not info["format"].startswith("ELF"):
+            raise IllidiaError("the native backend is reserved for Linux ELF applications")
         if info["architecture"] != _host_architecture():
             raise IllidiaError(
-                f"ELF architecture {info['architecture']} does not match host {_host_architecture()}; "
-                "no qualified CPU translator is configured"
+                f"ELF architecture {info['architecture']} does not match host {_host_architecture()}"
             )
         if os.name != "nt" and not os.access(executable, os.X_OK):
             raise IllidiaError(f"ELF executable lacks execute permission: {executable}; use chmod +x explicitly")
         return [str(executable), *arguments], dict(os.environ), "native", None
 
-    if info["format"].startswith("PE"):
-        if _host_os() == "windows":
-            if info["architecture"] != _host_architecture() and not (
-                info["architecture"] == "x86" and _host_architecture() == "x86_64"
-            ):
-                raise IllidiaError("PE architecture does not match the Windows host")
-            if backend not in {"auto", "native"}:
-                raise IllidiaError("Windows launches PE files natively; compatibility backends are Linux-only")
-            return [str(executable), *arguments], dict(os.environ), "native", None
+    compat_data: str | None = None
+    plan = build_bridge_launch_plan(
+        executable,
+        purpose="game",
+        backend=backend,
+        bottle=bottle,
+        arguments=arguments,
+    )
+    selected_backend = plan.get("backend")
+    if plan.get("status") == "needs_configuration" and selected_backend == "proton":
+        compat_data = str(_compatibility_directory(record["id"], library_path))
+        plan = build_bridge_launch_plan(
+            executable,
+            purpose="game",
+            backend="proton",
+            bottle=bottle,
+            compat_data=compat_data,
+            arguments=arguments,
+        )
+    elif plan.get("status") == "ready" and selected_backend == "wine":
+        compat_data = str(_compatibility_directory(record["id"], library_path))
+        plan = build_bridge_launch_plan(
+            executable,
+            purpose="game",
+            backend="wine",
+            bottle=bottle,
+            wine_prefix=compat_data,
+            arguments=arguments,
+        )
 
-        if _host_os() != "linux":
-            raise IllidiaError("Windows PE launch is currently supported only on Linux through a Wine-compatible runtime")
-        if _host_architecture() != "x86_64":
-            raise IllidiaError("Windows PE runtime launch is currently qualified only for Linux x86_64 hosts")
+    if plan.get("status") != "ready" or not plan.get("argv"):
+        details = "; ".join(plan.get("warnings", [])) or plan.get("status", "no launch plan")
+        configuration = plan.get("required_configuration") or []
+        if configuration:
+            details += f"; required configuration: {', '.join(configuration)}"
+        raise IllidiaError(f"DuckBridge could not prepare this game launch: {details}")
 
-        inventory = detect_runtimes()
-        selected = backend
-        if selected == "auto":
-            available = {item["id"]: item for item in inventory["runtimes"] if item["available"]}
-            if "proton" in available:
-                selected = "proton"
-            elif "wine" in available:
-                selected = "wine"
-            elif bottle and "bottles" in available:
-                selected = "bottles"
-            elif bottle and "crossover" in available:
-                selected = "crossover"
-            else:
-                raise IllidiaError(
-                    "no automatic PE runtime is available; install Wine or Proton yourself, "
-                    "or select an existing Bottles/CrossOver bottle explicitly"
-                )
-
-        runtime = next((item for item in inventory["runtimes"] if item["id"] == selected), None)
-        if runtime is None or not runtime["available"] or not runtime.get("command"):
-            raise IllidiaError(f"selected runtime is not installed: {selected}")
-        command, environment = str(runtime["command"]), dict(os.environ)
-
-        if selected in {"proton", "wine"}:
-            compat_data = str(_compatibility_directory(record["id"], library_path))
-            if selected == "proton":
-                environment["STEAM_COMPAT_DATA_PATH"] = compat_data
-                if runtime.get("steam_root"):
-                    environment["STEAM_COMPAT_CLIENT_INSTALL_PATH"] = str(runtime["steam_root"])
-                argv = [command, "run", str(executable), *arguments]
-            else:
-                environment["WINEPREFIX"] = compat_data
-                argv = [command, str(executable), *arguments]
-            return argv, environment, selected, compat_data
-
-        if selected == "bottles":
-            if not bottle:
-                raise IllidiaError("Bottles requires an existing bottle name; pass --bottle")
-            argv = [command, "run", "--bottle", bottle, "--executable", str(executable)]
-            if arguments:
-                argv.extend(["--args", shlex.join(arguments)])
-            return argv, environment, selected, None
-
-        if selected == "crossover":
-            if not bottle:
-                raise IllidiaError("CrossOver requires an existing bottle name; pass --bottle")
-            return [command, "--bottle", bottle, "--cx-app", executable.name], environment, selected, None
-
-    raise IllidiaError(f"unsupported executable format: {info['format']}")
+    environment = dict(os.environ)
+    environment.update(plan.get("environment", {}))
+    return list(plan["argv"]), environment, str(plan["backend"]), compat_data
 
 
 def launch_game(
