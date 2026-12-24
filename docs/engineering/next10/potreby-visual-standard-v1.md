@@ -10,19 +10,19 @@
 | 4 | Add native C17 profile validator | Warning-clean build and negative tests under sanitizers | High | In progress |
 | 5 | Add Potreby package and two-fighter roster | Manifest lists Ivan and Mora; public callsigns and original SVG source shapes are present | High | Verified |
 | 6 | Run remote CI on exact branch head | All workflow jobs green | Medium | In progress |
-| 7 | Build raster atlas from the new SVG creature sources | Atlas size, padding, palette and bleed checks execute in CI | Medium | Ready |
-| 8 | Create raster atlases from SVG creature sources and add an arena source | Atlas files, padding, palette and provenance checks pass | Medium | Predicted |
-| 9 | Integrate renderer, HUD, animation and golden-frame visual regression | Match screenshots and frame captures pass visual diff | Low | Predicted |
+| 7 | Define source-driven sprite import and atlas packing contract | Two-fighter source manifest, root-centre pivots, frame timing and hit/hurt-box requirements validated | High | Implemented; source art pending |
+| 8 | Export production RGBA atlases and authored clips | Approved source art, eight states per fighter, deterministic atlas pages and alpha/palette checks pass | Medium | Blocked: no approved source art |
+| 9 | Wire a platform presenter to the DAK packet builder and golden-frame regression | X11/platform backend consumes `dak_game_render_build_frame`; fixed-seed screenshots pass visual diff | Low | Pending: no app-level X11 host |
 | 10 | Qualify a playable Potreby build | Reproducible match, performance, accessibility and rollback evidence | Low | Predicted |
 
 ## Known / Inferred / Unknown
 
 - **Known:** DAK owns game-specific integration and currently has a bounded deterministic 2D simulation core. Reaper owns the policy language and provides the policy validation runtime.
 - **Known:** the source standard contains 100 rules grouped into seven sections; all source rules are preserved. Human-specific rules 2, 20, 29 and 52 have explicit nonhuman overrides.
-- **Known:** Ivan is a five-piece floating mineral shard assembly (AXIS-7); Mora is a toroidal ribbon-knot with three prisms (LOOM-3). Both original SVG sources and callsign-only screenshot policy are in the package.
+- **Known:** the active app roster contains Ivan and Mora, with no art bindings. The latest repository state explicitly removed retired fighter concepts and registered artwork; this pipeline does not restore them.
 - **Inferred:** `apps/potreby` is the appropriate home because no standalone Potreby repository is available in the connected GitHub account.
-- **Unknown:** renderer, raster sprite atlases, arena artwork, move/hitbox/frame-data assets and playable match entry point. SVG sources still need raster-atlas generation and runtime import.
+- **Unknown:** approved source artwork, raster atlas, authored animation clips, move/hitbox/frame-data assets, arena artwork and a production X11 presentation host for the app-level package.
 
 ## Delivery boundary
 
-This increment delivers two original abstract creature SVG sources plus policy/data and validation contracts, not a finished raster/animated fighting game. Renderer and atlas integration remain separate gates. CI status is only reported after GitHub runs on this branch.
+This increment delivers the current roster/profile contracts plus a source-driven sprite import and atlas-packing pipeline. No retired artwork or replacement placeholder art is included. Production atlas generation, X11 presentation integration, golden-frame visual regression and playable qualification remain blocked pending approved artwork and a platform host. CI status is reported only after GitHub runs on the exact branch head.

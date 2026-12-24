@@ -1,0 +1,68 @@
+{
+  "schema": "potreby.sprite-source.v1",
+  "version": 1,
+  "status": "awaiting_approved_art",
+  "profile_ref": "apps/potreby/visual/profile.v1.json",
+  "source": null,
+  "atlas": {
+    "max_page_size": 2048,
+    "padding_px": 3,
+    "extrusion_px": 3,
+    "format": "RGBA8",
+    "alpha_mode": "premultiplied",
+    "sampler": "nearest",
+    "mip_levels": 1,
+    "integer_scale": 3
+  },
+  "pivot_policy": "root-center",
+  "logical_canvas": {
+    "width": 480,
+    "height": 270,
+    "scale": 3
+  },
+  "required_animation_states": [
+    "idle",
+    "walk",
+    "punch",
+    "kick",
+    "block",
+    "hit",
+    "fall",
+    "special"
+  ],
+  "fighter_roster": [
+    {
+      "id": "ivan",
+      "fighter_id": 1,
+      "frames": [],
+      "clips": []
+    },
+    {
+      "id": "mora",
+      "fighter_id": 2,
+      "frames": [],
+      "clips": []
+    }
+  ],
+  "provenance": {
+    "retired_concept_assets_allowed": false,
+    "notes": [
+      "Do not bind retired fighter concepts or artwork to this roster.",
+      "Only user-approved current artwork may be imported.",
+      "No frame timings or pivots may be inferred from promotional art."
+    ]
+  },
+  "release_gate": {
+    "source_art": "blocked",
+    "transparent_exports": "blocked",
+    "atlas_build": "blocked",
+    "pivots": "blocked",
+    "animation_states": "blocked",
+    "frame_timings": "blocked",
+    "hitboxes": "blocked",
+    "hurtboxes": "blocked",
+    "visual_regression": "blocked",
+    "rights_review": "blocked",
+    "release_ready": false
+  }
+}

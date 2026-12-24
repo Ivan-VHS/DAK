@@ -16,6 +16,36 @@ The complete 100-rule source standard remains in `visual/standard.v1.ru.md`. The
 
 Reaper contracts validate the general fighter, roster, arena, HUD, animation, and VFX profiles. The native C17 contract validates numeric renderer metadata only.
 
+## Sprite asset pipeline
+
+The source contract is `visual/sprite-source.v1.json`. It targets only the current
+two-fighter roster and the `root-center` pivot policy in `visual/profile.v1.json`.
+The active manifest currently has no approved source atlas, so the importer emits
+a blocked report with zero frames. It never reuses retired concepts, creates
+placeholder bodies, or infers animation from a static sheet.
+
+When approved source art is registered, the pipeline segments frame rectangles,
+validates per-frame 60 Hz durations, pivots, hitboxes and hurtboxes, exports
+premultiplied RGBA frames, and deterministically packs 2048 px atlas pages with
+three-pixel padding/extrusion. The required clip set is idle, walk, punch, kick,
+block, hit, fall and special.
+
+Run the pipeline from the repository root:
+
+```sh
+python -m pip install -r apps/potreby/tools/requirements-sprites.txt
+python apps/potreby/tools/build_sprite_assets.py --output build/potreby-sprite-pipeline
+```
+
+The strict release gate remains blocked until approved source artwork, authored
+animation, golden-frame visual regression, and rights/art-direction review pass.
+
+The shared DAK engine exposes `dak_game_render_build_frame` for deterministic CPU
+instance and batch preparation. The current app-level Potreby package still has no
+production X11 presentation host wired to that API; the renderer backend remains a
+separate integration gate. The legacy `projects/potreby` host and its retired art
+are not implicitly bound to this app.
+
 ## Verification
 
 ```sh
