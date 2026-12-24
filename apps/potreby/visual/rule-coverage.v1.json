@@ -41,11 +41,11 @@
     {
       "name": "pipeline-modding-qa",
       "rule_numbers": [89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100],
-      "validation": "partial-source-raster",
-      "evidence": "3x source rasterization, XML safety, alpha edge bounds, palette budget and lineup/master geometry parity execute in CI; gameplay atlas import, golden frames, hitbox alignment and full visual diff remain future gates"
+      "validation": "source-raster-and-native-host-integration",
+      "evidence": "3x source rasterization, XML safety, alpha edge bounds, palette budget and lineup/master geometry parity execute in CI; the native Qt host embeds and draws both approved masters in roster select and live combat, with state-driven poses; gameplay frame atlases, golden-frame comparison, hitbox alignment and full visual diff remain future gates"
     }
   ],
-  "claim_boundary": "Reaper and native C validators check profile metadata. CI also parses and rasterizes source SVGs and checks dimensions, alpha bounds, palette budget, SVG safety and lineup parity. These checks do not prove in-game compositing, animation quality, hitbox alignment, renderer correctness or final art quality.",
+  "claim_boundary": "Reaper and native C validators check profile metadata. CI parses and rasterizes source SVGs and checks dimensions, alpha bounds, palette budget, SVG safety and lineup parity. The native Qt smoke test verifies that both approved masters load and are drawn in a gameplay frame. These checks do not prove final frame-by-frame animation quality, hitbox alignment, target-hardware performance or complete art quality.",
   "nonhuman_identity_override": {
     "purpose": "The source 100 rules are preserved verbatim; human-specific illustration guidance is overridden by the explicit nonhuman creature standard.",
     "rule_overrides": [
