@@ -328,6 +328,10 @@ private:
         painter.setPen(QPen(QColor(QStringLiteral("#AEB8C4")), 1.0));
         painter.drawRect(QRectF(x, y, width, 16.0));
 
+        QFont name_font = painter.font();
+        name_font.setPointSize(11);
+        name_font.setBold(true);
+        painter.setFont(name_font);
         painter.setPen(QColor(QStringLiteral("#E6EAF0")));
         const QString label = fighter.definition != nullptr
             ? QString::fromUtf8(fighter.definition->display_name)
