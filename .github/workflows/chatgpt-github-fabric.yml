@@ -1,5 +1,8 @@
 name: ChatGPT x GitHub Fabric - DAK
 on:
+  push:
+    paths:
+      - ".github/workflows/chatgpt-github-fabric.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   issues:
