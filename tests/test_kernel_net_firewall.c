@@ -1,6 +1,8 @@
 #include "firewall.h"
+#include "firewall_control.h"
 #include "firewall_system.h"
 #include "udp_sockets.h"
+#include "capability_ledger.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -244,11 +246,23 @@ static void test_invalid_policy_fails_closed_at_udp_entry(void) {
 }
 
 static void test_boot_owned_policy_singleton(void) {
+    static dak_capability_ledger ledger;
+    const dak_capability_principal authority = {1u, 1u};
+    dak_net_firewall_rule_v1 rule = remote_rule(IP_203_0_113_9);
     dak_net_firewall *firewall;
     assert(dak_net_firewall_system_init() == DAK_NET_FIREWALL_OK);
     firewall = dak_net_firewall_system_get();
     assert(firewall != NULL);
     assert(dak_net_firewall_validate(firewall) == DAK_NET_FIREWALL_OK);
+    assert(firewall->count == 0u);
+    assert(dak_capability_ledger_init(&ledger, 1u, authority, NULL) == DAK_CAPABILITY_OK);
+    assert(dak_net_firewall_system_control_init(&ledger, authority, 1u) ==
+        DAK_NET_FIREWALL_CONTROL_OK);
+    assert(dak_net_firewall_system_add_rule(&rule, 2u) ==
+        DAK_NET_FIREWALL_CONTROL_OK);
+    assert(firewall->count == 1u);
+    assert(dak_net_firewall_system_remove_rule(&rule, 3u) ==
+        DAK_NET_FIREWALL_CONTROL_OK);
     assert(firewall->count == 0u);
 }
 
@@ -258,6 +272,8 @@ int main(void) {
     test_raw_ethernet_ipv4_frame_filter();
     test_udp_socket_path_enforces_firewall();
     test_invalid_policy_fails_closed_at_udp_entry();
+    test_capability_gated_policy_updates();
+    test_observe_only_capability_cannot_change_policy();
     test_boot_owned_policy_singleton();
     puts("DAK native firewall tests passed.");
     return 0;
