@@ -21,11 +21,9 @@
 #include <QSaveFile>
 #include <QSet>
 #include <QSettings>
-#include <QSoundEffect>
 #include <QStandardPaths>
 #include <QStringList>
 #include <QTimer>
-#include <QUrl>
 #include <QWidget>
 
 #include <algorithm>
@@ -102,7 +100,6 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
-        load_voice_effects();
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -180,10 +177,10 @@ protected:
         case FrontendScreen::Settings:
             if (key == Qt::Key_Escape || key == Qt::Key_Backspace) screen_ = settings_return_screen_;
             else if (key == Qt::Key_Left) { if (settings_category_ > 0) --settings_category_; settings_focus_ = 0; }
-            else if (key == Qt::Key_Right) { settings_category_ = (settings_category_ + 1) % 5; settings_focus_ = 0; }
+            else if (key == Qt::Key_Right) { settings_category_ = (settings_category_ + 1) % 4; settings_focus_ = 0; }
             else if (key == Qt::Key_Up || key == Qt::Key_Down) {
-                const int count = settings_category_ == 2 ? 3 :
-                    ((settings_category_ == 0 || settings_category_ == 3) ? 2 : 1);
+                const int count = settings_category_ == 1 ? 3 :
+                    ((settings_category_ == 0 || settings_category_ == 2) ? 2 : 1);
                 settings_focus_ = (settings_focus_ + (key == Qt::Key_Down ? 1 : count - 1)) % count;
             }
             else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_D) adjust_setting(1);
@@ -279,8 +276,8 @@ protected:
                 if (index >= 0 && index < replay_files_.size()) selected_replay_ = index;
             }
         } else if (screen_ == FrontendScreen::Settings && point.y() >= 78 && point.y() <= 126) {
-            const int segment = qMax(1, width() / 5);
-            settings_category_ = qBound(0, point.x() / segment, 4);
+            const int segment = qMax(1, width() / 4);
+            settings_category_ = qBound(0, point.x() / segment, 3);
             settings_focus_ = 0;
         }
         update();
@@ -304,7 +301,6 @@ private:
     void load_settings()
     {
         QSettings settings;
-        master_volume_ = qBound(0, settings.value(QStringLiteral("audio/voiceVolume"), 55).toInt(), 100);
         full_screen_ = settings.value(QStringLiteral("display/fullscreen"), false).toBool();
         high_contrast_ = settings.value(QStringLiteral("accessibility/highContrast"), false).toBool();
         round_duration_seconds_ = static_cast<uint16_t>(qBound(
@@ -317,7 +313,6 @@ private:
     void save_settings()
     {
         QSettings settings;
-        settings.setValue(QStringLiteral("audio/voiceVolume"), master_volume_);
         settings.setValue(QStringLiteral("display/fullscreen"), full_screen_);
         settings.setValue(QStringLiteral("accessibility/highContrast"), high_contrast_);
         settings.setValue(QStringLiteral("gameplay/roundSeconds"), round_duration_seconds_);
@@ -375,14 +370,8 @@ private:
             return;
         }
         if (settings_category_ == 1) {
-            master_volume_ = qBound(0, master_volume_ + direction * 5, 100);
-            for (QSoundEffect &effect : voice_effects_) {
-                effect.setVolume(static_cast<qreal>(master_volume_) / 100.0);
-            }
-            show_notice(QStringLiteral("Fighter voice volume: %1%.").arg(master_volume_));
-        } else if (settings_category_ == 2) {
             show_notice(QStringLiteral("The current keyboard map is fixed; key remapping is not exposed in this build."));
-        } else if (settings_category_ == 3) {
+        } else if (settings_category_ == 2) {
             if (settings_focus_ == 0) {
                 const int next = (static_cast<int>(cpu_style_) + (direction > 0 ? 1 : 2)) % 3;
                 cpu_style_ = static_cast<PotrebyHyrAiStyle>(next);
@@ -1150,13 +1139,12 @@ private:
     {
         paint_background(painter, QStringLiteral("Settings"));
         const QStringList tabs{
-            QStringLiteral("DISPLAY"), QStringLiteral("AUDIO"),
-            QStringLiteral("CONTROLS"), QStringLiteral("GAMEPLAY"),
-            QStringLiteral("ACCESSIBILITY")
+            QStringLiteral("DISPLAY"), QStringLiteral("CONTROLS"),
+            QStringLiteral("GAMEPLAY"), QStringLiteral("ACCESSIBILITY")
         };
         const int margin = 36;
         const int tab_gap = 8;
-        const int tab_width = (width() - margin * 2 - tab_gap * 4) / 5;
+        const int tab_width = (width() - margin * 2 - tab_gap * 3) / 4;
         for (int index = 0; index < tabs.size(); ++index) {
             const QRect tab(margin + index * (tab_width + tab_gap), 78, tab_width, 48);
             const bool active = index == settings_category_;
@@ -1196,11 +1184,6 @@ private:
             descriptions << QStringLiteral("Toggle between windowed and fullscreen presentation.");
             break;
         case 1:
-            labels << QStringLiteral("FIGHTER VOICE VOLUME");
-            values << QStringLiteral("%1%").arg(master_volume_);
-            descriptions << QStringLiteral("Adjust the level of Potreby character voice effects.");
-            break;
-        case 2:
             labels << QStringLiteral("PLAYER ONE")
                    << QStringLiteral("PLAYER TWO")
                    << QStringLiteral("GAME MENU");
@@ -1211,7 +1194,7 @@ private:
                         << QStringLiteral("Local-versus controls are shared on the same keyboard.")
                         << QStringLiteral("The keyboard map is fixed; remapping is not exposed yet.");
             break;
-        case 3:
+        case 2:
             labels << QStringLiteral("CPU FIGHTING STYLE") << QStringLiteral("ROUND TIMER");
             values << cpu_style_name() << QStringLiteral("%1 SECONDS").arg(round_duration_seconds_);
             descriptions << QStringLiteral("Select the opponent decision policy.")
@@ -1638,43 +1621,6 @@ private:
         reset_match();
     }
 
-    void load_voice_effects()
-    {
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr) continue;
-            QSoundEffect &effect = voice_effects_[index];
-            effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
-                .arg(QString::fromLatin1(fighter->id))));
-            effect.setVolume(static_cast<qreal>(master_volume_) / 100.0);
-        }
-    }
-
-    void play_voice_transition(
-        uint8_t fighter_index,
-        PotrebyFighterState previous,
-        PotrebyFighterState current)
-    {
-        if (fighter_index >= POTREBY_FIGHTER_COUNT || previous == current) return;
-        if (current == POTREBY_STATE_ACTIVE ||
-            current == POTREBY_STATE_HITSTUN ||
-            current == POTREBY_STATE_BLOCKSTUN ||
-            current == POTREBY_STATE_KO) {
-            const char *fighter_id = match_.fighters[fighter_index].definition != nullptr
-                ? match_.fighters[fighter_index].definition->id : nullptr;
-            if (fighter_id == nullptr) return;
-            for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-                const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
-                if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
-                    QSoundEffect &effect = voice_effects_[index];
-                    effect.stop();
-                    effect.play();
-                    return;
-                }
-            }
-        }
-    }
-
     void advance_simulation()
     {
         const qint64 now = clock_.nsecsElapsed();
@@ -1757,17 +1703,8 @@ private:
                 record_replay_input(1U, player_two_sequence, player_two_buttons);
             }
 
-            const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
-                match_.fighters[0].state, match_.fighters[1].state
-            };
             const PotrebyStatus step_status = potreby_match_step(&match_);
-            if (step_status == POTREBY_OK) {
-                record_replay_step();
-                for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
-                    play_voice_transition(fighter_index, previous_states[fighter_index],
-                        match_.fighters[fighter_index].state);
-                }
-            }
+            if (step_status == POTREBY_OK) record_replay_step();
             if (step_status != POTREBY_OK) {
                 if (step_status != POTREBY_MATCH_FINISHED) {
                     error_ = QString::fromLatin1(potreby_status_name(step_status));
@@ -1872,7 +1809,6 @@ private:
     PotrebyReplay replay_{};
     PotrebyReplayPlayback replay_playback_{};
     std::vector<PotrebyReplayEvent> replay_event_storage_;
-    std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
     FrontendScreen screen_ = FrontendScreen::MainMenu;
@@ -1884,7 +1820,6 @@ private:
     int settings_category_ = 0;
     int settings_focus_ = 0;
     int selected_replay_ = 0;
-    int master_volume_ = 55;
     uint16_t round_duration_seconds_ = POTREBY_DEFAULT_ROUND_SECONDS;
     PotrebyHyrAiStyle cpu_style_ = POTREBY_HYR_AI_STYLE_DUELIST;
     QFileInfoList replay_files_;

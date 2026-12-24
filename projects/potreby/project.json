@@ -1,24 +1,22 @@
 {
   "schema": "potreby.project.v1",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
   "source_of_truth": {
     "fighter_roster": "data/fighters.v1.json",
-    "arenas": "data/arenas.v1.json",
-    "reaper_public_api": "reaper/source/potreby.rpr",
-    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
-    "reaper_game_data": "reaper/source/potreby_data.rpr",
-    "reaper_cpu": "reaper/source/potreby_ai.rpr",
-    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
-    "visual_standard": "docs/visual-standard.md",
+    "technique_arsenal": "data/arsenal.v1.json",
+    "browser_assets": "assets/assets.v1.json",
+    "base_arenas": "data/arenas.v1.json",
+    "arena_campaign": "data/arena-campaign.v1.json",
+    "final_ray_zone": "data/final-ray-zone.v1.json",
     "implementation_status": "docs/status.md"
   },
-  "roster": [
+  "playable_roster": [
     "ivan",
     "mora",
     "kurt",
@@ -35,102 +33,90 @@
     "max",
     "shcherbaty"
   ],
-  "stage_count": 9,
-  "canonical_runtime": {
-    "language": "Reaper",
-    "source_extension": ".rpr",
-    "simulation_rate_hz": 60,
-    "network_authority": "deterministic-local-simulation"
+  "reserve_archive": [
+    "kairo",
+    "suri",
+    "riff",
+    "brakka",
+    "masterro",
+    "vesper",
+    "riot",
+    "quill",
+    "renji",
+    "titan",
+    "zuri",
+    "voss",
+    "pip",
+    "sefu",
+    "raze"
+  ],
+  "selectable_fighter_count": 15,
+  "reserve_fighter_count": 15,
+  "stage_count": 22,
+  "hosts": {
+    "browser": {
+      "entrypoint": "apps/potreby/preview/playable-arena.html",
+      "simulation": "independent-JavaScript-60Hz",
+      "selectable_fighters": 15,
+      "arenas": 9,
+      "techniques": 40,
+      "modes": [
+        "one-player-vs-cpu",
+        "local-two-player"
+      ],
+      "offline_cache": "potreby-sw.js"
+    },
+    "native": {
+      "entrypoint": "projects/potreby/unpacked-source-v0.5.0/source/main.cpp",
+      "language": "C++20",
+      "backend": "X11",
+      "selectable_fighters": 15,
+      "reserve_archive": 15,
+      "arenas": 22,
+      "combat_format": "eight-tactical-cells",
+      "build_target": "potreby"
+    }
   },
-  "host_prototype": {
-    "language": "C++17",
-    "backend": "Qt 6 Widgets + HopeYouRise HYR ARGB8888 software renderer",
-    "mode": "offline 1v1 combat with optional local CPU opponent",
-    "entrypoint": "host/qt/hyr_main.cpp",
-    "build_target": "potreby_native",
-    "dependencies": [
-      "Qt6 Widgets",
-      "dak_potreby_combat",
-      "dak_potreby_hyr_engine"
-    ],
-    "cpu_toggle": "C",
-    "smoke_test": "potreby-native-smoke"
+  "combat_contract": {
+    "tick_rate_hz": 60,
+    "match_size": 2,
+    "arsenal_techniques": 40,
+    "authority": "host-local; shared authoritative cross-host simulation is not yet connected",
+    "network_authority": "local-only"
   },
-  "content_policy": {
-    "allow_unapproved_roster_entries": false,
-    "allow_workbook_placeholders_as_game_content": false,
-    "allow_audio_production_modules": false,
-    "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false
+  "integration_boundary": {
+    "reaper_c17_core": "separate deterministic combat implementation; not yet wired as the authoritative simulation for either playable host",
+    "shared_animation_renderer": "browser SVG animation is live; native X11 renderer still uses its own presentation path",
+    "cross_host_parity": "not claimed"
   },
   "artwork": {
-    "portrait_atlas": "assets/fighters/fighters_atlas.png",
-    "portrait_index": "assets/fighters/fighter-art-index.json",
-    "portrait_count": 14,
-    "tile_size": [
-      64,
-      64
+    "browser_atlases": "assets/fighters/*.svg",
+    "fighter_atlas_count": 15,
+    "frames_per_fighter": 64,
+    "animation_clips": [
+      "idle",
+      "walk",
+      "punch",
+      "kick",
+      "guard",
+      "hit-reaction",
+      "signature-special"
     ],
-    "animation_references": [
-      "ChatGPT Library:/Potreby/Character Art/Animation References/vera-select-sequence.png"
-    ],
-    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops",
-    "procedural_fighter_portraits": [
-      "shcherbaty"
-    ],
-    "playable_fighters": 15
+    "native_full_body_atlases": "not bundled; native host uses procedural fallback",
+    "portrait_atlas": "unpacked-source-v0.5.0/assets/fighters/fighters_atlas.png"
+  },
+  "content_policy": {
+    "allow_audio_production_modules": false,
+    "online_pvp_claimed": false,
+    "allow_unapproved_roster_entries": false,
+    "reserve_entries_selectable": false
   },
   "release": {
-    "source_archive": "source-package-v0.5.0.tar.xz",
-    "art_sources": 8,
-    "named_fighters": 15,
-    "arenas": 9,
-    "legacy_art_sources": 1,
-    "derived_portrait_crops": 14,
-    "library_artwork_fighters": 14,
-    "original_additions": 1
-  },
-  "animation_runtime": {
-    "contract": "hope-you-rise.presentation/v1",
-    "owner": "HopeYouRise HYR presentation runtime; Potreby owns fighter content",
-    "api_header": "include/potreby/hyr_engine.h",
-    "native_library": "dak_potreby_hyr_engine",
-    "authoritative_tick_source": "HYR 60 Hz accumulator budget; successful Potreby steps drive animation cursors",
-    "asset_catalog_owner": "Potreby host",
-    "sampling": "nearest-neighbour ARGB8888",
-    "streaming_policy": "host-owned decoded atlas memory; caller-owned bounded clip/event buffers",
-    "integration_status": "HYR C17 fixed-step runtime, software fallback renderer and local CPU Duelist are wired into the native Qt host; atlas renderer and clip player APIs are present, while authored atlases and native GPU backend remain separate production gates"
-  },
-  "engine_stack": {
-    "contract": "hope-you-rise.engine/v1",
-    "runtime_owner": "HopeYouRise HYR",
-    "native_language": "C17",
-    "runtime_library": "dak_potreby_hyr_engine",
-    "combat_policy": "HopeYouRise deterministic combat policy",
-    "decision_adapter": "dak_potreby_combat",
-    "fixed_step_rate_hz": 60,
-    "simulation_authority": "Potreby",
-    "runtime_capabilities": [
-      "generation-checked-entity-world",
-      "Q16.16-fixed-step-accumulator",
-      "layer-masked-AABB-broadphase",
-      "canonical-world-state-hash",
-      "ARGB8888-software-fallback-renderer",
-      "nearest-neighbour-sprite-atlas-renderer",
-      "deterministic-tick-animation-clips-and-events",
-      "Aggressor-Duelist-Breaker-CPU-policy"
-    ],
-    "offline_only": true,
-    "network_required": false,
-    "host_integration": {
-      "host_owns": "input-devices-window-surface-presentation-and-asset-decoding",
-      "Potreby_owns": "fighter-state-combat-hit-confirmation-damage-stun-rounds-and-replays",
-      "HYR_owns": "fixed-step-budget-entity-projection-broadphase-hash-and-presentation"
-    },
-    "release_boundaries": {
-      "GPU_backend": "not-included",
-      "authored_sprite_atlases": "not-yet-packaged",
-      "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
-    }
+    "status": "integration-candidate",
+    "native_arena_count": 22,
+    "browser_arena_count": 9,
+    "primary_roster_count": 15,
+    "reserve_archive_count": 15,
+    "technique_count": 40
   }
 }

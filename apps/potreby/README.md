@@ -1,22 +1,49 @@
-# Potreby
+# Potreby — файтинг для DAK
 
-Potreby is the DAK fighting-game package. This increment keeps the visual rules and validation layer while removing the previous character concepts and all artwork registered for them.
+Potreby — самостоятельная файтинг-игра экосистемы DAK. Проект объединяет браузерный игровой режим в Mora и нативный Qt-host с общей предметной областью бойцов и боевых данных.
 
-## Current roster and artwork state
+## Браузерный режим в Mora
 
-- The roster retains Ivan and Mora as ordinary fighter identities.
-- Neither fighter has a special alias or a concept-art binding.
-- The app-level art registry contains no fighter artwork. Production sprites, animation frames, and atlases remain pending approval.
-- Fighter visuals must be complete illustrated forms with clean silhouettes and transparent sprite bounds. Flat colored rectangles, primitive stand-ins, and placeholder bodies are not acceptable production assets.
-- The visual profile sets palette, scale, lighting, animation, HUD, and rendering requirements without prescribing a specific fighter body plan.
+Запуск из окна Mora открывает `apps/potreby/preview/playable-arena.html`.
 
-## Visual and policy checks
+- 15 выбираемых бойцов с индивидуальными SVG-анимационными атласами.
+- 40 общих техник с индивидуальным mastery.
+- CPU и локальный режим на двух игроков.
+- Девять арен, hitboxes/hurtboxes, раунды, специальные приёмы, meter, pause/restart.
+- Клавиатурное и сенсорное управление; офлайн-кэширование PWA.
 
-The complete 100-rule source standard remains in `visual/standard.v1.ru.md`. The machine-readable baseline in `visual/profile.v1.json` defines a 480×270 logical canvas, integer 3× scale, a 24-color fighter palette budget, 800‰ background saturation, 60 Hz logic, one key light, and readable HUD constraints.
+Для локального просмотра из корня репозитория:
 
-Reaper contracts validate the general fighter, roster, arena, HUD, animation, and VFX profiles. The native C17 contract validates numeric renderer metadata only.
+```sh
+python3 -m http.server 8000
+```
 
-## Verification
+Откройте `http://localhost:8000/apps/potreby/preview/playable-arena.html` или запустите игру через Mora.
+
+## Нативный игровой host
+
+Нативная кампания находится в `projects/potreby/unpacked-source-v0.5.0/`. В ней предусмотрены 15 выбираемых бойцов, 15 архивных концептов, 22 арены, Arcade Story, локальный Versus, Training и Gallery. Сборочные инструкции и тесты находятся в README этой директории.
+
+Qt-host на HopeYouRise предоставляет меню игры, выбор бойца, настройки отображения и управления, CPU-профиль, локальный бой, pause/results и replay theater с детерминированным воспроизведением. Логика боя работает с фиксированным шагом 60 Hz.
+
+## Ростер, визуальные правила и ассеты
+
+- `projects/potreby/data/fighters.v1.json` — основной ростер и боевые данные.
+- `projects/potreby/data/arsenal.v1.json` — каталог 40 техник.
+- `projects/potreby/assets/fighters/` — SVG-анимационные атласы бойцов.
+- `projects/potreby/data/final-ray-zone.v1.json` и `arena-campaign.v1.json` — данные кампании.
+- `visual/standard.v1.ru.md` — канонический стандарт из 100 визуальных правил.
+- `visual/profile.v1.json` — машиночитаемый профиль рендера.
+
+Профиль фиксирует логический холст 480×270, целочисленный масштаб 3×, бюджет палитры до 24 цветов на бойца, фон с насыщенностью 800‰, логику 60 Hz, один ключевой свет и читаемый HUD. Концепт-превью находятся в `projects/potreby/assets/sprites/characters/concept-atlas-2026-12/`.
+
+## Границы интеграции
+
+В Potreby не входят музыкальные, голосовые или звуковые модули. Аудиопроизводство и аудиоинструменты остаются в VentuSample.
+
+В этой версии нет сетевого PvP. Браузерный host, нативная кампания и Reaper/C17 combat loop пока не используют одну общую authoritative simulation; это ограничение должно оставаться явным в релизной документации.
+
+## Проверки визуального контракта
 
 ```sh
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
@@ -25,7 +52,7 @@ ctest --test-dir build --output-on-failure -R dak-game-visual-contract
 python -m unittest tests.test_potreby_visual_profile -v
 ```
 
-With the pinned Reaper checkout initialized, also run:
+При инициализированном pinned Reaper checkout также запускаются проверки:
 
 ```sh
 PYTHONPATH=projects/reaper python -m reaper --check policy/specs/gaming/potreby_visual_standard.rpr
@@ -34,8 +61,4 @@ PYTHONPATH=projects/reaper python -m reaper policy/tests/potreby_visual_standard
 PYTHONPATH=projects/reaper python -m reaper --engine vm policy/tests/potreby_visual_standard_v1.rpr
 ```
 
-Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
-
-## Delivery boundary
-
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or a production sprite pipeline. This integration validates style declarations and numeric metadata; it does not claim final fighter atlases, animation frames, arena art, a HUD renderer, or a fully qualified playable release. The native renderer and approved production fighter artwork remain separate integration gates.
+Обе проверки Reaper должны завершаться сообщением `POTREBY_VISUAL_STANDARD_V1:PASS`.

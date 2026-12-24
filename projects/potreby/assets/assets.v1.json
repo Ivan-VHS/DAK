@@ -1,275 +1,3455 @@
 {
   "schema": "potreby.asset-manifest.v1",
-  "version": 1,
+  "version": 2,
   "grid": {
     "unit": "px",
     "atlas_padding_min_px": 2,
     "atlas_padding_max_px": 4,
     "pivot": "feet_center",
     "palette_colors_min": 16,
-    "palette_colors_max": 32
+    "palette_colors_max": 32,
+    "columns": 8,
+    "rows": 8,
+    "frame_count": 64
   },
-  "roster_order": [
-    "ivan",
-    "mora",
-    "kurt",
-    "vita",
-    "r01",
-    "blop",
-    "shadow",
-    "skech",
-    "vera",
-    "leya",
-    "marta",
-    "nika",
-    "boris",
-    "max",
-    "shcherbaty"
-  ],
   "sprites": [
     {
       "key": "potreby.ivan.body",
       "fighter_id": "ivan",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/ivan.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "straight",
+        "kick": "front",
+        "guard": "cross",
+        "locomotion": "boxing-footwork",
+        "hit_reaction": "body-turn",
+        "special": "yellow-rhythm"
+      },
+      "palette": {
+        "body": "#D6A51D",
+        "accent": "#FFE600",
+        "trim": "#F4F0E7",
+        "hair": "#17191D",
+        "skin": "#D49A70"
+      },
+      "silhouette_note": "yellow sash and split knuckle tape",
+      "signature_name": "yellow sash and split knuckle tape",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.mora.body",
       "fighter_id": "mora",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/mora.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "palm",
+        "kick": "round",
+        "guard": "open",
+        "locomotion": "glide-step",
+        "hit_reaction": "phase-scatter",
+        "special": "violet-phase"
+      },
+      "palette": {
+        "body": "#40304F",
+        "accent": "#B191FF",
+        "trim": "#D9C6F2",
+        "hair": "#17131F",
+        "skin": "#E4B9A0"
+      },
+      "silhouette_note": "violet scarf tail and crescent cheek mark",
+      "signature_name": "violet scarf tail and crescent cheek mark",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.kurt.body",
       "fighter_id": "kurt",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/kurt.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            10,
+            8,
+            9,
+            9,
+            7,
+            8,
+            8,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            7,
+            6,
+            7,
+            7,
+            5,
+            6,
+            6,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            2,
+            4,
+            3,
+            4,
+            6,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            5,
+            4,
+            3,
+            3,
+            2,
+            2,
+            3,
+            3,
+            3,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            6,
+            8,
+            6,
+            9,
+            7,
+            8,
+            7,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            3,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            3,
+            5,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "hook",
+        "kick": "sweep",
+        "guard": "compact",
+        "locomotion": "boxing-footwork",
+        "hit_reaction": "shoulder-roll",
+        "special": "blue-feint"
+      },
+      "palette": {
+        "body": "#315D8F",
+        "accent": "#5EA5E6",
+        "trim": "#D9E6F6",
+        "hair": "#241B19",
+        "skin": "#C98D68"
+      },
+      "silhouette_note": "backward cap and blue elbow stripe",
+      "signature_name": "backward cap and blue elbow stripe",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.vita.body",
       "fighter_id": "vita",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/vita.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "elbow",
+        "kick": "axe",
+        "guard": "high",
+        "locomotion": "planted-step",
+        "hit_reaction": "armored-recoil",
+        "special": "cyan-sentinel"
+      },
+      "palette": {
+        "body": "#245C68",
+        "accent": "#50AAFF",
+        "trim": "#D7F0F4",
+        "hair": "#B88752",
+        "skin": "#F0C4A8"
+      },
+      "silhouette_note": "cyan shoulder plates and high ponytail",
+      "signature_name": "cyan shoulder plates and high ponytail",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.r01.body",
       "fighter_id": "r01",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/r01.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "rail",
+        "kick": "servo",
+        "guard": "shield",
+        "locomotion": "servo-march",
+        "hit_reaction": "impact-lock",
+        "special": "rail-cannon"
+      },
+      "palette": {
+        "body": "#4D5C68",
+        "accent": "#FFE04A",
+        "trim": "#BFE9EC",
+        "hair": "#18242E",
+        "skin": "#A9C2CB"
+      },
+      "silhouette_note": "single gold optic and segmented metal limbs",
+      "signature_name": "single gold optic and segmented metal limbs",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.blop.body",
       "fighter_id": "blop",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/blop.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            10,
+            8,
+            9,
+            9,
+            7,
+            8,
+            8,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            7,
+            6,
+            7,
+            7,
+            5,
+            6,
+            6,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            2,
+            4,
+            3,
+            4,
+            6,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            5,
+            4,
+            3,
+            3,
+            2,
+            2,
+            3,
+            3,
+            3,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            6,
+            8,
+            6,
+            9,
+            7,
+            8,
+            7,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            3,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            3,
+            5,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "hammer",
+        "kick": "stomp",
+        "guard": "shell",
+        "locomotion": "planted-step",
+        "hit_reaction": "shoulder-roll",
+        "special": "gold-grapple"
+      },
+      "palette": {
+        "body": "#533B2C",
+        "accent": "#FFB540",
+        "trim": "#E8D5BA",
+        "hair": "#241A17",
+        "skin": "#A96848"
+      },
+      "silhouette_note": "broad fur collar and heavy forearms",
+      "signature_name": "broad fur collar and heavy forearms",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.shadow.body",
       "fighter_id": "shadow",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/shadow.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "knifehand",
+        "kick": "low",
+        "guard": "phase",
+        "locomotion": "glide-step",
+        "hit_reaction": "phase-scatter",
+        "special": "void-step"
+      },
+      "palette": {
+        "body": "#242635",
+        "accent": "#8B7BE8",
+        "trim": "#6D658C",
+        "hair": "#16151D",
+        "skin": "#977766"
+      },
+      "silhouette_note": "deep hood, half mask and twin eye glints",
+      "signature_name": "deep hood, half mask and twin eye glints",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.skech.body",
       "fighter_id": "skech",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/skech.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "backfist",
+        "kick": "hookkick",
+        "guard": "angled",
+        "locomotion": "wide-step",
+        "hit_reaction": "body-turn",
+        "special": "ink-vector"
+      },
+      "palette": {
+        "body": "#CBD3DD",
+        "accent": "#D2DCF8",
+        "trim": "#62758E",
+        "hair": "#9DAEC3",
+        "skin": "#DDB69A"
+      },
+      "silhouette_note": "asymmetric long coat and ink-brush bands",
+      "signature_name": "asymmetric long coat and ink-brush bands",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.vera.body",
       "fighter_id": "vera",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/vera.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            10,
+            8,
+            9,
+            9,
+            7,
+            8,
+            8,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            7,
+            6,
+            7,
+            7,
+            5,
+            6,
+            6,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            2,
+            4,
+            3,
+            4,
+            6,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            5,
+            4,
+            3,
+            3,
+            2,
+            2,
+            3,
+            3,
+            3,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            6,
+            8,
+            6,
+            9,
+            7,
+            8,
+            7,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            3,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            3,
+            5,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "counter",
+        "kick": "snap",
+        "guard": "justguard",
+        "locomotion": "boxing-footwork",
+        "hit_reaction": "armored-recoil",
+        "special": "gold-parry"
+      },
+      "palette": {
+        "body": "#E6D9B7",
+        "accent": "#FFD34B",
+        "trim": "#FFFFFF",
+        "hair": "#9C5E3D",
+        "skin": "#E8BFA4"
+      },
+      "silhouette_note": "gold braid tie and taped wrists",
+      "signature_name": "gold braid tie and taped wrists",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.leya.body",
       "fighter_id": "leya",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/leya.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "palm",
+        "kick": "side",
+        "guard": "wind",
+        "locomotion": "glide-step",
+        "hit_reaction": "phase-scatter",
+        "special": "crosswind"
+      },
+      "palette": {
+        "body": "#C8B38E",
+        "accent": "#DCC288",
+        "trim": "#F4E9D5",
+        "hair": "#E7C77F",
+        "skin": "#D9A47B"
+      },
+      "silhouette_note": "long wind-scarf and sand-colored sash",
+      "signature_name": "long wind-scarf and sand-colored sash",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.marta.body",
       "fighter_id": "marta",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/marta.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "double",
+        "kick": "round",
+        "guard": "cross",
+        "locomotion": "boxing-footwork",
+        "hit_reaction": "body-turn",
+        "special": "red-circuit"
+      },
+      "palette": {
+        "body": "#612E28",
+        "accent": "#F5814F",
+        "trim": "#F5D6B4",
+        "hair": "#261916",
+        "skin": "#B97B5E"
+      },
+      "silhouette_note": "red wraps and small golden dragon mark",
+      "signature_name": "red wraps and small golden dragon mark",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.nika.body",
       "fighter_id": "nika",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/nika.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            10,
+            8,
+            9,
+            9,
+            7,
+            8,
+            8,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            7,
+            6,
+            7,
+            7,
+            5,
+            6,
+            6,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            2,
+            4,
+            3,
+            4,
+            6,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            5,
+            4,
+            3,
+            3,
+            2,
+            2,
+            3,
+            3,
+            3,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            6,
+            8,
+            6,
+            9,
+            7,
+            8,
+            7,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            3,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            3,
+            5,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "jab",
+        "kick": "sweep",
+        "guard": "low",
+        "locomotion": "glide-step",
+        "hit_reaction": "body-turn",
+        "special": "silent-edge"
+      },
+      "palette": {
+        "body": "#292A40",
+        "accent": "#BBB4CD",
+        "trim": "#EEEAF7",
+        "hair": "#14151E",
+        "skin": "#DAB096"
+      },
+      "silhouette_note": "large headset cups and lavender sleeve piping",
+      "signature_name": "large headset cups and lavender sleeve piping",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.boris.body",
       "fighter_id": "boris",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/boris.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "overhand",
+        "kick": "stomp",
+        "guard": "anchor",
+        "locomotion": "planted-step",
+        "hit_reaction": "impact-lock",
+        "special": "white-anchor"
+      },
+      "palette": {
+        "body": "#D9D4C8",
+        "accent": "#A9A18C",
+        "trim": "#F7F5EA",
+        "hair": "#43372E",
+        "skin": "#B98260"
+      },
+      "silhouette_note": "heavy white coat, beard and reinforced shoulders",
+      "signature_name": "heavy white coat, beard and reinforced shoulders",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.max.body",
       "fighter_id": "max",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/max.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            9,
+            8,
+            9,
+            8,
+            7,
+            8,
+            7,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            6,
+            6,
+            7,
+            6,
+            5,
+            6,
+            5,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            4,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            5,
+            8,
+            6,
+            8,
+            7,
+            8,
+            6,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            2,
+            2,
+            3,
+            3,
+            4,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            4,
+            3,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "feint",
+        "kick": "flash",
+        "guard": "loose",
+        "locomotion": "show-step",
+        "hit_reaction": "phase-scatter",
+        "special": "pink-mirage"
+      },
+      "palette": {
+        "body": "#54243E",
+        "accent": "#F450BC",
+        "trim": "#F7C5E8",
+        "hair": "#E7C7B0",
+        "skin": "#D49B7B"
+      },
+      "silhouette_note": "pink collar, sharp fringe and split jacket",
+      "signature_name": "pink collar, sharp fringe and split jacket",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     },
     {
       "key": "potreby.shcherbaty.body",
       "fighter_id": "shcherbaty",
-      "status": "awaiting_source_art"
+      "status": "ready",
+      "atlas": "fighters/shcherbaty.svg",
+      "format": "svg",
+      "frame": {
+        "width_px": 64,
+        "height_px": 64,
+        "columns": 8,
+        "rows": 8,
+        "frame_count": 64,
+        "pivot_x_px": 32,
+        "pivot_y_px": 57
+      },
+      "animations": {
+        "idle": {
+          "frames": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ticks": [
+            10,
+            8,
+            9,
+            9,
+            7,
+            8,
+            8,
+            8
+          ],
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "ticks": [
+            7,
+            6,
+            7,
+            7,
+            5,
+            6,
+            6,
+            6
+          ],
+          "loop": true
+        },
+        "punch": {
+          "frames": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            2,
+            4,
+            3,
+            4,
+            6,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "kick": {
+          "frames": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "ticks": [
+            5,
+            4,
+            3,
+            3,
+            2,
+            2,
+            3,
+            3,
+            3,
+            5,
+            5,
+            6
+          ],
+          "loop": false
+        },
+        "guard": {
+          "frames": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "ticks": [
+            6,
+            8,
+            6,
+            9,
+            7,
+            8,
+            7,
+            7
+          ],
+          "loop": true
+        },
+        "hit": {
+          "frames": [
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ],
+          "ticks": [
+            3,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6,
+            6
+          ],
+          "loop": false
+        },
+        "special": {
+          "frames": [
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63
+          ],
+          "ticks": [
+            5,
+            3,
+            2,
+            3,
+            2,
+            3,
+            5,
+            5
+          ],
+          "loop": false
+        }
+      },
+      "animation_style": {
+        "punch": "dirtybox",
+        "kick": "hookkick",
+        "guard": "trap",
+        "locomotion": "wide-step",
+        "hit_reaction": "impact-lock",
+        "special": "row-ledger"
+      },
+      "palette": {
+        "body": "#4E5139",
+        "accent": "#DA8E3D",
+        "trim": "#E6D1A8",
+        "hair": "#25251F",
+        "skin": "#C58D69"
+      },
+      "silhouette_note": "dark beanie, crooked grin and amber forearm wraps",
+      "signature_name": "dark beanie, crooked grin and amber forearm wraps",
+      "expanded": {
+        "previous_frames": 16,
+        "new_frames": 64,
+        "multiplier": 4,
+        "unique_clip_count": 7
+      }
     }
   ],
-  "voice_bank": "audio/voice-bank.v1.json",
-  "voice_profiles": [
+  "palettes": [
     {
       "fighter_id": "ivan",
-      "key": "potreby.audio.ivan",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#D6A51D",
+        "accent": "#FFE600",
+        "trim": "#F4F0E7",
+        "hair": "#17191D",
+        "skin": "#D49A70"
+      }
     },
     {
       "fighter_id": "mora",
-      "key": "potreby.audio.mora",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#40304F",
+        "accent": "#B191FF",
+        "trim": "#D9C6F2",
+        "hair": "#17131F",
+        "skin": "#E4B9A0"
+      }
     },
     {
       "fighter_id": "kurt",
-      "key": "potreby.audio.kurt",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#315D8F",
+        "accent": "#5EA5E6",
+        "trim": "#D9E6F6",
+        "hair": "#241B19",
+        "skin": "#C98D68"
+      }
     },
     {
       "fighter_id": "vita",
-      "key": "potreby.audio.vita",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#245C68",
+        "accent": "#50AAFF",
+        "trim": "#D7F0F4",
+        "hair": "#B88752",
+        "skin": "#F0C4A8"
+      }
     },
     {
       "fighter_id": "r01",
-      "key": "potreby.audio.r01",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#4D5C68",
+        "accent": "#FFE04A",
+        "trim": "#BFE9EC",
+        "hair": "#18242E",
+        "skin": "#A9C2CB"
+      }
     },
     {
       "fighter_id": "blop",
-      "key": "potreby.audio.blop",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#533B2C",
+        "accent": "#FFB540",
+        "trim": "#E8D5BA",
+        "hair": "#241A17",
+        "skin": "#A96848"
+      }
     },
     {
       "fighter_id": "shadow",
-      "key": "potreby.audio.shadow",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#242635",
+        "accent": "#8B7BE8",
+        "trim": "#6D658C",
+        "hair": "#16151D",
+        "skin": "#977766"
+      }
     },
     {
       "fighter_id": "skech",
-      "key": "potreby.audio.skech",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#CBD3DD",
+        "accent": "#D2DCF8",
+        "trim": "#62758E",
+        "hair": "#9DAEC3",
+        "skin": "#DDB69A"
+      }
     },
     {
       "fighter_id": "vera",
-      "key": "potreby.audio.vera",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#E6D9B7",
+        "accent": "#FFD34B",
+        "trim": "#FFFFFF",
+        "hair": "#9C5E3D",
+        "skin": "#E8BFA4"
+      }
     },
     {
       "fighter_id": "leya",
-      "key": "potreby.audio.leya",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#C8B38E",
+        "accent": "#DCC288",
+        "trim": "#F4E9D5",
+        "hair": "#E7C77F",
+        "skin": "#D9A47B"
+      }
     },
     {
       "fighter_id": "marta",
-      "key": "potreby.audio.marta",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#612E28",
+        "accent": "#F5814F",
+        "trim": "#F5D6B4",
+        "hair": "#261916",
+        "skin": "#B97B5E"
+      }
     },
     {
       "fighter_id": "nika",
-      "key": "potreby.audio.nika",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#292A40",
+        "accent": "#BBB4CD",
+        "trim": "#EEEAF7",
+        "hair": "#14151E",
+        "skin": "#DAB096"
+      }
     },
     {
       "fighter_id": "boris",
-      "key": "potreby.audio.boris",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#D9D4C8",
+        "accent": "#A9A18C",
+        "trim": "#F7F5EA",
+        "hair": "#43372E",
+        "skin": "#B98260"
+      }
     },
     {
       "fighter_id": "max",
-      "key": "potreby.audio.max",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#54243E",
+        "accent": "#F450BC",
+        "trim": "#F7C5E8",
+        "hair": "#E7C7B0",
+        "skin": "#D49B7B"
+      }
     },
     {
       "fighter_id": "shcherbaty",
-      "key": "potreby.audio.shcherbaty",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
+      "colors": {
+        "body": "#4E5139",
+        "accent": "#DA8E3D",
+        "trim": "#E6D1A8",
+        "hair": "#25251F",
+        "skin": "#C58D69"
+      }
     }
   ],
-  "palettes": []
+  "animation_contract": {
+    "frames_per_fighter": 64,
+    "previous_frames_per_fighter": 16,
+    "multiplier": 4,
+    "clips": {
+      "idle": 8,
+      "walk": 8,
+      "punch": 12,
+      "kick": 12,
+      "guard": 8,
+      "hit": 8,
+      "special": 8
+    },
+    "total_frames": 960,
+    "simulation_hz": 60
+  }
 }

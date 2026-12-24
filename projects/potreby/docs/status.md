@@ -1,44 +1,49 @@
-# Potreby status — 0.5.0
+# Potreby — статус интеграции 0.7.0
 
-- Ростер открыт: 15 playable fighters; 14 портретов из Library `/Potreby/Character Art` + Щербатый/GAPJACK из уже существующей ветки проекта.
-- Все 14 library fighter IDs 1–14 сохранены без перестановки; Shcherbaty — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
-- Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
-- Reaper fighter data и Arcade opponent rotation используют 15 именованных бойцов.
-- Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
-- Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
-- Native RNG переведён на PCG32; начальный seed включается в match trace.
-- Сохранены девять арен, Иванов rhythm/last stand и Морин phase shift/guard reflection.
+## Собранные игровые режимы
 
-## Verification
+- **Браузерный матч:** 15 выбираемых бойцов, 15 индивидуальных SVG-анимационных атласов, 64 кадра на бойца и семь клипов: idle, walk, punch, kick, guard, hit reaction и signature special.
+- **Боевой каталог:** 40 техник; все 15 бойцов наследуют полный набор с индивидуальными значениями mastery. Архив техник встроен в игровой интерфейс.
+- **Браузерные арены:** девять разных арен, режим игрок против CPU, локальный матч на двух игроков, раунды, hit/block resolution, hitboxes/hurtboxes, meter, специальные атаки, пауза, перезапуск и touch controls.
+- **Нативная сборка:** C++20/X11 host, 15 выбираемых бойцов и 15 дополнительных архивных концептов, 22 арены, Arcade/Story, Local Versus, Training и Fighter Gallery. Тактический матч состоит из восьми ячеек Attack / Maneuver / Mobile Guard.
+- **DAK/Mora:** карточка Potreby открывает реальный браузерный игровой экран внутри окна Mora; прежняя информационная заглушка заменена игровой страницей.
+- **Пакетирование:** CMake устанавливает нативный бинарник и портретные/анимационные данные; офлайн-ресурсы браузерного режима перечислены в service worker.
 
-This document records intended v0.5.0 checks. Build/test results are published only after a clean package extraction, Release build, CTest and `--self-test`. Reaper acceptance tests are authored but require the Reaper reference runtime; they are not claimed as executed.
+## Единые продуктовые правила
 
-## Integration boundaries
+- Основной выбираемый ростер: 15 ID из `data/fighters.v1.json`.
+- Дополнительные 15 персонажей сохранены как архивный резерв и не выбираются в обычном матче.
+- В браузерном режиме доступны девять арен; нативная Story-кампания включает 22 арены.
+- Размер матча — два бойца; каталог из 40 техник общий для 15 основных персонажей.
+- Аудиомодули не включены. Сетевой PvP и rollback netcode не заявлены.
 
-- Reaper core contract: deterministic 60 Hz logic.
-- Native host: C++20/X11 tactical presentation and input; shared DAK animation C ABI, a C++20 host adapter and a backend-neutral sprite packet builder are present.
-- The adapter can expand a composed animation pose into renderer draw records. The packet builder resolves atlas/page metadata, texture-array layers, UVs, sampler/alpha compatibility, stable sorting and batches, plus a resident fallback for streaming misses.
-- The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
-- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, complete fighter atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
+## Граница игровых движков
 
-## Shared animation runtime increment
+Сейчас продукт объединяет два запускаемых игровых интерфейса, но ещё не одну общую authoritative simulation:
 
-- DAK owns a C17 clip player inside the shared dak_game_engine library; clips and frame arrays remain immutable host-owned data with no fixed engine clip table.
-- Supported presentation data: once/loop/ping-pong playback, Q16.16 time scale and hitstop, move-phase tags, support anchors, draw offsets, root-motion deltas, independent palettes, composite image parts and silhouette flags.
-- The host receives bounded prefetch asset-ID hints; actual asynchronous package I/O, cache eviction, decode and GPU uploads remain host responsibilities.
-- Potreby has a C++20 bridge and standalone CI link-test. This proves the ABI boundary, not a completed render-loop or artwork integration.
+1. Browser host исполняет собственный JavaScript combat loop 60 Hz и использует SVG-анимации.
+2. Native C++20/X11 host исполняет тактический восьмиячеечный матч с расширенной 22-аренной кампанией.
+3. C17/Reaper combat core и DAK animation bridge существуют как отдельные инженерные слои. Их versioned adapter ещё не подключён к обоим игровым циклам, поэтому frame data, replay state и combat authority нельзя считать синхронизированными между хостами.
 
-## Source maintenance
+Нативный X11 renderer пока не проигрывает 64-кадровые SVG-атласы. Для полноразмерной графики он использует текущий нативный fallback; browser host уже отображает индивидуальные анимационные листы.
 
-- The release bundle remains the verified v0.5.0 baseline.
-- The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
-- Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
+## Проверки
 
-## Animation-to-render frame bridge increment
+В репозитории добавлены контракты для:
+- JSON-схем ростера, атласов и каталога техник;
+- 15×40 inheritance и двух игровых слотов;
+- структуры 64-кадровых SVG-клипов;
+- browser match loop, collision boxes, CPU, round flow и touch controls;
+- нативного CLI, self-test, asset audit и CMake package.
 
-- C++20 host adapter now exposes `advanceAndPrepareRenderFrame` and `prepareRenderFrame` to compose authoritative tick input, animation pose, atlas lookup and GPU-ready packet buffers.
-- A buffer-capacity shortfall returns the current pose/player state. The host may grow buffers outside the frame loop and retry packet preparation without advancing combat ticks twice.
-- Hitstop is represented by a zero visual time scale; the authoritative Reaper combat simulation and hitbox timing remain separate.
-- Premultiplied translucent sprites sort far-to-near per authored layer and keep stable source order at equal depth. Texture-set changes cannot reorder transparent sprites.
-- Tests cover the composition path, buffer retry, resolved frame asset, hitstop and equal-depth transparent texture-set conflicts.
-- The packaged X11 renderer, GPU resource backend, full fighter art sheets, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
+**Статус запуска тестов:** результаты будут считаться подтверждёнными только после выполнения CI для этого интеграционного commit. Само наличие workflow или тестового файла не означает PASS.
+
+## Оставшиеся релизные ворота
+
+- Один общий authoritative combat core для browser/native hosts.
+- Подключение SVG-анимаций к нативному renderer и визуальные screenshot-regression tests.
+- Проверка чистой нативной сборки/установки на целевой Linux/X11 платформе.
+- Балансировка 40 техник, CPU и 22-аренной Story-кампании на реальных игровых сессиях.
+- Проверка сохранений и воспроизводимых replay между сборками.
+
+Сетевой PvP, Windows/macOS host и финальная нативная анимационная графика не считаются готовыми.
