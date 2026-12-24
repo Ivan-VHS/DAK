@@ -1,40 +1,40 @@
-# Potreby ↔ DAK animation adapter
+# Potreby ecosystem integration
 
-The common implementation is owned by DAK:
+The build owner is DAK. The current native game target uses the C17 combat core and the vendored HopeYouRise runtime. Reaper remains the policy/toolchain layer; it does not replace the native combat implementation.
 
-- Animation C ABI: include/dak/game/animation.h
-- Animation runtime: src/game_animation.c
-- Sprite render ABI: include/dak/game/render.h
-- Sprite packet builder: src/game_render.c
-- Static target: dak_game_engine
+## Connected input contract
 
-Potreby owns fighter-specific clip/frame storage and content IDs. Reaper/Potreby combat simulation remains the authority for move state, hitboxes and its 60 Hz tick. The host creates one DakAnimationBridge per animated actor (or one per independent animation track), starts it with an immutable clip descriptor, then advances it with the number of authoritative simulation ticks and the current world-time scale.
+SAM's Apache-2.0 `EcosystemFrameInputV1` header is vendored at `vendor/sam/`. The C17 adapter `sam_frame_input_v1.h` validates the v1.0 record, checks the ABI layout and converts it to the DAK-owned `DakGameInputEvent`. The push helper delivers the event through `dak_game_input_push`. The CTest `potreby-sam-frame-input-abi` covers layout, invalid headers, conversion and queue delivery.
 
-For hitstop, pass world_time_scale_q16 = 0. Do not freeze Reaper's combat authority merely because the presentation pose is frozen. For normal speed, pass DAK_GAME_ANIMATION_Q16_ONE.
+## Other repository material
 
-The returned pose exposes:
-- a full-raster asset ID and/or composited frame parts;
-- independent palette ID;
-- frame phase (anticipation/startup/active/recovery/etc.);
-- support anchor, draw-only offset and optional root-motion delta;
-- silhouette/readability flags.
+See `ecosystem-dependencies.v1.json` and `ECOSYSTEM_BUILD_MAP.md` for exact pins and roles. Reaper is a build-time compiler/toolchain and policy input. OPlague and Pytyliki are isolated QA tools. VentuSample can generate an optional audio review artifact; it is not automatically copied into the game package. Kaskad and Kungen remain documentation/research references.
 
-The renderer aligns support_x_q16/support_y_q16 to the actor's ground anchor. Draw offsets must not change collision position. Root motion is only applied when the authoritative movement layer accepts it.
+## Animation bridge status
 
-For rendering, call `validateRenderCatalog()` once when the immutable atlas catalog is loaded or refreshed. Then call `expandRenderSprites()` for each resolved pose and pass the draw records to `dak_game_render_build_frame()` with caller-owned key/scratch/instance/batch buffers. The builder returns exact batch requirements, resolves each asset once and never allocates or locks in the frame loop. Asset residency must be published as a stable per-frame snapshot; keep the fallback page resident.
+`PotrebyDakAnimationBridge` is **not build-integrated**. Its checked-in source currently references `DakGameAnimationPlayer` and APIs that are absent from the current `include/dak/game/animation.h`. The render header/source also disagree about the animation pose/frame types, and the existing bridge CI expected CMake targets that are not declared. See `animation-bridge-status.v1.json`.
 
-The catalog distinguishes RGBA8 and indexed INDEX8 pages. INDEX8 is always sampled as a discrete index, then resolved through the frame/sprite palette ID; filtering numeric indices as colours is forbidden. Pixel-art frames use nearest sampling and optional world-anchor snap. Linear RGBA uses texel-centre UVs; mipmapped content needs explicit mip-safe edge extrusion. Transparent pages use premultiplied-alpha colour data.
+The native game therefore continues through the current `dak_potreby_hyr_engine` / HopeYouRise integration. The animation bridge must remain out of the build until the public animation/render contracts and tests are reconciled.
 
-This is still the backend-neutral packet/ABI layer. The packaged X11 host must consume the packets and own the GPU context, texture-array uploads, palette lookup resource, shader/depth/blend state, streaming/eviction and screenshot/performance qualification.
+## Artwork status
 
-Use prefetch() before the anticipated frame transition. It returns asset identities only; the host asset service schedules bounded loading, cache residency, eviction and decode. Never block a simulation tick waiting for storage or a GPU upload.
+The first 15-fighter full-body atlas from Potreby is now vendored at `assets/fighters/fighter-sprite-atlas-1.png`. Its 1280×864 PNG checksum matches the DAK sprite index exactly; the current index and asset manifest now describe the 15-fighter roster and mark those source poses ready. The package target verifies the hash and includes the atlas plus index.
 
-This adapter and its standalone C++ link-test are integrated into the DAK repository and CI. The source package used by the current Potreby X11 prototype is still a compressed snapshot; binding the adapter into that packaged executable's render loop is explicitly not claimed complete by this integration increment.
+This is one source pose per fighter, not a sequence of animation frames or authored hitbox/timing data. The 64×64 atlas elsewhere in Potreby is portrait artwork and is not used as a fight sprite. The separate second atlas for fighter IDs 16–30 is unavailable and not part of the current 15-fighter roster.
 
-## Unified per-frame bridge
+## Native build
 
-Use `advanceAndPrepareRenderFrame` to advance the presentation pose with authoritative simulation ticks and immediately build its render packet. It expands composite frames, resolves asset/page metadata and fills caller-owned instance/batch arrays. A zero time scale freezes animation during hitstop without freezing combat state.
-
-On `DAK_GAME_BUFFER_TOO_SMALL`, retain the returned pose, resize the caller-owned buffers outside the frame loop and call `prepareRenderFrame` again. Do not advance the same simulation ticks twice.
-
-For transparent layers, the packet builder sorts far-to-near and keeps stable authored order at equal depth; it does not trade alpha correctness for texture-set batching.
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+  -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build --parallel --target \
+  dak_game_engine_tests \
+  dak_potreby_combat_tests \
+  dak_potreby_round_director_tests \
+  dak_potreby_hyr_ai_tests \
+  dak_potreby_hyr_engine_tests \
+  potreby_sam_frame_input_abi_tests \
+  potreby_native potreby-package
+ctest --test-dir build --output-on-failure \
+  -R 'dak-potreby|dak-game-engine-core|potreby-sam-frame-input-abi|potreby-native-smoke'
+```

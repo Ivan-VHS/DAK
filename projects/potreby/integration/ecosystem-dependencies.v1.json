@@ -1,0 +1,156 @@
+{
+  "schema": "potreby.ecosystem-build-map.v1",
+  "audit_date": "2026-12-24",
+  "canonical_game": {
+    "id": "potreby",
+    "repository": "Ivan-VHS/DAK",
+    "source_path": "projects/potreby",
+    "build_root": "DAK"
+  },
+  "repositories": [
+    {
+      "name": "DAK",
+      "commit": "0f40b86f5ebe641aef3a4d615d92b409f2269578",
+      "role": "canonical_build_host",
+      "usage": "C17 game world, input queue, combat simulation, HopeYouRise runtime, Qt host and package targets.",
+      "build_targets": [
+        "dak_game_engine",
+        "dak_potreby_combat",
+        "dak_potreby_hyr_engine",
+        "potreby_native",
+        "potreby-package"
+      ],
+      "required": true
+    },
+    {
+      "name": "Potreby",
+      "commit": "c9a27176103b8393c08af201183fddcb0ea541f29115fecde2ce97db3940340b",
+      "role": "canonical_content_snapshot",
+      "usage": "Roster, arena data, project canon and full-body source art. The first 15-fighter atlas is hash-verified and vendored into the DAK build tree; DAK's validated v0.5.0 content remains authoritative for the active roster.",
+      "required": true,
+      "build_input": "projects/potreby/source-package-v0.5.0.tar.xz.b64",
+      "notes": [
+        "atlases/roster-01-15.png is a 1280x864, 5x3 full-body atlas with one source pose per current roster fighter.",
+        "Its SHA-256 equals the existing DAK fighter-sprite-index.v1.json checksum c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657.",
+        "The separate 64x64 portrait atlas is not used as the game sprite atlas.",
+        "A second atlas for fighter IDs 16-30 is not present in this source revision; the current game roster is 1-15.",
+        "The full-body source poses do not replace frame-by-frame animation clips, hitboxes or move timing."
+      ],
+      "source_materials": [
+        "atlases/roster-01-15.png",
+        "Manifests/sprite-atlas-manifest.v1.json",
+        "Manifests/fighter-art-index.json",
+        "assets/fighters/README.md"
+      ]
+    },
+    {
+      "name": "Reaper",
+      "commit": "1e39880d97eefcb239cc1b9b585470e68a5d2a12",
+      "integration_path": "ecosystem/Reaper",
+      "role": "policy_and_toolchain",
+      "usage": "Pinned Reaper C17 compiler/runtime is configured by DAK CMake as reaper_core; game policy sources include stdlib/game_engine.rpr and games/hope_you_rise/*.rpr. Native combat execution remains DAK C17.",
+      "required": true,
+      "source_materials": [
+        "stdlib/game_engine.rpr",
+        "games/hope_you_rise/fighter_core.rpr",
+        "games/hope_you_rise/presentation.rpr"
+      ]
+    },
+    {
+      "name": "OPlague",
+      "commit": "6e0a4cfaa0ceec1d7d37e5bd6c231a5f52b6cc38",
+      "integration_path": "ecosystem/OPlague",
+      "role": "static_manifest_audit",
+      "usage": "Validate contracts/game-engine/subsystems.v1.json through game-engine-audit.opl. Read-only audit only; no runtime library/device/GPU ownership.",
+      "required": false,
+      "source_materials": [
+        "contracts/game-engine/subsystems.v1.json",
+        "game-engine-audit.opl",
+        "tests/test_game_engine_manifest_audit.py"
+      ]
+    },
+    {
+      "name": "Pytyliki",
+      "commit": "a022c2c8e66791d428579488e1b9d98cb02a1a68",
+      "integration_path": "ecosystem/Pytyliki",
+      "role": "post_build_telemetry",
+      "usage": "Run the bounded game-session report tests and use Watch snapshots for whole-host CPU/RAM/swap profiling. Not a per-process profiler and not a runtime game dependency.",
+      "required": false,
+      "source_materials": [
+        "tools/game_session_report.py",
+        "tests/test_game_session_report.py"
+      ]
+    },
+    {
+      "name": "VentuSample",
+      "commit": "585bae797181c8f7558ca2a9954af966ec35d6ed",
+      "integration_path": "ecosystem/VentuSample",
+      "role": "optional_game_audio_asset_pipeline",
+      "usage": "Build ventusample_game_audio_pack and emit a reviewable audio artifact. Generated files are not auto-copied into the Potreby release package and require listening/mix/loop approval.",
+      "required": false,
+      "source_materials": [
+        "src/game_audio_pack.cpp",
+        "tools/generate_game_audio_pack.cpp",
+        "tests/test_game_audio_pack.cpp"
+      ]
+    },
+    {
+      "name": "SAM",
+      "commit": "f8d2dc96d3a67014394eb4b1d2a16f6409d3f6f20c4b2b604dab7509c67055a9",
+      "role": "native_input_abi",
+      "usage": "Vendored Apache-2.0 EcosystemFrameInputV1 header plus a checked conversion into DakGameInputEvent; tested in the Potreby C17 build.",
+      "required": false,
+      "source_path": "Ecosystem.Contracts/native/ecosystem_frame_input_v1.h",
+      "source_materials": [
+        "Ecosystem.Contracts/native/ecosystem_frame_input_v1.h"
+      ]
+    },
+    {
+      "name": "Kaskad",
+      "commit": "f1ccadf2ff2f093c8047ed6c4303e929d247d442",
+      "role": "reference_only",
+      "usage": "Math/rendering standards are useful documentation, but no game runtime/build library was found.",
+      "required": false,
+      "source_materials": [
+        "docs/MATH_RENDERING_STANDARD.md"
+      ]
+    },
+    {
+      "name": "Kungen",
+      "commit": "cad1f2815721b985ea3257b1a4690c6ecf2607b665d2b176a64a67c7831e49c3",
+      "role": "combat_motion_reference",
+      "usage": "Technique and movement research may inform authored moves after design review; not compiled or imported as executable gameplay logic.",
+      "required": false,
+      "source_materials": [
+        "docs/method/selective-combat-synthesis.md",
+        "docs/techniques/01-punch-mechanics.svg"
+      ]
+    }
+  ],
+  "build_policy": {
+    "core_build_requires": [
+      "DAK",
+      "Reaper"
+    ],
+    "optional_validation": [
+      "SAM",
+      "OPlague",
+      "Pytyliki"
+    ],
+    "optional_asset_generation": [
+      "VentuSample"
+    ],
+    "reference_only": [
+      "Kaskad",
+      "Kungen"
+    ],
+    "no_automatic_audio_import": true,
+    "hash_verified_source_art_required": true
+  },
+  "known_blockers": [
+    "DakAnimationBridge targets animation/render types and functions absent from the current public DAK headers; it is deliberately not linked until the API is reconciled.",
+    "The imported first atlas contains one source pose per fighter, not move animation sequences, hitboxes or timing data.",
+    "A second atlas for fighter IDs 16-30 is absent from the source repository revision; those IDs are not part of the current 15-fighter roster.",
+    "VentuSample-generated audio remains a CI review artifact until it is listened to, approved and explicitly added to the Potreby audio manifest/package."
+  ]
+}

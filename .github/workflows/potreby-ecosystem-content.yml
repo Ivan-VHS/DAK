@@ -1,0 +1,66 @@
+name: Potreby optional VentuSample audio pack
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "ecosystem/VentuSample"
+      - "projects/potreby/assets/**"
+      - "projects/potreby/data/audio.v1.json"
+      - ".github/workflows/potreby-ecosystem-content.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ecosystem/VentuSample"
+      - "projects/potreby/assets/**"
+      - "projects/potreby/data/audio.v1.json"
+      - ".github/workflows/potreby-ecosystem-content.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  game-audio-pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++
+
+      - name: Configure VentuSample's standalone game-audio generator
+        run: >
+          cmake -S ecosystem/VentuSample -B build/ventusample -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DVENTU_BUILD_DESKTOP=OFF
+          -DVENTU_BUILD_TESTS=ON
+          -DVENTU_BUILD_CSHARP_MUSIC_ENGINE=OFF
+
+      - name: Build generator and tests
+        run: >
+          cmake --build build/ventusample --parallel 2
+          --target ventusample_game_audio_pack ventusample_game_audio_pack_tests
+
+      - name: Test deterministic audio pack generator
+        run: >
+          ctest --test-dir build/ventusample --output-on-failure
+          -R '^ventusample-game-audio-pack$'
+
+      - name: Generate review-only Potreby audio pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/potreby-audio-pack"
+          build/ventusample/ventusample_game_audio_pack \
+            "$RUNNER_TEMP/potreby-audio-pack" \
+            "Potreby Game Audio Starter" 20261224 6
+
+      - name: Upload review artifact (not auto-packaged into game)
+        uses: actions/upload-artifact@v4
+        with:
+          name: potreby-ventusample-audio-pack
+          path: ${{ runner.temp }}/potreby-audio-pack
+          if-no-files-found: error

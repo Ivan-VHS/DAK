@@ -1,0 +1,15 @@
+{
+  "schema": "potreby.integration-readiness.v1",
+  "component": "PotrebyDakAnimationBridge",
+  "status": "blocked",
+  "build_wired": false,
+  "reviewed_on": "2026-12-24",
+  "blockers": [
+    "The bridge references DakGameAnimationPlayer and dak_game_animation_player_init/play/collect-prefetch APIs that are not declared in include/dak/game/animation.h.",
+    "include/dak/game/render.h and src/game_render.c reference DakGameAnimationPose/Part/Frame-style data that is not declared by the current public animation header.",
+    "src/game_animation.c and src/game_render.c are not currently members of the root dak_game_engine CMake target.",
+    "The existing workflow attempted to build dak_game_animation_tests and dak_game_render_tests, but those targets are not declared in the current root CMakeLists.txt."
+  ],
+  "resolution_required": "Reconcile the animation graph and sprite-timeline public contracts, declare the missing data types/API, add the implementation sources and tests to CMake, then bind the adapter to the native Potreby render loop.",
+  "fallback": "Potreby native build continues to use the existing dak_potreby_hyr_engine / HopeYouRise host path."
+}
