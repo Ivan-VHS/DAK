@@ -114,7 +114,8 @@
         "firewall_host_adapter",
         "dak_native_firewall",
         "dak_native_firewall_packet_coverage",
-        "native_firewall_ui_broker"
+        "native_firewall_ui_broker",
+        "native_firewall_control_api"
       ],
       "properties": {
         "on_demand_file_scan": {
@@ -167,6 +168,9 @@
         },
         "native_firewall_ui_broker": {
           "const": "not-implemented"
+        },
+        "native_firewall_control_api": {
+          "const": "available-kernel-internal-capability-ledger"
         }
       }
     },
