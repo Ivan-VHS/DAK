@@ -30,7 +30,7 @@
   "fighters": [
     {
       "id": "ivan",
-      "name": "Ivan",
+      "name": "Kade",
       "fighter_id": 1,
       "portrait": {
         "atlas_index": 0,
@@ -43,7 +43,7 @@
     },
     {
       "id": "mora",
-      "name": "Mora",
+      "name": "Nyra",
       "fighter_id": 2,
       "portrait": {
         "atlas_index": 1,
@@ -56,7 +56,7 @@
     },
     {
       "id": "kurt",
-      "name": "Kurt",
+      "name": "Blaise",
       "fighter_id": 3,
       "portrait": {
         "atlas_index": 2,
@@ -69,7 +69,7 @@
     },
     {
       "id": "vita",
-      "name": "Vita",
+      "name": "Vexa",
       "fighter_id": 4,
       "portrait": {
         "atlas_index": 3,
@@ -82,7 +82,7 @@
     },
     {
       "id": "r01",
-      "name": "R-01",
+      "name": "Axiom",
       "fighter_id": 5,
       "portrait": {
         "atlas_index": 4,
@@ -95,7 +95,7 @@
     },
     {
       "id": "blop",
-      "name": "Blop",
+      "name": "Bront",
       "fighter_id": 6,
       "portrait": {
         "atlas_index": 5,
@@ -108,7 +108,7 @@
     },
     {
       "id": "shadow",
-      "name": "Shadow",
+      "name": "Nox",
       "fighter_id": 7,
       "portrait": {
         "atlas_index": 6,
@@ -121,7 +121,7 @@
     },
     {
       "id": "skech",
-      "name": "Skech",
+      "name": "Cipher",
       "fighter_id": 8,
       "portrait": {
         "atlas_index": 7,
@@ -134,7 +134,7 @@
     },
     {
       "id": "vera",
-      "name": "Vera",
+      "name": "Sable",
       "fighter_id": 9,
       "portrait": {
         "atlas_index": 8,
@@ -147,7 +147,7 @@
     },
     {
       "id": "leya",
-      "name": "Leya",
+      "name": "Lynx",
       "fighter_id": 10,
       "portrait": {
         "atlas_index": 9,
@@ -160,7 +160,7 @@
     },
     {
       "id": "marta",
-      "name": "Marta",
+      "name": "Rhea",
       "fighter_id": 11,
       "portrait": {
         "atlas_index": 10,
@@ -173,7 +173,7 @@
     },
     {
       "id": "nika",
-      "name": "Nika",
+      "name": "Kestrel",
       "fighter_id": 12,
       "portrait": {
         "atlas_index": 11,
@@ -186,7 +186,7 @@
     },
     {
       "id": "boris",
-      "name": "Boris",
+      "name": "Grom",
       "fighter_id": 13,
       "portrait": {
         "atlas_index": 12,
@@ -199,7 +199,7 @@
     },
     {
       "id": "max",
-      "name": "Max",
+      "name": "Jett",
       "fighter_id": 14,
       "portrait": {
         "atlas_index": 13,
@@ -212,7 +212,7 @@
     },
     {
       "id": "shcherbaty",
-      "name": "Shcherbaty",
+      "name": "Rask",
       "fighter_id": 15,
       "portrait": {
         "atlas_index": 14,

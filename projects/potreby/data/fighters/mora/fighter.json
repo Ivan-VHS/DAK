@@ -1,7 +1,7 @@
 {
   "schema": "potreby.fighter.v1",
   "id": "mora",
-  "display_name": "Mora",
+  "display_name": "Nyra",
   "max_health": 100,
   "hitstun_frames": 12,
   "walk_speed_q16": 65536,

@@ -24,7 +24,7 @@
     },
     {
       "id": "blop",
-      "name": "Blop",
+      "name": "Bront",
       "file": "characters/blop/reference-strip-preview.webp",
       "source": "primary roster/animation atlas",
       "identity_check": "portrait and strip match; separate Blob variant retained in full-resolution archive"
@@ -73,7 +73,7 @@
       "The preview assets are not raw frame exports.",
       "Original selected and alternate atlas sources are preserved in the full-resolution companion archive.",
       "The supplementary Illidia band was excluded because its label and visible portrait disagree.",
-      "The Blob spelling/design variant remains separate from the selected Blop row pending identity confirmation.",
+      "The Blob spelling/design variant remains separate from the selected Bront row pending identity confirmation.",
       "The existing approved portrait atlas and live fighter roster are untouched."
     ]
   }

@@ -3,7 +3,7 @@
   "fighters": [
     {
       "id": "ivan",
-      "internal_name": "Ivan",
+      "internal_name": "Kade",
       "fighter_id": 1,
       "asset_state": "production-art-pending",
       "sprite_atlas": null,
@@ -11,7 +11,7 @@
     },
     {
       "id": "mora",
-      "internal_name": "Mora",
+      "internal_name": "Nyra",
       "fighter_id": 2,
       "asset_state": "production-art-pending",
       "sprite_atlas": null,
