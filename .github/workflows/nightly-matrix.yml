@@ -104,7 +104,7 @@ jobs:
 
       - name: Upload ISO, logs and evidence even after failure
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dak-nightly-x86_64-vcpu-${{ matrix.vcpus }}-${{ github.run_id }}
           path: |

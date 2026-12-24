@@ -110,7 +110,7 @@ jobs:
           tar --exclude=.git -czf build/packages/oplague-linux-x86_64-source.tar.gz -C projects/oplague .
           printf 'Host artifacts only; not Duck-native executables.\n' > build/packages/BUILD-CLASS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reaper-linux-x86_64-package
@@ -118,7 +118,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pytyliki-linux-x86_64-package
@@ -126,7 +126,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ventusample-linux-x86_64-package
@@ -134,7 +134,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: oplague-linux-x86_64-source
@@ -142,7 +142,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: duck-host-linux-x86_64
@@ -234,7 +234,7 @@ jobs:
           Compress-Archive -Path "projects/oplague/*" -DestinationPath "build/packages/oplague-windows-x64-source.zip" -Force
           Set-Content build/packages/BUILD-CLASS.txt "Host artifacts only; not Duck-native executables."
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reaper-windows-x64-package
@@ -242,7 +242,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pytyliki-windows-x64-package
@@ -250,7 +250,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ventusample-windows-x64-package
@@ -258,7 +258,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: oplague-windows-x64-source
@@ -266,7 +266,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: duck-host-windows-x64
@@ -297,7 +297,7 @@ jobs:
           EOF
           cat build/native-readiness/STATUS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: duck-native-readiness
           path: build/native-readiness/STATUS.txt

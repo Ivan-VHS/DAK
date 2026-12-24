@@ -151,7 +151,7 @@ jobs:
           else
             echo "OCI and provenance published; S3 feed skipped because mirror credentials are not configured." >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.project }}-delivery-${{ inputs.version }}
           path: delivery-output/*

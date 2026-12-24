@@ -35,7 +35,7 @@ jobs:
       - name: Export the active realization queue
         run: $RUNNER_TEMP/realization-gate --queue .realization/features.v1.tsv "$RUNNER_TEMP/realization-queue.tsv"
       - name: Upload realization queue
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: realization-queue-${{ github.run_id }}
           path: ${{ runner.temp }}/realization-queue.tsv
