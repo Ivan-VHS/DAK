@@ -280,7 +280,15 @@ export craft potreby_match_cycle_step(fighter_one, fighter_two, plan_one, plan_t
         (next_one[7] + 1) * 71 +
         (next_two[7] + 1) * 73 +
         (next_one[8] + 1) * 79 +
-        (next_two[8] + 1) * 83
+        (next_two[8] + 1) * 83 +
+        (next_one[2] + 32) * 89 +
+        (next_two[2] + 32) * 97 +
+        (next_one[4] + 1) * 101 +
+        (next_two[4] + 1) * 103 +
+        (next_one[9] + 2) * 107 +
+        (next_two[9] + 2) * 109 +
+        (next_one[10] + 1) * 113 +
+        (next_two[10] + 1) * 127
     ) % POTREBY_MATCH_HASH_MOD_A
     make next_hash_a := potreby_match_hash_mix_a(hash_pair[0], frame_code)
     make next_hash_b := potreby_match_hash_mix_b(hash_pair[1], frame_code)
