@@ -1,0 +1,15 @@
+{
+  "contract": "dak-anthem.device-ports.v1",
+  "version": 1,
+  "status": "no_verified_device_ports",
+  "supportedDevices": [],
+  "policy": {
+    "matchFields": ["manufacturer", "model", "codename", "soc", "vendorFirmwareBaseline"],
+    "requireOfficialBootloaderUnlock": true,
+    "requireVerifiedRestorePath": true,
+    "requireSignedBootAndSystemImages": true,
+    "requireAvbAndRollbackPolicy": true,
+    "requirePhysicalDeviceEvidence": true
+  },
+  "note": "Do not add a device until exact hardware, boot chain, vendor sources, recovery, signed image and physical validation evidence are recorded."
+}

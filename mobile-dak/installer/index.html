@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="DAK Launcher — единый центр установки и запуска DAK для ПК и DAK ANTHEM для телефона.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./dak-installer.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>DAK Launcher</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Главная навигация">
+      <a class="brand" href="./index.html" aria-label="DAK Launcher — главная">
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 80 70">
+            <path d="M9 35c8-8 13-19 24-19 7 0 11 5 17 9 5-11 11-18 19-15 5 2 7 7 7 13 0 6-3 10-8 12 6 2 10 7 10 13 0 10-10 16-25 16H25C12 64 3 55 3 45c0-4 2-7 6-10Z" fill="currentColor"/>
+            <circle cx="58" cy="23" r="3.5" fill="#111"/>
+            <path d="M28 43c6 4 16 4 23 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-title">DAK<small>Launcher</small></span>
+      </a>
+
+      <nav class="side-nav">
+        <button class="nav-link active" type="button" data-page="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></svg><span>Главная</span>
+        </button>
+        <button class="nav-link" type="button" data-page="systems">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg><span>Установка</span>
+        </button>
+        <button class="nav-link" type="button" data-page="apps">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Приложения</span>
+        </button>
+        <button class="nav-link" type="button" data-page="games">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12a4 4 0 0 1 3.8 5l-1 3.2a2 2 0 0 1-3.3.9L15 15H9l-2.5 2.1a2 2 0 0 1-3.3-.9L2.2 13A4 4 0 0 1 6 8Z"/><path d="M7 10v4m-2-2h4m7-1h.01M18 13h.01"/></svg><span>Игры</span>
+        </button>
+        <button class="nav-link" type="button" data-page="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 14v3M4.9 4.9 7 7m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/><circle cx="12" cy="12" r="7"/></svg><span>Настройки</span>
+        </button>
+        <button class="nav-link" type="button" data-page="about">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>О системе</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <span class="sidebar-version">DAK Launcher v1.0</span>
+        <div class="slash-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="host-state"><span class="host-led"></span><span id="host-label">NATIVE HOST OFFLINE</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="window-bar" aria-hidden="true">
+        <div class="window-caption">DAK SYSTEM LAUNCHER</div>
+        <div class="window-controls"><span></span><span></span><span></span></div>
+      </div>
+
+      <section class="page active" id="page-overview" data-page-view="overview">
+        <div class="page-inner home-inner">
+          <header class="hero-heading">
+            <div class="hero-copy">
+              <div class="overline">Единый центр установки и запуска</div>
+              <h1>DAK <span>/</span> DAK ANTHEM</h1>
+              <p class="hero-subtitle">ЦЕНТР УСТАНОВКИ И ЗАПУСКА</p>
+              <div class="hero-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="duck-stage" aria-hidden="true">
+              <div class="duck-yellow-shape"></div>
+              <svg class="duck-face" viewBox="0 0 240 190">
+                <path d="M38 91c12-8 28-14 48-16 26-2 45-12 62-33 10-13 25-20 43-18 22 2 36 19 36 42v40c0 39-24 62-68 66H93c-35-1-61-17-70-42-7-18-3-31 15-39Z" fill="#101010"/>
+                <ellipse cx="174" cy="65" rx="12" ry="18" fill="#ffdb00"/>
+                <path d="M36 105c27-2 49-9 68-21 10-7 19-4 28 3 13 11 29 17 51 18 12 0 20 5 20 14 0 11-15 17-37 17H76c-22 0-37-7-40-18-1-5-1-9 0-13Z" fill="#ffdb00"/>
+              </svg>
+            </div>
+          </header>
+
+          <div class="launch-grid">
+            <article class="launch-card launch-pc">
+              <div class="card-corner" aria-hidden="true"></div>
+              <div class="device-illustration" aria-hidden="true">
+                <svg viewBox="0 0 180 130">
+                  <rect x="28" y="12" width="124" height="82" rx="4" fill="none" stroke="currentColor" stroke-width="8"/>
+                  <path d="M17 108h146l-13 12H30z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/>
+                  <path d="M76 103h28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M72 51c5-6 8-13 16-13 7 0 10 7 16 9 4-8 8-12 14-10 8 3 8 15 1 19 7 2 8 11 2 16-5 6-14 7-25 6-14-1-25-6-25-16 0-4 1-8 1-11Z" fill="#ffdb00" stroke="#101010" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="card-copy">
+                <div class="card-kicker">01 / DESKTOP</div>
+                <h2>DAK</h2>
+                <p>Операционная система<br>для ПК</p>
+              </div>
+              <button class="card-action" type="button" data-launch-os="dak">Установить на ПК <span>→</span></button>
+            </article>
+
+            <article class="launch-card launch-mobile">
+              <div class="device-illustration" aria-hidden="true">
+                <svg viewBox="0 0 130 150">
+                  <rect x="26" y="6" width="78" height="136" rx="12" fill="none" stroke="currentColor" stroke-width="8"/>
+                  <path d="M52 13h26" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M43 69c4-6 8-12 15-12 7 0 10 6 15 8 4-7 8-10 13-8 7 3 7 13 1 17 6 2 8 9 2 14-5 5-13 6-22 5-13-1-22-5-22-14 0-4 1-7 2-10Z" fill="#101010"/>
+                </svg>
+              </div>
+              <div class="card-copy">
+                <div class="card-kicker">02 / MOBILE</div>
+                <h2>DAK<br>ANTHEM</h2>
+                <p>Мобильная система<br>для телефона</p>
+              </div>
+              <button class="card-action" type="button" data-launch-os="anthem">Установить на телефон <span>→</span></button>
+            </article>
+          </div>
+
+          <div class="feature-strip" aria-label="Преимущества лаунчера">
+            <div class="feature"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 4 10 27h12l-2 17 18-25H26z"/></svg><b>Быстрая установка</b></div>
+            <div class="feature"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 19 10-19 10L5 14zM5 24l19 10 19-10M5 34l19 10 19-10"/></svg><b>Две системы</b></div>
+            <div class="feature"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="7" width="28" height="25" rx="3"/><path d="M12 40h18m-9-8v8m11-19h12v20H32z"/></svg><b>Широкая совместимость</b></div>
+            <div class="feature"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 17 6v12c0 11-7 18-17 22C14 40 7 33 7 22V10z"/><path d="m16 24 6 6 11-13"/></svg><b>Безопасный процесс</b></div>
+          </div>
+
+          <div class="home-status">
+            <span><i class="status-dot"></i> ГОТОВ К ВЫБОРУ</span>
+            <span>PC / MOBILE</span>
+            <span id="target-count">0 VERIFIED DEVICES</span>
+            <span id="device-status">NOT CONNECTED</span>
+            <span id="installer-status">NOT AVAILABLE</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-systems" data-page-view="systems">
+        <div class="page-inner">
+          <header class="section-header"><div class="overline">УСТАНОВКА / 01</div><h1>Выберите систему</h1><p>Выберите платформу для подготовки. Этот экран показывает доступный путь, но сам по себе не меняет загрузчик устройства.</p></header>
+          <div class="system-choices" role="group" aria-label="Выбор операционной системы">
+            <button class="system-choice selected" type="button" data-os="dak" aria-pressed="true"><span class="choice-icon">D</span><span class="choice-state">PC / X86_64</span><strong>DAK</strong><small>Настольная система для совместимых ПК.</small><span class="choice-meta">DESKTOP <b>01</b></span></button>
+            <button class="system-choice" type="button" data-os="anthem" aria-pressed="false"><span class="choice-icon">A</span><span class="choice-state">PHONE / DEVICE PORT</span><strong>DAK ANTHEM</strong><small>Мобильная система для конкретной проверенной модели телефона.</small><span class="choice-meta">MOBILE <b>02</b></span></button>
+            <button class="system-choice" type="button" data-os="android" aria-pressed="false"><span class="choice-icon">◉</span><span class="choice-state current">CURRENT SYSTEM</span><strong>ANDROID</strong><small>Оставить Android, установленный на телефоне.</small><span class="choice-meta">EXISTING <b>03</b></span></button>
+            <button class="system-choice" type="button" data-os="recovery" aria-pressed="false"><span class="choice-icon">↶</span><span class="choice-state">RESTORE REQUIRED</span><strong>RECOVERY</strong><small>Проверить путь восстановления для точной модели устройства.</small><span class="choice-meta">RECOVERY <b>04</b></span></button>
+          </div>
+          <div class="selection-summary panel"><div><small>ВЫБРАНО ДЛЯ ПРОВЕРКИ</small><h2 id="selected-os-name">DAK</h2><p id="selected-os-note">DAK desktop setup выбран для проверки. Установочный носитель и подписанный образ пока не подключены.</p></div><span class="status-chip blocked" id="bootmanager-status">BOOT MANAGER OFFLINE</span></div>
+          <div class="action-row"><button class="secondary-action" type="button" data-go="device">Проверить телефон</button><button class="secondary-action" type="button" data-go="recovery">Открыть защиту и восстановление</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-device" data-page-view="device">
+        <div class="page-inner">
+          <header class="section-header"><div class="overline">УСТАНОВКА / 02</div><h1>Профиль устройства</h1><p>Укажите точную модель телефона. Данные остаются в этом браузере и не запускают сканирование или запись на устройство.</p></header>
+          <div class="two-column">
+            <form class="panel form-panel" id="device-form">
+              <div class="panel-heading"><div><small>ИДЕНТИФИКАЦИЯ</small><h2>Целевое устройство</h2></div><span class="panel-index">01—06</span></div>
+              <label for="manufacturer">Производитель<input id="manufacturer" name="manufacturer" autocomplete="organization" placeholder="Google, Samsung, Xiaomi" maxlength="80"></label>
+              <label for="model">Точная модель<input id="model" name="model" placeholder="Полное обозначение модели" maxlength="100"></label>
+              <label for="codename">Кодовое имя устройства<input id="codename" name="codename" placeholder="Точный platform codename" maxlength="80"></label>
+              <label for="soc">Процессор / платформа<input id="soc" name="soc" placeholder="Точный чипсет" maxlength="100"></label>
+              <div class="form-row"><label for="firmware">Версия заводской прошивки<input id="firmware" name="firmware" placeholder="Vendor build ID" maxlength="100"></label><label for="bootloader">Состояние загрузчика<select id="bootloader" name="bootloader"><option value="unknown">Неизвестно</option><option value="locked">Заблокирован</option><option value="unlocked">Разблокирован</option></select></label></div>
+              <div class="form-foot"><span>ТОЛЬКО ЛОКАЛЬНЫЙ ПРОФИЛЬ</span><button class="button button-primary" type="submit">Проверить профиль →</button></div>
+            </form>
+            <aside class="panel readiness-panel">
+              <div class="panel-heading"><div><small>СОВМЕСТИМОСТЬ</small><h2>Проверка порта</h2></div><span class="status-chip blocked" id="compatibility-chip">НЕ ПРОВЕРЕНО</span></div>
+              <div class="readiness-graphic"><div class="ring"><span>0<small>%</small></span></div><div><b id="compatibility-title">Нет проверенного устройства</b><p id="compatibility-detail">Каталог поддерживаемых устройств пока пуст.</p></div></div>
+              <ul class="gate-list">
+                <li><span class="gate-mark pending">—</span><div><b>Точный порт устройства</b><small>Модель, codename, SoC и заводская прошивка</small></div><strong>ОЖИДАНИЕ</strong></li>
+                <li><span class="gate-mark pending">—</span><div><b>Цепочка загрузки</b><small>Подтверждённый unlock, AVB и восстановление</small></div><strong>ОЖИДАНИЕ</strong></li>
+                <li><span class="gate-mark pending">—</span><div><b>Подписанный образ</b><small>Подпись, контрольная сумма и происхождение</small></div><strong>ОЖИДАНИЕ</strong></li>
+                <li><span class="gate-mark pending">—</span><div><b>Нативный установщик</b><small>Проверенный адаптер для конкретного телефона</small></div><strong>ОЖИДАНИЕ</strong></li>
+              </ul>
+              <div class="inline-note">Заполненный профиль не означает совместимость. Нужна запись в проверенном каталоге устройств.</div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-apps" data-page-view="apps">
+        <div class="page-inner"><header class="section-header"><div class="overline">DAK / ECOSYSTEM</div><h1>Приложения</h1><p>Каталог и запуск приложений находятся в мобильной оболочке DAK ANTHEM. Здесь сохранён прямой переход к существующему каталогу.</p></header><div class="catalog-card"><div class="catalog-symbol">▦</div><div><small>DAK ANTHEM / APP CATALOGUE</small><h2>Каталог приложений</h2><p>Откройте установленную оболочку, чтобы просматривать доступные приложения и рабочие модули.</p></div><a class="card-action-link" href="../index.html">Открыть каталог <span>→</span></a></div></div>
+      </section>
+
+      <section class="page" id="page-games" data-page-view="games">
+        <div class="page-inner"><header class="section-header"><div class="overline">DAK / ENTERTAINMENT</div><h1>Игры</h1><p>Игровые проекты и игровые инструменты открываются через каталог мобильной оболочки. Лаунчер не показывает фиктивные установленные игры.</p></header><div class="catalog-card"><div class="catalog-symbol">⌘</div><div><small>DAK ANTHEM / GAME LIBRARY</small><h2>Игровая библиотека</h2><p>Перейдите в каталог системы для просмотра игровых модулей и совместимых запускателей.</p></div><a class="card-action-link" href="../index.html">Открыть библиотеку <span>→</span></a></div></div>
+      </section>
+
+      <section class="page" id="page-settings" data-page-view="settings">
+        <div class="page-inner"><header class="section-header"><div class="overline">LAUNCHER / PREFERENCES</div><h1>Настройки</h1><p>Визуальная система лаунчера фиксирована: плоский чёрный, белый и жёлтый. Размещение автоматически адаптируется под размер экрана.</p></header><div class="settings-grid">
+          <div class="setting-row"><div><b>Оформление</b><small>DAK Flat — Black / White / Yellow</small></div><span class="setting-value">АКТИВНО</span></div>
+          <div class="setting-row"><div><b>Адаптивная раскладка</b><small>Большой экран, планшет и телефон</small></div><span class="setting-value">АВТО</span></div>
+          <div class="setting-row"><div><b>Системный reduced motion</b><small>Уважает настройку уменьшения анимации ОС</small></div><span class="setting-value">ПОДДЕРЖИВАЕТСЯ</span></div>
+          <div class="setting-row"><div><b>Сетевые шрифты и изображения</b><small>В интерфейсе не используются внешние ресурсы</small></div><span class="setting-value">ОТКЛЮЧЕНО</span></div>
+        </div></div>
+      </section>
+
+      <section class="page" id="page-about" data-page-view="about">
+        <div class="page-inner"><header class="section-header"><div class="overline">DAK SYSTEMS / ABOUT</div><h1>О системе</h1><p>Один центр подготовки для двух разных платформ — без смешивания их аппаратных требований.</p></header><div class="about-grid">
+          <article><span>01</span><h2>DAK</h2><p>Настольная система для совместимого оборудования ПК.</p></article>
+          <article><span>02</span><h2>DAK ANTHEM</h2><p>Мобильная система с отдельными портами для точных моделей телефонов.</p></article>
+          <article><span>03</span><h2>Безопасность</h2><p>Пока не подключён проверенный установщик, запись разделов, разблокировка и прошивка недоступны.</p></article>
+        </div><div class="about-footer"><span>DAK LAUNCHER v1.0</span><span>BLACK / WHITE / YELLOW</span><span>LOCAL PREVIEW</span></div></div>
+      </section>
+
+      <section class="page" id="page-recovery" data-page-view="recovery">
+        <div class="page-inner">
+          <header class="section-header"><div class="overline">INSTALLATION / SAFETY</div><h1>Защита и восстановление</h1><p>Установка остаётся заблокированной, пока не проверены устройство, подписанный образ, резервная копия и путь возврата.</p></header>
+          <div class="two-column">
+            <div class="panel"><div class="panel-heading"><div><small>ПЕРЕД ЛЮБОЙ ЗАПИСЬЮ</small><h2>Контрольный список</h2></div><span class="panel-index">0 / 4</span></div>
+              <label class="check-row"><input type="checkbox" id="backup-check"><span><b>Проверенная резервная копия</b><small>Копия хранится вне целевого устройства и проверена.</small></span></label>
+              <label class="check-row"><input type="checkbox" id="recovery-check"><span><b>Пакет возврата к заводской системе</b><small>Точная прошивка и инструкция восстановления для этой модели.</small></span></label>
+              <label class="check-row"><input type="checkbox" id="power-check"><span><b>Питание и кабель</b><small>Достаточный заряд и надёжное подключение.</small></span></label>
+              <label class="check-row"><input type="checkbox" id="consent-check"><span><b>Осознанное согласие</b><small>Понимаю, что будущая разблокировка и установка могут удалить данные.</small></span></label>
+            </div>
+            <aside class="panel recovery-card"><div class="panel-heading"><div><small>ПУТЬ СПАСЕНИЯ</small><h2>Сначала откат</h2></div><span class="status-chip blocked">НЕ ГОТОВО</span></div><div class="recovery-symbol">↶</div><h3>Сохраняйте текущую систему восстановимой.</h3><p>Не разблокируйте загрузчик, не меняйте разделы и не прошивайте телефон из этого интерфейса. Путь восстановления должен быть испытан на точной модели.</p><div class="recovery-rule"><span>ОПЕРАЦИИ ЗАПИСИ</span><b>ОТКЛЮЧЕНЫ</b></div></aside>
+          </div>
+          <div class="panel final-panel"><div><small>INSTALLATION GATE</small><h2>Нативный установщик недоступен</h2><p id="final-gate-detail">Нет проверенного порта устройства, подписанного релиза и нативного адаптера.</p></div><button class="button button-disabled" id="install-button" type="button" disabled>Установить выбранную систему →</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>

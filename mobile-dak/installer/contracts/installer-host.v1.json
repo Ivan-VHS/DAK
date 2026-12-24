@@ -1,0 +1,33 @@
+{
+  "contract": "dak-anthem.installer-host.v1",
+  "version": 1,
+  "transport": "authenticated_local_bridge",
+  "hostApi": "window.DAKAnthemInstallerHost",
+  "readMethods": ["getStatus", "listDevices", "inspectDevice", "verifyRelease"],
+  "capabilities": {
+    "device.read": "Read-only device identity and firmware facts.",
+    "release.verify": "Verify a signed release manifest and image digest.",
+    "backup.verify": "Verify a separately stored backup and restore route.",
+    "install.stage": "Stage a signed image only for a matched device port.",
+    "install.write": "Destructive write capability; requires explicit per-operation consent.",
+    "install.rollback": "Restore the previous known-good state and verify it."
+  },
+  "mandatoryChecks": [
+    "exact_device_port_match",
+    "official_bootloader_unlock_path",
+    "signed_image_and_release_provenance",
+    "verified_user_data_backup",
+    "verified_restore_package",
+    "power_and_transport_stability",
+    "inactive_slot_write_when_supported",
+    "post_write_readback",
+    "rollback_verification"
+  ],
+  "rules": {
+    "unknown_capabilities_are_denied": true,
+    "device_identity_must_be_reread_before_write": true,
+    "browser_ui_cannot_claim_device_state_without_host_evidence": true,
+    "no_generic_fastboot_or_adb_shell": true,
+    "no_write_before_explicit_consent": true
+  }
+}

@@ -14,6 +14,12 @@ Open `http://<your-host>:8000/mobile-dak/`; HTTPS or localhost is required for s
 
 The generated catalogue contains 33 first-party Mora application entries, nine peer-repository workbenches, internal DAK projects (including Potreby and Entropy Relay) and DAK platform surfaces. It is a discovery and informational surface: browser JavaScript cannot call Android JNI libraries or launch host processes.
 
+## DAK Launcher
+
+Open `/mobile-dak/installer/` from a desktop or phone browser, or use the DAK Launcher shortcut on the mobile shell home screen. The flat DAK Launcher includes device identification, OS selection and a protection/recovery checklist. Its OS selector is a preview until the device-specific native boot manager is qualified.
+
+The device-port manifest intentionally starts empty. The launcher never unlocks a bootloader, partitions storage, flashes images or changes boot order. A device can be added only after its exact model/codename/SoC/firmware, signed image, boot chain, restore path and physical test evidence are verified. See `installer/README.md` and `installer/contracts/installer-host.v1.json`.
+
 ## Native Android companion
 
 The Android target is under `android/` and uses Jetpack Compose plus a shared native C11/C++20 Continuum library. Current peer integration boundaries:
