@@ -114,36 +114,6 @@
       "auto_build": false,
       "auto_execute": false,
       "overlay_path": "projects/ventusample"
-    },
-    {
-      "id": "potreby",
-      "repository": "Ivan-VHS/Potreby",
-      "url": "https://github.com/Ivan-VHS/Potreby.git",
-      "path": null,
-      "default_branch": "main",
-      "pinned_commit": "88aec0f57dc30820310c710f66f878192cff67e63d374a1972222c858fb310d0",
-      "object_format": "sha256",
-      "source_root": "02-Current-Source/v0.4.0",
-      "license": "NOASSERTION",
-      "license_status": "01-Product-Canon/LICENSE_STATUS.md",
-      "domain": "fighting-game",
-      "responsibility": "Upstream Potreby product canon, source history and assets; DAK owns the OS integration and launch policy.",
-      "integration_mode": [
-        "immutable upstream source reference",
-        "DAK-owned combat and HopeYouRise runtime integration",
-        "Illidia game catalogue registration and explicit process launch"
-      ],
-      "runtime_boundary": "unprivileged-user-space",
-      "build_system": "DAK root CMake / C17 and optional Qt 6 native host",
-      "depends_on": [
-        "reaper"
-      ],
-      "optional_dependencies": [],
-      "integration_status": "pinned-source-and-illidia-entry",
-      "auto_build": false,
-      "auto_execute": false,
-      "overlay_path": "projects/potreby",
-      "illidia_entry": "apps/potreby/illidia-entry.v1.json"
     }
   ],
   "shared_rules": [
@@ -156,10 +126,7 @@
     "Reaper policy and extensions remain user-space scoped; they do not gain kernel or administrator authority.",
     "Pytyliki and OPlague hardware inspection remains read-only; VentuSample processing remains offline by default.",
     "Kaskad remains an independent mathematics-first repository and is integrated through mathematical artifacts and its research shell, not as a DAK source submodule.",
-    "A pinned checkout or policy adapter is not proof of a running service, native backend parity, bootability or release readiness.",
-    "Potreby upstream uses Git SHA-256 object IDs; do not represent it as a gitlink in the SHA-1 DAK superproject. Keep an immutable source commit reference in federation/potreby-source.v1.json and apps/potreby/illidia-entry.v1.json.",
-    "DAK owns the Potreby runtime integration in projects/potreby; Illidia owns only the local catalogue, executable inspection and explicit user-space launch."
+    "A pinned checkout or policy adapter is not proof of a running service, native backend parity, bootability or release readiness."
   ],
-  "source_root": "ecosystem",
-  "source_reference_strategy": "immutable-source-pin-for-sha256-object-format"
+  "source_root": "ecosystem"
 }
