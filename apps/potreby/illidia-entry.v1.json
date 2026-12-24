@@ -12,7 +12,12 @@
     "source_path": "02-Current-Source/v0.4.0",
     "integration_contract": "03-DAK-Integration/POTREBY_DAK_INTEGRATION_V1.md",
     "license": "NOASSERTION",
-    "license_status": "01-Product-Canon/LICENSE_STATUS.md"
+    "license_status": "01-Product-Canon/LICENSE_STATUS.md",
+    "material_roots": [
+      "01-Product-Canon",
+      "02-Current-Source/v0.4.0",
+      "03-DAK-Integration"
+    ]
   },
   "dak_integration": {
     "project_path": "projects/potreby",
@@ -26,16 +31,45 @@
     "build_directory": "build/potreby",
     "target": "potreby_native",
     "commands": [
-      ["cmake", "-S", ".", "-B", "build/potreby", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=ON", "-DDAK_BUILD_NATIVE_MORA=OFF", "-DPOTREBY_BUILD_NATIVE=ON"],
-      ["cmake", "--build", "build/potreby", "--target", "potreby_native", "--parallel", "2"],
-      ["ctest", "--test-dir", "build/potreby", "--output-on-failure", "-R", "dak-potreby|dak-game-engine-core|potreby-native-smoke"]
+      [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "build/potreby",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=ON",
+        "-DDAK_BUILD_NATIVE_MORA=OFF",
+        "-DPOTREBY_BUILD_NATIVE=ON"
+      ],
+      [
+        "cmake",
+        "--build",
+        "build/potreby",
+        "--target",
+        "potreby_native",
+        "--parallel",
+        "2"
+      ],
+      [
+        "ctest",
+        "--test-dir",
+        "build/potreby",
+        "--output-on-failure",
+        "-R",
+        "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+      ]
     ],
     "executable_candidates": [
       "build/potreby/projects/potreby/potreby_native",
       "build/potreby/projects/potreby/Release/potreby_native.exe",
       "build/potreby/projects/potreby/potreby_native.exe"
     ],
-    "requirements": ["CMake 3.21+", "C17/C++17 compilers", "Qt 6.4 Widgets and Multimedia"]
+    "requirements": [
+      "CMake 3.21+",
+      "C17/C++17 compilers",
+      "Qt 6.4 Widgets and Multimedia"
+    ]
   },
   "arguments": [],
   "launch_backend": "auto",
