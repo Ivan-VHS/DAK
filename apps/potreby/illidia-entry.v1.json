@@ -47,7 +47,13 @@
         "--build",
         "build/potreby",
         "--target",
+        "dak_game_engine_tests",
+        "dak_potreby_combat_tests",
+        "dak_potreby_round_director_tests",
+        "dak_potreby_hyr_ai_tests",
+        "dak_potreby_hyr_engine_tests",
         "potreby_native",
+        "potreby-package",
         "--parallel",
         "2"
       ],
