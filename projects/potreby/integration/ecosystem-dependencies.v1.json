@@ -26,17 +26,21 @@
       "name": "Potreby",
       "commit": "c9a27176103b8393c08af201183fddcb0ea541f29115fecde2ce97db3940340b",
       "role": "canonical_content_snapshot",
-      "usage": "Roster, arena data, project canon and historical art source. DAK's validated v0.5.0 source snapshot remains the build input; do not overlay legacy project trees.",
+      "usage": "Roster, arena data, project canon and full-body source art. The first 15-fighter atlas is hash-verified and vendored into the DAK build tree; DAK's validated v0.5.0 content remains authoritative for the active roster.",
       "required": true,
       "build_input": "projects/potreby/source-package-v0.5.0.tar.xz.b64",
       "notes": [
-        "Portrait atlas is 64x64 presentation art, not a full-body animation atlas.",
-        "Six loose full-body sprites in the standalone archive each contain one pose; they are not frame-by-frame animation sets."
+        "atlases/roster-01-15.png is a 1280x864, 5x3 full-body atlas with one source pose per current roster fighter.",
+        "Its SHA-256 equals the existing DAK fighter-sprite-index.v1.json checksum c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657.",
+        "The separate 64x64 portrait atlas is not used as the game sprite atlas.",
+        "A second atlas for fighter IDs 16-30 is not present in this source revision; the current game roster is 1-15.",
+        "The full-body source poses do not replace frame-by-frame animation clips, hitboxes or move timing."
       ],
       "source_materials": [
+        "atlases/roster-01-15.png",
+        "Manifests/sprite-atlas-manifest.v1.json",
         "Manifests/fighter-art-index.json",
-        "assets/fighters/README.md",
-        "02-Current-Source/v0.4.0/assets/fighters/fighters_atlas.png"
+        "assets/fighters/README.md"
       ]
     },
     {
@@ -140,11 +144,13 @@
       "Kaskad",
       "Kungen"
     ],
-    "no_automatic_asset_import": true
+    "no_automatic_audio_import": true,
+    "hash_verified_source_art_required": true
   },
   "known_blockers": [
-    "DakAnimationBridge currently targets animation/render types and functions absent from the current public DAK headers; it is deliberately not linked until the API is reconciled.",
-    "The two full-body fighter atlas paths referenced by fighter-sprite-index.v1.json are not present in the DAK Potreby assets tree. The standalone Potreby 64x64 portrait atlas is not a valid substitute.",
-    "VentuSample-generated audio remains a CI artifact only until reviewed and explicitly added to the Potreby audio manifest/package."
+    "DakAnimationBridge targets animation/render types and functions absent from the current public DAK headers; it is deliberately not linked until the API is reconciled.",
+    "The imported first atlas contains one source pose per fighter, not move animation sequences, hitboxes or timing data.",
+    "A second atlas for fighter IDs 16-30 is absent from the source repository revision; those IDs are not part of the current 15-fighter roster.",
+    "VentuSample-generated audio remains a CI review artifact until it is listened to, approved and explicitly added to the Potreby audio manifest/package."
   ]
 }
