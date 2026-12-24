@@ -18,7 +18,9 @@ The native game therefore continues through the current `dak_potreby_hyr_engine`
 
 ## Artwork status
 
-The DAK fighter sprite index names two full-body atlases which are not present in the current DAK Potreby asset tree. The separate Potreby repository's 64×64 atlas is portrait-only; loose full-body art files are single-pose images, not animation sequences. They cannot safely replace the expected full-body frame atlases. No final animation art is claimed by this integration.
+The first 15-fighter full-body atlas from Potreby is now vendored at `assets/fighters/fighter-sprite-atlas-1.png`. Its 1280×864 PNG checksum matches the DAK sprite index exactly; the current index and asset manifest now describe the 15-fighter roster and mark those source poses ready. The package target verifies the hash and includes the atlas plus index.
+
+This is one source pose per fighter, not a sequence of animation frames or authored hitbox/timing data. The 64×64 atlas elsewhere in Potreby is portrait artwork and is not used as a fight sprite. The separate second atlas for fighter IDs 16–30 is unavailable and not part of the current 15-fighter roster.
 
 ## Native build
 
