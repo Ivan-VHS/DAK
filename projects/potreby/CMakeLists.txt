@@ -191,6 +191,8 @@ add_custom_target(potreby-package
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
         -DMARTIAL_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/martial-arts-motion.v1.json
         -DMARTIAL_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/martial-arts-motion.v1.schema.json
+        -DVISUAL_IDENTITY=${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-visual-identity.v1.json
+        -DVISUAL_IDENTITY_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/fighter-visual-identity.v1.schema.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
         -DHYR_ADAPTER_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json
@@ -210,7 +212,8 @@ install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
     assets/audio/voice-bank.v1.json data/martial-arts-motion.v1.json
-    schemas/martial-arts-motion.v1.schema.json
+    schemas/martial-arts-motion.v1.schema.json data/fighter-visual-identity.v1.json
+    schemas/fighter-visual-identity.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
