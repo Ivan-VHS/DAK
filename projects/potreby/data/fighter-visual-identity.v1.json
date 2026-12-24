@@ -1,0 +1,306 @@
+{
+  "schema": "potreby.fighter-visual-identity.v1",
+  "version": 1,
+  "roster_source": "projects/potreby/data/fighters.v1.json",
+  "art_index_source": "projects/potreby/data/fighter-art-index.v1.json",
+  "policy": {
+    "canonical_roster_only": true,
+    "identity_preservation": "Treat the listed silhouette, face/hair, costume and signature markers as identity locks. Animation poses, camera angle, lighting and damage states may change; defining markers must remain readable.",
+    "style_separation": "Every fighter must remain recognisable in silhouette and palette at gameplay scale. Never merge Shadow with Skech, Vera with Leya, Mora with Nika, or Kurt with Marta.",
+    "asset_status": "visual direction and identity lock only; not production sprite frame data",
+    "rejected_substitutions": "Do not replace any canon fighter with a newly invented generic martial-arts character or an unassigned concept-atlas character."
+  },
+  "fighters": [
+    {
+      "id": "ivan",
+      "fighter_id": 1,
+      "accent_argb": "FFE6B84A",
+      "signature": "BLUE-WHITE GI · RED GLOVES · CAP",
+      "silhouette": "Stocky athletic boxer build; compact shoulders, balanced stance.",
+      "head": "Light-skinned adult man with stern expression and dark cap.",
+      "costume": "Blue-and-white martial outfit, bright red boxing gloves, pale belt and trainers.",
+      "lock": [
+        "dark cap",
+        "red gloves",
+        "blue-white outfit"
+      ],
+      "avoid": [
+        "do not replace red gloves with bare fists",
+        "do not remove the cap",
+        "do not change the blue-white costume palette"
+      ]
+    },
+    {
+      "id": "mora",
+      "fighter_id": 2,
+      "accent_argb": "FF8D77D9",
+      "signature": "CURLY HAIR · CROWN CAP · YELLOW-BLACK",
+      "silhouette": "Agile medium-height fighter with loose curls and springy leg stance.",
+      "head": "Young woman with dark curly hair and a cap carrying a small crown mark.",
+      "costume": "Yellow-and-black cropped combat jacket and dark trousers with bright trim.",
+      "lock": [
+        "dark curly hair",
+        "crown-marked cap",
+        "yellow-black outfit"
+      ],
+      "avoid": [
+        "do not straighten or recolor the curls",
+        "do not remove the crown detail",
+        "do not replace the yellow-black palette"
+      ]
+    },
+    {
+      "id": "kurt",
+      "fighter_id": 3,
+      "accent_argb": "FFCA8454",
+      "signature": "CURLS · ROUND GLASSES · DARK VEST",
+      "silhouette": "Lean technical fighter; slightly forward head posture and neat hand guard.",
+      "head": "Young man with curly brown hair and unmistakable round glasses.",
+      "costume": "Layered dark vest over a light shirt, tie detail and practical dark trousers.",
+      "lock": [
+        "curly brown hair",
+        "round glasses",
+        "vest-and-shirt look"
+      ],
+      "avoid": [
+        "do not remove the glasses",
+        "do not turn Kurt into a generic bare-chested fighter",
+        "do not change the curly hairstyle"
+      ]
+    },
+    {
+      "id": "vita",
+      "fighter_id": 4,
+      "accent_argb": "FF4C8ED8",
+      "signature": "ELECTRIC BLUE HAIR · BLUE COMBAT SUIT",
+      "silhouette": "Light athletic build with sharp upright posture and quick pivots.",
+      "head": "Woman with vivid blue hair, tied back or swept into a practical combat style.",
+      "costume": "Blue/teal martial outfit with clean white or cyan highlights.",
+      "lock": [
+        "vivid blue hair",
+        "blue-teal costume",
+        "light agile silhouette"
+      ],
+      "avoid": [
+        "do not change hair to black or brown",
+        "do not redesign as an armoured robot",
+        "do not replace the cool blue palette"
+      ]
+    },
+    {
+      "id": "r01",
+      "fighter_id": 5,
+      "accent_argb": "FF9AA8B0",
+      "signature": "BOX-SHAPED MECH · AMBER VISOR · STEEL",
+      "silhouette": "Compact boxy robot torso with thick mechanical limbs and squared shoulders.",
+      "head": "Rectangular mechanical head with a bright amber/yellow visor display and R-01 marking.",
+      "costume": "Silver-grey plating, dark joints, industrial seams and restrained yellow hazard accents.",
+      "lock": [
+        "rectangular head",
+        "amber visor",
+        "R-01 identifier",
+        "silver-grey chassis"
+      ],
+      "avoid": [
+        "do not give R-01 a human face",
+        "do not round the silhouette into a humanoid superhero",
+        "do not remove the amber visor"
+      ]
+    },
+    {
+      "id": "blop",
+      "fighter_id": 6,
+      "accent_argb": "FFD29A38",
+      "signature": "BROAD BEARD · MASSIVE BUILD · GOLD/YELLOW",
+      "silhouette": "Broad-shouldered heavyweight with a muscular, grounded stance.",
+      "head": "Dark-skinned man with dense dark beard and strong, expressive grin.",
+      "costume": "Yellow/gold athletic wraps or shorts with simple heavyweight accessories.",
+      "lock": [
+        "dark skin",
+        "full beard",
+        "heavy muscular build",
+        "yellow-gold accents"
+      ],
+      "avoid": [
+        "do not slim the body into an agile striker",
+        "do not remove the beard",
+        "do not swap the yellow-gold palette"
+      ]
+    },
+    {
+      "id": "shadow",
+      "fighter_id": 7,
+      "accent_argb": "FF6F5A8E",
+      "signature": "VIOLET HOOD · GLOWING EYES · SHADOW",
+      "silhouette": "Narrow concealed figure with a low, forward-leaning ambush stance.",
+      "head": "Face hidden in a deep violet hood; only the eye glow is prominent.",
+      "costume": "Dark layered ninja-like clothing with violet/purple scarf and restrained trim.",
+      "lock": [
+        "deep violet hood",
+        "glowing eyes",
+        "mostly concealed face",
+        "low silhouette"
+      ],
+      "avoid": [
+        "do not reveal a full human face",
+        "do not remove the violet hood",
+        "do not add bright unrelated armour"
+      ]
+    },
+    {
+      "id": "skech",
+      "fighter_id": 8,
+      "accent_argb": "FF64738D",
+      "signature": "OVERSIZED DARK CLOAK · PALE TRIM · DEEP HOOD",
+      "silhouette": "Large, broad, cloak-dominant body; visually heavier than Shadow.",
+      "head": "Hooded/masked face with pale white highlights around the hood and shoulder line.",
+      "costume": "Oversized dark cloak with layered folds, white/grey seam highlights and heavy fabric.",
+      "lock": [
+        "large cloaked silhouette",
+        "deep hood",
+        "white/grey highlights",
+        "heavier than Shadow"
+      ],
+      "avoid": [
+        "do not make Skech a slim ninja",
+        "do not copy Shadow's violet hood identity",
+        "do not remove the cloak"
+      ]
+    },
+    {
+      "id": "vera",
+      "fighter_id": 9,
+      "accent_argb": "FFC18A68",
+      "signature": "LONG BROWN HAIR · GOLD HOOP · DARK LOOK",
+      "silhouette": "Elegant upright counter fighter with a clean, precise stance.",
+      "head": "Woman with long brown hair and a clearly visible gold hoop earring.",
+      "costume": "Dark, stylish fitted combat clothing with restrained warm/gold accents.",
+      "lock": [
+        "long brown hair",
+        "gold hoop earring",
+        "elegant precise silhouette"
+      ],
+      "avoid": [
+        "do not cut hair short",
+        "do not remove the hoop earring",
+        "do not make Vera's look bulky or armoured"
+      ]
+    },
+    {
+      "id": "leya",
+      "fighter_id": 10,
+      "accent_argb": "FFB18A62",
+      "signature": "BROWN PONYTAIL · EARTH TONES · QUICK FOOTWORK",
+      "silhouette": "Lean, agile rushdown fighter with a forward-ready stance and mobile legs.",
+      "head": "Woman with brown hair tied back in a practical ponytail.",
+      "costume": "Earth-tone athletic combat outfit with warm brown and muted amber accents.",
+      "lock": [
+        "brown ponytail",
+        "lean athletic silhouette",
+        "earth-tone palette"
+      ],
+      "avoid": [
+        "do not turn the ponytail into loose long hair",
+        "do not change the warm earthy palette",
+        "do not confuse Leya with Vera"
+      ]
+    },
+    {
+      "id": "marta",
+      "fighter_id": 11,
+      "accent_argb": "FFCC4F4F",
+      "signature": "RED HAIR · GLASSES · RED-BLACK",
+      "silhouette": "Compact tactical fighter with a measured, zone-control posture.",
+      "head": "Woman with distinct red hair and visible glasses.",
+      "costume": "Red-and-black combat layers with practical details and restrained dark panels.",
+      "lock": [
+        "red hair",
+        "glasses",
+        "red-black costume"
+      ],
+      "avoid": [
+        "do not remove glasses",
+        "do not change red hair to brown",
+        "do not copy Kurt's male vest styling"
+      ]
+    },
+    {
+      "id": "nika",
+      "fighter_id": 12,
+      "accent_argb": "FF836B9B",
+      "signature": "DARK HAIR · VIOLET ACCENTS · SLEEK",
+      "silhouette": "Light evasive fighter with a narrow profile and angled stance.",
+      "head": "Woman with dark hair, distinct from Mora's curls and Leya's ponytail.",
+      "costume": "Sleek dark combat outfit with violet/plum accents and subtle jewellery detail.",
+      "lock": [
+        "dark hair",
+        "violet/plum accents",
+        "sleek evasive silhouette"
+      ],
+      "avoid": [
+        "do not give Nika Mora's curly hair or crown cap",
+        "do not use Leya's ponytail silhouette",
+        "do not remove violet accents"
+      ]
+    },
+    {
+      "id": "boris",
+      "fighter_id": 13,
+      "accent_argb": "FF9F9486",
+      "signature": "STOCKY BUILD · WHITE TOP · HEAVY FRAME",
+      "silhouette": "Stocky, grounded heavyweight with broad torso and thick legs.",
+      "head": "Adult man with close-cropped or shaved hair and a firm, blunt expression.",
+      "costume": "White/light training top with muted grey and yellow/amber accents.",
+      "lock": [
+        "stocky physique",
+        "light/white upper garment",
+        "heavy grounded stance"
+      ],
+      "avoid": [
+        "do not slim Boris into a speed character",
+        "do not replace the light top with Max's fur coat",
+        "do not add robot armour"
+      ]
+    },
+    {
+      "id": "max",
+      "fighter_id": 14,
+      "accent_argb": "FFD65B9C",
+      "signature": "SUNGLASSES · FUR COLLAR · SHOWMAN COAT",
+      "silhouette": "Showy upright brawler with exaggerated collar/shoulder silhouette.",
+      "head": "Man wearing dark sunglasses; face partly framed by the high collar.",
+      "costume": "Distinctive coat with a large pink/magenta fur collar and showman styling.",
+      "lock": [
+        "dark sunglasses",
+        "large fur collar",
+        "pink/magenta accent",
+        "showman silhouette"
+      ],
+      "avoid": [
+        "do not remove sunglasses",
+        "do not remove or shrink the fur collar",
+        "do not turn Max into a plain sports boxer"
+      ]
+    },
+    {
+      "id": "shcherbaty",
+      "fighter_id": 15,
+      "accent_argb": "FFBC6A3A",
+      "signature": "PATCHED HOOD · STITCHING · CROOKED GRIN",
+      "silhouette": "Irregular hooded figure with asymmetrical, patched layers.",
+      "head": "Hooded man with a sly grin and visible tooth/amber detail.",
+      "costume": "Dark stitched hoodie with patchwork seams, worn fabric and warm amber/orange accents.",
+      "lock": [
+        "hooded head",
+        "visible stitching",
+        "crooked grin",
+        "amber tooth/detail"
+      ],
+      "avoid": [
+        "do not turn Shcherbaty into a clean masked ninja",
+        "do not remove visible stitching",
+        "do not replace the warm amber marker"
+      ]
+    }
+  ]
+}
