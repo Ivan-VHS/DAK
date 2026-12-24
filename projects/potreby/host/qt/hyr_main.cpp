@@ -119,8 +119,13 @@ public:
 
     void advance_for_test(uint64_t elapsed_ns)
     {
+        const FrontendScreen previous = screen_;
+        screen_ = FrontendScreen::Match;
         advance_elapsed(elapsed_ns);
+        screen_ = previous;
     }
+
+    bool start_fullscreen() const noexcept { return full_screen_; }
 
 protected:
     void paintEvent(QPaintEvent *) override
@@ -176,7 +181,11 @@ protected:
             if (key == Qt::Key_Escape || key == Qt::Key_Backspace) screen_ = settings_return_screen_;
             else if (key == Qt::Key_Left) { if (settings_category_ > 0) --settings_category_; settings_focus_ = 0; }
             else if (key == Qt::Key_Right) { settings_category_ = (settings_category_ + 1) % 5; settings_focus_ = 0; }
-            else if (key == Qt::Key_Up || key == Qt::Key_Down) settings_focus_ = settings_focus_ == 0 ? 1 : 0;
+            else if (key == Qt::Key_Up || key == Qt::Key_Down) {
+                const int count = settings_category_ == 2 ? 3 :
+                    ((settings_category_ == 0 || settings_category_ == 3) ? 2 : 1);
+                settings_focus_ = (settings_focus_ + (key == Qt::Key_Down ? 1 : count - 1)) % count;
+            }
             else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_D) adjust_setting(1);
             else if (key == Qt::Key_A) adjust_setting(-1);
             break;
@@ -248,12 +257,14 @@ protected:
                 activate_main_menu_item();
             }
         } else if (screen_ == FrontendScreen::CharacterSelect) {
-            const int left = width() / 3 + 40, top = 142;
-            const int grid_width = width() - left - 36;
-            const int card_width = (grid_width - 4 * 8) / 5;
+            const int detail_width = qBound(235, width() / 4, 310);
+            const int left = 34 + detail_width + 22, top = 142, gap = 9;
+            const int grid_width = width() - left - 34;
+            const int card_width = (grid_width - 4 * gap) / 5;
+            const int card_height = qBound(104, (height() - 252) / 3, 134);
             if (point.x() >= left && point.y() >= top) {
-                const int column = (point.x() - left) / (card_width + 8);
-                const int row = (point.y() - top) / 112;
+                const int column = (point.x() - left) / (card_width + gap);
+                const int row = (point.y() - top) / (card_height + gap);
                 const int index = row * 5 + column;
                 if (column >= 0 && column < 5 && row >= 0 && row < 3 &&
                     index < static_cast<int>(potreby_fighter_roster_count())) {
@@ -327,7 +338,8 @@ private:
         replay_files_ = directory.entryInfoList(
             QStringList() << QStringLiteral("*.rpl"), QDir::Files, QDir::Time);
         if (replay_files_.isEmpty()) selected_replay_ = 0;
-        else selected_replay_ = qBound(0, selected_replay_, replay_files_.size() - 1);
+        else selected_replay_ = qBound(0, selected_replay_,
+            static_cast<int>(replay_files_.size()) - 1);
     }
 
     void show_notice(const QString &message)
@@ -580,7 +592,7 @@ private:
         const QString first_id = QString::fromLatin1(replay_.fighter_ids[0]);
         const QString second_id = QString::fromLatin1(replay_.fighter_ids[1]);
         const QString file_name = QDateTime::currentDateTime().toString(
-            QStringLiteral("yyyyMMdd-HHmmss")) + QStringLiteral("_") +
+            QStringLiteral("yyyyMMdd-HHmmss-zzz")) + QStringLiteral("_") +
             first_id + QStringLiteral("_vs_") + second_id + QStringLiteral(".rpl");
         QSaveFile file(directory.filePath(file_name));
         if (!file.open(QIODevice::WriteOnly) ||
@@ -853,7 +865,8 @@ private:
     void paint_background(QPainter &painter, const QString &section)
     {
         painter.fillRect(rect(), QColor(QStringLiteral("#0C0C0A")));
-        painter.setPen(QPen(QColor(QStringLiteral("#1A1A16")), 1.0));
+        painter.setPen(QPen(QColor(high_contrast_ ? QStringLiteral("#39392F")
+                                                    : QStringLiteral("#1A1A16")), 1.0));
         for (int y = 30; y < height(); y += 34) painter.drawLine(0, y, width(), y);
         for (int x = 48; x < width(); x += 224) painter.drawLine(x, 0, x, height());
         painter.fillRect(QRect(0, 0, width(), 5), QColor(QStringLiteral("#F2E52E")));
@@ -1178,11 +1191,9 @@ private:
         QStringList descriptions;
         switch (settings_category_) {
         case 0:
-            labels << QStringLiteral("WINDOW MODE") << QStringLiteral("FULLSCREEN");
-            values << (full_screen_ ? QStringLiteral("FULLSCREEN") : QStringLiteral("WINDOWED"))
-                   << QStringLiteral("F11 / MENU TOGGLE");
-            descriptions << QStringLiteral("Switch between windowed and fullscreen presentation.")
-                        << QStringLiteral("Fullscreen can also be toggled with F11 during a match.");
+            labels << QStringLiteral("WINDOW MODE");
+            values << (full_screen_ ? QStringLiteral("FULLSCREEN") : QStringLiteral("WINDOWED"));
+            descriptions << QStringLiteral("Toggle between windowed and fullscreen presentation.");
             break;
         case 1:
             labels << QStringLiteral("FIGHTER VOICE VOLUME");
@@ -1193,12 +1204,12 @@ private:
             labels << QStringLiteral("PLAYER ONE")
                    << QStringLiteral("PLAYER TWO")
                    << QStringLiteral("GAME MENU");
-            values << QStringLiteral("A / D  MOVE     F / G / H  ATTACK     S  GUARD")
-                   << QStringLiteral("LEFT / RIGHT  MOVE     J / K / L  ATTACK     DOWN  GUARD")
-                   << QStringLiteral("ARROWS  NAVIGATE     ENTER  CONFIRM     ESC  BACK");
-            descriptions << QStringLiteral("The current host input map is fixed; remapping is not exposed yet.")
+            values << QStringLiteral("SPACE  TAP ATTACK     HOLD  GUARD")
+                   << QStringLiteral("ARROWS  MOVE     J / K / L  ATTACK     DOWN  GUARD")
+                   << QStringLiteral("ARROWS  NAVIGATE     ENTER  CONFIRM     P / ESC  PAUSE");
+            descriptions << QStringLiteral("The current host exposes tap-attack and hold-guard input.")
                         << QStringLiteral("Local-versus controls are shared on the same keyboard.")
-                        << QStringLiteral("Pause a fight with P or Escape.");
+                        << QStringLiteral("The keyboard map is fixed; remapping is not exposed yet.");
             break;
         case 3:
             labels << QStringLiteral("CPU FIGHTING STYLE") << QStringLiteral("ROUND TIMER");
@@ -1214,7 +1225,8 @@ private:
         }
 
         const int row_top = 242;
-        const int row_height = qMin(112, (panel.height() - 108) / qMax(1, labels.size()));
+        const int row_height = qMin(112, (panel.height() - 108) /
+            qMax(1, static_cast<int>(labels.size())));
         for (int index = 0; index < labels.size(); ++index) {
             const int y = row_top + index * row_height;
             const QRect row(64, y, panel.width() - 56, row_height - 10);
@@ -1921,7 +1933,7 @@ int main(int argc, char *argv[])
     }
 
     game.resize(1360, 850);
-    if (game.isVisible()) game.show();
+    if (game.start_fullscreen()) game.showFullScreen();
     else game.show();
     game.setFocus();
     return application.exec();
