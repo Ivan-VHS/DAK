@@ -13,11 +13,6 @@ file(MAKE_DIRECTORY "${STAGING_DIR}/lib" "${STAGING_DIR}/metadata" "${STAGING_DI
 file(COPY "${LIBRARY}" "${HYR_ENGINE_LIBRARY}" DESTINATION "${STAGING_DIR}/lib")
 file(COPY "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROSTER}" "${ROUND_PROFILE}" "${ROUND_PROFILE_SCHEMA}" "${HYR_ADAPTER_PROFILE}" "${HYR_ADAPTER_SCHEMA}" DESTINATION "${STAGING_DIR}/metadata")
 file(COPY "${HYR_LICENSE}" "${HYR_PROVENANCE}" DESTINATION "${STAGING_DIR}/metadata/third_party/hope_you_rise")
-
-get_filename_component(POTREBY_ROOT "${APP_MANIFEST}" DIRECTORY)
-get_filename_component(POTREBY_ROOT "${POTREBY_ROOT}" DIRECTORY)
-file(COPY "${POTREBY_ROOT}/assets/fighters/" DESTINATION "${STAGING_DIR}/assets/fighters")
-file(COPY "${POTREBY_ROOT}/data/arsenal.v1.json" DESTINATION "${STAGING_DIR}/metadata")
 set(package_file "${OUTPUT_DIR}/Potreby-v1.pak")
 execute_process(
     COMMAND "${CMAKE_COMMAND}" -E tar cf "${package_file}" --format=zip .

@@ -1,40 +1,86 @@
-# Potreby — файтинг DAK
+# Potreby — deterministic fighting game for DAK
 
-Potreby собирает два игровых host под одним продуктом.
+Potreby is an offline fighting game for DAK. The current combat module has a **13-fighter selectable roster** and two simultaneous match slots. Canonical source location: `projects/potreby/`.
 
-## Игровой режим в Mora
+## Implemented
 
-Запуск из окна Mora открывает `preview/playable-arena.html`:
-- 15 выбираемых бойцов с 15 индивидуальными SVG-анимационными атласами;
-- 40 общих техник с индивидуальными mastery;
-- CPU и локальный режим на двух игроков;
-- девять арен, hitboxes/hurtboxes, раунды, специальные приёмы, meter, pause/restart;
-- клавиатурное и сенсорное управление, офлайн-кэширование PWA.
+- C17 fixed-step 60 Hz combat runtime linked to the DAK Game Engine.
+- Bounded input buffer, deterministic state transitions, hit/hurt/push geometry, hit/block handling and round adjudication.
+- Seeded PCG32 random stream included in the deterministic state digest.
+- Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only.
+- Caller-owned `.rpl` recording and playback with ordered input events, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
+- Reaper input/replay policies and strict fighter, asset and host manifests.
+- CMake install rules and a `.pak` package target with SHA-256 output.
+- Deterministic procedural round director v1 with seeded selection, bounded phrases, authored action categories, contextual weights, anti-repeat history and AI-only playback into the existing input queue.
 
-Запуск из корня репозитория:
+The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
+
+## Offline Reaper policy
+
+`policy/offline_profile.rpr` and `policy/offline_profile_tests.rpr` verify the offline game profile: Arcade, Local Versus, Training and Replay; exactly two fighter slots; fixed 60 Hz simulation; no remote participants or network dependency. Reaper remains the admission and policy-validation layer; the C17 combat runtime is the sole authority for simulation and hit confirmation.
+
+The workflow checks both files in Reaper's static checker and runs the policy tests in both the interpreter and VM. See `docs/OFFLINE_RPR_CONTRACT_V1.md`.
+
+## Build and test
 
 ```sh
-python3 -m http.server 8000
+cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package --parallel
+ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director"
 ```
 
-Откройте `http://localhost:8000/apps/potreby/preview/playable-arena.html` или запустите Potreby через Mora.
+Reaper policy checks and runtime parity:
 
-## Нативная тактическая кампания
+```sh
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy.rpr
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/combat_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/combat_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy.rpr
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_director_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr
+```
 
-Источник: `projects/potreby/unpacked-source-v0.5.0/`. Здесь 15 выбираемых бойцов, 15 архивных концептов, 22 арены, Arcade Story, локальный Versus, Training и Gallery.
+## Roster and visual assets
 
-Сборка и тесты описаны в `projects/potreby/unpacked-source-v0.5.0/README.md`.
+The active canonical roster is Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max and Shcherbaty. `POTREBY_ROSTER_COUNT` is 13; `POTREBY_FIGHTER_COUNT` remains 2 because one match contains two fighters.
 
-## Политика офлайн-режимов Reaper
+The asset manifest declares the 13 logical sprite keys, 2–4 px atlas-padding, feet-center pivot and 16–32-color palette constraints. The retained fighter references are preview material only; production sprite atlases and animation frames are not yet bundled. Collision proxies are transparent and must never be presented as character artwork. Flat rectangles, primitive stand-ins and placeholder bodies are not acceptable production assets.
 
-`policy/offline_profile.rpr` и `policy/offline_profile_tests.rpr` проверяют профиль локальной игры: Arcade, Local Versus, Training и Replay; ровно два боевых слота; 60 Гц; без удалённых участников и сетевой зависимости. Reaper остаётся слоем допуска и проверки, а C17 — единственным авторитетом симуляции. Подробности: `docs/OFFLINE_RPR_CONTRACT_V1.md`.
+Potreby does not include audio playback, voice profiles or Qt Multimedia dependencies. Audio production remains isolated in VentuSample.
 
-## Содержимое проекта
+## Replay contract
 
-- `projects/potreby/data/fighters.v1.json` — основной ростер и move data.
-- `projects/potreby/data/arsenal.v1.json` — 40 техник.
-- `projects/potreby/assets/fighters/` — 15 SVG-анимационных атласов.
-- `projects/potreby/data/final-ray-zone.v1.json` и `arena-campaign.v1.json` — расширение нативной кампании.
-- `potreby-sw.js` — офлайн-кэш игрового интерфейса.
+The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after each accepted input sample, `potreby_replay_record_step()` after each successful host step (including hitstop), and `potreby_replay_record_round_transition()` after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
 
-Аудиомодулей и сетевого PvP в этой интеграции нет. Браузерный, нативный и Reaper/C17 combat loops пока не используют общий authoritative simulation; эта граница задокументирована в `projects/potreby/docs/status.md`.
+The procedural director exposes a stable plan digest, but the `.rpl` v1 event format has not yet been extended with director-decision events. Hosts must not describe those events as recorded until that format extension is implemented.
+
+## Native HopeYouRise host
+
+Potreby uses HopeYouRise as a native C17 game-engine stack: fixed-step clock, generation-checked entity world, Q16.16 transforms, layer-masked AABB broad phase, canonical world hash, software renderer, sprite-atlas renderer and deterministic animation clip/event player.
+
+The separate `dak_potreby_hyr_engine` library synchronizes the two authoritative fighters into a HYR world for presentation and diagnostics. Potreby remains the sole owner of combat simulation and hit confirmation; HYR AABB pairs never confirm hits or apply damage.
+
+The Qt 6 host uses Widgets only, advances the combat runtime through the HYR tick budget and displays the stage in a native window. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
+
+The active native roster contains 13 retained fighters and starts its default match with Kurt and Vita. The two retired fighter definitions, dedicated SVG resources and special rendering path have been removed. Production-quality animation sheets for the retained roster are not yet bundled; concept strips are preview material only and are not treated as runtime art.
+
+To build the native host, install a C++17 compiler and Qt 6 Widgets development modules (for example `qt6-base-dev` on Ubuntu 24.04), then run from the DAK repository root:
+
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```
+
+## Remaining release gates
+
+- Production sprite art for all 13 retained fighters, authored frame data, atlas packing, LUT palettes and visual regression.
+- Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
+- Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
+- Actual DAK shell registrar and playable window host consuming the app manifest.
+- Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
+- Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
+- Controller hotplug, resolution/focus transitions and package update/rollback integration tests.
+- Matchup and frame-data review of provisional v1 values.

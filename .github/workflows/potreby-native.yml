@@ -2,7 +2,7 @@ name: Potreby Native
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "fix/**"]
     paths:
       - "CMakeLists.txt"
       - "projects/potreby/**"

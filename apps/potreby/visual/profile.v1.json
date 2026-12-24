@@ -74,19 +74,6 @@
     "export_guide": true,
     "exception_register": true
   },
-  "nonhuman_visual_guards": {
-    "no_head": true,
-    "no_face": true,
-    "no_eyes_nose_mouth_layout": true,
-    "no_limbs": true,
-    "no_torso": true,
-    "no_bilateral_human_silhouette": true,
-    "no_skin_or_hair": true,
-    "no_human_clothing_or_accessories": true,
-    "no_photographic_assets": true,
-    "no_real_person_likeness": true,
-    "callsign_only_on_screenshots": true
-  },
   "screenshot_policy": {
     "display_callsigns_only": true,
     "show_internal_roster_names": false,
