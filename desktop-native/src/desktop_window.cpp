@@ -44,10 +44,10 @@ QString cardStyle()
 {
     const MoraPalette &p = moraPalette();
     return QStringLiteral(
-        "QFrame#appCard { background:#141414; border:1px solid #3B3B3A; border-radius:16px; }"
+        "QFrame#appCard { background:#141414; border:1px solid #4A4A4A; border-radius:16px; }"
         "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
         "QLabel#appName { color:#FFFFFF; font-size:16px; font-weight:700; }"
-        "QLabel#appState { color:#F5EED6; font-size:10px; font-weight:600; }"
+        "QLabel#appState { color:#D4D4D4; font-size:10px; font-weight:600; }"
         "QLabel#appDescription { color:#D4D4D4; font-size:11px; }"
         "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:9px; min-height:36px; padding:7px 14px; font-weight:700; }"
         "QPushButton#launchButton:hover { background:#E09F00; }"
@@ -60,34 +60,34 @@ QString desktopStyle()
     return QStringLiteral(R"(
         QDialog, QMainWindow, QWidget#desktopRoot {
             background: #050505;
-            color: #F7F7F5;
+            color: #FFFFFF;
             font-family: "Segoe UI", "Noto Sans", sans-serif;
             font-size: 10pt;
         }
         QFrame#topSystemBar, QFrame#appRail, QFrame#orbitRail,
         QFrame#heroCard, QFrame#recentCard, QFrame#orbitCard,
         QFrame#dockBar {
-            background: #111111;
-            border: 1px solid #303030;
+            background: #141414;
+            border: 1px solid #4A4A4A;
             border-radius: 16px;
         }
         QFrame#topSystemBar { border-radius: 14px; }
-        QFrame#heroCard { background: #17170F; border-color: #48400C; }
-        QFrame#dockBar { background: rgba(17,17,17,238); border-radius: 18px; }
+        QFrame#heroCard { background: #1F1F1F; border-color: #4A4A4A; }
+        QFrame#dockBar { background: rgba(20,20,20,246); border-radius: 18px; }
         QLabel#brandMark { color: #FFE600; font-size: 16pt; font-weight: 900; }
         QLabel#brandName { color: #FFFFFF; font-size: 10pt; font-weight: 800; letter-spacing: 2px; }
         QLabel#eyebrow { color: #FFE600; font-size: 8pt; font-weight: 800; letter-spacing: 1.5px; }
-        QLabel#mutedText { color: #A8A8A8; }
-        QLabel#cardTitle { color: #F7F7F5; font-size: 11pt; font-weight: 800; }
+        QLabel#mutedText { color: #B5B5B5; }
+        QLabel#cardTitle { color: #FFFFFF; font-size: 11pt; font-weight: 800; }
         QLabel#heroTitle { color: #FFFFFF; font-size: 25pt; font-weight: 800; }
         QLabel#heroCopy { color: #D4D4D4; font-size: 10pt; }
         QLabel#statusText { color: #FFE600; font-size: 9pt; font-weight: 700; }
         QLabel#clockLabel { color: #FFFFFF; font-size: 10pt; font-weight: 800; }
-        QLabel#continuumStatus { color: #A8A8A8; font-size: 8pt; }
+        QLabel#continuumStatus { color: #B5B5B5; font-size: 8pt; }
         QLineEdit, QComboBox {
-            background: #151515;
-            color: #F7F7F5;
-            border: 1px solid #3B3B3B;
+            background: #141414;
+            color: #FFFFFF;
+            border: 1px solid #4A4A4A;
             border-radius: 11px;
             padding: 9px 11px;
             min-height: 22px;
@@ -96,28 +96,28 @@ QString desktopStyle()
         }
         QLineEdit:focus, QComboBox:focus { border: 1px solid #FFE600; }
         QPushButton {
-            background: #1B1B1B;
-            color: #F7F7F5;
-            border: 1px solid #383838;
+            background: #1F1F1F;
+            color: #FFFFFF;
+            border: 1px solid #4A4A4A;
             border-radius: 11px;
             padding: 9px 13px;
             min-height: 34px;
             font-weight: 700;
         }
-        QPushButton:hover { background: #252525; border-color: #BBA900; }
-        QPushButton:pressed { background: #34300D; }
+        QPushButton:hover { background: #2E2E2E; border-color: #FFE600; }
+        QPushButton:pressed { background: #3B3B3A; }
         QPushButton#startButton, QPushButton#primaryButton {
             background: #FFE600;
             color: #090909;
             border: 1px solid #FFE600;
         }
         QPushButton#startButton:hover, QPushButton#primaryButton:hover {
-            background: #E8D000;
-            border-color: #E8D000;
+            background: #E09F00;
+            border-color: #E09F00;
         }
         QPushButton#shortcutTile {
-            background: #151515;
-            border: 1px solid #303030;
+            background: #141414;
+            border: 1px solid #4A4A4A;
             border-radius: 13px;
             min-height: 66px;
             padding: 8px 4px;
@@ -131,13 +131,13 @@ QString desktopStyle()
             padding: 7px 10px;
             font-weight: 700;
         }
-        QPushButton#dockApp:hover { background: #24210A; border-color: #514900; }
+        QPushButton#dockApp:hover { background: #2E2E2E; border-color: #FFE600; }
         QPushButton#quietButton {
             background: transparent;
             border: 1px solid transparent;
             color: #D4D4D4;
         }
-        QPushButton#quietButton:hover { background: #1E1E1E; border-color: #48400C; }
+        QPushButton#quietButton:hover { background: #1F1F1F; border-color: #FFE600; }
         QProgressBar#categoryBar {
             background: #252525;
             border: 0;
@@ -152,9 +152,9 @@ QString desktopStyle()
         QScrollArea { border: 0; background: transparent; }
         QScrollArea QWidget { background: transparent; }
         QPlainTextEdit {
-            background: #111111;
-            color: #F7F7F5;
-            border: 1px solid #363636;
+            background: #141414;
+            color: #FFFFFF;
+            border: 1px solid #4A4A4A;
             border-radius: 11px;
             selection-background-color: #FFE600;
             selection-color: #090909;
@@ -216,21 +216,11 @@ DesktopWindow::DesktopWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("Mora · Duck Desktop"));
+    setWindowTitle(QStringLiteral("Mora · DAK Desktop"));
     setObjectName(QStringLiteral("moraDesktopWindow"));
     resize(1440, 900);
     setMinimumSize(960, 640);
-    setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; font-family:'Segoe UI'; font-size:10pt; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:9px; padding:8px 10px; min-height:32px; selection-background-color:#FFE600; selection-color:#0A0A0A; }"
-        "QComboBox::drop-down { border:0; width:28px; }"
-        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:9px; padding:8px 13px; min-height:30px; }"
-        "QPushButton:hover { border-color:#FFE600; background:#2E2E2E; }"
-        "QPushButton:focus { border:2px solid #F7FF00; }"
-        "QScrollArea { border:0; background:transparent; }"
-        "QLabel#emptyState { color:#D4D4D4; background:#141414; border:1px dashed #4A4A4A; border-radius:16px; padding:24px; font-size:13px; }"
-        "QPushButton#dockButton { background:#141414; border:1px solid #3B3B3A; border-radius:10px; min-height:38px; padding:8px 14px; font-weight:600; }"
-        "QPushButton#dockButton:hover { background:#1F1F1F; border-color:#FFE600; }"));
+    setStyleSheet(desktopStyle());
     buildUi();
 }
 
@@ -261,7 +251,7 @@ void DesktopWindow::buildUi()
     layout->setSpacing(17);
 
     auto *top = new QHBoxLayout;
-    auto *brand = new QLabel(QStringLiteral("MORA  /  DUCK"), root);
+    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK"), root);
     brand->setStyleSheet(QStringLiteral("font-size:15px; font-weight:800; letter-spacing:2px; color:#FFE600;"));
     continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
     continuumStatus_->setStyleSheet(QStringLiteral("font-size:8px; color:%1; background:%2; border:1px solid %3; border-radius:9px; padding:7px 10px;").arg(moraPalette().secondary, moraPalette().surface, moraPalette().border));
@@ -294,7 +284,7 @@ void DesktopWindow::buildUi()
     heroEyebrow->setObjectName(QStringLiteral("heroEyebrow"));
     auto *heroTitle = new QLabel(QStringLiteral("Рабочая среда без границ"), hero);
     heroTitle->setObjectName(QStringLiteral("heroTitle"));
-    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты Duck — в едином рабочем пространстве."), hero);
+    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты DAK — в едином рабочем пространстве."), hero);
     heroText->setObjectName(QStringLiteral("heroText"));
     heroText->setWordWrap(true);
     heroCopy->addWidget(heroEyebrow);
@@ -471,7 +461,7 @@ void DesktopWindow::buildUi()
     auto *dockStart = new QPushButton(QStringLiteral("◈"), dock);
     dockStart->setObjectName(QStringLiteral("startButton"));
     dockStart->setFixedSize(42, 38);
-    dockStart->setToolTip(QStringLiteral("Меню Duck"));
+    dockStart->setToolTip(QStringLiteral("Меню DAK"));
     connect(dockStart, &QPushButton::clicked, this, [this] { showLauncher(); });
     dockLayout->addWidget(dockStart);
 
@@ -577,7 +567,7 @@ void DesktopWindow::updateGreeting()
     } else if (activeWorkspace_ == QStringLiteral("play")) {
         workspaceHeading_->setText(QStringLiteral("Время играть"));
     } else if (activeWorkspace_ == QStringLiteral("system")) {
-        workspaceHeading_->setText(QStringLiteral("Управление Duck"));
+        workspaceHeading_->setText(QStringLiteral("Управление DAK"));
     } else {
         workspaceHeading_->setText(QStringLiteral("Добро пожаловать домой"));
     }
@@ -652,7 +642,7 @@ void DesktopWindow::showLauncher(const QString &initialQuery)
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setObjectName(QStringLiteral("appLauncherDialog"));
-    dialog->setWindowTitle(QStringLiteral("Duck · Start"));
+    dialog->setWindowTitle(QStringLiteral("DAK · Start"));
     dialog->resize(760, 610);
     dialog->setStyleSheet(desktopStyle());
 
@@ -751,7 +741,7 @@ void DesktopWindow::showQuickSettings()
 {
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Быстрые настройки Duck"));
+    dialog->setWindowTitle(QStringLiteral("Быстрые настройки DAK"));
     dialog->resize(430, 330);
     dialog->setStyleSheet(desktopStyle());
     auto *layout = new QVBoxLayout(dialog);
@@ -801,7 +791,7 @@ void DesktopWindow::showNotifications()
 {
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Уведомления Duck"));
+    dialog->setWindowTitle(QStringLiteral("Уведомления DAK"));
     dialog->resize(420, 300);
     dialog->setStyleSheet(desktopStyle());
     auto *layout = new QVBoxLayout(dialog);
@@ -1037,7 +1027,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
             "Программа будет запущена с правами текущего пользователя без shell и без повышения привилегий.")
             .arg(application.name, application.packageVersion, application.packageRepository,
                  application.packageTarget, application.packageSha256);
-        if (QMessageBox::question(this, QStringLiteral("Duck · Подтверждение запуска"),
+        if (QMessageBox::question(this, QStringLiteral("DAK · Подтверждение запуска"),
                                   details, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
             != QMessageBox::Yes) {
             return;
@@ -1046,7 +1036,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     QString error;
     QProcess *process = launcher_.start(application, &error);
     if (process == nullptr) {
-        QMessageBox::warning(this, QStringLiteral("Duck · %1").arg(application.name), error);
+        QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(application.name), error);
         if (status_ != nullptr) status_->setText(QStringLiteral("Не удалось запустить %1.").arg(application.name));
         return;
     }
@@ -1064,7 +1054,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         });
         connect(process, &QProcess::errorOccurred, this, [this, process, name = application.name](QProcess::ProcessError) {
             if (process->state() == QProcess::NotRunning) {
-                QMessageBox::warning(this, QStringLiteral("Duck"), QStringLiteral("%1: %2").arg(name, process->errorString()));
+                QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("%1: %2").arg(name, process->errorString()));
             }
         });
     } else {
