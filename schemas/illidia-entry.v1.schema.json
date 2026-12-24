@@ -47,7 +47,8 @@
         "source_path",
         "integration_contract",
         "license",
-        "license_status"
+        "license_status",
+        "material_roots"
       ],
       "properties": {
         "repository": {
@@ -76,6 +77,13 @@
         },
         "license_status": {
           "type": "string"
+        },
+        "material_roots": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false
