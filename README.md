@@ -101,7 +101,7 @@ Open http://localhost:8000/mobile-dak/ in a browser. Service-worker installation
 
 The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes.
 
-## Build and test
+## Developer build and test
 
 Browser shell tests (Node.js 18 or newer):
 
