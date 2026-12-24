@@ -1,10 +1,132 @@
 {
   "schemaVersion": 1,
-  "status": "awaiting-first-automated-capture",
-  "capturedAt": null,
-  "commit": null,
-  "browser": null,
-  "captureSource": null,
-  "screenshots": [],
-  "note": "Свежие browser-shell PNG создаются tools/screenshot-atlas/capture.mjs и workflow Screenshot Atlas. Native-window захваты учитываются отдельно."
+  "status": "complete",
+  "capturedAt": "2026-12-23T20:58:28.026Z",
+  "commit": "b172d778e66f3eedfb6b691e1a9e55be6c5a83a3",
+  "browser": "Chromium 161.0.8219.4",
+  "pixelMultiplier": 10,
+  "deviceScaleFactor": 3.1622776601683795,
+  "captureSource": "local-static-server-from-current-checkout",
+  "screenshots": [
+    {
+      "id": "mora-desktop",
+      "name": "Mora Desktop",
+      "file": "mora-desktop.png",
+      "path": "captures/mora-desktop.png",
+      "source": "/desktop/",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "deviceScaleFactor": 3.1622776601683795,
+      "pixelMultiplier": 10,
+      "expectedImagePixels": {
+        "width": 5060,
+        "height": 3162
+      },
+      "layoutMetrics": {
+        "viewport": {
+          "width": 1600,
+          "height": 1000
+        },
+        "document": {
+          "width": 1600,
+          "height": 1000
+        },
+        "horizontalOverflow": 0,
+        "surface": {
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 1000,
+          "aspectRatio": 1.6
+        }
+      },
+      "status": "captured",
+      "runtimeErrors": [
+        "Cannot use import statement outside a module",
+        "DAK experience preference contract was not loaded"
+      ],
+      "capturedAt": "2026-12-23T20:58:28.026Z"
+    },
+    {
+      "id": "anthem-mobile",
+      "name": "DAK ANTHEM",
+      "file": "anthem-mobile.png",
+      "path": "captures/anthem-mobile.png",
+      "source": "/mobile-dak/",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "deviceScaleFactor": 3.1622776601683795,
+      "pixelMultiplier": 10,
+      "expectedImagePixels": {
+        "width": 1360,
+        "height": 2947
+      },
+      "layoutMetrics": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document": {
+          "width": 430,
+          "height": 932
+        },
+        "horizontalOverflow": 0,
+        "surface": {
+          "x": 0,
+          "y": 0,
+          "width": 430,
+          "height": 932,
+          "aspectRatio": 0.4614
+        }
+      },
+      "status": "captured",
+      "runtimeErrors": [],
+      "capturedAt": "2026-12-23T20:58:28.026Z"
+    },
+    {
+      "id": "control-center",
+      "name": "Mora Control Center",
+      "file": "control-center.png",
+      "path": "captures/control-center.png",
+      "source": "/control-center/",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "deviceScaleFactor": 3.1622776601683795,
+      "pixelMultiplier": 10,
+      "expectedImagePixels": {
+        "width": 5060,
+        "height": 3162
+      },
+      "layoutMetrics": {
+        "viewport": {
+          "width": 1600,
+          "height": 1000
+        },
+        "document": {
+          "width": 1600,
+          "height": 2018
+        },
+        "horizontalOverflow": 0,
+        "surface": {
+          "x": 0,
+          "y": 18,
+          "width": 1600,
+          "height": 2000,
+          "aspectRatio": 0.8
+        }
+      },
+      "status": "captured",
+      "runtimeErrors": [
+        "Cannot set properties of null (setting 'textContent')"
+      ],
+      "capturedAt": "2026-12-23T20:58:28.026Z"
+    }
+  ],
+  "note": "These are real browser-window captures of host-side web shells. They do not prove a DAK kernel session or native Windows application launch."
 }
