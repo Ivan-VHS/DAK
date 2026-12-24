@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/potreby.sprite-source.v1.schema.json",
+  "title": "Potreby Sprite Source v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "status",
+    "profile_ref",
+    "source",
+    "atlas",
+    "pivot_policy",
+    "logical_canvas",
+    "required_animation_states",
+    "fighter_roster",
+    "provenance",
+    "release_gate"
+  ],
+  "properties": {
+    "schema": {
+      "const": "potreby.sprite-source.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "awaiting_approved_art",
+        "source_ready",
+        "animation_in_progress",
+        "release_candidate"
+      ]
+    },
+    "profile_ref": {
+      "const": "apps/potreby/visual/profile.v1.json"
+    },
+    "source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "alpha_mode": {
+          "enum": [
+            "straight",
+            "premultiplied"
+          ]
+        }
+      },
+      "required": [
+        "file",
+        "sha256",
+        "width",
+        "height",
+        "alpha_mode"
+      ],
+      "additionalProperties": false
+    },
+    "atlas": {
+      "type": "object",
+      "required": [
+        "max_page_size",
+        "padding_px",
+        "extrusion_px",
+        "format",
+        "alpha_mode",
+        "sampler",
+        "mip_levels",
+        "integer_scale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_page_size": {
+          "const": 2048
+        },
+        "padding_px": {
+          "const": 3
+        },
+        "extrusion_px": {
+          "const": 3
+        },
+        "format": {
+          "const": "RGBA8"
+        },
+        "alpha_mode": {
+          "const": "premultiplied"
+        },
+        "sampler": {
+          "const": "nearest"
+        },
+        "mip_levels": {
+          "const": 1
+        },
+        "integer_scale": {
+          "const": 3
+        }
+      }
+    },
+    "pivot_policy": {
+      "const": "root-center"
+    },
+    "logical_canvas": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "scale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "const": 480
+        },
+        "height": {
+          "const": 270
+        },
+        "scale": {
+          "const": 3
+        }
+      }
+    },
+    "required_animation_states": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "idle",
+          "walk",
+          "punch",
+          "kick",
+          "block",
+          "hit",
+          "fall",
+          "special"
+        ]
+      },
+      "minItems": 8,
+      "maxItems": 8
+    },
+    "fighter_roster": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "fighter_id",
+          "frames",
+          "clips"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "ivan",
+              "mora"
+            ]
+          },
+          "fighter_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "retired_concept_assets_allowed",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "retired_concept_assets_allowed": {
+          "const": false
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "release_gate": {
+      "type": "object",
+      "required": [
+        "source_art",
+        "transparent_exports",
+        "atlas_build",
+        "pivots",
+        "animation_states",
+        "frame_timings",
+        "hitboxes",
+        "hurtboxes",
+        "visual_regression",
+        "rights_review",
+        "release_ready"
+      ],
+      "properties": {
+        "source_art": {
+          "type": "string"
+        },
+        "transparent_exports": {
+          "type": "string"
+        },
+        "atlas_build": {
+          "type": "string"
+        },
+        "pivots": {
+          "type": "string"
+        },
+        "animation_states": {
+          "type": "string"
+        },
+        "frame_timings": {
+          "type": "string"
+        },
+        "hitboxes": {
+          "type": "string"
+        },
+        "hurtboxes": {
+          "type": "string"
+        },
+        "visual_regression": {
+          "type": "string"
+        },
+        "rights_review": {
+          "type": "string"
+        },
+        "release_ready": {
+          "const": false
+        }
+      }
+    }
+  }
+}
