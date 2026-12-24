@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "owner": "Ivan-VHS",
+  "catalog_kind": "local-repository-index",
+  "snapshot_date": "2026-12-24",
+  "live_provider": false,
+  "repositories": [
+    {"id":"dak","name":"DAK","full_name":"Ivan-VHS/DAK","domain":"Operating system","role":"Platform","description":"Experimental x86_64 OS foundation, native services and the Mora desktop shell.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/DAK","clone_url":"https://github.com/Ivan-VHS/DAK.git"},
+    {"id":"reaper","name":"Reaper","full_name":"Ivan-VHS/Reaper","domain":"Programming language and toolchain","role":"Language","description":"Systems language, compiler, runtime and developer tooling.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/Reaper","clone_url":"https://github.com/Ivan-VHS/Reaper.git"},
+    {"id":"potreby","name":"Potreby","full_name":"Ivan-VHS/Potreby","domain":"Tactical fighting game","role":"Game","description":"Native tactical fighting game for DAK with deterministic turn planning and local versus play.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/Potreby","clone_url":"https://github.com/Ivan-VHS/Potreby.git"},
+    {"id":"pytyliki","name":"Pytyliki","full_name":"Ivan-VHS/Pytyliki","domain":"System diagnostics","role":"Diagnostics","description":"Native CPU, memory and DSP diagnostics with bounded host-evidence adapters.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/Pytyliki","clone_url":"https://github.com/Ivan-VHS/Pytyliki.git"},
+    {"id":"oplague","name":"OPlague","full_name":"Ivan-VHS/OPlague","domain":"Device and driver evidence","role":"Hardware","description":"Device inventory, driver lifecycle evidence and bounded host operations.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/OPlague","clone_url":"https://github.com/Ivan-VHS/OPlague.git"},
+    {"id":"ventusample","name":"VentuSample","full_name":"Ivan-VHS/VentuSample","domain":"Audio production and DSP","role":"Audio","description":"Deterministic sample generation, audio processing and a native workstation.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/VentuSample","clone_url":"https://github.com/Ivan-VHS/VentuSample.git"},
+    {"id":"kaskad","name":"Kaskad","full_name":"Ivan-VHS/Kaskad","domain":"Mathematical research","role":"Research","description":"Research corpus, proof records and native mathematical utilities.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/Kaskad","clone_url":"https://github.com/Ivan-VHS/Kaskad.git"},
+    {"id":"sam","name":"SAM","full_name":"Ivan-VHS/SAM","domain":"Automation and merge governance","role":"Automation","description":"Safe auto-merge control plane with explicit eligibility gates and audit evidence.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/SAM","clone_url":"https://github.com/Ivan-VHS/SAM.git"},
+    {"id":"kungen","name":"Kungen","full_name":"Ivan-VHS/Kungen","domain":"Training and learning materials","role":"Education","description":"Structured training materials, reference documentation and digital learning surfaces.","default_branch":"main","visibility":"public","html_url":"https://github.com/Ivan-VHS/Kungen","clone_url":"https://github.com/Ivan-VHS/Kungen.git"}
+  ]
+}

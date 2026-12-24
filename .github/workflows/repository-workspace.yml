@@ -1,0 +1,41 @@
+name: Native Repository Workspace
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop-native/repository-workspace/**"
+      - "design-system/native-application-2026.tokens.json"
+      - ".github/workflows/repository-workspace.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop-native/repository-workspace/**"
+      - "design-system/native-application-2026.tokens.json"
+      - ".github/workflows/repository-workspace.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-qt6:
+    name: Configure, build and test Qt 6 workspace
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt 6 development packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ qt6-base-dev
+      - name: Configure native workspace
+        run: >-
+          cmake -S desktop-native/repository-workspace
+          -B build/repository-workspace
+          -G Ninja
+          -DBUILD_TESTING=ON
+          -DCMAKE_BUILD_TYPE=Release
+      - name: Build native application and tests
+        run: cmake --build build/repository-workspace --parallel 2
+      - name: Run catalog contract tests
+        run: ctest --test-dir build/repository-workspace --output-on-failure
