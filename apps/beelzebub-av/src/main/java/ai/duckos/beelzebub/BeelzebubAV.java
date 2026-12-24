@@ -16,10 +16,41 @@ final class BeelzebubAV {
     private static final Color BLACK = new Color(8,8,8), PANEL = new Color(21,21,21),
             RAISED = new Color(36,36,36), YELLOW = new Color(255,212,0),
             WHITE = Color.WHITE, MUTED = new Color(166,166,166), BORDER = new Color(58,58,58);
-    private final JFrame frame = new JFrame("Beelzebub AV · DuckOS");
+
+    private record ModuleInfo(String name, String status, String summary, String details, String page) {}
+    private static final List<ModuleInfo> MODULES = List.of(
+            new ModuleInfo("Сканирование по запросу", "AVAILABLE", "Локальная проверка файлов и каталогов",
+                    "Рекурсивное пользовательское сканирование, SHA-256, EICAR и ограниченные эвристики. Охват ограничен правилами и бюджетами сканера; отсутствие совпадений не равно гарантии полной защиты.", "scanner"),
+            new ModuleInfo("Защита в реальном времени", "LIMITED", "Наблюдение только за выбранными каталогами",
+                    "Live Guard использует Java WatchService для выбранных папок. Он может пропускать кратковременные события и не является системным файловым фильтром или гарантированным перехватом запуска.", "guard"),
+            new ModuleInfo("Поведенческий анализ", "ADVISORY", "Контракт оценки событий без автоматического принуждения",
+                    "В DAK присутствует ограниченный C11-контракт оценки риска и авторизации. Он advisory-only: не блокирует процессы, не останавливает файлы и не подключён как полноценный endpoint-поведенческий движок.", null),
+            new ModuleInfo("Карантин / восстановление", "AVAILABLE", "Обратимая изоляция с проверкой восстановления",
+                    "Карантин доступен как отдельное подтверждаемое действие. Восстановление проверяет целостность и не должно перезаписывать существующий файл. Автоматическое удаление находок не используется.", "quarantine"),
+            new ModuleInfo("Веб / антифишинг", "NOT_IMPLEMENTED", "Сетевой фильтр и проверка URL не подключены",
+                    "Нет активного системного DNS/HTTP-фильтра, браузерного адаптера или проверенной репутационной базы. Этот пункт отображается как незавершённый и не заявляется как действующая защита.", null),
+            new ModuleInfo("Почта / вложения", "NOT_IMPLEMENTED", "Почтовые клиенты и обработчики вложений не подключены",
+                    "Нет интеграции с почтовым клиентом, транспортным шлюзом или проверкой вложений до открытия. Проверка файла вручную через сканер не заменяет почтовую защиту.", null),
+            new ModuleInfo("USB-контроль", "NOT_IMPLEMENTED", "Политики съёмных устройств не подключены",
+                    "Нет системного адаптера обнаружения и блокировки USB-носителей, политики VID/PID или проверки до монтирования. Наличие отдельного сканера не означает контроль устройств.", null),
+            new ModuleInfo("Сигнатуры / обновление баз", "LIMITED", "Поддерживается ручной импорт локальных индикаторов",
+                    "Можно импортировать пользовательский список SHA-256. Ручные импорты не аутентифицированы издателем; автоматическое обновление и активация подписанных BAV-бандлов пока не реализованы.", "signatures"),
+            new ModuleInfo("Антируткит / целостность", "NOT_IMPLEMENTED", "Проверка ядра и загрузочной цепочки не подключена",
+                    "Нет активного kernel-сенсора, проверки памяти ядра, драйверов, EFI/MBR или гарантированного обнаружения руткитов.", null),
+            new ModuleInfo("Тихий / игровой режим", "NOT_IMPLEMENTED", "Планировщик фоновой нагрузки не подключён",
+                    "Нет системного профиля, который координирует фоновые задачи с полноэкранными приложениями. Критическая защита не должна отключаться ради игрового режима.", null),
+            new ModuleInfo("Песочница", "NOT_IMPLEMENTED", "Изоляция запуска недоверенных программ не подключена",
+                    "Нет подтверждённого контейнера с ограничениями процессов, сети и файловой системы. BAV не запускает неизвестные файлы для проверки.", null),
+            new ModuleInfo("Антишифровальщик", "NOT_IMPLEMENTED", "Защита от массового шифрования не подключена",
+                    "Нет системного поведенческого сенсора и подтверждённого механизма остановки процесса и восстановления пользовательских данных.", null),
+            new ModuleInfo("Контроль автозапуска", "NOT_IMPLEMENTED", "Мониторинг точек закрепления не подключён",
+                    "Нет системного мониторинга автозагрузки, служб и планировщика задач с проверкой новых записей.", null)
+    );
+
+    private final JFrame frame = new JFrame("BAV · DAK Security");
     private final CardLayout pageLayout = new CardLayout();
     private final JPanel pages = new JPanel(pageLayout);
-    private final JLabel state = label("READY · Защита по запросу", 12, YELLOW);
+    private final JLabel state = label("READY · Локальный движок", 12, YELLOW);
     private final JLabel files = label("0", 26, WHITE), detections = label("0", 26, YELLOW), indicators = label("0", 26, WHITE);
     private final JLabel selectedPath = label("Папка не выбрана", 12, MUTED);
     private final JLabel liveState = label("Наблюдение выключено", 13, MUTED);
@@ -45,7 +76,7 @@ final class BeelzebubAV {
     static void open() {
         SwingUtilities.invokeLater(() -> {
             try { new BeelzebubAV().show(); }
-            catch (Exception error) { JOptionPane.showMessageDialog(null, error.getMessage(), "Beelzebub AV", JOptionPane.ERROR_MESSAGE); }
+            catch (Exception error) { JOptionPane.showMessageDialog(null, error.getMessage(), "BAV", JOptionPane.ERROR_MESSAGE); }
         });
     }
 
@@ -82,23 +113,23 @@ final class BeelzebubAV {
         brand.setBorder(BorderFactory.createEmptyBorder(24,18,28,18));
         brand.add(new Mark(),BorderLayout.WEST);
         JPanel brandText = new JPanel(new GridLayout(2,1)); brandText.setOpaque(false);
-        brandText.add(label("BEELZEBUB",16,WHITE)); brandText.add(label("DUCKOS SECURITY",9,MUTED));
+        brandText.add(label("BAV",16,WHITE)); brandText.add(label("DAK SECURITY",9,MUTED));
         brand.add(brandText,BorderLayout.CENTER); sidebar.add(brand);
-        nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
+        nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"MODULES · 13","modules"); nav(sidebar,"SCANNER","scanner");
         nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
         nav(sidebar,"HONEYPOT INTEL","intel");
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
-        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
+        footer.add(label("JAVA 21 · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
 
         JPanel header = new JPanel(new BorderLayout()); header.setBackground(BLACK);
         header.setBorder(BorderFactory.createEmptyBorder(20,26,16,26));
         JPanel heading = new JPanel(new GridLayout(2,1,0,5)); heading.setOpaque(false);
-        heading.add(label("BEELZEBUB AV",22,WHITE));
+        heading.add(label("BAV SECURITY CENTER",22,WHITE));
         heading.add(label("Endpoint protection · локальное сканирование",12,MUTED));
         header.add(heading,BorderLayout.WEST); header.add(state,BorderLayout.EAST);
-        pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
+        pages.add(overview(),"overview"); pages.add(modulesPage(),"modules"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
         pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures"); pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
@@ -130,6 +161,128 @@ final class BeelzebubAV {
         note.add(label("СТАТУС ЗАЩИТЫ",10,YELLOW));
         note.add(label("Сканирование по запросу. Live Guard включается отдельно для выбранных папок.",12,MUTED));
         panel.add(note,BorderLayout.SOUTH); return panel;
+    }
+
+    private JPanel modulesPage() {
+        JPanel panel = content();
+        panel.setLayout(new BorderLayout(0, 14));
+        panel.add(section("13 МОДУЛЕЙ BAV",
+                "Карточки показывают фактическую готовность, а не декоративные переключатели."), BorderLayout.NORTH);
+
+        JPanel grid = new JPanel(new GridLayout(0, 3, 12, 12));
+        grid.setBackground(BLACK);
+        for (int index = 0; index < MODULES.size(); index++) {
+            final int moduleIndex = index;
+            ModuleInfo module = MODULES.get(index);
+            JPanel item = card();
+            item.setLayout(new BoxLayout(item, BoxLayout.Y_AXIS));
+            item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            item.setToolTipText(module.details());
+            JLabel title = label(String.format(Locale.ROOT, "%02d  %s", index + 1, module.name()), 13, WHITE);
+            JLabel status = label(moduleStatusText(module.status()), 10, moduleStatusColor(module.status()));
+            JLabel summary = label(module.summary(), 10, MUTED);
+            title.setAlignmentX(Component.LEFT_ALIGNMENT);
+            status.setAlignmentX(Component.LEFT_ALIGNMENT);
+            summary.setAlignmentX(Component.LEFT_ALIGNMENT);
+            item.add(title);
+            item.add(Box.createVerticalStrut(9));
+            item.add(status);
+            item.add(Box.createVerticalStrut(7));
+            item.add(summary);
+            item.setPreferredSize(new Dimension(250, 104));
+            java.awt.event.MouseAdapter open = new java.awt.event.MouseAdapter() {
+                @Override public void mouseClicked(java.awt.event.MouseEvent event) {
+                    openModule(moduleIndex);
+                }
+            };
+            item.addMouseListener(open);
+            title.addMouseListener(open);
+            status.addMouseListener(open);
+            summary.addMouseListener(open);
+            grid.add(item);
+        }
+
+        JScrollPane scroll = new JScrollPane(grid);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(BLACK);
+        scroll.setBackground(BLACK);
+        panel.add(scroll, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private void openModule(int index) {
+        if (index < 0 || index >= MODULES.size()) return;
+        ModuleInfo module = MODULES.get(index);
+        JDialog dialog = new JDialog(frame, "BAV · " + module.name(), true);
+        dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+
+        JPanel root = new JPanel(new BorderLayout(0, 14));
+        root.setBackground(BLACK);
+        root.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+
+        JPanel body = card();
+        body.setLayout(new BorderLayout(0, 14));
+        JPanel heading = new JPanel(new GridLayout(3, 1, 0, 7));
+        heading.setOpaque(false);
+        heading.add(label(String.format(Locale.ROOT, "MODULE %02d", index + 1), 10, YELLOW));
+        heading.add(label(module.name(), 20, WHITE));
+        heading.add(label(moduleStatusText(module.status()), 11, moduleStatusColor(module.status())));
+        body.add(heading, BorderLayout.NORTH);
+
+        JTextArea details = new JTextArea(module.details());
+        details.setEditable(false);
+        details.setLineWrap(true);
+        details.setWrapStyleWord(true);
+        details.setFocusable(false);
+        details.setBackground(PANEL);
+        details.setForeground(WHITE);
+        details.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        details.setBorder(BorderFactory.createEmptyBorder(4, 2, 4, 2));
+        body.add(details, BorderLayout.CENTER);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        JButton close = button("Закрыть", false);
+        close.addActionListener(event -> dialog.dispose());
+        actions.add(close);
+        if (module.page() != null) {
+            JButton open = button("Открыть раздел", true);
+            open.addActionListener(event -> {
+                dialog.dispose();
+                pageLayout.show(pages, module.page());
+            });
+            actions.add(open);
+        } else {
+            JButton unavailable = button("Функция не подключена", false);
+            unavailable.setEnabled(false);
+            actions.add(unavailable);
+        }
+
+        root.add(body, BorderLayout.CENTER);
+        root.add(actions, BorderLayout.SOUTH);
+        dialog.setContentPane(root);
+        dialog.setSize(680, 390);
+        dialog.setMinimumSize(new Dimension(560, 330));
+        dialog.setLocationRelativeTo(frame);
+        dialog.setVisible(true);
+    }
+
+    private static String moduleStatusText(String status) {
+        return switch (status) {
+            case "AVAILABLE" -> "ДОСТУПНО · пользовательский режим";
+            case "LIMITED" -> "ОГРАНИЧЕННАЯ РЕАЛИЗАЦИЯ";
+            case "ADVISORY" -> "ADVISORY ONLY · БЕЗ ПРИНУЖДЕНИЯ";
+            default -> "НЕ РЕАЛИЗОВАНО";
+        };
+    }
+
+    private static Color moduleStatusColor(String status) {
+        return switch (status) {
+            case "AVAILABLE" -> new Color(105, 195, 133);
+            case "LIMITED" -> YELLOW;
+            case "ADVISORY" -> new Color(139, 171, 202);
+            default -> new Color(196, 105, 98);
+        };
     }
 
     private JPanel scanner() {
@@ -218,7 +371,7 @@ final class BeelzebubAV {
     private void refreshIntel() {
         if(intelOutput==null)return;
         Path root=AppPaths.events();
-        StringBuilder display=new StringBuilder("BEELZEBUB AV · HONEYPOT INTELLIGENCE\n");
+        StringBuilder display=new StringBuilder("BAV · HONEYPOT INTELLIGENCE\n");
         display.append("Источник: ").append(root).append("\n\n");
         if(Files.isSymbolicLink(root)) {
             display.append("Отказ: каталог событий является символической ссылкой.");
@@ -368,7 +521,7 @@ final class BeelzebubAV {
         try{
             int count=signatures.importFile(chooser.getSelectedFile().toPath());
             indicators.setText(Integer.toString(signatures.size()));
-            JOptionPane.showMessageDialog(frame,"Импортировано индикаторов: "+count,"Beelzebub AV",JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(frame,"Импортировано индикаторов: "+count,"BAV",JOptionPane.INFORMATION_MESSAGE);
         }catch(Exception error){JOptionPane.showMessageDialog(frame,error.getMessage(),"Ошибка базы",JOptionPane.ERROR_MESSAGE);}
     }
 

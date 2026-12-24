@@ -1,8 +1,8 @@
-# BAV / Beelzebub AntiVirus
+# BAV — DAK Security Suite
 
 BAV is DAK's local-first user-space security application. The canonical implementation is a unified Java 21+ scanner and Swing workbench. The build verifies and reconstructs the checksum-pinned advanced engine bundle, then compiles it together with the BAV application sources into one JAR. It brings file inspection, bounded archive analysis, reversible quarantine, selected-folder observation, context review and local honeypot telemetry into one product surface while preserving separate evidence channels.
 
-The Java application is not the similarly named Go honeypot runtime. The Go component is an optional event bridge and is not the file scanner.
+The optional Go component is a separate honeypot event bridge, not the file scanner.
 
 ## Build and run
 
@@ -21,13 +21,13 @@ java -jar build/beelzebub-av.jar advanced scan "$HOME/Downloads" --clam-port 331
 ./test.sh
 ```
 
-The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The Swing workbench uses the DAK Mora visual language. Available pages are Overview, Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel. The shell has three switchable visual skins in the window header: **Brutalist Core** (black / white / duck yellow), **Neon Glass** (midnight blue / cyan) and **Nature Tech** (forest green / gold). All skins share the same scanner, quarantine and reporting workflows.
+The build targets JDK 21 and uses no third-party Java runtime libraries in the scan hot path. The native desktop workbench is built with Java 21 Swing (no HTML, WebView or browser rendering) and uses the DAK Mora black / white / yellow palette. Pages are Overview, Modules (13), Scanner, Live Guard, Quarantine, Signatures and Honeypot Intel. The 13-module screen exposes a detail panel for every capability and explicit readiness states: available, limited, advisory-only or not implemented. Only implemented modules link to an executable workflow.
 
 ## Windows executable package
 
 The CI Windows package job builds a portable app-image containing `BeelzebubAV.exe` (GUI) and `BAVCLI.exe` (console) with a bundled JRE. It executes `BAVCLI.exe --version`, `--help` and `--self-test` before creating the ZIP artifact. The output is a ZIP app-image; it is not an MSI installer.
 
-## Integrated components
+## Native 13-module center\n\nThe module catalog deliberately separates current functionality from roadmap items:\n\n| Module | State | Current boundary |\n|---|---|---|\n| On-demand scan | Available | Local user-space scan with bounded coverage and local indicators |\n| Real-time shield | Limited | WatchService for explicitly selected directories; no kernel file filter |\n| Behavioral analysis | Advisory-only | C11 risk/authorization contract; no automatic enforcement |\n| Quarantine / restore | Available | Explicit operator action, integrity checks and collision-safe restore |\n| Web / anti-phishing | Not implemented | No active DNS/HTTP or browser filtering adapter |\n| Mail / attachments | Not implemented | No mail-client or transport integration |\n| USB control | Not implemented | No system device-control adapter |\n| Signature updates | Limited | Manual local indicator import; trusted automatic bundle activation is pending |\n| Anti-rootkit / integrity | Not implemented | No kernel or boot-chain sensor |\n| Quiet / game mode | Not implemented | No system workload scheduler integration |\n| Sandbox | Not implemented | No verified process/container isolation |\n| Anti-ransomware | Not implemented | No system-wide behavioral sensor or rollback enforcement |\n| Startup control | Not implemented | No autostart/service/task monitor |\n\nThe UI never labels advisory or roadmap-only modules as active protection.\n\n## Integrated components
 
 - **Quick File Scanner:** recursive on-demand scan with local SHA-256 list, EICAR test-string detection and conservative script heuristics. This local/unsigned profile may report no local matches, but it never claims vendor-grade `CLEAN` status.
 - **Quick Archive Inspector:** one-level ZIP entry streaming without extraction to disk. Entry count, expanded bytes, per-entry size and expansion ratio are bounded. Nested archives, unsupported archive formats and resource exhaustion are reported as incomplete.
