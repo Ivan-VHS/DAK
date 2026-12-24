@@ -69,6 +69,23 @@ jobs:
           ) | Set-Content -Path "dist/BeelzebubAV/README.txt" -Encoding utf8
           Copy-Item "apps/beelzebub-av/build/beelzebub-av.jar" "dist/BeelzebubAV-Core.jar"
           Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
+      - name: Build and inspect Windows MSI installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "dist/installer" | Out-Null
+          jpackage --type msi --app-image "dist/BeelzebubAV" --name BeelzebubAV --app-version 0.2.0 --dest "dist/installer" --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --install-dir "C:\Program Files\BeelzebubAV"
+          $msi = Get-ChildItem "dist/installer" -Filter "*.msi" | Select-Object -First 1
+          if (-not $msi) { throw "Windows MSI package was not produced." }
+          if ($msi.Length -lt 1000000) { throw "Windows MSI package is unexpectedly small." }
+          Write-Host "Windows installer package: $($msi.FullName) ($($msi.Length) bytes)"
+      - name: Publish Windows MSI installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Windows-x64-MSI
+          path: dist/installer/*.msi
+          if-no-files-found: error
+          retention-days: 30
       - name: Publish tested Java engine core
         uses: actions/upload-artifact@v4
         with:
@@ -135,6 +152,39 @@ jobs:
           cp apps/beelzebub-av/build/beelzebub-av.jar dist/BeelzebubAV-Core.jar
           tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
             -czf dist/BeelzebubAV-Linux-x64.tar.gz -C dist BeelzebubAV
+      - name: Build and verify Linux DEB installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/packages
+          jpackage --type deb --app-image dist/BeelzebubAV \
+            --name beelzebub-av --app-version 0.2.0 \
+            --dest dist/packages --vendor Ivan-VHS \
+            --description "DAK BAV local-first security workbench" \
+            --linux-package-name beelzebub-av \
+            --linux-app-category Utility --linux-menu-group "System;Security" \
+            --linux-shortcut
+          DEB="$(find dist/packages -maxdepth 1 -type f -name '*.deb' -print -quit)"
+          test -n "$DEB"
+          dpkg-deb --info "$DEB"
+          dpkg-deb --contents "$DEB" > "$RUNNER_TEMP/bav-deb-contents.txt"
+          ROOT="$RUNNER_TEMP/bav-deb-root"
+          mkdir -p "$ROOT"
+          dpkg-deb -x "$DEB" "$ROOT"
+          CLI="$(find "$ROOT" -type f -name BAVCLI -perm -u+x -print -quit)"
+          test -n "$CLI"
+          export BAV_DATA_DIR="$RUNNER_TEMP/bav-deb-cli-test"
+          "$CLI" --version
+          "$CLI" --help
+          "$CLI" --self-test
+          test -s "$DEB"
+      - name: Publish verified Linux DEB installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Linux-x64-DEB
+          path: dist/packages/*.deb
+          if-no-files-found: error
+          retention-days: 30
       - name: Publish tested Java engine core
         uses: actions/upload-artifact@v4
         with:
