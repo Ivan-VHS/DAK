@@ -171,6 +171,32 @@ if(BUILD_TESTING)
         target_link_options(dak_potreby_hyr_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-potreby-hyr-engine COMMAND dak_potreby_hyr_engine_tests)
+
+    # SAM frame-input ABI -> DAK-owned input queue contract.
+    add_executable(potreby_sam_frame_input_abi_tests
+        integration/tests/test_sam_frame_input_v1.c)
+    target_include_directories(potreby_sam_frame_input_abi_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/integration)
+    target_link_libraries(potreby_sam_frame_input_abi_tests PRIVATE dak_game_engine)
+    set_target_properties(potreby_sam_frame_input_abi_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(potreby_sam_frame_input_abi_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(potreby_sam_frame_input_abi_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(potreby_sam_frame_input_abi_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(potreby_sam_frame_input_abi_tests PRIVATE
+            -fsanitize=address,undefined)
+    endif()
+    add_test(NAME potreby-sam-frame-input-abi
+        COMMAND potreby_sam_frame_input_abi_tests)
 endif()
 
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
@@ -206,3 +232,11 @@ install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.jso
     DESTINATION share/potreby)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
     DESTINATION share/potreby/third_party/hope_you_rise)
+
+# SAM ABI provenance is retained with the adapter for downstream consumers.
+install(FILES integration/sam_frame_input_v1.h
+    DESTINATION include/potreby/integration)
+install(FILES vendor/sam/ecosystem_frame_input_v1.h
+    DESTINATION include/potreby/vendor/sam)
+install(FILES vendor/sam/LICENSE
+    DESTINATION share/potreby/third_party/sam)
