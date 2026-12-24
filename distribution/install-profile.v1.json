@@ -1,0 +1,18 @@
+{
+  "schema": "DAK.install-profile.v1",
+  "product": "DAK",
+  "version": "2027-preview",
+  "architectures": [
+    "x86_64",
+    "aarch64"
+  ],
+  "minimum_memory_bytes": 4294967296,
+  "minimum_free_bytes": 34359738368,
+  "firmware_modes": [
+    "uefi"
+  ],
+  "require_secure_boot": false,
+  "require_tpm": false,
+  "preserve_existing_data": true,
+  "offline_media_supported": true
+}
