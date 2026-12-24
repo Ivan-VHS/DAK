@@ -332,91 +332,745 @@ private:
             right_aligned ? Qt::AlignRight : Qt::AlignLeft, label.toUpper());
     }
 
-    void paint_roster_select(QPainter &painter)
+    void paint_background(QPainter &painter, const QString &section)
     {
-        painter.fillRect(rect(), QColor(QStringLiteral("#0B0D11")));
-        painter.setPen(QColor(QStringLiteral("#F2C94C")));
-        QFont heading = painter.font();
-        heading.setPointSize(24);
-        heading.setBold(true);
-        painter.setFont(heading);
-        painter.drawText(QRectF(24.0, 20.0, static_cast<qreal>(width()) - 48.0, 44.0),
-            Qt::AlignCenter, QStringLiteral("POTREBY  ·  FIGHTER SELECT  ·  15"));
+        painter.fillRect(rect(), QColor(QStringLiteral("#0C0C0A")));
+        painter.setPen(QPen(QColor(QStringLiteral("#1A1A16")), 1.0));
+        for (int y = 30; y < height(); y += 34) painter.drawLine(0, y, width(), y);
+        for (int x = 48; x < width(); x += 224) painter.drawLine(x, 0, x, height());
+        painter.fillRect(QRect(0, 0, width(), 5), QColor(QStringLiteral("#F2E52E")));
+        painter.setPen(QColor(QStringLiteral("#77766D")));
+        QFont meta = painter.font();
+        meta.setPointSize(8);
+        meta.setBold(true);
+        meta.setLetterSpacing(QFont::AbsoluteSpacing, 2.1);
+        painter.setFont(meta);
+        painter.drawText(QRect(32, 18, width() - 64, 22),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("POTREBY   /   DAK ARCADE DIVISION"));
+        painter.drawText(QRect(32, 18, width() - 64, 22),
+            Qt::AlignRight | Qt::AlignVCenter, section.toUpper());
+    }
+
+    void paint_main_menu(QPainter &painter)
+    {
+        paint_background(painter, QStringLiteral("Main menu"));
+        const int left = 48;
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont eyebrow = painter.font();
+        eyebrow.setPointSize(10);
+        eyebrow.setBold(true);
+        eyebrow.setLetterSpacing(QFont::AbsoluteSpacing, 2.4);
+        painter.setFont(eyebrow);
+        painter.drawText(left, 103, QStringLiteral("THE FIGHTING GAME FOR DAK"));
+
+        QFont logo = painter.font();
+        logo.setFamily(QStringLiteral("Arial"));
+        logo.setPointSize(qBound(58, width() / 10, 108));
+        logo.setBold(true);
+        logo.setLetterSpacing(QFont::AbsoluteSpacing, -2.0);
+        painter.setFont(logo);
+        painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+        painter.drawText(left - 4, 205, QStringLiteral("POTREBY"));
+        painter.fillRect(QRect(left + 2, 220, 204, 7), QColor(QStringLiteral("#F2E52E")));
+
+        QFont tagline = painter.font();
+        tagline.setPointSize(13);
+        tagline.setBold(true);
+        tagline.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
+        painter.setFont(tagline);
+        painter.setPen(QColor(QStringLiteral("#C7C5B8")));
+        painter.drawText(left, 252, QStringLiteral("PICK YOUR FIGHT. MAKE IT COUNT."));
+        painter.setPen(QColor(QStringLiteral("#85847B")));
         QFont small = painter.font();
-        small.setPointSize(10);
+        small.setPointSize(9);
         small.setBold(false);
         painter.setFont(small);
-        painter.setPen(QColor(QStringLiteral("#AEB8C4")));
-        const QString active = selection_player_ == 0U
-            ? QStringLiteral("PLAYER 1 PICK")
-            : QStringLiteral("PLAYER 2 PICK");
-        painter.drawText(QRectF(24.0, 66.0, static_cast<qreal>(width()) - 48.0, 24.0),
-            Qt::AlignCenter,
-            QStringLiteral("%1     ·     P2: %2")
-                .arg(active, cpu_opponent_ ? QStringLiteral("HOPE YOUR RISE CPU")
-                                           : QStringLiteral("LOCAL HUMAN")));
-        const qreal margin = 34.0;
-        const qreal gap = 10.0;
-        const qreal card_width = (static_cast<qreal>(width()) - 2.0 * margin - 4.0 * gap) / 5.0;
-        const qreal card_height = 100.0;
-        const qreal top = 112.0;
+        painter.drawText(left, 278, QStringLiteral("15 FIGHTERS   /   2 PLAYER SLOTS   /   DETERMINISTIC COMBAT"));
+
+        const QStringList menu_items{
+            QStringLiteral("QUICK DUEL"),
+            QStringLiteral("LOCAL VERSUS"),
+            QStringLiteral("REPLAY THEATER"),
+            QStringLiteral("SETTINGS"),
+            QStringLiteral("EXIT GAME")
+        };
+        const int menu_top = height() / 2 - 42;
+        for (int index = 0; index < menu_items.size(); ++index) {
+            const QRect item(left, menu_top + index * 58, qMin(430, width() * 2 / 5), 48);
+            const bool active = index == menu_index_;
+            painter.fillRect(item, active ? QColor(QStringLiteral("#2A291B"))
+                                          : QColor(QStringLiteral("#171714")));
+            painter.setPen(QPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                       : QColor(QStringLiteral("#35352D")),
+                                active ? 2.0 : 1.0));
+            painter.drawRect(item);
+            painter.setPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                  : QColor(QStringLiteral("#E7E5DA")));
+            QFont item_font = painter.font();
+            item_font.setPointSize(12);
+            item_font.setBold(true);
+            item_font.setLetterSpacing(QFont::AbsoluteSpacing, 1.5);
+            painter.setFont(item_font);
+            painter.drawText(item.adjusted(18, 0, -14, 0),
+                Qt::AlignVCenter | Qt::AlignLeft, menu_items[index]);
+            painter.setPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                  : QColor(QStringLiteral("#77766D")));
+            painter.drawText(item.adjusted(0, 0, -17, 0),
+                Qt::AlignVCenter | Qt::AlignRight, QStringLiteral("↗"));
+        }
+
+        const QRect hero(width() * 55 / 100, 102, width() * 41 / 100, height() - 170);
+        painter.fillRect(hero, QColor(QStringLiteral("#191915")));
+        painter.setPen(QPen(QColor(QStringLiteral("#565440")), 1.0));
+        painter.drawRect(hero);
+        if (render_hyr_surface()) {
+            const QRectF stage(hero.x() + 12, hero.y() + 12, hero.width() - 24, hero.height() - 24);
+            painter.drawImage(stage, stage_image_);
+        }
+        painter.fillRect(QRect(hero.x() + 14, hero.bottom() - 76, hero.width() - 28, 62),
+            QColor(8, 8, 7, 215));
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont hero_font = painter.font();
+        hero_font.setPointSize(12);
+        hero_font.setBold(true);
+        hero_font.setLetterSpacing(QFont::AbsoluteSpacing, 1.5);
+        painter.setFont(hero_font);
+        painter.drawText(QRect(hero.x() + 28, hero.bottom() - 68, hero.width() - 56, 24),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("READY FOR THE NEXT ROUND"));
+        painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+        QFont hero_sub = painter.font();
+        hero_sub.setPointSize(9);
+        hero_sub.setBold(false);
+        painter.setFont(hero_sub);
+        painter.drawText(QRect(hero.x() + 28, hero.bottom() - 42, hero.width() - 56, 20),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("%1  VS  %2").arg(
+                QString::fromUtf8(potreby_fighter_at(
+                    static_cast<size_t>(selected_fighters_[0]))->display_name),
+                QString::fromUtf8(potreby_fighter_at(
+                    static_cast<size_t>(selected_fighters_[1]))->display_name)));
+
+        painter.setPen(QColor(QStringLiteral("#79786E")));
+        painter.drawText(QRect(48, height() - 46, width() - 96, 22),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("↑ / ↓  NAVIGATE     ENTER  CONFIRM"));
+        painter.drawText(QRect(48, height() - 46, width() - 96, 22),
+            Qt::AlignRight | Qt::AlignVCenter,
+            QStringLiteral("ARCADE FRONT END  /  0.5"));
+    }
+
+    void paint_roster_select(QPainter &painter)
+    {
+        paint_background(painter, QStringLiteral("Character select"));
+        const int active_index = selected_fighters_[selection_player_];
+        const PotrebyFighterDefinition *active =
+            potreby_fighter_at(static_cast<size_t>(active_index));
+        const QColor accent = active != nullptr
+            ? QColor::fromRgba(active->accent_argb) : QColor(QStringLiteral("#F2E52E"));
+
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont title = painter.font();
+        title.setPointSize(29);
+        title.setBold(true);
+        title.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
+        painter.setFont(title);
+        painter.drawText(QRect(34, 48, width() - 68, 44),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("CHOOSE YOUR FIGHTER"));
+
+        QFont sub = painter.font();
+        sub.setPointSize(9);
+        sub.setBold(false);
+        painter.setFont(sub);
+        painter.setPen(QColor(QStringLiteral("#A5A397")));
+        painter.drawText(QRect(36, 96, width() - 72, 24),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("%1 PICK   ·   P2: %2   ·   TAB TO SWITCH PLAYER")
+                .arg(selection_player_ == 0U ? QStringLiteral("PLAYER 1") : QStringLiteral("PLAYER 2"),
+                     cpu_opponent_ ? QStringLiteral("CPU OPPONENT") : QStringLiteral("LOCAL HUMAN")));
+
+        const int margin = 34;
+        const int gap = 9;
+        const int detail_width = qBound(235, width() / 4, 310);
+        const int grid_x = margin + detail_width + 22;
+        const int grid_width = width() - grid_x - margin;
+        const int card_width = (grid_width - gap * 4) / 5;
+        const int card_height = qBound(104, (height() - 252) / 3, 134);
+        const int grid_top = 142;
+
+        painter.fillRect(QRect(margin, grid_top, detail_width, card_height * 3 + gap * 2),
+            QColor(QStringLiteral("#171714")));
+        painter.setPen(QPen(accent, 2.0));
+        painter.drawRect(QRect(margin, grid_top, detail_width, card_height * 3 + gap * 2));
+
+        painter.fillRect(QRect(margin + 14, grid_top + 14, detail_width - 28, 7), accent);
+        QFont number = painter.font();
+        number.setPointSize(58);
+        number.setBold(true);
+        painter.setFont(number);
+        painter.setPen(accent);
+        painter.drawText(QRect(margin + 18, grid_top + 30, detail_width - 36, 74),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("%1").arg(active_index + 1, 2, 10, QLatin1Char('0')));
+
+        if (active != nullptr) {
+            QFont fighter_name = painter.font();
+            fighter_name.setPointSize(25);
+            fighter_name.setBold(true);
+            fighter_name.setLetterSpacing(QFont::AbsoluteSpacing, 0.5);
+            painter.setFont(fighter_name);
+            painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+            painter.drawText(QRect(margin + 18, grid_top + 126, detail_width - 36, 66),
+                Qt::AlignLeft | Qt::AlignVCenter,
+                QString::fromUtf8(active->display_name).toUpper());
+
+            QFont detail = painter.font();
+            detail.setPointSize(9);
+            detail.setBold(false);
+            painter.setFont(detail);
+            painter.setPen(QColor(QStringLiteral("#A5A397")));
+            painter.drawText(QRect(margin + 18, grid_top + 198, detail_width - 36, 28),
+                Qt::AlignLeft | Qt::AlignVCenter,
+                QStringLiteral("FIGHTER ID  /  %1").arg(QString::fromLatin1(active->id).toUpper()));
+            painter.drawText(QRect(margin + 18, grid_top + 234, detail_width - 36, 22),
+                Qt::AlignLeft | Qt::AlignVCenter,
+                QStringLiteral("HEALTH     %1").arg(active->max_health));
+            painter.drawText(QRect(margin + 18, grid_top + 258, detail_width - 36, 22),
+                Qt::AlignLeft | Qt::AlignVCenter,
+                QStringLiteral("WALK SPEED %1").arg(active->walk_speed_px_per_frame));
+        }
+
         for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
             const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
             if (fighter == nullptr) continue;
-            const qreal x = margin + static_cast<qreal>(index % 5U) * (card_width + gap);
-            const qreal y = top + static_cast<qreal>(index / 5U) * (card_height + gap);
-            const QRectF card(x, y, card_width, card_height);
-            const QColor accent = QColor::fromRgba(fighter->accent_argb);
-            painter.fillRect(card, QColor(QStringLiteral("#171C24")));
-            painter.setPen(QPen(accent, (selected_fighters_[0] == static_cast<int>(index) ||
-                                          selected_fighters_[1] == static_cast<int>(index)) ? 3.0 : 1.0));
+            const int column = static_cast<int>(index % 5U);
+            const int row = static_cast<int>(index / 5U);
+            const int x = grid_x + column * (card_width + gap);
+            const int y = grid_top + row * (card_height + gap);
+            const QRect card(x, y, card_width, card_height);
+            const bool p1 = selected_fighters_[0] == static_cast<int>(index);
+            const bool p2 = selected_fighters_[1] == static_cast<int>(index);
+            const QColor fighter_accent = QColor::fromRgba(fighter->accent_argb);
+            painter.fillRect(card, (p1 || p2) ? QColor(QStringLiteral("#29281E"))
+                                               : QColor(QStringLiteral("#171714")));
+            painter.setPen(QPen(p1 ? QColor(QStringLiteral("#F2E52E"))
+                                   : p2 ? QColor(QStringLiteral("#A88DFF"))
+                                        : QColor(QStringLiteral("#3B3B32")),
+                                (p1 || p2) ? 2.0 : 1.0));
             painter.drawRect(card);
-            painter.setPen(QColor(QStringLiteral("#F2C94C")));
-            painter.drawText(QRectF(x + 8.0, y + 6.0, card_width - 16.0, 18.0),
+            painter.fillRect(QRect(x + 10, y + 10, card_width - 20, 4), fighter_accent);
+
+            QFont slot = painter.font();
+            slot.setPointSize(8);
+            slot.setBold(true);
+            slot.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
+            painter.setFont(slot);
+            painter.setPen(QColor(QStringLiteral("#8F8E84")));
+            painter.drawText(QRect(x + 10, y + 18, card_width - 20, 16),
                 Qt::AlignLeft | Qt::AlignVCenter,
-                QStringLiteral("%1").arg(static_cast<int>(index + 1U), 2, 10, QLatin1Char('0')));
-            QFont name_font = painter.font();
-            name_font.setPointSize(14);
-            name_font.setBold(true);
-            painter.setFont(name_font);
-            painter.setPen(Qt::white);
-            painter.drawText(QRectF(x + 8.0, y + 28.0, card_width - 16.0, 28.0),
-                Qt::AlignCenter, QString::fromUtf8(fighter->display_name));
-            QFont stat_font = painter.font();
-            stat_font.setPointSize(8);
-            stat_font.setBold(false);
-            painter.setFont(stat_font);
-            painter.setPen(QColor(QStringLiteral("#AEB8C4")));
-            painter.drawText(QRectF(x + 8.0, y + 61.0, card_width - 16.0, 16.0),
-                Qt::AlignCenter,
+                QStringLiteral("FIGHTER %1").arg(static_cast<int>(index + 1U), 2, 10, QLatin1Char('0')));
+
+            QFont name = painter.font();
+            name.setPointSize(13);
+            name.setBold(true);
+            name.setLetterSpacing(QFont::AbsoluteSpacing, 0.1);
+            painter.setFont(name);
+            painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+            painter.drawText(QRect(x + 10, y + 38, card_width - 20, 28),
+                Qt::AlignLeft | Qt::AlignVCenter,
+                QString::fromUtf8(fighter->display_name).toUpper());
+
+            QFont stat = painter.font();
+            stat.setPointSize(8);
+            stat.setBold(false);
+            painter.setFont(stat);
+            painter.setPen(QColor(QStringLiteral("#A5A397")));
+            painter.drawText(QRect(x + 10, y + 68, card_width - 20, 17),
+                Qt::AlignLeft | Qt::AlignVCenter,
                 QStringLiteral("HP %1  ·  SPD %2")
                     .arg(fighter->max_health)
                     .arg(fighter->walk_speed_px_per_frame));
-            if (selected_fighters_[0] == static_cast<int>(index)) {
-                painter.setPen(QColor(QStringLiteral("#F2C94C")));
-                painter.drawText(QRectF(x + 8.0, y + 80.0, card_width / 2.0 - 8.0, 16.0),
-                    Qt::AlignLeft, QStringLiteral("P1"));
-            }
-            if (selected_fighters_[1] == static_cast<int>(index)) {
-                painter.setPen(QColor(QStringLiteral("#9C8BFF")));
-                painter.drawText(QRectF(x + card_width / 2.0, y + 80.0, card_width / 2.0 - 8.0, 16.0),
-                    Qt::AlignRight, QStringLiteral("P2"));
+            if (p1 || p2) {
+                painter.setPen(p1 ? QColor(QStringLiteral("#F2E52E"))
+                                  : QColor(QStringLiteral("#B9A5FF")));
+                painter.drawText(QRect(x + 10, y + card_height - 24,
+                                       card_width - 20, 16),
+                    Qt::AlignLeft | Qt::AlignVCenter,
+                    p1 ? QStringLiteral("PLAYER 1") : QStringLiteral("PLAYER 2"));
             }
         }
+
+        painter.setPen(QColor(QStringLiteral("#85847A")));
         QFont footer = painter.font();
-        footer.setPointSize(10);
+        footer.setPointSize(8);
         footer.setBold(true);
+        footer.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
         painter.setFont(footer);
-        painter.setPen(QColor(QStringLiteral("#F2C94C")));
-        painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 74.0,
-                                static_cast<qreal>(width()) - 48.0, 22.0),
+        painter.drawText(QRect(34, height() - 57, width() - 68, 22),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("A / D OR ARROWS  SELECT     ·     TAB  SWITCH PLAYER     ·     ENTER  LOCK IN"));
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(34, height() - 32, width() - 68, 18),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("ESC  BACK TO MAIN MENU     ·     C  CPU / LOCAL OPPONENT"));
+    }
+
+    void paint_settings(QPainter &painter)
+    {
+        paint_background(painter, QStringLiteral("Settings"));
+        const QStringList tabs{
+            QStringLiteral("DISPLAY"), QStringLiteral("AUDIO"),
+            QStringLiteral("CONTROLS"), QStringLiteral("GAMEPLAY"),
+            QStringLiteral("ACCESSIBILITY")
+        };
+        const int margin = 36;
+        const int tab_gap = 8;
+        const int tab_width = (width() - margin * 2 - tab_gap * 4) / 5;
+        for (int index = 0; index < tabs.size(); ++index) {
+            const QRect tab(margin + index * (tab_width + tab_gap), 78, tab_width, 48);
+            const bool active = index == settings_category_;
+            painter.fillRect(tab, active ? QColor(QStringLiteral("#2B2A1E"))
+                                         : QColor(QStringLiteral("#171714")));
+            painter.setPen(QPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                       : QColor(QStringLiteral("#3B3B33")), 1.0));
+            painter.drawRect(tab);
+            painter.setPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                  : QColor(QStringLiteral("#A5A397")));
+            QFont tab_font = painter.font();
+            tab_font.setPointSize(9);
+            tab_font.setBold(true);
+            painter.setFont(tab_font);
+            painter.drawText(tab, Qt::AlignCenter, tabs[index]);
+        }
+
+        const QRect panel(36, 150, width() - 72, height() - 230);
+        painter.fillRect(panel, QColor(QStringLiteral("#171714")));
+        painter.setPen(QPen(QColor(QStringLiteral("#38382F")), 1.0));
+        painter.drawRect(panel);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont section = painter.font();
+        section.setPointSize(23);
+        section.setBold(true);
+        painter.setFont(section);
+        painter.drawText(QRect(64, 174, panel.width() - 56, 40),
+            Qt::AlignLeft | Qt::AlignVCenter, tabs[settings_category_] + QStringLiteral(" SETTINGS"));
+
+        QStringList labels;
+        QStringList values;
+        QStringList descriptions;
+        switch (settings_category_) {
+        case 0:
+            labels << QStringLiteral("WINDOW MODE") << QStringLiteral("FULLSCREEN");
+            values << (full_screen_ ? QStringLiteral("FULLSCREEN") : QStringLiteral("WINDOWED"))
+                   << QStringLiteral("F11 / MENU TOGGLE");
+            descriptions << QStringLiteral("Switch between windowed and fullscreen presentation.")
+                        << QStringLiteral("Fullscreen can also be toggled with F11 during a match.");
+            break;
+        case 1:
+            labels << QStringLiteral("FIGHTER VOICE VOLUME");
+            values << QStringLiteral("%1%").arg(master_volume_);
+            descriptions << QStringLiteral("Adjust the level of Potreby character voice effects.");
+            break;
+        case 2:
+            labels << QStringLiteral("PLAYER ONE")
+                   << QStringLiteral("PLAYER TWO")
+                   << QStringLiteral("GAME MENU");
+            values << QStringLiteral("A / D  MOVE     F / G / H  ATTACK     S  GUARD")
+                   << QStringLiteral("LEFT / RIGHT  MOVE     J / K / L  ATTACK     DOWN  GUARD")
+                   << QStringLiteral("ARROWS  NAVIGATE     ENTER  CONFIRM     ESC  BACK");
+            descriptions << QStringLiteral("The current host input map is fixed; remapping is not exposed yet.")
+                        << QStringLiteral("Local-versus controls are shared on the same keyboard.")
+                        << QStringLiteral("Pause a fight with P or Escape.");
+            break;
+        case 3:
+            labels << QStringLiteral("CPU FIGHTING STYLE") << QStringLiteral("ROUND TIMER");
+            values << cpu_style_name() << QStringLiteral("%1 SECONDS").arg(round_duration_seconds_);
+            descriptions << QStringLiteral("Select the opponent decision policy.")
+                        << QStringLiteral("Applied to the next match; current replay format stores this duration.");
+            break;
+        default:
+            labels << QStringLiteral("HIGH CONTRAST PANELS");
+            values << (high_contrast_ ? QStringLiteral("ON") : QStringLiteral("OFF"));
+            descriptions << QStringLiteral("Increase panel borders and text contrast in the arcade interface.");
+            break;
+        }
+
+        const int row_top = 242;
+        const int row_height = qMin(112, (panel.height() - 108) / qMax(1, labels.size()));
+        for (int index = 0; index < labels.size(); ++index) {
+            const int y = row_top + index * row_height;
+            const QRect row(64, y, panel.width() - 56, row_height - 10);
+            const bool selected = settings_focus_ == index;
+            if (selected) {
+                painter.fillRect(row, QColor(QStringLiteral("#242319")));
+                painter.setPen(QPen(QColor(QStringLiteral("#F2E52E")), 1.5));
+                painter.drawRect(row);
+            }
+            painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+            QFont label_font = painter.font();
+            label_font.setPointSize(12);
+            label_font.setBold(true);
+            painter.setFont(label_font);
+            painter.drawText(QRect(row.x() + 16, row.y() + 12, row.width() * 45 / 100, 24),
+                Qt::AlignLeft | Qt::AlignVCenter, labels[index]);
+            QFont description_font = painter.font();
+            description_font.setPointSize(8);
+            description_font.setBold(false);
+            painter.setFont(description_font);
+            painter.setPen(QColor(QStringLiteral("#929187")));
+            painter.drawText(QRect(row.x() + 16, row.y() + 40, row.width() * 58 / 100, 34),
+                Qt::AlignLeft | Qt::AlignVCenter, descriptions[index]);
+            QFont value_font = painter.font();
+            value_font.setPointSize(12);
+            value_font.setBold(true);
+            painter.setFont(value_font);
+            painter.setPen(selected ? QColor(QStringLiteral("#F2E52E"))
+                                    : QColor(QStringLiteral("#D8D6CA")));
+            painter.drawText(QRect(row.x() + row.width() * 60 / 100, row.y() + 12,
+                                   row.width() * 36 / 100, row.height() - 24),
+                Qt::AlignRight | Qt::AlignVCenter, values[index]);
+        }
+
+        painter.setPen(QColor(QStringLiteral("#8B8A80")));
+        QFont foot = painter.font();
+        foot.setPointSize(8);
+        foot.setBold(true);
+        painter.setFont(foot);
+        painter.drawText(QRect(48, height() - 57, width() - 96, 22),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("← / →  CHANGE VALUE     ·     ↑ / ↓  SELECT ROW     ·     ENTER  APPLY     ·     ESC  BACK"));
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(48, height() - 32, width() - 96, 18),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("SETTINGS ARE STORED IN THE USER PROFILE"));
+    }
+
+    void paint_replay_theater(QPainter &painter)
+    {
+        refresh_replay_files();
+        paint_background(painter, QStringLiteral("Replay theater"));
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont title = painter.font();
+        title.setPointSize(31);
+        title.setBold(true);
+        painter.setFont(title);
+        painter.drawText(QRect(36, 52, width() - 72, 48),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("REPLAY THEATER"));
+        painter.setPen(QColor(QStringLiteral("#A5A397")));
+        QFont sub = painter.font();
+        sub.setPointSize(9);
+        sub.setBold(false);
+        painter.setFont(sub);
+        painter.drawText(QRect(38, 101, width() - 76, 22),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("%1 SAVED MATCHES   ·   DETERMINISTIC .RPL ARCHIVE")
+                .arg(replay_files_.size()));
+
+        const int left_width = width() * 61 / 100;
+        const QRect list_panel(36, 138, left_width - 24, height() - 220);
+        const QRect detail_panel(left_width + 18, 138, width() - left_width - 54, height() - 220);
+        painter.fillRect(list_panel, QColor(QStringLiteral("#171714")));
+        painter.fillRect(detail_panel, QColor(QStringLiteral("#171714")));
+        painter.setPen(QPen(QColor(QStringLiteral("#39392F")), 1.0));
+        painter.drawRect(list_panel);
+        painter.drawRect(detail_panel);
+
+        if (replay_files_.isEmpty()) {
+            painter.setPen(QColor(QStringLiteral("#F2E52E")));
+            QFont empty = painter.font();
+            empty.setPointSize(23);
+            empty.setBold(true);
+            painter.setFont(empty);
+            painter.drawText(list_panel.adjusted(22, 30, -22, -30),
+                Qt::AlignCenter, QStringLiteral("NO SAVED FIGHTS"));
+            painter.setPen(QColor(QStringLiteral("#939287")));
+            QFont hint = painter.font();
+            hint.setPointSize(9);
+            hint.setBold(false);
+            painter.setFont(hint);
+            painter.drawText(list_panel.adjusted(34, 98, -34, -45),
+                Qt::AlignCenter | Qt::TextWordWrap,
+                QStringLiteral("Save a replay from the pause or result screen. Files are stored in the Potreby user-data directory."));
+        } else {
+            for (int index = 0; index < replay_files_.size(); ++index) {
+                const QFileInfo &info = replay_files_[index];
+                const int y = list_panel.y() + 14 + index * 68;
+                if (y + 58 > list_panel.bottom() - 8) break;
+                const QRect row(list_panel.x() + 12, y, list_panel.width() - 24, 58);
+                const bool selected = index == selected_replay_;
+                painter.fillRect(row, selected ? QColor(QStringLiteral("#29281D"))
+                                               : QColor(QStringLiteral("#20201B")));
+                painter.setPen(QPen(selected ? QColor(QStringLiteral("#F2E52E"))
+                                             : QColor(QStringLiteral("#3E3E35")), 1.0));
+                painter.drawRect(row);
+                painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+                QFont name = painter.font();
+                name.setPointSize(10);
+                name.setBold(true);
+                painter.setFont(name);
+                painter.drawText(QRect(row.x() + 12, row.y() + 6, row.width() - 24, 20),
+                    Qt::AlignLeft | Qt::AlignVCenter, info.completeBaseName());
+                painter.setPen(QColor(QStringLiteral("#929187")));
+                QFont meta = painter.font();
+                meta.setPointSize(8);
+                meta.setBold(false);
+                painter.setFont(meta);
+                painter.drawText(QRect(row.x() + 12, row.y() + 30, row.width() - 24, 18),
+                    Qt::AlignLeft | Qt::AlignVCenter,
+                    QStringLiteral("%1   ·   %2 KB")
+                        .arg(info.lastModified().toString(QStringLiteral("yyyy-MM-dd  hh:mm")))
+                        .arg(info.size() / 1024));
+            }
+        }
+
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont detail_title = painter.font();
+        detail_title.setPointSize(16);
+        detail_title.setBold(true);
+        painter.setFont(detail_title);
+        painter.drawText(QRect(detail_panel.x() + 18, detail_panel.y() + 20,
+                               detail_panel.width() - 36, 30),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("MATCH FILE"));
+        if (!replay_files_.isEmpty() && selected_replay_ >= 0 &&
+            selected_replay_ < replay_files_.size()) {
+            const QFileInfo &info = replay_files_[selected_replay_];
+            painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+            QFont file_name = painter.font();
+            file_name.setPointSize(11);
+            painter.setFont(file_name);
+            painter.drawText(QRect(detail_panel.x() + 18, detail_panel.y() + 66,
+                                   detail_panel.width() - 36, 48),
+                Qt::AlignLeft | Qt::TextWordWrap, info.fileName());
+            painter.setPen(QColor(QStringLiteral("#96958B")));
+            QFont facts = painter.font();
+            facts.setPointSize(9);
+            facts.setBold(false);
+            painter.setFont(facts);
+            painter.drawText(QRect(detail_panel.x() + 18, detail_panel.y() + 126,
+                                   detail_panel.width() - 36, 100),
+                Qt::AlignLeft | Qt::AlignTop,
+                QStringLiteral("FILE SIZE     %1 KB\nSAVED         %2\nFORMAT        POTRPLY1")
+                    .arg(info.size() / 1024)
+                    .arg(info.lastModified().toString(QStringLiteral("yyyy-MM-dd hh:mm:ss"))));
+        } else {
+            painter.setPen(QColor(QStringLiteral("#939287")));
+            painter.drawText(QRect(detail_panel.x() + 18, detail_panel.y() + 66,
+                                   detail_panel.width() - 36, 100),
+                Qt::AlignLeft | Qt::AlignTop,
+                QStringLiteral("Select a replay to inspect, play, export or delete it."));
+        }
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(detail_panel.x() + 18, detail_panel.bottom() - 106,
+                               detail_panel.width() - 36, 80),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("ENTER  PLAY\nI  IMPORT   E  EXPORT\nDEL  DELETE"));
+        painter.setPen(QColor(QStringLiteral("#8B8A80")));
+        painter.drawText(QRect(36, height() - 58, width() - 72, 22),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("ESC  BACK     ·     R  REFRESH"));
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(36, height() - 32, width() - 72, 18),
+            Qt::AlignLeft | Qt::AlignVCenter, replay_recording_ ?
+                QStringLiteral("CURRENT MATCH RECORDING: READY") : recording_note_);
+    }
+
+    void paint_match_screen(QPainter &painter)
+    {
+        painter.fillRect(rect(), QColor(QStringLiteral("#0B0D11")));
+        painter.fillRect(QRect(0, 0, width(), 5), QColor(QStringLiteral("#F2E52E")));
+        if (!render_hyr_surface()) {
+            painter.setPen(QColor(QStringLiteral("#FF7777")));
+            painter.drawText(rect(), Qt::AlignCenter, error_);
+            return;
+        }
+
+        const qreal available_width = static_cast<qreal>(width() - 64);
+        const qreal available_height = static_cast<qreal>(height() - 170);
+        const qreal scale = qMin(
+            available_width / static_cast<qreal>(stage_width_px),
+            available_height / static_cast<qreal>(stage_height_px));
+        const qreal stage_width = static_cast<qreal>(stage_width_px) * scale;
+        const qreal stage_height = static_cast<qreal>(stage_height_px) * scale;
+        const qreal origin_x = (static_cast<qreal>(width()) - stage_width) / 2.0;
+        const qreal origin_y = 108.0 + qMax(0.0, (available_height - stage_height) / 2.0);
+        const QRectF stage_rect(origin_x, origin_y, stage_width, stage_height);
+        const qreal floor_y = origin_y + static_cast<qreal>(floor_y_px) * scale;
+
+        painter.fillRect(stage_rect, QColor(QStringLiteral("#171B22")));
+        painter.drawImage(stage_rect, stage_image_);
+        painter.setPen(QPen(QColor(QStringLiteral("#D3D0C3")), 2.0));
+        painter.drawLine(QPointF(origin_x, floor_y), QPointF(origin_x + stage_width, floor_y));
+
+        draw_health_bar(painter, 32.0, 24.0, 390.0, match_.fighters[0], false);
+        draw_health_bar(painter, static_cast<qreal>(width()) - 422.0, 24.0,
+                        390.0, match_.fighters[1], true);
+
+        painter.setPen(QColor(QStringLiteral("#D9DEE7")));
+        painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 44.0,
+                                static_cast<qreal>(width()) - 48.0, 24.0),
             Qt::AlignCenter,
-            QStringLiteral("A / D OR  ← / →  CHOOSE     ·     TAB  SWITCH PLAYER     ·     ENTER  LOCK"));
-        painter.setPen(QColor(QStringLiteral("#AEB8C4")));
-        painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 46.0,
-                                static_cast<qreal>(width()) - 48.0, 20.0),
+            cpu_opponent_
+                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
+                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE"));
+
+        QFont hud = painter.font();
+        hud.setPointSize(9);
+        painter.setFont(hud);
+        painter.setPen(QColor(QStringLiteral("#9AA6B2")));
+        painter.drawText(QRectF(24.0, 78.0, static_cast<qreal>(width()) - 48.0, 20.0),
             Qt::AlignCenter,
-            QStringLiteral("C  TOGGLE CPU / LOCAL P2     ·     ESC  RESET PICKS"));
+            QStringLiteral("HYR 60 Hz  ·  tick %1  ·  AABB pairs %2  ·  world %3")
+                .arg(static_cast<qulonglong>(hyr_report_.clock.tick))
+                .arg(static_cast<qulonglong>(hyr_report_.collision_pair_count))
+                .arg(static_cast<qulonglong>(hyr_report_.world_state_hash), 16, 16, QLatin1Char('0')));
+
+        if (match_.state != POTREBY_ROUND_FIGHTING) {
+            QFont title = painter.font();
+            title.setPointSize(24);
+            title.setBold(true);
+            painter.setFont(title);
+            painter.setPen(QColor(QStringLiteral("#F2E52E")));
+            painter.drawText(QRectF(0.0, origin_y + 80.0,
+                                    static_cast<qreal>(width()), 48.0),
+                Qt::AlignCenter,
+                match_.state == POTREBY_MATCH_OVER
+                    ? QStringLiteral("MATCH OVER")
+                    : QStringLiteral("ROUND OVER"));
+        }
+    }
+
+    void paint_pause_menu(QPainter &painter)
+    {
+        paint_match_screen(painter);
+        painter.fillRect(rect(), QColor(7, 7, 6, 205));
+        const QStringList items{
+            QStringLiteral("RESUME MATCH"),
+            QStringLiteral("SAVE REPLAY"),
+            QStringLiteral("RESTART MATCH"),
+            QStringLiteral("SETTINGS"),
+            QStringLiteral("REPLAY THEATER"),
+            QStringLiteral("MAIN MENU")
+        };
+        const int panel_width = qMin(560, width() - 80);
+        const QRect panel((width() - panel_width) / 2, 118, panel_width, height() - 206);
+        painter.fillRect(panel, QColor(QStringLiteral("#171714")));
+        painter.setPen(QPen(QColor(QStringLiteral("#F2E52E")), 2.0));
+        painter.drawRect(panel);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont title = painter.font();
+        title.setPointSize(30);
+        title.setBold(true);
+        painter.setFont(title);
+        painter.drawText(QRect(panel.x() + 28, panel.y() + 24, panel.width() - 56, 42),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("PAUSED"));
+        const int top = panel.y() + 90;
+        for (int index = 0; index < items.size(); ++index) {
+            const QRect row(panel.x() + 24, top + index * 52, panel.width() - 48, 44);
+            const bool active = index == pause_menu_index_;
+            painter.fillRect(row, active ? QColor(QStringLiteral("#2B2A1D"))
+                                         : QColor(QStringLiteral("#20201B")));
+            painter.setPen(QPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                       : QColor(QStringLiteral("#3A3A31")), 1.0));
+            painter.drawRect(row);
+            painter.setPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                  : QColor(QStringLiteral("#E2E0D5")));
+            QFont row_font = painter.font();
+            row_font.setPointSize(11);
+            row_font.setBold(true);
+            painter.setFont(row_font);
+            painter.drawText(row.adjusted(16, 0, -12, 0),
+                Qt::AlignLeft | Qt::AlignVCenter, items[index]);
+        }
+    }
+
+    void paint_result_screen(QPainter &painter)
+    {
+        paint_match_screen(painter);
+        painter.fillRect(rect(), QColor(5, 5, 4, 205));
+        const bool match_over = match_.state == POTREBY_MATCH_OVER;
+        const QString winner = match_.result == POTREBY_RESULT_PLAYER_ONE
+            ? QString::fromUtf8(match_.fighters[0].definition->display_name)
+            : match_.result == POTREBY_RESULT_PLAYER_TWO
+                ? QString::fromUtf8(match_.fighters[1].definition->display_name)
+                : QStringLiteral("DRAW");
+        const QRect panel(width() / 2 - 310, height() / 2 - 178, 620, 356);
+        painter.fillRect(panel, QColor(QStringLiteral("#181814")));
+        painter.setPen(QPen(QColor(QStringLiteral("#F2E52E")), 2.0));
+        painter.drawRect(panel);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont title = painter.font();
+        title.setPointSize(15);
+        title.setBold(true);
+        title.setLetterSpacing(QFont::AbsoluteSpacing, 2.0);
+        painter.setFont(title);
+        painter.drawText(QRect(panel.x() + 32, panel.y() + 26, panel.width() - 64, 30),
+            Qt::AlignCenter, match_over ? QStringLiteral("MATCH COMPLETE")
+                                        : QStringLiteral("ROUND COMPLETE"));
+        QFont winner_font = painter.font();
+        winner_font.setPointSize(36);
+        winner_font.setBold(true);
+        winner_font.setLetterSpacing(QFont::AbsoluteSpacing, 0.5);
+        painter.setFont(winner_font);
+        painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+        painter.drawText(QRect(panel.x() + 28, panel.y() + 82, panel.width() - 56, 58),
+            Qt::AlignCenter, winner.toUpper());
+        QFont detail = painter.font();
+        detail.setPointSize(10);
+        detail.setBold(false);
+        painter.setFont(detail);
+        painter.setPen(QColor(QStringLiteral("#A5A397")));
+        painter.drawText(QRect(panel.x() + 32, panel.y() + 158, panel.width() - 64, 38),
+            Qt::AlignCenter,
+            QStringLiteral("ROUND %1  ·  P1 %2  /  P2 %3")
+                .arg(match_.round_index)
+                .arg(match_.round_wins[0])
+                .arg(match_.round_wins[1]));
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(panel.x() + 30, panel.y() + 228, panel.width() - 60, 28),
+            Qt::AlignCenter,
+            match_over ? QStringLiteral("ENTER  REMATCH     ·     S  SAVE REPLAY     ·     E  REPLAY THEATER")
+                       : QStringLiteral("ENTER  NEXT ROUND     ·     S  SAVE REPLAY     ·     E  REPLAY THEATER"));
+        painter.setPen(QColor(QStringLiteral("#929187")));
+        painter.drawText(QRect(panel.x() + 32, panel.y() + 271, panel.width() - 64, 24),
+            Qt::AlignCenter, QStringLiteral("ESC  MAIN MENU"));
+    }
+
+    void paint_replay_viewer(QPainter &painter)
+    {
+        paint_match_screen(painter);
+        painter.fillRect(QRect(0, 0, width(), 5), QColor(QStringLiteral("#F2E52E")));
+        painter.fillRect(QRect(18, height() - 78, width() - 36, 50),
+            QColor(10, 10, 8, 225));
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont label = painter.font();
+        label.setPointSize(10);
+        label.setBold(true);
+        painter.setFont(label);
+        painter.drawText(QRect(34, height() - 70, width() - 68, 20),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("REPLAY THEATER  /  %1")
+                .arg(replay_file_name_));
+        painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+        painter.drawText(QRect(34, height() - 46, width() - 68, 16),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            replay_playing_ ? QStringLiteral("PLAYING  ·  SPACE PAUSE  ·  ESC LIBRARY")
+                            : QStringLiteral("PAUSED  ·  SPACE PLAY  ·  RIGHT STEP  ·  ESC LIBRARY"));
+    }
+
+    void paint_notice(QPainter &painter)
+    {
+        if (notice_.isEmpty()) return;
+        const int width = qMin(this->width() - 48, 780);
+        const QRect notice_rect(24, height() - 105, width, 34);
+        painter.fillRect(notice_rect, QColor(QStringLiteral("#29281C")));
+        painter.setPen(QPen(QColor(QStringLiteral("#F2E52E")), 1.0));
+        painter.drawRect(notice_rect);
+        painter.setPen(QColor(QStringLiteral("#F2F0E6")));
+        QFont notice_font = painter.font();
+        notice_font.setPointSize(9);
+        notice_font.setBold(true);
+        painter.setFont(notice_font);
+        painter.drawText(notice_rect.adjusted(12, 0, -10, 0),
+            Qt::AlignLeft | Qt::AlignVCenter, notice_);
     }
 
     void cycle_selected_fighter(int direction)
