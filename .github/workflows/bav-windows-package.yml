@@ -2,12 +2,18 @@ name: BAV Portable Packages
 
 on:
   push:
-    branches: [feat/bav-unified-defender, main]
+    branches: [feat/bav-unified-defender, main, "feature/**"]
     paths:
       - "apps/beelzebub-av/**"
       - "security/beelzebub-av-source.parts/**"
       - "scripts/unpack-beelzebub-av-source.sh"
       - ".github/workflows/bav-windows-package.yml"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
   pull_request:
     branches: [main]
     paths:
@@ -15,6 +21,12 @@ on:
       - "security/beelzebub-av-source.parts/**"
       - "scripts/unpack-beelzebub-av-source.sh"
       - ".github/workflows/bav-windows-package.yml"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
   workflow_dispatch:
 
 permissions:
