@@ -18,13 +18,13 @@ add_subdirectory(
 )
 
 add_library(reaper-dabi64-host-abi STATIC
-    ../projects/reaper/src/system.c
-    ../projects/reaper/src/dabi64_desktop.c
+    ../native/reaper/src/system.c
+    ../native/reaper/src/dabi64_desktop.c
     ../foundation/desktop_ipc.c
     ../foundation/desktop_capability.c
 )
 target_include_directories(reaper-dabi64-host-abi PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../projects/reaper/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../native/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
 if(MSVC)
@@ -80,8 +80,8 @@ if(DAK_ENABLE_ONNXRUNTIME)
         if(NOT WIN32)
             message(FATAL_ERROR "DAK_ENABLE_ONNXRUNTIME_DML is Windows-only.")
         endif()
-        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime/core/providers/dml/dml_provider_factory.h")
-            message(FATAL_ERROR "The ONNX Runtime SDK does not contain the DirectML provider factory header.")
+        if(NOT DAK_ENABLE_ORT_PLUGIN_EP)
+            message(FATAL_ERROR "The DirectML provider adapter uses the ONNX Runtime 1.24+ execution-provider API; enable DAK_ENABLE_ORT_PLUGIN_EP.")
         endif()
         target_compile_definitions(dak-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
     endif()
@@ -122,7 +122,7 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_executable(dak-desktop WIN32
+add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -222,7 +222,7 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop RUNTIME DESTINATION release/bin)
+install(TARGETS dak-desktop RUNTIME DESTINATION release/bin BUNDLE DESTINATION release)
 
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.

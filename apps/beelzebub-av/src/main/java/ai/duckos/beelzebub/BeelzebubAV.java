@@ -16,7 +16,7 @@ final class BeelzebubAV {
     private static final Color BLACK = new Color(8,8,8), PANEL = new Color(21,21,21),
             RAISED = new Color(36,36,36), YELLOW = new Color(255,212,0),
             WHITE = Color.WHITE, MUTED = new Color(166,166,166), BORDER = new Color(58,58,58);
-    private final JFrame frame = new JFrame("Beelzebub AV · DuckOS");
+    private final JFrame frame = new JFrame("Beelzebub AV · DAK");
     private final CardLayout pageLayout = new CardLayout();
     private final JPanel pages = new JPanel(pageLayout);
     private final JLabel state = label("READY · Защита по запросу", 12, YELLOW);
@@ -82,15 +82,16 @@ final class BeelzebubAV {
         brand.setBorder(BorderFactory.createEmptyBorder(24,18,28,18));
         brand.add(new Mark(),BorderLayout.WEST);
         JPanel brandText = new JPanel(new GridLayout(2,1)); brandText.setOpaque(false);
-        brandText.add(label("BEELZEBUB",16,WHITE)); brandText.add(label("DUCKOS SECURITY",9,MUTED));
+        brandText.add(label("BEELZEBUB",16,WHITE)); brandText.add(label("DAK SECURITY",9,MUTED));
         brand.add(brandText,BorderLayout.CENTER); sidebar.add(brand);
         nav(sidebar,"OVERVIEW","overview"); nav(sidebar,"SCANNER","scanner");
-        nav(sidebar,"LIVE GUARD","guard"); nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
+        nav(sidebar,"FIREWALL","firewall"); nav(sidebar,"LIVE GUARD","guard");
+        nav(sidebar,"QUARANTINE","quarantine"); nav(sidebar,"SIGNATURES","signatures");
         nav(sidebar,"HONEYPOT INTEL","intel");
         sidebar.add(Box.createVerticalGlue());
         JPanel footer = new JPanel(new GridLayout(2,1,0,6)); footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(18,18,22,18));
-        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("MORA BLACK / WHITE / DUCK YELLOW",8,YELLOW)); sidebar.add(footer);
+        footer.add(label("JAVA 17+ · LOCAL ENGINE",9,MUTED)); footer.add(label("DAK MORA · BLACK / WHITE / YELLOW",8,YELLOW)); sidebar.add(footer);
 
         JPanel header = new JPanel(new BorderLayout()); header.setBackground(BLACK);
         header.setBorder(BorderFactory.createEmptyBorder(20,26,16,26));
@@ -98,7 +99,8 @@ final class BeelzebubAV {
         heading.add(label("BEELZEBUB AV",22,WHITE));
         heading.add(label("Endpoint protection · локальное сканирование",12,MUTED));
         header.add(heading,BorderLayout.WEST); header.add(state,BorderLayout.EAST);
-        pages.add(overview(),"overview"); pages.add(scanner(),"scanner"); pages.add(guard(),"guard");
+        pages.add(overview(),"overview"); pages.add(scanner(),"scanner");
+        pages.add(new FirewallPage(this::append),"firewall"); pages.add(guard(),"guard");
         pages.add(quarantinePage(),"quarantine"); pages.add(signaturesPage(),"signatures"); pages.add(intelPage(),"intel");
         root.add(sidebar,BorderLayout.WEST); root.add(header,BorderLayout.NORTH); root.add(pages,BorderLayout.CENTER);
         frame.setContentPane(root);
@@ -128,7 +130,7 @@ final class BeelzebubAV {
         action.add(scan,BorderLayout.CENTER); metrics.add(action); panel.add(metrics,BorderLayout.CENTER);
         JPanel note=card(); note.setLayout(new GridLayout(2,1,0,7));
         note.add(label("СТАТУС ЗАЩИТЫ",10,YELLOW));
-        note.add(label("Сканирование по запросу. Live Guard включается отдельно для выбранных папок.",12,MUTED));
+        note.add(label("Локальный сканер, карантин и отдельный firewall. Нативный фильтр ядра DAK пока не подключён.",12,MUTED));
         panel.add(note,BorderLayout.SOUTH); return panel;
     }
 

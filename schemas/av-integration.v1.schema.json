@@ -110,7 +110,12 @@
         "network_memory_scanning",
         "kernel_enforcement",
         "self_protection",
-        "trusted_source_authentication"
+        "trusted_source_authentication",
+        "firewall_host_adapter",
+        "dak_native_firewall",
+        "dak_native_firewall_packet_coverage",
+        "native_firewall_ui_broker",
+        "native_firewall_control_api"
       ],
       "properties": {
         "on_demand_file_scan": {
@@ -151,13 +156,28 @@
         },
         "trusted_source_authentication": {
           "const": "upstream-adapter-not-implemented"
+        },
+        "firewall_host_adapter": {
+          "const": "available-linux-nftables-user-space"
+        },
+        "dak_native_firewall": {
+          "const": "partial-ipv4-policy-and-udp-hooks"
+        },
+        "dak_native_firewall_packet_coverage": {
+          "const": "ipv4-evaluator-and-udp-socket-hooks-no-active-nic"
+        },
+        "native_firewall_ui_broker": {
+          "const": "not-implemented"
+        },
+        "native_firewall_control_api": {
+          "const": "available-kernel-internal-capability-ledger"
         }
       }
     },
     "component_registry": {
       "type": "array",
-      "minItems": 6,
-      "maxItems": 6,
+      "minItems": 8,
+      "maxItems": 8,
       "uniqueItems": true,
       "items": {
         "type": "object",

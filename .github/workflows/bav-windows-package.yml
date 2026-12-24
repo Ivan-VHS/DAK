@@ -1,13 +1,19 @@
-name: BAV Windows portable package
+name: BAV Portable Packages
 
 on:
   push:
-    branches: [feat/bav-unified-defender, main]
+    branches: [feat/bav-unified-defender, main, "feature/**"]
     paths:
       - "apps/beelzebub-av/**"
       - "security/beelzebub-av-source.parts/**"
       - "scripts/unpack-beelzebub-av-source.sh"
       - ".github/workflows/bav-windows-package.yml"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
   pull_request:
     branches: [main]
     paths:
@@ -15,13 +21,19 @@ on:
       - "security/beelzebub-av-source.parts/**"
       - "scripts/unpack-beelzebub-av-source.sh"
       - ".github/workflows/bav-windows-package.yml"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: bav-windows-package-${{ github.ref }}
+  group: bav-portable-packages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -59,15 +71,44 @@ jobs:
           & "dist/BeelzebubAV/BAVCLI.exe" --self-test
           if ($LASTEXITCODE -ne 0) { throw "Packaged CLI self-test failed." }
           @(
-            "Beelzebub AV 0.2.0-preview.1 — Duck OS security workbench"
+            "Beelzebub AV 0.2.0 — DAK security workbench"
             "GUI: BeelzebubAV.exe"
             "CLI: BAVCLI.exe"
-            "This portable app-image includes its bundled Java runtime."
+            "This portable app-image includes its bundled Java 21 runtime."
             "Use the GUI for desktop scanning; use BAVCLI.exe --help for command-line usage."
-            "The scanner is user-space and does not provide kernel-level enforcement."
+            "File scanning remains user-space. Native DAK firewall policy hooks are partial IPv4/UDP only; no active NIC or BAV kernel IPC is included."
+            "Linux nftables host firewall actions are unavailable in this Windows package."
           ) | Set-Content -Path "dist/BeelzebubAV/README.txt" -Encoding utf8
           Copy-Item "apps/beelzebub-av/build/beelzebub-av.jar" "dist/BeelzebubAV-Core.jar"
           Compress-Archive -Path "dist/BeelzebubAV" -DestinationPath "dist/BeelzebubAV-Windows-x64.zip" -Force
+      - name: Build and inspect Windows MSI installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "dist/installer" | Out-Null
+          jpackage --type msi --app-image "dist/BeelzebubAV" --name BeelzebubAV --app-version 0.2.0 --dest "dist/installer" --vendor Ivan-VHS --description "DAK BAV local-first security workbench" --install-dir "C:\Program Files\BeelzebubAV"
+          $msi = Get-ChildItem "dist/installer" -Filter "*.msi" | Select-Object -First 1
+          if (-not $msi) { throw "Windows MSI package was not produced." }
+          if ($msi.Length -lt 1000000) { throw "Windows MSI package is unexpectedly small." }
+          Write-Host "Windows installer package: $($msi.FullName) ($($msi.Length) bytes)"
+          $install = Start-Process -FilePath "msiexec.exe" -ArgumentList @("/i", $msi.FullName, "/qn", "/norestart") -Wait -PassThru
+          if ($install.ExitCode -notin @(0, 3010)) { throw "Windows MSI install failed with exit code $($install.ExitCode)." }
+          $cli = "C:\Program Files\BeelzebubAV\BAVCLI.exe"
+          if (-not (Test-Path $cli)) { throw "Installed BAVCLI.exe was not found at $cli." }
+          $env:BAV_DATA_DIR = Join-Path $env:RUNNER_TEMP "bav-msi-installed-cli-test"
+          & $cli --version
+          if ($LASTEXITCODE -ne 0) { throw "Installed MSI CLI version check failed." }
+          & $cli --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Installed MSI CLI self-test failed." }
+          $uninstall = Start-Process -FilePath "msiexec.exe" -ArgumentList @("/x", $msi.FullName, "/qn", "/norestart") -Wait -PassThru
+          if ($uninstall.ExitCode -notin @(0, 3010)) { throw "Windows MSI uninstall failed with exit code $($uninstall.ExitCode)." }
+      - name: Publish Windows MSI installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Windows-x64-MSI
+          path: dist/installer/*.msi
+          if-no-files-found: error
+          retention-days: 30
       - name: Publish tested Java engine core
         uses: actions/upload-artifact@v4
         with:
@@ -80,5 +121,104 @@ jobs:
         with:
           name: BeelzebubAV-Windows-x64
           path: dist/BeelzebubAV-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  linux-portable:
+    name: Build and test Linux x64 portable application image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Verify pinned advanced Java core
+        run: ./scripts/unpack-beelzebub-av-source.sh
+      - name: Compile and run complete BAV regression suite
+        run: sh apps/beelzebub-av/test.sh
+      - name: Build and verify portable Linux application image
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/input
+          cp apps/beelzebub-av/build/beelzebub-av.jar dist/input/beelzebub-av.jar
+          jpackage --type app-image --name BeelzebubAV --app-version 0.2.0 \
+            --input dist/input --main-jar beelzebub-av.jar \
+            --main-class ai.duckos.beelzebub.Main --dest dist \
+            --vendor Ivan-VHS \
+            --description "DAK BAV local-first security workbench"
+          APP_IMAGE="dist/BeelzebubAV"
+          test -x "$APP_IMAGE/bin/BeelzebubAV"
+          test -x "$APP_IMAGE/lib/runtime/bin/java"
+          cat > "$APP_IMAGE/bin/BAVCLI" <<'EOF'
+          #!/usr/bin/env sh
+          set -eu
+          APP_BIN="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+          exec "$APP_BIN/BeelzebubAV" "$@"
+          EOF
+          chmod 0755 "$APP_IMAGE/bin/BAVCLI"
+          export BAV_DATA_DIR="$RUNNER_TEMP/bav-linux-cli-test"
+          "$APP_IMAGE/bin/BAVCLI" --version
+          "$APP_IMAGE/bin/BAVCLI" --help
+          "$APP_IMAGE/bin/BAVCLI" --self-test
+          cat > "$APP_IMAGE/README.txt" <<'EOF'
+          Beelzebub AV 0.2.0 — DAK security workbench
+          Start the GUI: bin/BeelzebubAV
+          Start the CLI: bin/BAVCLI --help
+          This portable app-image bundles its Java runtime.
+          Linux host firewall rules require nftables and explicit authorization.
+          The native DAK IPv4 policy core currently has UDP hooks only; no operational NIC driver or BAV-to-kernel IPC broker is included.
+          This archive is not a DAK OS installer or a kernel image.
+          EOF
+          cp apps/beelzebub-av/build/beelzebub-av.jar dist/BeelzebubAV-Core.jar
+          tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
+            -czf dist/BeelzebubAV-Linux-x64.tar.gz -C dist BeelzebubAV
+      - name: Build and verify Linux DEB installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/packages
+          jpackage --type deb --app-image dist/BeelzebubAV \
+            --name beelzebub-av --app-version 0.2.0 \
+            --dest dist/packages --vendor Ivan-VHS \
+            --description "DAK BAV local-first security workbench" \
+            --linux-package-name beelzebub-av \
+            --linux-app-category Utility --linux-menu-group "System;Security" \
+            --linux-shortcut
+          DEB="$(find dist/packages -maxdepth 1 -type f -name '*.deb' -print -quit)"
+          test -n "$DEB"
+          dpkg-deb --info "$DEB"
+          dpkg-deb --contents "$DEB" > "$RUNNER_TEMP/bav-deb-contents.txt"
+          ROOT="$RUNNER_TEMP/bav-deb-root"
+          mkdir -p "$ROOT"
+          dpkg-deb -x "$DEB" "$ROOT"
+          CLI="$(find "$ROOT" -type f -name BAVCLI -perm -u+x -print -quit)"
+          test -n "$CLI"
+          export BAV_DATA_DIR="$RUNNER_TEMP/bav-deb-cli-test"
+          "$CLI" --version
+          "$CLI" --help
+          "$CLI" --self-test
+          test -s "$DEB"
+      - name: Publish verified Linux DEB installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Linux-x64-DEB
+          path: dist/packages/*.deb
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish tested Java engine core
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Core-JAR-Linux
+          path: dist/BeelzebubAV-Core.jar
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish verified Linux portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeelzebubAV-Linux-x64
+          path: dist/BeelzebubAV-Linux-x64.tar.gz
           if-no-files-found: error
           retention-days: 30

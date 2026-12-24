@@ -55,7 +55,11 @@ This makes the verdict consumable by the common event/policy plane without grant
 | Signed detection bundle | Specified | Ed25519/RFC 8785 verifier, trusted key store and anti-rollback activation are not delivered here |
 | On-access blocking | Not implemented | Requires native filesystem sensor and broker |
 | Process execution prevention | Not implemented | Requires a process-exec sensor and OS enforcement |
-| Network/memory scanning | Not implemented | No live network or memory sensors |
+| Native DAK firewall policy core | Partial | Fixed-capacity IPv4 evaluator and UDP socket hooks; no operational NIC driver, TCP socket path or BAV policy broker |
+| Linux host firewall adapter | Available, optional | Explicit IP/TCP/UDP destination-port blocks in one BAV-owned nftables table; Linux host only |
+| Native firewall control API | Implemented, kernel-internal | `firewall_control.c` checks DAK_CAP_CONTROL against DAK_RESOURCE_NETWORK, reserves/commits policy mutations and can delegate bounded child capabilities to a kernel-authenticated process principal |
+| BAV-to-kernel policy IPC | Not implemented | No process-identity and process-owned capability-handle bridge connects the desktop UI to the kernel service |
+| Deep network/payload and memory scanning | Not implemented | No payload/deep-packet or memory sensors; the host firewall adapter is not a scanner |
 | Self-protection/watchdog | Not implemented | Requires privileged service lifecycle and protected storage |
 
 A timeout, unsupported format, missing policy, unavailable broker or incomplete scan must be reported as incomplete/degraded, never silently converted to a clean verdict.
@@ -75,7 +79,9 @@ Quarantine is reversible. Preserve original path and metadata, content hash, mat
 5. A native filesystem sensor for create/close-write/rename/execute, with complete event delivery and backpressure accounting.
 6. A process-execution mediation path that can reject a known-malicious image before execution.
 7. A privileged DAK decision broker enforcing per-operation capabilities and requiring explicit approval for restore/isolation/termination.
-8. Protected quarantine storage, watchdog lifecycle, audit rotation and resource metrics.
-9. False-positive, fuzz, load, latency and real-target qualification across supported filesystems and hardware.
+8. A bounded BAV-to-kernel IPC endpoint that authenticates process identity, maps the delegated child capability into the process handle table and records auditable rule transactions through the existing kernel control API.
+9. Operational NIC RX/TX drivers and complete TCP/IPv6 enforcement hooks; the current native policy core only covers the evaluator and attached UDP socket paths.
+10. Protected quarantine storage, watchdog lifecycle, audit rotation and resource metrics.
+11. False-positive, fuzz, load, latency and real-target qualification across supported filesystems and hardware.
 
 Until those gates pass, DAK's AV should be labelled **partial user-space protection with advisory native event analysis**, not full real-time production antivirus.

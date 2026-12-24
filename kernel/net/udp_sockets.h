@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "netstack.h"
+#include "firewall.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -15,7 +16,7 @@ typedef enum dak_udp_status {
     DAK_UDP_ALREADY_BOUND, DAK_UDP_PORT_IN_USE,
     DAK_UDP_NOT_BOUND, DAK_UDP_QUEUE_FULL,
     DAK_UDP_EMPTY, DAK_UDP_BUFFER_TOO_SMALL,
-    DAK_UDP_TRANSPORT_FAILURE
+    DAK_UDP_TRANSPORT_FAILURE, DAK_UDP_FIREWALL_REJECTED
 } dak_udp_status;
 typedef struct dak_udp_handle { uint32_t slot, generation; } dak_udp_handle;
 typedef struct dak_udp_datagram {
@@ -44,6 +45,7 @@ typedef struct dak_udp_table {
     uint32_t next_generation;
     void *transmit_context;
     dak_udp_transmit_fn transmit;
+    dak_net_firewall *firewall;
 } dak_udp_table;
 typedef struct dak_udp_received {
     uint32_t source_ipv4;
@@ -53,6 +55,9 @@ typedef struct dak_udp_received {
 dak_udp_status dak_udp_table_init(
     dak_udp_table *table, dak_udp_socket *storage, size_t capacity,
     void *transmit_context, dak_udp_transmit_fn transmit);
+/* Kernel-only attachment; the control plane must authorize policy changes. */
+dak_udp_status dak_udp_table_attach_firewall(
+    dak_udp_table *table, dak_net_firewall *firewall);
 dak_udp_status dak_udp_socket_open(dak_udp_table *table, dak_udp_handle *handle);
 dak_udp_status dak_udp_socket_bind(
     dak_udp_table *table, dak_udp_handle handle,

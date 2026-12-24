@@ -1,6 +1,6 @@
 # Beelzebub AV — Folder Command Deck
 
-**Purpose:** user-space, on-demand file inspection with local SHA-256 indicators, EICAR test detection, conservative script heuristics, optional selected-folder monitoring and explicitly confirmed quarantine/restore.
+**Purpose:** unified user-space file inspection, reversible quarantine/restore, selected-folder observation and an optional, explicitly operated Linux nftables host firewall adapter.
 
 **Maturity:** functional Java 17+ user-space scanner with Swing UI. This deck describes its operator surface and must not imply kernel-level protection or malware-prevention guarantees.
 
@@ -8,7 +8,7 @@
 
 | Region | Responsibility | Contents |
 |---|---|---|
-| **Left — Capability Index** | Select a scanner operation and inspect its limits | Scan, signatures, findings, watch folders, quarantine, restore, local settings |
+| **Left — Capability Index** | Select a security operation and inspect its limits | Scan, firewall, signatures, findings, watch folders, quarantine, restore, local settings |
 | **Center — Context Workbench** | Configure and preview one bounded operation | Selected root, scan scope, file/depth limits, progress, selected finding, confirmation summary |
 | **Right — Live State, Schema & Execution Log** | Display evidence from the scanner actually run | Scan status, counts, skipped/failure counts, SHA-256, finding severity, signature provenance, event log and restore verification |
 
@@ -21,6 +21,9 @@
 - **Script heuristics:** report multi-token patterns as `SUSPICIOUS`, not confirmed malware.
 - **Selected-folder watch:** optional Java WatchService monitoring; it can miss transient events and does not cover unselected paths.
 - **Quarantine and restore:** explicit user-approved reversible move, SHA-256 verification on restore, collision-safe destination handling; no automatic deletion.
+- **Network Defender:** local draft rules for numeric IPv4/IPv6 addresses and TCP/UDP destination ports. Apply requires explicit confirmation and Linux `pkexec` authorization; only the `inet dak_bav_guard` table is touched. Base-chain policy remains `accept`.
+- **Native DAK policy:** a fixed-capacity IPv4 policy core is compiled into the Stage 1 kernel graph and can be attached to UDP socket tables for ingress/egress filtering. The hardware network datapath is still unavailable because no operational NIC driver is present; the BAV UI is not connected to a DAK capability-authorized policy broker.
+- **Host firewall boundary:** `nftables` remains a separate Linux-host adapter. It is not proof of native DAK enforcement.
 
 ## Context Workbench
 
@@ -30,7 +33,7 @@ The workbench should expose the selected directory, scan-start action, cancellat
 
 - **Observed:** selected root, file count, bytes, skipped items, scan failures, SHA-256 and concrete match result from the completed scanner run.
 - **Derived:** heuristic severity and the distinction between confirmed test-string/hash match and suspicious script pattern.
-- **Pending:** trusted/signed indicator feed, automatic signature updates, publisher trust verdicts, kernel minifilter, process execution blocking, memory/network/boot scanning and durable central event service.
+- **Pending:** trusted/signed indicator feed, automatic signature updates, publisher trust verdicts, BAV-to-kernel firewall IPC/capability broker, operational NIC drivers and complete TCP/IPv6 packet hooks, kernel minifilter, process execution blocking, memory/payload/boot scanning and durable central event service.
 - **Unknown:** files outside selected roots, transient changes missed by WatchService, unscanned files due limits or access failures.
 
 Every finding must preserve its evidence class. A heuristic is not a confirmed malware verdict. A quarantine move is not disinfection.
