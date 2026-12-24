@@ -103,17 +103,17 @@
     {
       "id": "compatibility",
       "current_paths": [
-        "duckos/*.py",
-        "duckos/compat/",
-        "duckos/desktop/",
-        "duckos/terminal/",
+        "duckos/mora/",
+        "duckos/ui/",
+        "tools/compat/duckos/",
+        "tools/compat/dak/",
         "tools/",
         "dak/component_fabric/",
         "src/component_fabric.c"
       ],
       "owner": "dak",
       "responsibility": "Read-only inspection, component discovery and dependency planning, migration support and compatibility entry points.",
-      "status": "temporary",
+      "status": "current-host-tooling-paths-mapped; legacy-parity-review-required",
       "may_depend_on": [
         "versioned-contracts"
       ],
