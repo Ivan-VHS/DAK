@@ -64,19 +64,22 @@ QString desktopStyle()
             font-family: "Segoe UI", "Noto Sans", sans-serif;
             font-size: 10pt;
         }
-        QFrame#topSystemBar, QFrame#appRail, QFrame#orbitRail,
-        QFrame#heroCard, QFrame#recentCard, QFrame#orbitCard,
+        QFrame#topSystemBar, QFrame#leftAppRail, QFrame#rightOrbitRail,
+        QFrame#heroCard, QFrame#orbitCard, QFrame#workspaceCanvas,
         QFrame#dockBar {
             background: #111111;
             border: 1px solid #303030;
             border-radius: 16px;
         }
         QFrame#topSystemBar { border-radius: 14px; }
-        QFrame#heroCard { background: #17170F; border-color: #48400C; }
+        QFrame#heroCard { background: #171717; border-color: #665600; }
         QFrame#dockBar { background: rgba(17,17,17,238); border-radius: 18px; }
-        QLabel#brandMark { color: #FFE600; font-size: 16pt; font-weight: 900; }
+        QLabel#brandMark { color: #FFD700; font-size: 16pt; font-weight: 900; }
+        QLabel#brandName { color: #FFFFFF; font-size: 10pt; font-weight: 900; letter-spacing: 2px; }
+        QLabel#workspaceHeading { color:#FFFFFF; font-size:22pt; font-weight:850; }
+        QLabel#sectionTitle { color:#FFFFFF; font-size:12pt; font-weight:800; }
         QLabel#brandName { color: #FFFFFF; font-size: 10pt; font-weight: 800; letter-spacing: 2px; }
-        QLabel#eyebrow { color: #FFE600; font-size: 8pt; font-weight: 800; letter-spacing: 1.5px; }
+        QLabel#eyebrow { color: #FFD700; font-size: 8pt; font-weight: 800; letter-spacing: 1.5px; }
         QLabel#mutedText { color: #A8A8A8; }
         QLabel#cardTitle { color: #F7F7F5; font-size: 11pt; font-weight: 800; }
         QLabel#heroTitle { color: #FFFFFF; font-size: 25pt; font-weight: 800; }
@@ -94,7 +97,7 @@ QString desktopStyle()
             selection-background-color: #FFE600;
             selection-color: #090909;
         }
-        QLineEdit:focus, QComboBox:focus { border: 1px solid #FFE600; }
+        QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE6A3; }
         QPushButton {
             background: #1B1B1B;
             color: #F7F7F5;
@@ -106,14 +109,18 @@ QString desktopStyle()
         }
         QPushButton:hover { background: #252525; border-color: #BBA900; }
         QPushButton:pressed { background: #34300D; }
-        QPushButton#startButton, QPushButton#primaryButton {
-            background: #FFE600;
-            color: #090909;
-            border: 1px solid #FFE600;
+        QPushButton#startButton, QPushButton#primaryButton, QPushButton#railPrimary {
+            background: #FFD700;
+            color: #080808;
+            border: 1px solid #FFD700;
+            font-weight: 800;
         }
-        QPushButton#startButton:hover, QPushButton#primaryButton:hover {
-            background: #E8D000;
-            border-color: #E8D000;
+        QPushButton#railLink { background: transparent; border: 1px solid transparent; color:#E5E5E5; text-align:left; }
+        QPushButton#railLink:hover { background:#1A1A1A; border-color:#665600; }
+        QPushButton#startButton:hover, QPushButton#primaryButton:hover, QPushButton#railPrimary:hover {
+            background: #FFE6A3;
+            border-color: #FFE6A3;
+            color: #080808;
         }
         QPushButton#shortcutTile {
             background: #151515;
@@ -137,7 +144,7 @@ QString desktopStyle()
             border: 1px solid transparent;
             color: #D4D4D4;
         }
-        QPushButton#quietButton:hover { background: #1E1E1E; border-color: #48400C; }
+        QPushButton#quietButton:hover { background: #1E1E1E; border-color: #665600; }
         QProgressBar#categoryBar {
             background: #252525;
             border: 0;
@@ -152,7 +159,7 @@ QString desktopStyle()
         QScrollArea { border: 0; background: transparent; }
         QScrollArea QWidget { background: transparent; }
         QPlainTextEdit {
-            background: #111111;
+            background: #101010;
             color: #F7F7F5;
             border: 1px solid #363636;
             border-radius: 11px;
