@@ -11,7 +11,8 @@ Potreby is the DAK fighting-game package. This increment adds the 100-rule visua
 - Mora is **Tidal Lattice**: a continuous horizontal torus-knot ribbon with three orbiting prisms; no head, face, limbs or torso.
 - Original vector source art in `art/`: faceted mineral plates for AXIS-7 and a continuous opaline ribbon with three distinct prisms for LOOM-3. Both standalone masters have transparent backgrounds and a protected clear edge.
 - `art/lineup.v1.svg` is a static public-call-sign preview. Its embedded character geometry is tested against the standalone master SVGs to prevent visual drift.
-- CI parses and rasterizes the SVG sources at the configured 3× integer scale; checks transparent margins, canvas bounds, palette budget, SVG safety and lineup/master parity. These checks qualify source-art integrity, not final gameplay rendering.
+- CI parses and rasterizes the SVG sources at the configured 3× integer scale; checks transparent margins, canvas bounds, palette budget, SVG safety and lineup/master parity.
+- The native Qt 6 fighting-game host embeds the same two SVG masters, shows them in fighter select and draws them in live matches. Combat-state-driven vector poses cover idle, startup, active, recovery, hitstun, blockstun and KO; short bounded VFX preserve silhouette readability. The public selectable roster is exactly AXIS-7 and LOOM-3.
 - Photographic portraits, skin/hair/clothing, source-photo projection and real-person likeness are prohibited.
 - Reaper contracts for global style, fighter, roster, arena, HUD, animation and VFX profiles.
 - A native C17 validator for the measured numeric render profile, with regression coverage.
@@ -38,4 +39,4 @@ Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 
 ## Delivery boundary
 
-DAK currently has a bounded deterministic 2D simulation core, not a finished fighting-game renderer or sprite/animation asset pipeline. This integration validates style declarations and numeric metadata; it does not yet create production animation atlases, arenas, animation frame sequences, a HUD renderer, hitboxes, move data or a playable match. The original vector creature sources are checked by an actual 3× raster pass, but the renderer and gameplay atlas pipeline are still not integrated. Pixel-level gameplay comparisons, atlas import/build, golden frames, frame-by-frame visual diffs and real-match qualification remain separate release gates.
+DAK has a bounded deterministic 2D simulation core and a native Qt presentation path for the two approved vector fighters. The same source SVGs are raster-checked in CI and rendered in the live match window with combat-state-driven poses. This does not yet provide authored frame-by-frame sprite atlases, multiple arena artworks, final HUD skinning, per-frame hitbox artwork, GPU rendering or full release qualification. Golden gameplay frames, hitbox-to-silhouette review, frame-by-frame visual diffs and target-hardware qualification remain separate release gates.
