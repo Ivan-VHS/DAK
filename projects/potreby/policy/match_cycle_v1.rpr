@@ -91,7 +91,7 @@ export craft potreby_match_fighter_motion_step(fighter, opponent, action, cell_i
         60,
         arena_width - 60
     )
-    make next_y := fighter[1] + vertical_velocity
+    vary next_y := fighter[1] + vertical_velocity
     vary next_vertical_velocity := vertical_velocity - 2
     when next_y <= 0 {
         change next_y := 0
