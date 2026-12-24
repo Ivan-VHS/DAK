@@ -107,6 +107,60 @@ dak_net_firewall_control_status dak_net_firewall_control_init(
     return DAK_NET_FIREWALL_CONTROL_OK;
 }
 
+
+dak_net_firewall_control_status dak_net_firewall_control_delegate(
+    dak_net_firewall_control *control,
+    dak_capability_principal authenticated_child,
+    uint64_t operation_quota,
+    uint64_t expires_at,
+    uint64_t now,
+    dak_capability_handle *out_child_capability) {
+    dak_capability_view view;
+    dak_capability_grant child_grant = {0};
+    dak_capability_status status;
+    dak_net_firewall_control_status snapshot_status;
+
+    if (out_child_capability == NULL || authenticated_child.id == 0u ||
+        authenticated_child.generation == 0u || operation_quota == 0u ||
+        expires_at <= now) return DAK_NET_FIREWALL_CONTROL_INVALID_ARGUMENT;
+    out_child_capability->slot = DAK_CAPABILITY_INVALID_SLOT;
+    out_child_capability->generation = 0u;
+
+    snapshot_status = capability_snapshot(control, &view);
+    if (snapshot_status != DAK_NET_FIREWALL_CONTROL_OK) return snapshot_status;
+    if ((view.grant.rights & DAK_CAP_DELEGATE) == 0u ||
+        operation_quota > view.operations_remaining ||
+        expires_at > view.grant.expires_at)
+        return DAK_NET_FIREWALL_CONTROL_UNAUTHORIZED;
+
+    child_grant.resource_type = view.grant.resource_type;
+    child_grant.object_id = view.grant.object_id;
+    child_grant.object_generation = view.grant.object_generation;
+    child_grant.rights = DAK_CAP_CONTROL | DAK_CAP_OBSERVE;
+    child_grant.range_begin = view.grant.range_begin;
+    child_grant.range_end = view.grant.range_end;
+    child_grant.byte_quota = 0u;
+    child_grant.operation_quota = operation_quota;
+    child_grant.expires_at = expires_at;
+
+    status = dak_capability_delegate(
+        control->ledger,
+        control->capability,
+        control->caller,
+        authenticated_child,
+        &child_grant,
+        now,
+        out_child_capability);
+    if (status == DAK_CAPABILITY_OK) return DAK_NET_FIREWALL_CONTROL_OK;
+    if (status == DAK_CAPABILITY_ACCESS_DENIED ||
+        status == DAK_CAPABILITY_EXPIRED ||
+        status == DAK_CAPABILITY_STALE_HANDLE ||
+        status == DAK_CAPABILITY_RESOURCE_MISMATCH ||
+        status == DAK_CAPABILITY_SCOPE_MISMATCH)
+        return DAK_NET_FIREWALL_CONTROL_UNAUTHORIZED;
+    return DAK_NET_FIREWALL_CONTROL_LEDGER_FAILURE;
+}
+
 dak_net_firewall_control_status dak_net_firewall_control_add(
     dak_net_firewall_control *control,
     const dak_net_firewall_rule_v1 *rule,
