@@ -4,7 +4,7 @@
 
 - One authoritative simulation step is exactly one frame at 60 Hz.
 - Input samples are monotonic per player. Only rising attack-button edges enqueue an attack; special has priority over heavy, heavy over light when pressed together.
-- The input queue is fixed at 16 entries. A buffered attack expires after 12 simulation frames. Direction and guard are held-state inputs.
+- The input queue is a fixed eight-entry ring. A buffered attack expires after eight authoritative simulation frames. Direction and guard are held-state inputs.
 - No per-frame heap allocation is required by the combat core.
 
 ## Fighter states
@@ -14,7 +14,7 @@
 | Idle | Movement, guard and buffered move selection are allowed | Accepted attack enters Startup |
 | Startup | Attack is committed but has no active hitbox | Startup frame count is exhausted |
 | Active | The move's hitbox is tested against the opponent's hurtbox | Active frame count is exhausted or the move has hit |
-| Recovery | No new attack can start | Recovery frame count is exhausted |
+| Recovery | No new attack can start | Recovery frame count is exhausted; zero recovery returns directly to Idle |
 | Hitstun | Fighter cannot act after an unblocked hit | Hitstun frame count is exhausted |
 | Blockstun | Fighter cannot act after guarding a hit | Blockstun frame count is exhausted |
 | KO | Health reached zero | Round transition |
@@ -30,7 +30,7 @@
 
 - Base move damage is scaled by 10 percentage points for each prior hit in the current combo, down to a 50% floor.
 - Guarded hits apply the move's chip percentage. Chip damage is nonlethal in v1.
-- Hitstop freezes the simulation frame and round timer for the configured number of steps.
+- Hitstop freezes the simulation frame and round timer for the configured number of steps. Host input samples remain accepted during the freeze; the simulation consumes them only after the freeze ends.
 - The round ends on KO or Time Over. Time Over awards the round to the fighter with more health; equal health is a draw. A double KO is a draw.
 - The match is best-of-three (first to two round wins).
 
