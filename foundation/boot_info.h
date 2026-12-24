@@ -1,8 +1,5 @@
 #ifndef DAK_BOOT_INFO_H
 #define DAK_BOOT_INFO_H
-#ifndef DAK_BOOT_INFO_H
-#define DAK_BOOT_INFO_H 1
-#endif
 
 #include <stddef.h>
 #include <stdint.h>
@@ -13,8 +10,6 @@ extern "C" {
 
 #define DAK_BOOT_INFO_VERSION 1u
 #define DAK_BOOT_MAX_MEMORY_REGIONS 256u
-#define DAK_BOOT_INFO_VERSION DAK_BOOT_INFO_VERSION
-#define DAK_BOOT_MAX_MEMORY_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
 
 typedef enum DAK_memory_type {
     DAK_MEMORY_USABLE = 1u,
@@ -26,12 +21,6 @@ typedef enum DAK_memory_type {
     DAK_MEMORY_RESERVED_MAPPED = 7u
 } dakos_memory_type;
 
-#define DAK_MEMORY_USABLE DAK_MEMORY_USABLE
-#define DAK_MEMORY_RESERVED DAK_MEMORY_RESERVED
-#define DAK_MEMORY_ACPI_RECLAIMABLE DAK_MEMORY_ACPI_RECLAIMABLE
-#define DAK_MEMORY_ACPI_NVS DAK_MEMORY_ACPI_NVS
-#define DAK_MEMORY_MMIO DAK_MEMORY_MMIO
-#define DAK_MEMORY_BAD DAK_MEMORY_BAD
 
 typedef struct DAK_memory_region {
     uint64_t base;
@@ -40,6 +29,8 @@ typedef struct DAK_memory_region {
     uint32_t flags;
 } dak_memory_region;
 typedef dak_memory_region DAK_memory_region;
+/* Compatibility name retained by the allocator's established public API. */
+typedef dak_memory_region dakos_memory_region;
 
 /*
  * Versioned, fixed-width handoff record.
@@ -85,18 +76,6 @@ typedef enum DAK_boot_info_status {
 } dak_boot_info_status;
 typedef dak_boot_info_status DAK_boot_info_status;
 
-#define DAK_BOOT_INFO_OK DAK_BOOT_INFO_OK
-#define DAK_BOOT_INFO_INVALID_ARGUMENT DAK_BOOT_INFO_INVALID_ARGUMENT
-#define DAK_BOOT_INFO_UNSUPPORTED_VERSION DAK_BOOT_INFO_UNSUPPORTED_VERSION
-#define DAK_BOOT_INFO_INVALID_KERNEL_RANGE DAK_BOOT_INFO_INVALID_KERNEL_RANGE
-#define DAK_BOOT_INFO_INVALID_INITRAMFS_RANGE DAK_BOOT_INFO_INVALID_INITRAMFS_RANGE
-#define DAK_BOOT_INFO_INVALID_FRAMEBUFFER DAK_BOOT_INFO_INVALID_FRAMEBUFFER
-#define DAK_BOOT_INFO_INVALID_MEMORY_MAP DAK_BOOT_INFO_INVALID_MEMORY_MAP
-#define DAK_BOOT_INFO_OVERLAPPING_IMAGES DAK_BOOT_INFO_OVERLAPPING_IMAGES
-#define DAK_BOOT_INFO_KERNEL_NOT_RESERVED DAK_BOOT_INFO_KERNEL_NOT_RESERVED
-#define DAK_BOOT_INFO_INITRAMFS_NOT_RESERVED DAK_BOOT_INFO_INITRAMFS_NOT_RESERVED
-#define DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO DAK_BOOT_INFO_FRAMEBUFFER_NOT_MMIO
-#define DAK_BOOT_INFO_INVALID_RESERVED_FIELDS DAK_BOOT_INFO_INVALID_RESERVED_FIELDS
 
 /*
  * Validate a bootloader handoff before the kernel consumes its addresses.

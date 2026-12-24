@@ -233,7 +233,7 @@ static void test_reserved_mapped_memory_type_is_accepted(void) {
     assert(dakos_boot_info_validate(&info, regions, 4u) == DAK_BOOT_INFO_OK);
 }
 
-static void test_version_and_arguments_fail_closed(void) {
+static void test_reserved_fields_fail_closed(void) {
     dakos_boot_info_v1 info = valid_info();
 
     info.reserved = 1u;
