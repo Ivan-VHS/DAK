@@ -5,7 +5,7 @@ Potreby is a DAK-owned offline fighting-game module with a **15-fighter selectab
 ## Implemented in this increment
 
 - C17 fixed-step 60 Hz combat runtime linked to the DAK Game Engine.
-- Bounded input buffer, deterministic state transitions, hit/hurt/push geometry, hit/block handling and round adjudication.
+- Eight-slot input ring with an eight-simulation-frame expiry window, deterministic state transitions, hit/hurt/push geometry, hit/block handling and round adjudication.
 - Seeded PCG32 random stream included in the deterministic state digest.
 - Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
@@ -35,11 +35,14 @@ PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/roun
 PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy_tests.rpr
 PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_director_policy_tests.rpr
 PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/input_buffer.neka.rpr
+PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/composite_input_buffer_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/composite_input_buffer_tests.rpr
 ```
 
 ## Replay contract
 
-The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after every accepted input sample, `potreby_replay_record_step()` after every successful host step (including hitstop), and `potreby_replay_record_round_transition()` immediately after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
+The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after every accepted input sample, `potreby_replay_record_step()` after every successful host step (including hitstop), and `potreby_replay_record_round_transition()` immediately after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file uses format version 2, is little-endian and CRC32 checked. Version 1 replays are rejected explicitly because the input-buffer rules changed. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
 
 The procedural director exposes a stable plan digest, but the `.rpl` v1 event format has not yet been extended with director-decision events. Hosts must not describe those events as recorded until that format extension is implemented.
 
