@@ -219,6 +219,13 @@ endif()
 
 
 
+# Reuse DAK's sanitizer selection for the pinned Reaper-owned HYR C17 engine.
+# The HYR standalone workflow remains responsible for running HYR's own test targets.
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    set(HYR_ENABLE_SANITIZERS ON CACHE BOOL
+        "Enable AddressSanitizer and UndefinedBehaviorSanitizer in HYR" FORCE)
+endif()
+
 # The compiler itself remains owned by Reaper. DAK links its pinned toolchain
 # only to build and qualify the DAK-owned target backends copied above.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
