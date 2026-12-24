@@ -228,6 +228,11 @@ class IllidiaTests(unittest.TestCase):
             "schema": "dak.illidia-game-entry.v1",
             "id": "potreby",
             "name": "Potreby",
+            "source": {
+                "repository": "Ivan-VHS/Potreby",
+                "object_format": "sha256",
+                "commit": "b" * 64,
+            },
             "build": {
                 "build_directory": "build/potreby",
                 "executable_candidates": ["build/potreby/potreby_native"],
