@@ -248,7 +248,12 @@ static void test_invalid_policy_fails_closed_at_udp_entry(void) {
 static void test_boot_owned_policy_singleton(void) {
     static dak_capability_ledger ledger;
     const dak_capability_principal authority = {1u, 1u};
+    const dak_capability_principal desktop_process = {100u, 7u};
+    const dak_capability_principal other_process = {101u, 2u};
     dak_net_firewall_rule_v1 rule = remote_rule(IP_203_0_113_9);
+    dak_capability_handle desktop_capability;
+    dak_net_firewall_control desktop_control;
+    dak_net_firewall_control other_control;
     dak_net_firewall *firewall;
     assert(dak_net_firewall_system_init() == DAK_NET_FIREWALL_OK);
     firewall = dak_net_firewall_system_get();
@@ -258,10 +263,24 @@ static void test_boot_owned_policy_singleton(void) {
     assert(dak_capability_ledger_init(&ledger, 1u, authority, NULL) == DAK_CAPABILITY_OK);
     assert(dak_net_firewall_system_control_init(&ledger, authority, 1u) ==
         DAK_NET_FIREWALL_CONTROL_OK);
-    assert(dak_net_firewall_system_add_rule(&rule, 2u) ==
+
+    /* The broker receives a process principal from the kernel, then maps this handle. */
+    assert(dak_net_firewall_system_delegate_control(
+        desktop_process, 16u, 100u, 2u, &desktop_capability) ==
+        DAK_NET_FIREWALL_CONTROL_OK);
+    assert(dak_net_firewall_control_init(&desktop_control, firewall, &ledger,
+        desktop_capability, desktop_process, DAK_NET_FIREWALL_SYSTEM_OBJECT_ID,
+        DAK_NET_FIREWALL_SYSTEM_OBJECT_GENERATION) == DAK_NET_FIREWALL_CONTROL_OK);
+    assert(dak_net_firewall_control_add(&desktop_control, &rule, 3u) ==
         DAK_NET_FIREWALL_CONTROL_OK);
     assert(firewall->count == 1u);
-    assert(dak_net_firewall_system_remove_rule(&rule, 3u) ==
+
+    /* The same process-owned capability cannot be rebound to a different process. */
+    assert(dak_net_firewall_control_init(&other_control, firewall, &ledger,
+        desktop_capability, other_process, DAK_NET_FIREWALL_SYSTEM_OBJECT_ID,
+        DAK_NET_FIREWALL_SYSTEM_OBJECT_GENERATION) ==
+        DAK_NET_FIREWALL_CONTROL_UNAUTHORIZED);
+    assert(dak_net_firewall_control_remove(&desktop_control, &rule, 4u) ==
         DAK_NET_FIREWALL_CONTROL_OK);
     assert(firewall->count == 0u);
 }
