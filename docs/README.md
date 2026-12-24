@@ -90,6 +90,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 ## Gaming and frame-time architecture
 
 - [DAK Game Engine Core v1](DAK_GAME_ENGINE_CORE_V1.md) — executable C17 bounded 2D world/ECS substrate, fixed-step simulation, event/input queues, render/audio intent and Reaper command contract; partial user-space implementation, not the complete Game Runtime.
+- [DAK Game Engine & HYR Integration Map v1](DAK_GAME_ENGINE_AND_HYR_INTEGRATION_MAP_V1.md) — separates the shared DAK Game Runtime, standalone HYR user-space engine, Potreby's synchronized projection and host/device qualification gates.
 - [DAK → HopeYouRise Render Snapshot Bridge v1](DAK_HOPE_YOU_RISE_BRIDGE_V1.md) — generation-safe, deterministic Q16.16 SoA projection from the authoritative DAK world into Reaper/HopeYouRise render data; C17 bridge only, no GPU effects.
 - [DAK Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
 - [DAK Game-First Backend Architecture v1](DAK_GAME_FIRST_BACKEND_V1.md) — Hyper-Game P/E scheduling policy, frame/VRAM admission, SignalVault, VWE attestation, versioned contracts and native enforcement gates.
