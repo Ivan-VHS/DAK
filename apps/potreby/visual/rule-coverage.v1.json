@@ -45,8 +45,8 @@
         31,
         32
       ],
-      "validation": "partial-source-raster",
-      "evidence": "24-color budget, SVG palette counting, 3x raster output, transparent bounds and clear-edge checks; actual arena contrast remains manual"
+      "validation": "partial-metadata",
+      "evidence": "palette size, background saturation, selective outline and canonical white"
     },
     {
       "name": "lighting-shadows-atmosphere",
@@ -65,8 +65,8 @@
         44,
         45
       ],
-      "validation": "partial-source-raster",
-      "evidence": "one upper-left material light direction is encoded in source facets; arena lighting, projected shadows and exposure still require renderer review"
+      "validation": "partial-metadata",
+      "evidence": "single key light, rim light and contact-shadow declarations; scene review remains manual"
     },
     {
       "name": "animation-timing-framedata",
@@ -90,7 +90,7 @@
         62
       ],
       "validation": "partial-metadata",
-      "evidence": "60 Hz logic, reaction archetypes and mirroring declaration; actual move frame data and animation sequences remain pending"
+      "evidence": "60 Hz logic, reaction archetypes and mirroring declaration; actual move frame data remains pending"
     },
     {
       "name": "vfx-impact",
@@ -110,7 +110,7 @@
         75
       ],
       "validation": "partial-metadata",
-      "evidence": "VFX occlusion cap and accessibility declarations; actual combat VFX balance remains manual"
+      "evidence": "VFX occlusion cap and accessibility declarations; visual balance remains manual"
     },
     {
       "name": "hud-menus-readability",
@@ -148,9 +148,9 @@
         99,
         100
       ],
-      "validation": "partial-metadata",
-      "evidence": "profile metadata, JSON schema, numeric render contract and policy checks; active fighter source art, production frame atlases and golden-frame visual verification are not included"
+      "validation": "manual-and-future-pipeline",
+      "evidence": "roster/profile separation and debug-overlay declaration; atlas CI, golden frames and visual diff await the asset pipeline"
     }
   ],
-  "claim_boundary": "Reaper and native C validators check profile metadata and numeric contracts. These checks do not claim an active fighter illustration set, production frame atlas, hitbox alignment, target-hardware performance or final art quality."
+  "claim_boundary": "Reaper/C validators check metadata and declarations only. They do not inspect rendered pixels or prove art quality."
 }

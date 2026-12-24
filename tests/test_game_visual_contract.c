@@ -10,10 +10,7 @@
     DAK_GAME_VISUAL_ROOT_CENTER_PIVOT | DAK_GAME_VISUAL_RIM_LIGHT | DAK_GAME_VISUAL_CONTACT_SHADOW | \
     DAK_GAME_VISUAL_DEBUG_OVERLAY | DAK_GAME_VISUAL_REDUCED_FLASH | DAK_GAME_VISUAL_REDUCED_SHAKE | \
     DAK_GAME_VISUAL_HUD_16_9 | DAK_GAME_VISUAL_HUD_16_10 | DAK_GAME_VISUAL_HUD_21_9 | \
-    DAK_GAME_VISUAL_SELECTIVE_OUTLINE | DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD | \
-    DAK_GAME_VISUAL_HEADLESS | DAK_GAME_VISUAL_FACELESS | DAK_GAME_VISUAL_LIMBLESS | \
-    DAK_GAME_VISUAL_NON_BILATERAL | DAK_GAME_VISUAL_NO_SKIN_OR_HAIR | \
-    DAK_GAME_VISUAL_NO_PHOTOGRAPHIC_LIKENESS | DAK_GAME_VISUAL_NO_HUMAN_CLOTHING)
+    DAK_GAME_VISUAL_SELECTIVE_OUTLINE | DAK_GAME_VISUAL_CANONICAL_WHITE | DAK_GAME_VISUAL_MINIMAL_HUD)
 
 static DakGameVisualProfile make_profile(void) {
     DakGameVisualProfile p;
@@ -51,9 +48,9 @@ int main(void) {
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_INVALID_SHAPE_MODULES);
     p = make_profile(); p.material_ramp_stops = 1U;
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_INVALID_MATERIAL_RAMP);
-    p = make_profile(); p.visual_flags &= ~((uint32_t)DAK_GAME_VISUAL_HEADLESS);
+    p = make_profile(); p.visual_flags &= ~((uint32_t)DAK_GAME_VISUAL_ROOT_CENTER_PIVOT);
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_MISSING_REQUIRED_FLAG);
-    p = make_profile(); p.visual_flags |= (UINT32_C(1) << 22);
+    p = make_profile(); p.visual_flags |= (UINT32_C(1) << 15);
     assert(dak_game_visual_profile_validate(&p) == DAK_GAME_VISUAL_UNKNOWN_FLAGS);
     puts("DAK_POTREBY_VISUAL_CONTRACT_V1:PASS");
     return 0;
