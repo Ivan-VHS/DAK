@@ -15,6 +15,12 @@ Potreby is an offline fighting game for DAK. The current combat module has a **1
 
 The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
 
+## Offline Reaper policy
+
+`policy/offline_profile.rpr` and `policy/offline_profile_tests.rpr` verify the offline game profile: Arcade, Local Versus, Training and Replay; exactly two fighter slots; fixed 60 Hz simulation; no remote participants or network dependency. Reaper remains the admission and policy-validation layer; the C17 combat runtime is the sole authority for simulation and hit confirmation.
+
+The workflow checks both files in Reaper's static checker and runs the policy tests in both the interpreter and VM. See `docs/OFFLINE_RPR_CONTRACT_V1.md`.
+
 ## Build and test
 
 ```sh
