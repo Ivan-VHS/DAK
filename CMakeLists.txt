@@ -84,6 +84,20 @@ set_target_properties(dak_capability_ledger PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Bounded native agent admission queue; execution remains host-owned.
+add_library(dak_agent_task_queue STATIC
+    src/agent_task_queue.c
+    include/dak/agent/task_queue.h
+)
+target_include_directories(dak_agent_task_queue PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_agent_task_queue PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -138,6 +152,7 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
+    dak_agent_task_queue
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -478,6 +493,15 @@ if(BUILD_TESTING)
         target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
+
+    add_executable(dak_agent_task_queue_tests tests/test_agent_task_queue.c)
+    target_link_libraries(dak_agent_task_queue_tests PRIVATE dak_agent_task_queue)
+    if(MSVC)
+        target_compile_options(dak_agent_task_queue_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_agent_task_queue_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-agent-task-queue COMMAND dak_agent_task_queue_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
