@@ -19,6 +19,7 @@ native-ffi = ["cffi>=1.16"]
 
 [project.scripts]
 dak = "dak.cli:main"
+illidia = "dak.illidia:main"
 # Transitional CLI alias for existing scripts.
 dakos = "dakos.cli:main"
 dak-digital-necropolis = "dak.digital_necropolis.cli:main"
