@@ -69,6 +69,7 @@ class PotrebyVisualProfileTests(unittest.TestCase):
             ROOT / "apps/potreby/data/roster.v1.json",
             ROOT / "apps/potreby/data/creature-identities.v1.json",
             ROOT / "apps/potreby/visual/nonhuman-art-direction.v1.md",
+            ROOT / "schemas/potreby.creature-identities.v1.schema.json",
             ROOT / "projects/potreby/host/qt/potreby_art.qrc",
             ROOT / "projects/potreby/data/fighters/ivan",
             ROOT / "projects/potreby/data/fighters/mora",
