@@ -554,9 +554,11 @@ PotrebyDirectorStatus potreby_round_director_generate(
 }
 
 static uint32_t fighter_numeric_id(const PotrebyFighterDefinition *definition) {
-    if (definition == NULL || definition->id == NULL) return 0U;
-    if (strcmp(definition->id, "ivan") == 0) return 1U;
-    if (strcmp(definition->id, "mora") == 0) return 2U;
+    if (definition == NULL) return 0U;
+    const size_t roster_count = potreby_fighter_roster_count();
+    for (size_t index = 0U; index < roster_count; ++index) {
+        if (potreby_fighter_at(index) == definition) return (uint32_t)(index + 1U);
+    }
     return 0U;
 }
 

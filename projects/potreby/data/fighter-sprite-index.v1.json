@@ -25,30 +25,6 @@
   ],
   "fighters": [
     {
-      "fighter_id": 1,
-      "id": "ivan",
-      "atlas": "assets/fighters/fighter-sprite-atlas-1.png",
-      "cell_index": 0,
-      "cell": {
-        "x": 0,
-        "y": 0,
-        "width": 256,
-        "height": 288
-      }
-    },
-    {
-      "fighter_id": 2,
-      "id": "mora",
-      "atlas": "assets/fighters/fighter-sprite-atlas-1.png",
-      "cell_index": 1,
-      "cell": {
-        "x": 256,
-        "y": 0,
-        "width": 256,
-        "height": 288
-      }
-    },
-    {
       "fighter_id": 3,
       "id": "kurt",
       "atlas": "assets/fighters/fighter-sprite-atlas-1.png",
@@ -389,5 +365,8 @@
     "transparent_background": true,
     "alpha_mask": true,
     "source_orientation": "faces right; mirror for P2"
-  }
+  },
+  "notes": [
+    "Retired fighters are omitted from the active sprite index. Remaining frame coordinates retain the original atlas positions."
+  ]
 }

@@ -10,8 +10,6 @@
     "palette_colors_max": 32
   },
   "roster_order": [
-    "ivan",
-    "mora",
     "kurt",
     "vita",
     "r01",
@@ -27,16 +25,6 @@
     "shcherbaty"
   ],
   "sprites": [
-    {
-      "key": "potreby.ivan.body",
-      "fighter_id": "ivan",
-      "status": "awaiting_source_art"
-    },
-    {
-      "key": "potreby.mora.body",
-      "fighter_id": "mora",
-      "status": "awaiting_source_art"
-    },
     {
       "key": "potreby.kurt.body",
       "fighter_id": "kurt",
@@ -105,28 +93,6 @@
   ],
   "voice_bank": "audio/voice-bank.v1.json",
   "voice_profiles": [
-    {
-      "fighter_id": "ivan",
-      "key": "potreby.audio.ivan",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
-    {
-      "fighter_id": "mora",
-      "key": "potreby.audio.mora",
-      "status": "bundled",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ]
-    },
     {
       "fighter_id": "kurt",
       "key": "potreby.audio.kurt",

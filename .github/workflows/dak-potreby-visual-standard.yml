@@ -45,8 +45,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned visual validation tools
-        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0 CairoSVG==2.8.2 Pillow==12.3.0
-      - name: Validate Potreby profile, roster and source art
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate Potreby visual profile and active roster
         run: python -m unittest tests.test_potreby_visual_profile -v
       - name: Check Reaper source and tests
         env:

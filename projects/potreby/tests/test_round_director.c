@@ -99,7 +99,7 @@ static void test_playback_is_ai_only_and_uses_match_input_queue(void) {
     PotrebyDirectorCandidate candidates[2];
     PotrebyDirectorPlan plan;
     PotrebyDirectorPlayback playback;
-    assert(potreby_match_init_seeded(&match, "ivan", "mora", 960U, 99U,
+    assert(potreby_match_init_seeded(&match, "kurt", "vita", 960U, 99U,
         UINT64_C(0x12345678)) == POTREBY_OK);
     match.fighters[0].x_px = 200;
     match.fighters[1].x_px = 250;

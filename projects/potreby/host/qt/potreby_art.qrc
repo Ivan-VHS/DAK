@@ -1,6 +1,0 @@
-<RCC>
-  <qresource prefix="/potreby/art">
-    <file alias="ivan-axis-7.svg">../../../../apps/potreby/art/ivan-axis-7.svg</file>
-    <file alias="mora-loom-3.svg">../../../../apps/potreby/art/mora-loom-3.svg</file>
-  </qresource>
-</RCC>

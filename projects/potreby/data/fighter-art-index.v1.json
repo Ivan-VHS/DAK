@@ -11,8 +11,6 @@
     "atlas_height": 256
   },
   "portrait_order": [
-    "ivan",
-    "mora",
     "kurt",
     "vita",
     "r01",
@@ -28,32 +26,6 @@
     "shcherbaty"
   ],
   "fighters": [
-    {
-      "id": "ivan",
-      "name": "Ivan",
-      "fighter_id": 1,
-      "portrait": {
-        "atlas_index": 0,
-        "x": 0,
-        "y": 0,
-        "width": 64,
-        "height": 64
-      },
-      "status": "concept_reference_only"
-    },
-    {
-      "id": "mora",
-      "name": "Mora",
-      "fighter_id": 2,
-      "portrait": {
-        "atlas_index": 1,
-        "x": 64,
-        "y": 0,
-        "width": 64,
-        "height": 64
-      },
-      "status": "concept_reference_only"
-    },
     {
       "id": "kurt",
       "name": "Kurt",
@@ -225,7 +197,7 @@
     }
   ],
   "notes": [
-    "The 15th canonical portrait is Shcherbaty (Щербатый).",
-    "The source artwork is a concept roster reference; it is not yet a production animation atlas."
+    "The source artwork is a concept roster reference; it is not yet a production animation atlas.",
+    "Retired character entries were removed from the active index; preserved atlas cell coordinates for all remaining fighters."
   ]
 }

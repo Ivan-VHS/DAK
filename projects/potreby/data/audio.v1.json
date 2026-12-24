@@ -19,16 +19,6 @@
   },
   "fighters": [
     {
-      "fighter_id": "ivan",
-      "voice_key": "potreby.audio.ivan",
-      "clip": "fighters.ivan.wav_base64"
-    },
-    {
-      "fighter_id": "mora",
-      "voice_key": "potreby.audio.mora",
-      "clip": "fighters.mora.wav_base64"
-    },
-    {
       "fighter_id": "kurt",
       "voice_key": "potreby.audio.kurt",
       "clip": "fighters.kurt.wav_base64"

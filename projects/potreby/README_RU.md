@@ -89,15 +89,15 @@ Potreby использует HopeYouRise как игровой C17 engine stack,
 
 Отдельная библиотека `dak_potreby_hyr_engine` синхронизирует двух бойцов Potreby в HYR world для рендеринга и диагностики. Потrебy остаётся единственным владельцем боевой симуляции и подтверждения попаданий; HYR AABB-пары не наносят урон и не заменяют hitbox-проверку.
 
-Native host `potreby_native` на Qt 6 использует HYR fixed-step accumulator и выполняет каждый рассчитанный тик через авторитетную боевую симуляцию Potreby. Мастера `ivan-axis-7.svg` и `mora-loom-3.svg` встроены в приложение как Qt resources и отрисовываются в выборе бойца и в реальном игровом окне. Положение, ориентация и выразительные позы зависят от боевого состояния на частоте 60 Hz: idle, startup, active, recovery, hitstun, blockstun и KO. Добавлены контактные тени и короткие эффекты атаки, блока и попадания без перекрытия силуэтов.
+Native host `potreby_native` на Qt 6 использует HYR fixed-step accumulator и выполняет каждый рассчитанный тик через авторитетную боевую симуляцию Potreby. Активный ростер состоит из 13 сохранённых бойцов; стартовый матч использует Kurt и Vita. Специальные SVG-ресурсы и отдельный векторный путь отрисовки двух снятых с игры бойцов удалены.
 
-Для AXIS-7 и LOOM-3 отключены старые прямоугольные спрайты HYR, но сохранены их collision proxies; подтверждение попаданий по-прежнему принадлежит Potreby. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн. Smoke test проверяет загрузку и фактическую отрисовку обоих бойцов.
+Подтверждение попаданий по-прежнему принадлежит Potreby; HYR collision proxies используются только для пространственной синхронизации. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн. Проверка native host подтверждает запуск и игровой цикл. Производственные спрайт-листы для оставшихся 13 бойцов ещё не включены; концептные полосы кадров не являются готовыми игровыми ресурсами.
 
 Покадровые production sprite atlases, законченные arena art, полная HUD skinning, GPU backend и финальная golden-frame квалификация остаются отдельными задачами; наличие Qt vector rendering не выдаётся за готовый GPU или frame-atlas backend.
 
 Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
-Для native host установите C++17 compiler и Qt 6 Widgets, Multimedia и SVG development modules (Ubuntu 24.04: `qt6-base-dev qt6-multimedia-dev qt6-svg-dev`), затем из корня DAK:
+Для native host установите C++17 compiler и Qt 6 Widgets и Multimedia development modules (Ubuntu 24.04: `qt6-base-dev qt6-multimedia-dev`), затем из корня DAK:
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON

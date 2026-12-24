@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 static void setup(PotrebyMatch *m,uint64_t seed) {
-    assert(potreby_match_init_seeded(m,"ivan","mora",960U,99U,seed)==POTREBY_OK);
+    assert(potreby_match_init_seeded(m,"kurt","vita",960U,99U,seed)==POTREBY_OK);
 }
 static void close_fighters(PotrebyMatch *m) {
     m->fighters[0].x_px=300; m->fighters[0].previous_x_px=300;

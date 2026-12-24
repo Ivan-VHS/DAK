@@ -1,6 +1,6 @@
 # Potreby — deterministic combat module
 
-Potreby is a DAK-owned offline fighting-game module with a **15-fighter selectable roster** and two simultaneous match slots. Canonical source location: `projects/potreby/`.
+Potreby is a DAK-owned offline fighting-game module with a **13-fighter selectable roster** and two simultaneous match slots. Canonical source location: `projects/potreby/`.
 
 ## Implemented in this increment
 
@@ -45,7 +45,7 @@ The procedural director exposes a stable plan digest, but the `.rpl` v1 event fo
 
 ## Roster, audio and assets
 
-The canonical roster is Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max and Shcherbaty. `POTREBY_ROSTER_COUNT` is 15; `POTREBY_FIGHTER_COUNT` remains 2 because a match still contains two fighters. The native host opens on a keyboard-driven 15-fighter select screen.
+The active canonical roster contains 13 fighters: Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max and Shcherbaty. `POTREBY_ROSTER_COUNT` is 13; `POTREBY_FIGHTER_COUNT` remains 2 because a match still contains two fighters. The native host opens on a keyboard-driven 13-fighter select screen.
 
 The uploaded `16-Bit Grunts.wav` source was split and pitch-shaped into 15 distinct short PCM-16 mono voice effects. The Qt host plays the selected fighter's voice when an attack becomes active and when that fighter enters hitstun, blockstun or KO. Sound playback is presentation-only and never changes combat state, frame timing or replay digests. See [Roster and Audio v1](docs/ROSTER_AUDIO_V1.md), `data/fighters.v1.json`, `data/fighter-art-index.v1.json` and `assets/audio/voice-bank.v1.json`.
 
@@ -55,7 +55,7 @@ The Duck app manifest declares the host module ABI, system/user-data locations, 
 
 ## Remaining release gates
 
-- Approved 15-fighter sprite art, animation frame data, atlas packing, LUT palettes and visual regression.
+- Production sprite art for all 13 retained fighters, authored frame data, atlas packing, LUT palettes and visual regression.
 - Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
 - Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
 - Actual Duck shell registrar and playable window host consuming the manifest.
@@ -73,13 +73,13 @@ The separate `dak_potreby_hyr_engine` library synchronizes Potreby's two authori
 
 The new `potreby_native` Qt 6 host uses the HYR tick budget, processes each due step through Potreby's combat runtime and displays the stage in the native window. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
 
-The approved roster is AXIS-7 and LOOM-3. Their reviewed SVG masters are embedded as Qt resources and rendered in the live match and fighter-select screen. Idle drift, startup, active, recovery, hitstun, blockstun and KO poses are driven by the authoritative 60 Hz combat state; brief attack, guard and impact cues preserve the silhouette. The HYR collision proxies remain active, while their old solid-colour placeholders are disabled for these two vector fighters. The native smoke test verifies that both assets load and are actually drawn. The legacy 13-entry data catalogue remains in source, but those unapproved entries are not selectable in this host.
+The active native roster contains the 13 retained fighters and starts its default match with Kurt and Vita. The two retired fighter definitions, custom SVG resources and their special rendering path have been removed. Combat simulation and HYR collision proxies remain authoritative. Production-quality animation sheets for the retained roster are not yet bundled; concept strips are preview material only and are not treated as runtime art.
 
 The independent raster-atlas and composite animation API remains available for future authored frame sequences. This vector-host integration does not claim a GPU backend or a finished frame-by-frame sprite atlas.
 
 See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
-To build the native host, install a C++17 compiler and the Qt 6 Widgets, Multimedia and SVG development modules (for example `qt6-base-dev qt6-multimedia-dev qt6-svg-dev` on Ubuntu 24.04), then run from the DAK repository root:
+To build the native host, install a C++17 compiler and the Qt 6 Widgets and Multimedia development modules (for example `qt6-base-dev qt6-multimedia-dev` on Ubuntu 24.04), then run from the DAK repository root:
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
