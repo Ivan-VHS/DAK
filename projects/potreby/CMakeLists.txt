@@ -76,7 +76,7 @@ endif()
 
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc)
+    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc host/qt/potreby_martial_styles.qrc)
     set_target_properties(potreby_native PROPERTIES AUTORCC ON)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
@@ -96,6 +96,12 @@ if(POTREBY_BUILD_NATIVE)
         set_tests_properties(potreby-native-smoke PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endif()
+endif()
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+    add_test(NAME potreby-martial-arts-profile
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/validate_martial_arts_motion.py)
 endif()
 
 if(BUILD_TESTING)
@@ -183,6 +189,8 @@ add_custom_target(potreby-package
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
+        -DMARTIAL_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/martial-arts-motion.v1.json
+        -DMARTIAL_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/martial-arts-motion.v1.schema.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
         -DHYR_ADAPTER_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json
@@ -201,7 +209,8 @@ install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
-    assets/audio/voice-bank.v1.json
+    assets/audio/voice-bank.v1.json data/martial-arts-motion.v1.json
+    schemas/martial-arts-motion.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
