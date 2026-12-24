@@ -70,6 +70,7 @@ make timer_draw := cycle["potreby_run_round"](guard_plan, guard_plan, 1, 777, 10
 assert(timer_draw[0] == 0, "equal HP at the round timer produces a draw")
 assert(timer_draw[1] == timer_draw[2], "draw HP values are equal")
 assert(timer_draw[7] == 60, "one second is exactly sixty deterministic simulation ticks")
+assert(timer_draw[9] == 0, "the round timer reaches zero when it expires")
 
 # BO3 allows up to three rounds, counts draws separately and retains match-best streaks.
 make match_result := cycle["run_match_bo3"](attack_plan, attack_plan, 5, 12345)
@@ -78,6 +79,7 @@ assert(match_result[0] == 0 and match_result[1] == 0 and match_result[2] == 3, "
 assert(match_result[3] > 0 and match_result[4] > 0, "best contact streaks persist across the match")
 assert(match_result[6] == 0, "a match without two round wins is a draw")
 assert(size(match_result[7]) == 3, "all played round summaries are retained")
+assert(size(match_result[7][0]) == 10, "each round summary includes the timer field")
 assert(size(match_result[8]) == 2, "the match exposes both replay hash lanes")
 
 # Replay verification recomputes all round frames and checks the result and hash.
