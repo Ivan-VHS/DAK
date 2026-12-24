@@ -132,5 +132,20 @@
       "authored_sprite_atlases": "not-yet-packaged",
       "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
     }
+  },
+  "managed_presentation": {
+    "language": "C#",
+    "target_framework": "net10.0",
+    "source_archive": "csharp/potreby-csharp-presentation-v1.tar.gz.b64",
+    "source_archive_sha256": "f0dfd7a366b33d1ab5f9ae3ffef223b63a57d31f219f61e76c6978e9ae7aed2b",
+    "project": "csharp/Potreby.Presentation.csproj",
+    "tests": "csharp/tests/Potreby.Presentation.Tests.csproj",
+    "role": "deterministic confirmed-impact to animation/VFX/camera/audio/haptics cue adapter",
+    "combat_authority": "C17/Reaper",
+    "event_source_status": "native confirmed-impact event export remains a host integration gate",
+    "host_sink_status": "Qt presentation sink wiring remains a host integration gate",
+    "source_texture_max_edge_px": 8192,
+    "pixel_art_sampling": "nearest",
+    "offline_only": true
   }
 }
