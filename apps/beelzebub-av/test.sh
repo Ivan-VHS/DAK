@@ -68,4 +68,6 @@ java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.BytePatternSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.PeInspectorSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.QuarantineSelfTest
 java -ea -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.context.ContextClassifierSelfTest "$APP_ROOT/src/main/resources/defense-context.v1.tsv"
+java -ea -Djava.awt.headless=true -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.FirewallServiceSelfTest
+java -ea -Djava.awt.headless=true -Ddak.bav.data="$CLI_TMP/firewall-ui-data" -cp "$CLASSES:$TEST_CLASSES" ai.duckos.beelzebub.FirewallPageSelfTest
 cmp "$REPO_ROOT/security/defense-context.v1.tsv" "$APP_ROOT/src/main/resources/defense-context.v1.tsv"
