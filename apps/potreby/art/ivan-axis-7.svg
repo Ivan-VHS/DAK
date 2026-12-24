@@ -1,29 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" shape-rendering="crispEdges" role="img" aria-labelledby="title desc">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 192" shape-rendering="geometricPrecision" role="img" aria-labelledby="title desc">
   <title id="title">AXIS-7 — Obelisk Drift</title>
-  <desc id="desc">A completely nonhuman hovering assembly of five separated asymmetric basalt and ceramic plates around an empty off-axis void. No head, face, limbs, torso, skin, hair, clothing or photographic likeness.</desc>
-  <g stroke="#101923" stroke-width="3" stroke-linejoin="miter">
-    <path d="M36 6 56 0 49 26 31 34 25 24Z" fill="#334A5D"/>
-    <path d="M65 17 88 27 74 46 56 38 53 27Z" fill="#6D8B9A"/>
-    <path d="M8 42 29 31 34 55 17 68 4 60Z" fill="#243646"/>
-    <path d="M43 47 61 39 68 62 54 78 39 69Z" fill="#8AB8C8"/>
-    <path d="M24 83 46 73 43 99 27 119 13 108Z" fill="#435E70"/>
-  </g>
-  <g fill="none" stroke="#D5EDF2" stroke-width="2" stroke-linecap="square">
-    <path d="m37 9 12-4-6 17"/>
-    <path d="m66 21 15 7-10 12"/>
-    <path d="m9 45 15-8"/>
-    <path d="m46 51 10-5"/>
-    <path d="m27 88 13-7"/>
-  </g>
-  <g fill="#E6B65B">
-    <path d="m49 31 4-6 3 7-4 5Z"/>
-    <path d="m33 66 4-5 3 6-4 4Z"/>
-  </g>
-  <g fill="none" stroke="#88C6D7" stroke-width="1.5">
-    <path d="M48 18 58 50 48 83 37 103"/>
-  </g>
-  <g fill="#101923">
-    <path d="m47 39 5-3 3 5-5 4Z"/>
-    <path d="m45 91 5-4 2 6-5 4Z"/>
+  <desc id="desc">Five separate asymmetric basalt and ceramic plates orbit an empty off-axis center. Mineral facets and restrained amber seams define a fully nonhuman hovering entity.</desc>
+
+  <g id="axis-7-artwork">
+    <g id="axis-7-orbit-traces" fill="none" stroke="#526F81" stroke-width="1" opacity="0.72">
+      <path d="M43 31 C32 23 23 25 15 35"/>
+      <path d="M145 99 C154 105 157 116 151 126"/>
+      <path d="M78 166 C90 171 99 168 106 158"/>
+    </g>
+    <g id="axis-7-plates">
+      <g id="axis-7-plate-01">
+        <path d="M60 14 L85 8 L100 22 L94 45 L72 52 L54 36 Z" fill="#263A4A" stroke="#101923" stroke-width="1" stroke-linejoin="miter"/>
+        <path d="M62 16 L84 11 L94 22 L74 29 L58 34 Z" fill="#6E8B9A"/>
+        <path d="M74 30 L94 24 L88 42 L73 48 L61 36 Z" fill="#344E62"/>
+        <path d="M76 33 L86 29 L81 41 L72 44 Z" fill="#8EB0BC"/>
+        <path d="M61 18 L68 15 L61 30 Z" fill="#BFD5D8"/>
+        <path d="M88 15 L96 22 L86 24 Z" fill="#526F81"/>
+        <path d="M89 43 L82 49 L78 47 Z" fill="#182A38"/>
+        <path d="M64 16 L82 11" fill="none" stroke="#D8E7E7" stroke-width="1"/>
+        <path d="M91 29 L86 39" fill="none" stroke="#91AFB8" stroke-width="1"/>
+        <path d="M84 46 L90 42 L93 36" fill="none" stroke="#D2A254" stroke-width="2"/>
+      </g>
+      <g id="axis-7-plate-02">
+        <path d="M117 37 L144 45 L151 67 L137 88 L114 81 L104 57 Z" fill="#3E5A6D" stroke="#101923" stroke-width="1" stroke-linejoin="miter"/>
+        <path d="M119 40 L141 47 L147 64 L128 62 L109 55 Z" fill="#718F9E"/>
+        <path d="M128 64 L147 67 L136 84 L117 78 L111 62 Z" fill="#263A4A"/>
+        <path d="M122 44 L137 50 L127 54 L114 52 Z" fill="#BFD5D8"/>
+        <path d="M131 66 L143 69 L135 79 L124 76 Z" fill="#526F81"/>
+        <path d="M112 60 L119 67 L116 75 Z" fill="#182A38"/>
+        <path d="M120 40 L140 46" fill="none" stroke="#D8E7E7" stroke-width="1"/>
+        <path d="M135 83 L141 75" fill="none" stroke="#D2A254" stroke-width="2"/>
+      </g>
+      <g id="axis-7-plate-03">
+        <path d="M18 55 L44 45 L61 62 L54 91 L28 101 L11 83 Z" fill="#243646" stroke="#101923" stroke-width="1" stroke-linejoin="miter"/>
+        <path d="M19 58 L42 49 L55 63 L36 69 L15 81 Z" fill="#526F81"/>
+        <path d="M36 70 L57 65 L50 88 L29 96 L17 84 Z" fill="#182A38"/>
+        <path d="M21 59 L39 51 L33 62 L19 72 Z" fill="#91AFB8"/>
+        <path d="M39 73 L51 69 L46 83 L34 89 Z" fill="#344E62"/>
+        <path d="M14 83 L27 93 L22 91 Z" fill="#718F9E"/>
+        <path d="M20 58 L39 51" fill="none" stroke="#D8E7E7" stroke-width="1"/>
+        <path d="M41 91 L48 86 L51 78" fill="none" stroke="#D2A254" stroke-width="2"/>
+      </g>
+      <g id="axis-7-plate-04">
+        <path d="M86 88 L112 78 L130 94 L124 121 L101 135 L80 116 Z" fill="#344E62" stroke="#101923" stroke-width="1" stroke-linejoin="miter"/>
+        <path d="M88 91 L109 82 L124 95 L105 102 L84 112 Z" fill="#718F9E"/>
+        <path d="M105 103 L127 97 L121 118 L102 130 L86 115 Z" fill="#263A4A"/>
+        <path d="M90 93 L107 85 L101 96 L87 105 Z" fill="#BFD5D8"/>
+        <path d="M108 106 L123 100 L118 115 L106 123 Z" fill="#526F81"/>
+        <path d="M87 116 L101 126 L94 126 Z" fill="#182A38"/>
+        <path d="M89 92 L107 84" fill="none" stroke="#D8E7E7" stroke-width="1"/>
+        <path d="M115 124 L121 116 L123 109" fill="none" stroke="#D2A254" stroke-width="2"/>
+      </g>
+      <g id="axis-7-plate-05">
+        <path d="M29 129 L56 117 L77 134 L70 164 L48 183 L20 168 Z" fill="#2D4558" stroke="#101923" stroke-width="1" stroke-linejoin="miter"/>
+        <path d="M31 132 L54 121 L71 135 L50 144 L25 162 Z" fill="#6E8B9A"/>
+        <path d="M50 145 L74 138 L66 161 L47 178 L25 166 Z" fill="#263A4A"/>
+        <path d="M33 133 L51 124 L44 137 L29 148 Z" fill="#BFD5D8"/>
+        <path d="M52 148 L69 143 L63 160 L50 170 Z" fill="#526F81"/>
+        <path d="M25 166 L43 176 L35 176 Z" fill="#182A38"/>
+        <path d="M32 133 L51 124" fill="none" stroke="#D8E7E7" stroke-width="1"/>
+        <path d="M59 169 L66 161 L68 153" fill="none" stroke="#D2A254" stroke-width="2"/>
+      </g>
+    </g>
   </g>
 </svg>
