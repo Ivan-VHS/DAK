@@ -220,7 +220,8 @@ DesktopWindow::DesktopWindow(
     setObjectName(QStringLiteral("moraDesktopWindow"));
     resize(1440, 900);
     setMinimumSize(960, 640);
-    setStyleSheet(desktopStyle());;
+    setStyleSheet(desktopStyle());
+    buildUi();
 }
 
 bool DesktopWindow::shellContractSatisfied() const
