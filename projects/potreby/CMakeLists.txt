@@ -102,6 +102,8 @@ find_package(Python3 COMPONENTS Interpreter QUIET)
 if(BUILD_TESTING AND Python3_Interpreter_FOUND)
     add_test(NAME potreby-martial-arts-profile
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/validate_martial_arts_motion.py)
+    add_test(NAME potreby-fighter-visual-identity
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/validate_fighter_visual_identity.py)
 endif()
 
 if(BUILD_TESTING)
