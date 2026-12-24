@@ -111,7 +111,10 @@ static void test_software_fallback_renderer(void) {
     assert(potreby_hyr_engine_render_software(
         &engine, surface, camera, UINT32_C(0xFF101010)) ==
         POTREBY_HYR_ENGINE_OK);
-    assert(contains_pixel(pixels, 640U * 200U, match.fighters[0].definition->accent_argb));
+    /* Custom vector fighters must not fall back to solid rectangles. */
+    assert(!contains_pixel(pixels, 640U * 200U, match.fighters[0].definition->accent_argb));
+    assert(!contains_pixel(pixels, 640U * 200U, match.fighters[1].definition->accent_argb));
+    assert(contains_pixel(pixels, 640U * 200U, UINT32_C(0xFF101010)));
 }
 
 static void test_animation_track_and_atlas_renderer(void) {
