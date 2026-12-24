@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/bav-ecosystem-consumer.v1.schema.json",
+  "title": "BAV Ecosystem Consumer Manifest v1",
+  "description": "Declarative ownership and integration inventory. It grants no capability and does not prove implementation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ecosystem",
+    "product",
+    "repository",
+    "role",
+    "owners",
+    "contracts",
+    "components",
+    "non_goals",
+    "forbidden_side_effects"
+  ],
+  "properties": {
+    "schema": {
+      "const": "bav.ecosystem.consumer.v1"
+    },
+    "ecosystem": {
+      "const": "Ivan-VHS"
+    },
+    "product": {
+      "const": "BAV"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^Ivan-VHS/[A-Za-z0-9._-]+$"
+    },
+    "role": {
+      "enum": [
+        "endpoint_authority",
+        "contract_and_repository_security_provider",
+        "native_adapter",
+        "pipeline_adapter",
+        "domain_integrity_adapter"
+      ]
+    },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "endpoint_security",
+        "ecosystem_contract",
+        "repository_policy"
+      ],
+      "properties": {
+        "endpoint_security": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "ecosystem_contract": {
+          "const": "Ivan-VHS/Reaper"
+        },
+        "repository_policy": {
+          "const": "Ivan-VHS/Reaper"
+        }
+      }
+    },
+    "contracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "endpoint_bundle",
+        "repository_report",
+        "repository_policy",
+        "context_policy"
+      ],
+      "properties": {
+        "endpoint_bundle": {
+          "const": "DAK.bav.security-bundle.v1"
+        },
+        "repository_report": {
+          "const": "bav.security.report.v1"
+        },
+        "repository_policy": {
+          "const": "beelzebul.security.v1"
+        },
+        "context_policy": {
+          "const": "bav.red-sparrow-defender.v1"
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "surface",
+          "state",
+          "mode"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{1,63}$"
+          },
+          "surface": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "state": {
+            "enum": [
+              "specified",
+              "partial",
+              "implemented",
+              "verified"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "read_only",
+              "advisory",
+              "human_approved",
+              "privileged_gated"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "non_goals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      }
+    },
+    "forbidden_side_effects": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    }
+  }
+}
