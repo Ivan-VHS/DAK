@@ -23,7 +23,6 @@
       "walk_speed_px_per_frame": 4,
       "accent_argb": "FFCA8454",
       "sprite_key": "potreby.kurt.body",
-      "voice_key": "potreby.audio.kurt",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -102,7 +101,6 @@
       "walk_speed_px_per_frame": 5,
       "accent_argb": "FF4C8ED8",
       "sprite_key": "potreby.vita.body",
-      "voice_key": "potreby.audio.vita",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -181,7 +179,6 @@
       "walk_speed_px_per_frame": 2,
       "accent_argb": "FF9AA8B0",
       "sprite_key": "potreby.r01.body",
-      "voice_key": "potreby.audio.r01",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -260,7 +257,6 @@
       "walk_speed_px_per_frame": 3,
       "accent_argb": "FFD29A38",
       "sprite_key": "potreby.blop.body",
-      "voice_key": "potreby.audio.blop",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -339,7 +335,6 @@
       "walk_speed_px_per_frame": 7,
       "accent_argb": "FF6F5A8E",
       "sprite_key": "potreby.shadow.body",
-      "voice_key": "potreby.audio.shadow",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -418,7 +413,6 @@
       "walk_speed_px_per_frame": 6,
       "accent_argb": "FF64738D",
       "sprite_key": "potreby.skech.body",
-      "voice_key": "potreby.audio.skech",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -497,7 +491,6 @@
       "walk_speed_px_per_frame": 5,
       "accent_argb": "FFC18A68",
       "sprite_key": "potreby.vera.body",
-      "voice_key": "potreby.audio.vera",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -576,7 +569,6 @@
       "walk_speed_px_per_frame": 8,
       "accent_argb": "FFB18A62",
       "sprite_key": "potreby.leya.body",
-      "voice_key": "potreby.audio.leya",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -655,7 +647,6 @@
       "walk_speed_px_per_frame": 5,
       "accent_argb": "FFCC4F4F",
       "sprite_key": "potreby.marta.body",
-      "voice_key": "potreby.audio.marta",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -734,7 +725,6 @@
       "walk_speed_px_per_frame": 8,
       "accent_argb": "FF836B9B",
       "sprite_key": "potreby.nika.body",
-      "voice_key": "potreby.audio.nika",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -813,7 +803,6 @@
       "walk_speed_px_per_frame": 2,
       "accent_argb": "FF9F9486",
       "sprite_key": "potreby.boris.body",
-      "voice_key": "potreby.audio.boris",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -892,7 +881,6 @@
       "walk_speed_px_per_frame": 6,
       "accent_argb": "FFD65B9C",
       "sprite_key": "potreby.max.body",
-      "voice_key": "potreby.audio.max",
       "hurtbox": {
         "x": -18,
         "y": -76,
@@ -971,7 +959,6 @@
       "walk_speed_px_per_frame": 4,
       "accent_argb": "FFBC6A3A",
       "sprite_key": "potreby.shcherbaty.body",
-      "voice_key": "potreby.audio.shcherbaty",
       "hurtbox": {
         "x": -18,
         "y": -76,
