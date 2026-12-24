@@ -16,7 +16,7 @@ static int match_compatible(const PotrebyReplay *replay, const PotrebyMatch *mat
 }
 
 static int supported_fighter(const char *id) {
-    return id != NULL && (strcmp(id, "ivan") == 0 || strcmp(id, "mora") == 0);
+    return id != NULL && potreby_fighter_find(id) != NULL;
 }
 
 static uint32_t crc32_bytes(const uint8_t *bytes, size_t length) {

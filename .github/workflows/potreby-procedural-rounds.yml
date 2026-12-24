@@ -43,8 +43,38 @@ jobs:
         run: ctest --test-dir build --output-on-failure -R "dak-potreby-combat|dak-potreby-round-director"
       - name: Validate versioned round profile JSON
         run: node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("projects/potreby/data/procedural-rounds.v1.json","utf8"));const s=JSON.parse(fs.readFileSync("projects/potreby/data/procedural-rounds.v1.schema.json","utf8"));if(p.schema!==s.properties.schema.const||p.version!==1||p.phrase.slot_count!==8||p.phrase.minimum_beats!==3||p.phrase.maximum_beats!==8)process.exit(1);console.log("POTREBY_PROCEDURAL_ROUND_PROFILE_V1:PASS")'
+      - name: Check canonical roster parity
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const data = JSON.parse(fs.readFileSync("projects/potreby/data/fighters.v1.json", "utf8"));
+          const expected = data.fighters.map((fighter) => fighter.id);
+          const cSource = fs.readFileSync("projects/potreby/src/combat.c", "utf8");
+          const cMatch = cSource.match(/static const PotrebyFighterDefinition fighter_roster[\s\S]*?\n};/);
+          if (!cMatch) throw new Error("C roster table not found");
+          const cIds = [...cMatch[0].matchAll(/POTREBY_FIGHTER\("([^"]+)"/g)].map((match) => match[1]);
+          const policy = fs.readFileSync("projects/potreby/policy/combat_policy.rpr", "utf8");
+          const policyMatch = policy.match(/export craft potreby_fighter_id_valid\(fighter_id\)\s*\{([\s\S]*?)\n\}/);
+          if (!policyMatch) throw new Error("Reaper roster policy not found");
+          const policyIds = [...policyMatch[1].matchAll(/fighter_id\s*==\s*"([^"]+)"/g)].map((match) => match[1]);
+          const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+          if (data.selectable_roster_count !== expected.length || expected.length !== 15 ||
+              !same(expected, cIds) || !same(expected, policyIds)) {
+            throw new Error("Roster IDs differ between JSON, C runtime and Reaper policy: " +
+              JSON.stringify({ expected, cIds, policyIds }));
+          }
+          const replay = fs.readFileSync("projects/potreby/src/replay.c", "utf8");
+          if (!/potreby_fighter_find\(id\)/.test(replay)) {
+            throw new Error("Replay validation must use the canonical roster lookup");
+          }
+          console.log("POTREBY_CANONICAL_ROSTER_PARITY_V1:PASS");
+          NODE
       - name: Check Reaper policy and contracts
         run: |
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy.rpr
+          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/combat_policy_tests.rpr
+          PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/combat_policy_tests.rpr
           PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy.rpr
           PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/round_director_policy_tests.rpr
           PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_director_policy_tests.rpr
