@@ -47,6 +47,7 @@ jobs:
             dak_potreby_round_director_tests \
             dak_potreby_hyr_ai_tests \
             dak_potreby_hyr_engine_tests \
+            dak_potreby_visual_contract_tests \
             potreby_native \
             potreby-package
       - name: Run Potreby and HopeYouRise smoke tests
