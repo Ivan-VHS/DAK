@@ -79,7 +79,7 @@ projects/potreby/release/bin/potreby
 
 **Граница готовности:** key art — статичная композиция, а не игровой скриншот или sprite atlas. Оно не заменяет покадровые анимации, pivot, hitbox/hurtbox, frame data и игровые данные бойцов.
 
-Восстановленная версия 0.2.0 сохраняет исторический ростер из 16 бойцов и рассматривается как отдельный миграционный baseline. В актуальном native host для DAK доступен утверждённый ростер из двух кастомных нечеловеческих бойцов: AXIS-7 (Obelisk Drift) и LOOM-3 (Tidal Lattice). Старые записи остаются в исходных данных, но не предлагаются в текущем выборе персонажа.
+Восстановленная версия 0.2.0 сохраняет исторический ростер из 16 бойцов и рассматривается как отдельный миграционный baseline. В актуальный native host для DAK использует сохранённый ростер из 13 бойцов. Две выведенные из игры идентичности, их SVG-ресурсы и специальный путь отрисовки удалены из активного пакета.
 
 
 
@@ -97,7 +97,7 @@ Native host `potreby_native` на Qt 6 использует HYR fixed-step accum
 
 Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
 
-Для native host установите C++17 compiler и Qt 6 Widgets и Multimedia development modules (Ubuntu 24.04: `qt6-base-dev qt6-multimedia-dev`), затем из корня DAK:
+Для native host установите C++17 compiler и Qt 6 Widgets development modules (Ubuntu 24.04: `qt6-base-dev`), затем из корня DAK:
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
