@@ -161,8 +161,8 @@ protected:
         const int key = event->key();
         switch (screen_) {
         case FrontendScreen::MainMenu:
-            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 5) % 6;
-            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 6;
+            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 6) % 7;
+            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 7;
             else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) activate_main_menu_item();
             else if (key == Qt::Key_Escape) close();
             break;
@@ -259,8 +259,8 @@ protected:
         const QPoint point = event->position().toPoint();
         if (screen_ == FrontendScreen::MainMenu) {
             const int top = height() / 2 - 42;
-            if (point.x() < width() * 5 / 12 && point.y() >= top && point.y() < top + 6 * 58) {
-                menu_index_ = qBound(0, (point.y() - top) / 58, 5);
+            if (point.x() < width() * 5 / 12 && point.y() >= top && point.y() < top + 7 * 58) {
+                menu_index_ = qBound(0, (point.y() - top) / 58, 6);
                 activate_main_menu_item();
             }
         } else if (screen_ == FrontendScreen::CharacterSelect) {
@@ -429,8 +429,9 @@ private:
         case 0: begin_character_select(true); break;
         case 1: begin_character_select(false); break;
         case 2: begin_character_select(true, true); break;
-        case 3: open_replay_theater(FrontendScreen::MainMenu); break;
-        case 4:
+        case 3: begin_character_select(false, true); break;
+        case 4: open_replay_theater(FrontendScreen::MainMenu); break;
+        case 5:
             settings_return_screen_ = FrontendScreen::MainMenu;
             settings_category_ = 0;
             settings_focus_ = 0;
@@ -967,7 +968,8 @@ private:
         const QStringList menu_items{
             QStringLiteral("QUICK DUEL"),
             QStringLiteral("LOCAL VERSUS"),
-            QStringLiteral("TACTICAL CELL COMBAT"),
+            QStringLiteral("TACTICAL VS CPU"),
+            QStringLiteral("TACTICAL LOCAL VERSUS"),
             QStringLiteral("REPLAY THEATER"),
             QStringLiteral("SETTINGS"),
             QStringLiteral("EXIT GAME")
