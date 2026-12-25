@@ -162,3 +162,11 @@ export craft validate_rvoid_result(request, result, model_binding) {
 export craft rvoid_backend_catalog() {
     yield rvoid["neural_backend_catalog"]()
 }
+
+export craft validate_rvoid_request(request) {
+    yield rvoid["validate_request"](request)
+}
+
+export craft validate_rvoid_binding(binding) {
+    yield rvoid["validate_model_binding"](binding)
+}
