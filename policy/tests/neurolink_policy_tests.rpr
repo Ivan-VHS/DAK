@@ -61,6 +61,10 @@ change train["operator_approved"] := true
 change train["consent_verified"] := true
 change train["train_validation_test_distinct"] := true
 change train["test_held_out"] := true
+change train["dataset_sha256"] := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+change train["train_split_sha256"] := "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+change train["validation_split_sha256"] := "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+change train["test_split_sha256"] := "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
 change train["epochs"] := 10
 make train_report := neuro["validate_request"](train)
 assert(train_report[0] == "OK", "Training can pass only with explicit governance evidence.")
