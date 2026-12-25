@@ -5,6 +5,10 @@ on:
     branches: ["**"]
     paths:
       - "reaper_ecosystem/**"
+      - "system-programs/**"
+      - "native/reaper/**"
+      - "tools/validate_duck_system_program_catalog.py"
+      - "CMakeLists.txt"
       - ".github/workflows/reaper-ecosystem-domain-contracts.yml"
   pull_request:
     branches: [main]
@@ -42,3 +46,26 @@ jobs:
           python -m reaper --check reaper_ecosystem/domain_contract_v1.rpr
           python -m reaper reaper_ecosystem/domain_contract_smoke_v1.rpr | tee reaper-domain-contract.txt
           grep -qx "DAK_REAPER_ECOSYSTEM_CONTRACT_V1:PASS" reaper-domain-contract.txt
+
+      - name: Validate the 563-entry Duck system-program catalogue
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/validate_duck_system_program_catalog.py
+          python -m reaper --check system-programs/system-program-catalog.rpr
+          python -m reaper --check system-programs/system-program-catalog-smoke.rpr
+          python -m reaper system-programs/system-program-catalog-smoke.rpr | tee duck-system-program-catalog.txt
+          grep -qx "DUCK_SYSTEM_PROGRAM_CATALOG_563_V1:PASS" duck-system-program-catalog.txt
+
+      - name: Compile and run native C11 admission regression test
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -I native/reaper/include \
+            native/reaper/src/system_program_catalog.c \
+            native/reaper/tests/test_system_program_catalog.c \
+            -o /tmp/duck-system-program-catalog-tests
+          /tmp/duck-system-program-catalog-tests
