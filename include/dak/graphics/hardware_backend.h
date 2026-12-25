@@ -98,6 +98,7 @@ typedef struct DakHwMatmulResult {
     double median_gflops;
     double mean_gflops;
     double maximum_absolute_error;
+    double checksum_error;
     double checksum;
 } DakHwMatmulResult;
 
