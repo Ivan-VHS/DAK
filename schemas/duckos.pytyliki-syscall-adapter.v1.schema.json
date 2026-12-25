@@ -15,7 +15,8 @@
     "syscalls",
     "policy_boundary",
     "activation_requirements",
-    "qualification"
+    "qualification",
+    "dabi64_smoke_process"
   ],
   "properties": {
     "schema": {
@@ -191,6 +192,188 @@
         }
       },
       "additionalProperties": false
+    },
+    "dabi64_smoke_process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "source",
+        "transport",
+        "syscalls",
+        "authorization",
+        "user_memory",
+        "execution_enabled",
+        "qualification"
+      ],
+      "properties": {
+        "status": {
+          "const": "single_shot_smoke_source_present_not_qemu_qualified"
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "entry_assembly",
+            "dispatcher",
+            "process_loader",
+            "process_frame_header"
+          ],
+          "properties": {
+            "entry_assembly": {
+              "const": "kernel/arch/x86_64/dabi64_syscall.S"
+            },
+            "dispatcher": {
+              "const": "kernel/process/user_process.c"
+            },
+            "process_loader": {
+              "const": "kernel/process/user_process.c"
+            },
+            "process_frame_header": {
+              "const": "kernel/process/dabi64_frame.h"
+            }
+          },
+          "additionalProperties": false
+        },
+        "transport": {
+          "type": "object",
+          "required": [
+            "entry",
+            "syscall_number_register",
+            "argument_registers",
+            "return_register",
+            "note"
+          ],
+          "properties": {
+            "entry": {
+              "const": "int 0x80"
+            },
+            "syscall_number_register": {
+              "const": "RAX"
+            },
+            "argument_registers": {
+              "const": [
+                "RDI",
+                "RSI",
+                "RDX"
+              ]
+            },
+            "return_register": {
+              "const": "RAX"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "syscalls": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "number",
+              "id",
+              "status",
+              "capability_bit",
+              "adapter_state"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "const": "implemented_in_single_shot_smoke_source"
+              },
+              "maximum_bytes": {
+                "type": "integer"
+              },
+              "capability_bit": {
+                "type": "string"
+              },
+              "adapter_state": {
+                "const": "not_connected"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "required": [
+            "mechanism",
+            "process_identity",
+            "capability_ledger_connected",
+            "scoped_handle_table",
+            "per_operation_broker_authorization"
+          ],
+          "properties": {
+            "mechanism": {
+              "const": "supervised_process_capability_bitmask"
+            },
+            "process_identity": {
+              "const": "fixed_pid_1_generation_1"
+            },
+            "capability_ledger_connected": {
+              "const": false
+            },
+            "scoped_handle_table": {
+              "const": false
+            },
+            "per_operation_broker_authorization": {
+              "const": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "user_memory": {
+          "type": "object",
+          "required": [
+            "address_space_page_walk",
+            "page_translation",
+            "access",
+            "qemu_qualification"
+          ],
+          "properties": {
+            "address_space_page_walk": {
+              "const": "user_range_valid"
+            },
+            "page_translation": {
+              "const": "serial_write_user"
+            },
+            "access": {
+              "const": "read_only_for_console_write"
+            },
+            "qemu_qualification": {
+              "const": "pending"
+            }
+          },
+          "additionalProperties": false
+        },
+        "execution_enabled": {
+          "const": false
+        },
+        "qualification": {
+          "type": "object",
+          "required": [
+            "qualified",
+            "reason"
+          ],
+          "properties": {
+            "qualified": {
+              "const": false
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
     }
   }
 }
