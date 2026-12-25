@@ -37,7 +37,8 @@ class PrivilegedUtilityReadinessTests(unittest.TestCase):
 
     def test_unmapped_provider_is_rejected(self) -> None:
         catalog = copy.deepcopy(self.catalog)
-        catalog["programs"][0]["provider"] = "native.unowned"
+        effectful = next(item for item in catalog["programs"] if item["effect"] != "read")
+        effectful["provider"] = "native.unowned"
         errors = MODULE.validate(catalog, self.readiness, ROOT)
         self.assertTrue(any("effectful catalogue providers without a backend owner" in error for error in errors))
 
