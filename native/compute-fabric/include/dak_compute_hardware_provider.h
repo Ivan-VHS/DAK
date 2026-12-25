@@ -10,6 +10,7 @@ extern "C" {
 
 #define DAK_CF_HARDWARE_MATMUL_ABI_VERSION 1u
 #define DAK_CF_HARDWARE_MATMUL_F32 UINT32_C(0x8002)
+#define DAK_CF_HARDWARE_MAX_ELEMENTS 16777216u
 
 typedef struct DakCfHardwareMatmulRequest {
     uint32_t abi_version;
