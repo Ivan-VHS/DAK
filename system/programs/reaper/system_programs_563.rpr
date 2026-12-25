@@ -671,3 +671,2258 @@ export craft system_program_request_admit(program_id, caller_grants, request_id,
     ]
     yield ["native-adapter-required", envelope]
 }
+
+# 563 individually callable Reaper entry points. Their shared admission layer
+# returns a typed request for the owning native provider; it performs no host effect.
+
+export craft duck_sys_0001_boot_handoff_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0001", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0002_boot_handoff_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0002", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0003_boot_handoff_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0003", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0004_boot_boot_arguments_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0004", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0005_boot_boot_arguments_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0005", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0006_boot_boot_arguments_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0006", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0007_boot_boot_entries_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0007", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0008_boot_boot_entries_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0008", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0009_boot_boot_entries_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0009", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0010_boot_firmware_tables_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0010", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0011_boot_firmware_tables_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0011", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0012_boot_firmware_tables_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0012", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0013_boot_memory_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0013", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0014_boot_memory_map_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0014", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0015_boot_memory_map_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0015", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0016_boot_initramfs_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0016", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0017_boot_initramfs_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0017", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0018_boot_initramfs_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0018", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0019_boot_kernel_image_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0019", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0020_boot_kernel_image_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0020", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0021_boot_kernel_image_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0021", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0022_boot_boot_log_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0022", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0023_boot_boot_log_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0023", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0024_boot_boot_log_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0024", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0025_process_registry_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0025", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0026_process_registry_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0026", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0027_process_registry_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0027", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0028_process_registry_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0028", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0029_process_pid_generation_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0029", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0030_process_pid_generation_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0030", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0031_process_pid_generation_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0031", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0032_process_pid_generation_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0032", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0033_process_process_tree_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0033", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0034_process_process_tree_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0034", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0035_process_process_tree_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0035", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0036_process_process_tree_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0036", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0037_process_process_image_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0037", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0038_process_process_image_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0038", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0039_process_process_image_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0039", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0040_process_process_image_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0040", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0041_process_descriptor_table_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0041", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0042_process_descriptor_table_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0042", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0043_process_descriptor_table_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0043", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0044_process_descriptor_table_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0044", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0045_process_environment_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0045", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0046_process_environment_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0046", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0047_process_environment_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0047", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0048_process_environment_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0048", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0049_process_resource_limits_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0049", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0050_process_resource_limits_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0050", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0051_process_resource_limits_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0051", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0052_process_resource_limits_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0052", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0053_process_signal_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0053", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0054_process_signal_state_snapshot(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0054", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0055_process_signal_state_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0055", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0056_process_signal_state_terminate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0056", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0057_scheduler_run_queue_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0057", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0058_scheduler_run_queue_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0058", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0059_scheduler_run_queue_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0059", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0060_scheduler_thread_table_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0060", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0061_scheduler_thread_table_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0061", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0062_scheduler_thread_table_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0062", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0063_scheduler_cpu_topology_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0063", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0064_scheduler_cpu_topology_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0064", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0065_scheduler_cpu_topology_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0065", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0066_scheduler_affinity_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0066", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0067_scheduler_affinity_map_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0067", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0068_scheduler_affinity_map_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0068", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0069_scheduler_priority_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0069", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0070_scheduler_priority_map_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0070", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0071_scheduler_priority_map_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0071", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0072_scheduler_deadline_queue_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0072", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0073_scheduler_deadline_queue_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0073", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0074_scheduler_deadline_queue_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0074", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0075_scheduler_scheduler_policy_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0075", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0076_scheduler_scheduler_policy_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0076", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0077_scheduler_scheduler_policy_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0077", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0078_scheduler_context_switch_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0078", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0079_scheduler_context_switch_simulate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0079", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0080_scheduler_context_switch_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0080", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0081_memory_physical_frames_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0081", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0082_memory_physical_frames_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0082", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0083_memory_physical_frames_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0083", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0084_memory_physical_frames_compact(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0084", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0085_memory_virtual_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0085", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0086_memory_virtual_map_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0086", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0087_memory_virtual_map_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0087", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0088_memory_virtual_map_compact(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0088", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0089_memory_heap_regions_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0089", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0090_memory_heap_regions_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0090", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0091_memory_heap_regions_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0091", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0092_memory_heap_regions_compact(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0092", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0093_memory_page_table_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0093", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0094_memory_page_table_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0094", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0095_memory_page_table_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0095", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0096_memory_page_table_compact(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0096", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0097_memory_mapping_cache_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0097", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0098_memory_mapping_cache_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0098", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0099_memory_mapping_cache_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0099", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0100_memory_mapping_cache_compact(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0100", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0101_memory_memory_pressure_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0101", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0102_memory_memory_pressure_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0102", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0103_memory_memory_pressure_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0103", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0104_memory_memory_pressure_compact(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0104", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0105_memory_swap_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0105", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0106_memory_swap_state_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0106", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0107_memory_swap_state_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0107", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0108_memory_swap_state_compact(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0108", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0109_filesystem_mount_table_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0109", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0110_filesystem_mount_table_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0110", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0111_filesystem_mount_table_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0111", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0112_filesystem_mount_table_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0112", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0113_filesystem_path_resolution_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0113", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0114_filesystem_path_resolution_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0114", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0115_filesystem_path_resolution_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0115", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0116_filesystem_path_resolution_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0116", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0117_filesystem_inode_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0117", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0118_filesystem_inode_map_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0118", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0119_filesystem_inode_map_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0119", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0120_filesystem_inode_map_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0120", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0121_filesystem_directory_tree_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0121", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0122_filesystem_directory_tree_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0122", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0123_filesystem_directory_tree_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0123", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0124_filesystem_directory_tree_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0124", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0125_filesystem_file_descriptors_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0125", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0126_filesystem_file_descriptors_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0126", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0127_filesystem_file_descriptors_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0127", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0128_filesystem_file_descriptors_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0128", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0129_filesystem_permissions_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0129", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0130_filesystem_permissions_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0130", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0131_filesystem_permissions_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0131", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0132_filesystem_permissions_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0132", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0133_filesystem_symlink_chain_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0133", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0134_filesystem_symlink_chain_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0134", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0135_filesystem_symlink_chain_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0135", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0136_filesystem_symlink_chain_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0136", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0137_filesystem_filesystem_journal_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0137", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0138_filesystem_filesystem_journal_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0138", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0139_filesystem_filesystem_journal_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0139", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0140_filesystem_filesystem_journal_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0140", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0141_storage_block_devices_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0141", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0142_storage_block_devices_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0142", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0143_storage_block_devices_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0143", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0144_storage_partition_table_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0144", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0145_storage_partition_table_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0145", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0146_storage_partition_table_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0146", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0147_storage_volume_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0147", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0148_storage_volume_map_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0148", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0149_storage_volume_map_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0149", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0150_storage_disk_health_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0150", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0151_storage_disk_health_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0151", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0152_storage_disk_health_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0152", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0153_storage_smart_record_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0153", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0154_storage_smart_record_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0154", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0155_storage_smart_record_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0155", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0156_storage_io_queue_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0156", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0157_storage_io_queue_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0157", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0158_storage_io_queue_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0158", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0159_storage_sector_layout_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0159", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0160_storage_sector_layout_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0160", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0161_storage_sector_layout_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0161", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0162_storage_filesystem_space_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0162", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0163_storage_filesystem_space_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0163", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0164_storage_filesystem_space_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0164", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0165_storage_discard_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0165", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0166_storage_discard_map_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0166", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0167_storage_discard_map_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0167", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0168_storage_storage_cache_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0168", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0169_storage_storage_cache_health(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0169", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0170_storage_storage_cache_benchmark(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0170", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0171_device_device_registry_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0171", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0172_device_device_registry_probe(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0172", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0173_device_device_registry_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0173", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0174_device_device_registry_reset(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0174", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0175_device_pci_topology_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0175", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0176_device_pci_topology_probe(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0176", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0177_device_pci_topology_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0177", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0178_device_pci_topology_reset(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0178", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0179_device_usb_topology_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0179", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0180_device_usb_topology_probe(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0180", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0181_device_usb_topology_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0181", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0182_device_usb_topology_reset(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0182", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0183_device_driver_bindings_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0183", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0184_device_driver_bindings_probe(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0184", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0185_device_driver_bindings_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0185", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0186_device_driver_bindings_reset(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0186", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0187_device_firmware_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0187", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0188_device_firmware_state_probe(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0188", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0189_device_firmware_state_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0189", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0190_device_firmware_state_reset(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0190", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0191_device_dma_mappings_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0191", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0192_device_dma_mappings_probe(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0192", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0193_device_dma_mappings_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0193", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0194_device_dma_mappings_reset(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0194", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0195_device_interrupt_routes_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0195", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0196_device_interrupt_routes_probe(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0196", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0197_device_interrupt_routes_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0197", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0198_device_interrupt_routes_reset(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0198", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0199_network_interface_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0199", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0200_network_interface_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0200", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0201_network_address_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0201", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0202_network_address_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0202", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0203_network_route_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0203", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0204_network_route_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0204", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0205_network_arp_cache_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0205", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0206_network_arp_cache_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0206", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0207_network_dns_cache_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0207", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0208_network_dns_cache_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0208", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0209_network_socket_table_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0209", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0210_network_socket_table_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0210", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0211_network_tcp_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0211", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0212_network_tcp_state_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0212", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0213_network_udp_endpoint_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0213", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0214_network_udp_endpoint_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0214", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0215_network_firewall_rules_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0215", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0216_network_firewall_rules_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0216", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0217_network_connection_tracking_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0217", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0218_network_connection_tracking_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0218", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0219_network_dhcp_lease_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0219", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0220_network_dhcp_lease_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0220", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0221_network_mtu_profile_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0221", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0222_network_mtu_profile_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0222", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0223_network_interface_queue_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0223", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0224_network_interface_queue_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0224", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0225_network_network_namespace_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0225", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0226_network_network_namespace_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0226", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0227_network_packet_ring_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0227", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0228_network_packet_ring_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0228", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0229_network_tls_policy_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0229", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0230_network_tls_policy_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0230", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0231_network_network_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0231", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0232_network_network_config_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0232", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0233_security_capability_ledger_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0233", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0234_security_capability_ledger_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0234", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0235_security_capability_ledger_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0235", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0236_security_capability_ledger_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0236", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0237_security_signature_store_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0237", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0238_security_signature_store_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0238", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0239_security_signature_store_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0239", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0240_security_signature_store_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0240", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0241_security_trust_roots_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0241", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0242_security_trust_roots_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0242", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0243_security_trust_roots_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0243", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0244_security_trust_roots_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0244", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0245_security_audit_chain_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0245", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0246_security_audit_chain_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0246", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0247_security_audit_chain_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0247", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0248_security_audit_chain_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0248", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0249_security_sandbox_policy_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0249", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0250_security_sandbox_policy_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0250", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0251_security_sandbox_policy_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0251", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0252_security_sandbox_policy_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0252", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0253_security_isolation_profile_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0253", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0254_security_isolation_profile_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0254", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0255_security_isolation_profile_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0255", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0256_security_isolation_profile_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0256", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0257_security_key_slots_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0257", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0258_security_key_slots_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0258", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0259_security_key_slots_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0259", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0260_security_key_slots_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0260", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0261_security_security_policy_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0261", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0262_security_security_policy_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0262", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0263_security_security_policy_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0263", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0264_security_security_policy_contain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0264", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0265_identity_user_account_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0265", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0266_identity_user_account_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0266", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0267_identity_group_membership_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0267", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0268_identity_group_membership_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0268", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0269_identity_uid_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0269", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0270_identity_uid_map_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0270", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0271_identity_session_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0271", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0272_identity_session_state_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0272", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0273_identity_credential_record_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0273", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0274_identity_credential_record_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0274", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0275_identity_access_token_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0275", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0276_identity_access_token_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0276", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0277_identity_login_policy_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0277", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0278_identity_login_policy_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0278", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0279_identity_permission_set_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0279", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0280_identity_permission_set_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0280", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0281_identity_acl_entry_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0281", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0282_identity_acl_entry_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0282", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0283_identity_authentication_event_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0283", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0284_identity_authentication_event_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0284", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0285_identity_access_grant_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0285", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0286_identity_access_grant_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0286", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0287_ipc_ipc_endpoint_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0287", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0288_ipc_ipc_endpoint_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0288", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0289_ipc_ipc_endpoint_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0289", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0290_ipc_ipc_endpoint_drain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0290", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0291_ipc_message_queue_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0291", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0292_ipc_message_queue_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0292", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0293_ipc_message_queue_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0293", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0294_ipc_message_queue_drain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0294", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0295_ipc_shared_memory_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0295", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0296_ipc_shared_memory_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0296", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0297_ipc_shared_memory_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0297", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0298_ipc_shared_memory_drain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0298", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0299_ipc_event_channel_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0299", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0300_ipc_event_channel_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0300", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0301_ipc_event_channel_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0301", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0302_ipc_event_channel_drain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0302", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0303_ipc_named_pipe_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0303", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0304_ipc_named_pipe_trace(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0304", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0305_ipc_named_pipe_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0305", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0306_ipc_named_pipe_drain(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0306", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0307_services_service_registry_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0307", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0308_services_service_registry_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0308", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0309_services_service_registry_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0309", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0310_services_unit_graph_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0310", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0311_services_unit_graph_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0311", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0312_services_unit_graph_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0312", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0313_services_service_health_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0313", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0314_services_service_health_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0314", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0315_services_service_health_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0315", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0316_services_dependency_graph_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0316", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0317_services_dependency_graph_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0317", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0318_services_dependency_graph_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0318", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0319_services_restart_budget_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0319", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0320_services_restart_budget_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0320", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0321_services_restart_budget_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0321", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0322_services_service_socket_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0322", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0323_services_service_socket_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0323", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0324_services_service_socket_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0324", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0325_services_service_environment_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0325", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0326_services_service_environment_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0326", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0327_services_service_environment_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0327", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0328_services_service_journal_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0328", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0329_services_service_journal_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0329", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0330_services_service_journal_restart(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0330", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0331_logging_system_journal_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0331", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0332_logging_system_journal_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0332", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0333_logging_system_journal_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0333", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0334_logging_kernel_ring_buffer_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0334", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0335_logging_kernel_ring_buffer_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0335", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0336_logging_kernel_ring_buffer_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0336", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0337_logging_boot_log_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0337", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0338_logging_boot_log_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0338", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0339_logging_boot_log_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0339", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0340_logging_service_log_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0340", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0341_logging_service_log_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0341", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0342_logging_service_log_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0342", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0343_logging_audit_log_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0343", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0344_logging_audit_log_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0344", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0345_logging_audit_log_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0345", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0346_logging_event_stream_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0346", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0347_logging_event_stream_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0347", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0348_logging_event_stream_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0348", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0349_logging_crash_dump_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0349", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0350_logging_crash_dump_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0350", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0351_logging_crash_dump_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0351", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0352_logging_log_rotation_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0352", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0353_logging_log_rotation_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0353", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0354_logging_log_rotation_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0354", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0355_logging_log_retention_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0355", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0356_logging_log_retention_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0356", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0357_logging_log_retention_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0357", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0358_logging_telemetry_spool_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0358", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0359_logging_telemetry_spool_rotate(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0359", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0360_logging_telemetry_spool_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0360", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0361_diagnostics_system_snapshot_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0361", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0362_diagnostics_system_snapshot_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0362", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0363_diagnostics_system_snapshot_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0363", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0364_diagnostics_system_snapshot_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0364", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0365_diagnostics_kernel_symbols_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0365", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0366_diagnostics_kernel_symbols_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0366", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0367_diagnostics_kernel_symbols_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0367", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0368_diagnostics_kernel_symbols_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0368", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0369_diagnostics_panic_record_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0369", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0370_diagnostics_panic_record_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0370", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0371_diagnostics_panic_record_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0371", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0372_diagnostics_panic_record_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0372", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0373_diagnostics_backtrace_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0373", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0374_diagnostics_backtrace_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0374", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0375_diagnostics_backtrace_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0375", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0376_diagnostics_backtrace_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0376", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0377_diagnostics_memory_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0377", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0378_diagnostics_memory_map_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0378", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0379_diagnostics_memory_map_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0379", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0380_diagnostics_memory_map_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0380", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0381_diagnostics_boot_stage_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0381", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0382_diagnostics_boot_stage_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0382", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0383_diagnostics_boot_stage_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0383", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0384_diagnostics_boot_stage_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0384", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0385_diagnostics_hardware_probe_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0385", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0386_diagnostics_hardware_probe_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0386", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0387_diagnostics_hardware_probe_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0387", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0388_diagnostics_hardware_probe_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0388", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0389_diagnostics_benchmark_result_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0389", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0390_diagnostics_benchmark_result_scan(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0390", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0391_diagnostics_benchmark_result_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0391", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0392_diagnostics_benchmark_result_repair(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0392", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0393_packages_package_manifest_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0393", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0394_packages_package_manifest_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0394", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0395_packages_package_manifest_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0395", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0396_packages_repository_index_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0396", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0397_packages_repository_index_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0397", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0398_packages_repository_index_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0398", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0399_packages_package_cache_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0399", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0400_packages_package_cache_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0400", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0401_packages_package_cache_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0401", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0402_packages_dependency_graph_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0402", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0403_packages_dependency_graph_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0403", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0404_packages_dependency_graph_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0404", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0405_packages_signature_metadata_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0405", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0406_packages_signature_metadata_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0406", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0407_packages_signature_metadata_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0407", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0408_packages_installation_plan_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0408", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0409_packages_installation_plan_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0409", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0410_packages_installation_plan_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0410", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0411_packages_package_database_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0411", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0412_packages_package_database_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0412", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0413_packages_package_database_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0413", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0414_packages_rollback_snapshot_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0414", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0415_packages_rollback_snapshot_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0415", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0416_packages_rollback_snapshot_install(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0416", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0417_power_power_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0417", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0418_power_power_state_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0418", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0419_power_power_state_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0419", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0420_power_battery_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0420", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0421_power_battery_state_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0421", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0422_power_battery_state_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0422", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0423_power_thermal_zone_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0423", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0424_power_thermal_zone_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0424", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0425_power_thermal_zone_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0425", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0426_power_fan_policy_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0426", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0427_power_fan_policy_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0427", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0428_power_fan_policy_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0428", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0429_power_cpu_governor_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0429", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0430_power_cpu_governor_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0430", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0431_power_cpu_governor_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0431", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0432_power_sleep_transition_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0432", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0433_power_sleep_transition_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0433", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0434_power_sleep_transition_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0434", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0435_virtualization_hypervisor_capabilities_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0435", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0436_virtualization_hypervisor_capabilities_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0436", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0437_virtualization_vm_registry_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0437", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0438_virtualization_vm_registry_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0438", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0439_virtualization_vcpu_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0439", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0440_virtualization_vcpu_state_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0440", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0441_virtualization_guest_memory_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0441", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0442_virtualization_guest_memory_map_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0442", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0443_virtualization_virtual_device_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0443", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0444_virtualization_virtual_device_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0444", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0445_virtualization_snapshot_manifest_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0445", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0446_virtualization_snapshot_manifest_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0446", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0447_virtualization_virtio_queue_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0447", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0448_virtualization_virtio_queue_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0448", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0449_virtualization_iommu_domain_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0449", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0450_virtualization_iommu_domain_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0450", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0451_virtualization_nested_virtualization_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0451", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0452_virtualization_nested_virtualization_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0452", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0453_virtualization_emulation_backend_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0453", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0454_virtualization_emulation_backend_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0454", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0455_virtualization_guest_exit_report_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0455", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0456_virtualization_guest_exit_report_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0456", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0457_toolchain_compiler_target_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0457", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0458_toolchain_compiler_target_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0458", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0459_toolchain_compiler_target_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0459", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0460_toolchain_linker_map_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0460", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0461_toolchain_linker_map_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0461", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0462_toolchain_linker_map_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0462", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0463_toolchain_object_file_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0463", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0464_toolchain_object_file_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0464", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0465_toolchain_object_file_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0465", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0466_toolchain_elf_headers_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0466", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0467_toolchain_elf_headers_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0467", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0468_toolchain_elf_headers_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0468", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0469_toolchain_symbol_table_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0469", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0470_toolchain_symbol_table_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0470", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0471_toolchain_symbol_table_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0471", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0472_toolchain_debug_info_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0472", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0473_toolchain_debug_info_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0473", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0474_toolchain_debug_info_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0474", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0475_toolchain_build_manifest_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0475", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0476_toolchain_build_manifest_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0476", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0477_toolchain_build_manifest_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0477", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0478_toolchain_reproducibility_record_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0478", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0479_toolchain_reproducibility_record_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0479", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0480_toolchain_reproducibility_record_build(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0480", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0481_recovery_backup_index_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0481", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0482_recovery_backup_index_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0482", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0483_recovery_snapshot_chain_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0483", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0484_recovery_snapshot_chain_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0484", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0485_recovery_filesystem_check_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0485", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0486_recovery_filesystem_check_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0486", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0487_recovery_repair_journal_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0487", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0488_recovery_repair_journal_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0488", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0489_recovery_boot_rollback_slot_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0489", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0490_recovery_boot_rollback_slot_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0490", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0491_recovery_recovery_image_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0491", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0492_recovery_recovery_image_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0492", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0493_recovery_rescue_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0493", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0494_recovery_rescue_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0494", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0495_recovery_restore_plan_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0495", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0496_recovery_restore_plan_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0496", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0497_recovery_fsck_result_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0497", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0498_recovery_fsck_result_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0498", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0499_recovery_crash_recovery_record_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0499", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0500_recovery_crash_recovery_record_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0500", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0501_recovery_integrity_baseline_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0501", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0502_recovery_integrity_baseline_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0502", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0503_desktop_mora_session_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0503", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0504_desktop_mora_session_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0504", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0505_desktop_mora_session_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0505", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0506_desktop_window_registry_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0506", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0507_desktop_window_registry_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0507", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0508_desktop_window_registry_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0508", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0509_desktop_display_topology_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0509", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0510_desktop_display_topology_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0510", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0511_desktop_display_topology_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0511", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0512_desktop_input_devices_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0512", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0513_desktop_input_devices_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0513", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0514_desktop_input_devices_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0514", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0515_desktop_accessibility_tree_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0515", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0516_desktop_accessibility_tree_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0516", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0517_desktop_accessibility_tree_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0517", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0518_desktop_startup_entries_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0518", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0519_desktop_startup_entries_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0519", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0520_desktop_startup_entries_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0520", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0521_desktop_theme_tokens_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0521", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0522_desktop_theme_tokens_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0522", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0523_desktop_theme_tokens_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0523", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0524_desktop_application_catalog_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0524", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0525_desktop_application_catalog_profile(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0525", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0526_desktop_application_catalog_configure(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0526", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0527_locale_locale_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0527", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0528_locale_locale_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0528", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0529_locale_timezone_database_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0529", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0530_locale_timezone_database_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0530", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0531_locale_clock_source_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0531", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0532_locale_clock_source_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0532", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0533_locale_monotonic_clock_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0533", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0534_locale_monotonic_clock_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0534", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0535_locale_time_sync_state_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0535", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0536_locale_time_sync_state_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0536", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0537_locale_keyboard_layout_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0537", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0538_locale_keyboard_layout_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0538", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0539_locale_font_catalog_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0539", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0540_locale_font_catalog_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0540", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0541_locale_translation_bundle_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0541", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0542_locale_translation_bundle_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0542", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0543_configuration_system_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0543", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0544_configuration_system_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0544", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0545_configuration_boot_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0545", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0546_configuration_boot_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0546", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0547_configuration_service_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0547", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0548_configuration_service_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0548", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0549_configuration_network_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0549", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0550_configuration_network_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0550", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0551_configuration_device_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0551", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0552_configuration_device_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0552", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0553_configuration_security_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0553", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0554_configuration_security_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0554", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0555_configuration_desktop_config_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0555", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0556_configuration_desktop_config_verify(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0556", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0557_compat_pe_header_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0557", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0558_compat_pe_imports_inspect(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0558", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0559_compat_prefix_status(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0559", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0560_compat_runtime_audit(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0560", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0561_compat_dll_dependency_check(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0561", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0562_compat_launch_dryrun(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0562", caller_grants, request_id, sequence, argument_bytes)
+}
+
+export craft duck_sys_0563_compat_windows_api_surface_check(caller_grants, request_id, sequence, argument_bytes) {
+    yield system_program_request_admit("DKSYS-0563", caller_grants, request_id, sequence, argument_bytes)
+}
