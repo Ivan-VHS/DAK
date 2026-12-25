@@ -42,7 +42,23 @@
       "admission_abi": "dak.neuro-job.v1",
       "gpu_npu_execution": "not_implemented",
       "kernel_model_runtime": false,
-      "remote_inference": "denied_in_v1"
+      "remote_inference": "denied_in_v1",
+      "host_dispatcher": {
+        "abi": "dak.neurolink-host.v1",
+        "status": "cpu_tensor_primitive_dispatch_source_added",
+        "operations": [
+          "matmul_f32",
+          "softmax_f32",
+          "layer_norm_f32",
+          "attention_f32",
+          "conv1d_valid_f32",
+          "max_pool1d_f32"
+        ],
+        "execution": "caller_owned_buffers_user_space",
+        "model_loader": false,
+        "gpu_executor": false,
+        "kernel_link": false
+      }
     }
   },
   "invariants": [
