@@ -48,7 +48,7 @@ dak-gpu-bench list d3d12
 dak-gpu-bench bench d3d12 0 1024
 ```
 
-Device indexes are backend-specific and zero-based. The default benchmark rejects software adapters; `--allow-software` is intended only for CI/reference validation, for example Vulkan lavapipe. The output distinguishes GPU timestamp time from host queue-submit/fence/readback wall time and reports min/median/mean kernel timings and GFLOP/s.
+Device indexes are backend-specific and zero-based. The default benchmark rejects software adapters; `--allow-software` is intended only for CI/reference validation, for example Vulkan lavapipe. The output distinguishes full host-call time, queue-submit/fence time and GPU timestamp time. Kernel GFLOP/s is emitted only when the GPU exposes valid timestamp queries.
 
 The inventory reports **device-local memory** separately from **current memory budget/usage**. On integrated GPUs, device-local memory may be shared system memory; it must not be reported as dedicated VRAM. The budget is dynamic and driver-reported, not a guarantee that a later allocation will succeed.
 
