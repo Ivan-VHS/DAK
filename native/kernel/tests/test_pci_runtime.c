@@ -13,6 +13,7 @@ typedef struct mock_pci {
     uint32_t command[3];
     uint32_t e1000_bar0;
     uint8_t e1000_bar0_probe;
+    uint8_t decode_disabled_during_probe;
 } mock_pci;
 
 static int mock_read32(void *context, uint8_t bus, uint8_t device,
@@ -65,6 +66,8 @@ static int mock_write32(void *context, uint8_t bus, uint8_t device,
     }
     if (device == 2u && offset == 0x10u) {
         if (value == UINT32_MAX) {
+            mock->decode_disabled_during_probe =
+                (mock->command[device] & UINT32_C(0x0007)) == 0u ? 1u : 0u;
             mock->e1000_bar0_probe = 1u;
         } else {
             mock->e1000_bar0 = value;
@@ -78,7 +81,7 @@ static int test_pci_binding(void)
 {
     duck_device_registry devices;
     duck_native_pci_runtime runtime;
-    mock_pci mock = {0u, 0u, {0u, 0u, 0u}, UINT32_C(0xfebc0000), 0u};
+    mock_pci mock = {0u, 0u, {0u, 7u, 7u}, UINT32_C(0xfebc0000), 0u, 0u};
     dak_pci_config_ops ops = {&mock, mock_read32, DAK_PCI_CONFIG_SPACE_SIZE, 0u, mock_write32};
 
     duck_device_registry_init(&devices);
@@ -114,6 +117,8 @@ static int test_pci_binding(void)
     CHECK(network_function->device.resources[0].length == UINT64_C(0x20000));
     CHECK(mock.e1000_bar0 == UINT32_C(0xfebc0000));
     CHECK(mock.e1000_bar0_probe == 0u);
+    CHECK(mock.decode_disabled_during_probe == 1u);
+    CHECK(mock.command[2] == 7u);
     CHECK(mock.writes > 0u);
     CHECK(mock.reads > 1000u);
     return 1;

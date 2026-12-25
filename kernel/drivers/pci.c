@@ -228,8 +228,14 @@ restore:
     }
 
     if (!power_of_two_u64(size) ||
-        size < (bar->type == DAK_PCI_BAR_IO ? 4u : 16u) ||
-        (bar->assigned != 0u && bar->base > UINT64_MAX - size)) return 1;
+        size < (bar->type == DAK_PCI_BAR_IO ? 4u : 16u)) return 1;
+    if (bar->assigned != 0u) {
+        if ((bar->base & (size - 1u)) != 0u ||
+            bar->base > UINT64_MAX - size) return 1;
+        if (bar->type == DAK_PCI_BAR_IO &&
+            (bar->base > UINT64_C(0xffff) ||
+             size > UINT64_C(0x10000) - bar->base)) return 1;
+    }
 
     bar->size = size;
     bar->sizing_valid = 1u;
@@ -281,6 +287,7 @@ dak_pci_status dak_pci_size_bars(
         if (!bars_ok) return DAK_PCI_CONFIG_ERROR;
 
         function->device.resource_count = 0u;
+        function->device.capabilities &= ~DAK_DEVICE_CAP_MMIO;
         for (uint8_t bar = 0u; bar < function->bar_count; ++bar) {
             const dak_pci_bar *resource = &function->bars[bar];
             dak_device_resource *out;
