@@ -1,5 +1,7 @@
 # DAK Installer v1
 
+> The GPT A/B layout described here is the separate managed-disk install mode. To install alongside an existing OS without touching its partitions, use [Duck OS Safe Dual-Boot Installer](DUCK_DUALBOOT_INSTALLER_V1.md).
+
 ## Purpose
 
 DAK Installer has one policy and transaction core with two presentation modes:
