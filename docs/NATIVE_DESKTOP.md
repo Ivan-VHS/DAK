@@ -6,7 +6,7 @@
 **Kernel boundary:** the native host desktop is not yet started by the DuckOS Stage 1 kernel.
 
 ## What is native now
-## Current default shell
+### Current default shell
 
 The default `dak-desktop` entry point now opens the native **Duck Blackline** shell. It is built directly into the Qt 6 / C++20 executable; it is not a WebView or a browser wrapper. The earlier compact Mora desktop remains available with `--classic-desktop`.
 
