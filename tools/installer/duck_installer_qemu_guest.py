@@ -108,7 +108,7 @@ def main() -> int:
         if not mode_file.is_file():
             raise RuntimeError("backup disk is missing its explicit test mode file")
         mode = mode_file.read_text(encoding="utf-8").strip()
-        if mode not in {"install", "rollback"}:
+        if mode not in {"install", "rollback", "recover"}:
             raise RuntimeError(f"unsupported QEMU test mode: {mode!r}")
 
         installer = LinuxInstaller()
@@ -139,6 +139,66 @@ def main() -> int:
         )
 
         os.environ["DUCK_INSTALLER_QEMU_TEST"] = "1"
+        if mode == "recover":
+            manual_backup = BACKUP_MOUNT / "manual-recovery"
+            manual_backup.mkdir(parents=True, exist_ok=True)
+            plan["partition_snapshot"] = [
+                {"partuuid": part.partuuid, "start_lba": part.start, "end_lba": part.end}
+                for part in target.partitions
+            ]
+            manifest = installer._backup(plan, manual_backup)
+            (manual_backup / "installation-plan.json").write_text(
+                json.dumps(plan, indent=2) + "\n", encoding="utf-8"
+            )
+            created_partition = installer._create_partition(plan)
+            transaction_state = {
+                "schema": "duck-dualboot-transaction.v1",
+                "status": "bootloader-staged",
+                "partition": created_partition,
+                "partition_number": plan["partition_number"],
+                "boot_state": {},
+            }
+            (manual_backup / "transaction-state.json").write_text(
+                json.dumps(transaction_state, indent=2) + "\n", encoding="utf-8"
+            )
+            if target.firmware == "uefi":
+                import tempfile
+                esp_path = str(plan["target_esp_path"])
+                with tempfile.TemporaryDirectory(prefix="duck-qemu-esp-change-") as temp:
+                    mountpoint = Path(temp) / "esp"
+                    mountpoint.mkdir()
+                    command(["mount", esp_path, str(mountpoint)])
+                    duck_dir = mountpoint / "EFI" / "DUCKOS"
+                    duck_dir.mkdir(parents=True, exist_ok=True)
+                    (duck_dir / "grubx64.efi").write_bytes(b"PARTIAL-DUCK-EFI-BOOTLOADER")
+                    command(["umount", str(mountpoint)])
+                command([
+                    "efibootmgr", "--create-only", "--disk", target.path,
+                    "--part", str(plan["target_esp_number"]),
+                    "--label", "Duck OS", "--loader", r"\EFI\DUCKOS\grubx64.efi",
+                ])
+            else:
+                bios_boot = next(
+                    part for part in target.partitions
+                    if part.parttype == "21686148-6449-6e6f-744e-656564454649"
+                )
+                with open(target.path, "r+b", buffering=0) as disk_file:
+                    disk_file.seek(0)
+                    disk_file.write(b"DUCK-QEMU-PARTIAL-BIOS-BOOT" * 16)
+                    disk_file.seek(bios_boot.start * target.sector_size)
+                    disk_file.write(b"PARTIAL-GRUB-EMBEDDING" * 64)
+                    disk_file.flush()
+                    os.fsync(disk_file.fileno())
+
+            recovered = installer.recover(str(manual_backup))
+            current = installer._disk(target.stable_id)
+            if recovered.get("status") != "rolled-back" or partition_snapshot(current) != baseline:
+                raise RuntimeError("manual recovery did not restore the original target partition map")
+            emit(f"DUCK_QEMU_MANUAL_RECOVERY_OK firmware={target.firmware}")
+            command(["sync"], check=False)
+            subprocess.run(["systemctl", "poweroff", "--no-block"], check=False)
+            return 0
+
         if mode == "rollback":
             os.environ["DUCK_INSTALLER_TEST_FAILPOINT"] = "after-firmware"
             try:
