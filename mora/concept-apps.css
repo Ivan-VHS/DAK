@@ -238,3 +238,6 @@
  [data-host-metrics].duck-concept-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .duck-concept-gallery video{height:140px}
 }
+
+.duck-vhs-play{display:inline-flex;align-items:center;justify-content:center;min-height:32px;margin:0;padding:0 10px;border:1px solid #4D4D4D;border-radius:0;background:#171717;color:#FFE600;font:700 10px "Segoe UI",sans-serif;cursor:pointer}
+.duck-vhs-play:hover{border-color:#FFE600;background:#202020}
