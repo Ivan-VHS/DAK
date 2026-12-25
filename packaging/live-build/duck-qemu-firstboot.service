@@ -1,0 +1,11 @@
+[Unit]
+Description=Duck OS dual-boot QEMU first-boot verification
+After=multi-user.target
+ConditionPathExists=/etc/duck-qemu-installed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo DUCK_QEMU_FIRST_BOOT_OK > /dev/ttyS0; sync; systemctl poweroff'
+
+[Install]
+WantedBy=multi-user.target
