@@ -57,6 +57,7 @@ These are provisional v1 balance values. The implementation provides the data an
 - Snapshots include previous/current positions. Hosts may interpolate with Q16.16 alpha for presentation only; the interpolated value must never feed back into the simulation.
 - Replays contain ordered accepted input samples, step markers with expected state digests, and explicit round-transition markers. Playback stops on the first digest mismatch.
 - Replay buffers are caller-owned and bounded. The `.rpl` format is fixed-width little-endian with CRC32 corruption detection.
+- Replay eligibility is resolved against the canonical 15-fighter roster, not a hard-coded subset. Every distinct ordered fighter pairing must pass encode, decode and playback initialization tests. The v1 header keeps stable fighter IDs in fixed 16-byte fields; IDs too long for that field are rejected.
 
 ## Release and host integration
 
