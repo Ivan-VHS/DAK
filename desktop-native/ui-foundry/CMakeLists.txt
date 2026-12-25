@@ -85,7 +85,7 @@ add_library(dak-frameforge-core STATIC
     src/frameforge.c
     include/dak/frameforge.h
 )
-target_include_directories(dak-frameforge-core PUBLIC "\${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(dak-frameforge-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set_target_properties(dak-frameforge-core PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -124,7 +124,7 @@ if(DAK_BUILD_FRAMEFORGE_STUDIO)
             CXX_EXTENSIONS OFF
         )
         target_include_directories(dak-frameforge-studio PRIVATE
-            "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "${CMAKE_CURRENT_SOURCE_DIR}/include"
         )
         target_link_libraries(dak-frameforge-studio PRIVATE
             dak-frameforge-core
