@@ -395,6 +395,22 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
+    add_executable(dak_duckboot_elf64_tests
+        tests/test_elf64.c
+        duckboot/core/elf64.c)
+    target_include_directories(dak_duckboot_elf64_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/duckboot/include)
+    set_target_properties(dak_duckboot_elf64_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_duckboot_elf64_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_duckboot_elf64_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-duckboot-elf64-dabi64-note-admission
+        COMMAND dak_duckboot_elf64_tests)
+
     add_executable(dak_pytyliki_dabi64_contract_tests
         tests/test_pytyliki_dabi64_contract.c)
     target_include_directories(dak_pytyliki_dabi64_contract_tests PRIVATE
