@@ -201,11 +201,11 @@ int duckos_vfs_get_entry(size_t index, DuckOsVfsEntry *entry) {
         if (nodes[i].used == 0u) continue;
         if (current == index) {
             size_t j = 0u;
-            while (j < sizeof(entry->path) - 1u && nodes[i].path[j] != '\\0') {
+            while (j < sizeof(entry->path) - 1u && nodes[i].path[j] != '\0') {
                 entry->path[j] = nodes[i].path[j];
                 ++j;
             }
-            entry->path[j] = '\\0';
+            entry->path[j] = '\0';
             entry->size = nodes[i].size;
             entry->used = 1u;
             return 1;
