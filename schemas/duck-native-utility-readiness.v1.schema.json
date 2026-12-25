@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duck-native-utility-readiness.v1.schema.json",
+  "title": "Duck Native Utility Readiness v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "version", "source_catalog", "execution_rule", "ready_program_ids", "backend_families", "native_evidence"],
+  "properties": {
+    "schema_id": { "const": "duck.native-utility-readiness.v1" },
+    "version": { "const": 1 },
+    "source_catalog": { "const": "catalogs/duck-system-programs-563.v1.json" },
+    "execution_rule": { "type": "string", "minLength": 40 },
+    "ready_program_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^DKSYS-[0-9]{4}$" }
+    },
+    "backend_families": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "providers", "status", "entrypoint", "binary_target", "missing_gates", "required_test_layers"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "providers": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^native\\.[a-z_]+$" }
+          },
+          "status": {
+            "enum": ["blocked", "native-implementation-in-progress", "native-implemented", "tested", "integrated", "release-verified"]
+          },
+          "entrypoint": { "type": ["string", "null"] },
+          "binary_target": { "type": ["string", "null"] },
+          "missing_gates": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "required_test_layers": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "native_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["program_id", "status", "source_files", "test_files", "build_file", "binary_target", "workflow_file"],
+        "properties": {
+          "program_id": { "type": "string", "pattern": "^DKSYS-[0-9]{4}$" },
+          "status": { "const": "release-verified" },
+          "source_files": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "test_files": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "build_file": { "type": "string", "minLength": 1 },
+          "binary_target": { "type": "string", "minLength": 1 },
+          "workflow_file": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
