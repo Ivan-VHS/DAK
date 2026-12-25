@@ -205,11 +205,10 @@ void fill_adapter_info(
 
     uint32_t bus = 0U, device = 0U, function = 0U;
     if (find_pci_location(description, &bus, &device, &function)) {
-        output->pci_domain = 0U;
         output->pci_bus = bus;
         output->pci_device = device;
         output->pci_function = function;
-        output->flags |= DAK_HW_DEVICE_PCI_LOCATION_VALID;
+        output->flags |= DAK_HW_DEVICE_PCI_LOCATION_PARTIAL;
     }
 
     ComPtr<IDXGIAdapter3> adapter3;
