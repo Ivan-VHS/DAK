@@ -457,19 +457,31 @@ class LinuxInstaller:
         if not source or not source.startswith("/dev/"):
             raise InstallerError("verified recovery directory is not on a mounted block device")
         parent = _parent_disk(os.path.realpath(source), self.runner)
-        if parent != plan.get("backup_disk_path"):
-            raise InstallerError("backup device identity changed since the installation plan was reviewed")
-        if parent == plan["disk_path"] or parent == plan.get("installer_source_disk"):
+        stable_ids = _stable_disk_ids(parent)
+        if plan.get("backup_disk_id") not in stable_ids:
+            raise InstallerError("backup device stable identity changed since the installation plan was reviewed")
+        if parent == plan.get("disk_path") or parent == plan.get("installer_source_disk"):
             raise InstallerError("backup device must remain separate from target and installer source")
         return parent
 
     def _validate_target_identity(self, plan: dict[str, Any], allow_new_partition: bool = False) -> Disk:
         disk = self._disk(plan["disk_id"])
-        if (disk.path != plan["disk_path"] or
+        if (disk.stable_id != plan["disk_id"] or
             disk.size_bytes != int(plan["disk_size_bytes"]) or
             disk.sector_size != int(plan["sector_size"]) or
             disk.table != plan["table"]):
             raise InstallerError("target hardware identity or geometry changed; recovery is stopped")
+        plan["disk_path"] = disk.path
+        if plan.get("target_esp_partuuid"):
+            target_esp = next(
+                (part for part in disk.partitions
+                 if part.partuuid == plan["target_esp_partuuid"] and part.parttype == ESP_GUID),
+                None,
+            )
+            if target_esp is None:
+                raise InstallerError("the original target EFI System Partition identity changed")
+            plan["target_esp_path"] = target_esp.path
+            plan["target_esp_number"] = target_esp.number
         if disk.removable or disk.read_only or disk.source_disk == disk.path:
             raise InstallerError("target is now removable, read-only, or installer media")
         if any(part.mountpoints for part in disk.partitions):
@@ -548,9 +560,13 @@ class LinuxInstaller:
         ], check=False).stdout.strip()
         if not backup_mount or not backup_mount.startswith("/dev/"):
             raise InstallerError("backup directory must be on a mounted, separate block device")
-        if _parent_disk(os.path.realpath(backup_mount), self.runner) == disk.path:
+        backup_parent = _parent_disk(os.path.realpath(backup_mount), self.runner)
+        backup_disk = next((item for item in discovered if item.path == backup_parent), None)
+        if backup_disk is None or not backup_disk.stable_id:
+            raise InstallerError("backup device has no stable /dev/disk/by-id identity")
+        if backup_parent == disk.path:
             raise InstallerError("backup destination is on the target disk")
-        if disk.source_disk and _parent_disk(os.path.realpath(backup_mount), self.runner) == disk.source_disk:
+        if disk.source_disk and backup_parent == disk.source_disk:
             raise InstallerError("backup destination must be separate from installer media")
         if not Path(image).is_file():
             raise InstallerError("Live ISO filesystem.squashfs image is missing")
@@ -602,13 +618,15 @@ class LinuxInstaller:
             "partition_bytes": extent_bytes,
             "backup_dir": os.path.realpath(backup_dir),
             "backup_source": os.path.realpath(backup_mount),
-            "backup_disk_path": _parent_disk(os.path.realpath(backup_mount), self.runner),
+            "backup_disk_path": backup_parent,
+            "backup_disk_id": backup_disk.stable_id,
             "installer_source_disk": disk.source_disk or "",
             "image": os.path.realpath(image),
             "image_sha256": _sha256(Path(image)),
             "existing_os": os_entries,
             "target_esp_path": target_esp.path if target_esp else "",
             "target_esp_number": target_esp.number if target_esp else 0,
+            "target_esp_partuuid": target_esp.partuuid if target_esp else "",
             "target_esp_uuid": self.runner.run(["blkid", "-s", "UUID", "-o", "value", target_esp.path], check=False).stdout.strip() if target_esp else "",
             "operations": [
                 "Back up and verify GPT partition map",
@@ -935,6 +953,7 @@ class LinuxInstaller:
                 for p in disk.partitions
             ]
             plan["partition_snapshot"] = snapshot
+            self._validate_target_identity(plan, allow_new_partition=False)
             backup_manifest = self._backup(plan, backup)
             if not backup_manifest:
                 raise InstallerError("backup verification failed")
