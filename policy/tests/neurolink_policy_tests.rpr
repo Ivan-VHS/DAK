@@ -36,7 +36,7 @@ make capabilities := {
 }
 make host_action := neuro["prepare_host_action"](base, capabilities)
 assert(host_action[0] == "HOST_ACTION_REQUIRED", "Validated CPU work should become a host action.")
-assert(host_action[1]["kernel_dependency"] == nothing or true, "Kernel is not the model runtime.")
+assert(host_action[1]["backend"] == "cpu", "CPU is the explicit safe default.")
 
 make remote := base
 change remote["privacy_mode"] := "remote_allowed"
@@ -48,6 +48,12 @@ make gpu := base
 change gpu["backend"] := "gpu"
 make gpu_report := neuro["prepare_host_action"](gpu, capabilities)
 assert(gpu_report[0] == "ERR", "Unverified accelerator evidence must not admit GPU execution.")
+
+make gpu_fallback := gpu
+change gpu_fallback["allow_cpu_fallback"] := true
+make fallback_report := neuro["prepare_host_action"](gpu_fallback, capabilities)
+assert(fallback_report[0] == "HOST_ACTION_REQUIRED", "Explicit CPU fallback may proceed when GPU is not qualified.")
+assert(fallback_report[1]["backend"] == "cpu", "CPU fallback must be labelled honestly.")
 
 make train := base
 change train["operation"] := "train"
