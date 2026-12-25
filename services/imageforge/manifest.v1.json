@@ -7,7 +7,7 @@
   "description": "Local AI image generation service backed by the Reaper ImageForge runtime.",
   "process": {
     "command": "reaper-imageforge",
-    "arguments": ["--models-dir", "~/.local/share/duck/models/image", "--output-dir", "~/.local/share/duck/images", "serve", "--host", "127.0.0.1", "--port", "8765"],
+    "arguments": ["--models-dir", "~/.local/share/duck/models/image", "--output-dir", "~/.local/share/duck/images", "serve", "--host", "127.0.0.1", "--port", "8765", "--max-pending-jobs", "4"],
     "restart": "on-failure"
   },
   "endpoint": {
