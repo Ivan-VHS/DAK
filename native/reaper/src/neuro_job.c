@@ -127,12 +127,8 @@ DakNeuroJobStatus dak_neuro_job_admit(
         request->memory_budget_mib > DAK_NEURO_JOB_MAX_MEMORY_MIB) {
         return DAK_NEURO_JOB_RESOURCE_LIMIT;
     }
-    if (request->privacy_mode != DAK_NEURO_PRIVACY_LOCAL_ONLY &&
-        request->privacy_mode != DAK_NEURO_PRIVACY_REMOTE_ALLOWED) {
-        return DAK_NEURO_JOB_PRIVACY_DENIED;
-    }
-    if ((request->flags & DAK_NEURO_FLAG_EXTERNAL_TRANSFER) != 0U &&
-        request->privacy_mode != DAK_NEURO_PRIVACY_REMOTE_ALLOWED) {
+    if (request->privacy_mode != DAK_NEURO_PRIVACY_LOCAL_ONLY ||
+        (request->flags & DAK_NEURO_FLAG_EXTERNAL_TRANSFER) != 0U) {
         return DAK_NEURO_JOB_PRIVACY_DENIED;
     }
     if ((request->flags & DAK_NEURO_FLAG_EXTERNAL_TRANSFER) != 0U &&
@@ -151,9 +147,6 @@ DakNeuroJobStatus dak_neuro_job_admit(
         }
     }
 
-    if ((uint64_t)request->memory_budget_mib > UINT64_MAX / 1048576U) {
-        return DAK_NEURO_JOB_RESOURCE_LIMIT;
-    }
     memory_bytes = (uint64_t)request->memory_budget_mib * 1048576U;
 
     if (request->backend_preference == DAK_NEURO_BACKEND_CPU) {
