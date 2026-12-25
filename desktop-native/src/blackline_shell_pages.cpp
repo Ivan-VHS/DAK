@@ -231,7 +231,7 @@ QWidget *BlacklineShellWindow::buildTerminalPage()
     terminalOutput_->setReadOnly(true);
     terminalOutput_->setMaximumBlockCount(1200);
     terminalOutput_->setPlainText(QStringLiteral(
-        "DAK BLACKLINE LOCAL DIAGNOSTICS\n"
+        "DUCK BLACKLINE LOCAL DIAGNOSTICS\n"
         "No shell interpreter is attached. Commands are handled by a fixed read-only allowlist.\n"
         "Type help to list supported commands.\n\n"));
     terminalInput_ = new QLineEdit(page);
@@ -266,7 +266,7 @@ void BlacklineShellWindow::runTerminalCommand()
             "clear                 Clear this terminal view\n"
             "\nArbitrary commands, pipes, shell expansion and privileged actions are not accepted."));
     } else if (command == QStringLiteral("dak --version")) {
-        terminalOutput_->appendPlainText(QStringLiteral("DAK BLACKLINE NATIVE DESKTOP · v1.0 · HOST SHELL"));
+        terminalOutput_->appendPlainText(QStringLiteral("DUCK BLACKLINE NATIVE DESKTOP · v1.0 · HOST SHELL"));
     } else if (command == QStringLiteral("system --status")) {
         terminalOutput_->appendPlainText(systemStatusText());
     } else if (command == QStringLiteral("storage --status")) {
