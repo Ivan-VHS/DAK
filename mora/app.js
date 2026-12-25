@@ -77,7 +77,6 @@ const SUITE_APP_ALIASES = Object.freeze({
   "desktop": "disk",
   "runtime": "duckbridge",
   "provenance": "duckbridge",
-  "sestem": "overview",
   "poi": "poi",
   "poi-2": "poi-2",
   "po-2": "po",
