@@ -242,13 +242,98 @@ function renderTrash(target) {
   });
 }
 
+function defaultWorkspaces() {
+  const createdAt = new Date().toISOString();
+  return { version: 1, activeId: "ws-main", workspaces: [
+    { id: "ws-main", name: "Основное", createdAt }
+  ] };
+}
+
+const BACKUP_ARRAY_KEYS = new Set([
+  "projects", "trash", "kabon", "gloverty", "illidia", "unify", "po",
+  "poi", "poi-2", "love-il"
+]);
+const BACKUP_OBJECT_KEYS = new Set([
+  "documents", "seu-beu", "red-sparrow", "mora-workspaces"
+]);
+const BACKUP_ALLOWED_KEYS = new Set([...BACKUP_ARRAY_KEYS, ...BACKUP_OBJECT_KEYS]);
+const MAX_BACKUP_BYTES = 1024 * 1024;
+
+export function validateWorkspaceSnapshot(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      value.schema !== "duck.mora.workspace-export.v1" ||
+      !value.data || typeof value.data !== "object" || Array.isArray(value.data)) {
+    return { ok: false, message: "Неверная схема резервной копии Duck Suite." };
+  }
+
+  const keys = Object.keys(value.data);
+  if (keys.length === 0 || keys.some((key) => !BACKUP_ALLOWED_KEYS.has(key))) {
+    return { ok: false, message: "Снимок содержит неизвестные или отсутствующие разделы." };
+  }
+
+  for (const key of keys) {
+    const item = value.data[key];
+    if (BACKUP_ARRAY_KEYS.has(key)) {
+      if (!Array.isArray(item) || item.length > MAX_ROWS ||
+          item.some((entry) => !entry || typeof entry !== "object" || Array.isArray(entry))) {
+        return { ok: false, message: "Повреждён список: " + key + "." };
+      }
+    } else if (!item || typeof item !== "object" || Array.isArray(item)) {
+      return { ok: false, message: "Повреждён объект раздела: " + key + "." };
+    }
+
+    if (key === "mora-workspaces") {
+      if (item.version !== 1 || !Array.isArray(item.workspaces) ||
+          item.workspaces.length < 1 || item.workspaces.length > 20 ||
+          !item.workspaces.some((space) => space && space.id === item.activeId)) {
+        return { ok: false, message: "Повреждён список рабочих пространств." };
+      }
+    }
+    if (key === "documents" && typeof item.body !== "string") {
+      return { ok: false, message: "Содержимое документа должно быть текстом." };
+    }
+    if (key === "red-sparrow" && typeof item.text !== "string") {
+      return { ok: false, message: "Творческие заметки должны быть текстом." };
+    }
+  }
+
+  return { ok: true, data: value.data };
+}
+
+export function applyWorkspaceSnapshot(value) {
+  const validation = validateWorkspaceSnapshot(value);
+  if (!validation.ok) return validation;
+
+  const keys = Object.keys(validation.data);
+  const previous = new Map();
+  try {
+    for (const id of keys) previous.set(id, localStorage.getItem(storageKey(id)));
+    for (const id of keys) {
+      localStorage.setItem(storageKey(id), JSON.stringify(validation.data[id]));
+    }
+    return { ok: true, message: keys.length + " разделов восстановлено из резервной копии." };
+  } catch {
+    for (const [id, raw] of previous) {
+      try {
+        if (raw === null) localStorage.removeItem(storageKey(id));
+        else localStorage.setItem(storageKey(id), raw);
+      } catch {}
+    }
+    return { ok: false, message: "Хранилище отказало при импорте. Предыдущие данные восстановлены." };
+  }
+}
+
 function createSnapshot() {
   const keys = [
     "projects", "documents", "trash", "kabon", "gloverty", "illidia", "unify",
     "po", "poi", "poi-2", "love-il", "seu-beu", "red-sparrow", "mora-workspaces"
   ];
   const data = {};
-  for (const id of keys) data[id] = readState(id, id === "documents" ? null : []);
+  for (const id of keys) {
+    data[id] = readState(id, id === "documents" ? { title: "Новая заметка", body: "" } :
+      id === "red-sparrow" || id === "seu-beu" ? {} :
+      id === "mora-workspaces" ? defaultWorkspaces() : []);
+  }
   return {
     schema: "duck.mora.workspace-export.v1",
     exportedAt: new Date().toISOString(),
