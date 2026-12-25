@@ -9,6 +9,12 @@
 #include "initramfs.h"
 #include "security_api.h"
 #include "cycle_sentinel.h"
+#include "boot_trace.h"
+#include "device_registry.h"
+#include "desktop_services.h"
+#include "system_services.h"
+#include "../../../kernel/core/desktop_core.h"
+#include "../../../foundation/resource_governor.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -51,6 +57,29 @@ static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
 static dak_cycle_sentinel cycle_sentinel;
 static uint64_t cycle_sentinel_logical_tick;
+static duck_boot_trace boot_trace;
+static duck_device_registry device_registry;
+static DakDesktopCore desktop_core;
+static DakDesktopRegistry desktop_services;
+static DuckNativeServiceContext native_services_context;
+
+static void record_boot(
+    const char *stage,
+    duck_boot_state state,
+    duck_boot_level level,
+    uint64_t timestamp,
+    const char *detail
+)
+{
+    const duck_boot_code status = duck_boot_trace_record(
+        &boot_trace, stage, state, level, timestamp, detail
+    );
+    if (status != DUCK_BOOT_OK) {
+        serial_write("[boot-trace] event rejected: ");
+        serial_write(duck_boot_code_name(status));
+        serial_write("\n");
+    }
+}
 
 static noreturn void halt_forever(void)
 {
@@ -150,7 +179,7 @@ static void initialize_desktop_state(void)
     serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
 }
 
-static void report_memory_map(void)
+static uint64_t report_memory_map(void)
 {
     if (memmap_request.response == NULL ||
         memmap_request.response->entries == NULL) {
@@ -272,6 +301,24 @@ _Noreturn void kmain(void)
     serial_init();
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
+    native_services_context.boot_trace = &boot_trace;
+    native_services_context.devices = &device_registry;
+    native_services_context.cpu_online_count = 0u;
+    native_services_context.cpu_topology_complete = 0u;
+    native_services_context.uptime_ticks_valid = 0u;
+    if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
+        serial_write("[desktop] native feature registry initialization failed\n");
+        halt_forever();
+    }
+    if (!duck_native_service_catalog_valid()) {
+        serial_write("[native-services] 563-entry kernel service catalog is invalid\n");
+        halt_forever();
+    }
+    serial_write("[native-services] stable kernel service IDs: ");
+    serial_write_dec(duck_native_service_count());
+    serial_write("; built-in query handlers: ");
+    serial_write_dec(duck_native_service_implemented_count());
+    serial_write("\n");
     record_boot("kernel", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel entry reached");
 
@@ -333,7 +380,9 @@ _Noreturn void kmain(void)
 
     record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "reading physical memory map");
-    report_memory_map();
+    const uint64_t usable_memory_bytes = report_memory_map();
+    native_services_context.memory_total_bytes = usable_memory_bytes;
+    initialize_resource_governor(usable_memory_bytes);
     if (memmap_request.response != NULL &&
         memmap_request.response->entries != NULL) {
         record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
@@ -360,6 +409,8 @@ _Noreturn void kmain(void)
                 serial_write("[initramfs] newc archive validated; entries: ");
                 serial_write_dec(entry_count);
                 serial_write("\n");
+                native_services_context.initramfs_validated = 1u;
+                native_services_context.initramfs_entries = entry_count;
                 record_boot("initramfs", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
                             trace_time++, "newc archive validated");
             } else {
@@ -377,6 +428,12 @@ _Noreturn void kmain(void)
                     trace_time++, "no initramfs module supplied");
     }
 
+    native_services_context.framebuffer_state_known = 1u;
+    native_services_context.framebuffer_present =
+        framebuffer_request.response != NULL &&
+        framebuffer_request.response->framebuffer_count > 0U &&
+        framebuffer_request.response->framebuffers != NULL &&
+        framebuffer_request.response->framebuffers[0] != NULL ? 1u : 0u;
     draw_boot_screen();
     initialize_desktop_state();
 
@@ -387,6 +444,30 @@ _Noreturn void kmain(void)
 
     record_boot("early-kernel", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel stage complete");
+    native_services_context.logical_uptime_ticks = trace_time;
+    native_services_context.kernel_ready = 1u;
+    serial_write("[native-services] live kernel health query: ");
+    DuckNativeServiceRequest health_request = {0};
+    DuckNativeServiceResponse health_response = {0};
+    health_request.abi_version = DUCK_NATIVE_SERVICE_ABI_VERSION;
+    health_request.service_id = 283u;
+    health_request.principal_id = 1u;
+    health_request.principal_generation = 1u;
+    health_request.action = DUCK_NATIVE_ACTION_QUERY;
+    health_request.capabilities = DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DIAGNOSTICS);
+    const DuckNativeServiceStatus health_status = duck_native_service_call(
+        &native_services_context, &health_request, &health_response
+    );
+    if (health_status == DUCK_NATIVE_STATUS_OK) {
+        serial_write("boot_failures=");
+        serial_write_dec(health_response.value0);
+        serial_write(", registered_device_records=");
+        serial_write_dec(health_response.value1);
+        serial_write("\n");
+    } else {
+        serial_write(duck_native_service_status_name(health_status));
+        serial_write("\n");
+    }
     serial_write("[boot] early kernel stage complete; scheduler and userspace are not implemented yet\n");
     halt_forever();
 }
