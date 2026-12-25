@@ -1,0 +1,37 @@
+{
+  "schema": "duck.service.v1",
+  "id": "duck.imageforge",
+  "display_name": "ImageForge",
+  "version": 1,
+  "maturity": "host-adapter-contract",
+  "description": "Local AI image generation service backed by the Reaper ImageForge runtime.",
+  "process": {
+    "command": "reaper-imageforge",
+    "arguments": ["serve", "--host", "127.0.0.1", "--port", "8765"],
+    "restart": "on-failure"
+  },
+  "endpoint": {
+    "scheme": "http",
+    "host": "127.0.0.1",
+    "port": 8765,
+    "health": "/v1/health",
+    "models": "/v1/models",
+    "generation_collection": "/v1/generations"
+  },
+  "capabilities": [
+    "gpu.inference",
+    "filesystem.read:models/image",
+    "filesystem.write:output/image"
+  ],
+  "security": {
+    "network_scope": "loopback-only",
+    "remote_model_downloads": false,
+    "remote_code_execution": false,
+    "privileged_kernel_access": false
+  },
+  "provider": {
+    "repository": "Ivan-VHS/Reaper",
+    "package": "reaper.imageforge",
+    "contract": "imageforge-generation.v1"
+  }
+}
