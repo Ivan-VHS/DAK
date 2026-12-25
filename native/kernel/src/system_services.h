@@ -76,7 +76,7 @@ typedef struct DuckNativeServiceContext {
  uint64_t security_event_count;
  uint32_t memory_available_valid, initramfs_validated, cpu_online_count,
           cpu_topology_complete, uptime_ticks_valid, framebuffer_state_known,
-          framebuffer_present, kernel_ready, device_enumeration_complete, process_table_ready, vfs_ready, heap_ready, security_ready;
+          framebuffer_present, kernel_ready, device_enumeration_complete, device_pci_scan_complete, device_usb_scan_complete, device_acpi_scan_complete, process_table_ready, vfs_ready, heap_ready, security_ready;
  DuckNativeServiceProviderDispatch provider_dispatch;
  void *provider_context;
 } DuckNativeServiceContext;
