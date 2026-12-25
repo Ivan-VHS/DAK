@@ -49,7 +49,8 @@ const appDefinitions = {
   "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" }
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  "dind-motion-studio-workbench": { name: "DIND Motion Studio", subtitle: "Покадровая анимация и рендер", color: DAK_ACCENT, glyph: "M" }
 };
 
 const windowLayer = document.getElementById("window-layer");
@@ -608,6 +609,18 @@ function federatedProjectPanel(projectId) {
     '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
 }
 
+function dindMotionStudioPanelMarkup() {
+  return '<div class="federated-project-panel"><p class="window-kicker">DIND · LOCAL ANIMATION WORKBENCH</p>' +
+    '<h2 class="window-heading">DIND Motion Studio</h2>' +
+    '<p class="window-copy">Покадровая студия: timeline, transform keyframes, Blender scene render, 16-bit PNG sequence, FFmpeg encode и FFprobe verification.</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>8K UHD 7680×4320 — профиль вывода, а не гарантия скорости или качества любой сцены. Анатомическая проверка оценивает предоставленные rig/landmark данные; итоговые кадры требуют визуального контроля.</span></div>' +
+    '<div class="setting-block"><strong>Подготовка</strong><span>В клоне Ivan-VHS/DIND выполните <code>python tools/restore_motion_studio.py</code>. Нужны Python 3.10+, Blender 4.x, FFmpeg и FFprobe.</span></div>' +
+    '<div class="setting-block"><strong>Права</strong><span>Только выбранный проект, явный локальный render и импорт выбранного audio file. Доступ к ядру, установке драйверов, произвольному shell и сетевой инференции запрещён.</span></div>' +
+    '<div class="approval-actions"><button class="action-button" type="button" data-action="launch-dind-motion-studio">Открыть в Native Mora</button>' +
+    '<a class="subtle-button" href="https://github.com/Ivan-VHS/DIND" target="_blank" rel="noopener">DIND repository</a></div>' +
+    '<p class="window-copy" data-motion-studio-launch-status role="status" aria-live="polite">Запуск доступен в Native Mora после восстановления исходников и установки локальных инструментов.</p></div>';
+}
+
 function panelMarkup(appId) {
   switch (appId) {
     case "cockos":
@@ -754,6 +767,8 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
+    case "dind-motion-studio-workbench":
+      return dindMotionStudioPanelMarkup();
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
@@ -918,6 +933,31 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const launchMotion = event.target.closest('[data-action="launch-dind-motion-studio"]');
+  if (launchMotion) {
+    const owner = launchMotion.closest(".app-window");
+    const status = owner && owner.querySelector("[data-motion-studio-launch-status]");
+    launchMotion.disabled = true;
+    if (status) status.textContent = "Проверяем Native Mora и локальный пакет…";
+    fetch("/api/launch/dind-motion-studio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(async (response) => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Native Mora launch failed");
+      if (status) status.textContent = result.already_running
+        ? "DIND Motion Studio уже запущена."
+        : "Команда запуска передана Native Mora.";
+      showToast("DIND Motion Studio: " + (result.already_running ? "уже открыта" : "запуск запрошен"));
+    }).catch((error) => {
+      if (status) status.textContent = "Native Mora недоступна или исходники не восстановлены: " + error.message;
+    }).finally(() => {
+      launchMotion.disabled = false;
+    });
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
