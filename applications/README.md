@@ -2,27 +2,27 @@
 
 **Version:** 1  
 **Language:** Reaper  
-**Status:** the application contract layer is present in the tracked repository source; application backends are not claimed complete.
+**Status:** the canonical registry, Reaper policy contracts and consistency gates are present; native application backends are not claimed complete.
 
 ## Scope
 
-This directory defines the stable application-facing contract surface for the currently registered DAK catalogue. It is deliberately separate from the kernel: an application admission result is a policy decision, not permission to execute host commands or touch hardware.
+This directory defines the stable application-facing contract surface for the unified Duck application catalogue. It is deliberately separate from the kernel: an application admission result is a policy decision, not permission to execute host commands or touch hardware.
 
-The current source catalogues reconcile to **45 unique application identities**:
+The current source catalogues reconcile to **50 unique canonical application identities**:
 
-- 30 entries in `mora/apps.json`;
-- 28 entries in `catalogs/dak-base-applications.v1.yaml`;
-- 13 product identities occur in both catalogues;
-- the 20-entry preinstalled catalogue is a subset, not an additional set of 20.
+- 32 entries in `mora/apps.json`;
+- 32 entries in `catalogs/dak-base-applications.v1.yaml`;
+- 14 product identities occur in both catalogue views;
+- the 22-entry preinstalled catalogue is a subset, not an additional set of 22.
 
-The repository does not currently contain a canonical manifest listing approximately 133 applications. This implementation does not invent the missing entries. Add them to the authoritative catalogue with product scope, owner, permissions, and acceptance criteria before extending the runtime.
+`catalogs/duck-applications.v1.json` is the single canonical inventory. Its schema records one stable identity, app API version, exact capabilities, data/network policy, sandbox profile, resource budget, required services, launch surface, evidence and release blockers for each application. The other catalogues are explicit distribution or launcher views, not independent sources of truth.
 
 ## Files
 
-- `runtime.rpr` — 45 descriptors, canonical ID resolution, capability/operation admission, consent gates, bounded request metadata, lifecycle transitions and cross-app event envelope validation.
-- `domain_contracts.rpr` — bounded, application-specific payload validators for every registered identity.
-- `workflows.rpr` — the nine cross-application workflows already specified by the preinstalled catalogue.
-- `../contract_tests.rpr` — tree-walk and VM contract tests for the three modules.
+- `runtime.rpr` — 50 canonical descriptors, legacy-ID resolution, capability/operation admission, consent gates, bounded request metadata and lifecycle transitions.
+- `domain_contracts.rpr` — bounded, application-specific payload validators for all 50 registered identities.
+- `workflows.rpr` — ten consent-gated cross-application workflows.
+- `../tests/reaper/application_catalog_50_tests.rpr` — tree-walk and VM conformance for all 50 application identities and ten workflows.
 
 ## Request envelope
 
@@ -121,6 +121,20 @@ A stopped application cannot be reopened by an implicit state transition. A pack
 
 ## Implementation boundary
 
-The present code is the first contract layer. It does not yet contain 45 native application frontends or domain services. The next implementation slices must add independently testable services for local persistence, VFS access, notifications, media, scheduler, package management, pairing, and process launch—then connect each frontend through the contracts above.
+The canonical catalog and Reaper policy surface are now aligned. They do not yet contain 50 native application frontends or domain services. The next implementation slices must add independently testable services for local persistence, VFS access, notifications, media, scheduler, package management, pairing, and process launch—then connect each frontend through the contracts above.
 
 Keep maturity honest: a catalogue entry, payload validator or host-native demo window is not proof of a working DAK OS application or kernel-enforced capability.
+
+
+## Unified application manifest and release gates
+
+The authoritative registry is [`catalogs/duck-applications.v1.json`](../catalogs/duck-applications.v1.json), validated by [`schemas/duck-application-catalog.v1.schema.json`](../schemas/duck-application-catalog.v1.schema.json). Each of the 50 records carries the same manifest fields: canonical ID/version/API, domain, capabilities/operations, data scope, default-deny network policy, sandbox profile, bounded resource budget, service dependencies, launch surfaces, implementation evidence and explicit release blockers.
+
+The 15 historical system-utility IDs resolve as aliases to the 15 `dak.*` core applications; they are not another 15 programs. Preinstalled, Mora, base-suite and runtime lists are checked as projections of the canonical catalogue. A panel or policy contract is not considered a completed native app. The release state remains `specified`, `partial-browser-prototype` or `partial-user-space` until its native provider, package and end-to-end target evidence exist.
+
+The cross-app workflow registry has ten consent-gated workflows, including the EXEdotEXE-to-Beelzebub scan request. Every workflow is a metadata hand-off; it does not itself transfer a file or execute a privileged action.
+
+
+## Release matrix
+
+The canonical 50-app registry and per-product native acceptance gates are documented in [Duck Application Release Matrix v1](../docs/DUCK_APPLICATION_RELEASE_MATRIX_V1.md). Catalogue presence, a browser panel and a Reaper policy contract are separate from a verified native package.

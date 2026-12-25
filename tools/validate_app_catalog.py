@@ -64,7 +64,7 @@ def main() -> int:
                 f"{app['id']}: the browser prototype must remain explicitly marked partial"
             )
 
-    if len(catalog["workflows"]) != 9:
+    if len(catalog["workflows"]) != 10:
         raise SystemExit("Expected four core and five extended app workflows")
 
     for workflow in catalog["workflows"]:

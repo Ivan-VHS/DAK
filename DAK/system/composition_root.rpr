@@ -8,6 +8,7 @@ import "DAK/services/dispatch.rpr" as dispatch_service
 import "DAK/services/supervisor.rpr" as supervisor_service
 import "applications/runtime.rpr" as application_runtime
 import "applications/workflows.rpr" as application_workflows
+import "policy/specs/system/system_program_catalog_563.rpr" as system_programs
 
 export craft composition_plan() {
     yield [
@@ -15,10 +16,19 @@ export craft composition_plan() {
         ["kernel.admission", "kernel", ["platform.boot"]],
         ["services.supervisor", "services", ["kernel.admission"]],
         ["services.dispatch", "services", ["services.supervisor"]],
-        ["applications.registry", "applications", ["services.dispatch"]],
+        ["services.system-programs", "services", ["services.dispatch"]],
+        ["applications.registry", "applications", ["services.dispatch", "services.system-programs"]],
         ["applications.workflows", "applications", ["applications.registry"]],
         ["session.mora", "session", ["applications.registry", "applications.workflows"]]
     ]
+}
+
+export craft system_program_count() {
+    yield system_programs["program_count"]()
+}
+
+export craft system_program_catalog_valid() {
+    yield system_program_count() == 563 and system_programs["catalog_valid"]()
 }
 
 export craft phase_rank(phase) {
@@ -31,7 +41,7 @@ export craft phase_rank(phase) {
 }
 
 export craft composition_plan_valid(plan) {
-    when kind(plan) != "list" or size(plan) != 7 { yield false }
+    when kind(plan) != "list" or size(plan) != 8 { yield false }
     vary completed := []
     vary previous_rank := -1
     each component in plan {
@@ -65,6 +75,7 @@ export craft owned_contracts_valid() {
     when not kernel_runtime["service_state_valid"]("ready") { yield false }
     when size(application_runtime["app_catalog"]()) == 0 { yield false }
     when not application_workflows["workflow_catalog_valid"]() { yield false }
+    when not system_program_catalog_valid() { yield false }
     yield true
 }
 

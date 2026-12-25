@@ -31,6 +31,29 @@ jobs:
           path: _deps/Reaper
 
 
+      - name: Check unified Duck application catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python -m unittest tests.test_unified_application_catalog -v
+          python tools/validate_duck_application_catalog.py
+
+      - name: Check and execute the 50-app Reaper catalog contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          source="$GITHUB_WORKSPACE/tests/reaper/application_catalog_50_tests.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/runtime.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/domain_contracts.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/workflows.rpr"
+          python -m reaper --check "$source"
+          python -m reaper "$source" | tee duck-app-catalog-reference.txt
+          grep -qx "DUCK_APPLICATION_CATALOG_V1:PASS" duck-app-catalog-reference.txt
+          python -m reaper --engine vm "$source" | tee duck-app-catalog-vm.txt
+          grep -qx "DUCK_APPLICATION_CATALOG_V1:PASS" duck-app-catalog-vm.txt
+
       - name: Check all DAK Reaper source files
         shell: bash
         run: |
@@ -65,6 +88,20 @@ jobs:
 
       - name: Run system platform contracts with the Reaper VM
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/policy/tests/system_platform_tests.rpr"
+
+      - name: Check and execute Duck 563 system programs on both Reaper engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          source="$GITHUB_WORKSPACE/policy/specs/system/system_program_catalog_563.rpr"
+          tests="$GITHUB_WORKSPACE/policy/tests/system_program_catalog_563_tests.rpr"
+          python -m reaper --check "$source"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee duck-system-programs-reference.txt
+          grep -qx "DUCK_SYSTEM_PROGRAM_CATALOG_563:PASS" duck-system-programs-reference.txt
+          python -m reaper --engine vm "$tests" | tee duck-system-programs-vm.txt
+          grep -qx "DUCK_SYSTEM_PROGRAM_CATALOG_563:PASS" duck-system-programs-vm.txt
 
   game-first-schemas:
     name: Validate DAK game-first schema fixtures

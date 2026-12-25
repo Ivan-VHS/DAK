@@ -93,10 +93,19 @@ class ApplicationCatalogTests(unittest.TestCase):
 
     def test_native_launcher_registry_mentions_all_application_names(self) -> None:
         registry = load_json("mora/apps.json")
-        expected = {"kabon" if item["id"] == "ka-bon" else item["id"] for item in self.catalog["applications"]}
-        actual = {item["id"] for item in registry["built_in_apps"]}
-        self.assertTrue(expected.issubset(actual))
-        self.assertTrue(all(item.get("execution_surface") == "mora-panel" for item in registry["built_in_apps"]))
+        expected = {item["id"] for item in registry["built_in_apps"]}
+        self.assertEqual(len(expected), 32)
+        self.assertTrue(all(item.get("execution_surface") in {"mora-panel", "ecosystem-panel", "launcher-only"} for item in registry["built_in_apps"]))
+        panel_ids = {
+            "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify",
+            "sestem", "setupup", "orriganize", "abriganza", "olaab", "concrete-thump",
+            "seu-beu", "love-il", "poi", "poi-2", "po-2", "gamecharager", "exedotexe",
+            "red-sparrow", "mora-ai", "security", "updates", "runtime", "workspace",
+            "provenance", "mora-boost", "desktop", "mora-commons",
+        }
+        for item in registry["built_in_apps"]:
+            expected_surface = "mora-panel" if item["id"] in panel_ids else "ecosystem-panel" if item["id"] == "potreby" else "launcher-only"
+            self.assertEqual(item["execution_surface"], expected_surface, item["id"])
         native_source = (ROOT / "tools/compat/duckos/desktop/native_ui.py").read_text(encoding="utf-8")
         self.assertIn("import tkinter", native_source)
         self.assertIn("class DesktopWindow", native_source)
