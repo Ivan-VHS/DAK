@@ -295,3 +295,500 @@ h2 { margin: 0; font-size: clamp(24px, 3.1vw, 39px); line-height: 1; letter-spac
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Potreby preview 2027 — matte 8K presentation and a true 16:9 battle stage.
+   The 480×270 logical art grid and 60 Hz motion study remain unchanged. */
+:root {
+  --ink: #090909;
+  --panel: #141414;
+  --panel-soft: #1d1d1d;
+  --line: rgba(225, 220, 204, .18);
+  --paper: #f5f4ef;
+  --muted: #c2c1ba;
+  --amber: #cbb36e;
+  --amber-hot: #e4d4a2;
+  --violet: #92928d;
+  --cyan: #b3b3ad;
+  --potreby-canvas-width: 7680px;
+  --potreby-canvas-height: 4320px;
+}
+
+html {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+  color: var(--paper);
+  background: #090909;
+  font-size: clamp(15px, .22vw, 20px);
+  line-height: 1.58;
+}
+
+.app-shell {
+  width: min(calc(100% - clamp(32px, 4vw, 192px)), var(--potreby-canvas-width));
+  max-width: var(--potreby-canvas-width);
+}
+
+.topbar {
+  min-height: clamp(72px, 3.2vw, 148px);
+  border-color: #41413d;
+}
+
+.brand-mark i {
+  box-shadow: none;
+  background: var(--amber);
+}
+
+.brand-mark i:nth-child(2) {
+  background: #deded7;
+}
+
+.brand-mark i:nth-child(3) {
+  background: #888882;
+}
+
+.brand-edition,
+.topbar-meta,
+.topbar-link {
+  color: #c0bfb8;
+  font-size: max(12px, .17vw);
+  letter-spacing: .12em;
+}
+
+.live-dot,
+.small-indicator {
+  box-shadow: none;
+  background: var(--amber);
+}
+
+.build-tag {
+  color: #c3c1b7;
+}
+
+.topbar-link,
+.text-link {
+  color: #e5e4dd;
+}
+
+.eyebrow,
+.stage-index,
+.section-aside,
+.edition-top,
+.edition-foot small,
+.hud-ident small,
+.hud-subline,
+.arena-bottomline,
+.mode-button,
+.mode-description,
+.status-note,
+.card-number,
+.card-coordinate,
+.fighter-kind,
+.fighter-tags,
+.spec-kicker,
+.system-strip small,
+.footer {
+  font-size: max(12px, .17vw);
+  color: #c2c1ba;
+}
+
+.intro-grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, .6fr);
+  gap: clamp(32px, 5vw, 240px);
+  padding-block: clamp(48px, 5vw, 260px) clamp(56px, 5vw, 280px);
+}
+
+.intro-copy h1 {
+  font-size: clamp(54px, 1.8vw, 144px);
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+
+.intro-lede {
+  color: #d0cfc8;
+  font-size: clamp(16px, .24vw, 24px);
+  max-width: 66ch;
+}
+
+.button,
+.mode-button,
+.impact-button,
+.text-link {
+  min-height: 44px;
+  font-size: max(13px, .18vw);
+}
+
+.button {
+  border-radius: 8px;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.button:hover {
+  transform: none;
+}
+
+.button-primary {
+  color: #111;
+  background: var(--amber);
+  border-color: #8a7847;
+}
+
+.button-primary:hover {
+  color: #111;
+  background: var(--amber-hot);
+}
+
+.text-link:hover,
+.topbar-link:hover {
+  color: var(--amber-hot);
+}
+
+.edition-card {
+  min-width: 0;
+  border-color: #61553a;
+  background: linear-gradient(145deg, #202020, #121212 70%);
+  box-shadow: 0 18px 44px rgba(0,0,0,.28);
+}
+
+.edition-card::before {
+  border-color: rgba(203,179,110,.12);
+  box-shadow: none;
+}
+
+.edition-card::after {
+  background: linear-gradient(90deg, transparent, rgba(203,179,110,.24));
+}
+
+.edition-title {
+  font-size: clamp(40px, .78vw, 72px);
+}
+
+.edition-foot strong {
+  font-size: clamp(15px, .25vw, 23px);
+}
+
+.section-heading {
+  gap: clamp(18px, 2vw, 64px);
+}
+
+h2 {
+  font-size: clamp(26px, .72vw, 58px);
+  line-height: 1.08;
+}
+
+.arena-frame {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--potreby-canvas-height);
+  aspect-ratio: 16 / 9;
+  border-color: #55554f;
+  background: #101010;
+  box-shadow: 0 20px 56px rgba(0,0,0,.30);
+}
+
+.arena-sky {
+  background: linear-gradient(180deg, #101010 0%, #191916 55%, #111111 100%);
+}
+
+.sky-moon {
+  width: clamp(175px, 9vw, 700px);
+  height: clamp(175px, 9vw, 700px);
+  top: clamp(48px, 4.5vw, 340px);
+  background: radial-gradient(circle at 42% 39%, #d9d5c8 0, #8e8e86 52%, #44443f 73%, #22221f 75%);
+  box-shadow: none;
+  opacity: .82;
+}
+
+.sky-halo {
+  width: clamp(280px, 22vw, 1680px);
+  height: clamp(150px, 12vw, 920px);
+  top: clamp(48px, 4vw, 300px);
+  border-color: rgba(214,207,184,.18);
+  box-shadow: none;
+}
+
+.sky-grid {
+  opacity: .16;
+}
+
+.sky-architecture,
+.sky-ridge {
+  filter: none;
+}
+
+.arena-frame::before {
+  background: linear-gradient(180deg, rgba(7,7,7,.72) 0%, transparent 23%, transparent 72%, rgba(7,7,7,.72) 100%);
+}
+
+.health-track {
+  border-color: #66645b;
+  background: #252521;
+}
+
+.health-fill {
+  box-shadow: none;
+  filter: none;
+}
+
+.round-display strong {
+  color: var(--amber);
+  text-shadow: none;
+}
+
+.hud-ident strong {
+  font-size: clamp(15px, .27vw, 26px);
+}
+
+.hud-subline {
+  color: #d0cfc8;
+  line-height: 1.4;
+}
+
+.combatants {
+  inset-inline: 8%;
+}
+
+.combatant {
+  width: min(34%, clamp(310px, 17vw, 1320px));
+}
+
+.fighter-art {
+  filter: drop-shadow(0 20px 28px rgba(0,0,0,.42));
+}
+
+.fighter-ground {
+  filter: none;
+  box-shadow: none;
+}
+
+.fighter-callout,
+.arena-center-mark {
+  text-shadow: none;
+}
+
+.arena-controls {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.mode-button,
+.impact-button {
+  color: #e1e0d9;
+  border-color: #55554f;
+  background: #171717;
+  box-shadow: none;
+  padding-inline: clamp(12px, .6vw, 28px);
+}
+
+.mode-button span {
+  color: #c1bfae;
+  font-size: inherit;
+}
+
+.mode-button.is-active,
+.mode-button:hover {
+  color: #f1e1ad;
+  border-color: #847348;
+  background: #29271f;
+}
+
+.mode-description {
+  color: #c5c4bc;
+  line-height: 1.5;
+}
+
+.impact-button {
+  color: #111;
+  background: var(--amber);
+  border-color: #8a7847;
+}
+
+.impact-button:hover {
+  color: #111;
+  background: var(--amber-hot);
+  transform: none;
+}
+
+.status-note {
+  color: #c2c1ba;
+  line-height: 1.5;
+}
+
+.fighters-section {
+  padding-block: clamp(48px, 4vw, 220px);
+}
+
+.fighter-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, .7vw, 48px);
+}
+
+.fighter-card {
+  min-width: 0;
+  border-color: #474741;
+  background: #151515;
+  box-shadow: 0 12px 30px rgba(0,0,0,.22);
+}
+
+.fighter-card-art,
+.card-loom .fighter-card-art {
+  background: #111;
+}
+
+.fighter-card-art::after {
+  opacity: .1;
+}
+
+.fighter-card-art img {
+  max-width: 100%;
+  height: auto;
+  filter: none;
+}
+
+.fighter-card-info {
+  min-width: 0;
+}
+
+.fighter-card-info h3 {
+  color: var(--paper);
+  font-size: clamp(22px, .42vw, 36px);
+}
+
+.fighter-card-info p {
+  color: #c7c6bf;
+  line-height: 1.62;
+}
+
+.system-strip {
+  border-color: #494943;
+}
+
+.system-strip > div {
+  min-width: 0;
+  border-color: #494943;
+  padding: clamp(14px, .5vw, 34px);
+}
+
+.system-strip strong {
+  color: var(--paper);
+  font-size: clamp(20px, .4vw, 38px);
+}
+
+.system-strip small {
+  color: #c0bfb8;
+}
+
+.footer {
+  flex-wrap: wrap;
+  align-items: center;
+  color: #c0bfb8;
+  line-height: 1.5;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--amber-hot);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+:where(img, svg, video, canvas) {
+  max-width: 100%;
+}
+
+@media (min-width: 1920px) {
+  .app-shell {
+    width: min(calc(100% - clamp(64px, 4vw, 320px)), 7680px);
+  }
+
+  .arena-frame {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 3840px) {
+  .intro-grid {
+    gap: clamp(100px, 5vw, 360px);
+  }
+
+  .arena-topline {
+    top: clamp(25px, .55vw, 72px);
+    left: 4.2%;
+    right: 4.2%;
+  }
+
+  .fighters-section {
+    padding-block: clamp(120px, 3vw, 280px);
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    width: min(calc(100% - 40px), 1200px);
+  }
+
+  .arena-frame {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .fighter-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .app-shell {
+    width: min(calc(100% - 28px), 520px);
+  }
+
+  .arena-frame {
+    aspect-ratio: auto;
+    min-height: 410px;
+  }
+
+  .intro-copy h1 {
+    font-size: clamp(46px, 14vw, 78px);
+  }
+
+  .arena-controls {
+    align-items: stretch;
+  }
+
+  .impact-button {
+    width: 100%;
+  }
+
+  .system-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-contrast: more) {
+  .arena-frame,
+  .edition-card,
+  .fighter-card,
+  .mode-button,
+  .impact-button {
+    border-width: 2px;
+    border-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axis-art,
+  .loom-art,
+  .axis-orbit,
+  .loom-ribbon,
+  .loom-prisms {
+    animation: none !important;
+  }
+}
