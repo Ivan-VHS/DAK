@@ -10,6 +10,9 @@ on:
       - "schemas/pytyliki-system-suite.v1.schema.json"
       - "tools/validate_pytyliki_system_suite.py"
       - "tools/pytyliki-system-suite/**"
+      - "tools/build-live-image.sh"
+      - "packaging/live-build/0500-install-dak.hook.chroot"
+      - ".github/workflows/live-image.yml"
       - "integrations/pytyliki/**"
       - ".github/workflows/pytyliki-system-suite.yml"
   pull_request:
@@ -18,6 +21,9 @@ on:
       - "schemas/pytyliki-system-suite.v1.schema.json"
       - "tools/validate_pytyliki_system_suite.py"
       - "tools/pytyliki-system-suite/**"
+      - "tools/build-live-image.sh"
+      - "packaging/live-build/0500-install-dak.hook.chroot"
+      - ".github/workflows/live-image.yml"
       - "integrations/pytyliki/**"
       - ".github/workflows/pytyliki-system-suite.yml"
   workflow_dispatch:
@@ -37,6 +43,8 @@ jobs:
           repository: Ivan-VHS/Pytyliki
           ref: feat/duck-system-suite-563-20261225
           path: pytyliki
+      - name: Validate live-image shell entrypoints
+        run: sh -n tools/build-live-image.sh packaging/live-build/0500-install-dak.hook.chroot
       - name: Validate mirrored catalogue
         run: python tools/validate_pytyliki_system_suite.py --source pytyliki/duck-system-suite/catalog.v1.json
       - name: Build, test and stage Duck userland binary
