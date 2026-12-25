@@ -642,7 +642,8 @@ _Noreturn void kmain(void)
         duck_native_pci_runtime_init(&pci_runtime, &device_registry,
                                      &pci_config_ops,
                                      hardware_resources.mmio_ready != 0u
-                                         ? &hardware_resources.mmio : NULL);
+                                         ? &hardware_resources.mmio : NULL,
+                                     &hardware_resources.dma);
     native_services_context.device_pci_scan_complete =
         pci_status == DUCK_NATIVE_PCI_OK ? 1u : 0u;
     native_services_context.device_enumeration_complete = 0u;
