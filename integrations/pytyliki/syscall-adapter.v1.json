@@ -144,5 +144,60 @@
     "qualified": false,
     "execution_enabled": false,
     "note": "Kernel syscall dispatch and Pytyliki syscall adapter are separate maturity dimensions. Registry presence does not imply capability enforcement or adapter readiness."
+  },
+  "dabi64_smoke_process": {
+    "status": "single_shot_smoke_source_present_not_qemu_qualified",
+    "source": {
+      "entry_assembly": "kernel/arch/x86_64/dabi64_syscall.S",
+      "dispatcher": "kernel/process/user_process.c",
+      "process_loader": "kernel/process/user_process.c",
+      "process_frame_header": "kernel/process/dabi64_frame.h"
+    },
+    "transport": {
+      "entry": "int 0x80",
+      "syscall_number_register": "RAX",
+      "argument_registers": [
+        "RDI",
+        "RSI",
+        "RDX"
+      ],
+      "return_register": "RAX",
+      "note": "This is the early DABI64 Ring-3 smoke path. It is distinct from the generic kernel/src/syscall.c registry and from DABI64 function calls using R10/R11."
+    },
+    "syscalls": [
+      {
+        "number": 1,
+        "id": "console.write",
+        "status": "implemented_in_single_shot_smoke_source",
+        "maximum_bytes": 512,
+        "capability_bit": "DAK_USER_CAP_CONSOLE_WRITE",
+        "adapter_state": "not_connected"
+      },
+      {
+        "number": 2,
+        "id": "process.exit",
+        "status": "implemented_in_single_shot_smoke_source",
+        "capability_bit": "DAK_USER_CAP_PROCESS_EXIT",
+        "adapter_state": "not_connected"
+      }
+    ],
+    "authorization": {
+      "mechanism": "supervised_process_capability_bitmask",
+      "process_identity": "fixed_pid_1_generation_1",
+      "capability_ledger_connected": false,
+      "scoped_handle_table": false,
+      "per_operation_broker_authorization": false
+    },
+    "user_memory": {
+      "address_space_page_walk": "user_range_valid",
+      "page_translation": "serial_write_user",
+      "access": "read_only_for_console_write",
+      "qemu_qualification": "pending"
+    },
+    "execution_enabled": false,
+    "qualification": {
+      "qualified": false,
+      "reason": "The Ring-3 smoke implementation is single-shot and uses two static supervisor capability bits. It is not a general process syscall ABI, does not use the kernel capability ledger, and still needs a QEMU boot/process test."
+    }
   }
 }
