@@ -1,0 +1,125 @@
+/* IVHS UI 2027 — shared semantic foundation.
+   Presentation only: no application state, data, or capability is introduced here. */
+:root {
+  color-scheme: dark;
+  --ivhs-page-dark: #0A0A0A;
+  --ivhs-surface-dark: #141414;
+  --ivhs-raised-dark: #1F1F1F;
+  --ivhs-raised-strong-dark: #2B2B2B;
+  --ivhs-text-dark: #FFFFFF;
+  --ivhs-secondary-dark: #D0D0CB;
+  --ivhs-muted-dark: #A5A5A0;
+  --ivhs-border-dark: #3B3B3A;
+  --ivhs-border-strong-dark: #565651;
+
+  --ivhs-page-light: #FCFBF7;
+  --ivhs-surface-light: #FFFFFF;
+  --ivhs-raised-light: #F2F2F0;
+  --ivhs-raised-strong-light: #E5E3DC;
+  --ivhs-text-light: #0A0A0A;
+  --ivhs-secondary-light: #303030;
+  --ivhs-muted-light: #4A4A4A;
+  --ivhs-border-light: #D4D4D4;
+  --ivhs-border-strong-light: #A7A7A1;
+
+  --ivhs-accent: #FFE600;
+  --ivhs-accent-hover: #FFF27A;
+  --ivhs-accent-deep: #CCA000;
+  --ivhs-on-accent: #080808;
+  --ivhs-success: #3F8A5B;
+  --ivhs-warning: #B87800;
+  --ivhs-danger: #B44444;
+  --ivhs-info: #526C7A;
+
+  --ivhs-font-ui: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans", Arial, sans-serif;
+  --ivhs-font-mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --ivhs-space-unit: 4px;
+  --ivhs-radius-control: 8px;
+  --ivhs-radius-card: 12px;
+  --ivhs-radius-panel: 16px;
+  --ivhs-focus-dark: #FFE600;
+  --ivhs-focus-light: #705600;
+}
+
+#shell {
+  --ivhs-page: var(--ivhs-page-dark);
+  --ivhs-surface: var(--ivhs-surface-dark);
+  --ivhs-raised: var(--ivhs-raised-dark);
+  --ivhs-raised-strong: var(--ivhs-raised-strong-dark);
+  --ivhs-text: var(--ivhs-text-dark);
+  --ivhs-secondary: var(--ivhs-secondary-dark);
+  --ivhs-muted: var(--ivhs-muted-dark);
+  --ivhs-border: var(--ivhs-border-dark);
+  --ivhs-border-strong: var(--ivhs-border-strong-dark);
+  --ivhs-focus: var(--ivhs-focus-dark);
+  color-scheme: dark;
+  font-family: var(--ivhs-font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+#shell[data-theme="light"] {
+  --ivhs-page: var(--ivhs-page-light);
+  --ivhs-surface: var(--ivhs-surface-light);
+  --ivhs-raised: var(--ivhs-raised-light);
+  --ivhs-raised-strong: var(--ivhs-raised-strong-light);
+  --ivhs-text: var(--ivhs-text-light);
+  --ivhs-secondary: var(--ivhs-secondary-light);
+  --ivhs-muted: var(--ivhs-muted-light);
+  --ivhs-border: var(--ivhs-border-light);
+  --ivhs-border-strong: var(--ivhs-border-strong-light);
+  --ivhs-focus: var(--ivhs-focus-light);
+  color-scheme: light;
+}
+
+.desktop {
+  --ivhs-page: var(--ivhs-page-dark);
+  --ivhs-surface: var(--ivhs-surface-dark);
+  --ivhs-raised: var(--ivhs-raised-dark);
+  --ivhs-raised-strong: var(--ivhs-raised-strong-dark);
+  --ivhs-text: var(--ivhs-text-dark);
+  --ivhs-secondary: var(--ivhs-secondary-dark);
+  --ivhs-muted: var(--ivhs-muted-dark);
+  --ivhs-border: var(--ivhs-border-dark);
+  --ivhs-border-strong: var(--ivhs-border-strong-dark);
+  --ivhs-focus: var(--ivhs-focus-dark);
+  color-scheme: dark;
+  font-family: var(--ivhs-font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:is(#shell, .desktop) :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--ivhs-focus);
+  outline-offset: 3px;
+}
+
+:is(#shell, .desktop) :where(input, select, textarea) {
+  accent-color: var(--ivhs-accent-deep);
+  font: inherit;
+}
+
+:is(#shell, .desktop) ::selection {
+  color: var(--ivhs-on-accent);
+  background: var(--ivhs-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#shell, .desktop) *,
+  :is(#shell, .desktop) *::before,
+  :is(#shell, .desktop) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(#shell, .desktop) :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
