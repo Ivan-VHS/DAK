@@ -4,15 +4,17 @@ const MAX_TEXT_BYTES = 128 * 1024;
 const OPENABLE_APPS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
-  "kabon", "gloverty", "illidia", "unify", "reaper-workbench",
-  "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
+  "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2", "seu-beu",
+  "love-il", "red-sparrow", "reaper-workbench", "pytyliki-workbench",
+  "oplague-workbench", "ventusample-workbench"
 ]);
 
 export const CONCEPT_APP_IDS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio",
-  "kavun", "kabon", "gloverty", "illidia", "unify",
-  "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
+  "kavun", "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2",
+  "seu-beu", "love-il", "red-sparrow", "reaper-workbench", "pytyliki-workbench",
+  "oplague-workbench", "ventusample-workbench"
 ]);
 
 const $ = (selector, root) => root.querySelector(selector);
@@ -411,6 +413,34 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       '<form data-device-form class="duck-concept-form"><label>Устройство<input name="name" maxlength="80" required></label><label>Тип<input name="kind" maxlength="40" placeholder="Дисплей, контроллер…"></label><button type="submit">Добавить в реестр</button></form><div data-device-list class="duck-concept-list"></div>' +
       notice("Состояние устройств вводится вручную и не является телеметрией в реальном времени.", "warning");
     renderDevices(target);
+  } else if (appId === "po") {
+    target.innerHTML = heading("PO / ROUTE NOTES", "Po — маршруты и точки",
+      "Собирайте локальные точки и заметки маршрута. Реальная навигация требует отдельного геосервиса.") +
+      '<form data-waypoint-form class="duck-concept-form"><label>Название точки<input name="name" maxlength="80" required></label><label>Адрес или ориентир<input name="place" maxlength="160"></label><label>Заметка<input name="note" maxlength="180"></label><button type="submit">Добавить точку</button></form><div data-waypoint-list class="duck-concept-list"></div>' +
+      notice("Геолокация не запрашивается автоматически; записи вводятся вручную.", "neutral");
+    renderWaypoints(target);
+  } else if (appId === "poi" || appId === "poi-2" || appId === "love-il") {
+    const contentId = appId;
+    const labels = {
+      poi: ["POI / QUICK CAPTURE", "Быстрые заметки", "Короткие мысли и записи в одном локальном списке.", "Добавить заметку"],
+      "poi-2": ["POI-2 / KNOWLEDGE BASE", "База знаний", "Собирайте справки, выдержки и ссылки в локальную базу.", "Добавить карточку"],
+      "love-il": ["LOVE-IL / PRIVATE JOURNAL", "Личный дневник", "Личные записи хранятся локально в профиле текущего браузера.", "Сохранить запись"]
+    };
+    const [kicker,title,description,action] = labels[contentId];
+    target.innerHTML = heading(kicker, title, description) +
+      '<form data-note-form class="duck-concept-form"><label>Заголовок<input name="title" maxlength="100" required></label><label>Текст<textarea name="body" rows="4" maxlength="4000" required></textarea></label><button type="submit">' + action + '</button></form><div data-note-list data-note-app="' + contentId + '" class="duck-concept-list"></div>';
+    renderNoteEntries(target, contentId);
+  } else if (appId === "seu-beu") {
+    target.innerHTML = heading("SEU-BEU / SHARE REVIEW", "Проверка перед обменом",
+      "Контрольный список перед передачей файлов. Он помогает не забыть шаги, но не является шифрованием или DLP.") +
+      '<div class="duck-concept-list" data-share-checks></div><p data-share-status class="duck-concept-status" role="status">Отметьте выполненные проверки.</p>';
+    renderShareChecklist(target);
+  } else if (appId === "red-sparrow") {
+    const saved = readState("red-sparrow", { text: "" });
+    target.innerHTML = heading("RED SPARROW / CREATIVE WORKSHOP", "赤雀 · Red Sparrow",
+      "Творческая лаборатория персонажей, сцен, визуальных концепций и безопасной экранной постановки.") +
+      '<label class="duck-concept-label">Творческие заметки<textarea data-sparrow-note rows="12" maxlength="12000" spellcheck="true"></textarea></label><div class="duck-concept-toolbar"><button type="button" data-action="save-sparrow">Сохранить</button><button type="button" class="secondary" data-action="export-sparrow">Экспорт .md</button></div><p data-sparrow-status class="duck-concept-status">Заметки остаются в локальном профиле.</p>';
+    $("[data-sparrow-note]", target).value = String(saved.text || "");
   }
 
   const handleSubmit = (event) => {
@@ -472,6 +502,28 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       const list = Array.isArray(items) ? items.slice(0, MAX_ROWS - 1) : [];
       list.unshift({ id: Date.now().toString(36), name, kind, addedAt: new Date().toISOString() });
       if (writeState("unify", list)) { form.reset(); renderDevices(target); notify("Устройство добавлено вручную."); }
+      return;
+    }
+    if (form.matches("[data-waypoint-form]")) {
+      const data = new FormData(form);
+      const name = String(data.get("name") || "").trim();
+      if (!name) return;
+      const entries = readState("po", []);
+      const list = Array.isArray(entries) ? entries.slice(0, MAX_ROWS - 1) : [];
+      list.push({ id: Date.now().toString(36), name, place: String(data.get("place") || "").trim(), note: String(data.get("note") || "").trim() });
+      if (writeState("po", list)) { form.reset(); renderWaypoints(target); notify("Точка маршрута сохранена."); }
+      return;
+    }
+    if (form.matches("[data-note-form]")) {
+      const data = new FormData(form);
+      const appId = $("[data-note-list]", target)?.dataset.noteApp;
+      const title = String(data.get("title") || "").trim();
+      const body = String(data.get("body") || "").trim();
+      if (!appId || !title || !body) return;
+      const entries = readState(appId, []);
+      const list = Array.isArray(entries) ? entries.slice(0, MAX_ROWS - 1) : [];
+      list.unshift({ id: Date.now().toString(36), title, body, createdAt: new Date().toISOString() });
+      if (writeState(appId, list)) { form.reset(); renderNoteEntries(target, appId); notify("Запись сохранена локально."); }
     }
   };
 
@@ -525,6 +577,26 @@ export function mountConceptAppPanel(appId, target, options = {}) {
     } else if (button.dataset.removeDevice) {
       removeEntry("unify", button.dataset.removeDevice);
       renderDevices(target);
+    } else if (button.dataset.removeWaypoint) {
+      const entries = readState("po", []);
+      if (writeState("po", (Array.isArray(entries) ? entries : []).filter((item) => item.id !== button.dataset.removeWaypoint))) renderWaypoints(target);
+    } else if (button.dataset.removeNote) {
+      const appId = $("[data-note-list]", target)?.dataset.noteApp;
+      if (!appId) return;
+      const entries = readState(appId, []);
+      const selected = (Array.isArray(entries) ? entries : []).find((item) => item.id === button.dataset.removeNote);
+      if (selected && pushToTrash({ kind: appId, ...selected })) {
+        writeState(appId, entries.filter((item) => item.id !== button.dataset.removeNote));
+        renderNoteEntries(target, appId);
+      }
+    } else if (button.dataset.action === "save-sparrow") {
+      const text = $("[data-sparrow-note]", target).value.slice(0, 12000);
+      if (writeState("red-sparrow", { text, updatedAt: new Date().toISOString() })) {
+        $("[data-sparrow-status]", target).textContent = "Сохранено локально.";
+        notify("Творческие заметки сохранены.");
+      }
+    } else if (button.dataset.action === "export-sparrow") {
+      downloadBlob($("[data-sparrow-note]", target).value, "red-sparrow-notes.md", "text/markdown;charset=utf-8");
     } else if (button.dataset.sceneId) {
       const scenes = readState("gloverty", defaultScenes());
       const updated = scenes.map((scene) => scene.id === button.dataset.sceneId ? { ...scene, enabled: !scene.enabled } : scene);
@@ -556,6 +628,11 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       } catch {
         report.textContent = "Не удалось прочитать заголовок выбранного файла.";
       }
+    } else if (event.target.matches("[data-share-check]")) {
+      const state = readState("seu-beu", {});
+      state[event.target.dataset.shareCheck] = event.target.checked;
+      writeState("seu-beu", state);
+      renderShareChecklist(target);
     } else if (event.target.matches("[data-kavun-files]")) {
       const grid = $("[data-kavun-grid]", target);
       grid.replaceChildren();
@@ -689,6 +766,76 @@ function renderGames(target) {
     remove.type = "button"; remove.dataset.removeGame = game.id; remove.className = "danger"; remove.textContent = "Удалить";
     row.append(remove); host.append(row);
   });
+}
+
+function renderWaypoints(target) {
+  const entries = readState("po", []);
+  const host = $("[data-waypoint-list]", target);
+  host.replaceChildren();
+  if (!Array.isArray(entries) || !entries.length) {
+    host.innerHTML = emptyState("Точки маршрута ещё не добавлены.");
+    return;
+  }
+  entries.forEach((point) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = point.name;
+    const detail = document.createElement("span");
+    detail.textContent = [point.place, point.note].filter(Boolean).join(" · ") || "Без дополнительной информации";
+    info.append(title, detail);
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "danger";
+    remove.dataset.removeWaypoint = point.id; remove.textContent = "Удалить";
+    row.append(info, remove); host.append(row);
+  });
+}
+
+function renderNoteEntries(target, appId) {
+  const entries = readState(appId, []);
+  const host = $("[data-note-list]", target);
+  host.replaceChildren();
+  if (!Array.isArray(entries) || !entries.length) {
+    host.innerHTML = emptyState("Записей пока нет.");
+    return;
+  }
+  entries.forEach((entry) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const info = document.createElement("div");
+    const title = document.createElement("strong"); title.textContent = entry.title;
+    const body = document.createElement("span"); body.textContent = String(entry.body || "").slice(0, 220);
+    info.append(title, body);
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "danger";
+    remove.dataset.removeNote = entry.id; remove.textContent = "В корзину";
+    row.append(info, remove); host.append(row);
+  });
+}
+
+function renderShareChecklist(target) {
+  const checks = [
+    ["recipient", "Проверен получатель и адрес передачи"],
+    ["scope", "Выбраны только нужные материалы"],
+    ["permissions", "Проверены права доступа"],
+    ["retention", "Уточнён срок хранения и дальнейшее использование"]
+  ];
+  const saved = readState("seu-beu", {});
+  const state = saved && typeof saved === "object" ? saved : {};
+  const host = $("[data-share-checks]", target);
+  host.replaceChildren();
+  checks.forEach(([id,label]) => {
+    const row = document.createElement("label");
+    row.className = "duck-concept-row";
+    const copy = document.createElement("strong"); copy.textContent = label;
+    const input = document.createElement("input");
+    input.type = "checkbox"; input.dataset.shareCheck = id;
+    input.checked = state[id] === true; input.setAttribute("aria-label", label);
+    row.append(copy,input); host.append(row);
+  });
+  $("[data-share-status]", target).textContent =
+    checks.filter(([id]) => state[id] === true).length + " из " + checks.length + " проверок отмечено.";
 }
 
 function renderDevices(target) {
@@ -856,7 +1003,15 @@ const SUITE_GROUPS = [
     items: [
       ["kavun", "Kavun", "◒"], ["kabon", "Ka-bon", "₴"],
       ["gloverty", "Gloverty", "ϟ"], ["illidia", "Illidia", "⌘"],
-      ["unify", "Unify", "∞"]
+      ["unify", "Unify", "∞"], ["po", "Po · Маршруты", "⌖"]
+    ]
+  },
+  {
+    title: "ЗАМЕТКИ И КОЛЛЕКЦИИ",
+    items: [
+      ["poi", "Быстрые заметки", "✎"], ["poi-2", "База знаний", "▧"],
+      ["love-il", "Личный дневник", "♡"], ["seu-beu", "Проверка обмена", "◇"],
+      ["red-sparrow", "Red Sparrow", "雀"]
     ]
   },
   {
@@ -873,9 +1028,12 @@ const SUITE_MODULES = SUITE_GROUPS.flatMap((group) =>
 );
 
 function suiteOverviewMarkup() {
-  const projectCount = readState("projects", []).length;
-  const expenseCount = readState("kabon", []).length;
-  const gameCount = readState("illidia", []).length;
+  const projects = readState("projects", []);
+  const expenses = readState("kabon", []);
+  const games = readState("illidia", []);
+  const projectCount = Array.isArray(projects) ? projects.length : 0;
+  const expenseCount = Array.isArray(expenses) ? expenses.length : 0;
+  const gameCount = Array.isArray(games) ? games.length : 0;
   const documentState = readState("documents", null);
   const hasDocument = Boolean(documentState && String(documentState.body || "").trim());
   const quick = [
