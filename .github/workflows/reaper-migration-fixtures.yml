@@ -38,3 +38,7 @@ jobs:
           python -m reaper --check "tests/reaper_gaming_transition_policy_tests.rpr"
           python -m reaper "tests/reaper_gaming_transition_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-0.log"
           grep -Fxq "DAK_REAPER_GAMING_TRANSITION_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-0.log"
+          echo "Checking tests/reaper_install_plan_policy_tests.rpr"
+          python -m reaper --check "tests/reaper_install_plan_policy_tests.rpr"
+          python -m reaper "tests/reaper_install_plan_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-1.log"
+          grep -Fxq "DAK_REAPER_INSTALL_PLAN_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-1.log"
