@@ -8,7 +8,7 @@ static const uint32_t builtin_ids[] = {
  2u,3u,6u,11u,12u,24u,25u,33u,
  38u,39u,55u,58u,75u,77u,82u,85u,
  108u,110u,111u,132u,136u,
- 177u,178u,180u,182u,183u,184u,190u,202u,227u,246u,247u,254u,
+ 177u,178u,180u,182u,184u,190u,202u,227u,246u,247u,254u,
  162u,281u,283u,284u,289u,296u,311u,314u,461u,468u
 };
 static void response_clear(DuckNativeServiceResponse *r) {
@@ -252,10 +252,7 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   r->value0=d->event_count;r->value1=d->next_event_sequence;return DUCK_NATIVE_STATUS_OK;
  case 178u:if(c->device_usb_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_USB,q,r);
  case 180u:if(c->device_pci_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_PCI,q,r);
- case 182u:if(c->device_enumeration_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return bus_counts(d,q,r);
- case 183u:
-  if(c->device_enumeration_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
-  r->value0=d->count;r->value1=d->revision;return DUCK_NATIVE_STATUS_OK;
+ case 182u:if(c->device_pci_scan_complete==0u||c->device_usb_scan_complete==0u||c->device_acpi_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return bus_counts(d,q,r);
  case 184u:
   if(c->device_enumeration_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   for(i=0u;i<d->count;++i)if(d->devices[i].state!=DUCK_DEVICE_REMOVED&&d->devices[i].driver_id[0]!='\\0')++bound;
