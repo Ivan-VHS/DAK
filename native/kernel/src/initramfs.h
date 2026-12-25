@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define DUCK_INITRAMFS_NAME_CAP 128u
+#define DUCK_INITRAMFS_NAME_CAP 4096u
 typedef struct {
     char name[DUCK_INITRAMFS_NAME_CAP];
     uint64_t file_size;
