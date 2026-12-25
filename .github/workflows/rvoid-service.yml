@@ -1,0 +1,59 @@
+name: DAK RVoid User-Space Service Policy
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "DAK/ai/rvoid_service.rpr"
+      - "tests/rvoid_service_policy_v1.rpr"
+      - "docs/REAPER_RVOID_SERVICE_V1.md"
+      - ".github/workflows/rvoid-service.yml"
+      - "projects/reaper/**"
+  pull_request:
+    paths:
+      - "DAK/ai/rvoid_service.rpr"
+      - "tests/rvoid_service_policy_v1.rpr"
+      - "docs/REAPER_RVOID_SERVICE_V1.md"
+      - ".github/workflows/rvoid-service.yml"
+      - "projects/reaper/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rvoid-service-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout DAK and pinned Reaper
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check DAK RVoid policy and conformance fixture
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          python -m reaper --check DAK/ai/rvoid_service.rpr
+          python -m reaper --check tests/rvoid_service_policy_v1.rpr
+
+      - name: Execute policy fixture on reference runtime
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          python -m reaper tests/rvoid_service_policy_v1.rpr | tee rvoid-policy-reference.txt
+          grep -qx "DAK_RVOID_SERVICE_POLICY:PASS" rvoid-policy-reference.txt
+
+      - name: Execute policy fixture on bytecode VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          python -m reaper --engine vm tests/rvoid_service_policy_v1.rpr | tee rvoid-policy-vm.txt
+          grep -qx "DAK_RVOID_SERVICE_POLICY:PASS" rvoid-policy-vm.txt
