@@ -34,16 +34,26 @@ assert(tactical["potreby_tactical_combo_id"](hand_leg_hand, 1, 1, 0) == 0,
     "expired timer cannot unlock a combo")
 
 make hand_input := tactical["potreby_tactical_build_input"](
-    hands, schedule, 0, 100, 150, 0, 0, 0
+    hands, schedule, 0, 100, 150, 0, 0, 0, 1, 0, 0
 )
 assert(hand_input == 4, "hand cell emits Light on beat boundary")
 make defense_plan := [0, 0, 0, 2, 0, 0, 0, 0]
 make defense_input := tactical["potreby_tactical_build_input"](
-    defense_plan, schedule, 900, 100, 150, 0, 0, 0
+    defense_plan, schedule, 900, 100, 150, 0, 0, 0, 1, 0, 0
 )
 assert(defense_input == 32, "close defense cell holds guard")
 
 make combo_input := tactical["potreby_tactical_build_input"](
-    hand_leg_hand, schedule, 580, 100, 150, 0, 1, 30
+    hand_leg_hand, schedule, 580, 100, 150, 0, 0, 0, 1, 1, 30
 )
 assert(combo_input == 16, "confirmed neighbour pattern emits one Special pulse")
+
+make jump_input := tactical["potreby_tactical_build_input"](
+    hands, schedule, 0, 100, 500, 0, 0, 0, 1, 0, 1
+)
+assert(jump_input == 70, "long HAND approach emits direction, Light and Jump")
+
+make busy_input := tactical["potreby_tactical_build_input"](
+    hands, schedule, 0, 100, 150, 0, 1, 0, 1, 0, 0
+)
+assert(busy_input == 0, "busy fighter does not queue an extra attack")

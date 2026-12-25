@@ -19,6 +19,8 @@ export make POTREBY_TACTICAL_HEAVY := 8
 export make POTREBY_TACTICAL_SPECIAL := 16
 export make POTREBY_TACTICAL_GUARD := 32
 export make POTREBY_TACTICAL_JUMP := 64
+export make POTREBY_TACTICAL_IDLE_STATE := 0
+export make POTREBY_TACTICAL_INPUT_CAPACITY := 16
 
 export craft potreby_tactical_abs(value) {
     when value < 0 { yield -value }
@@ -149,6 +151,7 @@ export craft potreby_tactical_combo_id(plan, cell_index, confirmed_hits, combo_t
 # opponent_state: 1 startup, 2 active. Distance only selects intent, never damage.
 export craft potreby_tactical_build_input(
     plan, durations, tick, actor_x, opponent_x, opponent_state,
+    actor_state, actor_input_count, actor_grounded,
     confirmed_hits, combo_timer_frames
 ) {
     when not potreby_tactical_plan_valid(plan) or
@@ -170,9 +173,12 @@ export craft potreby_tactical_build_input(
         change retreat := POTREBY_TACTICAL_RIGHT
     }
 
+    make can_attack := actor_state == POTREBY_TACTICAL_IDLE_STATE and
+        actor_input_count < POTREBY_TACTICAL_INPUT_CAPACITY
+    make can_jump := actor_state == POTREBY_TACTICAL_IDLE_STATE and actor_grounded == 1
     make combo := potreby_tactical_combo_id(plan, cell_index,
         confirmed_hits, combo_timer_frames)
-    when combo > 0 and beat == POTREBY_TACTICAL_BEATS_PER_CELL - 1 and beat_frame == 0 {
+    when combo > 0 and can_attack and beat == POTREBY_TACTICAL_BEATS_PER_CELL - 1 and beat_frame == 0 {
         yield POTREBY_TACTICAL_SPECIAL
     }
 
@@ -182,24 +188,24 @@ export craft potreby_tactical_build_input(
         when distance < 72 and beat_frame == 0 and beat % 4 == 3 {
             change buttons := buttons + retreat
         }
-        when beat_frame == 0 and beat % 2 == 0 {
+        when can_attack and beat_frame == 0 and beat % 2 == 0 {
             change buttons := buttons + POTREBY_TACTICAL_LIGHT
         }
-        when distance > 260 and beat_frame == 0 and (beat + cell_index) % 5 == 0 {
+        when distance > 260 and can_jump and beat_frame == 0 and (beat + cell_index) % 5 == 0 {
             change buttons := buttons + POTREBY_TACTICAL_JUMP
         }
     }
     when action == POTREBY_TACTICAL_LEG {
         when distance > 185 { change buttons := buttons + approach }
-        when beat_frame == 0 and beat % 3 == 0 {
+        when can_attack and beat_frame == 0 and beat % 3 == 0 {
             change buttons := buttons + POTREBY_TACTICAL_HEAVY
         }
-        when distance > 230 and beat_frame == 0 and (beat + cell_index) % 3 == 0 {
+        when distance > 230 and can_jump and beat_frame == 0 and (beat + cell_index) % 3 == 0 {
             change buttons := buttons + POTREBY_TACTICAL_JUMP
         }
     }
     when action == POTREBY_TACTICAL_DEFEND {
-        make evasive_beat := beat_frame == 0 and (beat + cell_index) % 5 == 0 and distance < 240
+        make evasive_beat := can_jump and beat_frame == 0 and (beat + cell_index) % 5 == 0 and distance < 240
         when evasive_beat {
             change buttons := buttons + retreat
             change buttons := buttons + POTREBY_TACTICAL_JUMP
