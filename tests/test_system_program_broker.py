@@ -33,7 +33,7 @@ class DuckSystemProgramBrokerTests(unittest.TestCase):
     def make_broker(self, folder: Path, capabilities: list[str] | None = None) -> SystemProgramBroker:
         return SystemProgramBroker(
             catalog_path=CATALOG,
-            policy_path=policy_file(folder, capabilities or [
+            policy_path=policy_file(folder, capabilities if capabilities is not None else [
                 "system.execute", "data.read", "fs.read", "fs.write",
                 "process.inspect", "process.control", "memory.inspect",
                 "device.inspect", "storage.inspect", "network.inspect",
@@ -43,7 +43,7 @@ class DuckSystemProgramBrokerTests(unittest.TestCase):
                 "toolchain.execute", "container.inspect", "vm.inspect",
                 "telemetry.read", "power.inspect", "boot.inspect"
             ]),
-            system_path=os.environ.get("PATH", "/usr/bin:/bin"),
+            system_path="/usr/sbin:/usr/bin:/sbin:/bin",
             stdout=io.StringIO(),
             stderr=io.StringIO(),
         )
@@ -124,7 +124,7 @@ class DuckSystemProgramBrokerTests(unittest.TestCase):
             broker = SystemProgramBroker(
                 catalog_path=CATALOG,
                 policy_path=policy_path,
-                system_path="",
+                system_path="/no-such-provider-path",
                 stdout=io.StringIO(),
                 stderr=io.StringIO(),
             )
