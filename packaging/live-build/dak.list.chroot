@@ -61,3 +61,4 @@ grub2-common
 efibootmgr
 ntfs-3g
 policykit-1
+mokutil
