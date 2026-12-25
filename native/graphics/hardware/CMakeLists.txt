@@ -51,8 +51,8 @@ if(DAK_ENABLE_VULKAN)
         target_link_libraries(dak_hardware_backend PRIVATE Vulkan::Vulkan)
         target_compile_definitions(dak_hardware_backend PRIVATE
             DAK_HAVE_VULKAN=1
-            DAK_VULKAN_MATMUL_SHADER_PATH=\"${_dak_spirv}\\\"
-            DAK_VULKAN_INSTALL_SHADER_PATH=\"${CMAKE_INSTALL_FULL_DATADIR}/duck/shaders/dak_matmul.comp.spv\\\"
+            DAK_VULKAN_MATMUL_SHADER_PATH=\"${_dak_spirv}\"
+            DAK_VULKAN_INSTALL_SHADER_PATH=\"${CMAKE_INSTALL_FULL_DATADIR}/duck/shaders/dak_matmul.comp.spv\"
         )
         install(FILES ${_dak_spirv} DESTINATION ${CMAKE_INSTALL_DATADIR}/duck/shaders)
         math(EXPR _dak_hardware_backend_count "${_dak_hardware_backend_count} + 1")
@@ -74,8 +74,8 @@ if(DAK_ENABLE_D3D12 AND WIN32)
     )
     target_compile_definitions(dak_hardware_backend PRIVATE
         DAK_HAVE_D3D12=1
-        DAK_D3D12_MATMUL_SHADER_PATH=L\"${CMAKE_CURRENT_SOURCE_DIR}/dak_matmul.hlsl\\\"
-        DAK_D3D12_INSTALL_SHADER_PATH=L\"${CMAKE_INSTALL_FULL_DATADIR}/duck/shaders/dak_matmul.hlsl\\\"
+        DAK_D3D12_MATMUL_SHADER_PATH=L\"${CMAKE_CURRENT_SOURCE_DIR}/dak_matmul.hlsl\"
+        DAK_D3D12_INSTALL_SHADER_PATH=L\"${CMAKE_INSTALL_FULL_DATADIR}/duck/shaders/dak_matmul.hlsl\"
     )
     math(EXPR _dak_hardware_backend_count "${_dak_hardware_backend_count} + 1")
 endif()
