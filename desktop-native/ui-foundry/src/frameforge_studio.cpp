@@ -254,8 +254,21 @@ bool projectFromJson(const QJsonObject &root, Project *destination, QString *err
     loaded.height = root.value(QStringLiteral("height")).toInt(-1);
     loaded.fps = root.value(QStringLiteral("fps")).toInt(-1);
     loaded.frames = root.value(QStringLiteral("frameCount")).toInt(-1);
+    if (loaded.width < 1 || loaded.height < 1
+        || loaded.width > static_cast<int>(DAK_FRAMEFORGE_MAX_DIMENSION)
+        || loaded.height > static_cast<int>(DAK_FRAMEFORGE_MAX_DIMENSION)
+        || static_cast<quint64>(loaded.width) * static_cast<quint64>(loaded.height) > DAK_FRAMEFORGE_MAX_PIXELS
+        || loaded.fps < 1 || loaded.fps > static_cast<int>(DAK_FRAMEFORGE_MAX_FPS)
+        || loaded.frames < 1 || loaded.frames > static_cast<int>(DAK_FRAMEFORGE_MAX_FRAMES)) {
+        if (error) *error = QStringLiteral("Размеры, частота или длительность проекта выходят за пределы FrameForge.");
+        return false;
+    }
+    quint64 decodedRasterBytes = 0u;
     const QJsonArray rows = root.value(QStringLiteral("layers")).toArray();
-    if (rows.isEmpty() || rows.size() > static_cast<int>(DAK_FRAMEFORGE_MAX_TRACKS)) return false;
+    if (rows.isEmpty() || rows.size() > static_cast<int>(DAK_FRAMEFORGE_MAX_TRACKS)) {
+        if (error) *error = QStringLiteral("Количество слоёв проекта недопустимо.");
+        return false;
+    }
 
     for (const QJsonValue &row : rows) {
         if (!row.isObject()) return false;
@@ -287,7 +300,16 @@ bool projectFromJson(const QJsonObject &root, Project *destination, QString *err
             bool ok = false;
             const int frame = it.key().toInt(&ok);
             const QByteArray png = QByteArray::fromBase64(it.value().toString().toLatin1());
-            if (!ok || frame < 0 || png.isEmpty()) return false;
+            if (!ok || frame < 0 || frame >= loaded.frames || png.isEmpty()) {
+                if (error) *error = QStringLiteral("Номер кадра cels выходит за границы проекта.");
+                return false;
+            }
+            const quint64 celBytes = static_cast<quint64>(loaded.width)
+                * static_cast<quint64>(loaded.height) * UINT64_C(4);
+            if (celBytes > kRasterLimit || decodedRasterBytes > kRasterLimit - celBytes) {
+                if (error) *error = QStringLiteral("Рисунки проекта превышают лимит 512 МиБ.");
+                return false;
+            }
             QBuffer buffer;
             buffer.setData(png);
             if (!buffer.open(QIODevice::ReadOnly)) return false;
@@ -295,6 +317,7 @@ bool projectFromJson(const QJsonObject &root, Project *destination, QString *err
             if (reader.size() != QSize(loaded.width, loaded.height)) return false;
             QImage cel = reader.read();
             if (cel.isNull()) return false;
+            decodedRasterBytes += celBytes;
             layer.cels.insert(frame, cel.convertToFormat(QImage::Format_ARGB32_Premultiplied));
         }
         loaded.layers.push_back(std::move(layer));
