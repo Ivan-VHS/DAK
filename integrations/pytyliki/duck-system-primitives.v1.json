@@ -1,0 +1,66 @@
+{
+  "schema": "dak.pytyliki-system-primitives.v1",
+  "version": "1.0.0",
+  "system": "Duck",
+  "owner_repository": "Ivan-VHS/DAK",
+  "native_source_repository": "Ivan-VHS/Pytyliki",
+  "native_source_branch": "feat/duck-system-primitives-v1",
+  "native_source_path": "examples/function-first/duck_system_primitives.ptl",
+  "native_source_commit": "a316bb2e18a32c63a65c5c2c6e3650acce3923f9",
+  "frontend_build_commit": "c313907175392954619107c0ebdf1fffda8e12fd",
+  "module": {
+    "name": "duck.system.primitives",
+    "target": "x86_64",
+    "frontend_profile": "Pytyliki Core function-first v1",
+    "function_count": 16,
+    "functions": [
+      "checked_add",
+      "checked_sub",
+      "checked_mul",
+      "checked_div",
+      "extract_bits",
+      "insert_bits",
+      "rotate_bits",
+      "copy_region",
+      "fill_region",
+      "compare_region",
+      "slice_region",
+      "validate_utf8",
+      "byte_length",
+      "atomic_load",
+      "atomic_store",
+      "atomic_fetch_add"
+    ]
+  },
+  "verification": {
+    "frontend": "pytyliki-source-check",
+    "regression_test": "pytyliki-core-function-frontend-v1-tests",
+    "module_check": "duck-system-primitives-source-check",
+    "status": "pending_pull_request_ci",
+    "verification_scope": "parse and type/effect check only"
+  },
+  "execution_state": {
+    "object_generated": false,
+    "linked": false,
+    "loaded_by_duck": false,
+    "executed_by_duck": false,
+    "dabi64_adapter": "not_implemented",
+    "standalone_programs_delivered": 0
+  },
+  "effect_boundary": {
+    "memory_views": "caller_owned_and_bounded; no implicit allocation or device mapping",
+    "atomics": "explicit caller-owned atomic values; constant memory orders",
+    "io": "not used",
+    "telemetry": "not used",
+    "device_access": "not used",
+    "privileged_effects": "none"
+  },
+  "required_follow_up": [
+    "green Pytyliki CI for the source frontend and this module",
+    "qualified Pytyliki object generation and linker output",
+    "versioned DABI64 bridge with ABI layout and negative tests",
+    "DAK kernel-side capability and syscall validation",
+    "QEMU boot and target-specific integration evidence"
+  ],
+  "security_note": "This file is an integration contract, not an install manifest or a capability grant. The existing read-only Pytyliki platform grant remains unchanged."
+}
