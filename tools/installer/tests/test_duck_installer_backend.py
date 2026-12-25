@@ -6,11 +6,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 import subprocess
+import sys
 
 BACKEND_PATH = Path(__file__).resolve().parents[1] / "duck_installer_backend.py"
 SPEC = importlib.util.spec_from_file_location("duck_installer_backend", BACKEND_PATH)
 assert SPEC is not None and SPEC.loader is not None
 backend = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = backend
 SPEC.loader.exec_module(backend)
 
 
