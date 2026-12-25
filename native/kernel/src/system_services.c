@@ -124,6 +124,7 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
    return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
   {
    const size_t capacity=q->output_capacity/sizeof(DuckNativeProcessSnapshot);
+   if(q->argument0>c->process_snapshot_count)return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
    size_t copied=0u;
    DuckNativeProcessSnapshot *output=(DuckNativeProcessSnapshot *)q->output;
    for(uint64_t index=q->argument0;
