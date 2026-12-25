@@ -130,8 +130,18 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
+    src/blackline_shell.cpp
+    src/blackline_shell.hpp
+    src/blackline_shell_pages.cpp
+    src/blackline_shell_modules.cpp
+    src/blackline_shell_services.cpp
+    src/blackline_shell_helpers.hpp
+    ../foundation/blackline_desktop_profiles.c
 )
 target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+if(UNIX AND NOT APPLE)
+    target_link_libraries(dak-desktop PRIVATE m)
+endif()
 target_include_directories(dak-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(dak-desktop PRIVATE
     DAK_DESKTOP_VERSION="${PROJECT_VERSION}"
