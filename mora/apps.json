@@ -46,9 +46,10 @@
       "id": "potreby",
       "name": "Potreby",
       "category": "games",
-      "panel": "ecosystem/mora/app.js#potreby",
+      "panel": "mora/app.js#duck-suite",
       "execution_surface": "mora-panel",
-      "native_process_launch": "not-implemented"
+      "native_process_launch": "not-implemented",
+      "maturity": "integrated_visual_showcase_and_local_workbench_links"
     },
     {
       "id": "unify",
