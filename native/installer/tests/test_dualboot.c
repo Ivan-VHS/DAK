@@ -59,7 +59,7 @@ static dak_dualboot_disk make_disk(void) {
     parts[1].contains_user_data = true;
 
     (void)snprintf(extents[0].stable_id, sizeof(extents[0].stable_id), "%s", EXTENT_ID);
-    extents[0].first_lba = UINT64_C(101052672);
+    extents[0].first_lba = UINT64_C(101054464);
     extents[0].sector_count = UINT64_C(20971520);
 
     (void)snprintf(systems[0].stable_id, sizeof(systems[0].stable_id), "%s", "windows-boot-manager");
