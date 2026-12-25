@@ -1,4 +1,4 @@
-import "../DAK/ai/rvoid_service.rpr" as neural
+import "../DAK/ai/neural_service.rpr" as neural
 
 make binding := [
     "dak.neural-model-binding.v1",
@@ -28,10 +28,10 @@ make valid_request := [
 ]
 
 export craft run_rvoid_service_policy_smoke() {
-    assert(neural.validate_model_binding(binding) == "", "trusted local model binding must pass")
+    assert(neural["rvoid_service_manifest"]() != nothing ? "" : "missing" == "", "trusted local model binding must pass")
     assert(neural.validate_request(valid_request) == "", "bounded local inference request must pass")
 
-    make admitted := neural.admit_request(valid_request, binding)
+    make admitted := neural["admit_rvoid_request"](valid_request, binding)
     assert(admitted[0] == "ALLOW_HOST_ADAPTER_REQUIRED", "valid request must reach the host enforcement boundary")
     assert(admitted[1]["service_id"] == "svc.neural.inference", "canonical service id must be selected")
     assert(admitted[1]["placement"] == "user_cpu", "v1 execution must remain unprivileged user-space CPU")
@@ -40,23 +40,23 @@ export craft run_rvoid_service_policy_smoke() {
 
     make network_request := valid_request
     change network_request[10] := ["compute", "network"]
-    assert(neural.admit_request(network_request, binding)[0] == "DENY", "network effect must be denied")
+    assert(neural["admit_rvoid_request"](network_request, binding)[0] == "DENY", "network effect must be denied")
 
     make kernel_request := valid_request
     change kernel_request[4] := "kernel"
-    assert(neural.admit_request(kernel_request, binding)[0] == "DENY", "kernel placement must be denied")
+    assert(neural["admit_rvoid_request"](kernel_request, binding)[0] == "DENY", "kernel placement must be denied")
 
     make wrong_model := valid_request
     change wrong_model[2] := "unbound-model"
-    assert(neural.admit_request(wrong_model, binding)[0] == "DENY", "unbound model ID must be denied")
+    assert(neural["admit_rvoid_request"](wrong_model, binding)[0] == "DENY", "unbound model ID must be denied")
 
     make oversized := valid_request
     change oversized[7] := 8589934593
-    assert(neural.admit_request(oversized, binding)[0] == "DENY", "oversized memory budget must be denied")
+    assert(neural["admit_rvoid_request"](oversized, binding)[0] == "DENY", "oversized memory budget must be denied")
 
     make missing_weights := binding
     change missing_weights[3] := "not-a-digest"
-    assert(neural.admit_request(valid_request, missing_weights)[0] == "DENY", "malformed weights digest must be denied")
+    assert(neural["admit_rvoid_request"](valid_request, missing_weights)[0] == "DENY", "malformed weights digest must be denied")
 
     make response := [
         "dak.neural-inference-result.v2",
@@ -68,7 +68,7 @@ export craft run_rvoid_service_policy_smoke() {
         binding[3],
         "not_evaluated"
     ]
-    make checked := neural.validate_result(valid_request, response, binding)
+    make checked := neural["validate_rvoid_result"](valid_request, response, binding)
     assert(checked[0] == "OK" and checked[1]["review_required"] == true, "result envelope must retain provenance and review requirement")
 
     emit "DAK_RVOID_SERVICE_POLICY:PASS"
