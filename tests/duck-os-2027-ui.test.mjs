@@ -9,6 +9,8 @@ test("Mora browser shell is branded Duck OS without changing internal app identi
   const html = await read("desktop/index.html");
   assert.match(html, /<title>Duck OS · Mora Desktop<\/title>/);
   assert.match(html, /aria-label="Duck OS home"/);
+  assert.match(html, /<span class="brand-mark" aria-hidden="true">D<\/span>/);
+  assert.doesNotMatch(html, /<svg[^>]*Duck OS mark/);
   assert.match(html, /<span>Duck OS<\/span>/);
   assert.match(html, /data-app="Kaskad"/);
   assert.match(html, /data-app="Reaper"/);
