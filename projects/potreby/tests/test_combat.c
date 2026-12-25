@@ -38,6 +38,47 @@ static void test_roster_contains_fifteen_named_fighters(void) {
     assert(potreby_fighter_find("unknown") == NULL);
 }
 
+static void test_replay_accepts_every_distinct_roster_pair(void) {
+    PotrebyMatch live;
+    PotrebyMatch playback_match;
+    PotrebyReplay replay;
+    PotrebyReplay decoded;
+    PotrebyReplayPlayback playback;
+    PotrebyReplayEvent events[1];
+    PotrebyReplayEvent decoded_events[1];
+    uint8_t bytes[POTREBY_REPLAY_HEADER_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
+    size_t written = 0U;
+
+    for (size_t first_index = 0U; first_index < POTREBY_ROSTER_COUNT; ++first_index) {
+        const PotrebyFighterDefinition *first = potreby_fighter_at(first_index);
+        assert(first != NULL);
+        for (size_t second_index = 0U; second_index < POTREBY_ROSTER_COUNT; ++second_index) {
+            const PotrebyFighterDefinition *second = potreby_fighter_at(second_index);
+            uint64_t seed;
+            if (first_index == second_index) continue;
+            assert(second != NULL);
+            seed = UINT64_C(0xABCDEF00) +
+                (uint64_t)(first_index * (size_t)POTREBY_ROSTER_COUNT + second_index);
+
+            assert(potreby_match_init_seeded(&live, first->id, second->id,
+                960U, 99U, seed) == POTREBY_OK);
+            assert(potreby_replay_init(&replay, events, 1U, &live) == POTREBY_REPLAY_OK);
+            assert(potreby_replay_encoded_size(&replay) == sizeof(bytes));
+            assert(potreby_replay_encode(&replay, bytes, sizeof(bytes), &written) == POTREBY_REPLAY_OK);
+            assert(written == sizeof(bytes));
+            assert(potreby_replay_decode(bytes, written, &decoded,
+                decoded_events, 1U) == POTREBY_REPLAY_OK);
+            assert(strcmp(decoded.fighter_ids[0], first->id) == 0);
+            assert(strcmp(decoded.fighter_ids[1], second->id) == 0);
+            assert(potreby_replay_playback_start(&decoded,
+                &playback_match, &playback) == POTREBY_REPLAY_OK);
+            assert(strcmp(playback_match.fighters[0].definition->id, first->id) == 0);
+            assert(strcmp(playback_match.fighters[1].definition->id, second->id) == 0);
+            assert(playback.cursor == 0U);
+        }
+    }
+}
+
 static void test_match_uses_fixed_60_hz_and_bounded_round_timer(void) {
     PotrebyMatch match;
     PotrebyMatchSnapshot snapshot;
@@ -300,7 +341,7 @@ static void test_replay_round_trip_and_digest_verification(void) {
     uint8_t bytes[POTREBY_REPLAY_HEADER_BYTES + 160U * POTREBY_REPLAY_EVENT_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
     size_t written = 0U;
     uint64_t sequence[POTREBY_FIGHTER_COUNT] = {0U, 0U};
-    assert(potreby_match_init_seeded(&live, "ivan", "mora", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
+    assert(potreby_match_init_seeded(&live, "kurt", "shcherbaty", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
     assert(potreby_replay_init(&replay, events, 160U, &live) == POTREBY_REPLAY_OK);
     for (uint32_t frame = 0U; frame < 20U; ++frame) {
         const uint16_t p1 = frame == 1U ? (uint16_t)POTREBY_BUTTON_LIGHT :
@@ -359,6 +400,7 @@ int main(void) {
     test_render_snapshot_publishes_into_dak_game_engine();
     test_digest_is_deterministic_for_same_input_stream();
     test_seeded_rng_and_render_interpolation();
+    test_replay_accepts_every_distinct_roster_pair();
     test_replay_round_trip_and_digest_verification();
     puts("POTREBY_COMBAT_V1:PASS");
     return 0;
