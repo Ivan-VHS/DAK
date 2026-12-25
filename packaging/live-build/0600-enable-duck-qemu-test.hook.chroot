@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+systemctl enable duck-installer-qemu.service
