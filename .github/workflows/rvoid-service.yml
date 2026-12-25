@@ -5,6 +5,7 @@ on:
     branches: ["**"]
     paths:
       - "DAK/ai/rvoid_service.rpr"
+      - "DAK/ai/neural_service.rpr"
       - "tests/rvoid_service_policy_v1.rpr"
       - "docs/REAPER_RVOID_SERVICE_V1.md"
       - ".github/workflows/rvoid-service.yml"
@@ -42,6 +43,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: |
           python -m reaper --check DAK/ai/rvoid_service.rpr
+          python -m reaper --check DAK/ai/neural_service.rpr
           python -m reaper --check tests/rvoid_service_policy_v1.rpr
 
       - name: Execute policy fixture on reference runtime
