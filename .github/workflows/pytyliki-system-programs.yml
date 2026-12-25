@@ -106,13 +106,21 @@ jobs:
             .policy_boundary.syscall_policy_enforces_capabilities == false and
             .policy_boundary.default_pytyliki_syscall_execution == "deny" and
             (.syscalls | length == 13) and
-            all(.syscalls[]; .capability_authorization == "not_implemented")
+            all(.syscalls[]; .capability_authorization == "not_implemented") and
+            .dabi64_smoke_process.qualified == false and
+            .dabi64_smoke_process.execution_enabled == false and
+            .dabi64_smoke_process.authorization.capability_ledger_connected == false and
+            .dabi64_smoke_process.authorization.per_operation_broker_authorization == false and
+            (.dabi64_smoke_process.syscalls | length == 2) and
+            .dabi64_smoke_process.syscalls[0].id == "console.write" and
+            .dabi64_smoke_process.syscalls[1].id == "process.exit"
           ' "$adapter"
 
           jq -e '
             .properties.schema.const == "duckos.pytyliki-syscall-adapter.v1" and
             .properties.syscalls.minItems == 13 and
             .properties.syscalls.maxItems == 13 and
+            .properties.dabi64_smoke_process.properties.qualification.properties.qualified.const == false and
             .properties.qualification.properties.qualified.const == false
           ' "$adapter_schema"
 
