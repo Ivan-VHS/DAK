@@ -4,6 +4,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 WORKDIR=${DUCKOS_LIVE_WORKDIR:-"$ROOT/build/live-image"}
 REAPER_SOURCE=${REAPER_SOURCE_DIR:-}
+PYTYLIKI_SOURCE=${PYTYLIKI_SOURCE_DIR:-}
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "Run this build as root (for example: sudo tools/build-live-image.sh)." >&2
@@ -34,6 +35,16 @@ if [ -n "$SIGNING_KEY" ]; then
 fi
 rsync -a --delete --exclude .git --exclude build --exclude .venv --exclude Reaper "$ROOT/" \
     config/includes.chroot/usr/share/duckos/source/
+if [ -n "$PYTYLIKI_SOURCE" ]; then
+    if [ ! -f "$PYTYLIKI_SOURCE/CMakeLists.txt" ] ||
+       [ ! -f "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" ]; then
+        echo "PYTYLIKI_SOURCE_DIR must point to a Pytyliki checkout containing Duck System Suite 563." >&2
+        exit 1
+    fi
+    mkdir -p config/includes.chroot/usr/share/duckos/Pytyliki
+    rsync -a --delete --exclude .git --exclude build --exclude .venv \
+        "$PYTYLIKI_SOURCE/" config/includes.chroot/usr/share/duckos/Pytyliki/
+fi
 if [ -n "$REAPER_SOURCE" ]; then
     if [ ! -d "$REAPER_SOURCE/reaper" ] || [ ! -f "$REAPER_SOURCE/pyproject.toml" ]; then
         echo "REAPER_SOURCE_DIR must point to a Reaper checkout." >&2
@@ -45,8 +56,8 @@ if [ -n "$REAPER_SOURCE" ]; then
 fi
 mkdir -p config/package-lists config/hooks/live
 cp "$ROOT/packaging/live-build/duckos.list.chroot" config/package-lists/duckos.list.chroot
-install -m 0755 "$ROOT/packaging/live-build/0500-install-duckos.hook.chroot" \
-    config/hooks/live/0500-install-duckos.hook.chroot
+install -m 0755 "$ROOT/packaging/live-build/0500-install-dak.hook.chroot" \
+    config/hooks/live/0500-install-dak.hook.chroot
 
 lb config \
     --distribution stable \
