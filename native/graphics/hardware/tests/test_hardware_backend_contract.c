@@ -49,6 +49,33 @@ static void test_invalid_requests_are_rejected_before_driver_calls(void)
         DAK_HW_BACKEND_VULKAN, 0u, &request, &result) == DAK_HW_INVALID_ARGUMENT);
 }
 
+static void test_caller_buffer_matmul_validation(void)
+{
+    DakHwMatmulRequest request;
+    DakHwMatmulResult result;
+    const float left[] = { 1.0F, 2.0F, 3.0F, 4.0F };
+    const float right[] = { 5.0F, 6.0F, 7.0F, 8.0F };
+    float output[] = { 0.0F, 0.0F, 0.0F, 0.0F };
+
+    (void)memset(&request, 0, sizeof(request));
+    (void)memset(&result, 0, sizeof(result));
+    request.abi_version = DAK_HW_ABI_VERSION;
+    request.struct_size = (uint32_t)sizeof(request);
+    request.rows = 2U;
+    request.inner = 2U;
+    request.columns = 2U;
+    request.measured_iterations = 1U;
+
+    assert(dak_hw_matmul_f32(DAK_HW_BACKEND_VULKAN, 0U, &request,
+        left, 3U, right, 4U, output, 4U, &result) == DAK_HW_CAPACITY);
+    assert(dak_hw_matmul_f32(DAK_HW_BACKEND_VULKAN, 0U, &request,
+        left, 4U, right, 4U, left, 4U, &result) == DAK_HW_INVALID_ARGUMENT);
+    assert(dak_hw_matmul_f32(DAK_HW_BACKEND_ALL, 0U, &request,
+        left, 4U, right, 4U, output, 4U, &result) == DAK_HW_INVALID_ARGUMENT);
+    assert(dak_hw_matmul_f32(DAK_HW_BACKEND_VULKAN, 0U, &request,
+        NULL, 4U, right, 4U, output, 4U, &result) == DAK_HW_INVALID_ARGUMENT);
+}
+
 static void test_enumeration_argument_validation(void)
 {
     size_t count = 0u;
@@ -66,6 +93,7 @@ int main(void)
     test_backend_names_and_flags();
     test_invalid_requests_are_rejected_before_driver_calls();
     test_enumeration_argument_validation();
+    test_caller_buffer_matmul_validation();
     (void)puts("DAK hardware backend ABI contracts passed.");
     return 0;
 }
