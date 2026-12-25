@@ -393,6 +393,34 @@ add_subdirectory(native/compute-fabric)
 # Native Vulkan and Direct3D 12 providers; each is enabled only when its SDK exists.
 add_subdirectory(native/graphics/hardware)
 
+# Register qualified local GPUs as ordinary Duck Compute Fabric providers.
+add_library(dak_compute_hardware_provider STATIC
+    native/compute-fabric/src/dak_compute_hardware_provider.c
+)
+target_include_directories(dak_compute_hardware_provider PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/compute-fabric/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(dak_compute_hardware_provider PUBLIC
+    dak_compute_fabric
+    dak_hardware_backend
+)
+set_target_properties(dak_compute_hardware_provider PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_compute_hardware_provider PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_compute_hardware_provider PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+install(TARGETS dak_compute_hardware_provider ARCHIVE DESTINATION lib)
+install(FILES native/compute-fabric/include/dak_compute_hardware_provider.h
+    DESTINATION include/duckos/compute)
+
 # Consume the exact Pytyliki-owned source from the pinned submodule without
 # importing its complete workstation build into the OS build graph.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Pytyliki/src/offline_tensor.c")
