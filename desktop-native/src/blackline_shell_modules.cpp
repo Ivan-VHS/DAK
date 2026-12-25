@@ -47,26 +47,48 @@ QWidget *BlacklineShellWindow::buildSettingsPage()
     auto *motion = new QCheckBox(QStringLiteral("Сократить декоративные эффекты"), options);
     auto *scale = new QComboBox(options);
     scale->addItems({QStringLiteral("90%"), QStringLiteral("100%"), QStringLiteral("110%"), QStringLiteral("125%"), QStringLiteral("150%")});
+    auto *wallpaper = new QComboBox(options);
+    wallpaper->addItem(QStringLiteral("Палитра активного профиля"), QStringLiteral("profile"));
+    wallpaper->addItem(QStringLiteral("Carbon · чёрный"), QStringLiteral("carbon"));
+    wallpaper->addItem(QStringLiteral("Midnight · холодный"), QStringLiteral("midnight"));
+    wallpaper->addItem(QStringLiteral("Amber · тёплый"), QStringLiteral("amber"));
+    wallpaper->addItem(QStringLiteral("Dynamic · по времени суток"), QStringLiteral("dynamic"));
     auto *profileText = new QLabel(QStringLiteral("Профиль дизайна выбирается в верхней панели. Системные цвета и масштаб приложений вне DAK не изменяются."), options);
     profileText->setWordWrap(true);
     profileText->setObjectName(QStringLiteral("mutedText"));
     QSettings stored(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     contrast->setChecked(stored.value(QStringLiteral("appearance/high-contrast"), false).toBool());
+    const int wallpaperIndex = wallpaper->findData(
+        stored.value(QStringLiteral("appearance/wallpaper"), QStringLiteral("profile")).toString());
+    if (wallpaperIndex >= 0) wallpaper->setCurrentIndex(wallpaperIndex);
     motion->setChecked(stored.value(QStringLiteral("appearance/reduced-motion"), true).toBool());
     const int scaleIndex = scale->findText(stored.value(QStringLiteral("appearance/scale"), QStringLiteral("100%")).toString());
     if (scaleIndex >= 0) scale->setCurrentIndex(scaleIndex);
     form->addRow(QStringLiteral("Масштаб оболочки"), scale);
+    form->addRow(QStringLiteral("Фон рабочего стола"), wallpaper);
     form->addRow(QString(), contrast);
     form->addRow(QString(), motion);
     auto *optionsLayout = qobject_cast<QVBoxLayout *>(options->layout());
     optionsLayout->addLayout(form);
     optionsLayout->addWidget(profileText);
+    QString hostUser = qEnvironmentVariable("USERNAME");
+    if (hostUser.isEmpty()) hostUser = qEnvironmentVariable("USER");
+    if (hostUser.isEmpty()) hostUser = QStringLiteral("unknown");
+    auto *userContext = new QLabel(
+        QStringLiteral("ТЕКУЩАЯ УЧЁТНАЯ ЗАПИСЬ HOST\n%1 · %2\n"
+                       "Это сведения о пользователе хост-системы. Создание системных пользователей Duck "
+                       "станет доступно после подключения kernel account service.")
+            .arg(hostUser, QDir::toNativeSeparators(QDir::homePath())), options);
+    userContext->setWordWrap(true);
+    userContext->setObjectName(QStringLiteral("mutedText"));
+    optionsLayout->addWidget(userContext);
     auto *save = makeAction(QStringLiteral("СОХРАНИТЬ ЛОКАЛЬНЫЕ НАСТРОЙКИ"), options, true);
-    connect(save, &QPushButton::clicked, this, [contrast, motion, scale, this] {
+    connect(save, &QPushButton::clicked, this, [contrast, motion, scale, wallpaper, this] {
         QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
         output.setValue(QStringLiteral("appearance/high-contrast"), contrast->isChecked());
         output.setValue(QStringLiteral("appearance/reduced-motion"), motion->isChecked());
         output.setValue(QStringLiteral("appearance/scale"), scale->currentText());
+        output.setValue(QStringLiteral("appearance/wallpaper"), wallpaper->currentData().toString());
         output.sync();
         if (output.status() != QSettings::NoError) {
             QMessageBox::warning(this, QStringLiteral("DAK Settings"), QStringLiteral("Не удалось сохранить профиль оболочки."));
