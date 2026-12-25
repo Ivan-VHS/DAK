@@ -11,7 +11,6 @@
 #define ELF_ET_EXEC 2u
 #define ELF_EM_X86_64 62u
 #define ELF_PT_LOAD 1u
-#define ELF_PT_NOTE 4u
 
 #pragma pack(push, 1)
 typedef struct elf64_header {
@@ -143,7 +142,6 @@ duckboot_elf_status duckboot_elf64_inspect(
     if (!canonical_x86_64(header.entry)) return DUCKBOOT_ELF_INVALID_ENTRY;
 
     parsed.entry = header.entry;
-    parsed.osabi = header.ident[7];
 
     for (uint16_t index = 0u; index < header.program_count; ++index) {
         elf64_program_header program;
@@ -246,119 +244,6 @@ duckboot_elf_status duckboot_elf64_inspect(
     return DUCKBOOT_ELF_OK;
 }
 
-static uint32_t read_le32(const uint8_t *bytes)
-{
-    return (uint32_t)bytes[0] |
-        ((uint32_t)bytes[1] << 8u) |
-        ((uint32_t)bytes[2] << 16u) |
-        ((uint32_t)bytes[3] << 24u);
-}
-
-static bool align_note_size(uint32_t value, uint64_t *aligned)
-{
-    if (aligned == NULL || value > UINT32_MAX - 3u) return false;
-    *aligned = ((uint64_t)value + 3u) & ~(uint64_t)3u;
-    return true;
-}
-
-duckboot_elf_status duckboot_elf64_inspect_dabi64(
-    const void *file_data,
-    size_t file_size,
-    duckboot_elf_image *image
-) {
-    const uint8_t *bytes = (const uint8_t *)file_data;
-    elf64_header header;
-    duckboot_elf_status status;
-    bool found_note = false;
-    uint32_t abi_major = 0u;
-    uint32_t abi_minor = 0u;
-    uint32_t abi_arch = 0u;
-    uint32_t abi_features = 0u;
-
-    if (file_data == NULL || image == NULL)
-        return DUCKBOOT_ELF_INVALID_ARGUMENT;
-
-    status = duckboot_elf64_inspect(file_data, file_size, image);
-    if (status != DUCKBOOT_ELF_OK) return status;
-
-    copy_bytes(&header, bytes, sizeof(header));
-    if (header.ident[7] != DUCKBOOT_ELF64_DABI64_OSABI)
-        return DUCKBOOT_ELF_ABI_MISMATCH;
-
-    for (uint16_t index = 0u; index < header.program_count; ++index) {
-        elf64_program_header program;
-        const uint64_t program_offset = header.program_offset +
-            (uint64_t)index * header.program_entry_size;
-
-        copy_bytes(&program, bytes + (size_t)program_offset, sizeof(program));
-        if (program.type != ELF_PT_NOTE) continue;
-        if (program.file_size == 0u ||
-            program.offset > (uint64_t)file_size ||
-            program.file_size > (uint64_t)file_size - program.offset) {
-            return DUCKBOOT_ELF_INVALID_NOTE;
-        }
-
-        uint64_t cursor = program.offset;
-        const uint64_t note_end = program.offset + program.file_size;
-        while (cursor < note_end) {
-            uint32_t name_size;
-            uint32_t descriptor_size;
-            uint32_t note_type;
-            uint64_t padded_name_size;
-            uint64_t padded_descriptor_size;
-            uint64_t descriptor_offset;
-            uint64_t next_note;
-
-            if (note_end - cursor < 12u) return DUCKBOOT_ELF_INVALID_NOTE;
-            name_size = read_le32(bytes + (size_t)cursor);
-            descriptor_size = read_le32(bytes + (size_t)cursor + 4u);
-            note_type = read_le32(bytes + (size_t)cursor + 8u);
-            if (!align_note_size(name_size, &padded_name_size) ||
-                !align_note_size(descriptor_size, &padded_descriptor_size)) {
-                return DUCKBOOT_ELF_INVALID_NOTE;
-            }
-            descriptor_offset = cursor + 12u + padded_name_size;
-            if (descriptor_offset < cursor ||
-                descriptor_offset > note_end ||
-                padded_descriptor_size > note_end - descriptor_offset) {
-                return DUCKBOOT_ELF_INVALID_NOTE;
-            }
-            next_note = descriptor_offset + padded_descriptor_size;
-
-            if (name_size == 7u &&
-                note_type == DUCKBOOT_ELF64_DABI64_NOTE_TYPE &&
-                memcmp(bytes + (size_t)cursor + 12u,
-                       "DUCKOS", 6u) == 0 &&
-                bytes[(size_t)cursor + 18u] == 0u) {
-                const uint8_t *descriptor;
-                if (found_note || descriptor_size != 16u)
-                    return DUCKBOOT_ELF_INVALID_NOTE;
-                descriptor = bytes + (size_t)descriptor_offset;
-                abi_major = read_le32(descriptor);
-                abi_minor = read_le32(descriptor + 4u);
-                abi_arch = read_le32(descriptor + 8u);
-                abi_features = read_le32(descriptor + 12u);
-                found_note = true;
-            }
-            cursor = next_note;
-        }
-    }
-
-    if (!found_note) return DUCKBOOT_ELF_ABI_REQUIRED;
-    if (abi_major != DUCKBOOT_ELF64_DABI64_MAJOR ||
-        abi_minor != DUCKBOOT_ELF64_DABI64_MINOR ||
-        abi_arch != DUCKBOOT_ELF64_DABI64_ARCH_X86_64 ||
-        abi_features != 0u) {
-        return DUCKBOOT_ELF_ABI_MISMATCH;
-    }
-
-    image->abi_major = abi_major;
-    image->abi_minor = abi_minor;
-    image->abi_arch = abi_arch;
-    image->abi_features = abi_features;
-    return DUCKBOOT_ELF_OK;
-}
-
 const char *duckboot_elf_status_name(duckboot_elf_status status) {
     switch (status) {
         case DUCKBOOT_ELF_OK: return "ok";
@@ -376,9 +261,6 @@ const char *duckboot_elf_status_name(duckboot_elf_status status) {
         case DUCKBOOT_ELF_OVERLAPPING_SEGMENTS: return "overlapping-segments";
         case DUCKBOOT_ELF_INVALID_ENTRY: return "invalid-entry";
         case DUCKBOOT_ELF_WRITABLE_EXECUTABLE: return "writable-executable";
-        case DUCKBOOT_ELF_ABI_REQUIRED: return "abi-required";
-        case DUCKBOOT_ELF_ABI_MISMATCH: return "abi-mismatch";
-        case DUCKBOOT_ELF_INVALID_NOTE: return "invalid-note";
         default: return "unknown";
     }
 }
