@@ -168,6 +168,11 @@ DakHwStatus dak_hw_matmul_f32(
         output_elements < required_output) {
         return DAK_HW_CAPACITY;
     }
+    if (((uintptr_t)left % (uintptr_t)_Alignof(float)) != 0U ||
+        ((uintptr_t)right % (uintptr_t)_Alignof(float)) != 0U ||
+        ((uintptr_t)output % (uintptr_t)_Alignof(float)) != 0U) {
+        return DAK_HW_INVALID_ARGUMENT;
+    }
 
     left_bytes = required_left * sizeof(float);
     right_bytes = required_right * sizeof(float);
