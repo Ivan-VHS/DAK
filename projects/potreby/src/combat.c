@@ -4,7 +4,7 @@
 #include <string.h>
 
 #define POTREBY_KNOWN_BUTTONS ((uint16_t)(POTREBY_BUTTON_LEFT | POTREBY_BUTTON_RIGHT | \
-    POTREBY_BUTTON_LIGHT | POTREBY_BUTTON_HEAVY | POTREBY_BUTTON_SPECIAL | POTREBY_BUTTON_GUARD))
+    POTREBY_BUTTON_LIGHT | POTREBY_BUTTON_HEAVY | POTREBY_BUTTON_SPECIAL | POTREBY_BUTTON_GUARD | POTREBY_BUTTON_JUMP))
 #define POTREBY_ATTACK_BUTTONS ((uint16_t)(POTREBY_BUTTON_LIGHT | POTREBY_BUTTON_HEAVY | POTREBY_BUTTON_SPECIAL))
 #define POTREBY_COMBO_TIMEOUT_FRAMES 48U
 #define POTREBY_MIN_COMBO_SCALE_PERCENT 50U
@@ -164,6 +164,7 @@ static void fighter_initialize(
     fighter->facing = facing;
     fighter->health = definition->max_health;
     fighter->state = POTREBY_STATE_IDLE;
+    fighter->grounded = 1U;
 }
 
 PotrebyStatus potreby_match_init(
@@ -274,6 +275,9 @@ PotrebyStatus potreby_match_submit_input(
     if (sequence <= fighter->last_input_sequence) return POTREBY_STALE_SEQUENCE;
 
     pressed_buttons = (uint16_t)(buttons & (uint16_t)~fighter->previous_buttons);
+    if ((pressed_buttons & (uint16_t)POTREBY_BUTTON_JUMP) != 0U) {
+        fighter->jump_requested = 1U;
+    }
     if (attack_button_move(pressed_buttons, &requested_move) &&
         fighter->input_count >= POTREBY_INPUT_BUFFER_CAPACITY) {
         return POTREBY_INPUT_BUFFER_FULL;
@@ -310,6 +314,14 @@ static void input_buffer_expire(PotrebyMatch *match, PotrebyFighter *fighter) {
 static void process_fighter_input(PotrebyMatch *match, PotrebyFighter *fighter) {
     PotrebyBufferedMove pending;
     input_buffer_expire(match, fighter);
+    if (fighter->jump_requested != 0U) {
+        if (fighter->grounded != 0U && fighter->state == POTREBY_STATE_IDLE) {
+            fighter->vertical_velocity_px_per_frame =
+                (int16_t)POTREBY_JUMP_INITIAL_VELOCITY_PX_PER_FRAME;
+            fighter->grounded = 0U;
+        }
+        fighter->jump_requested = 0U;
+    }
     if (fighter->state != POTREBY_STATE_IDLE) return;
     if ((fighter->held_buttons & (uint16_t)POTREBY_BUTTON_GUARD) == 0U) {
         const int move_left = (fighter->held_buttons & (uint16_t)POTREBY_BUTTON_LEFT) != 0U;
@@ -337,6 +349,18 @@ static void process_fighter_input(PotrebyMatch *match, PotrebyFighter *fighter) 
     }
 }
 
+static void advance_fighter_vertical(PotrebyFighter *fighter) {
+    if (fighter == NULL || fighter->grounded != 0U) return;
+    fighter->y_px += (int32_t)fighter->vertical_velocity_px_per_frame;
+    fighter->vertical_velocity_px_per_frame = (int16_t)(
+        fighter->vertical_velocity_px_per_frame - (int16_t)POTREBY_JUMP_GRAVITY_PX_PER_FRAME);
+    if (fighter->y_px <= 0) {
+        fighter->y_px = 0;
+        fighter->vertical_velocity_px_per_frame = 0;
+        fighter->grounded = 1U;
+    }
+}
+
 static WorldRect world_rect(const PotrebyFighter *fighter, PotrebyRect local_rect) {
     int32_t local_x = local_rect.x;
     if (fighter->facing < 0) {
@@ -344,7 +368,7 @@ static WorldRect world_rect(const PotrebyFighter *fighter, PotrebyRect local_rec
     }
     {
         const int32_t left = fighter->x_px + local_x;
-        const int32_t top = local_rect.y;
+        const int32_t top = (int32_t)local_rect.y - fighter->y_px;
         return (WorldRect){left, top, left + local_rect.width, top + local_rect.height};
     }
 }
@@ -565,6 +589,7 @@ PotrebyStatus potreby_match_step(PotrebyMatch *match) {
         ++match->step_index;
         for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
             match->fighters[index].previous_x_px = match->fighters[index].x_px;
+            match->fighters[index].previous_y_px = match->fighters[index].y_px;
         }
         --match->hitstop_remaining;
         return POTREBY_OK;
@@ -576,6 +601,7 @@ PotrebyStatus potreby_match_step(PotrebyMatch *match) {
     ++match->step_index;
     for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
         match->fighters[index].previous_x_px = match->fighters[index].x_px;
+        match->fighters[index].previous_y_px = match->fighters[index].y_px;
     }
     ++match->frame_index;
     ++match->round_frame;
@@ -583,6 +609,8 @@ PotrebyStatus potreby_match_step(PotrebyMatch *match) {
     update_facing(match);
     process_fighter_input(match, &match->fighters[0]);
     process_fighter_input(match, &match->fighters[1]);
+    advance_fighter_vertical(&match->fighters[0]);
+    advance_fighter_vertical(&match->fighters[1]);
     fighter_clamp_to_arena(match, &match->fighters[0]);
     fighter_clamp_to_arena(match, &match->fighters[1]);
     separate_pushboxes(match);
@@ -650,6 +678,8 @@ PotrebyStatus potreby_match_snapshot(const PotrebyMatch *match, PotrebyMatchSnap
         snapshot->display_name = fighter->definition->display_name;
         snapshot->x_px = fighter->x_px;
         snapshot->previous_x_px = fighter->previous_x_px;
+        snapshot->y_px = fighter->y_px;
+        snapshot->previous_y_px = fighter->previous_y_px;
         snapshot->facing = fighter->facing;
         snapshot->health = fighter->health;
         snapshot->max_health = fighter->definition->max_health;
@@ -686,7 +716,7 @@ PotrebyStatus potreby_match_publish_render_snapshot(
         const PotrebyFighter *fighter = &match->fighters[index];
         const DakGameTransform transform = {
             fighter->x_px * DAK_GAME_ENGINE_Q16_ONE,
-            0,
+            -fighter->y_px * DAK_GAME_ENGINE_Q16_ONE,
             fighter->facing < 0 ? INT32_C(32768) : 0,
             DAK_GAME_ENGINE_Q16_ONE,
             DAK_GAME_ENGINE_Q16_ONE
@@ -748,6 +778,30 @@ PotrebyStatus potreby_match_interpolated_x_q16(
     return POTREBY_OK;
 }
 
+PotrebyStatus potreby_match_interpolated_y_q16(
+    const PotrebyMatchSnapshot *snapshot,
+    uint8_t fighter_index,
+    uint32_t alpha_q16,
+    int32_t *y_q16_out
+) {
+    int64_t previous_q16;
+    int64_t delta_q16;
+    int64_t result_q16;
+    if (snapshot == NULL || y_q16_out == NULL || fighter_index >= POTREBY_FIGHTER_COUNT ||
+        alpha_q16 > POTREBY_INTERPOLATION_ONE) {
+        return POTREBY_INVALID_ARGUMENT;
+    }
+    previous_q16 = (int64_t)snapshot->fighters[fighter_index].previous_y_px *
+        DAK_GAME_ENGINE_Q16_ONE;
+    delta_q16 = ((int64_t)snapshot->fighters[fighter_index].y_px -
+        snapshot->fighters[fighter_index].previous_y_px) * DAK_GAME_ENGINE_Q16_ONE;
+    result_q16 = previous_q16 +
+        (delta_q16 * (int64_t)alpha_q16) / POTREBY_INTERPOLATION_ONE;
+    if (result_q16 < INT32_MIN || result_q16 > INT32_MAX) return POTREBY_INVALID_ARGUMENT;
+    *y_q16_out = (int32_t)result_q16;
+    return POTREBY_OK;
+}
+
 uint64_t potreby_match_state_digest(const PotrebyMatch *match) {
     uint64_t hash = UINT64_C(14695981039346656037);
     if (!match_valid(match)) return 0U;
@@ -769,6 +823,11 @@ uint64_t potreby_match_state_digest(const PotrebyMatch *match) {
         hash = hash_text(hash, fighter->definition->id);
         hash = hash_u64(hash, (uint32_t)fighter->x_px);
         hash = hash_u64(hash, (uint32_t)fighter->previous_x_px);
+        hash = hash_u64(hash, (uint32_t)fighter->y_px);
+        hash = hash_u64(hash, (uint32_t)fighter->previous_y_px);
+        hash = hash_u64(hash, (uint16_t)fighter->vertical_velocity_px_per_frame);
+        hash = hash_u64(hash, fighter->grounded);
+        hash = hash_u64(hash, fighter->jump_requested);
         hash = hash_u64(hash, (uint16_t)fighter->facing);
         hash = hash_u64(hash, fighter->health);
         hash = hash_u64(hash, fighter->state);

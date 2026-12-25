@@ -289,6 +289,28 @@ static void test_seeded_rng_and_render_interpolation(void) {
     assert(x1 == snapshot.fighters[0].x_px * DAK_GAME_ENGINE_Q16_ONE);
 }
 
+static void test_jump_arc_and_vertical_interpolation(void) {
+    PotrebyMatch match;
+    PotrebyMatchSnapshot snapshot;
+    int32_t previous_q16 = 0;
+    int32_t current_q16 = 0;
+    assert(potreby_match_init_seeded(&match, "ivan", "mora", 960U, 99U, UINT64_C(77)) == POTREBY_OK);
+    assert(potreby_match_submit_input(&match, 0U, 1U, (uint16_t)POTREBY_BUTTON_JUMP) == POTREBY_OK);
+    assert(potreby_match_step(&match) == POTREBY_OK);
+    assert(potreby_match_snapshot(&match, &snapshot) == POTREBY_OK);
+    assert(snapshot.fighters[0].y_px > 0);
+    assert(potreby_match_interpolated_y_q16(&snapshot, 0U, 0U, &previous_q16) == POTREBY_OK);
+    assert(potreby_match_interpolated_y_q16(&snapshot, 0U, POTREBY_INTERPOLATION_ONE, &current_q16) == POTREBY_OK);
+    assert(previous_q16 == snapshot.fighters[0].previous_y_px * DAK_GAME_ENGINE_Q16_ONE);
+    assert(current_q16 == snapshot.fighters[0].y_px * DAK_GAME_ENGINE_Q16_ONE);
+    for (uint64_t sequence = 2U; sequence <= 26U; ++sequence) {
+        assert(potreby_match_submit_input(&match, 0U, sequence, (uint16_t)POTREBY_BUTTON_JUMP) == POTREBY_OK);
+        assert(potreby_match_step(&match) == POTREBY_OK);
+    }
+    assert(potreby_match_snapshot(&match, &snapshot) == POTREBY_OK);
+    assert(snapshot.fighters[0].y_px == 0);
+}
+
 static void test_replay_round_trip_and_digest_verification(void) {
     PotrebyMatch live;
     PotrebyMatch playback_match;
@@ -359,6 +381,7 @@ int main(void) {
     test_render_snapshot_publishes_into_dak_game_engine();
     test_digest_is_deterministic_for_same_input_stream();
     test_seeded_rng_and_render_interpolation();
+    test_jump_arc_and_vertical_interpolation();
     test_replay_round_trip_and_digest_verification();
     puts("POTREBY_COMBAT_V1:PASS");
     return 0;
