@@ -7,8 +7,6 @@ on:
         description: "Open pull request number to verify"
         required: true
         type: number
-  pull_request_review:
-    types: [submitted, edited, dismissed]
   pull_request:
     branches: [main]
     paths:
@@ -18,22 +16,6 @@ on:
       - ".github/scripts/validate_automation_contract.sh"
       - ".github/workflows/automation-contract.yml"
       - ".github/workflows/**"
-
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-
-  workflow_run:
-    workflows:
-      - "Dak CI"
-      - "Repository completeness gate"
-      - "Dak bootstrap validation"
-      - "Workflow Static Analysis"
-      - "Automatic Copilot code review"
-      - "Reaper contract tests"
-      - "Native kernel contract and boot ISO evidence"
-      - "DAK Native Static Analysis"
-    types: [completed]
 
 permissions:
   contents: read
@@ -71,14 +53,7 @@ jobs:
         run: bash .github/scripts/validate_automation_contract.sh
 
   evaluate-and-enable:
-    if: >-
-      (github.event_name == 'pull_request_review' &&
-       github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.event == 'pull_request' &&
-       github.event.workflow_run.head_repository.full_name == github.repository &&
-       github.event.workflow_run.pull_requests[0].base.ref == 'main') ||
-      (github.event_name == 'workflow_dispatch' && inputs.pr_number != '')
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -327,26 +302,3 @@ jobs:
           PR_NUMBER_FILTER: ${{ github.event.pull_request.number || '' }}
         run: bash .github/auto-merge-omega.sh
 
-  fleet-sweep:
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      actions: read
-      checks: read
-      contents: write
-      pull-requests: write
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - name: Check out trusted main
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: false
-      - name: Run the canonical fleet evaluator
-        env:
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_NUMBER_FILTER: ""
-        run: bash .github/auto-merge-omega.sh
