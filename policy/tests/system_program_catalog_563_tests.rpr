@@ -50,4 +50,11 @@ assert(privileged_request == "require-reviewed-privileged-service", "package ins
 make privileged_without_consent := programs["dispatch_decision"]("duck.packages.updates.package-install-request", [], ["packages.install.request"], "running", false)
 assert(privileged_without_consent == "deny-user-consent", "privileged package changes require explicit consent first")
 
+assert(programs["system_health_uptime"]([], ["system.status.read"], "running", false) == "policy-only-no-effect-executed", "health entry point resolves through the common policy gate")
+assert(programs["filesystem_storage_file_hash"]([], ["files.read.selected"], "running", false) == "policy-only-no-effect-executed", "storage entry point resolves through the common policy gate")
+assert(programs["network_wifi_connect_request"]([], ["network.configure.request"], "running", false) == "deny-user-consent", "network mutation entry point requires consent")
+assert(programs["security_capability_audit"]([], ["security.audit.read"], "running", false) == "policy-only-no-effect-executed", "security audit entry point is callable")
+assert(programs["packages_updates_package_install_request"]([], ["packages.install.request"], "running", true) == "require-reviewed-privileged-service", "package entry point cannot execute privileged work")
+assert(programs["recovery_backup_recovery_report"]([], ["recovery.inspect"], "running", false) == "policy-only-no-effect-executed", "recovery entry point is callable")
+
 emit "DUCK_SYSTEM_PROGRAM_CATALOG_563:PASS"
