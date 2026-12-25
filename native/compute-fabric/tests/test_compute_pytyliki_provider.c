@@ -83,7 +83,7 @@ static int test_provider_rejects_invalid_packet_and_excessive_budget(void)
 
     dak_cf_registry_init(&registry);
     CHECK(dak_cf_register_pytyliki_cpu(&registry, &provider_context, 92u,
-                                      (uint64_t)sizeof(input_storage)) == DAK_CF_OK);
+                                      UINT64_C(8)) == DAK_CF_OK);
     (void)memcpy(input_storage.bytes, &request, sizeof(request));
     values = (float *)(void *)(input_storage.bytes + sizeof(request));
     values[0] = 2.0F;
