@@ -45,6 +45,7 @@ private:
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);
+    void refreshDynamicWallpaper();
     void refreshSystemFacts();
     void refreshNotifications();
     void postNotification(const QString &message);
