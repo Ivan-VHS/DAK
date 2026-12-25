@@ -39,6 +39,21 @@ jobs:
           python -m unittest tests.test_unified_application_catalog -v
           python tools/validate_duck_application_catalog.py
 
+      - name: Check and execute the 50-app Reaper catalog contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          source="$GITHUB_WORKSPACE/tests/reaper/application_catalog_50_tests.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/runtime.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/domain_contracts.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/applications/workflows.rpr"
+          python -m reaper --check "$source"
+          python -m reaper "$source" | tee duck-app-catalog-reference.txt
+          grep -qx "DUCK_APPLICATION_CATALOG_V1:PASS" duck-app-catalog-reference.txt
+          python -m reaper --engine vm "$source" | tee duck-app-catalog-vm.txt
+          grep -qx "DUCK_APPLICATION_CATALOG_V1:PASS" duck-app-catalog-vm.txt
+
       - name: Check all DAK Reaper source files
         shell: bash
         run: |
