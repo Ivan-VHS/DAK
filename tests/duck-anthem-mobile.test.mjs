@@ -15,16 +15,16 @@ test("Duck Anthem PWA contains the concept screens and navigation", async () => 
   assert.match(html, /id="unlock-button"/);
   assert.match(html, /id="home-apps"/);
   assert.match(html, /id="library"/);
-  assert.match(html, /anthem-theme\\.css/);
+  assert.match(html, /anthem-theme\.css/);
 });
 
 test("Duck Anthem visual system stays black, white and yellow", async () => {
   const css = await read("mobile-dak/anthem-theme.css");
   assert.match(css, /--anthem-bg:#050505/);
   assert.match(css, /--anthem-yellow:#ffd400/);
-  assert.match(css, /\\.lock-screen:before/);
-  assert.match(css, /\\.app-grid/);
-  assert.match(css, /\\.bottom-nav/);
+  assert.match(css, /\.lock-screen:before/);
+  assert.match(css, /\.app-grid/);
+  assert.match(css, /\.bottom-nav/);
 });
 
 test("PWA entry, icon and offline cache point at the new shell", async () => {
@@ -33,8 +33,8 @@ test("PWA entry, icon and offline cache point at the new shell", async () => {
   assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.theme_color, "#050505");
   assert.equal(manifest.icons[0].src, "./assets/anthem-mark.svg");
-  assert.match(serviceWorker, /anthem-theme\\.css/);
-  assert.match(serviceWorker, /anthem-mark\\.svg/);
+  assert.match(serviceWorker, /anthem-theme\.css/);
+  assert.match(serviceWorker, /anthem-mark\.svg/);
   assert.match(serviceWorker, /duck-anthem-shell-v6/);
 });
 
@@ -43,15 +43,15 @@ test("PWA labels unavailable hardware instead of inventing kernel state", async 
   const app = await read("mobile-dak/app.js");
   assert.match(html, /Kernel session/);
   assert.match(html, /Модель не предоставляется PWA/);
-  assert.match(app, /погодный сервис не подключён/i);
-  assert.match(app, /native host не подключён/i);
-  assert.match(app, /navigator\\.getBattery/);
+  assert.match(html, /Погодный сервис не подключён/i);
+  assert.match(html, /системный host не подключён/i);
+  assert.match(app, /navigator\.getBattery/);
 });
 
 test("native companion uses Duck yellow without multiplying system font scale", async () => {
   const kotlin = await read("mobile-dak/android/app/src/main/java/org/ivanvhs/dakanthem/MainActivity.kt");
-  assert.match(kotlin, /Color\\(0xFFFFD400\\)/);
+  assert.match(kotlin, /Color\(0xFFFFD400\)/);
   assert.match(kotlin, /DUCK ANTHEM/);
   assert.match(kotlin, /LocalDensity provides systemDensity/);
-  assert.doesNotMatch(kotlin, /fontScale\\s*\\*\\s*2f/);
+  assert.doesNotMatch(kotlin, /fontScale\s*\*\s*2f/);
 });
