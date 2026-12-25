@@ -14,7 +14,11 @@ on:
     paths:
       - "dak/ui/reaper_scene_binding_v1.rpr"
       - "dak/ui/reaper_scene_binding_v1.checks.rpr"
+      - "web-surfaces/**"
+      - "frameworks/native_ui_scene_v1.rpr"
       - ".gitmodules"
+      - "web-surfaces/**"
+      - "frameworks/native_ui_scene_v1.rpr"
       - ".github/workflows/reaper-native-ui-binding.yml"
 
 permissions:
@@ -29,12 +33,18 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: Checkout Reaper web adapter
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: feat/native-scene-web-adapter-v1
+          path: vendor/Reaper
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install canonical Reaper toolchain
-        run: python -m pip install -e ecosystem/Reaper
+        run: python -m pip install -e vendor/Reaper
       - name: Check DAK-to-Reaper bridge
         run: |
           python -m reaper --check dak/ui/reaper_scene_binding_v1.rpr
