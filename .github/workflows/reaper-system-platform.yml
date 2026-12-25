@@ -31,6 +31,14 @@ jobs:
           path: _deps/Reaper
 
 
+      - name: Check unified Duck application catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python -m unittest tests.test_unified_application_catalog -v
+          python tools/validate_duck_application_catalog.py
+
       - name: Check all DAK Reaper source files
         shell: bash
         run: |
