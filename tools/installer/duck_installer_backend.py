@@ -891,9 +891,10 @@ class LinuxInstaller:
                 value.upper() for value in before_order_match.group(1).split(",")
                 if value
             ]
-            retained_order = original_order + sorted(before_ids - set(original_order))
+            # Keep the firmware's prior active order exactly; only prepend Duck.
+            # Disabled/unordered Boot#### records remain present but are not silently enabled.
             new_order = [bootnum.upper()] + [
-                value for value in retained_order if value != bootnum.upper()
+                value for value in original_order if value != bootnum.upper()
             ]
             self.runner.run(["efibootmgr", "--bootorder", ",".join(new_order)])
             final_entries = self.runner.run(["efibootmgr", "-v"]).stdout
