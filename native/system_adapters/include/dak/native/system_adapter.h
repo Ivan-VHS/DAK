@@ -110,6 +110,7 @@ DakSystemStatus dak_native_system_program_execute(
     DakNativeSystemAdapterV1 *adapter,
     const DakNativePrincipalV1 *caller,
     const char *program_id,
+    uint64_t request_approved_effects,
     const void *input, size_t input_size,
     void *output, size_t output_capacity, size_t *output_size,
     DakSystemError *error);

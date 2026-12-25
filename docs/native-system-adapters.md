@@ -9,7 +9,7 @@ This backend exposes a real, bounded POSIX implementation behind the DAK Reaper 
 | `sysinfo-snapshot` | Current/parent PID and monotonic/realtime clock snapshot | `DAK_SYSTEM_CAP_PROCESS_INSPECT`, `DAK_SYSTEM_CAP_CLOCK` |
 | `clock-jitter` | 2–1024 monotonic clock samples and min/max/average delta | `DAK_SYSTEM_CAP_CLOCK` |
 | `file-magic-db` | Read at most 16 bytes from a regular sandbox file; identify common binary signatures | `DAK_SYSTEM_CAP_FS_HANDLE`, `DAK_SYSTEM_CAP_FS_READ` |
-| `atomic-write` | Atomically create one new file, max 4096 bytes; never replace an existing file | `DAK_SYSTEM_CAP_FS_WRITE` and trusted create-only approval |
+| `atomic-write` | Atomically create one new file, max 4096 bytes; never replace an existing file | `DAK_SYSTEM_CAP_FS_WRITE` and per-call trusted create-only approval |
 
 The allowlist is deliberately closed. The other 559 catalogue programs return `DAK_SYSTEM_UNKNOWN_OPERATION`; there is no generic command or syscall escape hatch.
 
@@ -20,7 +20,7 @@ Include `dak/native/system_adapter.h` and link `dak_native_system_adapter`.
 1. The trusted DAK service broker obtains a principal from the live kernel task object. Never accept task ID/generation values supplied by an application.
 2. The broker configures a sandbox directory, exact capability mask, optional effect-approval bits and a write ceiling.
 3. The broker calls `dak_native_system_adapter_init`.
-4. It forwards only the already-admitted Reaper program ID and bounded request payload to `dak_native_system_program_execute`.
+4. It forwards only the already-admitted Reaper program ID and bounded request payload to `dak_native_system_program_execute`. For mutating plans, it maps the plan's one-call approval into `request_approved_effects`; read-only plans pass zero.
 5. It serializes access to the adapter instance and destroys it during service shutdown.
 
 The API re-checks the adapter owner/principal match for every call. The process and clock operations flow through `dak_system_invoke`, so the existing Reaper ABI applies capability checks and host-output limits. Filesystem operations use a directory file descriptor, independently check the granted filesystem rights and apply the sandbox constraints below.

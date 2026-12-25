@@ -4,6 +4,9 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <assert.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -29,13 +32,13 @@ static void test_process_and_clock(const char *root) {
     assert(dak_native_system_adapter_init(&adapter, &cfg, &error) == DAK_SYSTEM_OK);
     DakNativeSystemSnapshotV1 snap = {0};
     size_t out = 0U;
-    assert(dak_native_system_program_execute(&adapter, &owner, "sysinfo-snapshot", NULL, 0U,
+    assert(dak_native_system_program_execute(&adapter, &owner, "sysinfo-snapshot", 0U, NULL, 0U,
         &snap, sizeof(snap), &out, &error) == DAK_SYSTEM_OK);
     assert(snap.process_id == (uint64_t)(unsigned long)getpid());
     assert(snap.monotonic_ns > 0U && snap.realtime_ns > 0U);
     DakNativeClockJitterRequestV1 req = {32U, 0U};
     DakNativeClockJitterResultV1 result = {0};
-    assert(dak_native_system_program_execute(&adapter, &owner, "clock-jitter", &req, sizeof(req),
+    assert(dak_native_system_program_execute(&adapter, &owner, "clock-jitter", 0U, &req, sizeof(req),
         &result, sizeof(result), &out, &error) == DAK_SYSTEM_OK);
     assert(result.samples == 31U && result.minimum_delta_ns <= result.average_delta_ns &&
            result.average_delta_ns <= result.maximum_delta_ns);
@@ -61,16 +64,16 @@ static void test_sandbox_read_and_write(const char *root) {
     DakNativeFsPathRequestV1 read_req = {10U, "sample.elf"};
     DakNativeFileMagicResultV1 magic = {0};
     size_t out = 0U;
-    assert(dak_native_system_program_execute(&adapter, &owner, "file-magic-db", &read_req,
+    assert(dak_native_system_program_execute(&adapter, &owner, "file-magic-db", 0U, &read_req,
         sizeof(read_req), &magic, sizeof(magic), &out, &error) == DAK_SYSTEM_OK);
     assert(magic.kind == DAK_NATIVE_FILE_ELF && strcmp(magic.type, "ELF") == 0);
     DakNativeFsPathRequestV1 traversal = {10U, "../escaped"};
-    assert(dak_native_system_program_execute(&adapter, &owner, "file-magic-db", &traversal,
+    assert(dak_native_system_program_execute(&adapter, &owner, "file-magic-db", 0U, &traversal,
         sizeof(traversal), &magic, sizeof(magic), &out, &error) != DAK_SYSTEM_OK);
     snprintf(linkpath, sizeof(linkpath), "%s/host-link", root);
     assert(symlink("/etc/passwd", linkpath) == 0);
     DakNativeFsPathRequestV1 symlink_req = {9U, "host-link"};
-    assert(dak_native_system_program_execute(&adapter, &owner, "file-magic-db", &symlink_req,
+    assert(dak_native_system_program_execute(&adapter, &owner, "file-magic-db", 0U, &symlink_req,
         sizeof(symlink_req), &magic, sizeof(magic), &out, &error) != DAK_SYSTEM_OK);
     DakNativeAtomicWriteRequestV1 request = {0};
     request.path_bytes = 11U;
@@ -78,7 +81,10 @@ static void test_sandbox_read_and_write(const char *root) {
     memcpy(request.path, "created.txt", 12U);
     memcpy(request.data, "duck-native", 11U);
     uint64_t written = 0U;
-    assert(dak_native_system_program_execute(&adapter, &owner, "atomic-write", &request,
+    assert(dak_native_system_program_execute(&adapter, &owner, "atomic-write", 0U, &request,
+        sizeof(request), &written, sizeof(written), &out, &error) == DAK_SYSTEM_ACCESS_DENIED);
+    assert(dak_native_system_program_execute(&adapter, &owner, "atomic-write",
+        DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE, &request,
         sizeof(request), &written, sizeof(written), &out, &error) == DAK_SYSTEM_OK);
     assert(written == 12U);
     snprintf(path, sizeof(path), "%s/created.txt", root);
@@ -89,9 +95,9 @@ static void test_sandbox_read_and_write(const char *root) {
     close(fd);
     assert(memcmp(content, "duck-native", 11U) == 0);
     request.data[0] = 'X';
-    assert(dak_native_system_program_execute(&adapter, &owner, "atomic-write", &request,
+    assert(dak_native_system_program_execute(&adapter, &owner, "atomic-write", DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE, &request,
         sizeof(request), &written, sizeof(written), &out, &error) == DAK_SYSTEM_HOST_FAILURE);
-    assert(dak_native_system_program_execute(&adapter, &owner, "tmp-reaper", NULL, 0U,
+    assert(dak_native_system_program_execute(&adapter, &owner, "tmp-reaper", 0U, NULL, 0U,
         &written, sizeof(written), &out, &error) == DAK_SYSTEM_UNKNOWN_OPERATION);
     dak_native_system_adapter_destroy(&adapter);
 }

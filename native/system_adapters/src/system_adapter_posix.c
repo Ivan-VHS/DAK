@@ -260,8 +260,8 @@ static DakSystemStatus program_file_magic(DakNativeSystemAdapterV1 *a,
 }
 
 static DakSystemStatus program_atomic_write(DakNativeSystemAdapterV1 *a,
-    const DakNativePrincipalV1 *caller, const void *input, size_t input_size,
-    void *output, size_t cap, size_t *size) {
+    const DakNativePrincipalV1 *caller, uint64_t request_approved_effects,
+    const void *input, size_t input_size, void *output, size_t cap, size_t *size) {
     const DakNativeAtomicWriteRequestV1 *request = input;
     char temporary[DAK_NATIVE_SYSTEM_PATH_MAX];
     int fd = -1;
@@ -269,7 +269,9 @@ static DakSystemStatus program_atomic_write(DakNativeSystemAdapterV1 *a,
     uint64_t result;
     if (a == NULL || !principal_matches(a, caller)) return DAK_SYSTEM_ACCESS_DENIED;
     if ((a->host.granted_capabilities & DAK_SYSTEM_CAP_FS_WRITE) == 0U ||
-        (a->approved_effects & DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE) == 0U) return DAK_SYSTEM_ACCESS_DENIED;
+        (a->approved_effects & DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE) == 0U ||
+        (request_approved_effects & DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE) == 0U ||
+        (request_approved_effects & ~a->approved_effects) != 0U) return DAK_SYSTEM_ACCESS_DENIED;
     if (request == NULL || input_size != sizeof(*request) || output == NULL || cap < sizeof(result) ||
         request->data_bytes == 0U ||
         request->data_bytes > a->maximum_create_bytes || request->data_bytes > DAK_NATIVE_SYSTEM_MAX_WRITE ||
@@ -314,16 +316,18 @@ int dak_native_system_program_supported(const char *id) {
 }
 
 DakSystemStatus dak_native_system_program_execute(DakNativeSystemAdapterV1 *a,
-    const DakNativePrincipalV1 *caller, const char *id, const void *input, size_t input_size,
-    void *output, size_t cap, size_t *size, DakSystemError *error) {
+    const DakNativePrincipalV1 *caller, const char *id, uint64_t request_approved_effects,
+    const void *input, size_t input_size, void *output, size_t cap, size_t *size,
+    DakSystemError *error) {
     DakSystemStatus status;
     if (size != NULL) *size = 0U;
     if (a == NULL || !a->initialized || caller == NULL || id == NULL || size == NULL) return DAK_SYSTEM_INVALID_ARGUMENT;
     if (!principal_matches(a, caller)) return DAK_SYSTEM_ACCESS_DENIED;
+    if ((request_approved_effects & ~a->approved_effects) != 0U) return DAK_SYSTEM_ACCESS_DENIED;
     if (strcmp(id, "sysinfo-snapshot") == 0 && input_size == 0U) status = program_sysinfo(a, caller, output, cap, size, error);
     else if (strcmp(id, "clock-jitter") == 0) status = program_jitter(a, caller, input, input_size, output, cap, size, error);
     else if (strcmp(id, "file-magic-db") == 0) status = program_file_magic(a, caller, input, input_size, output, cap, size);
-    else if (strcmp(id, "atomic-write") == 0) status = program_atomic_write(a, caller, input, input_size, output, cap, size);
+    else if (strcmp(id, "atomic-write") == 0) status = program_atomic_write(a, caller, request_approved_effects, input, input_size, output, cap, size);
     else { set_error(error, DAK_SYSTEM_UNKNOWN_OPERATION, DAK_SYSTEM_OP_INVALID, "program has no native adapter"); return DAK_SYSTEM_UNKNOWN_OPERATION; }
     if (status != DAK_SYSTEM_OK) set_error(error, status, DAK_SYSTEM_OP_INVALID, "native program request failed");
     else set_error(error, DAK_SYSTEM_OK, DAK_SYSTEM_OP_INVALID, "ok");
