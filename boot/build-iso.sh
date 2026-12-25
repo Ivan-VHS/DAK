@@ -95,6 +95,7 @@ LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 LIMINE_UEFI_CD="$(find_one limine-uefi-cd.bin)"
+LIMINE_BOOTX64="$(find_one BOOTX64.EFI)"
 
 KERNEL_C_FLAGS=(
     -std=c11 -O2 -Wall -Wextra -Werror
@@ -188,6 +189,7 @@ fi
 cp "$LIMINE_BIOS_SYS" "$iso_root/boot/limine-bios.sys"
 cp "$LIMINE_BIOS_CD" "$iso_root/boot/limine-bios-cd.bin"
 cp "$LIMINE_UEFI_CD" "$iso_root/boot/limine-uefi-cd.bin"
+install -m 0644 "$LIMINE_BOOTX64" "$iso_root/EFI/BOOT/BOOTX64.EFI"
 curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
