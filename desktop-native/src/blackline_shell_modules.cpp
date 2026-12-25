@@ -244,10 +244,10 @@ QWidget *BlacklineShellWindow::buildControlPage()
     auto *hardware = makeAction(QStringLiteral("OPEN HARDWARE MONITOR"), native);
     auto *audio = makeAction(QStringLiteral("OPEN AUDIO ROUTING"), native);
     connect(hardware, &QPushButton::clicked, this, [this] {
-        NativeApps::open(QStringLiteral("hardware-monitor"), QStringLiteral("hardware-monitor"), QStringLiteral("GPU / NPU Monitor"), this);
+        NativeApps::open(QStringLiteral("hardware-monitor"), QStringLiteral("hardware-monitor"), QStringLiteral("GPU / NPU Monitor"), catalog_.rootPath(), this);
     });
     connect(audio, &QPushButton::clicked, this, [this] {
-        NativeApps::open(QStringLiteral("audio-routing"), QStringLiteral("audio-routing"), QStringLiteral("Audio Routing"), this);
+        NativeApps::open(QStringLiteral("audio-routing"), QStringLiteral("audio-routing"), QStringLiteral("Audio Routing"), catalog_.rootPath(), this);
     });
     nativeLayout->addWidget(hardware);
     nativeLayout->addWidget(audio);
