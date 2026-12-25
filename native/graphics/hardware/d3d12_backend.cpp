@@ -128,6 +128,13 @@ bool find_pci_location(
     return true;
 }
 
+bool adapter_supports_d3d12(IDXGIAdapter1 *adapter)
+{
+    return adapter != nullptr &&
+        SUCCEEDED(D3D12CreateDevice(adapter, D3D_FEATURE_LEVEL_11_0,
+                                    __uuidof(ID3D12Device), nullptr));
+}
+
 bool enumerate_adapters(
     std::vector<ComPtr<IDXGIAdapter1>> *adapters,
     ComPtr<IDXGIFactory6> *factory)
@@ -278,19 +285,13 @@ extern "C" DakHwStatus dak_hw_d3d12_enumerate(
 
     size_t written = 0U;
     for (size_t i = 0U; i < adapters.size(); ++i) {
-        DXGI_ADAPTER_DESC1 local_description{};
-        if (FAILED(adapters[i]->GetDesc1(&local_description))) continue;
-        if ((local_description.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) == 0U &&
-            FAILED(D3D12CreateDevice(adapters[i].Get(), D3D_FEATURE_LEVEL_11_0,
-                                     __uuidof(ID3D12Device), nullptr))) {
-            continue;
-        }
+        if (!adapter_supports_d3d12(adapters[i].Get())) continue;
         if (devices != nullptr) {
             if (written >= capacity) {
                 *count = written + 1U;
                 return DAK_HW_CAPACITY;
             }
-            fill_adapter_info(adapters[i].Get(), static_cast<uint32_t>(i), &devices[written]);
+            fill_adapter_info(adapters[i].Get(), static_cast<uint32_t>(written), &devices[written]);
         }
         ++written;
     }
@@ -306,12 +307,22 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
 
     std::vector<ComPtr<IDXGIAdapter1>> adapters;
     ComPtr<IDXGIFactory6> factory;
-    if (!enumerate_adapters(&adapters, &factory) || device_index >= adapters.size()) {
-        return DAK_HW_NO_DEVICE;
+    if (!enumerate_adapters(&adapters, &factory)) return DAK_HW_DRIVER_ERROR;
+
+    ComPtr<IDXGIAdapter1> selected_adapter;
+    uint32_t supported_index = 0U;
+    for (const ComPtr<IDXGIAdapter1> &candidate : adapters) {
+        if (!adapter_supports_d3d12(candidate.Get())) continue;
+        if (supported_index == device_index) {
+            selected_adapter = candidate;
+            break;
+        }
+        ++supported_index;
     }
+    if (selected_adapter == nullptr) return DAK_HW_NO_DEVICE;
 
     DXGI_ADAPTER_DESC1 adapter_description{};
-    if (FAILED(adapters[device_index]->GetDesc1(&adapter_description))) {
+    if (FAILED(selected_adapter->GetDesc1(&adapter_description))) {
         return DAK_HW_DRIVER_ERROR;
     }
     if ((adapter_description.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0U &&
@@ -320,7 +331,7 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     }
 
     ComPtr<ID3D12Device> device;
-    if (FAILED(D3D12CreateDevice(adapters[device_index].Get(),
+    if (FAILED(D3D12CreateDevice(selected_adapter.Get(),
             D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(device.GetAddressOf())))) {
         return DAK_HW_UNSUPPORTED;
     }
@@ -350,8 +361,16 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
 
     ComPtr<ID3DBlob> shader;
     ComPtr<ID3DBlob> errors;
+#ifdef DAK_D3D12_INSTALL_SHADER_PATH
+    const wchar_t *shader_path = DAK_D3D12_MATMUL_SHADER_PATH;
+    if (GetFileAttributesW(shader_path) == INVALID_FILE_ATTRIBUTES) {
+        shader_path = DAK_D3D12_INSTALL_SHADER_PATH;
+    }
+#else
+    const wchar_t *shader_path = DAK_D3D12_MATMUL_SHADER_PATH;
+#endif
     const HRESULT compile_status = D3DCompileFromFile(
-        DAK_D3D12_MATMUL_SHADER_PATH, nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
+        shader_path, nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
         "main", "cs_5_0", D3DCOMPILE_ENABLE_STRICTNESS, 0U,
         shader.GetAddressOf(), errors.GetAddressOf());
     if (FAILED(compile_status) || shader == nullptr) return DAK_HW_DRIVER_ERROR;
