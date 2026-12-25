@@ -241,7 +241,7 @@ protected:
             if (key == Qt::Key_S) save_current_replay();
             else if (key == Qt::Key_E) open_replay_theater(FrontendScreen::Results);
             else if (key == Qt::Key_Return || key == Qt::Key_Enter) continue_after_result();
-            else if (key == Qt::Key_Escape) { timer_.stop(); screen_ = FrontendScreen::MainMenu; }
+            else if (key == Qt::Key_Escape) { timer_.stop(); tactical_mode_ = false; tactical_director_ready_ = false; screen_ = FrontendScreen::MainMenu; }
             break;
         }
         update();
@@ -498,6 +498,8 @@ private:
             timer_.stop();
             paused_ = false;
             selecting_ = true;
+            tactical_mode_ = false;
+            tactical_director_ready_ = false;
             screen_ = FrontendScreen::MainMenu;
             break;
         }
@@ -511,6 +513,19 @@ private:
                 show_notice(QStringLiteral("Could not advance round: %1")
                     .arg(QString::fromLatin1(potreby_status_name(status))));
                 return;
+            }
+            if (tactical_mode_) {
+                const PotrebyTacticalStatus tactical_status = potreby_tactical_director_init(
+                    &tactical_director_, &match_, tactical_plans_.data(),
+                    UINT64_C(0x544143544943414C) + match_.round_index + world_serial_);
+                if (tactical_status != POTREBY_TACTICAL_OK) {
+                    error_ = QString::fromLatin1(potreby_tactical_status_name(tactical_status));
+                    return;
+                }
+                tactical_director_ready_ = true;
+                for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
+                    input_sequences_[index] = match_.fighters[index].last_input_sequence + 1U;
+                }
             }
             if (replay_recording_) {
                 const PotrebyReplayStatus replay_status =
@@ -1970,6 +1985,30 @@ private:
         }
 
         for (uint32_t step = 0U; step < clock_report.clock.steps; ++step) {
+            if (tactical_mode_) {
+                if (!tactical_director_ready_) {
+                    error_ = QStringLiteral("Tactical director is not initialized.");
+                    timer_.stop();
+                    update();
+                    return;
+                }
+                const PotrebyTacticalStatus tactical_status =
+                    potreby_tactical_director_step(&tactical_director_, &match_);
+                if (tactical_status != POTREBY_TACTICAL_OK) {
+                    error_ = QString::fromLatin1(potreby_tactical_status_name(tactical_status));
+                    timer_.stop();
+                    update();
+                    return;
+                }
+                if (tactical_director_.last_step_submitted != 0U) {
+                    for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
+                        const uint64_t sequence = tactical_director_.last_input_sequence[index];
+                        input_sequences_[index] = sequence + 1U;
+                        record_replay_input(index, sequence,
+                            tactical_director_.last_input_buttons[index]);
+                    }
+                }
+            } else {
             uint16_t player_one_buttons = 0U;
             if (pressed_keys_.contains(Qt::Key_Space)) {
                 if (space_hold_ticks_ == 0U) {
@@ -2018,6 +2057,8 @@ private:
                 record_replay_input(1U, player_two_sequence, player_two_buttons);
             }
 
+            }
+
             const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
                 match_.fighters[0].state, match_.fighters[1].state
             };
@@ -2055,6 +2096,10 @@ private:
 
     void toggle_cpu_opponent()
     {
+        if (tactical_mode_) {
+            show_notice(QStringLiteral("The opponent type is locked for this tactical-cell match."));
+            return;
+        }
         cpu_opponent_ = !cpu_opponent_;
         input_sequences_[1] = match_.fighters[1].last_input_sequence + 1U;
         if (cpu_opponent_) {
@@ -2084,15 +2129,34 @@ private:
             update();
             return;
         }
+        const uint64_t match_seed = UINT64_C(0x5054524542594859) + world_serial_ + 1U;
+        tactical_director_ready_ = false;
         const PotrebyStatus match_status = potreby_match_init_seeded(
             &match_, player_one->id, player_two->id, static_cast<uint16_t>(stage_width_px),
-            round_duration_seconds_,
-            UINT64_C(0x5054524542594859) + world_serial_ + 1U);
+            round_duration_seconds_, match_seed);
         if (match_status != POTREBY_OK) {
             error_ = QString::fromLatin1(potreby_status_name(match_status));
             timer_.stop();
             update();
             return;
+        }
+        if (tactical_mode_) {
+            if (cpu_opponent_) {
+                uint64_t plan_state = match_seed ^ UINT64_C(0x435055504C414E31);
+                for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
+                    plan_state = plan_state * UINT64_C(6364136223846793005) + UINT64_C(1442695040888963407);
+                    tactical_plans_[1].actions[index] = static_cast<uint8_t>((plan_state >> 32U) % 3U);
+                }
+            }
+            const PotrebyTacticalStatus tactical_status = potreby_tactical_director_init(
+                &tactical_director_, &match_, tactical_plans_.data(), match_seed);
+            if (tactical_status != POTREBY_TACTICAL_OK) {
+                error_ = QString::fromLatin1(potreby_tactical_status_name(tactical_status));
+                timer_.stop();
+                update();
+                return;
+            }
+            tactical_director_ready_ = true;
         }
 
         const PotrebyHyrEngineStatus engine_status =
@@ -2130,6 +2194,8 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
+    PotrebyTacticalDirector tactical_director_{};
+    std::array<PotrebyTacticalPlan, POTREBY_FIGHTER_COUNT> tactical_plans_{};
     PotrebyReplay replay_{};
     PotrebyReplayPlayback replay_playback_{};
     std::vector<PotrebyReplayEvent> replay_event_storage_;
@@ -2140,6 +2206,8 @@ private:
     FrontendScreen settings_return_screen_ = FrontendScreen::MainMenu;
     FrontendScreen replay_return_screen_ = FrontendScreen::MainMenu;
     uint8_t selection_player_ = 0U;
+    uint8_t tactical_plan_player_ = 0U;
+    int tactical_cell_index_ = 0;
     int menu_index_ = 0;
     int pause_menu_index_ = 0;
     int settings_category_ = 0;
@@ -2159,6 +2227,8 @@ private:
     bool full_screen_ = false;
     bool high_contrast_ = false;
     bool replay_recording_ = false;
+    bool tactical_mode_ = false;
+    bool tactical_director_ready_ = false;
     bool replay_loaded_ = false;
     bool replay_playing_ = false;
     uint32_t space_hold_ticks_ = 0U;
