@@ -76,8 +76,8 @@ def validate(root: Path) -> dict:
         if tool["source_function"] not in discovered[relative_path]:
             fail(f"{tool['id']}: source function not found in {relative_path}")
         function_pattern = (
-            r"fn\\s+" + re.escape(tool["source_function"]) +
-            r"\\s*\\([^)]*\\)\\s*->\\s*result_usize\\s*effects\\(([^)]*)\\)\\s*\\{(.*?)\\}"
+            r"fn\s+" + re.escape(tool["source_function"]) +
+            r"\s*\([^)]*\)\s*->\s*result_usize\s*effects\(([^)]*)\)\s*\{(.*?)\}"
         )
         match = re.search(function_pattern, source_contents[relative_path], re.DOTALL)
         if match is None:
