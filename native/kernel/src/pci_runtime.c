@@ -128,6 +128,7 @@ static int publish_one(
         if (source->prefetchable != 0u) raw |= 8u;
         record.pci_bars[bar] = raw;
         record.pci_bar_bases[bar] = source->base;
+        record.pci_bar_sizes[bar] = source->size;
         record.pci_bar_types[bar] = (uint8_t)source->type;
         record.pci_bar_prefetchable[bar] = source->prefetchable;
         record.pci_bar_assigned[bar] = source->assigned;
@@ -164,6 +165,14 @@ duck_native_pci_status duck_native_pci_runtime_init(
         return DUCK_NATIVE_PCI_ENUMERATION_FAILED;
     } else {
         runtime->scan_complete = 1u;
+    }
+
+    if (config_ops->write32 != NULL) {
+        if (dak_pci_size_bars(config_ops, runtime->functions,
+                              runtime->function_count) != DAK_PCI_OK) {
+            return DUCK_NATIVE_PCI_ENUMERATION_FAILED;
+        }
+        runtime->bar_sizing_complete = 1u;
     }
 
     if (dak_pci_bind_all(

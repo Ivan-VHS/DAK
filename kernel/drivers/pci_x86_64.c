@@ -53,6 +53,55 @@ static int x86_64_read32(
     return 1;
 }
 
+static int x86_64_write32(
+    void *context,
+    uint8_t bus,
+    uint8_t device,
+    uint8_t function,
+    uint16_t offset,
+    uint32_t value
+) {
+    uint32_t address;
+    (void)context;
+    if (device >= 32u || function >= 8u ||
+        offset > 0xfcu || (offset & 3u) != 0u) return 0;
+    address = config_address(bus, device, function, offset);
+    __asm__ volatile ("outl %0, %1" : : "a"(address), "Nd"((uint16_t)PCI_CONFIG_ADDRESS));
+    __asm__ volatile ("outl %0, %1" : : "a"(value), "Nd"((uint16_t)PCI_CONFIG_DATA));
+    return 1;
+}
+
+static int x86_64_ecam_write32(
+    void *opaque,
+    uint8_t bus,
+    uint8_t device,
+    uint8_t function,
+    uint16_t offset,
+    uint32_t value
+) {
+    dak_pci_x86_ecam_context *context = (dak_pci_x86_ecam_context *)opaque;
+    if (context == NULL || device >= 32u || function >= 8u ||
+        offset > 0xffcu || (offset & 3u) != 0u) return 0;
+
+    for (size_t index = 0u; index < context->allocation_count; ++index) {
+        const dak_pci_ecam_allocation *allocation = &context->allocations[index];
+        if (allocation->segment != 0u ||
+            bus < allocation->start_bus || bus > allocation->end_bus) continue;
+        if (map_ecam_bus(context, index, bus)) {
+            const uint64_t address = context->current_virtual_base +
+                ((uint64_t)device << 15u) +
+                ((uint64_t)function << 12u) + (uint64_t)offset;
+            *(volatile uint32_t *)(uintptr_t)address = value;
+            return 1;
+        }
+        break;
+    }
+
+    unmap_current_bus(context);
+    if (offset > 0xfcu) return 0;
+    return x86_64_write32(NULL, bus, device, function, offset, value);
+}
+
 static void unmap_current_bus(dak_pci_x86_ecam_context *context) {
     if (context == NULL || context->page_tables == NULL ||
         context->current_bus < 0) return;
@@ -247,6 +296,7 @@ void dak_pci_x86_64_config_ops(dak_pci_config_ops *ops) {
     ops->read32 = x86_64_read32;
     ops->config_space_size = DAK_PCI_CONFIG_SPACE_SIZE;
     ops->reserved = 0u;
+    ops->write32 = x86_64_write32;
 }
 
 void dak_pci_x86_64_config_ops_with_ecam(
@@ -286,4 +336,5 @@ void dak_pci_x86_64_config_ops_with_ecam(
     ops->read32 = x86_64_ecam_read32;
     ops->config_space_size = DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE;
     ops->reserved = 0u;
+    ops->write32 = x86_64_ecam_write32;
 }

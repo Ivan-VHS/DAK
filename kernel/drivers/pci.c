@@ -117,6 +117,185 @@ static int read_bars(
     return 1;
 }
 
+
+static int write_config(
+    const dak_pci_config_ops *ops,
+    uint8_t bus,
+    uint8_t device,
+    uint8_t function,
+    uint16_t offset,
+    uint32_t value
+) {
+    uint16_t config_size;
+    if (ops == NULL || ops->write32 == NULL ||
+        device >= 32u || function >= 8u || (offset & 3u) != 0u) return 0;
+    config_size = ops->config_space_size == 0u
+        ? (uint16_t)DAK_PCI_CONFIG_SPACE_SIZE : ops->config_space_size;
+    if (config_size < sizeof(uint32_t) ||
+        offset > (uint16_t)(config_size - sizeof(uint32_t))) return 0;
+    return ops->write32(ops->context, bus, device, function, offset, value) != 0;
+}
+
+static int power_of_two_u64(uint64_t value)
+{
+    return value != 0u && (value & (value - 1u)) == 0u;
+}
+
+static int size_one_bar(
+    const dak_pci_config_ops *ops,
+    dak_pci_function *function,
+    uint8_t index
+) {
+    dak_pci_bar *bar = &function->bars[index];
+    const uint16_t offset = (uint16_t)(PCI_BASE_ADDRESS_0 + (uint16_t)index * 4u);
+    uint32_t original_low = 0u;
+    uint32_t original_high = 0u;
+    uint32_t mask_low = 0u;
+    uint32_t mask_high = 0u;
+    int is_64 = bar->type == DAK_PCI_BAR_MEMORY64;
+    int low_touched = 0;
+    int high_touched = 0;
+    int ok = 1;
+    uint64_t mask;
+    uint64_t size;
+
+    bar->size = 0u;
+    bar->sizing_valid = 0u;
+    if (bar->type == DAK_PCI_BAR_NONE) return 1;
+    if (bar->type != DAK_PCI_BAR_IO &&
+        bar->type != DAK_PCI_BAR_MEMORY32 &&
+        bar->type != DAK_PCI_BAR_MEMORY64) return 1;
+
+    if (!read_config(ops, function->bus, function->device_number,
+                     function->function, offset, &original_low)) return 0;
+    if (is_64 &&
+        (index + 1u >= function->bar_count ||
+         !read_config(ops, function->bus, function->device_number,
+                      function->function, (uint16_t)(offset + 4u),
+                      &original_high))) return 0;
+
+    if (!write_config(ops, function->bus, function->device_number,
+                      function->function, offset, UINT32_MAX)) return 0;
+    low_touched = 1;
+    if (is_64) {
+        if (!write_config(ops, function->bus, function->device_number,
+                          function->function, (uint16_t)(offset + 4u),
+                          UINT32_MAX)) {
+            ok = 0;
+            goto restore;
+        }
+        high_touched = 1;
+    }
+    if (!read_config(ops, function->bus, function->device_number,
+                     function->function, offset, &mask_low)) {
+        ok = 0;
+        goto restore;
+    }
+    if (is_64 &&
+        !read_config(ops, function->bus, function->device_number,
+                     function->function, (uint16_t)(offset + 4u),
+                     &mask_high)) {
+        ok = 0;
+        goto restore;
+    }
+
+restore:
+    if (high_touched &&
+        !write_config(ops, function->bus, function->device_number,
+                      function->function, (uint16_t)(offset + 4u),
+                      original_high)) ok = 0;
+    if (low_touched &&
+        !write_config(ops, function->bus, function->device_number,
+                      function->function, offset, original_low)) ok = 0;
+    if (!ok) return 0;
+
+    if (bar->type == DAK_PCI_BAR_IO) {
+        mask = (uint64_t)(mask_low & UINT32_C(0xfffffffc));
+        size = (uint64_t)((uint32_t)(~(uint32_t)mask) + 1u);
+    } else if (is_64) {
+        mask = ((uint64_t)mask_high << 32u) |
+            (uint64_t)(mask_low & UINT32_C(0xfffffff0));
+        size = ~mask + 1u;
+    } else {
+        mask = (uint64_t)(mask_low & UINT32_C(0xfffffff0));
+        size = (uint64_t)((uint32_t)(~(uint32_t)mask) + 1u);
+    }
+
+    if (!power_of_two_u64(size) ||
+        size < (bar->type == DAK_PCI_BAR_IO ? 4u : 16u) ||
+        (bar->assigned != 0u && bar->base > UINT64_MAX - size)) return 1;
+
+    bar->size = size;
+    bar->sizing_valid = 1u;
+    return 1;
+}
+
+dak_pci_status dak_pci_size_bars(
+    const dak_pci_config_ops *ops,
+    dak_pci_function *functions,
+    size_t count
+) {
+    if (ops == NULL || ops->read32 == NULL || ops->write32 == NULL ||
+        (count != 0u && functions == NULL)) return DAK_PCI_INVALID_ARGUMENT;
+
+    for (size_t i = 0u; i < count; ++i) {
+        dak_pci_function *function = &functions[i];
+        uint32_t original_command = 0u;
+        int command_disabled = 0;
+        int bars_ok = 1;
+
+        if (!read_config(ops, function->bus, function->device_number,
+                         function->function, 0x04u, &original_command)) {
+            return DAK_PCI_CONFIG_ERROR;
+        }
+        /* Status is W1C: write zero to its upper half while updating Command. */
+        if (!write_config(ops, function->bus, function->device_number,
+                          function->function, 0x04u,
+                          (original_command & UINT32_C(0x0000ffff)) & ~UINT32_C(0x0007))) {
+            return DAK_PCI_CONFIG_ERROR;
+        }
+        command_disabled = 1;
+
+        for (uint8_t bar = 0u; bar < function->bar_count; ++bar) {
+            dak_pci_bar *resource = &function->bars[bar];
+            if (resource->type == DAK_PCI_BAR_NONE) continue;
+            if (!size_one_bar(ops, function, bar)) {
+                bars_ok = 0;
+                break;
+            }
+            if (resource->consumes_next != 0u) ++bar;
+        }
+
+        if (command_disabled &&
+            !write_config(ops, function->bus, function->device_number,
+                          function->function, 0x04u,
+                          original_command & UINT32_C(0x0000ffff))) {
+            return DAK_PCI_CONFIG_ERROR;
+        }
+        if (!bars_ok) return DAK_PCI_CONFIG_ERROR;
+
+        function->device.resource_count = 0u;
+        for (uint8_t bar = 0u; bar < function->bar_count; ++bar) {
+            const dak_pci_bar *resource = &function->bars[bar];
+            dak_device_resource *out;
+            if (resource->assigned == 0u || resource->sizing_valid == 0u) {
+                if (resource->consumes_next != 0u) ++bar;
+                continue;
+            }
+            if (function->device.resource_count >= DAK_DEVICE_MAX_RESOURCES)
+                return DAK_PCI_CAPACITY;
+            out = &function->device.resources[function->device.resource_count++];
+            out->start = resource->base;
+            out->length = resource->size;
+            out->type = resource->type == DAK_PCI_BAR_IO
+                ? DAK_RESOURCE_IOPORT : DAK_RESOURCE_MMIO;
+            out->flags = resource->prefetchable != 0u ? 1u : 0u;
+            if (resource->consumes_next != 0u) ++bar;
+        }
+    }
+    return DAK_PCI_OK;
+}
+
 static int discover_pcie_extended_capabilities(
     const dak_pci_config_ops *ops,
     dak_pci_function *function

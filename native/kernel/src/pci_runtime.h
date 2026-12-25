@@ -24,6 +24,7 @@ typedef struct duck_native_pci_runtime {
     dak_pci_binding_summary binding;
     size_t function_count;
     uint32_t scan_complete;
+    uint32_t bar_sizing_complete;
     uint32_t truncated;
 } duck_native_pci_runtime;
 
