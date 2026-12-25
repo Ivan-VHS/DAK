@@ -120,6 +120,7 @@ def main() -> int:
         baseline = partition_snapshot(target)
         extent = max(target.free_extents, key=lambda item: item.sectors)
         backup_dir = str(BACKUP_MOUNT / "transactions")
+        Path(backup_dir).mkdir(parents=True, exist_ok=True)
         plan = installer.build_plan(
             target.stable_id, extent.extent_id, backup_dir, image
         )
@@ -156,8 +157,7 @@ def main() -> int:
         current = installer._disk(target.stable_id)
         if len(current.partitions) != len(baseline) + 1:
             raise RuntimeError("the install did not add exactly one partition")
-        if partition_snapshot(current)[:-1] == []:
-            raise RuntimeError("existing partition inventory disappeared")
+        after_install = partition_snapshot(current)
         for previous in baseline:
             if previous not in partition_snapshot(current):
                 raise RuntimeError(f"existing partition changed: {previous}")
