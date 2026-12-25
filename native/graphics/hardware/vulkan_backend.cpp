@@ -399,6 +399,9 @@ bool initialize_device(VulkanContext *context, uint32_t index)
     if (has_device_extension(context->physical, VK_EXT_PCI_BUS_INFO_EXTENSION_NAME)) {
         extensions.push_back(VK_EXT_PCI_BUS_INFO_EXTENSION_NAME);
     }
+    if (has_device_extension(context->physical, VK_EXT_MEMORY_BUDGET_EXTENSION_NAME)) {
+        extensions.push_back(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);
+    }
     VkDeviceCreateInfo device_info{};
     device_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
     device_info.queueCreateInfoCount = 1U;
@@ -717,6 +720,10 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
         destroy_buffer(&context, &upload_right);
         destroy_buffer(&context, &readback_output);
         return DAK_HW_DRIVER_ERROR;
+    }
+    if (timestamps_available) {
+        vkCmdResetQueryPool(context.command_buffer, context.query_pool,
+                            0U, request->measured_iterations * 2U);
     }
 
     VkBufferCopy left_copy{ 0U, 0U, left_bytes };
