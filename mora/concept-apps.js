@@ -652,6 +652,30 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       const list = Array.isArray(entries) ? entries.slice(0, MAX_ROWS - 1) : [];
       list.unshift({ id: Date.now().toString(36), title, body, createdAt: new Date().toISOString() });
       if (writeState(appId, list)) { form.reset(); renderNoteEntries(target, appId); notify("Запись сохранена локально."); }
+      return;
+    }
+    if (form.matches("[data-workspace-form]")) {
+      const name = String(new FormData(form).get("name") || "").trim();
+      if (!name) return;
+      const state = readWorkspaceState();
+      if (state.workspaces.length >= 20) {
+        notify("Достигнут предел в 20 рабочих пространств.");
+        return;
+      }
+      if (state.workspaces.some((space) => space.name.toLocaleLowerCase("ru-RU") === name.toLocaleLowerCase("ru-RU"))) {
+        notify("Пространство с таким названием уже существует.");
+        return;
+      }
+      const id = "ws-" + Date.now().toString(36);
+      state.workspaces.push({ id, name: name.slice(0, 48), createdAt: new Date().toISOString() });
+      state.activeId = id;
+      if (writeState("mora-workspaces", state)) {
+        form.reset();
+        renderWorkspaces(target);
+        notify("Рабочее пространство создано.");
+      } else {
+        notify("Не удалось сохранить рабочее пространство.");
+      }
     }
   };
 
@@ -661,6 +685,33 @@ export function mountConceptAppPanel(appId, target, options = {}) {
     if (button.dataset.action === "clear-files") {
       selectedFiles = [];
       renderFileList(target, [], "");
+    } else if (button.dataset.action === "refresh-host") {
+      renderHostMetrics(target);
+    } else if (button.dataset.action === "export-cloud") {
+      downloadBlob(JSON.stringify(createSnapshot(), null, 2),
+        "duck-suite-backup-" + localDate() + ".json", "application/json;charset=utf-8");
+      const status = $("[data-cloud-status]", target);
+      if (status) status.textContent = "Локальная резервная копия подготовлена к сохранению.";
+    } else if (button.dataset.selectWorkspace) {
+      const state = readWorkspaceState();
+      if (state.workspaces.some((space) => space.id === button.dataset.selectWorkspace)) {
+        state.activeId = button.dataset.selectWorkspace;
+        if (writeState("mora-workspaces", state)) {
+          renderWorkspaces(target);
+          notify("Активное рабочее пространство изменено.");
+        }
+      }
+    } else if (button.dataset.removeWorkspace) {
+      const state = readWorkspaceState();
+      if (state.workspaces.length <= 1) return;
+      state.workspaces = state.workspaces.filter((space) => space.id !== button.dataset.removeWorkspace);
+      if (!state.workspaces.some((space) => space.id === state.activeId)) {
+        state.activeId = state.workspaces[0].id;
+      }
+      if (writeState("mora-workspaces", state)) {
+        renderWorkspaces(target);
+        notify("Рабочее пространство удалено.");
+      }
     } else if (button.dataset.action === "save-doc") {
       const doc = { title: $("[data-doc-title]", target).value.trim() || "Без названия", body: $("[data-doc-body]", target).value, updatedAt: new Date().toISOString() };
       const status = $("[data-doc-status]", target);
@@ -762,6 +813,57 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       state[event.target.dataset.shareCheck] = event.target.checked;
       writeState("seu-beu", state);
       renderShareChecklist(target);
+    } else if (event.target.matches("[data-vhs-files]")) {
+      const grid = $("[data-vhs-grid]", target);
+      grid.replaceChildren();
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
+      objectUrls.clear();
+      const files = Array.from(event.target.files || [])
+        .filter((file) => (file.type.startsWith("image/") || file.type.startsWith("video/")) &&
+          file.size <= 100 * 1024 * 1024)
+        .slice(0, 40);
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        objectUrls.add(url);
+        const figure = document.createElement("figure");
+        let media;
+        if (file.type.startsWith("video/")) {
+          media = document.createElement("video");
+          media.muted = true;
+          media.defaultMuted = true;
+          media.volume = 0;
+          media.playsInline = true;
+          media.preload = "metadata";
+          media.controls = false;
+        } else {
+          media = document.createElement("img");
+          media.alt = file.name;
+        }
+        media.src = url;
+        const caption = document.createElement("figcaption");
+        caption.textContent = file.name + " · " + fileSize(file.size) +
+          (file.type.startsWith("video/") ? " · muted preview" : "");
+        figure.append(media, caption);
+        grid.append(figure);
+      }
+    } else if (event.target.matches("[data-cloud-import]")) {
+      const file = event.target.files && event.target.files[0];
+      const status = $("[data-cloud-status]", target);
+      if (!file || !status) return;
+      if (file.size > MAX_BACKUP_BYTES) {
+        status.textContent = "Файл превышает лимит резервной копии (1 МиБ).";
+        event.target.value = "";
+        return;
+      }
+      try {
+        const parsed = JSON.parse(await file.text());
+        const result = applyWorkspaceSnapshot(parsed);
+        status.textContent = result.message;
+        if (result.ok) notify(result.message);
+      } catch {
+        status.textContent = "Не удалось прочитать JSON. Данные профиля не изменены.";
+      }
+      event.target.value = "";
     } else if (event.target.matches("[data-kavun-files]")) {
       const grid = $("[data-kavun-grid]", target);
       grid.replaceChildren();
