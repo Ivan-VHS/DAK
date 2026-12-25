@@ -29,7 +29,7 @@ RED = "#B83A37"
 
 
 class DuckInstallerApp:
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, *, auto_inventory: bool = True):
         self.root = root
         self.root.title("Duck OS Installer")
         self.root.geometry("1080x760")
@@ -42,7 +42,10 @@ class DuckInstallerApp:
         self.extent_by_label: dict[str, dict] = {}
         self._style()
         self._build()
-        self.refresh_inventory()
+        if auto_inventory:
+            self.refresh_inventory()
+        else:
+            self._set_review("Duck Installer graphical session initialized successfully.")
 
     def _style(self) -> None:
         style = ttk.Style()
@@ -424,12 +427,19 @@ class DuckInstallerApp:
         self.install_button.configure(state="disabled")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    parser = argparse.ArgumentParser(description="Duck OS graphical installer")
+    parser.add_argument("--smoke-test", action="store_true",
+                        help="open and close the GUI without scanning or modifying storage")
+    args = parser.parse_args(argv)
     if os.geteuid() != 0:
         print("Duck Installer must be started through the authenticated desktop launcher.", file=sys.stderr)
         return 1
     root = tk.Tk()
-    DuckInstallerApp(root)
+    DuckInstallerApp(root, auto_inventory=not args.smoke_test)
+    if args.smoke_test:
+        root.after(1200, root.destroy)
     root.mainloop()
     return 0
 
