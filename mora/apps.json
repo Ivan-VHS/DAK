@@ -241,6 +241,54 @@
       "maturity": "three_reaper_programs_with_native_evidence",
       "data_policy": "local_catalog_and_source_evidence",
       "native_execution": "disabled_until_DABI64_dispatch_is_registered"
+    },
+    {
+      "id": "general-settings",
+      "name": "Общие настройки",
+      "category": "system",
+      "panel": "mora/app.js#general-settings",
+      "maturity": "mora_host_information_and_preferences",
+      "data_policy": "host-exposed-information; local-preferences-only"
+    },
+    {
+      "id": "accounts",
+      "name": "Пользовательские логины",
+      "category": "system",
+      "panel": "mora/app.js#accounts",
+      "maturity": "local_mora_profiles",
+      "data_policy": "local-profile-labels-only; no-os-credentials-or-privilege-changes"
+    },
+    {
+      "id": "rescue-scan",
+      "name": "Duck Rescue Scan",
+      "category": "system",
+      "panel": "mora/app.js#rescue-scan",
+      "maturity": "read_only_mora_manifest_and_profile_diagnostics",
+      "data_policy": "read-only-local-manifest-checks; no-kernel-or-disk-repair"
+    },
+    {
+      "id": "emergency",
+      "name": "Duck Emergency",
+      "category": "recovery",
+      "panel": "mora/app.js#emergency",
+      "maturity": "mora_profile_backup_and_safe-appearance-mode",
+      "data_policy": "user-approved-local-settings-backup; no-bootloader-or-partition-write"
+    },
+    {
+      "id": "live-wallpapers",
+      "name": "Динамические обои",
+      "category": "personalization",
+      "panel": "mora/app.js#live-wallpapers",
+      "maturity": "local_svg_wallpaper_picker",
+      "data_policy": "original-local-assets-only"
+    },
+    {
+      "id": "personalization",
+      "name": "Персонализация",
+      "category": "personalization",
+      "panel": "mora/app.js#personalization",
+      "maturity": "local_theme_scale_density_and_accessibility_preferences",
+      "data_policy": "local-shell-preferences-only"
     }
   ],
   "widgets": [

@@ -12,6 +12,7 @@ private:
     static void showNotes(const QString &appId, const QString &title, QWidget *parent);
     static void showLocalCollection(const QString &appId, const QString &title, QWidget *parent);
     static void showSettings(QWidget *parent);
+    static void showDuckSystemPanel(const QString &appId, const QString &appName, const QString &repositoryRoot, QWidget *parent);
     static void showFileManager(QWidget *parent);
     static void showFileInspector(QWidget *parent, bool hashFile);
     static void showExecutableInspector(QWidget *parent);

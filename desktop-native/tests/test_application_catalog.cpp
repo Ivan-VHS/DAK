@@ -42,6 +42,18 @@ int main(int argc, char *argv[])
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
     }
+    for (const QString &id : {QStringLiteral("general-settings"), QStringLiteral("accounts"),
+                              QStringLiteral("rescue-scan"), QStringLiteral("emergency"),
+                              QStringLiteral("live-wallpapers"), QStringLiteral("personalization")}) {
+        const ApplicationInfo *entry = catalog.find(id);
+        if (!entry || !entry->launchable || entry->nativeAction != QStringLiteral("duck-system-panel")) {
+            std::cerr << "Missing Duck system app native route: " << id.toStdString() << '\n';
+            return 12;
+        }
+    }
+    const ApplicationInfo *settingsApp = catalog.find(QStringLiteral("settings"));
+    if (!settingsApp || !settingsApp->launchable || settingsApp->nativeAction != QStringLiteral("settings")) return 13;
+
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
