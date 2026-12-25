@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -41,6 +42,14 @@ def validate(root: Path) -> dict:
     ids = [tool["id"] for tool in tools]
     if len(ids) != len(set(ids)):
         fail("duplicate tool id")
+    source_root = root / "_pytyliki_source"
+    revision = subprocess.run(
+        ["git", "-C", str(source_root), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    if revision != catalog["source"]["commit"]:
+        fail("checked-out Pytyliki revision does not match catalogue source.commit")
+
     expected_paths = {
         f"examples/function-first/duck_syskit/{module}.ptl": count
         for module, count in EXPECTED_MODULES.items()
@@ -50,11 +59,13 @@ def validate(root: Path) -> dict:
         fail("source module set or per-module function count changed")
 
     discovered: dict[str, set[str]] = {}
+    source_contents: dict[str, str] = {}
     for relative_path, expected_count in expected_paths.items():
         source_path = root / "_pytyliki_source" / relative_path
         if not source_path.is_file():
             fail(f"missing upstream Pytyliki source file: {relative_path}")
         source = source_path.read_text(encoding="utf-8")
+        source_contents[relative_path] = source
         functions = set(FUNCTION_RE.findall(source))
         if len(functions) != expected_count:
             fail(f"{relative_path}: expected {expected_count} functions, found {len(functions)}")
@@ -64,6 +75,21 @@ def validate(root: Path) -> dict:
         relative_path = tool["source_file"]
         if tool["source_function"] not in discovered[relative_path]:
             fail(f"{tool['id']}: source function not found in {relative_path}")
+        function_pattern = (
+            r"fn\\s+" + re.escape(tool["source_function"]) +
+            r"\\s*\\([^)]*\\)\\s*->\\s*result_usize\\s*effects\\(([^)]*)\\)\\s*\\{(.*?)\\}"
+        )
+        match = re.search(function_pattern, source_contents[relative_path], re.DOTALL)
+        if match is None:
+            fail(f"{tool['id']}: source function signature could not be inspected")
+        effects = {item.strip() for item in match.group(1).split(",")}
+        body = match.group(2)
+        if tool["declared_effect"] not in effects:
+            fail(f"{tool['id']}: declared effect is missing from Pytyliki source")
+        if f"return {tool['provider_intrinsic']}(" not in body:
+            fail(f"{tool['id']}: provider intrinsic differs from Pytyliki source")
+        if f'"{tool["id"]}"' not in body:
+            fail(f"{tool['id']}: provider tool id differs from Pytyliki source")
         if tool["destructive_effects"] or tool["capabilities_are_granted_by_source"]:
             fail(f"{tool['id']}: unsafe source authority declaration")
     print("duck-syskit-catalog:PASS tools=45 modules=3 functions_per_module=15")
