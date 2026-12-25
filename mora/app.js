@@ -1,5 +1,6 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
+import { CONCEPT_APP_IDS, mountConceptAppPanel } from "./concept-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -49,7 +50,17 @@ const appDefinitions = {
   "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" }
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  files: { name: "Файлы", subtitle: "Локальный файловый менеджер", color: DAK_ACCENT, glyph: "▤" },
+  terminal: { name: "Терминал", subtitle: "Безопасные команды Mora", color: DAK_ACCENT, glyph: ">_" },
+  git: { name: "Git", subtitle: "Репозитории и проекты", color: DAK_ACCENT, glyph: "⑂" },
+  projects: { name: "Проекты", subtitle: "Локальная доска проектов", color: DAK_ACCENT, glyph: "▣" },
+  documents: { name: "Документы", subtitle: "Локальный Markdown", color: DAK_ACCENT, glyph: "▤" },
+  trash: { name: "Корзина", subtitle: "Восстановление записей Mora", color: DAK_ACCENT, glyph: "⌫" },
+  disk: { name: "Диск", subtitle: "Квота браузерного хранилища", color: DAK_ACCENT, glyph: "▱" },
+  downloads: { name: "Загрузки", subtitle: "Экспорт рабочего пространства", color: DAK_ACCENT, glyph: "↓" },
+  duckbridge: { name: "DuckBridge", subtitle: "Инспектор PE / ELF", color: DAK_ACCENT, glyph: "⇄" },
+  "kaskad-studio": { name: "Kaskad Mat Studio", subtitle: "Математическое исследование и K3", color: DAK_ACCENT, glyph: "∑" }
 };
 
 const windowLayer = document.getElementById("window-layer");
@@ -856,8 +867,18 @@ function openApp(appId) {
   appWindow.style.zIndex = String(++nextZIndex);
   appWindow.innerHTML =
     '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
-    '<div class="window-body">' + panelMarkup(appId) + '</div>';
+    '<div class="window-body"></div>';
   windowLayer.appendChild(appWindow);
+  const windowBody = appWindow.querySelector(".window-body");
+  if (CONCEPT_APP_IDS.has(appId)) {
+    const disposeConceptPanel = mountConceptAppPanel(appId, windowBody, {
+      openApp,
+      notify: showToast
+    });
+    if (typeof disposeConceptPanel === "function") appWindow.__disposeConceptPanel = disposeConceptPanel;
+  } else {
+    windowBody.innerHTML = panelMarkup(appId);
+  }
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
@@ -874,6 +895,10 @@ function openApp(appId) {
 
 function closeWindow(appWindow) {
   if (!appWindow) return;
+  if (typeof appWindow.__disposeConceptPanel === "function") {
+    appWindow.__disposeConceptPanel();
+    delete appWindow.__disposeConceptPanel;
+  }
   appWindow.remove();
   updateActiveApp();
 }
