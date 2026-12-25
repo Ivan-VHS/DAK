@@ -135,6 +135,25 @@ duck_pci_probe_status duck_pci_probe_legacy_config(
                 record.state = DUCK_DEVICE_ENUMERATED;
                 record.removable = 0u;
                 record.critical = class_code == 0x06u ? 1u : 0u;
+                record.pci_vendor_id = vendor;
+                record.pci_device_id = product;
+                record.pci_class_code = class_code;
+                record.pci_subclass = subclass;
+                record.pci_programming_interface = (uint8_t)(class_register >> 8u);
+                record.pci_header_type = (uint8_t)(fn_header >> 16u);
+                {
+                    const uint32_t interrupt = config_read(bus, device, function, 0x3cu);
+                    record.pci_interrupt_line = (uint8_t)interrupt;
+                    record.pci_interrupt_pin = (uint8_t)(interrupt >> 8u);
+                    const uint8_t bar_count =
+                        (record.pci_header_type & 0x7fu) == 0u ? 6u :
+                        (record.pci_header_type & 0x7fu) == 1u ? 2u : 0u;
+                    for (uint8_t bar = 0u; bar < bar_count; ++bar) {
+                        record.pci_bars[bar] = config_read(
+                            bus, device, function, (uint8_t)(0x10u + bar * 4u)
+                        );
+                    }
+                }
 
                 if (duck_device_registry_add(registry, &record,
                                              registry->revision) != DUCK_DEVICE_OK) {
