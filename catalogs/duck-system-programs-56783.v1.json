@@ -26,7 +26,8 @@
     "codegen_status": "pending_pull_request_ci",
     "codegen_scope": "pure i64 identity functions only; DABI64-marked ELF64 ET_REL",
     "linked_programs": 0,
-    "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract"
+    "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract",
+    "elf_loader_admission": "Duck user-process loader now has strict DABI64 OSABI/PT_NOTE validation; CI pending"
   },
   "program_domains": [
     "boot_and_platform",
