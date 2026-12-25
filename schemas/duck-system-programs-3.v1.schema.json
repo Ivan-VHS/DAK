@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ivan-vhs.github.io/DAK/schemas/duck-system-programs-563.v1.schema.json",
-  "title": "Duck System Programs 563",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/duck-system-programs-3.v1.schema.json",
+  "title": "Duck System Programs 3",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -19,7 +19,7 @@
   ],
   "properties": {
     "schema_id": {
-      "const": "duck.system-programs.563.v1"
+      "const": "duck.system-programs.3.v1"
     },
     "system": {
       "const": "Duck"
@@ -31,17 +31,17 @@
       "const": 1
     },
     "count": {
-      "const": 563
+      "const": 3
     },
     "execution_contract": {
-      "const": "capability-checked request admission only"
+      "const": "capability admission plus bounded native snapshot validation; privileged effects remain kernel-owned"
     },
     "maturity": {
       "const": "policy-catalogued"
     },
     "implementation_boundary": {
       "type": "string",
-      "minLength": 40
+      "minLength": 80
     },
     "limits": {
       "type": "object",
@@ -65,8 +65,8 @@
     },
     "domains": {
       "type": "array",
-      "minItems": 23,
-      "maxItems": 23,
+      "minItems": 3,
+      "maxItems": 3,
       "items": {
         "type": "object",
         "required": [
@@ -83,7 +83,7 @@
           },
           "count": {
             "type": "integer",
-            "minimum": 1
+            "const": 1
           }
         },
         "additionalProperties": false
@@ -91,8 +91,8 @@
     },
     "programs": {
       "type": "array",
-      "minItems": 563,
-      "maxItems": 563,
+      "minItems": 3,
+      "maxItems": 3,
       "uniqueItems": true,
       "items": {
         "type": "object",
@@ -121,24 +121,24 @@
             "maxLength": 96
           },
           "domain": {
-            "type": "string"
+            "enum": [
+              "boot",
+              "memory",
+              "network"
+            ]
           },
           "object": {
             "type": "string"
           },
           "action": {
-            "type": "string"
+            "const": "verify"
           },
           "capability": {
             "type": "string",
-            "pattern": "^system\\.[a-z]+\\.(read|write|admin)$"
+            "pattern": "^system\\.[a-z]+\\.read$"
           },
           "effect": {
-            "enum": [
-              "read",
-              "write",
-              "privileged"
-            ]
+            "const": "read"
           },
           "provider": {
             "type": "string",

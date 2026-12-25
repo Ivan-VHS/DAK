@@ -42,7 +42,7 @@ const appDefinitions = {
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
-  "system-tools": { name: "Duck System Tools", subtitle: "563 системных инструмента · зрелость", color: DAK_ACCENT, glyph: "⌘" },
+  "system-tools": { name: "Duck System Tools", subtitle: "3 системные программы · зрелость", color: DAK_ACCENT, glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
@@ -617,7 +617,7 @@ async function initializeSystemToolsPanel(appWindow){
  const providersNode=appWindow.querySelector("[data-system-tools-providers]");
  if(!summary||!notice||!search||!domain||!list)return;
  try{
-  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-563.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
+  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-3.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
   if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
   const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
   const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
@@ -625,7 +625,7 @@ async function initializeSystemToolsPanel(appWindow){
    const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
    strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
   }
-  notice.textContent="DABI64 dispatcher: не подключён. Все 563 записи остаются policy-catalogued; Mora не отправляет привилегированные команды.";
+  notice.textContent="DABI64 dispatcher: не подключён. Все 3 записи остаются policy-catalogued; Mora не отправляет привилегированные команды.";
   notice.classList.add("system-tools-warning");
   for(const p of programs)if(!Array.from(domain.options).some(o=>o.value===p.domain)){const option=document.createElement("option");option.value=p.domain;option.textContent=p.domain;domain.append(option);}
   const render=()=>{
@@ -745,9 +745,9 @@ function panelMarkup(appId) {
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
     case "system-tools":
       return '<p class="window-kicker">DUCK KERNEL · SYSTEM TOOL CATALOG</p>' +
-        '<h2 class="window-heading">563 системных инструмента Duck</h2>' +
+        '<h2 class="window-heading">3 системные программы Duck</h2>' +
         '<p class="window-copy">Единый каталог Reaper с доказательствами нативной зрелости. Просмотр доступен; выполнение команд из браузерной оболочки отключено.</p>' +
-        '<div class="system-tools-summary" data-system-tools-summary><div><strong>563</strong><span>в каталоге</span></div><div><strong>0</strong><span>live DABI64</span></div><div><strong>—</strong><span>native evidence</span></div></div>' +
+        '<div class="system-tools-summary" data-system-tools-summary><div><strong>3</strong><span>в каталоге</span></div><div><strong>0</strong><span>live DABI64</span></div><div><strong>—</strong><span>native evidence</span></div></div>' +
         '<div class="system-tools-notice" data-system-tools-notice>Загрузка каталога и evidence…</div>' +
         '<div class="system-tools-filters"><input type="search" data-system-tools-search maxlength="120" placeholder="Поиск по ID, имени, capability…"><select data-system-tools-domain aria-label="Фильтр домена"><option value="all">Все домены</option></select></div>' +
         '<div class="system-tools-count" data-system-tools-count>Ожидание реестра…</div>' +
