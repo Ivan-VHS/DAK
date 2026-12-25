@@ -1,6 +1,6 @@
-StructuredBuffer<float> MatrixA : register(t0);
-StructuredBuffer<float> MatrixB : register(t1);
-RWStructuredBuffer<float> MatrixC : register(u0);
+ByteAddressBuffer MatrixA : register(t0);
+ByteAddressBuffer MatrixB : register(t1);
+RWByteAddressBuffer MatrixC : register(u0);
 
 cbuffer Dimensions : register(b0)
 {
@@ -22,7 +22,9 @@ void main(uint3 dispatch_id : SV_DispatchThreadID)
     float sum = 0.0f;
     for (uint k = 0; k < Inner; ++k)
     {
-        sum += MatrixA[row * Inner + k] * MatrixB[k * Columns + column];
+        const uint left_offset = (row * Inner + k) * 4;
+        const uint right_offset = (k * Columns + column) * 4;
+        sum += asfloat(MatrixA.Load(left_offset)) * asfloat(MatrixB.Load(right_offset));
     }
-    MatrixC[row * Columns + column] = sum;
+    MatrixC.Store((row * Columns + column) * 4, asuint(sum));
 }
