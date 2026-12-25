@@ -363,14 +363,32 @@ class LinuxStorage:
                 if not part.path:
                     continue
                 if part.fstype in {"ntfs", "ntfs3"}:
-                    entries.append({
-                        "id": f"windows-bios-{part.partuuid or part.path}",
-                        "name": part.label or "Windows",
-                        "kind": "windows-bios",
-                        "partition": part.path,
-                        "partuuid": part.partuuid,
-                        "fs_uuid": part.uuid,
-                    })
+                    with tempfile.TemporaryDirectory(prefix="duck-windows-scan-") as temp:
+                        mountpoint = Path(temp) / "windows"
+                        mountpoint.mkdir()
+                        mounted = False
+                        try:
+                            self.runner.run([
+                                "ntfs-3g", "-o", "ro,norecover,nosuid,nodev,noexec",
+                                part.path, str(mountpoint),
+                            ])
+                            mounted = True
+                            bootmgr = mountpoint / "bootmgr"
+                            bcd = mountpoint / "Boot" / "BCD"
+                            if bootmgr.is_file() and bcd.is_file():
+                                entries.append({
+                                    "id": f"windows-bios-{part.partuuid or part.path}",
+                                    "name": part.label or "Windows Boot Manager",
+                                    "kind": "windows-bios",
+                                    "partition": part.path,
+                                    "partuuid": part.partuuid,
+                                    "fs_uuid": part.uuid,
+                                })
+                        except InstallerError:
+                            pass
+                        finally:
+                            if mounted:
+                                self.runner.run(["umount", str(mountpoint)], check=False)
                     continue
                 if part.fstype not in {"ext2", "ext3", "ext4", "btrfs", "xfs"}:
                     continue
@@ -385,7 +403,13 @@ class LinuxStorage:
                         self.runner.run(["mount", "-o", options, part.path, str(mountpoint)])
                         mounted = True
                         release = mountpoint / "etc" / "os-release"
-                        if release.is_file():
+                        grub_config = next((
+                            path for path in (
+                                mountpoint / "boot" / "grub" / "grub.cfg",
+                                mountpoint / "boot" / "grub2" / "grub.cfg",
+                            ) if path.is_file()
+                        ), None)
+                        if release.is_file() and grub_config is not None:
                             fields: dict[str, str] = {}
                             for line in release.read_text(encoding="utf-8", errors="replace").splitlines():
                                 if "=" in line and not line.startswith("#"):
@@ -399,6 +423,7 @@ class LinuxStorage:
                                 "partition": part.path,
                                 "partuuid": part.partuuid,
                                 "fs_uuid": part.uuid,
+                                "grub_config": str(grub_config.relative_to(mountpoint)),
                             })
                     except InstallerError:
                         pass
@@ -449,7 +474,11 @@ class LinuxInstaller:
                 raise InstallerError("UEFI requires an existing EFI System Partition")
         elif not any(p.parttype == BIOS_BOOT_GUID for p in disk.partitions):
             raise InstallerError("BIOS on GPT requires an existing BIOS Boot Partition")
-        os_entries = [entry for item in discovered for entry in item.os_entries]
+        all_os_entries = [entry for item in discovered for entry in item.os_entries]
+        if disk.firmware == "uefi":
+            os_entries = [entry for entry in all_os_entries if entry["kind"] in {"windows", "linux"}]
+        else:
+            os_entries = [entry for entry in all_os_entries if entry["kind"] in {"windows-bios", "linux-bios"}]
         target_esp = next((part for part in disk.partitions if part.parttype == ESP_GUID), None)
         if disk.firmware == "uefi" and target_esp is None:
             raise InstallerError("the target disk has no EFI System Partition for Duck's boot files")
@@ -532,7 +561,7 @@ class LinuxInstaller:
                 "Back up and verify the existing firmware boot state",
                 "Create exactly one partition inside the selected free extent",
                 "Format only that new partition as ext4",
-                "Copy and verify the signed Duck OS Live filesystem",
+                "Copy the Duck OS Live filesystem pinned to the reviewed SHA-256",
                 "Install a separate Duck GRUB loader and add its firmware entry",
                 "Verify all detected existing OS boot entries are preserved",
             ],
@@ -702,7 +731,7 @@ class LinuxInstaller:
                 else:
                     entries.extend([
                         "    if [ -f /boot/grub/grub.cfg ]; then",
-                        "        configfile /boot/grub/grub.cfg",
+                        f"        configfile /{os_entry.get('grub_config') or 'boot/grub/grub.cfg'}",
                         "    else",
                         "        chainloader +1",
                         "    fi",
