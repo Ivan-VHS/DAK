@@ -3,6 +3,8 @@ import "DAK/system/composition_root.rpr" as root
 make plan := root["composition_plan"]()
 assert(root["composition_plan_valid"](plan), "system layers must compose in dependency order")
 assert(root["owned_contracts_valid"](), "owned kernel/service/application contracts must pass")
+assert(root["system_program_count"]() == 563, "all 563 system programs are registered in the composition root")
+assert(root["system_program_catalog_valid"](), "the system program catalog must validate before application startup")
 assert(root["phase_rank"]("platform") < root["phase_rank"]("kernel"), "platform precedes kernel")
 assert(root["phase_rank"]("kernel") < root["phase_rank"]("services"), "kernel precedes services")
 assert(root["phase_rank"]("services") < root["phase_rank"]("applications"), "services precede applications")
@@ -14,7 +16,8 @@ make duplicate := [
     ["kernel.admission", "kernel", ["platform.boot"]],
     ["services.supervisor", "services", ["kernel.admission"]],
     ["services.dispatch", "services", ["services.supervisor"]],
-    ["applications.registry", "applications", ["services.dispatch"]],
+    ["services.system-programs", "services", ["services.dispatch"]],
+    ["applications.registry", "applications", ["services.dispatch", "services.system-programs"]],
     ["applications.registry", "applications", ["applications.registry"]],
     ["session.mora", "session", ["applications.registry"]]
 ]
@@ -25,6 +28,7 @@ make forward_dependency := [
     ["kernel.admission", "kernel", ["platform.boot"]],
     ["services.supervisor", "services", ["applications.workflows"]],
     ["services.dispatch", "services", ["services.supervisor"]],
+    ["services.system-programs", "services", ["applications.workflows"]],
     ["applications.registry", "applications", ["services.dispatch"]],
     ["applications.workflows", "applications", ["applications.registry"]],
     ["session.mora", "session", ["applications.registry", "applications.workflows"]]
