@@ -27,8 +27,8 @@
 
 \`\`\`sh
 cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target dak_neuro_runtime_tests dak_neuro_job_tests --parallel
-ctest --test-dir build --output-on-failure -R 'dak-neuro-runtime-contracts|dak-neuro-job-admission'
+cmake --build build --target dak_neuro_runtime_tests dak_neuro_job_tests dak_neurolink_host_tests --parallel
+ctest --test-dir build --output-on-failure -R 'dak-neuro-runtime-contracts|dak-neuro-job-admission|dak-neurolink-host-tensor-execution'
 \`\`\`
 
-These host tests qualify the C ABI and deterministic CPU primitives only. They do not prove kernel scheduling, GPU/NPU execution or full model inference.
+The host dispatcher test executes CPU matmul and attention through the DAK ABI and checks resource, shape and backend denials. These host tests qualify the C ABI and deterministic CPU primitives only. They do not prove kernel scheduling, GPU/NPU execution, model loading, Transformer serving or full RVoid inference.
