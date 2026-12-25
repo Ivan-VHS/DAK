@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/system-programs.v1.schema.json",
+  "title": "Duck system program catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "os",
+    "catalog_id",
+    "count",
+    "image_path",
+    "execution_contract",
+    "category_counts",
+    "programs"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "os": {
+      "const": "Duck"
+    },
+    "catalog_id": {
+      "const": "duck.system.programs"
+    },
+    "count": {
+      "const": 563
+    },
+    "image_path": {
+      "const": "/usr/share/duck/system-programs.v1.json"
+    },
+    "execution_contract": {
+      "type": "string",
+      "minLength": 40
+    },
+    "category_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shell",
+        "text",
+        "filesystem",
+        "identity",
+        "process",
+        "memory",
+        "devices",
+        "storage",
+        "network",
+        "diagnostics",
+        "packages",
+        "services",
+        "backup",
+        "archive",
+        "security",
+        "sessions",
+        "time",
+        "locale",
+        "devtools",
+        "containers",
+        "virtualization",
+        "telemetry",
+        "power",
+        "boot"
+      ],
+      "properties": {
+        "shell": {
+          "const": 23
+        },
+        "text": {
+          "const": 28
+        },
+        "filesystem": {
+          "const": 40
+        },
+        "identity": {
+          "const": 25
+        },
+        "process": {
+          "const": 25
+        },
+        "memory": {
+          "const": 20
+        },
+        "devices": {
+          "const": 28
+        },
+        "storage": {
+          "const": 25
+        },
+        "network": {
+          "const": 40
+        },
+        "diagnostics": {
+          "const": 33
+        },
+        "packages": {
+          "const": 24
+        },
+        "services": {
+          "const": 25
+        },
+        "backup": {
+          "const": 18
+        },
+        "archive": {
+          "const": 20
+        },
+        "security": {
+          "const": 24
+        },
+        "sessions": {
+          "const": 20
+        },
+        "time": {
+          "const": 18
+        },
+        "locale": {
+          "const": 16
+        },
+        "devtools": {
+          "const": 20
+        },
+        "containers": {
+          "const": 20
+        },
+        "virtualization": {
+          "const": 16
+        },
+        "telemetry": {
+          "const": 20
+        },
+        "power": {
+          "const": 13
+        },
+        "boot": {
+          "const": 22
+        }
+      }
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 563,
+      "maxItems": 563,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "category",
+          "capability",
+          "mode",
+          "privileged",
+          "summary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SYS-[0-9]{3}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.+_-]*$",
+            "maxLength": 64
+          },
+          "category": {
+            "enum": [
+              "shell",
+              "text",
+              "filesystem",
+              "identity",
+              "process",
+              "memory",
+              "devices",
+              "storage",
+              "network",
+              "diagnostics",
+              "packages",
+              "services",
+              "backup",
+              "archive",
+              "security",
+              "sessions",
+              "time",
+              "locale",
+              "devtools",
+              "containers",
+              "virtualization",
+              "telemetry",
+              "power",
+              "boot"
+            ]
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "enum": [
+              "reaper-native",
+              "brokered"
+            ]
+          },
+          "privileged": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 240
+          }
+        }
+      }
+    }
+  }
+}
