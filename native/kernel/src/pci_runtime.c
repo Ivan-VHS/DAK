@@ -162,12 +162,6 @@ duck_native_pci_status duck_native_pci_runtime_init(
         if (register_status != DAK_DRIVER_OK)
             return DUCK_NATIVE_PCI_BINDING_FAILED;
     }
-    duck_xhci_runtime_init(&runtime->xhci, mmio_manager);
-    if (mmio_manager != NULL) {
-        register_status = duck_xhci_register_driver(&runtime->driver_registry);
-        if (register_status != DAK_DRIVER_OK)
-            return DUCK_NATIVE_PCI_BINDING_FAILED;
-    }
 
     enumerate_status = dak_pci_enumerate(
         config_ops, runtime->functions,
