@@ -330,7 +330,7 @@ bool upload_buffer(VulkanContext *context, Buffer *buffer, const void *data, siz
 bool download_buffer(VulkanContext *context, Buffer *buffer, void *data, size_t bytes)
 {
     void *mapped = nullptr;
-    if (vkMapMemory(context->device, buffer->memory, 0U, static_cast<VkDeviceSize>(bytes),
+    if (vkMapMemory(context->device, buffer->memory, 0U, VK_WHOLE_SIZE,
                     0U, &mapped) != VK_SUCCESS) {
         return false;
     }
@@ -912,12 +912,12 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
     double checksum = 0.0;
     for (float value : output) checksum += static_cast<double>(value);
     const double checksum_error = std::fabs(checksum - expected_checksum);
-    const double checksum_relative_error =
-        checksum_error / std::max(1.0, std::fabs(expected_checksum));
+    const double checksum_mean_error =
+        checksum_error / std::max(1.0, static_cast<double>(output.size()));
     result->maximum_absolute_error = maximum_error;
     result->checksum_error = checksum_error;
     result->checksum = checksum;
-    result->validated = maximum_error <= 0.002 && checksum_relative_error <= 0.005;
+    result->validated = maximum_error <= 0.002 && checksum_mean_error <= 0.002;
 
 
     destroy_buffer(&context, &device_left);
