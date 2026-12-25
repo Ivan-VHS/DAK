@@ -102,3 +102,8 @@ cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_
 cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
+
+## Tactical Cell Combat v2
+
+Полная спецификация восьмиячеечного процедурного боя: docs/TACTICAL_CELL_COMBAT_V2_RU.md.
+Native C17 director и Reaper policy companion расположены в src/tactical_cells.c и policy/tactical_cells_v2.rpr.
