@@ -57,6 +57,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -80,6 +82,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -99,6 +103,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
