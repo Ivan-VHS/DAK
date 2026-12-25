@@ -6,6 +6,13 @@ Expose the Reaper ImageForge runtime as a first-party creative tool in Mora. Duc
 
 ## Runtime boundary
 
+Duck's user-local stores are configured by the service manifest:
+
+- Models: `~/.local/share/duck/models/image/`
+- Generated images and metadata: `~/.local/share/duck/images/`
+
+The host service runner must expand the user-home path and grant access only to these stores and to user-selected source images.
+
 The initial provider is a host-side Reaper process. Start it with:
 
 ~~~sh
