@@ -1,5 +1,8 @@
-# DAK — архітектура операційної системи з пріоритетом Reaper
+# Duck — експериментальна архітектура операційної системи x86-64
 
+<!-- README_LANGUAGE_SWITCHER -->
+**Мови:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
 > Мапа проєктів: [єдиний каталог проєктів Ivan-VHS](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 
 ![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
@@ -77,6 +80,14 @@ bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Releas
 Перша цільова архітектура — **x86-64 Intel/AMD**. Elbrus зберігається як сумісний напрям; це не означає наявності готового backend, завантажувального образу або фізичної матриці випробувань. Не заявляються Secure Boot, кваліфікація на фізичному обладнанні та повноцінна встановлювана desktop OS.
 
 ## Візуальна галерея Mora та екосистеми
+
+**Поточні previews desktop і mobile:**
+
+![Поточна desktop shell Duck](assets/screenshots/dak-desktop.png)
+
+![Поточна mobile shell Duck](assets/screenshots/dak-mobile.png)
+
+Старі браузерні screenshots нижче наведено лише як історичні reference; вони не описують поточне desktop-збирання.
 
 У репозиторії є візуальні матеріали попередньої браузерної оболонки та чотирьох федеративних робочих середовищ. Зображення `dak-*.webp` нижче — **знімки попереднього браузерного preview**, а не інтерфейсу нової нативної оболонки Mora на Qt 6. Перевірений знімок поточної нативної Mora ще не додано до репозиторію, тому старий preview не видається за новий інтерфейс.
 
