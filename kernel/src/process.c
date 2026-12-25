@@ -9,6 +9,7 @@
 
 struct DuckOsProcess {
     uint64_t id;
+    uint64_t parent_id;
     char name[PROCESS_NAME_LENGTH + 1u];
     DuckOsProcessState state;
     DuckOsProcessEntry entry;
@@ -51,6 +52,7 @@ DuckOsProcess *duckos_process_create(const char *name,
     memcpy(process->name, name, name_length);
     process->name[name_length] = '\0';
     process->id = next_process_id++;
+    process->parent_id = duckos_process_current_id();
     process->state = DUCKOS_PROCESS_READY;
     process->entry = entry;
     process->argument = argument;
@@ -158,6 +160,7 @@ int duckos_process_info_at(size_t index, DuckOsProcessInfo *info) {
     }
     if (process == NULL) return 0;
     info->id = process->id;
+    info->parent_id = process->parent_id;
     info->state = process->state;
     info->exit_code = process->exit_code;
     while (i + 1u < DUCKOS_PROCESS_NAME_CAP && process->name[i] != '\0') {
