@@ -150,14 +150,14 @@ static void refresh_process_snapshot(void)
         native_process_snapshot[index].reserved = 0u;
         size_t name_length = 0u;
         while (name_length + 1u < DUCK_NATIVE_PROCESS_NAME_CAPACITY &&
-               info.name[name_length] != '\\0') {
+               info.name[name_length] != '\0') {
             native_process_snapshot[index].name[name_length] = info.name[name_length];
             ++name_length;
         }
-        native_process_snapshot[index].name[name_length] = '\\0';
+        native_process_snapshot[index].name[name_length] = '\0';
         while (name_length + 1u < DUCK_NATIVE_PROCESS_NAME_CAPACITY) {
             ++name_length;
-            native_process_snapshot[index].name[name_length] = '\\0';
+            native_process_snapshot[index].name[name_length] = '\0';
         }
     }
 }
@@ -176,7 +176,7 @@ static void native_init_process(void *argument)
     }
     const int64_t count = duckos_vfs_read(descriptor, buffer, sizeof(buffer) - 1u);
     if (count > 0 && (uint64_t)count < sizeof(buffer)) {
-        buffer[(size_t)count] = '\\0';
+        buffer[(size_t)count] = '\0';
         (void)duckos_vfs_write(1, buffer, (uint64_t)count);
     }
     (void)duckos_vfs_close(descriptor);
