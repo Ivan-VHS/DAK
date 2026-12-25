@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+GUI=/usr/lib/duck-installer/duck_installer_gui.py
+if [ ! -f "$GUI" ]; then
+    echo "Duck Installer GUI is not installed." >&2
+    exit 1
+fi
+
+if [ "$(id -u)" -eq 0 ]; then
+    exec /usr/bin/python3 "$GUI" "$@"
+fi
+
+# pkexec authenticates the user and starts only the installed Duck GUI as root.
+exec /usr/bin/pkexec /usr/bin/env \
+    DISPLAY="${DISPLAY:-}" \
+    XAUTHORITY="${XAUTHORITY:-}" \
+    XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" \
+    /usr/bin/python3 "$GUI" "$@"
