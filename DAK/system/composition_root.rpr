@@ -8,6 +8,7 @@ import "DAK/services/dispatch.rpr" as dispatch_service
 import "DAK/services/supervisor.rpr" as supervisor_service
 import "applications/runtime.rpr" as application_runtime
 import "applications/workflows.rpr" as application_workflows
+import "DAK/system/programs_563.rpr" as system_programs
 
 export craft composition_plan() {
     yield [
@@ -65,6 +66,8 @@ export craft owned_contracts_valid() {
     when not kernel_runtime["service_state_valid"]("ready") { yield false }
     when size(application_runtime["app_catalog"]()) == 0 { yield false }
     when not application_workflows["workflow_catalog_valid"]() { yield false }
+    when not system_programs["system_program_catalogue_valid"]() { yield false }
+    when not system_programs["system_program_native_adapter_catalogue_valid"]() { yield false }
     yield true
 }
 
