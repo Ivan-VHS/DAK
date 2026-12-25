@@ -39,11 +39,11 @@ export craft potreby_tactical_plan_valid(plan) {
 
 # Seed/index-only timing: no host clock, random-device state or float math.
 export craft potreby_tactical_raw_cell_duration(seed, cell_index) {
-    when not potreby_tactical_integer_between(seed, 0, 2147483646) or
+    when kind(seed) != "number" or seed < 0 or seed % 1 != 0 or
         not potreby_tactical_integer_between(cell_index, 0, 7) {
         yield 0
     }
-    make mixed := (seed + (cell_index + 1) * 104729 + 1) % 2147483647
+    make mixed := ((seed % 2147483647) + (cell_index + 1) * 104729 + 1) % 2147483647
     yield POTREBY_TACTICAL_MIN_CELL_FRAMES + (mixed * 48271 % 601)
 }
 

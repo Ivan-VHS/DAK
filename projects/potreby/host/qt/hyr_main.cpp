@@ -56,6 +56,7 @@ uint16_t button_mask(const QSet<int> &keys, uint8_t player)
         if (keys.contains(Qt::Key_G)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_HEAVY);
         if (keys.contains(Qt::Key_H)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_SPECIAL);
         if (keys.contains(Qt::Key_S)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_GUARD);
+        if (keys.contains(Qt::Key_W)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_JUMP);
     } else {
         if (keys.contains(Qt::Key_Left)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_LEFT);
         if (keys.contains(Qt::Key_Right)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_RIGHT);
@@ -63,6 +64,7 @@ uint16_t button_mask(const QSet<int> &keys, uint8_t player)
         if (keys.contains(Qt::Key_K)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_HEAVY);
         if (keys.contains(Qt::Key_L)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_SPECIAL);
         if (keys.contains(Qt::Key_Down)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_GUARD);
+        if (keys.contains(Qt::Key_Up)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_JUMP);
     }
     return mask;
 }
@@ -1440,7 +1442,7 @@ private:
             Qt::AlignCenter,
             cpu_opponent_
                 ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
-                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE"));
+                : QStringLiteral("P1  A / D · F / G / H · S · W JUMP       P2  ← / → · J / K / L · ↓ · ↑ JUMP       C  CPU   ·   P  PAUSE"));
 
         QFont hud = painter.font();
         hud.setPointSize(9);

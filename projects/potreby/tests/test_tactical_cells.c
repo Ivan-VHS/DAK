@@ -3,14 +3,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-static PotrebyTacticalPlan make_plan(uint8_t action) {
-    PotrebyTacticalPlan plan = {{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U}};
-    for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
-        plan.actions[index] = action;
-    }
-    return plan;
-}
-
 static void test_plan_validation_and_neighbour_combos(void) {
     PotrebyTacticalPlan plan = {{0U, 1U, 0U, 2U, 1U, 0U, 2U, 0U}};
     PotrebyTacticalCombo combo = POTREBY_TACTICAL_COMBO_NONE;

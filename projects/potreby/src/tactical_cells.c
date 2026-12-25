@@ -224,7 +224,7 @@ static uint16_t tactical_input_mask(
             }
             if (distance > 260U && location.beat_frame == 0U &&
                 ((uint32_t)location.beat_index + location.cell_index) % 5U == 0U &&
-                actor->grounded != 0U) {
+                actor->grounded != 0U && actor->state == POTREBY_STATE_IDLE) {
                 buttons = (uint16_t)(buttons | POTREBY_BUTTON_JUMP);
             }
             break;
@@ -236,14 +236,14 @@ static uint16_t tactical_input_mask(
             }
             if (distance > 230U && location.beat_frame == 0U &&
                 ((uint32_t)location.beat_index + location.cell_index) % 3U == 0U &&
-                actor->grounded != 0U) {
+                actor->grounded != 0U && actor->state == POTREBY_STATE_IDLE) {
                 buttons = (uint16_t)(buttons | POTREBY_BUTTON_JUMP);
             }
             break;
         case POTREBY_TACTICAL_DEFEND: {
             const int evasive_beat = location.beat_frame == 0U &&
                 ((uint32_t)location.beat_index + location.cell_index) % 5U == 0U &&
-                distance < 240U && actor->grounded != 0U;
+                distance < 240U && actor->grounded != 0U && actor->state == POTREBY_STATE_IDLE;
             if (evasive_beat != 0) {
                 buttons = (uint16_t)(buttons | retreat | POTREBY_BUTTON_JUMP);
             } else if (opponent->state == POTREBY_STATE_STARTUP ||
