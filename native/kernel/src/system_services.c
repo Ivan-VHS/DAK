@@ -340,10 +340,19 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
 
  case 182u:if(c->device_pci_scan_complete==0u||c->device_usb_scan_complete==0u||c->device_acpi_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return bus_counts(d,q,r);
  case 184u:
-  if(c->device_enumeration_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
-  for(i=0u;i<d->count;++i)if(d->devices[i].state!=DUCK_DEVICE_REMOVED&&d->devices[i].driver_id[0]!='\\0')++bound;
-  r->value0=d->count;r->value1=bound;return DUCK_NATIVE_STATUS_OK;
- case 190u:if(c->device_acpi_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_ACPI,q,r);
+  if(c->device_pci_scan_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  for(i=0u;i<d->count;++i)
+   if(d->devices[i].state!=DUCK_DEVICE_REMOVED&&d->devices[i].bus==DUCK_DEVICE_BUS_PCI&&d->devices[i].driver_id[0]!='\\0')++bound;
+  r->value0=c->pci_discovered_count;r->value1=bound;
+  r->value2=c->pci_unbound_count+c->pci_failed_count;
+  return DUCK_NATIVE_STATUS_OK;
+ case 190u:
+  if(c->acpi_rsdp_valid==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->acpi_processor_count;
+  r->value1=c->acpi_ioapic_count;
+  r->value2=(c->acpi_mcfg_allocation_count<<32u)|c->acpi_interrupt_override_count;
+  return DUCK_NATIVE_STATUS_OK;
  case 202u:
   if(c->framebuffer_state_known==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=c->framebuffer_present;r->value1=c->framebuffer_present?1u:0u;return DUCK_NATIVE_STATUS_OK;

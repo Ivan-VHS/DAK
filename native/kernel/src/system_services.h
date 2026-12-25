@@ -100,9 +100,12 @@ typedef struct DuckNativeServiceContext {
  size_t process_snapshot_count;
  uint64_t vfs_node_count, vfs_descriptor_count, vfs_used_bytes, vfs_capacity_bytes, vfs_empty_files;
  uint64_t security_event_count;
+ uint64_t pci_discovered_count, pci_bound_count, pci_unbound_count, pci_failed_count, pci_driver_count;
+ uint64_t acpi_local_apic_address, acpi_mcfg_allocation_count;
+ uint64_t acpi_processor_count, acpi_ioapic_count, acpi_interrupt_override_count;
  uint32_t memory_available_valid, initramfs_validated, cpu_online_count,
           cpu_topology_complete, uptime_ticks_valid, framebuffer_state_known,
-          framebuffer_present, kernel_ready, device_enumeration_complete, device_pci_scan_complete, device_usb_scan_complete, device_acpi_scan_complete, process_table_ready, vfs_ready, heap_ready, security_ready;
+          framebuffer_present, kernel_ready, device_enumeration_complete, device_pci_scan_complete, device_usb_scan_complete, device_acpi_scan_complete, acpi_rsdp_valid, acpi_madt_valid, acpi_mcfg_valid, pci_scan_truncated, process_table_ready, vfs_ready, heap_ready, security_ready;
  DuckNativeServiceProviderDispatch provider_dispatch;
  void *provider_context;
 } DuckNativeServiceContext;

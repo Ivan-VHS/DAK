@@ -66,6 +66,10 @@ typedef struct duck_device_record {
     uint8_t pci_interrupt_line;
     uint8_t pci_interrupt_pin;
     uint32_t pci_bars[6];
+    uint64_t pci_bar_bases[6];
+    uint8_t pci_bar_types[6];
+    uint8_t pci_bar_prefetchable[6];
+    uint8_t pci_bar_assigned[6];
     uint8_t reserved[6];
 } duck_device_record;
 

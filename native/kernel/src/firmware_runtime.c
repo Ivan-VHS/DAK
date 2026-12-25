@@ -98,7 +98,7 @@ int duck_native_firmware_discover(
     dak_acpi_map_ops map_ops;
     uintptr_t rsdp_virtual;
     uint64_t physical;
-    uint64_t rsdp_length = 0u;
+    uint32_t rsdp_length = 0u;
     const uint8_t *rsdp;
 
     if (runtime == NULL || rsdp_address == NULL ||
@@ -116,7 +116,7 @@ int duck_native_firmware_discover(
     mapper.hhdm_offset = hhdm_offset;
     if (!range_is_allowed(&mapper, physical, 36u)) return 0;
     rsdp = map_acpi_physical(&mapper, physical, 36u);
-    if (!validate_rsdp(rsdp, 36u, (uint32_t *)&rsdp_length)) return 0;
+    if (!validate_rsdp(rsdp, 36u, &rsdp_length)) return 0;
     if (!range_is_allowed(&mapper, physical, (size_t)rsdp_length)) return 0;
     rsdp = map_acpi_physical(&mapper, physical, (size_t)rsdp_length);
     if (rsdp == NULL) return 0;
