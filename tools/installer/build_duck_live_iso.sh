@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORK_DIR="$ROOT/build/duck-live"
 OUTPUT="$ROOT/dist/DuckOS-Live-x86_64.iso"
 QEMU_TEST=0
