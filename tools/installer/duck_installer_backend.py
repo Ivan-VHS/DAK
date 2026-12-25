@@ -460,8 +460,12 @@ class LinuxInstaller:
         stable_ids = _stable_disk_ids(parent)
         if plan.get("backup_disk_id") not in stable_ids:
             raise InstallerError("backup device stable identity changed since the installation plan was reviewed")
-        if parent == plan.get("disk_path") or parent == plan.get("installer_source_disk"):
-            raise InstallerError("backup device must remain separate from target and installer source")
+        target_disk = self._disk(plan["disk_id"])
+        if plan.get("backup_disk_id") == target_disk.stable_id or parent == target_disk.path:
+            raise InstallerError("backup device must remain separate from the target disk")
+        source_ids = set(plan.get("installer_source_disk_ids") or [])
+        if source_ids.intersection(stable_ids) or parent == plan.get("installer_source_disk"):
+            raise InstallerError("backup device must remain separate from installer media")
         return parent
 
     def _validate_target_identity(self, plan: dict[str, Any], allow_new_partition: bool = False) -> Disk:
@@ -621,6 +625,7 @@ class LinuxInstaller:
             "backup_disk_path": backup_parent,
             "backup_disk_id": backup_disk.stable_id,
             "installer_source_disk": disk.source_disk or "",
+            "installer_source_disk_ids": _stable_disk_ids(disk.source_disk) if disk.source_disk else [],
             "image": os.path.realpath(image),
             "image_sha256": _sha256(Path(image)),
             "existing_os": os_entries,
