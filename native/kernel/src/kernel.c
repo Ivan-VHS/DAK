@@ -66,6 +66,7 @@ static duck_device_registry device_registry;
 static DakDesktopCore desktop_core;
 static DakDesktopRegistry desktop_services;
 static DuckNativeServiceContext native_services_context;
+static DuckNativeProcessSnapshot native_process_snapshot[DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY];
 static duck_service_registry kernel_service_registry;
 
 static void record_boot(
@@ -121,11 +122,43 @@ static void cycle_sentinel_record(uint64_t subject_id, uint32_t event_code, uint
 }
 
 
+static void refresh_process_snapshot(void)
+{
+    size_t count = duckos_process_count();
+    if (count > DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY)
+        count = DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY;
+    native_services_context.process_count = duckos_process_count();
+    native_services_context.process_current_id = duckos_process_current_id();
+    native_services_context.process_snapshot_count = count;
+    native_services_context.process_snapshot = native_process_snapshot;
+    native_services_context.process_ready_count =
+        duckos_process_state_count(DUCKOS_PROCESS_READY);
+    native_services_context.process_running_count =
+        duckos_process_state_count(DUCKOS_PROCESS_RUNNING);
+    native_services_context.process_blocked_count =
+        duckos_process_state_count(DUCKOS_PROCESS_BLOCKED);
+    native_services_context.process_zombie_count =
+        duckos_process_state_count(DUCKOS_PROCESS_ZOMBIE);
+    native_services_context.process_table_ready = 1u;
+    for (size_t index = 0u; index < count; ++index) {
+        DuckOsProcessInfo info;
+        if (!duckos_process_info_at(index, &info)) continue;
+        native_process_snapshot[index].id = info.id;
+        native_process_snapshot[index].parent_id = info.parent_id;
+        native_process_snapshot[index].state = (uint32_t)info.state;
+        native_process_snapshot[index].exit_code = info.exit_code;
+        native_process_snapshot[index].reserved = 0u;
+        for (size_t j = 0u; j < DUCK_NATIVE_PROCESS_NAME_CAPACITY; ++j)
+            native_process_snapshot[index].name[j] = info.name[j];
+    }
+}
+
 static void native_init_process(void *argument)
 {
     static const char path[] = "/init.txt";
     char buffer[128];
     (void)argument;
+    refresh_process_snapshot();
     serial_write("[process] init task entered; opening VFS /init.txt\\n");
     const int64_t descriptor = duckos_vfs_open(path, 0u);
     if (descriptor < 0) {
@@ -497,12 +530,7 @@ _Noreturn void kmain(void)
         halt_forever();
     }
     native_services_context.process_table_ready = 1u;
-    native_services_context.process_count = duckos_process_count();
-    native_services_context.process_current_id = duckos_process_current_id();
-    native_services_context.process_ready_count = duckos_process_state_count(DUCKOS_PROCESS_READY);
-    native_services_context.process_running_count = duckos_process_state_count(DUCKOS_PROCESS_RUNNING);
-    native_services_context.process_blocked_count = duckos_process_state_count(DUCKOS_PROCESS_BLOCKED);
-    native_services_context.process_zombie_count = duckos_process_state_count(DUCKOS_PROCESS_ZOMBIE);
+    refresh_process_snapshot();
 
     native_services_context.framebuffer_state_known = 1u;
     native_services_context.framebuffer_present =
