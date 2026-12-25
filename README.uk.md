@@ -81,6 +81,14 @@ bash boot/build-release-iso.sh --work-dir build/release --output dist/DAK-Releas
 
 ## Візуальна галерея Mora та екосистеми
 
+**Поточні previews desktop і mobile:**
+
+![Поточна desktop shell Duck](assets/screenshots/dak-desktop.png)
+
+![Поточна mobile shell Duck](assets/screenshots/dak-mobile.png)
+
+Старі браузерні screenshots нижче наведено лише як історичні reference; вони не описують поточне desktop-збирання.
+
 У репозиторії є візуальні матеріали попередньої браузерної оболонки та чотирьох федеративних робочих середовищ. Зображення `dak-*.webp` нижче — **знімки попереднього браузерного preview**, а не інтерфейсу нової нативної оболонки Mora на Qt 6. Перевірений знімок поточної нативної Mora ще не додано до репозиторію, тому старий preview не видається за новий інтерфейс.
 
 ### Браузерний reference preview — попередня версія
