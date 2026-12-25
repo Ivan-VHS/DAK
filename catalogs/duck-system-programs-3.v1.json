@@ -1,0 +1,73 @@
+{
+  "schema_id": "duck.system-programs.3.v1",
+  "system": "Duck",
+  "source_language": "Reaper",
+  "version": 1,
+  "count": 3,
+  "execution_contract": "capability admission plus bounded native snapshot validation; privileged effects remain kernel-owned",
+  "maturity": "policy-catalogued",
+  "implementation_boundary": "Three read-only Reaper entrypoints validate capability requests and typed snapshots copied from native Duck providers. They do not dereference kernel pointers or execute privileged effects. The DABI64 dispatcher is not yet connected to these entrypoints.",
+  "limits": {
+    "max_argument_bytes": 65536,
+    "max_request_id": 4294967295,
+    "max_sequence": 4294967295
+  },
+  "domains": [
+    {
+      "id": "boot",
+      "name": "Boot",
+      "count": 1
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "count": 1
+    },
+    {
+      "id": "network",
+      "name": "Network",
+      "count": 1
+    }
+  ],
+  "programs": [
+    {
+      "id": "DKSYS-0018",
+      "name": "boot-initramfs-verify",
+      "domain": "boot",
+      "object": "initramfs",
+      "action": "verify",
+      "capability": "system.boot.read",
+      "effect": "read",
+      "provider": "native.boot",
+      "maturity": "policy-catalogued",
+      "execution": "native-adapter-required",
+      "summary": "Verify the bounded CPIO validation result returned by the boot-owned initramfs provider."
+    },
+    {
+      "id": "DKSYS-0083",
+      "name": "memory-physical-frames-verify",
+      "domain": "memory",
+      "object": "physical-frames",
+      "action": "verify",
+      "capability": "system.memory.read",
+      "effect": "read",
+      "provider": "native.memory",
+      "maturity": "policy-catalogued",
+      "execution": "native-adapter-required",
+      "summary": "Verify frame allocator accounting from a bounded native snapshot without changing page ownership."
+    },
+    {
+      "id": "DKSYS-0215",
+      "name": "network-firewall-rules-verify",
+      "domain": "network",
+      "object": "firewall-rules",
+      "action": "verify",
+      "capability": "system.network.read",
+      "effect": "read",
+      "provider": "native.network",
+      "maturity": "policy-catalogued",
+      "execution": "native-adapter-required",
+      "summary": "Verify bounded firewall rule snapshots against the native policy structure and reject duplicate or malformed rules."
+    }
+  ]
+}

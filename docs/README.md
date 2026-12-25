@@ -213,4 +213,4 @@ This index is a documentation entry point. It does not itself assert that any pa
 
 ## Reaper system utilities
 
-- [Duck: 563 system programs](SYSTEM_PROGRAMS_563.md) — Reaper policy catalogue, versioned JSON inventory, capability-gated request admission and execution maturity boundaries.
+- [Duck: three Reaper system programs](SYSTEM_PROGRAMS_3.md) — initramfs verification, physical-frame accounting and firewall-rule validation, with bounded native snapshots and capability admission.
