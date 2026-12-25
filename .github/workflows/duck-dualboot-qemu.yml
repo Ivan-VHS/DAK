@@ -1,0 +1,114 @@
+name: Duck dual-boot Live ISO and QEMU matrix
+
+on:
+  pull_request:
+    paths:
+      - "tools/installer/**"
+      - "native/installer/**"
+      - "include/dak/installer/**"
+      - "packaging/live-build/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-dualboot-qemu.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/installer/**"
+      - "native/installer/**"
+      - "include/dak/installer/**"
+      - "packaging/live-build/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-dualboot-qemu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-dualboot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  host-contracts:
+    name: C11, Python and GUI smoke tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake python3 python3-tk xvfb
+      - name: Compile installer sources
+        run: |
+          python3 -m compileall -q tools/installer
+          bash -n tools/installer/build_duck_live_iso.sh
+          bash -n tools/installer/test_duck_dualboot_qemu.sh
+          bash -n packaging/live-build/0500-install-dak.hook.chroot
+      - name: Run Linux backend contract tests
+        run: python3 -m unittest discover -s tools/installer/tests -v
+      - name: Build C11 planner and run sanitizer contracts
+        run: |
+          cmake -S native/installer -B build/installer \
+            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
+          cmake --build build/installer --parallel 2
+          ctest --test-dir build/installer --output-on-failure
+      - name: Start the white graphical installer under Xvfb
+        run: sudo xvfb-run -a python3 tools/installer/duck_installer_gui.py --smoke-test
+
+  qemu-install-recovery:
+    name: Build Live ISO and test BIOS / UEFI install and rollback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Debian Live and QEMU toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            live-build debootstrap xorriso squashfs-tools rsync \
+            qemu-system-x86 qemu-utils ovmf \
+            gdisk parted dosfstools e2fsprogs ntfs-3g util-linux \
+            build-essential cmake gcc python3 python3-pip python3-tk \
+            xvfb x11-xserver-utils
+      - name: Locate OVMF firmware
+        shell: bash
+        run: |
+          if [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE.fd
+            vars=/usr/share/OVMF/OVMF_VARS.fd
+          elif [[ -f /usr/share/OVMF/OVMF_CODE_4M.fd && -f /usr/share/OVMF/OVMF_VARS_4M.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE_4M.fd
+            vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+          else
+            echo "No OVMF CODE/VARS firmware pair found" >&2
+            find /usr/share -iname '*OVMF*' -type f -print
+            exit 1
+          fi
+          echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
+          echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
+      - name: Build the opt-in QEMU test Live ISO
+        run: |
+          sudo tools/installer/build_duck_live_iso.sh \
+            --qemu-test \
+            --work-dir "$GITHUB_WORKSPACE/build/duck-live" \
+            --output "$GITHUB_WORKSPACE/dist/DuckOS-Live-QEMU-x86_64.iso"
+      - name: Run BIOS and UEFI installation, first boot and rollback matrix
+        run: |
+          sudo tools/installer/test_duck_dualboot_qemu.sh \
+            --iso "$GITHUB_WORKSPACE/dist/DuckOS-Live-QEMU-x86_64.iso" \
+            --ovmf-code "$OVMF_CODE_PATH" \
+            --ovmf-vars "$OVMF_VARS_PATH" \
+            --work-dir "$GITHUB_WORKSPACE/build/duck-qemu"
+      - name: Upload Live ISO and QEMU serial evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DuckOS-DualBoot-QEMU-Evidence
+          path: |
+            dist/DuckOS-Live-QEMU-x86_64.iso
+            dist/DuckOS-Live-QEMU-x86_64.iso.sha256
+            build/duck-qemu/*.serial.log
+            build/duck-qemu/*.txt
+            build/duck-qemu/*.json
+          if-no-files-found: ignore
+          retention-days: 14
