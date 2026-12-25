@@ -42,7 +42,7 @@ Before submission, the Mora host adapter must verify the application has read ac
 
 ## Required UI states
 
-Model store empty, scanning, model ready, model incompatible with task, GPU unavailable, CPU fallback, queue waiting, generating, completed, cancelled, failed, permission denied and disk full. A successful API submission is not a successful image; only a completed job with an existing output file is success.
+Model store empty, scanning, model ready, model incompatible with task, GPU unavailable, CPU fallback, queue waiting, generating, completed, cancelled, failed, permission denied and disk full. A successful API submission is not a successful image; only a completed job with an existing output file is success. The job status is top-level in `GET /v1/generations/{id}`; a completed job's image paths, model, seed and metadata are nested under `result` and must be normalized before gallery import.
 
 ## Acceptance
 
