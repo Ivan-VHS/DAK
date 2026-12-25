@@ -29,7 +29,7 @@ The registry defines exactly 563 named system-program entry points across fourte
 
 ## Dispatch and safety model
 
-The Reaper module exposes 563 individually addressable `export craft` entry points plus catalog lookup, per-domain enumeration, descriptor validation, uniqueness checks, bounded argv validation and exact capability matching. It never uses shell parsing, spawns a process, accesses a device, changes a filesystem, starts or stops a service, installs a package, changes boot state or invokes a privileged operation.
+The Reaper module exposes 563 individually addressable `export craft` entry points plus catalog lookup, per-domain enumeration, descriptor validation, uniqueness checks, bounded argv validation, exact capability matching and bounded provider-request envelope construction. It never uses shell parsing, spawns a process, accesses a device, changes a filesystem, starts or stops a service, installs a package, changes boot state or invokes a privileged operation.
 
 - `read-only` entries require their exact declared capability.
 - `user-write` and `system-change` entries also require explicit user consent.
