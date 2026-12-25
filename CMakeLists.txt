@@ -679,7 +679,7 @@ add_library(dak_neuro_runtime STATIC
     native/reaper/include/dak/reaper/neuro_runtime.h
 )
 target_include_directories(dak_neuro_runtime PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
 )
 set_target_properties(dak_neuro_runtime PROPERTIES
     C_STANDARD 17
@@ -702,7 +702,7 @@ add_library(dak_neuro_job STATIC
     native/reaper/include/dak/reaper/neuro_job.h
 )
 target_include_directories(dak_neuro_job PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
 )
 set_target_properties(dak_neuro_job PROPERTIES
     C_STANDARD 17
@@ -739,4 +739,49 @@ if(BUILD_TESTING)
         C_EXTENSIONS OFF
     )
     add_test(NAME dak-neuro-job-admission COMMAND dak_neuro_job_tests)
+endif()
+
+# DAK NeuroLink host dispatcher. This is a user-space CPU adapter, not a kernel component.
+add_library(dak_neurolink_host STATIC
+    native/reaper/src/neurolink_host.c
+    native/reaper/include/dak/reaper/neurolink_host.h
+)
+target_include_directories(dak_neurolink_host PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+target_link_libraries(dak_neurolink_host PUBLIC
+    dak_neuro_runtime
+    dak_neuro_job
+)
+set_target_properties(dak_neurolink_host PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_neurolink_host PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_neurolink_host PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_neurolink_host_tests
+        native/reaper/tests/test_neurolink_host.c
+    )
+    target_link_libraries(dak_neurolink_host_tests PRIVATE dak_neurolink_host)
+    set_target_properties(dak_neurolink_host_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_neurolink_host_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_neurolink_host_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-neurolink-host-tensor-execution COMMAND dak_neurolink_host_tests)
 endif()
