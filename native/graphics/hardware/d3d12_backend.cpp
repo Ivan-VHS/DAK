@@ -179,10 +179,20 @@ void fill_adapter_info(
     (void)std::strncpy(output->name, name.c_str(), sizeof(output->name) - 1U);
     if ((description.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0U) {
         output->flags |= DAK_HW_DEVICE_SOFTWARE;
-    } else if (description.DedicatedVideoMemory != 0U) {
-        output->flags |= DAK_HW_DEVICE_DISCRETE;
     } else {
-        output->flags |= DAK_HW_DEVICE_INTEGRATED;
+        ComPtr<ID3D12Device> classification_device;
+        if (SUCCEEDED(D3D12CreateDevice(
+                adapter, D3D_FEATURE_LEVEL_11_0,
+                IID_PPV_ARGS(classification_device.GetAddressOf())))) {
+            D3D12_FEATURE_DATA_ARCHITECTURE architecture{};
+            architecture.NodeIndex = 0U;
+            if (SUCCEEDED(classification_device->CheckFeatureSupport(
+                    D3D12_FEATURE_ARCHITECTURE,
+                    &architecture, sizeof(architecture)))) {
+                output->flags |= architecture.UMA != FALSE
+                    ? DAK_HW_DEVICE_INTEGRATED : DAK_HW_DEVICE_DISCRETE;
+            }
+        }
     }
 
     output->device_local_memory_bytes = static_cast<uint64_t>(description.DedicatedVideoMemory);
