@@ -168,6 +168,20 @@ static void native_init_process(void *argument)
     char buffer[128];
     (void)argument;
     refresh_process_snapshot();
+    DuckNativeServiceRequest process_request = {0};
+    DuckNativeServiceResponse process_response = {0};
+    process_request.abi_version = DUCK_NATIVE_SERVICE_ABI_VERSION;
+    process_request.service_id = 38u;
+    process_request.principal_id = 1u;
+    process_request.principal_generation = 1u;
+    process_request.action = DUCK_NATIVE_ACTION_QUERY;
+    process_request.capabilities = DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS);
+    if (duck_native_service_call(&native_services_context, &process_request,
+                                 &process_response) == DUCK_NATIVE_STATUS_OK) {
+        serial_write("[process] native process-tree snapshot entries=");
+        serial_write_dec(process_response.value0);
+        serial_write("\\n");
+    }
     serial_write("[process] init task entered; opening VFS /init.txt\\n");
     const int64_t descriptor = duckos_vfs_open(path, 0u);
     if (descriptor < 0) {
