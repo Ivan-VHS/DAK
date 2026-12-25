@@ -877,8 +877,10 @@ class LinuxInstaller:
                 root.mkdir()
                 root_mounted = False
                 try:
-                    root_uuid = self._copy_live_system(plan, created_partition, root)
+                    # If formatting/mount/copy fails halfway through, the finally block
+                    # still attempts to detach the target mount before recovery.
                     root_mounted = True
+                    root_uuid = self._copy_live_system(plan, created_partition, root)
                     boot_state = self._install_firmware(plan, root, created_partition, backup)
                     state.update({"status": "bootloader-staged", "boot_state": boot_state})
                     (backup / "transaction-state.json").write_text(
