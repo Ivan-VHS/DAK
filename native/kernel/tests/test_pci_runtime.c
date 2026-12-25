@@ -118,6 +118,7 @@ static int test_pci_binding(void)
     fake_mmio_backend mmio_backend = {0};
     dak_mmio_ops mmio_ops = {&mmio_backend, fake_mmio_map, fake_mmio_unmap};
     dak_mmio_manager mmio_manager;
+    dak_dma_manager dma_manager;
     dak_pci_config_ops ops = {
         &mock, mock_read32, DAK_PCI_CONFIG_SPACE_SIZE, 0u, mock_write32
     };
@@ -130,17 +131,18 @@ static int test_pci_binding(void)
     store_mmio32(&mmio_backend, 0x44u, 1u); /* USBSTS.HCHalted */
 
     dak_mmio_manager_init(&mmio_manager, &mmio_ops);
+    dak_dma_manager_init(&dma_manager, NULL, 0, 0);
     duck_device_registry_init(&devices);
     CHECK(duck_native_pci_runtime_init(&runtime, &devices, &ops,
-                                       &mmio_manager) == DUCK_NATIVE_PCI_OK);
+                                       &mmio_manager, &dma_manager) == DUCK_NATIVE_PCI_OK);
     CHECK(runtime.scan_complete == 1u);
     CHECK(runtime.bar_sizing_complete == 1u);
     CHECK(runtime.function_count == 3u);
     CHECK(runtime.binding.discovered == 3u);
     CHECK(runtime.binding.bound == 2u);
-    CHECK(runtime.binding.unbound == 1u);
-    CHECK(runtime.binding.failed == 0u);
-    CHECK(runtime.driver_registry.count == 2u);
+    CHECK(runtime.binding.unbound == 0u);
+    CHECK(runtime.binding.failed == 1u);
+    CHECK(runtime.driver_registry.count == 3u);
     CHECK(devices.count == 3u);
     CHECK(runtime.xhci.count == 1u);
     CHECK(mmio_backend.maps == 1u);
