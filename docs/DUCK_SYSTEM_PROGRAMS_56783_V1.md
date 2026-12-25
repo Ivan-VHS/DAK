@@ -24,11 +24,13 @@ The catalogue is organized into these domains:
 
 The machine-readable target and counting rules are in `catalogs/duck-system-programs-56783.v1.json`.
 
-## First Pytyliki source slice
+## First Pytyliki source and machine-code slice
 
-The first integration contract is `integrations/pytyliki/duck-system-primitives.v1.json`. It points to the 16-function Pytyliki Core v1 source module in the companion repository. Those functions cover checked arithmetic, bit manipulation, explicit memory views, UTF-8 validation and caller-owned atomics.
+The integration contract is `integrations/pytyliki/duck-system-primitives.v1.json`. The 16-function Pytyliki Core v1 module covers checked arithmetic, bit manipulation, explicit memory views, UTF-8 validation and caller-owned atomics.
 
-They are **source functions, not standalone programs**. The current Pytyliki frontend can parse and type/effect check the bounded Core v1 syntax, but it does not emit an object, link or execute the functions. The integration therefore contributes zero to the installed-program count until the compiler/backend, ABI bridge, Duck enforcement and target verification gates are complete.
+The branch now also contains a narrowly scoped DABI64 code generator. It accepts pure `i64` functions that return one of their `i64` parameters, and emits an x86-64 ELF64 `ET_REL` object with Duck's `EI_OSABI=0xD5` and `.note.duckos.abi` record. Two fixture functions exercise first- and second-argument return.
+
+This is genuine machine-code object generation for a small subset, not a general-purpose compiler. It does not yet lower the primitive module's arithmetic, memory, atomic or I/O operations; it does not produce a linked executable, and Duck's current image loader does not yet consume these relocatable objects. The DAK branch adds a compile-time layout parity test for the DABI64 call-frame/value records. CI has not yet confirmed these additions, so the current object-generation status remains pending.
 
 ## Language ownership and trust boundaries
 
@@ -43,18 +45,34 @@ They are **source functions, not standalone programs**. The current Pytyliki fro
 
 - Target requested: **56,783 programs**.
 - New Pytyliki source functions in the first slice: **16**.
-- Source-check status: pending the Pytyliki pull-request CI result.
-- Executable Pytyliki programs delivered: **0**.
+- Pytyliki parser/source-check CI: pending.
+- DABI64 x86-64 object-codegen CI: pending.
+- DAK/Pytyliki DABI64 layout parity CI: pending.
+- Linked executable programs: **0**.
 - Programs installed into Duck: **0**.
 
 This baseline is intentionally conservative. It creates a build-checked source entry point and a versioned Duck integration contract without pretending that code has been compiled or installed into a running OS.
 
+## Existing Duck building blocks and maturity boundaries
+
+The DAK repository already contains useful partial foundations, but they must not be mistaken for a complete native OS userland:
+
+- Physical memory: bounded frame allocator and page-table code exist in the C11 bootstrap foundation.
+- Processes: a DABI64 frame validator and an initial single-process ELF64/Ring-3 smoke path exist; a complete multiprocess runtime and full executable loader are not established by these files.
+- IPC: a bounded single-producer/single-consumer kernel ring exists; endpoint authorization, multiparty scheduling and service-grade IPC still need integration.
+- Filesystem: the Reaper VFS path-policy source and initramfs packaging helper exist. A complete native VFS, filesystem drivers and persistent-storage stack are not established by those declarations.
+- Networking: Reaper source describes DNS, IPv4, TCP and UDP surfaces; source declarations are not evidence of a complete native NIC/protocol stack.
+- Services: init/supervisor/dispatch policy sources exist, plus host service components. Native startup, supervision, restart and shutdown need a verified end-to-end service process path.
+- Packages/rootfs: a bounded host-side package-store prototype and initramfs root exist. The prototype documentation explicitly records missing signed repository metadata, dependency resolution, service activation and atomic upgrades; it is not yet a production privileged package manager.
+
 ## Acceptance gates
 
-1. Pytyliki frontend and module source checks pass in CI.
-2. The Pytyliki source subset gains control flow, module/import and ownership/effect semantics before growing system logic beyond v1 limits.
-3. A qualified compiler emits deterministic x86_64 objects and relocations; link output is reproducible.
-4. The native/DABI64 boundary has fixed-width layouts, negative tests and ABI parity evidence.
-5. Duck revalidates every privileged request at the kernel boundary.
-6. Relevant QEMU boot, process, service, memory-safety and syscall tests pass for the declared target.
-7. Each program has its own source, contract, tests and installation record before it enters the delivered count.
+1. Pytyliki frontend and DABI64 object-generation tests pass in CI.
+2. DAK's DABI64 layout parity test passes against the same fixed-width call-frame/value contract.
+3. Extend Pytyliki lowering to constants, checked arithmetic, local values, control flow and calls; add negative and differential tests.
+4. Implement a deterministic DABI64 static linker and ET_EXEC output with the agreed relocation subset.
+5. Validate DABI64 OSABI/note, segments, permissions and entry point in Duck's user-process loader.
+6. Integrate process/memory/IPC/VFS/network/service mechanisms through Duck-owned kernel capability and syscall checks.
+7. Produce signed package metadata, dependency resolution, rollback and atomic rootfs publication before treating package delivery as production-ready.
+8. Boot the image in QEMU and execute the generated DABI64 smoke program through the actual process loader.
+9. Count each utility only after it has source, contract, tests, reproducible executable, package manifest, and successful Duck integration evidence.
