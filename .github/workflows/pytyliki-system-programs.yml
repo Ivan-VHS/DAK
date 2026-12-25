@@ -7,6 +7,12 @@ on:
       - "integrations/pytyliki/system-programs.v1.json"
       - "schemas/duckos.pytyliki-system-program-index.v1.schema.json"
       - ".github/workflows/pytyliki-system-programs.yml"
+      - "integrations/pytyliki/syscall-adapter.v1.json"
+      - "schemas/duckos.pytyliki-syscall-adapter.v1.schema.json"
+      - "docs/DUCK_PYTYLIKI_SYSCALL_ADAPTER_V1.md"
+      - "docs/DABI64_V1.md"
+      - "kernel/core/syscall_policy.c"
+      - "tests/test_syscall_policy.c"
   push:
     branches: [main]
     paths:
@@ -14,6 +20,12 @@ on:
       - "integrations/pytyliki/system-programs.v1.json"
       - "schemas/duckos.pytyliki-system-program-index.v1.schema.json"
       - ".github/workflows/pytyliki-system-programs.yml"
+      - "integrations/pytyliki/syscall-adapter.v1.json"
+      - "schemas/duckos.pytyliki-syscall-adapter.v1.schema.json"
+      - "docs/DUCK_PYTYLIKI_SYSCALL_ADAPTER_V1.md"
+      - "docs/DABI64_V1.md"
+      - "kernel/core/syscall_policy.c"
+      - "tests/test_syscall_policy.c"
   workflow_dispatch:
 
 permissions:
@@ -73,3 +85,47 @@ jobs:
               .execution_state == "disabled"
             )
           ' "$index"
+
+      - name: Verify syscall and DABI64 boundaries stay explicit
+        shell: bash
+        run: |
+          set -euo pipefail
+          adapter="integrations/pytyliki/syscall-adapter.v1.json"
+          adapter_schema="schemas/duckos.pytyliki-syscall-adapter.v1.schema.json"
+          jq -e '
+            .schema == "duckos.pytyliki-syscall-adapter.v1" and
+            .operating_system == "Duck" and
+            .active_kernel_transport.entry_instruction == "int 0x80" and
+            .active_kernel_transport.syscall_number_register == "RAX" and
+            .active_kernel_transport.argument_registers == ["RDI","RSI","RDX","R10","R8","R9"] and
+            .qualification.qualified == false and
+            .qualification.execution_enabled == false and
+            .policy_boundary.capability_broker_connected_to_live_syscall_dispatcher == false and
+            .policy_boundary.syscall_policy_enforces_capabilities == false and
+            .policy_boundary.default_pytyliki_syscall_execution == "deny" and
+            (.syscalls | length == 13) and
+            all(.syscalls[]; .capability_authorization == "not_implemented")
+          ' "$adapter"
+
+          jq -e '
+            .properties.schema.const == "duckos.pytyliki-syscall-adapter.v1" and
+            .properties.syscalls.minItems == 13 and
+            .properties.syscalls.maxItems == 13 and
+            .properties.qualification.properties.qualified.const == false
+          ' "$adapter_schema"
+
+          jq -e '
+            .syscall_adapter.qualified == false and
+            .syscall_adapter.execution_enabled == false and
+            .execution_policy.default == "deny" and
+            .execution_policy.execute_imported_source == false
+          ' integrations/pytyliki/system-programs.v1.json
+
+      - name: Run live syscall registry regression
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Wpedantic -Werror \
+            -Ikernel/core \
+            kernel/core/syscall_policy.c tests/test_syscall_policy.c \
+            -o syscall-policy-tests
+          ./syscall-policy-tests
