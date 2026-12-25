@@ -15,5 +15,7 @@
     "specified_only": 529
   },
   "integration_contract": "DAK caller-side capability broker authorizes every operation before native CLI invocation",
-  "delegated_commands": "DAK-owned dak-tools commands remain executed only by the existing DAK broker"
+  "delegated_commands": "DAK-owned dak-tools commands remain executed only by the existing DAK broker",
+  "source_revision": "7b799b10d5e5728aafd741cd6905df0ea06cfc82",
+  "source_ref": "Ivan-VHS/Pytyliki@7b799b10d5e5728aafd741cd6905df0ea06cfc82"
 }
