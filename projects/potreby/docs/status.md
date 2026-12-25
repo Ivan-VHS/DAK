@@ -50,5 +50,6 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Added deterministic jump input/vertical physics. Jump height is included in world hitbox/hurtbox geometry, render transform, snapshots, interpolation and state digest.
 - Extended replay input validation for the Jump bit and mapped W / Up to Jump in the desktop host.
 - Added C17 tactical-cell and jump/replay regression test sources.
+- Added Qt desktop menu entries for Tactical vs CPU and Tactical Local Versus, a keyboard/mouse eight-cell plan editor, seeded CPU plan generation, per-round tactical director integration, replay input capture and a live cell/beat HUD.
 - **Verification status:** code and tests are committed on a feature branch; the full DAK build, CTest, Reaper runtime tests and packaged renderer smoke tests have not yet been confirmed. Do not mark them passed before CI/runtime evidence exists.
 - Full design contract: docs/TACTICAL_CELL_COMBAT_V2_RU.md.

@@ -679,7 +679,7 @@ Debug overlay не влияет на коллизии.
 7. Вызвать ровно один match step.
 8. Записать итоговый digest.
 
-Native tactical director не пишет здоровье и координаты напрямую. Он использует только обычный input API. Если текущий host не выбирает Tactical Cell mode, модуль остаётся доступным как игровой режим для подключения; наличие C API не означает автоматически, что planner UI уже готов.
+Native tactical director не пишет здоровье и координаты напрямую. Он использует только обычный input API. В Qt-хосте добавлены отдельные пункты Tactical vs CPU и Tactical Local Versus, экран заполнения восьми ячеек и HUD текущего cell/beat. Для CPU второй план генерируется детерминированно из seed матча. Tactical mode вызывает director один раз перед каждым C17 match step, а входы, фактически поданные director, записываются в replay.
 
 # 19. Совместимость и ABI
 
@@ -710,4 +710,4 @@ Native tactical director не пишет здоровье и координат�
 11. Replay воспроизводит jump state и digest.
 12. Native tests, Reaper tests, UI smoke tests и package CI проходят.
 
-**Статус исходного инкремента:** C17 director, Reaper policy companion, jump physics, replay mask, desktop key mapping и тестовые исходники добавлены в feature branch. До запуска CI и Reaper runtime tests они остаются source-level implementation, а не подтверждённым release.
+**Статус исходного инкремента:** C17 director, Reaper policy companion, jump physics, replay mask, desktop key mapping, Qt-планировщик ячеек, Tactical vs CPU / Local Versus и тестовые исходники добавлены в feature branch. До запуска CI и Reaper runtime tests они остаются source-level implementation, а не подтверждённым release.

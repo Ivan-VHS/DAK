@@ -1318,10 +1318,13 @@ private:
             &tactical_director_.schedule, match_.round_frame, &location) != POTREBY_TACTICAL_OK) {
             return;
         }
-        const uint8_t action = tactical_plans_[0].actions[location.cell_index];
-        const QString action_name = action == POTREBY_TACTICAL_HAND
-            ? QStringLiteral("HAND") : action == POTREBY_TACTICAL_LEG
-                ? QStringLiteral("LEG") : QStringLiteral("DEFEND");
+        const auto action_name_for = [](uint8_t action) {
+            return action == POTREBY_TACTICAL_HAND
+                ? QStringLiteral("HAND") : action == POTREBY_TACTICAL_LEG
+                    ? QStringLiteral("LEG") : QStringLiteral("DEFEND");
+        };
+        const QString player_one_action = action_name_for(tactical_plans_[0].actions[location.cell_index]);
+        const QString player_two_action = action_name_for(tactical_plans_[1].actions[location.cell_index]);
         const QRect strip(24, 98, width() - 48, 26);
         painter.fillRect(strip, QColor(9, 9, 7, 220));
         painter.setPen(QPen(QColor(QStringLiteral("#676344")), 1.0));
@@ -1334,9 +1337,10 @@ private:
         painter.setFont(font);
         painter.drawText(strip.adjusted(10, 0, -10, 0),
             Qt::AlignVCenter | Qt::AlignLeft,
-            QStringLiteral("TACTICAL  /  CELL %1 OF 8  /  %2  /  BEAT %3 OF 15  /  %4s LEFT")
+            QStringLiteral("TACTICAL  /  CELL %1 OF 8  /  P1 %2  ·  P2 %3  /  BEAT %4 OF 15  /  %5s LEFT")
                 .arg(static_cast<int>(location.cell_index) + 1)
-                .arg(action_name)
+                .arg(player_one_action)
+                .arg(player_two_action)
                 .arg(static_cast<int>(location.beat_index) + 1)
                 .arg((static_cast<double>(location.cell_remaining_frames) / 60.0), 0, 'f', 1));
     }
