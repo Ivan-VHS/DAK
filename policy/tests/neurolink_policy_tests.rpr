@@ -70,3 +70,36 @@ make train_report := neuro["validate_request"](train)
 assert(train_report[0] == "OK", "Training can pass only with explicit governance evidence.")
 
 emit "DAK_NEUROLINK_POLICY:PASS"
+
+
+make tensor_request := {
+    "schema": "dak.neurolink-tensor-request.v1",
+    "request_id": "neurolink-tensor-001",
+    "operation": "attention_f32",
+    "input_refs": ["artifact://query", "artifact://keys", "artifact://values"],
+    "input_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "output_ref": "artifact://attention-output",
+    "output_shape": [1, 2],
+    "aggregate_elements": 12,
+    "deadline_ms": 30000,
+    "memory_mib": 16,
+    "privacy_mode": "local_only"
+}
+make tensor_validation := neuro["validate_tensor_request"](tensor_request)
+assert(tensor_validation[0] == "OK", "Valid DIND-compatible attention request must pass DAK policy.")
+make tensor_action := neuro["prepare_tensor_host_action"](tensor_request, capabilities)
+assert(tensor_action[0] == "HOST_ACTION_REQUIRED", "Validated CPU tensor operation must become a DAK host action.")
+assert(tensor_action[1]["action"] == "neuro.tensor_op", "DAK action must match DIND's tensor action.")
+assert(tensor_action[1]["native_abi"] == "dak.neurolink-host.v1", "Tensor work must target the native host dispatcher.")
+
+make bad_tensor := tensor_request
+change bad_tensor["operation"] := "transformer_generate"
+make bad_tensor_report := neuro["validate_tensor_request"](bad_tensor)
+assert(bad_tensor_report[0] == "ERR", "Unknown native tensor operation must be rejected.")
+
+make no_tensor_capabilities := {
+    "compute_tensor": false,
+    "memory_region": true
+}
+make denied_tensor_action := neuro["prepare_tensor_host_action"](tensor_request, no_tensor_capabilities)
+assert(denied_tensor_action[0] == "ERR", "Tensor operation without compute capability must be denied.")
