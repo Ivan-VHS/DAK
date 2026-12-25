@@ -1,0 +1,40 @@
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1", "web.dak.apps-potreby-preview-index",
+        "Potreby — Arcade Visual Showcase", "web", 360, 560,
+        "dak-noir-yellow", "document",
+        [
+            ["dak.potreby.preview.root", "", "window", "root", "Potreby visual showcase", "", "visible", 0, "potreby.preview.session"],
+            ["dak.potreby.preview.header", "dak.potreby.preview.root", "header", "topbar", "POTREBY · Fighting Systems", "", "visible", 0, ""],
+            ["dak.potreby.preview.brand", "dak.potreby.preview.header", "brand", "topbar", "POTREBY", "", "visible", 0, ""],
+            ["dak.potreby.preview.header.link", "dak.potreby.preview.header", "link", "navigation", "Project notes", "dak.potreby.preview.notes", "visible", 1, ""],
+            ["dak.potreby.preview.main", "dak.potreby.preview.root", "workspace_grid", "content", "Potreby arcade visual showcase", "", "visible", 0, ""],
+            ["dak.potreby.preview.hero.kicker", "dak.potreby.preview.main", "article", "primary", "The art of the fight · Neo arcade", "", "visible", 0, ""],
+            ["dak.potreby.preview.hero.title", "dak.potreby.preview.main", "article", "primary", "Control the moment", "", "visible", 0, ""],
+            ["dak.potreby.preview.hero.body", "dak.potreby.preview.main", "article", "secondary", "A sharper arcade identity. Two abstract forms. One arena. Every move has a read.", "", "visible", 0, ""],
+            ["dak.potreby.preview.hero.arena", "dak.potreby.preview.main", "link", "primary", "Enter the arena", "dak.potreby.preview.arena", "visible", 2, ""],
+            ["dak.potreby.preview.hero.fighters", "dak.potreby.preview.main", "link", "primary", "Meet the fighters", "dak.potreby.preview.fighters", "visible", 3, ""],
+            ["dak.potreby.preview.edition", "dak.potreby.preview.main", "stat_card", "secondary", "Neo arcade · 60 Hz · 480 × 270 · two abstract forms", "", "visible", 0, ""],
+            ["dak.potreby.preview.arena", "dak.potreby.preview.main", "canvas", "primary", "The Afterlight Dojo visual stage", "", "visible", 0, "preview.arena"],
+            ["dak.potreby.preview.fighter.axis", "dak.potreby.preview.arena", "image", "primary", "AXIS-7 · abstract mineral plate form", "", "visible", 0, "fighter.axis"],
+            ["dak.potreby.preview.fighter.loom", "dak.potreby.preview.arena", "image", "primary", "LOOM-3 · abstract opaline ribbon form", "", "visible", 0, "fighter.loom"],
+            ["dak.potreby.preview.stage.status", "dak.potreby.preview.main", "status_bar", "status", "Visual only · game engine not connected", "", "visible", 0, "preview.engine.status"],
+            ["dak.potreby.preview.footer", "dak.potreby.preview.root", "status_bar", "footer", "DAK user space · Potreby showcase V2", "", "visible", 0, ""]
+        ],
+        [
+            ["dak.potreby.preview.notes", "open", "network.read", false, "", "../README.md"],
+            ["dak.potreby.preview.arena", "navigate", "ui.navigate", false, "", "preview.arena"],
+            ["dak.potreby.preview.fighters", "navigate", "ui.navigate", false, "", "preview.fighters"]
+        ]
+    ]
+}
+
+export craft provenance() {
+    yield ["reaper.web-source.v1", "Ivan-VHS/DAK", "apps/potreby/preview/index.html", "37c5538b26cd822fc27ec5ef70b007669a8817c5", "Potreby — Arcade Visual Showcase"]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield size(scene()[8]) }
+export craft action_count() { yield size(scene()[9]) }
