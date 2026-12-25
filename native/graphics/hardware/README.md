@@ -54,9 +54,9 @@ The inventory reports **device-local memory** separately from **current memory b
 
 ## PCI and queue reporting limits
 
-The Vulkan PCI BDF is reported only when the physical device exposes `VK_EXT_pci_bus_info`. Direct3D 12 reports a PCI BDF only when SetupAPI finds exactly one display PnP device whose vendor/device/subsystem/revision identity matches the DXGI adapter and whose location string gives a PCI bus/device/function. If that mapping is ambiguous or unavailable, the field is explicitly marked unavailable.
+The Vulkan PCI BDF is reported only when the physical device exposes `VK_EXT_pci_bus_info`. Direct3D 12 reports a partial PCI location only when SetupAPI finds exactly one display PnP device whose vendor/device/subsystem/revision identity matches the DXGI adapter and whose location string gives a PCI bus/device/function. The standard location string does not necessarily contain the PCI domain, so the CLI marks the domain unknown rather than manufacturing a full BDF. If the mapping is ambiguous or unavailable, the PCI location is marked unavailable.
 
-A PCI BDF identifies the adapter's PCI location; it does **not** prove PCIe generation, negotiated link width or current link speed. Those require a separate OS/driver-specific PCIe link probe and appropriate privileges. Likewise, Vulkan queue-family counts and D3D12 logical queue types are API queue capabilities, not a count of physical GPU execution engines.
+A PCI bus/device/function location identifies the adapter's PCI topology; a partial Windows location may omit the domain. Neither form proves PCIe generation, negotiated link width or current link speed. Those require a separate OS/driver-specific PCIe link probe and appropriate privileges. Likewise, Vulkan queue-family counts and D3D12 logical queue types are API queue capabilities, not a count of physical GPU execution engines.
 
 ## Trust and performance boundaries
 
