@@ -1,6 +1,6 @@
 #include "service_registry.h"
-static size_t text_length(const char *s,size_t cap){size_t n=0u;if(s==NULL)return cap;while(n<cap&&s[n]!='\\0')++n;return n;}
-static void copy_name(char *out,size_t cap,const char *in){size_t n=text_length(in,cap-1u);for(size_t i=0u;i<n;++i)out[i]=in[i];out[n]='\\0';}
+static size_t text_length(const char *s,size_t cap){size_t n=0u;if(s==NULL)return cap;while(n<cap&&s[n]!='\0')++n;return n;}
+static void copy_name(char *out,size_t cap,const char *in){size_t n=text_length(in,cap-1u);for(size_t i=0u;i<n;++i)out[i]=in[i];out[n]='\0';}
 void duck_service_registry_init(duck_service_registry *r){if(r==NULL)return;for(size_t i=0u;i<sizeof(*r);++i)((uint8_t *)r)[i]=0u;}
 const duck_service_record *duck_service_find(const duck_service_registry *r,uint32_t id){if(r==NULL||id==0u)return NULL;for(size_t i=0u;i<r->count;++i)if(r->records[i].id==id)return &r->records[i];return NULL;}
 int duck_service_register(duck_service_registry *r,uint32_t id,const char *name,duck_service_state state,uint64_t tick){
