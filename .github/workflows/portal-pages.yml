@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "site/**"
       - "portal/**"
       - "mobile-dak/**"
       - "mobile/anthem.tokens.css"
