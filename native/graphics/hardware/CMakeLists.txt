@@ -33,6 +33,11 @@ if(DAK_ENABLE_VULKAN)
         set(CMAKE_CXX_STANDARD 17)
         set(CMAKE_CXX_STANDARD_REQUIRED ON)
         set(CMAKE_CXX_EXTENSIONS OFF)
+        set_target_properties(dak_hardware_backend PROPERTIES
+            CXX_STANDARD 17
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+        )
 
         set(_dak_spirv ${CMAKE_CURRENT_BINARY_DIR}/dak_matmul.comp.spv)
         add_custom_command(
@@ -68,6 +73,11 @@ if(DAK_ENABLE_D3D12 AND WIN32)
     set(CMAKE_CXX_STANDARD 17)
     set(CMAKE_CXX_STANDARD_REQUIRED ON)
     set(CMAKE_CXX_EXTENSIONS OFF)
+    set_target_properties(dak_hardware_backend PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF
+    )
     target_sources(dak_hardware_backend PRIVATE d3d12_backend.cpp)
     target_link_libraries(dak_hardware_backend PRIVATE
         d3d12 dxgi dxguid d3dcompiler setupapi
