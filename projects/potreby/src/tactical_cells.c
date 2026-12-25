@@ -302,7 +302,6 @@ PotrebyTacticalStatus potreby_tactical_director_step(
     PotrebyStatus input_status;
     if (director == NULL || match == NULL || director->initialized != 1U ||
         director->reserved[0] != 0U || director->reserved[1] != 0U ||
-        director->reserved[1] != 0U ||
         potreby_tactical_schedule_validate(&director->schedule) != POTREBY_TACTICAL_OK ||
         potreby_tactical_plan_validate(&director->plans[0]) != POTREBY_TACTICAL_OK ||
         potreby_tactical_plan_validate(&director->plans[1]) != POTREBY_TACTICAL_OK ||
