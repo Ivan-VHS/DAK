@@ -282,6 +282,7 @@ extern "C" DakHwStatus dak_hw_d3d12_enumerate(
     }
     *count = 0U;
 
+    const auto call_start = std::chrono::steady_clock::now();
     std::vector<ComPtr<IDXGIAdapter1>> adapters;
     ComPtr<IDXGIFactory6> factory;
     if (!enumerate_adapters(&adapters, &factory)) return DAK_HW_DRIVER_ERROR;
@@ -553,6 +554,8 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     }
     CloseHandle(event_handle);
     const auto wall_end = std::chrono::steady_clock::now();
+    result->host_submit_wait_time_ns = static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(wall_end - wall_start).count());
     if (FAILED(wait_status)) return DAK_HW_DEVICE_LOST;
 
     D3D12_RANGE read_range{ 0U, static_cast<SIZE_T>(output_bytes) };
@@ -616,8 +619,6 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     const double checksum_error = std::fabs(checksum - expected_checksum);
     const double checksum_mean_error =
         checksum_error / std::max(1.0, static_cast<double>(output_elements));
-    result->host_wall_time_ns = static_cast<uint64_t>(
-        std::chrono::duration_cast<std::chrono::nanoseconds>(wall_end - wall_start).count());
     result->operations = UINT64_C(2) * rows * inner * columns;
     result->input_bytes = left_bytes + right_bytes;
     result->output_bytes = output_bytes;
@@ -625,7 +626,9 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     result->checksum_error = checksum_error;
     result->checksum = checksum;
     result->validated = maximum_error <= 0.002 && checksum_mean_error <= 0.002;
-
+    const auto call_end = std::chrono::steady_clock::now();
+    result->host_wall_time_ns = static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(call_end - call_start).count());
     return result->validated != 0U ? DAK_HW_OK : DAK_HW_VALIDATION_FAILED;
 }
 
