@@ -39,6 +39,7 @@ typedef enum DakHwStatus {
 #define DAK_HW_DEVICE_SOFTWARE (1u << 3u)
 #define DAK_HW_DEVICE_PCI_LOCATION_VALID (1u << 4u)
 #define DAK_HW_DEVICE_MEMORY_BUDGET_VALID (1u << 5u)
+#define DAK_HW_DEVICE_PCI_LOCATION_PARTIAL (1u << 6u)
 
 typedef struct DakHwDeviceInfo {
     uint32_t abi_version;
