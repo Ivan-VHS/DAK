@@ -242,6 +242,34 @@
       "maturity": "unified_local_first_workspace",
       "execution_surface": "mora-panel",
       "native_process_launch": "not-implemented"
+    },
+    {
+      "id": "mora-workspaces",
+      "name": "Рабочие пространства",
+      "category": "workspace",
+      "panel": "mora/app.js#duck-suite",
+      "maturity": "local_browser_profile"
+    },
+    {
+      "id": "mora-monitor",
+      "name": "Mora Monitor",
+      "category": "observability",
+      "panel": "mora/app.js#duck-suite",
+      "maturity": "browser_exposed_metrics_only"
+    },
+    {
+      "id": "vhs-visual-studio",
+      "name": "VHS Visual Studio",
+      "category": "visual-media",
+      "panel": "mora/app.js#duck-suite",
+      "maturity": "local_visual_asset_board"
+    },
+    {
+      "id": "dak-cloud",
+      "name": "Duck Cloud",
+      "category": "backup",
+      "panel": "mora/app.js#duck-suite",
+      "maturity": "local_snapshot_import_export"
     }
   ],
   "widgets": [
