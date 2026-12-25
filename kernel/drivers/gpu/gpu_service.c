@@ -89,7 +89,13 @@ static int device_info_valid(const duck_gpu_device_info *info) {
     }
     if (info->provider == (uint32_t)DUCK_GPU_PROVIDER_CUDA &&
         (info->hardware_accelerated == 0u ||
-         (info->feature_bits & DUCK_GPU_FEATURE_COMPUTE) == 0u)) {
+         (info->feature_bits & DUCK_GPU_FEATURE_COMPUTE) == 0u ||
+         (info->feature_bits & DUCK_GPU_FEATURE_PRESENT) != 0u)) {
+        return 0;
+    }
+    if (info->provider == (uint32_t)DUCK_GPU_PROVIDER_CPU_SIMD &&
+        (info->feature_bits & (DUCK_GPU_FEATURE_GRAPHICS |
+                               DUCK_GPU_FEATURE_COMPUTE)) == 0u) {
         return 0;
     }
     return 1;
@@ -111,6 +117,9 @@ static duck_gpu_status map_capability_status(dak_capability_status status) {
         case DAK_CAPABILITY_TABLE_FULL:
         case DAK_CAPABILITY_GENERATION_EXHAUSTED:
             return DUCK_GPU_CAPACITY;
+        case DAK_CAPABILITY_SEQUENCE_MISMATCH:
+        case DAK_CAPABILITY_SEQUENCE_EXHAUSTED:
+            return DUCK_GPU_SEQUENCE;
         case DAK_CAPABILITY_NOT_INITIALIZED:
             return DUCK_GPU_NOT_INITIALIZED;
         default:
@@ -313,6 +322,14 @@ duck_gpu_status duck_gpu_service_retire_device(
             return DUCK_GPU_STATE;
         }
     }
+    for (i = 0u; i < DUCK_GPU_MAX_FENCES; ++i) {
+        const duck_gpu_fence_slot *fence = &service->fences[i];
+        if (fence->active != 0u &&
+            fence->device_slot == handle.slot &&
+            fence->device_generation == handle.generation) {
+            return DUCK_GPU_STATE;
+        }
+    }
     device->active = 0u;
     device->state = 0u;
     return DUCK_GPU_OK;
@@ -349,6 +366,10 @@ duck_gpu_status duck_gpu_service_create_buffer(
     }
     if (!usage_supported(&device->info, usage)) {
         return DUCK_GPU_UNSUPPORTED;
+    }
+    if (device->info.device_memory_bytes != 0u &&
+        size_bytes > device->info.device_memory_bytes) {
+        return DUCK_GPU_BUDGET;
     }
     resource_index = find_free_resource_slot(service);
     if (resource_index >= DUCK_GPU_MAX_RESOURCES) {
@@ -448,9 +469,6 @@ duck_gpu_status duck_gpu_service_destroy_buffer(
         return status;
     }
     status = commit_capability(service, ticket, caller, 0u);
-    if (status != DUCK_GPU_OK) {
-        return status;
-    }
     resource->active = 0u;
     resource->native_resource = 0u;
     resource->size_bytes = 0u;
