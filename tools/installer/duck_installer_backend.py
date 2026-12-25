@@ -106,6 +106,21 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+
+def _tree_manifest(root: Path) -> list[dict[str, str]]:
+    records: list[dict[str, str]] = []
+    for path in sorted(root.rglob("*"), key=lambda item: item.relative_to(root).as_posix()):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            records.append({"path": relative, "type": "symlink", "target": os.readlink(path)})
+        elif path.is_dir():
+            records.append({"path": relative, "type": "directory"})
+        elif path.is_file():
+            records.append({"path": relative, "type": "file", "sha256": _sha256(path)})
+        else:
+            raise InstallerError(f"unsupported special file in EFI backup: {relative}")
+    return records
+
 def _sector_value(value: str) -> int:
     value = value.strip().rstrip(";")
     if not value.endswith("s"):
@@ -538,6 +553,10 @@ class LinuxInstaller:
                 try:
                     if (mountpoint / "EFI" / DUCK_EFI_DIR).exists():
                         raise InstallerError("EFI/DUCKOS already exists; refusing to overwrite it")
+                    (backup / "efi-tree-manifest.json").write_text(
+                        json.dumps(_tree_manifest(mountpoint / "EFI"), indent=2) + "\n",
+                        encoding="utf-8",
+                    )
                     with tarfile.open(esp_backup, "w") as archive:
                         archive.add(mountpoint / "EFI", arcname="EFI", recursive=True)
                 finally:
@@ -722,7 +741,7 @@ class LinuxInstaller:
         self.runner.run(["mkfs.ext4", "-F", "-L", "DUCK_OS", partition])
         self.runner.run(["mount", partition, str(mountpoint)])
         self.runner.run(["unsquashfs", "-f", "-d", str(mountpoint), str(image)])
-        media = Path("/run/live/medium")
+        media = Path(os.environ.get("DUCK_LIVE_MEDIA", "/run/live/medium"))
         candidates = [
             (media / "live" / "vmlinuz", media / "live" / "initrd.img"),
             (media / "live" / "vmlinuz1", media / "live" / "initrd1.img"),
@@ -740,7 +759,7 @@ class LinuxInstaller:
             else:
                 raise InstallerError("Live kernel/initrd were not found on the installation medium")
         target_boot = mountpoint / "boot"
-        target_boot.mkdir(exist_ok=True)
+        target_boot.mkdir(parents=True, exist_ok=True)
         shutil.copy2(kernel, target_boot / "vmlinuz-duck")
         shutil.copy2(initrd, target_boot / "initrd.img-duck")
         return self._root_uuid(partition)
@@ -887,12 +906,10 @@ class LinuxInstaller:
                             shutil.rmtree(duck_dir)
                         if duck_dir.exists():
                             ok = False
-                        original_esp = backup / "efi-system-partition.tar"
-                        if original_esp.exists():
-                            verify_archive = Path(temp) / "efi-after.tar"
-                            with tarfile.open(verify_archive, "w") as archive:
-                                archive.add(mountpoint / "EFI", arcname="EFI", recursive=True)
-                            if _sha256(verify_archive) != _sha256(original_esp):
+                        tree_manifest = backup / "efi-tree-manifest.json"
+                        if tree_manifest.exists():
+                            original_tree = json.loads(tree_manifest.read_text(encoding="utf-8"))
+                            if _tree_manifest(mountpoint / "EFI") != original_tree:
                                 ok = False
                         before_file = backup / "efibootmgr-before.txt"
                         if before_file.exists():
