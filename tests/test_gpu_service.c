@@ -17,6 +17,30 @@ typedef struct {
     uint32_t wait_calls;
 } fake_gpu_host;
 
+static duck_gpu_status fake_copy_from_user(
+    void *context, dak_capability_principal caller,
+    void *kernel_destination, const void *user_source, size_t bytes) {
+    (void)context;
+    if (caller.id == 0u || caller.generation == 0u ||
+        kernel_destination == NULL || user_source == NULL || bytes == 0u) {
+        return DUCK_GPU_ACCESS_DENIED;
+    }
+    (void)memcpy(kernel_destination, user_source, bytes);
+    return DUCK_GPU_OK;
+}
+
+static duck_gpu_status fake_copy_to_user(
+    void *context, dak_capability_principal caller,
+    void *user_destination, const void *kernel_source, size_t bytes) {
+    (void)context;
+    if (caller.id == 0u || caller.generation == 0u ||
+        user_destination == NULL || kernel_source == NULL || bytes == 0u) {
+        return DUCK_GPU_ACCESS_DENIED;
+    }
+    (void)memcpy(user_destination, kernel_source, bytes);
+    return DUCK_GPU_OK;
+}
+
 static duck_gpu_status fake_create_buffer(
     void *context, const duck_gpu_device_info *device,
     uint64_t size_bytes, uint32_t usage, uint64_t *native_resource) {
@@ -110,6 +134,8 @@ static void test_capability_gated_gpu_lifecycle(void) {
                                      1u, &capability) == DAK_CAPABILITY_OK);
 
     (void)memset(&host_ops, 0, sizeof(host_ops));
+    host_ops.copy_from_user = fake_copy_from_user;
+    host_ops.copy_to_user = fake_copy_to_user;
     host_ops.create_buffer = fake_create_buffer;
     host_ops.destroy_buffer = fake_destroy_buffer;
     host_ops.submit_commands = fake_submit;
@@ -236,6 +262,8 @@ static void test_provider_truth_and_stale_device_handle(void) {
                                      1u, &capability) == DAK_CAPABILITY_OK);
     (void)capability;
     (void)memset(&ops, 0, sizeof(ops));
+    ops.copy_from_user = fake_copy_from_user;
+    ops.copy_to_user = fake_copy_to_user;
     ops.create_buffer = fake_create_buffer;
     ops.destroy_buffer = fake_destroy_buffer;
     ops.submit_commands = fake_submit;
