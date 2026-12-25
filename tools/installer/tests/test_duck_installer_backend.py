@@ -154,6 +154,72 @@ class SafeAdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(backend.InstallerError, "read-only"):
             installer.build_plan(disk.stable_id, "free-1", "/mnt/backup", "/image.squashfs")
 
+
+    def test_missing_efi_directory_is_a_valid_empty_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            missing = Path(temp) / "not-created-yet"
+            self.assertEqual(backend._tree_manifest(missing), [])
+
+    def test_recovery_revalidation_allows_only_the_reviewed_new_extent(self):
+        installer = backend.LinuxInstaller()
+        disk = self._disk()
+        plan = {
+            "disk_id": disk.stable_id,
+            "disk_path": disk.path,
+            "disk_size_bytes": disk.size_bytes,
+            "sector_size": disk.sector_size,
+            "table": disk.table,
+            "partition_snapshot": [{
+                "partuuid": "esp-partuuid",
+                "start_lba": 2048,
+                "end_lba": 1050623,
+            }],
+            "start_lba": 1050624,
+            "end_lba": 50331646,
+        }
+        installer._disk = lambda _stable_id: disk
+        self.assertIs(installer._validate_target_identity(plan, allow_new_partition=True), disk)
+        extra = backend.Partition(
+            number=2, path="/dev/vda2", start=1050624, end=50331646,
+            size=(50331646 - 1050624 + 1) * 512, partuuid="duck-new",
+            fstype="ext4", uuid="DUCK-UUID", label="DUCK_OS",
+            parttype=backend.DUCK_PARTITION_GUID,
+        )
+        disk.partitions.append(extra)
+        self.assertIs(installer._validate_target_identity(plan, allow_new_partition=True), disk)
+        unexpected = backend.Partition(
+            number=3, path="/dev/vda3", start=50331647, end=50340000,
+            size=(50340000 - 50331647 + 1) * 512, partuuid="foreign-extra",
+            fstype="ext4", uuid="FOREIGN", label="FOREIGN",
+            parttype=backend.DUCK_PARTITION_GUID,
+        )
+        disk.partitions.append(unexpected)
+        with self.assertRaisesRegex(backend.InstallerError, "unexpected partition"):
+            installer._validate_target_identity(plan, allow_new_partition=True)
+
+    def test_backup_device_identity_must_match_the_reviewed_plan(self):
+        installer = backend.LinuxInstaller()
+        disk = self._disk()
+        installer._parent_disk_for_test = "/dev/vdb"
+        installer.runner.run = lambda args, check=False: subprocess.CompletedProcess(
+            args, 0, stdout="/dev/vdb1\\n", stderr=""
+        )
+        original = backend._parent_disk
+        backend._parent_disk = lambda _path, _runner: "/dev/vdb"
+        try:
+            plan = {
+                "backup_dir": "/mnt/backup",
+                "backup_disk_path": "/dev/vdb",
+                "disk_path": "/dev/vda",
+                "installer_source_disk": "/dev/sr0",
+            }
+            self.assertEqual(installer._validate_backup_location(plan), "/dev/vdb")
+            plan["backup_disk_path"] = "/dev/vdc"
+            with self.assertRaisesRegex(backend.InstallerError, "identity changed"):
+                installer._validate_backup_location(plan)
+        finally:
+            backend._parent_disk = original
+
     def test_refuses_mounted_target_partition(self):
         installer = backend.LinuxInstaller()
         disk = self._disk(mounted=True)
