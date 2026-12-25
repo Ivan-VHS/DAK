@@ -38,8 +38,7 @@ typedef struct duck_xhci_runtime {
     duck_xhci_controller controllers[DUCK_XHCI_MAX_CONTROLLERS];
 } duck_xhci_runtime;
 
-void duck_xhci_runtime_init(duck_xhci_runtime *runtime,
-                            dak_mmio_manager *mmio_manager);
+void duck_xhci_runtime_init(duck_xhci_runtime *runtime);
 dak_driver_status duck_xhci_register_driver(dak_driver_registry *registry);
 
 #endif
