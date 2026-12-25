@@ -129,6 +129,9 @@ function setLocale(locale) {
   updateClock();
   const control = windowLayer.querySelector('[data-window="workspace"]');
   if (control) control.querySelector(".window-body").innerHTML = panelMarkup("workspace");
+  const suite = windowLayer.querySelector(".duck-suite-window");
+  const suiteContent = suite && suite.querySelector(".duck-suite-content[data-suite-module=\"workspace\"]");
+  if (suiteContent && typeof suite.__openSuiteSection === "function") suite.__openSuiteSection("workspace");
   updateWorkspacePanel();
   const sparrow = windowLayer.querySelector('[data-window="red-sparrow"]');
   if (sparrow) {
@@ -223,7 +226,8 @@ function executeApprovedPlan() {
 
   persistPreferences();
   pendingIntentPlan = null;
-  const agentWindow = windowLayer.querySelector('[data-window="mora-ai"]');
+  const agentWindow = windowLayer.querySelector('[data-window="mora-ai"]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="mora-ai"]');
   if (agentWindow) {
     renderIntentPlan(agentWindow, null);
     agentWindow.querySelector("[data-intent-status]").textContent = "Подтверждённые локальные настройки применены.";
@@ -233,12 +237,14 @@ function executeApprovedPlan() {
 }
 
 function setRecoveryStatus(message) {
-  const status = windowLayer.querySelector('[data-window="updates"] [data-recovery-status]');
+  const status = windowLayer.querySelector('[data-window="updates"] [data-recovery-status]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="updates"] [data-recovery-status]');
   if (status) status.textContent = message;
 }
 
 function updateSecurityPanel() {
-  const panel = windowLayer.querySelector('[data-window="security"]');
+  const panel = windowLayer.querySelector('[data-window="security"]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="security"]');
   if (!panel) return;
   panel.querySelectorAll("[data-capability]").forEach((button) => {
     const enabled = preferences.permissions[button.dataset.capability] === true;
@@ -248,7 +254,8 @@ function updateSecurityPanel() {
 }
 
 function updateWorkspacePanel() {
-  const panel = windowLayer.querySelector('[data-window="workspace"]');
+  const panel = windowLayer.querySelector('[data-window="workspace"]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="workspace"]');
   if (!panel) return;
   const localeSelect = panel.querySelector("[data-locale-select]");
   if (localeSelect) localeSelect.value = currentLocale;
