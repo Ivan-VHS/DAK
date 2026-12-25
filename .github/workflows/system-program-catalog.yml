@@ -14,6 +14,11 @@ on:
       - "docs/DUCK_SYSTEM_PROGRAMS_563.md"
       - ".github/workflows/system-program-catalog.yml"
       - "projects/reaper/**"
+      - "tools/build-live-image.sh"
+      - "packaging/live-build/**"
+      - "tests/test_system_program_broker.py"
+      - "distribution/system-programs-policy.v1.json"
+      - "dak/system_programs/**"
   pull_request:
     paths:
       - "DAK/userland/system_programs.rpr"
@@ -61,6 +66,17 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: python -m reaper --check DAK/userland/system_programs.rpr
+
+      - name: Compile Python system-program broker
+        run: python -m compileall -q dak/system_programs
+
+      - name: Test host applet dispatch and least-privilege policy
+        run: python -m unittest discover -s tests -p "test_system_program_broker.py" -v
+
+      - name: Validate live-image packaging script syntax
+        run: |
+          sh -n tools/build-live-image.sh
+          sh -n packaging/live-build/0500-install-dak.hook.chroot
 
       - name: Run Reaper reference-runtime contract tests
         env:
