@@ -365,18 +365,8 @@ class LinuxInstaller:
         disk = self._disk(disk_id)
         if disk.path == disk.source_disk:
             raise InstallerError("installer source media cannot be the target")
-        if disk.table == "gpt":
-            if disk.firmware == "uefi" and not any(p.parttype == ESP_GUID for p in disk.partitions):
-                raise InstallerError("UEFI requires an existing EFI System Partition")
-            if disk.firmware == "bios" and not any(p.parttype == BIOS_BOOT_GUID for p in disk.partitions):
-                raise InstallerError("BIOS on GPT requires an existing BIOS Boot Partition")
-        elif disk.table == "msdos" and disk.firmware == "bios":
-            primary_count = sum(1 for p in disk.partitions if p.number <= 4)
-            has_extended = any(p.parttype in {"5", "f", "85"} for p in disk.partitions)
-            if primary_count >= 4 or has_extended:
-                raise InstallerError("legacy MBR is supported only with a free primary slot and no extended partition")
-        else:
-            raise InstallerError("UEFI requires GPT; BIOS supports GPT with a BIOS Boot Partition or simple MBR")
+        if disk.table != "gpt":
+            raise InstallerError("the physical installer backend currently supports GPT only")
         if disk.firmware == "uefi":
             if not any(p.parttype == ESP_GUID for p in disk.partitions):
                 raise InstallerError("UEFI requires an existing EFI System Partition")
@@ -404,9 +394,9 @@ class LinuxInstaller:
             raise InstallerError("backup destination must be separate from installer media")
         if not Path(image).is_file():
             raise InstallerError("Live ISO filesystem.squashfs image is missing")
-        required = self.REQUIRED if disk.firmware == "uefi" else [
-            tool for tool in self.REQUIRED if tool != "efibootmgr"
-        ]
+        required = list(self.REQUIRED) + ["sgdisk"]
+        if disk.firmware != "uefi":
+            required = [tool for tool in required if tool != "efibootmgr"]
         self.storage.require_tools(required)
         if disk.firmware == "uefi" and not Path("/sys/firmware/efi").is_dir():
             raise InstallerError("UEFI installation must be started in UEFI mode")
@@ -833,6 +823,7 @@ class LinuxInstaller:
                 "size_bytes": disk.size_bytes,
                 "table": disk.table,
                 "firmware": disk.firmware,
+                "sector_size": disk.sector_size,
                 "partitions": [dataclasses.asdict(p) for p in disk.partitions],
                 "free_extents": [dataclasses.asdict(e) for e in disk.free_extents],
                 "existing_os": disk.os_entries,
