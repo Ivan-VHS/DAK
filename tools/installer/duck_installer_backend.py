@@ -111,6 +111,8 @@ def _sha256(path: Path) -> str:
 
 def _tree_manifest(root: Path) -> list[dict[str, str]]:
     records: list[dict[str, str]] = []
+    if not root.exists():
+        return records
     for path in sorted(root.rglob("*"), key=lambda item: item.relative_to(root).as_posix()):
         relative = path.relative_to(root).as_posix()
         if path.is_symlink():
@@ -447,6 +449,55 @@ class LinuxInstaller:
         self.runner = runner or CommandRunner()
         self.storage = LinuxStorage(self.runner)
 
+    def _validate_backup_location(self, plan: dict[str, Any], backup_dir: str | None = None) -> str:
+        location = backup_dir or str(plan["backup_dir"])
+        source = self.runner.run(
+            ["findmnt", "-nro", "SOURCE", "--target", location], check=False
+        ).stdout.strip()
+        if not source or not source.startswith("/dev/"):
+            raise InstallerError("verified recovery directory is not on a mounted block device")
+        parent = _parent_disk(os.path.realpath(source), self.runner)
+        if parent != plan.get("backup_disk_path"):
+            raise InstallerError("backup device identity changed since the installation plan was reviewed")
+        if parent == plan["disk_path"] or parent == plan.get("installer_source_disk"):
+            raise InstallerError("backup device must remain separate from target and installer source")
+        return parent
+
+    def _validate_target_identity(self, plan: dict[str, Any], allow_new_partition: bool = False) -> Disk:
+        disk = self._disk(plan["disk_id"])
+        if (disk.path != plan["disk_path"] or
+            disk.size_bytes != int(plan["disk_size_bytes"]) or
+            disk.sector_size != int(plan["sector_size"]) or
+            disk.table != plan["table"]):
+            raise InstallerError("target hardware identity or geometry changed; recovery is stopped")
+        if disk.removable or disk.read_only or disk.source_disk == disk.path:
+            raise InstallerError("target is now removable, read-only, or installer media")
+        if any(part.mountpoints for part in disk.partitions):
+            raise InstallerError("target disk has mounted partitions; unmount before retrying")
+        expected = {
+            (str(item.get("partuuid") or ""), int(item["start_lba"]), int(item["end_lba"]))
+            for item in plan.get("partition_snapshot", [])
+        }
+        current = {
+            (part.partuuid, part.start, part.end)
+            for part in disk.partitions
+            if (part.partuuid, part.start, part.end) in expected
+        }
+        if current != expected:
+            raise InstallerError("one or more original partitions changed since the backup was created")
+        extras = [
+            part for part in disk.partitions
+            if (part.partuuid, part.start, part.end) not in expected
+        ]
+        if extras:
+            if not allow_new_partition or len(extras) != 1:
+                raise InstallerError("unexpected partition appeared on the target disk; recovery is stopped")
+            part = extras[0]
+            if (part.start != int(plan["start_lba"]) or
+                part.end != int(plan["end_lba"])):
+                raise InstallerError("unexpected partition outside the reviewed Duck extent; recovery is stopped")
+        return disk
+
     def _disk(self, stable_id: str) -> Disk:
         for disk in self.storage.discover():
             if stable_id in (disk.stable_id, disk.path):
@@ -551,6 +602,8 @@ class LinuxInstaller:
             "partition_bytes": extent_bytes,
             "backup_dir": os.path.realpath(backup_dir),
             "backup_source": os.path.realpath(backup_mount),
+            "backup_disk_path": _parent_disk(os.path.realpath(backup_mount), self.runner),
+            "installer_source_disk": disk.source_disk or "",
             "image": os.path.realpath(image),
             "image_sha256": _sha256(Path(image)),
             "existing_os": os_entries,
@@ -631,7 +684,9 @@ class LinuxInstaller:
                         encoding="utf-8",
                     )
                     with tarfile.open(esp_backup, "w") as archive:
-                        archive.add(mountpoint / "EFI", arcname="EFI", recursive=True)
+                        efi_root = mountpoint / "EFI"
+                        if efi_root.exists():
+                            archive.add(efi_root, arcname="EFI", recursive=True)
                 finally:
                     self.runner.run(["umount", str(mountpoint)])
             if not esp_backup.is_file():
@@ -644,6 +699,7 @@ class LinuxInstaller:
             "boot_area_sha256": _sha256(mbr),
             "bios_boot_partition_sha256": _sha256(bios_boot_backup) if bios_boot_backup.exists() else None,
             "esp_sha256": _sha256(esp_backup) if esp_backup.exists() else None,
+            "efi_tree_manifest_sha256": _sha256(backup / "efi-tree-manifest.json") if (backup / "efi-tree-manifest.json").exists() else None,
             "efibootmgr_before_sha256": _sha256(efi_state) if efi_state.exists() else None,
         }
         (backup / "backup-manifest.json").write_text(
@@ -870,6 +926,7 @@ class LinuxInstaller:
         boot_state: dict[str, Any] = {}
         write_started = False
         try:
+            self._validate_backup_location(plan)
             disk = self._disk(plan["disk_id"])
             if disk.generation != plan["generation"]:
                 raise InstallerError("disk partition map changed after plan review; rescan required")
@@ -888,6 +945,7 @@ class LinuxInstaller:
             if _sha256(Path(plan["image"])) != plan.get("image_sha256"):
                 raise InstallerError("Live system image checksum changed after review; no target-disk write was attempted")
             # Re-read the full partition map after backups and before first target write.
+            self._validate_backup_location(plan)
             if self._current_generation(disk) != plan["generation"]:
                 raise InstallerError("disk changed during backup; no partition write was attempted")
             write_started = True
@@ -942,8 +1000,14 @@ class LinuxInstaller:
                     fstab = root / "etc" / "fstab"
                     current = fstab.read_text(encoding="utf-8") if fstab.exists() else ""
                     root_line = f"UUID={root_uuid} / ext4 errors=remount-ro 0 1"
-                    if root_line not in current:
-                        fstab.write_text(current.rstrip() + "\n" + root_line + "\n", encoding="utf-8")
+                    retained = [
+                        line for line in current.splitlines()
+                        if line.strip() and not line.lstrip().startswith("#")
+                        and len(line.split()) >= 2 and line.split()[1] != "/"
+                    ]
+                    fstab.write_text(
+                        "\n".join(retained + [root_line]) + "\n", encoding="utf-8"
+                    )
                     self._verify_existing_partitions(plan, int(plan["partition_number"]))
                 finally:
                     if root_mounted:
@@ -1098,6 +1162,8 @@ class LinuxInstaller:
         if not plan_path.is_file() or not manifest_path.is_file():
             raise InstallerError("backup lacks the reviewed plan or verified manifest")
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        self._validate_backup_location(plan, str(backup))
+        disk_now = self._validate_target_identity(plan, allow_new_partition=True)
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if state_path.is_file():
             state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -1128,6 +1194,15 @@ class LinuxInstaller:
             raise InstallerError("boot-area backup checksum mismatch")
         if esp_file.exists() and _sha256(esp_file) != manifest.get("esp_sha256"):
             raise InstallerError("EFI backup checksum mismatch")
+        efi_state = backup / "efibootmgr-before.txt"
+        if efi_state.exists() and _sha256(efi_state) != manifest.get("efibootmgr_before_sha256"):
+            raise InstallerError("EFI NVRAM backup checksum mismatch")
+        efi_manifest = backup / "efi-tree-manifest.json"
+        if efi_manifest.exists() and _sha256(efi_manifest) != manifest.get("efi_tree_manifest_sha256"):
+            raise InstallerError("EFI tree manifest checksum mismatch")
+        bios_file = backup / "bios-boot-partition.bin"
+        if bios_file.exists() and _sha256(bios_file) != manifest.get("bios_boot_partition_sha256"):
+            raise InstallerError("BIOS Boot Partition backup checksum mismatch")
         created = str(state.get("partition") or "")
         recovered = self.rollback(plan, backup, created, state.get("boot_state") or {})
         if not recovered:
