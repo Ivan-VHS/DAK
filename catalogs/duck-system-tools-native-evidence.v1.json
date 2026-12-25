@@ -1,0 +1,189 @@
+{
+  "schema_id": "duck.system-tools.native-evidence.v1",
+  "version": 1,
+  "system": "Duck",
+  "source_catalog": "catalogs/duck-system-programs-563.v1.json",
+  "catalog_count": 563,
+  "maturity_model": [
+    {
+      "id": "policy-catalogued",
+      "meaning": "A Reaper policy entry exists; it is not an executable provider."
+    },
+    {
+      "id": "source-test-unwired",
+      "meaning": "Native source and related test exist, but no reproducible CI test target is registered."
+    },
+    {
+      "id": "ctest-target-configured",
+      "meaning": "A C11 provider library and named CTest target are declared; successful execution still needs CI evidence."
+    },
+    {
+      "id": "native-workflow-test-configured",
+      "meaning": "A native CI job compiles/runs a provider test; this does not prove DABI64 invocation."
+    },
+    {
+      "id": "kernel-linked",
+      "meaning": "Provider object is linked into a Duck kernel image; DABI64 registration is separate."
+    },
+    {
+      "id": "qemu-qualified",
+      "meaning": "A QEMU boot/session test proves the native provider path."
+    },
+    {
+      "id": "hardware-qualified",
+      "meaning": "A physical hardware qualification proves the provider path."
+    }
+  ],
+  "dispatcher": {
+    "state": "not-connected",
+    "abi": "DKSYS-to-DABI64 dispatch registration is not implemented",
+    "registered_tool_count": 0,
+    "registered_tool_ids": [],
+    "note": "No catalogue entry is currently callable as a live system tool from Mora."
+  },
+  "providers": [
+    {
+      "id": "memory.frame-allocator",
+      "title": "Physical frame allocator",
+      "catalog_ids": [
+        "DKSYS-0081",
+        "DKSYS-0082",
+        "DKSYS-0083"
+      ],
+      "maturity": "ctest-target-configured",
+      "sources": [
+        "foundation/frame_allocator.c",
+        "foundation/frame_allocator.h"
+      ],
+      "tests": [
+        "tests/test_frame_allocator.c"
+      ],
+      "checks": [
+        "CMake target: dak_frame_allocator",
+        "CTest target: dakos-frame-allocator"
+      ],
+      "execution_boundary": "Real bounded C11 allocator; CTest target is declared. It is not registered as a DABI64 system-tool handler, and this PR does not claim that its CI test passed."
+    },
+    {
+      "id": "network.udp-firewall",
+      "title": "IPv4 parser, UDP socket table and firewall",
+      "catalog_ids": [
+        "DKSYS-0213",
+        "DKSYS-0215"
+      ],
+      "maturity": "ctest-target-configured",
+      "sources": [
+        "kernel/net/netstack.c",
+        "kernel/net/netstack.h",
+        "kernel/net/udp_sockets.c",
+        "kernel/net/udp_sockets.h",
+        "kernel/net/firewall.c",
+        "kernel/net/firewall.h"
+      ],
+      "tests": [
+        "tests/test_kernel_net_firewall.c"
+      ],
+      "checks": [
+        "CMake target: dak_kernel_net",
+        "CTest target: dak-kernel-net-firewall"
+      ],
+      "execution_boundary": "Real bounded C11 components. UDP output uses an injected transport callback in tests; no NIC transmit provider or DABI64 handler is registered."
+    },
+    {
+      "id": "boot.initramfs-validator",
+      "title": "Initramfs CPIO validator",
+      "catalog_ids": [
+        "DKSYS-0018"
+      ],
+      "maturity": "native-workflow-test-configured",
+      "sources": [
+        "native/kernel/src/initramfs.c",
+        "native/kernel/src/initramfs.h"
+      ],
+      "tests": [
+        "native/tests/test_initramfs_validator.c"
+      ],
+      "checks": [
+        ".github/workflows/native.yml: CPIO validator compile-and-run",
+        "native/kernel/Makefile: initramfs.c linked into kernel.elf"
+      ],
+      "execution_boundary": "A bounded CPIO validator is linked into the native kernel image and has a native workflow test. It is not block-device I/O, a writable filesystem, or a registered DABI64 tool."
+    },
+    {
+      "id": "device.pci-enumerator",
+      "title": "PCI configuration-space enumerator",
+      "catalog_ids": [
+        "DKSYS-0175",
+        "DKSYS-0177"
+      ],
+      "maturity": "source-test-unwired",
+      "sources": [
+        "kernel/drivers/pci.c",
+        "kernel/drivers/pci.h",
+        "kernel/drivers/pci_x86_64.c"
+      ],
+      "tests": [
+        "tests/test_pci_core.c"
+      ],
+      "checks": [],
+      "execution_boundary": "PCI enumeration and x86 configuration-space backend sources exist with a related test source; no root CTest target or DKSYS handler is registered."
+    },
+    {
+      "id": "device.registry",
+      "title": "Native device registry",
+      "catalog_ids": [
+        "DKSYS-0171",
+        "DKSYS-0173"
+      ],
+      "maturity": "source-test-unwired",
+      "sources": [
+        "native/kernel/src/device_registry.c",
+        "native/kernel/src/device_registry.h"
+      ],
+      "tests": [
+        "native/kernel/tests/test_device_registry.c"
+      ],
+      "checks": [],
+      "execution_boundary": "Bounded revisioned registry and related test source exist; current native/kernel Makefile does not include this source/test in its image/test graph."
+    },
+    {
+      "id": "memory.x86-page-tables",
+      "title": "x86-64 page-table primitives",
+      "catalog_ids": [
+        "DKSYS-0093",
+        "DKSYS-0095"
+      ],
+      "maturity": "source-test-unwired",
+      "sources": [
+        "kernel/arch/x86_64/paging.c",
+        "kernel/arch/x86_64/paging.h",
+        "kernel/arch/x86_64/address_space.c",
+        "kernel/arch/x86_64/address_space.h"
+      ],
+      "tests": [
+        "tests/test_page_table.c",
+        "tests/test_x86_address_space.c"
+      ],
+      "checks": [],
+      "execution_boundary": "Page-table/address-space implementation sources and related test sources exist, but root CTest registration and DKSYS dispatch are not connected."
+    }
+  ],
+  "unavailable_domains": [
+    {
+      "domain": "storage",
+      "reason": "No native block-device I/O provider is registered for the storage catalogue group."
+    },
+    {
+      "domain": "network",
+      "reason": "Packet parsing/socket-table components exist, but no NIC transport provider is bound."
+    },
+    {
+      "domain": "process",
+      "reason": "A single-shot Ring 3 smoke path is not a general PID lifecycle, wait/signal and scheduler-integrated process manager."
+    },
+    {
+      "domain": "filesystem",
+      "reason": "CPIO archive validation is not a writable VFS or filesystem driver."
+    }
+  ]
+}
