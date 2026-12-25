@@ -28,8 +28,8 @@ make valid_request := [
 ]
 
 export craft run_rvoid_service_policy_smoke() {
-    assert(neural["rvoid_service_manifest"]() != nothing ? "" : "missing" == "", "trusted local model binding must pass")
-    assert(neural.validate_request(valid_request) == "", "bounded local inference request must pass")
+    assert(neural["validate_rvoid_binding"](binding) == "", "trusted local model binding must pass")
+    assert(neural["validate_rvoid_request"](valid_request) == "", "bounded local inference request must pass")
 
     make admitted := neural["admit_rvoid_request"](valid_request, binding)
     assert(admitted[0] == "ALLOW_HOST_ADAPTER_REQUIRED", "valid request must reach the host enforcement boundary")
