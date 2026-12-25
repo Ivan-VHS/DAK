@@ -1,0 +1,28 @@
+{
+  "schema": "duck.application.v1",
+  "id": "mora.imageforge",
+  "name": "ImageForge",
+  "category": "Creative",
+  "icon": "image",
+  "summary": "Generate, refine and upscale images with local AI models.",
+  "entry": {
+    "kind": "service-client",
+    "service": "duck.imageforge",
+    "health_path": "/v1/health",
+    "models_path": "/v1/models",
+    "generation_path": "/v1/generations"
+  },
+  "window": {
+    "default_width": 1180,
+    "default_height": 820,
+    "min_width": 900,
+    "min_height": 640,
+    "theme": "mora-noir-yellow"
+  },
+  "permissions": [
+    "filesystem.read.user-selected",
+    "filesystem.write.user-selected",
+    "gpu.inference"
+  ],
+  "maturity": "integration-contract"
+}
