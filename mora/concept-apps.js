@@ -11,7 +11,8 @@ const OPENABLE_APPS = new Set([
 export const CONCEPT_APP_IDS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio",
-  "kavun", "kabon", "gloverty", "illidia", "unify"
+  "kavun", "kabon", "gloverty", "illidia", "unify",
+  "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
 ]);
 
 const $ = (selector, root) => root.querySelector(selector);
@@ -342,6 +343,48 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       '<div class="duck-concept-command"><code>cmake --build build/studio --parallel</code><button type="button" data-copy-text="cmake --build build/studio --parallel">Копировать</button></div>' +
       '<div class="duck-concept-command"><code>ctest --test-dir build/studio --output-on-failure</code><button type="button" data-copy-text="ctest --test-dir build/studio --output-on-failure">Копировать</button></div>' +
       notice("Не выдаём браузерный макет за нативную среду и не меняем статусы математических утверждений.", "neutral");
+  } else if (appId === "reaper-workbench" || appId === "pytyliki-workbench" ||
+             appId === "oplague-workbench" || appId === "ventusample-workbench") {
+    const workbenches = {
+      "reaper-workbench": {
+        title: "Reaper",
+        area: "Language & Native Toolchain",
+        detail: "Язык Reaper и user-space toolchain. Панель открывает документацию и репозиторий, не запускает команды автоматически.",
+        repository: "https://github.com/Ivan-VHS/Reaper",
+        docs: "https://github.com/Ivan-VHS/Reaper/blob/main/README.md",
+        boundary: "Нативные и reference runtime-пути остаются раздельными. Никакого скрытого запуска или shell-доступа."
+      },
+      "pytyliki-workbench": {
+        title: "Pytyliki",
+        area: "Computing & Diagnostics",
+        detail: "Инструменты вычислений, профили диагностики и нативная CLI/Win32 инфраструктура.",
+        repository: "https://github.com/Ivan-VHS/Pytyliki",
+        docs: "https://github.com/Ivan-VHS/Pytyliki/blob/main/README.md",
+        boundary: "Диагностические операции запускаются только в нативной среде с явными ограничениями."
+      },
+      "oplague-workbench": {
+        title: "OPlague",
+        area: "Hardware Evidence",
+        detail: "Инвентаризация устройств, проверяемые измерения и обратимые профили производительности.",
+        repository: "https://github.com/Ivan-VHS/OPlague",
+        docs: "https://github.com/Ivan-VHS/OPlague/blob/main/README.md",
+        boundary: "Браузер не получает доступ к драйверам, PCI, реестру или системному плану питания."
+      },
+      "ventusample-workbench": {
+        title: "VentuSample",
+        area: "Audio & DSP",
+        detail: "Единственная точка аудиоинструментов в экосистеме Duck: sample design, DSP и работа со звуковыми наборами.",
+        repository: "https://github.com/Ivan-VHS/VentuSample",
+        docs: "https://github.com/Ivan-VHS/VentuSample/blob/main/README.md",
+        boundary: "Аудиомодули не дублируются в других приложениях. Реальные аудиопроцессы остаются в нативной сборке VentuSample."
+      }
+    };
+    const workbench = workbenches[appId];
+    target.innerHTML = heading(workbench.area, workbench.title, workbench.detail) +
+      '<div class="duck-concept-panel"><strong>Проект</strong><p>' + escapeHTML(workbench.boundary) + '</p>' +
+      '<div class="duck-concept-toolbar"><a class="duck-concept-link" href="' + workbench.repository + '" target="_blank" rel="noopener noreferrer">Репозиторий ↗</a>' +
+      '<a class="duck-concept-link secondary" href="' + workbench.docs + '" target="_blank" rel="noopener noreferrer">Документация ↗</a></div></div>' +
+      notice("Команды показываются как справка. Автоматический запуск и привилегированные операции отключены.", "neutral");
   } else if (appId === "kavun") {
     target.innerHTML = heading("KAVUN / LOCAL PHOTO GALLERY", "Kavun",
       "Выберите изображения для локальной галереи. Оригиналы остаются на устройстве и не отправляются на сервер.") +
@@ -789,4 +832,198 @@ async function copyText(value) {
     }
   } catch {}
   return false;
+}
+
+const SUITE_GROUPS = [
+  {
+    title: "РАБОЧЕЕ ПРОСТРАНСТВО",
+    items: [
+      ["files", "Файлы", "▤"], ["projects", "Проекты", "▣"],
+      ["documents", "Документы", "▤"], ["downloads", "Экспорт", "↓"],
+      ["trash", "Корзина", "⌫"]
+    ]
+  },
+  {
+    title: "ИНСТРУМЕНТЫ",
+    items: [
+      ["terminal", "Терминал", ">_"], ["git", "Git", "⑂"],
+      ["disk", "Хранилище", "▱"], ["duckbridge", "DuckBridge", "⇄"],
+      ["kaskad-studio", "Kaskad Mat Studio", "∑"]
+    ]
+  },
+  {
+    title: "ПРИЛОЖЕНИЯ",
+    items: [
+      ["kavun", "Kavun", "◒"], ["kabon", "Ka-bon", "₴"],
+      ["gloverty", "Gloverty", "ϟ"], ["illidia", "Illidia", "⌘"],
+      ["unify", "Unify", "∞"]
+    ]
+  },
+  {
+    title: "WORKBENCHES",
+    items: [
+      ["reaper-workbench", "Reaper", "R"], ["pytyliki-workbench", "Pytyliki", "P"],
+      ["oplague-workbench", "OPlague", "O"], ["ventusample-workbench", "VentuSample", "V"]
+    ]
+  }
+];
+
+const SUITE_MODULES = SUITE_GROUPS.flatMap((group) =>
+  group.items.map(([id, name, glyph]) => ({ id, name, glyph, group: group.title }))
+);
+
+function suiteOverviewMarkup() {
+  const projectCount = readState("projects", []).length;
+  const expenseCount = readState("kabon", []).length;
+  const gameCount = readState("illidia", []).length;
+  const documentState = readState("documents", null);
+  const hasDocument = Boolean(documentState && String(documentState.body || "").trim());
+  const quick = [
+    ["projects", "Создать проект", "Локальная доска задач и инициатив"],
+    ["documents", "Открыть заметки", "Документы и экспорт Markdown"],
+    ["kaskad-studio", "Математическая студия", "Точное ядро K3 и научные данные"],
+    ["duckbridge", "Проверить файл", "Безопасная инспекция PE и ELF"]
+  ];
+  return '<div class="duck-suite-overview">' +
+    '<section class="duck-suite-welcome"><div><span class="duck-suite-eyebrow">DUCK OS · MORA WORKSPACE</span>' +
+    '<h2>Одна среда. Все инструменты.</h2><p>Рабочее пространство объединяет файлы, проекты, вычисления и приложения в одном окне.</p></div>' +
+    '<span class="duck-suite-mark">D</span></section>' +
+    '<div class="duck-suite-stats">' +
+    '<article><span>Проекты</span><strong>' + projectCount + '</strong><small>Локальные записи</small></article>' +
+    '<article><span>Расходы</span><strong>' + expenseCount + '</strong><small>Ручной журнал Ka-bon</small></article>' +
+    '<article><span>Игры</span><strong>' + gameCount + '</strong><small>Локальная библиотека</small></article>' +
+    '<article><span>Заметки</span><strong>' + (hasDocument ? "1" : "0") + '</strong><small>Документ в профиле</small></article>' +
+    '</div><div class="duck-suite-section-heading"><div><span>БЫСТРЫЙ ДОСТУП</span><h3>Продолжить работу</h3></div><small>Выберите инструмент</small></div>' +
+    '<div class="duck-suite-quick">' + quick.map(([id, title, detail]) =>
+      '<button type="button" data-suite-open="' + id + '"><span>' +
+      escapeHTML(SUITE_MODULES.find((module) => module.id === id)?.glyph || "◇") +
+      '</span><strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(detail) +
+      '</small><i>Открыть ↗</i></button>'
+    ).join("") + '</div>' +
+    '<div class="duck-suite-footnote">Данные хранятся локально в профиле браузера. Нативные процессы запускаются только через соответствующие приложения Duck и не имитируются браузерной оболочкой.</div>' +
+    '</div>';
+}
+
+export function mountConceptSuite(target, options = {}) {
+  if (!target) return null;
+  const openApp = typeof options.openApp === "function" ? options.openApp : () => {};
+  const notify = typeof options.notify === "function" ? options.notify : () => {};
+  let activeModule = "overview";
+  let disposeModule = null;
+  let disposed = false;
+
+  target.classList.add("duck-suite-host");
+  target.innerHTML =
+    '<div class="duck-suite">' +
+      '<aside class="duck-suite-sidebar">' +
+        '<div class="duck-suite-brand"><span class="duck-suite-brand-mark">D</span><div><strong>Duck Suite</strong><small>MORA WORKSPACE</small></div></div>' +
+        '<label class="duck-suite-search"><span>⌕</span><input data-suite-search type="search" placeholder="Найти приложение…" autocomplete="off" aria-label="Найти приложение"></label>' +
+        '<nav class="duck-suite-nav" aria-label="Разделы Duck Suite">' +
+          '<button type="button" class="duck-suite-nav-item overview active" data-suite-id="overview" aria-current="page"><span>⌂</span><strong>Обзор</strong></button>' +
+          SUITE_GROUPS.map((group) =>
+            '<div class="duck-suite-nav-group"><span class="duck-suite-nav-caption">' +
+            escapeHTML(group.title) + '</span>' +
+            group.items.map(([id, name, glyph]) =>
+              '<button type="button" class="duck-suite-nav-item" data-suite-id="' + id + '" data-suite-label="' +
+              escapeHTML(name.toLocaleLowerCase("ru-RU")) + '"><span>' + escapeHTML(glyph) +
+              '</span><strong>' + escapeHTML(name) + '</strong></button>'
+            ).join("") + '</div>'
+          ).join("") +
+        '</nav>' +
+        '<div class="duck-suite-sidebar-foot"><span class="duck-suite-live-dot"></span><span>Локальная среда Duck</span></div>' +
+      '</aside>' +
+      '<main class="duck-suite-main">' +
+        '<header class="duck-suite-topbar"><div><span class="duck-suite-topbar-kicker">MORA / WORKSPACE</span><strong data-suite-title>Обзор</strong></div>' +
+          '<div class="duck-suite-topbar-meta"><span>LOCAL FIRST</span><span class="duck-suite-topbar-mark">D</span></div></header>' +
+        '<section class="duck-suite-content" data-suite-content tabindex="-1"></section>' +
+      '</main>' +
+    '</div>';
+
+  const nav = $("[data-suite-nav]", target) || $(".duck-suite-nav", target);
+  const content = $("[data-suite-content]", target);
+  const title = $("[data-suite-title]", target);
+  const search = $("[data-suite-search]", target);
+
+  function activate(moduleId) {
+    if (disposed) return false;
+    const selected = moduleId === "overview" ? null : SUITE_MODULES.find((module) => module.id === moduleId);
+    if (moduleId !== "overview" && !selected) return false;
+    if (disposeModule) {
+      disposeModule();
+      disposeModule = null;
+    }
+    activeModule = moduleId;
+    target.querySelectorAll("[data-suite-id]").forEach((button) => {
+      const active = button.dataset.suiteId === moduleId;
+      button.classList.toggle("active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    title.textContent = selected ? selected.name : "Обзор";
+    content.replaceChildren();
+    if (moduleId === "overview") {
+      content.innerHTML = suiteOverviewMarkup();
+    } else {
+      disposeModule = mountConceptAppPanel(moduleId, content, { openApp, notify });
+    }
+    return true;
+  }
+
+  function filterNavigation(query) {
+    const needle = query.trim().toLocaleLowerCase("ru-RU");
+    target.querySelectorAll(".duck-suite-nav-item[data-suite-id]").forEach((button) => {
+      if (button.dataset.suiteId === "overview") {
+        button.hidden = Boolean(needle);
+        return;
+      }
+      const label = button.dataset.suiteLabel || button.textContent.toLocaleLowerCase("ru-RU");
+      button.hidden = Boolean(needle) && !label.includes(needle);
+    });
+    target.querySelectorAll(".duck-suite-nav-group").forEach((group) => {
+      group.hidden = !group.querySelector(".duck-suite-nav-item:not([hidden])");
+    });
+  }
+
+  function onClick(event) {
+    const moduleButton = event.target.closest("[data-suite-id], [data-suite-open]");
+    if (!moduleButton || !target.contains(moduleButton)) return;
+    const moduleId = moduleButton.dataset.suiteId || moduleButton.dataset.suiteOpen;
+    if (activate(moduleId)) {
+      search.value = "";
+      filterNavigation("");
+    }
+  }
+  function onSearch() { filterNavigation(search.value); }
+  function onKeyDown(event) {
+    if (event.key === "Escape" && search.value) {
+      search.value = "";
+      filterNavigation("");
+    }
+    if (event.key === "Enter" && search.value.trim()) {
+      const first = target.querySelector(".duck-suite-nav-item[data-suite-id]:not([hidden]):not(.overview)");
+      if (first) activate(first.dataset.suiteId);
+    }
+  }
+
+  target.addEventListener("click", onClick);
+  search.addEventListener("input", onSearch);
+  search.addEventListener("keydown", onKeyDown);
+
+  const initial = SUITE_MODULES.some((module) => module.id === options.initialModule)
+    ? options.initialModule : "overview";
+  activate(initial);
+
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    if (disposeModule) disposeModule();
+    target.removeEventListener("click", onClick);
+    search.removeEventListener("input", onSearch);
+    search.removeEventListener("keydown", onKeyDown);
+    target.classList.remove("duck-suite-host");
+    target.replaceChildren();
+  };
+  dispose.openSection = (moduleId) => activate(moduleId);
+  dispose.getActiveModule = () => activeModule;
+  return dispose;
 }
