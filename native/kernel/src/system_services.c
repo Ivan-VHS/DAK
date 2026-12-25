@@ -6,7 +6,7 @@ static const DuckNativeServiceDescriptor catalog[] = {
 };
 static const uint32_t builtin_ids[] = {
  2u,3u,6u,11u,12u,24u,25u,33u,
- 38u,39u,58u,75u,77u,82u,85u,
+ 38u,39u,58u,75u,82u,85u,
  110u,111u,132u,136u,
  177u,178u,180u,182u,184u,190u,202u,227u,246u,247u,254u,
  162u,179u,181u,203u,281u,283u,284u,289u,296u,311u,314u,461u,468u
@@ -112,23 +112,48 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
  case 33u:case 284u:return boot_profile(t,r);
  case 38u:
   if(c->process_table_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
-  r->value0=c->process_count;r->value1=c->process_ready_count;
-  r->value2=c->process_running_count;
-  return DUCK_NATIVE_STATUS_OK;
- case 39u:
-  if(c->process_table_ready==0u||c->process_current_id==0u)
+  if(c->process_snapshot_count!=0u&&c->process_snapshot==NULL)
    return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
-  r->value0=c->process_current_id;r->value1=c->process_count;
-  r->value2=c->process_running_count;
-  return DUCK_NATIVE_STATUS_OK;
+  r->value1=c->process_count;r->value2=c->process_ready_count;
+  if(q->output==NULL||q->output_capacity==0u){
+   r->value0=c->process_snapshot_count;
+   return DUCK_NATIVE_STATUS_OK;
+  }
+  if(((uintptr_t)q->output%_Alignof(DuckNativeProcessSnapshot))!=0u||
+     q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES)
+   return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+  {
+   const size_t capacity=q->output_capacity/sizeof(DuckNativeProcessSnapshot);
+   size_t copied=0u;
+   DuckNativeProcessSnapshot *output=(DuckNativeProcessSnapshot *)q->output;
+   for(uint64_t index=q->argument0;
+       index<c->process_snapshot_count&&copied<capacity;++index)
+    output[copied++]=c->process_snapshot[index];
+   r->value0=copied;
+   r->value1=c->process_snapshot_count;
+   r->value2=q->argument0+(uint64_t)copied;
+   r->output_bytes=copied*sizeof(DuckNativeProcessSnapshot);
+   return DUCK_NATIVE_STATUS_OK;
+  }
+ case 39u:
+  if(c->process_table_ready==0u||c->process_snapshot==NULL)
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  {
+   const uint64_t process_id=q->argument0!=0u?q->argument0:c->process_current_id;
+   for(size_t index=0u;index<c->process_snapshot_count;++index){
+    const DuckNativeProcessSnapshot *process=&c->process_snapshot[index];
+    if(process->id!=process_id)continue;
+    r->value0=process->state;
+    r->value1=(uint64_t)process->exit_code;
+    r->value2=process->parent_id;
+    return DUCK_NATIVE_STATUS_OK;
+   }
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  }
  case 58u:
   if(c->process_table_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=c->process_ready_count;r->value1=c->process_running_count;
   r->value2=c->process_blocked_count;
-  return DUCK_NATIVE_STATUS_OK;
- case 77u:
-  if(c->memory_total_pages==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
-  r->value0=c->memory_total_pages;r->value1=c->memory_free_pages;r->value2=c->memory_used_pages;
   return DUCK_NATIVE_STATUS_OK;
  case 82u:
   if(c->heap_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
