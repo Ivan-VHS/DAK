@@ -535,7 +535,7 @@
       "source_language": "Reaper policy + user-space adapters",
       "domain": "system-settings",
       "category": "system",
-      "entrypoint": "mora/app.js#settings",
+      "entrypoint": "app://dak.settings/main",
       "capabilities": [
         "system.settings.read",
         "system.settings.write"
@@ -574,7 +574,7 @@
         "system-utility-alias"
       ],
       "distribution": "base-suite",
-      "release_state": "partial-browser-prototype",
+      "release_state": "specified",
       "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
       "legacy_names": [
         "Настройки"
@@ -3446,7 +3446,7 @@
       ],
       "distribution": "mora-extension",
       "release_state": "partial-user-space",
-      "implementation_summary": "A bounded user-space implementation or source foundation exists; native Duck service and provider integration remains incomplete.",
+      "implementation_summary": "Native game foundations, C/C++ engine contracts and Reaper policy exist; the integrated renderer and production art pipeline are not yet complete.",
       "legacy_names": [],
       "evidence": [
         "applications/runtime.rpr",
