@@ -215,6 +215,18 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/dabi64_process.c
     native/reaper/src/system_programs.c
 )
+
+# Install the three Reaper system-program entrypoints and their ownership map.
+install(FILES
+    kernel/duck_core.rpr
+    kernel/duck_storage.rpr
+    kernel/duck_net.rpr
+    DESTINATION share/duck/reaper/system
+)
+install(FILES
+    catalogs/duck-three-system-programs.v1.json
+    DESTINATION share/duck/catalogs
+)
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
