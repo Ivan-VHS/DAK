@@ -9,10 +9,11 @@ static void test_hardware_registry_discovery_contract(void)
     DakCfRegistry registry;
     DakCfHardwareDeviceContext contexts[DAK_CF_MAX_DEVICES];
     size_t registered_count = 0U;
-    const DakCfStatus status = dak_cf_register_hardware_devices(
-        &registry, contexts, DAK_CF_MAX_DEVICES, &registered_count);
+    DakCfStatus status;
 
     dak_cf_registry_init(&registry);
+    status = dak_cf_register_hardware_devices(
+        &registry, contexts, DAK_CF_MAX_DEVICES, &registered_count);
     assert(status == DAK_CF_OK || status == DAK_CF_NOT_FOUND ||
            status == DAK_CF_CAPACITY || status == DAK_CF_UNSUPPORTED);
     if (status == DAK_CF_OK) {
