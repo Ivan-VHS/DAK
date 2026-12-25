@@ -371,6 +371,62 @@ export craft catalogue_payload_valid(payload) {
     yield payload[2] == "all" or payload[2] == "system" or payload[2] == "productivity" or payload[2] == "multimedia"
 }
 
+export craft news_payload_valid(payload) {
+    when size(payload) != 5 { yield false }
+    when not text_length_valid(payload[0], 128) { yield false }
+    when payload[1] < 1 or payload[1] > 100 { yield false }
+    when payload[2] < 0 or payload[2] > 33554432 { yield false }
+    when not consent_flag_valid(payload[3]) or not consent_flag_valid(payload[4]) { yield false }
+    # Live refresh requires explicit network opt-in and user consent.
+    yield not payload[3] or payload[4]
+}
+
+export craft seamvault_payload_valid(payload) {
+    when size(payload) != 5 { yield false }
+    when not text_length_valid(payload[0], 128) { yield false }
+    when payload[1] != "read" and payload[1] != "create" and payload[1] != "update"
+        and payload[1] != "seal" and payload[1] != "verify"
+        and payload[1] != "export" and payload[1] != "import" { yield false }
+    when payload[2] < 0 or payload[2] > 16777216 { yield false }
+    when not consent_flag_valid(payload[3]) or not consent_flag_valid(payload[4]) { yield false }
+    when (payload[1] == "create" or payload[1] == "update" or payload[1] == "seal"
+        or payload[1] == "export" or payload[1] == "import") and not payload[4] { yield false }
+    # The Reaper app contract remains local-file-only; no provider-backed sync.
+    yield payload[3] == true
+}
+
+export craft beelzebub_scan_payload_valid(payload) {
+    when size(payload) != 6 { yield false }
+    when payload[0] != true { yield false }
+    when payload[1] < 1 or payload[1] > 1073741824 { yield false }
+    when payload[2] != "quick" and payload[2] != "advanced" { yield false }
+    when payload[3] != "available" and payload[3] != "partial" and payload[3] != "missing" { yield false }
+    when not consent_flag_valid(payload[4]) or not consent_flag_valid(payload[5]) { yield false }
+    when payload[4] and not payload[5] { yield false }
+    # Scan findings do not authorize file changes; quarantine requires a separate capability.
+    yield true
+}
+
+export craft jora_payload_valid(payload) {
+    when size(payload) != 6 { yield false }
+    when not text_length_valid(payload[0], 128) { yield false }
+    when payload[1] < 1 or payload[1] > 256 { yield false }
+    when payload[2] < 1 or payload[2] > 1048576 { yield false }
+    when payload[3] < 1 or payload[3] > 16777216 { yield false }
+    when payload[4] != "experimental" and payload[4] != "verified_preview" { yield false }
+    # Local Jora does not publish to a public store or install packages.
+    yield payload[5] == false
+}
+
+export craft potreby_payload_valid(payload) {
+    when size(payload) != 5 { yield false }
+    when not text_length_valid(payload[0], 128) or not text_length_valid(payload[2], 64) { yield false }
+    when payload[1] != "training" and payload[1] != "arcade" and payload[1] != "local-versus" { yield false }
+    when payload[3] < 1 or payload[3] > 1000000 { yield false }
+    # Network multiplayer is not admitted by the local game contract.
+    yield payload[4] == false
+}
+
 export craft payload_valid(app_id, payload) {
     vary app := resolve_app_id(app_id)
     when app == "dak.settings" { yield settings_payload_valid(payload) }
@@ -418,5 +474,10 @@ export craft payload_valid(app_id, payload) {
     when app == "mora-boost" { yield performance_profile_payload_valid(payload) }
     when app == "desktop" { yield desktop_payload_valid(payload) }
     when app == "mora-commons" { yield catalogue_payload_valid(payload) }
+    when app == "dak.news" { yield news_payload_valid(payload) }
+    when app == "seamvault" { yield seamvault_payload_valid(payload) }
+    when app == "beelzebub-av" { yield beelzebub_scan_payload_valid(payload) }
+    when app == "jora" { yield jora_payload_valid(payload) }
+    when app == "potreby" { yield potreby_payload_valid(payload) }
     yield false
 }
