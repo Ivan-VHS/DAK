@@ -483,7 +483,7 @@ duck_gpu_status duck_gpu_service_destroy_buffer(
     resource->native_resource = 0u;
     resource->size_bytes = 0u;
     resource->usage = 0u;
-    return DUCK_GPU_OK;
+    return status;
 }
 
 duck_gpu_status duck_gpu_service_submit(
