@@ -74,6 +74,20 @@
       "illidia_entry": "apps/potreby/illidia-entry.v1.json",
       "launch_authority": "Illidia",
       "source_reference": "federation/potreby-source.v1.json"
+    },
+    {
+      "id": "duckcut-workbench",
+      "name": "DuckCut",
+      "project": "duckcut",
+      "path": "apps/duckcut",
+      "entrypoint": "apps/duckcut/app.py",
+      "license": "Apache-2.0",
+      "runtime_boundary": "local user-space video editor; Reaper project contract and FFmpeg media backend",
+      "build": "python3 apps/duckcut/build.py",
+      "test": "python3 apps/duckcut/build.py",
+      "documentation": "apps/duckcut/README.md",
+      "domain": "video-editing",
+      "category": "Studio"
     }
   ]
 }
