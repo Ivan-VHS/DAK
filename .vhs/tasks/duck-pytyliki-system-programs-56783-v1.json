@@ -29,6 +29,6 @@
     "dabi64_layout_parity_ci": "pending",
     "linked_programs": 0,
     "installed_programs": 0,
-    "elf_loader_note_validation": "implemented_source_ci_pending"
+    "elf_loader_note_validation": "dakboot source and host CTest added; kernel/QEMU integration pending"
   }
 }
