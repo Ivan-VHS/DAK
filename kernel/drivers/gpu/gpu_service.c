@@ -102,6 +102,7 @@ static int device_info_valid(const duck_gpu_device_info *info) {
     }
     if (info->provider == (uint32_t)DUCK_GPU_PROVIDER_CUDA &&
         (info->hardware_accelerated == 0u ||
+         info->device_type == (uint32_t)DUCK_GPU_DEVICE_CPU_SOFTWARE ||
          (info->feature_bits & DUCK_GPU_FEATURE_COMPUTE) == 0u ||
          (info->feature_bits & DUCK_GPU_FEATURE_PRESENT) != 0u)) {
         return 0;
