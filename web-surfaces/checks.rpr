@@ -1,0 +1,7 @@
+import "apps-potreby-preview-index.rpr" as preview
+import "mobile-dak-downloads.rpr" as downloads
+assert(preview["validate"](), "Potreby showcase scene validates")
+assert(downloads["validate"](), "DAK downloads scene validates")
+assert(preview["component_count"]() > 10, "showcase semantic regions are present")
+assert(downloads["action_count"]() == 3, "download actions are explicitly declared")
+emit "DAK_REAPER_WEB_SURFACES:PASS"
