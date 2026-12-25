@@ -1,0 +1,14 @@
+[Unit]
+Description=Duck OS dual-boot installation integration test
+After=systemd-udev-settle.service local-fs.target
+Wants=systemd-udev-settle.service
+ConditionPathExists=/dev/disk/by-label/DUCK_QEMU_TEST
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/lib/duck-installer/duck_installer_qemu_guest.py
+TimeoutStartSec=1800
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
