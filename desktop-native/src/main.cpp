@@ -13,6 +13,7 @@
 
 #include "application_catalog.hpp"
 #include "desktop_window.hpp"
+#include "blackline_shell.hpp"
 
 #include <dak/continuum_state.h>
 
@@ -24,6 +25,8 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QTextStream>
+#include <QMainWindow>
+#include <memory>
 
 #ifndef DAK_SOURCE_ROOT
 #define DAK_SOURCE_ROOT "."
@@ -80,10 +83,12 @@ int main(int argc, char *argv[])
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"), QStringLiteral("Load and validate the native app catalog, then exit."));
     QCommandLineOption smokeOption(QStringLiteral("smoke-test"), QStringLiteral("Create the native shell offscreen and exit."));
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"), QStringLiteral("Open the desktop full-screen."));
+    QCommandLineOption classicOption(QStringLiteral("classic-desktop"), QStringLiteral("Open the earlier compact Mora desktop instead of the Blackline shell."));
     parser.addOption(rootOption);
     parser.addOption(validateOption);
     parser.addOption(smokeOption);
     parser.addOption(fullscreenOption);
+    parser.addOption(classicOption);
     parser.process(app);
 
     const QString root = parser.isSet(rootOption)
@@ -120,13 +125,23 @@ int main(int argc, char *argv[])
         return 3;
     }
 
-    DesktopWindow window(std::move(catalog), continuum);
-    if (parser.isSet(smokeOption) && !window.shellContractSatisfied()) {
+    std::unique_ptr<QMainWindow> window;
+    bool shellContractSatisfied = false;
+    if (parser.isSet(classicOption)) {
+        auto classic = std::make_unique<DesktopWindow>(std::move(catalog), continuum);
+        shellContractSatisfied = classic->shellContractSatisfied();
+        window = std::move(classic);
+    } else {
+        auto blackline = std::make_unique<BlacklineShellWindow>(std::move(catalog), continuum);
+        shellContractSatisfied = blackline->shellContractSatisfied();
+        window = std::move(blackline);
+    }
+    if (parser.isSet(smokeOption) && !shellContractSatisfied) {
         dak_global_state_destroy(continuum);
         return 4;
     }
-    window.showMaximized();
-    if (parser.isSet(fullscreenOption)) window.showFullScreen();
+    window->showMaximized();
+    if (parser.isSet(fullscreenOption)) window->showFullScreen();
     if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
     const int exitCode = app.exec();
     dak_global_state_destroy(continuum);
