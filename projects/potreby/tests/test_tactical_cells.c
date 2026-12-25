@@ -88,6 +88,41 @@ static void test_director_drives_jump_and_is_deterministic(void) {
     }
 }
 
+
+static void test_director_skips_input_submission_during_hitstop(void) {
+    PotrebyMatch match;
+    PotrebyTacticalDirector director;
+    PotrebyTacticalPlan plans[POTREBY_FIGHTER_COUNT] = {
+        {{0U, 1U, 0U, 1U, 0U, 1U, 0U, 1U}},
+        {{2U, 2U, 2U, 2U, 2U, 2U, 2U, 2U}}
+    };
+    uint64_t sequence_before;
+    uint32_t round_frame_before;
+    assert(potreby_match_init(&match, "ivan", "mora", 960U, 99U) == POTREBY_OK);
+    assert(potreby_tactical_director_init(&director, &match, plans, UINT64_C(99)) ==
+        POTREBY_TACTICAL_OK);
+    match.hitstop_remaining = 2U;
+    sequence_before = match.fighters[0].last_input_sequence;
+    round_frame_before = match.round_frame;
+
+    assert(potreby_tactical_director_step(&director, &match) == POTREBY_TACTICAL_OK);
+    assert(match.fighters[0].last_input_sequence == sequence_before);
+    assert(potreby_match_step(&match) == POTREBY_OK);
+    assert(match.round_frame == round_frame_before);
+    assert(match.step_index == 1U);
+
+    assert(potreby_tactical_director_step(&director, &match) == POTREBY_TACTICAL_OK);
+    assert(match.fighters[0].last_input_sequence == sequence_before);
+    assert(potreby_match_step(&match) == POTREBY_OK);
+    assert(match.round_frame == round_frame_before);
+    assert(match.step_index == 2U);
+
+    assert(potreby_tactical_director_step(&director, &match) == POTREBY_TACTICAL_OK);
+    assert(match.fighters[0].last_input_sequence == sequence_before + 1U);
+    assert(potreby_match_step(&match) == POTREBY_OK);
+    assert(match.round_frame == round_frame_before + 1U);
+}
+
 static void test_director_rejects_stale_tick(void) {
     PotrebyMatch match;
     PotrebyTacticalDirector director;
@@ -107,6 +142,7 @@ int main(void) {
     test_schedule_is_seeded_bounded_and_fits_round();
     test_locate_returns_fifteen_beats_per_cell();
     test_director_drives_jump_and_is_deterministic();
+    test_director_skips_input_submission_during_hitstop();
     test_director_rejects_stale_tick();
     puts("POTREBY_TACTICAL_CELLS_V2:PASS");
     return 0;

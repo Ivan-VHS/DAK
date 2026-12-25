@@ -430,7 +430,7 @@ Render transform получает отрицательное вертикаль�
 | 12. Contact | Проверить hitbox/hurtbox |
 | 13. Record | Сохранить replay event и digest |
 
-Tactical director вызывается один раз перед каждым C17 match step. Нельзя вызывать его дважды для одного round_frame.
+Tactical director вызывается один раз перед каждым C17 match step и синхронизируется по step_index, а не только по round_frame: hitstop увеличивает simulation step, но замораживает round_frame. Во время hitstop директор не подаёт новые входы, а только продвигает ожидаемый simulation step. Нельзя вызывать его дважды для одного step_index.
 
 # 11. Input sequence и ограничение очереди
 

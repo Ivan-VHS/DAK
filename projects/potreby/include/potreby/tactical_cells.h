@@ -63,7 +63,7 @@ typedef struct PotrebyTacticalLocation {
 typedef struct PotrebyTacticalDirector {
     PotrebyTacticalPlan plans[POTREBY_FIGHTER_COUNT];
     PotrebyTacticalSchedule schedule;
-    uint32_t next_round_frame;
+    uint64_t next_step_index;
     uint8_t initialized;
     uint8_t reserved[3];
 } PotrebyTacticalDirector;

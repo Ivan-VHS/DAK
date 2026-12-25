@@ -288,7 +288,7 @@ PotrebyTacticalStatus potreby_tactical_director_init(
             &initialized.schedule) != POTREBY_TACTICAL_OK) {
         return POTREBY_TACTICAL_INVALID_ARGUMENT;
     }
-    initialized.next_round_frame = match->round_frame;
+    initialized.next_step_index = match->step_index;
     initialized.initialized = 1U;
     *director = initialized;
     return POTREBY_TACTICAL_OK;
@@ -310,7 +310,12 @@ PotrebyTacticalStatus potreby_tactical_director_step(
         return POTREBY_TACTICAL_INVALID_ARGUMENT;
     }
     if (match->state != POTREBY_ROUND_FIGHTING) return POTREBY_TACTICAL_ROUND_FINISHED;
-    if (match->round_frame != director->next_round_frame) return POTREBY_TACTICAL_STALE_TICK;
+    if (match->step_index != director->next_step_index) return POTREBY_TACTICAL_STALE_TICK;
+    if (director->next_step_index == UINT64_MAX) return POTREBY_TACTICAL_INVALID_ARGUMENT;
+    if (match->hitstop_remaining > 0U) {
+        ++director->next_step_index;
+        return POTREBY_TACTICAL_OK;
+    }
     for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
         if (match->fighters[index].last_input_sequence == UINT64_MAX) {
             return POTREBY_TACTICAL_INVALID_ARGUMENT;
@@ -345,8 +350,7 @@ PotrebyTacticalStatus potreby_tactical_director_step(
         input_status = potreby_match_submit_input(match, index, sequence, buttons[index]);
         if (input_status != POTREBY_OK) return POTREBY_TACTICAL_INPUT_REJECTED;
     }
-    if (director->next_round_frame == UINT32_MAX) return POTREBY_TACTICAL_INVALID_ARGUMENT;
-    ++director->next_round_frame;
+    ++director->next_step_index;
     return POTREBY_TACTICAL_OK;
 }
 
