@@ -2,6 +2,7 @@
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
 #include "potreby/replay.h"
+#include "potreby/tactical_cells.h"
 
 #include <QApplication>
 #include <QColor>
@@ -37,7 +38,7 @@
 
 namespace {
 
-enum class FrontendScreen { MainMenu, CharacterSelect, Settings, ReplayTheater, ReplayViewer, Match, PauseMenu, Results };
+enum class FrontendScreen { MainMenu, CharacterSelect, TacticalPlan, Settings, ReplayTheater, ReplayViewer, Match, PauseMenu, Results };
 
 constexpr uint32_t stage_width_px = 960U;
 constexpr uint32_t stage_height_px = 540U;
@@ -143,6 +144,7 @@ protected:
         switch (screen_) {
         case FrontendScreen::MainMenu: paint_main_menu(painter); break;
         case FrontendScreen::CharacterSelect: paint_roster_select(painter); break;
+        case FrontendScreen::TacticalPlan: paint_tactical_plan(painter); break;
         case FrontendScreen::Settings: paint_settings(painter); break;
         case FrontendScreen::ReplayTheater: paint_replay_theater(painter); break;
         case FrontendScreen::ReplayViewer: paint_replay_viewer(painter); break;
@@ -159,8 +161,8 @@ protected:
         const int key = event->key();
         switch (screen_) {
         case FrontendScreen::MainMenu:
-            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 4) % 5;
-            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 5;
+            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 5) % 6;
+            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 6;
             else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) activate_main_menu_item();
             else if (key == Qt::Key_Escape) close();
             break;
@@ -178,6 +180,9 @@ protected:
                 selecting_ = true; screen_ = FrontendScreen::MainMenu;
                 selection_player_ = 0U; selection_locked_ = {{false, false}}; timer_.stop();
             }
+            break;
+        case FrontendScreen::TacticalPlan:
+            handle_tactical_plan_key(key);
             break;
         case FrontendScreen::Settings:
             if (key == Qt::Key_Escape || key == Qt::Key_Backspace) screen_ = settings_return_screen_;
@@ -254,8 +259,8 @@ protected:
         const QPoint point = event->position().toPoint();
         if (screen_ == FrontendScreen::MainMenu) {
             const int top = height() / 2 - 42;
-            if (point.x() < width() * 5 / 12 && point.y() >= top && point.y() < top + 5 * 58) {
-                menu_index_ = qBound(0, (point.y() - top) / 58, 4);
+            if (point.x() < width() * 5 / 12 && point.y() >= top && point.y() < top + 6 * 58) {
+                menu_index_ = qBound(0, (point.y() - top) / 58, 5);
                 activate_main_menu_item();
             }
         } else if (screen_ == FrontendScreen::CharacterSelect) {
@@ -273,6 +278,17 @@ protected:
                     const int previous = selected_fighters_[selection_player_];
                     selected_fighters_[selection_player_] = index;
                     if (previous == index) confirm_selected_fighter();
+                }
+            }
+        } else if (screen_ == FrontendScreen::TacticalPlan) {
+            const int row_left = 36;
+            const int card_top = 250;
+            const int gap = 10;
+            const int card_width = (width() - 72 - 7 * gap) / 8;
+            if (point.y() >= card_top && point.y() <= card_top + 180 && point.x() >= row_left) {
+                const int index = (point.x() - row_left) / (card_width + gap);
+                if (index >= 0 && index < static_cast<int>(POTREBY_TACTICAL_CELL_COUNT)) {
+                    tactical_cell_index_ = index;
                 }
             }
         } else if (screen_ == FrontendScreen::ReplayTheater) {
@@ -412,8 +428,9 @@ private:
         switch (menu_index_) {
         case 0: begin_character_select(true); break;
         case 1: begin_character_select(false); break;
-        case 2: open_replay_theater(FrontendScreen::MainMenu); break;
-        case 3:
+        case 2: begin_character_select(true, true); break;
+        case 3: open_replay_theater(FrontendScreen::MainMenu); break;
+        case 4:
             settings_return_screen_ = FrontendScreen::MainMenu;
             settings_category_ = 0;
             settings_focus_ = 0;
@@ -424,10 +441,12 @@ private:
         update();
     }
 
-    void begin_character_select(bool cpu_opponent)
+    void begin_character_select(bool cpu_opponent, bool tactical_mode = false)
     {
         timer_.stop();
         cpu_opponent_ = cpu_opponent;
+        tactical_mode_ = tactical_mode;
+        tactical_director_ready_ = false;
         selecting_ = true;
         screen_ = FrontendScreen::CharacterSelect;
         selection_player_ = 0U;
@@ -435,9 +454,13 @@ private:
         selected_fighters_ = {{0, 1}};
         pressed_keys_.clear();
         paused_ = false;
-        show_notice(cpu_opponent_
-            ? QStringLiteral("QUICK DUEL / choose your fighter and the CPU opponent.")
-            : QStringLiteral("LOCAL VERSUS / choose one fighter for each player."));
+        show_notice(tactical_mode_
+            ? (cpu_opponent_
+                ? QStringLiteral("TACTICAL CELL COMBAT / choose your fighter; then fill eight action cells.")
+                : QStringLiteral("TACTICAL CELL COMBAT / choose both fighters; then both players fill eight cells."))
+            : (cpu_opponent_
+                ? QStringLiteral("QUICK DUEL / choose your fighter and the CPU opponent.")
+                : QStringLiteral("LOCAL VERSUS / choose one fighter for each player.")));
     }
 
     void open_replay_theater(FrontendScreen return_screen)
@@ -924,6 +947,7 @@ private:
         const QStringList menu_items{
             QStringLiteral("QUICK DUEL"),
             QStringLiteral("LOCAL VERSUS"),
+            QStringLiteral("TACTICAL CELL COMBAT"),
             QStringLiteral("REPLAY THEATER"),
             QStringLiteral("SETTINGS"),
             QStringLiteral("EXIT GAME")
@@ -1637,6 +1661,93 @@ private:
         }
         selection_locked_[1] = true;
         selecting_ = false;
+        if (tactical_mode_) begin_tactical_plan_setup();
+        else reset_match();
+    }
+
+    void begin_tactical_plan_setup()
+    {
+        for (PotrebyTacticalPlan &plan : tactical_plans_) {
+            for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
+                plan.actions[index] = UINT8_MAX;
+            }
+        }
+        tactical_plan_player_ = 0U;
+        tactical_cell_index_ = 0;
+        screen_ = FrontendScreen::TacticalPlan;
+        timer_.stop();
+        show_notice(QStringLiteral("Choose HAND / LEG / DEFEND for all eight cells. Enter confirms the plan."));
+    }
+
+    bool tactical_plan_complete(uint8_t player) const
+    {
+        if (player >= POTREBY_FIGHTER_COUNT) return false;
+        for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
+            if (tactical_plans_[player].actions[index] > POTREBY_TACTICAL_DEFEND) return false;
+        }
+        return true;
+    }
+
+    void handle_tactical_plan_key(int key)
+    {
+        if (key == Qt::Key_Escape) {
+            tactical_mode_ = false;
+            tactical_director_ready_ = false;
+            selecting_ = true;
+            selection_locked_ = {{false, false}};
+            selection_player_ = 0U;
+            screen_ = FrontendScreen::CharacterSelect;
+            return;
+        }
+        if (key == Qt::Key_Left || key == Qt::Key_A) {
+            tactical_cell_index_ = (tactical_cell_index_ + 7) % 8;
+            return;
+        }
+        if (key == Qt::Key_Right || key == Qt::Key_D) {
+            tactical_cell_index_ = (tactical_cell_index_ + 1) % 8;
+            return;
+        }
+        uint8_t &action = tactical_plans_[tactical_plan_player_].actions[
+            static_cast<size_t>(tactical_cell_index_)];
+        if (key == Qt::Key_1) action = static_cast<uint8_t>(POTREBY_TACTICAL_HAND);
+        else if (key == Qt::Key_2) action = static_cast<uint8_t>(POTREBY_TACTICAL_LEG);
+        else if (key == Qt::Key_3) action = static_cast<uint8_t>(POTREBY_TACTICAL_DEFEND);
+        else if (key == Qt::Key_Backspace || key == Qt::Key_Delete) action = UINT8_MAX;
+        else if (key == Qt::Key_Up || key == Qt::Key_Down) {
+            if (action > POTREBY_TACTICAL_DEFEND) action = static_cast<uint8_t>(POTREBY_TACTICAL_HAND);
+            else action = static_cast<uint8_t>((action + (key == Qt::Key_Down ? 1U : 2U)) % 3U);
+        } else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) {
+            if (action > POTREBY_TACTICAL_DEFEND) {
+                show_notice(QStringLiteral("This cell is empty. Choose 1 HAND, 2 LEG or 3 DEFEND."));
+                return;
+            }
+            if (!tactical_plan_complete(tactical_plan_player_)) {
+                for (int offset = 1; offset <= 8; ++offset) {
+                    const int next = (tactical_cell_index_ + offset) % 8;
+                    if (tactical_plans_[tactical_plan_player_].actions[static_cast<size_t>(next)] >
+                        POTREBY_TACTICAL_DEFEND) {
+                        tactical_cell_index_ = next;
+                        return;
+                    }
+                }
+            }
+            confirm_tactical_plan();
+        }
+    }
+
+    void confirm_tactical_plan()
+    {
+        if (potreby_tactical_plan_validate(&tactical_plans_[tactical_plan_player_]) !=
+            POTREBY_TACTICAL_OK) {
+            show_notice(QStringLiteral("Fill all eight cells before starting the round."));
+            return;
+        }
+        if (tactical_plan_player_ == 0U && !cpu_opponent_) {
+            tactical_plan_player_ = 1U;
+            tactical_cell_index_ = 0;
+            show_notice(QStringLiteral("PLAYER 1 PLAN LOCKED / PLAYER 2: fill your eight cells."));
+            return;
+        }
         reset_match();
     }
 
