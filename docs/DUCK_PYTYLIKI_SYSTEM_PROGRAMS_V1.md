@@ -19,9 +19,10 @@ This revision registers catalogue metadata only. It does not install executables
 Pytyliki now has an initial executable host compiler slice:
 - source checking and typed IR v1 with an independent verifier;
 - x86_64 DABI64 assembly emission for pure scalar `i64.add/sub/mul/div`;
-- ELF64 ET_REL assembly and a host call-frame smoke harness.
+- ELF64 ET_REL assembly and a host call-frame smoke harness;
+- a partial scalar runtime-reference ABI for values, structured errors, borrowed byte views, fuel/memory accounting and call-depth bounds.
 
-This supports the compiler's first verified code-generation boundary, not the 563 OS utilities. Branches/loops, general function-call lowering, the complete runtime value/error model, linker/loader integration and in-kernel process execution are not qualified yet.
+This supports the compiler's first verified code-generation boundary, not the 563 OS utilities. Branches/loops, general function-call lowering, object ownership, the complete runtime value/error model, a production allocator, linker/loader integration and in-kernel process execution are not qualified yet.
 
 The generated host smoke object is not a final DuckOS executable. Final DAK linking and loader checks, including `EI_OSABI=0xD5`, remain separate gates.
 
