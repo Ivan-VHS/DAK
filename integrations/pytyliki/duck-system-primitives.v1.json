@@ -1,0 +1,128 @@
+{
+  "schema": "dak.pytyliki-system-primitives.v1",
+  "version": "1.0.0",
+  "system": "Duck",
+  "owner_repository": "Ivan-VHS/DAK",
+  "native_source_repository": "Ivan-VHS/Pytyliki",
+  "native_source_branch": "feat/duck-system-primitives-v1",
+  "native_source_path": "examples/function-first/duck_system_primitives.ptl",
+  "native_source_commit": "9fa12b9d82912ef42e8248b4d3e95dce9f65fc5d",
+  "frontend_build_commit": "f4a5485463c55bb571045156c098514dd4b1566a",
+  "module": {
+    "name": "duck.system.primitives",
+    "target": "x86_64",
+    "frontend_profile": "Pytyliki Core function-first v1",
+    "function_count": 16,
+    "functions": [
+      "checked_add",
+      "checked_sub",
+      "checked_mul",
+      "checked_div",
+      "extract_bits",
+      "insert_bits",
+      "rotate_bits",
+      "copy_region",
+      "fill_region",
+      "compare_region",
+      "slice_region",
+      "validate_utf8",
+      "byte_length",
+      "atomic_load",
+      "atomic_store",
+      "atomic_fetch_add"
+    ],
+    "codegen_fixtures": [
+      "return_first",
+      "return_second"
+    ]
+  },
+  "verification": {
+    "frontend": "pytyliki-source-check",
+    "regression_test": "pytyliki-core-function-frontend-v1-tests",
+    "module_check": "duck-system-primitives-source-check",
+    "codegen": "pytyliki-dabi64-compile",
+    "codegen_test": "pytyliki-dabi64-codegen-v1",
+    "object_smoke": "duck-dabi64-identity-object",
+    "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract",
+    "status": "pending_pull_request_ci",
+    "verification_scope": "Core v1 parse/type/effect check plus pure i64 identity-function lowering to a DABI64-marked ELF64 ET_REL object",
+    "elf_loader_test": "dak-dakboot-elf64-dabi64-note-admission"
+  },
+  "execution_state": {
+    "object_generated_by_test": false,
+    "linked": false,
+    "loaded_by_duck": false,
+    "executed_by_duck": false,
+    "dabi64_adapter": "narrow identity-function ELF64 ET_REL codegen exists; a static linker and DAK loader integration are still missing",
+    "standalone_programs_delivered": 0,
+    "dabi64_loader": "The dakboot user-process source now calls strict DABI64 ET_EXEC admission; validator tests are wired to CTest, but the complete Ring-3 kernel build and QEMU run are still pending"
+  },
+  "effect_boundary": {
+    "memory_views": "caller_owned_and_bounded; no implicit allocation or device mapping",
+    "atomics": "explicit caller-owned atomic values; constant memory orders",
+    "io": "not used",
+    "telemetry": "not used",
+    "device_access": "not used",
+    "privileged_effects": "none"
+  },
+  "required_follow_up": [
+    "green Pytyliki C11 and DABI64 codegen CI",
+    "green DAK DABI64 layout and strict PT_NOTE loader tests",
+    "implement the DABI64 static linker and produce ET_EXEC with PT_LOAD plus PT_NOTE",
+    "add a user-space DABI64 startup/call-frame wrapper for compiled function entry points",
+    "kernel-side process/permission/capability and syscall integration tests",
+    "QEMU boot and actual generated-program smoke execution",
+    "package signing, dependency metadata, rollback and atomic rootfs publication"
+  ],
+  "security_note": "This file is an integration contract, not an install manifest or a capability grant. The existing read-only Pytyliki platform grant remains unchanged.",
+  "code_generation": {
+    "target": "x86_64",
+    "container": "ELF64 ET_REL",
+    "osabi": "0xD5",
+    "abi_note": ".note.duckos.abi",
+    "calling_convention": "Duck DABI64 v1: R10=call frame, R11=result pointer, RAX=status",
+    "supported_source_subset": "pure i64 functions, one or more i64 parameters, no local variables, exactly one return of a parameter",
+    "unsupported_features": [
+      "local values",
+      "checked arithmetic lowering",
+      "memory and atomic intrinsic lowering",
+      "branching",
+      "loops",
+      "relocations",
+      "linking",
+      "dynamic loading"
+    ]
+  },
+  "abi_contract": {
+    "header": "include/duckos/abi/dabi64.h",
+    "abi_major": 1,
+    "abi_minor": 0,
+    "magic": "0x49424144",
+    "note_type": "0x44414249",
+    "call_frame_bytes": 48,
+    "arguments_pointer_offset": 32,
+    "value_bytes": 16,
+    "value_payload_offset": 0,
+    "value_kind_offset": 8,
+    "value_flags_offset": 12,
+    "i64_value_tag": 1,
+    "required_caller_validation": [
+      "duck_dabi64_validate_call",
+      "duck_dabi64_validate_i64_arguments"
+    ],
+    "cross_repository_layout_test": "tests/test_pytyliki_dabi64_contract.c",
+    "loader_admission": {
+      "function": "duckboot_elf64_inspect_dabi64",
+      "requires_ei_osabi": "0xD5",
+      "requires_program_header": "PT_NOTE",
+      "note_name": "DUCKOS",
+      "note_type": "0x44414249",
+      "descriptor": {
+        "major": 1,
+        "minor": 0,
+        "arch": "x86_64",
+        "features": 0
+      }
+    }
+  }
+}

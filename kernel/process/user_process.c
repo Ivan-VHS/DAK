@@ -518,7 +518,7 @@ dak_user_process_status dak_user_process_run_smoke(
         frames == NULL || process_space_ready != 0) {
         return DAK_USER_PROCESS_INVALID_ARGUMENT;
     }
-    if (dakboot_elf64_inspect(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
+    if (dakboot_elf64_inspect_dabi64(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
         return DAK_USER_PROCESS_BAD_ELF;
     }
     if (dak_x86_address_space_init(
