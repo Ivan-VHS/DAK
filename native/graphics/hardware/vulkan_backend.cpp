@@ -536,7 +536,7 @@ void store_statistics(const std::vector<uint64_t> &times, DakHwMatmulResult *res
 
 } // namespace
 
-DakHwStatus dak_hw_vulkan_enumerate(
+extern "C" DakHwStatus dak_hw_vulkan_enumerate(
     DakHwDeviceInfo *devices, size_t capacity, size_t *count)
 {
     if (count == nullptr || (devices == nullptr && capacity != 0U)) {
@@ -567,7 +567,7 @@ DakHwStatus dak_hw_vulkan_enumerate(
     return total == 0U ? DAK_HW_NO_DEVICE : DAK_HW_OK;
 }
 
-DakHwStatus dak_hw_vulkan_matmul(
+extern "C" DakHwStatus dak_hw_vulkan_matmul(
     uint32_t device_index, const DakHwMatmulRequest *request,
     DakHwMatmulResult *result)
 {
