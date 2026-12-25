@@ -8,7 +8,7 @@ static const uint32_t builtin_ids[] = {
  2u,3u,6u,11u,12u,24u,25u,33u,
  38u,39u,55u,58u,75u,77u,82u,85u,
  108u,110u,111u,132u,136u,
- 177u,178u,180u,182u,183u,184u,190u,202u,227u,246u,247u,251u,254u,
+ 177u,178u,180u,182u,183u,184u,190u,202u,227u,246u,247u,254u,
  281u,283u,284u,289u,296u,311u,314u,461u,468u
 };
 static void response_clear(DuckNativeServiceResponse *r) {
@@ -143,12 +143,47 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   r->value0=c->security_event_count;r->value1=128u;
   r->value2=c->security_event_count<128u?128u-c->security_event_count:0u;
   return DUCK_NATIVE_STATUS_OK;
- case 246u:case 247u:case 251u:case 254u:
+ case 246u:
   if(c->service_registry==NULL)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
-  r->value0=c->service_registry->count;
-  r->value1=duck_service_count_ready(c->service_registry);
-  r->value2=c->service_registry->revision;
-  return DUCK_NATIVE_STATUS_OK;
+  r->value1=c->service_registry->count;
+  r->value2=duck_service_count_ready(c->service_registry);
+  if(q->output==NULL||q->output_capacity==0u){r->value0=c->service_registry->count;return DUCK_NATIVE_STATUS_OK;}
+  if(((uintptr_t)q->output%_Alignof(duck_service_record))!=0u||
+     q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES)
+   return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+  {
+   const size_t capacity=q->output_capacity/sizeof(duck_service_record);
+   const size_t copied=capacity<c->service_registry->count?capacity:c->service_registry->count;
+   duck_service_record *out=(duck_service_record *)q->output;
+   for(size_t i=0u;i<copied;++i)out[i]=c->service_registry->records[i];
+   r->value0=copied;r->output_bytes=copied*sizeof(duck_service_record);
+   return DUCK_NATIVE_STATUS_OK;
+  }
+ case 247u:
+  if(c->service_registry==NULL)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  {
+   const duck_service_record *record=duck_service_find(c->service_registry,(uint32_t)q->argument0);
+   if(record==NULL)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+   r->value0=(uint64_t)record->state;
+   r->value1=record->health_code;
+   r->value2=record->heartbeat_tick;
+   return DUCK_NATIVE_STATUS_OK;
+  }
+ case 254u:
+  if(c->service_registry==NULL)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  {
+   uint64_t degraded=0u,failed=0u,starting=0u;
+   for(size_t i=0u;i<c->service_registry->count;++i){
+    const duck_service_state state=c->service_registry->records[i].state;
+    if(state==DUCK_SERVICE_DEGRADED)++degraded;
+    else if(state==DUCK_SERVICE_FAILED)++failed;
+    else if(state==DUCK_SERVICE_STARTING)++starting;
+   }
+   r->value0=duck_service_count_ready(c->service_registry);
+   r->value1=degraded;
+   r->value2=failed+starting;
+   return DUCK_NATIVE_STATUS_OK;
+  }
  case 461u:
   if(c->initramfs_validated==0u||c->initramfs_archive==NULL)
    return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
