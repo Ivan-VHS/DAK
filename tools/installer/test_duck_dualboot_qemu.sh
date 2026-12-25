@@ -2,11 +2,11 @@
 set -Eeuo pipefail
 
 ISO=""
-WORK_DIR="\${PWD}/build/duck-qemu"
+WORK_DIR="${PWD}/build/duck-qemu"
 OVMF_CODE=""
 OVMF_VARS=""
-QEMU="\${QEMU_SYSTEM_X86_64:-qemu-system-x86_64}"
-TIMEOUT="\${DUCK_QEMU_TIMEOUT:-1800}"
+QEMU="${QEMU_SYSTEM_X86_64:-qemu-system-x86_64}"
+TIMEOUT="${DUCK_QEMU_TIMEOUT:-1800}"
 
 while (($#)); do
     case "$1" in
@@ -73,8 +73,8 @@ partition_rows() {
 }
 
 make_target_disk() {
-    local firmware="$1"
-    TARGET="$WORK_DIR/target-\${firmware}.raw"
+    local firmware="$1" mode="$2"
+    TARGET="$WORK_DIR/target-${firmware}-${mode}.raw"
     qemu-img create -f raw "$TARGET" 32G >/dev/null
     if [[ "$firmware" == "uefi" ]]; then
         sgdisk --clear \
@@ -89,21 +89,21 @@ make_target_disk() {
     TARGET_LOOP="$(losetup --find --show --partscan "$TARGET")"
     udevadm settle
     if [[ "$firmware" == "uefi" ]]; then
-        mkfs.vfat -F 32 -n DUCK_EFI "\${TARGET_LOOP}p1" >/dev/null
-        mkfs.ntfs -F -L WINDOWS "\${TARGET_LOOP}p2" >/dev/null
+        mkfs.vfat -F 32 -n DUCK_EFI "${TARGET_LOOP}p1" >/dev/null
+        mkfs.ntfs -F -L WINDOWS "${TARGET_LOOP}p2" >/dev/null
         ESP_MOUNT="$WORK_DIR/esp"
         mkdir -p "$ESP_MOUNT"
-        mount "\${TARGET_LOOP}p1" "$ESP_MOUNT"
+        mount "${TARGET_LOOP}p1" "$ESP_MOUNT"
         mkdir -p "$ESP_MOUNT/EFI/Microsoft/Boot"
         printf 'MZ-DUCK-QEMU-WINDOWS-BOOT-MANAGER\n' > "$ESP_MOUNT/EFI/Microsoft/Boot/bootmgfw.efi"
         sha256sum "$ESP_MOUNT/EFI/Microsoft/Boot/bootmgfw.efi" | awk '{print $1}' > "$WORK_DIR/windows-loader.sha256"
         umount "$ESP_MOUNT"
         ESP_MOUNT=""
     else
-        mkfs.ext4 -F -L EXISTING_LINUX "\${TARGET_LOOP}p2" >/dev/null
+        mkfs.ext4 -F -L EXISTING_LINUX "${TARGET_LOOP}p2" >/dev/null
         ROOT_MOUNT="$WORK_DIR/existing-root"
         mkdir -p "$ROOT_MOUNT"
-        mount "\${TARGET_LOOP}p2" "$ROOT_MOUNT"
+        mount "${TARGET_LOOP}p2" "$ROOT_MOUNT"
         mkdir -p "$ROOT_MOUNT/etc" "$ROOT_MOUNT/boot/grub"
         cat > "$ROOT_MOUNT/etc/os-release" <<'EOF'
 NAME="Duck QEMU Existing Linux"
@@ -121,17 +121,17 @@ EOF
 
 make_backup_disk() {
     local firmware="$1" mode="$2"
-    BACKUP="$WORK_DIR/backup-\${firmware}-\${mode}.raw"
+    BACKUP="$WORK_DIR/backup-${firmware}-${mode}.raw"
     qemu-img create -f raw "$BACKUP" 2G >/dev/null
     BACKUP_LOOP="$(losetup --find --show --partscan "$BACKUP")"
     sgdisk --clear --new=1:2048:0 --typecode=1:8300 --change-name=1:TEST-BACKUP "$BACKUP" >/dev/null
     losetup -d "$BACKUP_LOOP"
     BACKUP_LOOP="$(losetup --find --show --partscan "$BACKUP")"
     udevadm settle
-    mkfs.ext4 -F -L DUCK_QEMU_TEST "\${BACKUP_LOOP}p1" >/dev/null
+    mkfs.ext4 -F -L DUCK_QEMU_TEST "${BACKUP_LOOP}p1" >/dev/null
     BACKUP_MOUNT="$WORK_DIR/backup-mount"
     mkdir -p "$BACKUP_MOUNT"
-    mount "\${BACKUP_LOOP}p1" "$BACKUP_MOUNT"
+    mount "${BACKUP_LOOP}p1" "$BACKUP_MOUNT"
     printf '%s\n' "$mode" > "$BACKUP_MOUNT/mode"
     sync
     umount "$BACKUP_MOUNT"
@@ -170,9 +170,9 @@ build_qemu_args() {
         -display none -monitor none -serial "file:$log" -no-reboot
         -device virtio-rng-pci
         -drive "if=none,id=target,format=raw,file=$TARGET,cache=writeback"
-        -device "virtio-blk-pci,drive=target,serial=DUCK_TARGET_\${firmware^^}"
+        -device "virtio-blk-pci,drive=target,serial=DUCK_TARGET_${firmware^^}"
         -drive "if=none,id=backup,format=raw,file=$BACKUP,cache=writeback"
-        -device "virtio-blk-pci,drive=backup,serial=DUCK_BACKUP_\${firmware^^}"
+        -device "virtio-blk-pci,drive=backup,serial=DUCK_BACKUP_${firmware^^}"
     )
     if [[ "$firmware" == "uefi" ]]; then
         QEMU_ARGS+=(
@@ -193,11 +193,11 @@ build_qemu_args() {
 
 run_live_case() {
     local firmware="$1" mode="$2"
-    local log="$WORK_DIR/\${firmware}-\${mode}-live.serial.log"
-    local vars="$WORK_DIR/\${firmware}-\${mode}-vars.fd"
+    local log="$WORK_DIR/${firmware}-${mode}-live.serial.log"
+    local vars="$WORK_DIR/${firmware}-${mode}-vars.fd"
     cp "$OVMF_VARS" "$vars"
     build_qemu_args "$firmware" "$log" "$vars" yes
-    "$QEMU" "\${QEMU_ARGS[@]}" &
+    "$QEMU" "${QEMU_ARGS[@]}" &
     local pid=$!
     if [[ "$mode" == "rollback" ]]; then
         wait_for_marker "$log" "DUCK_QEMU_ROLLBACK_OK firmware=$firmware" "$pid" "$TIMEOUT"
@@ -210,12 +210,12 @@ run_live_case() {
 
 run_first_boot() {
     local firmware="$1" vars="$2"
-    local log="$WORK_DIR/\${firmware}-firstboot.serial.log"
+    local log="$WORK_DIR/${firmware}-firstboot.serial.log"
     QEMU_ARGS=(
         -machine q35,accel=tcg -cpu qemu64 -m 3072 -smp 2
         -display none -monitor none -serial "file:$log" -no-reboot
         -drive "if=none,id=target,format=raw,file=$TARGET,cache=writeback"
-        -device "virtio-blk-pci,drive=target,serial=DUCK_TARGET_\${firmware^^}"
+        -device "virtio-blk-pci,drive=target,serial=DUCK_TARGET_${firmware^^}"
         -boot order=c
     )
     if [[ "$firmware" == "uefi" ]]; then
@@ -224,7 +224,7 @@ run_first_boot() {
             -drive "if=pflash,unit=1,format=raw,file=$vars"
         )
     fi
-    "$QEMU" "\${QEMU_ARGS[@]}" &
+    "$QEMU" "${QEMU_ARGS[@]}" &
     local pid=$!
     wait_for_marker "$log" "DUCK_QEMU_FIRST_BOOT_OK" "$pid" "$TIMEOUT"
     wait "$pid" || true
@@ -232,7 +232,7 @@ run_first_boot() {
 
 verify_install() {
     local firmware="$1"
-    local rows="$WORK_DIR/\${firmware}-installed-partitions.txt"
+    local rows="$WORK_DIR/${firmware}-installed-partitions.txt"
     partition_rows "$TARGET" > "$rows"
     [[ "$(wc -l < "$rows")" -eq 3 ]] || {
         echo "$firmware install did not add exactly one partition" >&2
@@ -245,7 +245,7 @@ verify_install() {
     udevadm settle
     ROOT_MOUNT="$WORK_DIR/installed-root"
     mkdir -p "$ROOT_MOUNT"
-    mount "\${TARGET_LOOP}p\${duck_number}" "$ROOT_MOUNT"
+    mount "${TARGET_LOOP}p${duck_number}" "$ROOT_MOUNT"
     [[ -f "$ROOT_MOUNT/etc/duck-qemu-installed" ]] || {
         echo "Duck OS root payload missing" >&2
         return 1
@@ -255,7 +255,7 @@ verify_install() {
         grep -Fq "menuentry 'Windows Boot Manager'" "$ROOT_MOUNT/boot/grub/grub.cfg"
         ESP_MOUNT="$WORK_DIR/esp-verify"
         mkdir -p "$ESP_MOUNT"
-        mount "\${TARGET_LOOP}p1" "$ESP_MOUNT"
+        mount "${TARGET_LOOP}p1" "$ESP_MOUNT"
         [[ -s "$ESP_MOUNT/EFI/DUCKOS/grubx64.efi" ]] || {
             echo "Duck UEFI loader missing" >&2
             return 1
@@ -283,18 +283,18 @@ verify_install() {
 }
 
 verify_rollback() {
-    local firmware="$1" current="$WORK_DIR/\${firmware}-rollback-partitions.txt"
+    local firmware="$1" current="$WORK_DIR/${firmware}-rollback-partitions.txt"
     partition_rows "$TARGET" > "$current"
-    if ! cmp -s "$WORK_DIR/\${firmware}-before-partitions.txt" "$current"; then
+    if ! cmp -s "$WORK_DIR/${firmware}-before-partitions.txt" "$current"; then
         echo "$firmware rollback changed the partition table" >&2
-        diff -u "$WORK_DIR/\${firmware}-before-partitions.txt" "$current" >&2 || true
+        diff -u "$WORK_DIR/${firmware}-before-partitions.txt" "$current" >&2 || true
         return 1
     fi
     if [[ "$firmware" == "uefi" ]]; then
         TARGET_LOOP="$(losetup --find --show --partscan "$TARGET")"
         ESP_MOUNT="$WORK_DIR/esp-rollback"
         mkdir -p "$ESP_MOUNT"
-        mount "\${TARGET_LOOP}p1" "$ESP_MOUNT"
+        mount "${TARGET_LOOP}p1" "$ESP_MOUNT"
         [[ ! -e "$ESP_MOUNT/EFI/DUCKOS" ]] || {
             echo "EFI/DUCKOS remained after rollback" >&2
             return 1
@@ -319,12 +319,12 @@ verify_rollback() {
 
 run_one() {
     local firmware="$1" mode="$2"
-    echo "=== QEMU \${firmware^^} / $mode ==="
+    echo "=== QEMU ${firmware^^} / $mode ==="
     make_target_disk "$firmware" "$mode"
-    local before="$WORK_DIR/\${firmware}-before-partitions.txt"
+    local before="$WORK_DIR/${firmware}-before-partitions.txt"
     partition_rows "$TARGET" > "$before"
     if [[ "$mode" == "rollback" ]]; then
-        cp "$before" "$WORK_DIR/\${firmware}-before-partitions.txt"
+        cp "$before" "$WORK_DIR/${firmware}-before-partitions.txt"
     fi
     make_backup_disk "$firmware" "$mode"
     local vars
