@@ -1,0 +1,75 @@
+name: Pytyliki system program catalogue
+
+on:
+  pull_request:
+    paths:
+      - "catalogs/pytyliki-system-programs.v1.json"
+      - "integrations/pytyliki/system-programs.v1.json"
+      - "schemas/duckos.pytyliki-system-program-index.v1.schema.json"
+      - ".github/workflows/pytyliki-system-programs.yml"
+  push:
+    branches: [main]
+    paths:
+      - "catalogs/pytyliki-system-programs.v1.json"
+      - "integrations/pytyliki/system-programs.v1.json"
+      - "schemas/duckos.pytyliki-system-program-index.v1.schema.json"
+      - ".github/workflows/pytyliki-system-programs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalogue-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate DAK catalogue and schema invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          index="catalogs/pytyliki-system-programs.v1.json"
+          integration="integrations/pytyliki/system-programs.v1.json"
+          schema="schemas/duckos.pytyliki-system-program-index.v1.schema.json"
+
+          jq -e '
+            .schema == "duckos.pytyliki-system-program-index.v1" and
+            .operating_system == "Duck" and
+            .language == "Pytyliki" and
+            .catalogue.expected_program_count == 563 and
+            .catalogue.registered_program_count == 563 and
+            .catalogue.maturity == "catalogue_only" and
+            .execution.default_policy == "deny" and
+            .execution.executables_installed == false and
+            .execution.source_execution_enabled == false and
+            (.programs | length == 563) and
+            ([.programs[].id] | unique | length == 563) and
+            all(.programs[]; .registration_state == "catalogued" and .execution_state == "disabled")
+          ' "$index"
+
+          jq -e '
+            .schema == "duckos.pytyliki-system-programs-integration.v1" and
+            .operating_system == "Duck" and
+            .implementation_repository == "Ivan-VHS/Pytyliki" and
+            .integration_state == "catalogue_registered" and
+            .install_mode == "catalogue_only" and
+            .expected_program_count == 563 and
+            .execution_policy.default == "deny" and
+            .execution_policy.execute_imported_source == false
+          ' "$integration"
+
+          jq -e '
+            .properties.schema.const == "duckos.pytyliki-system-program-index.v1" and
+            .properties.catalogue.properties.expected_program_count.const == 563 and
+            .properties.programs.minItems == 563 and
+            .properties.programs.maxItems == 563
+          ' "$schema"
+
+          jq -e '
+            ([.categories[].program_count] | add) == 563 and
+            all(.programs[];
+              (.id | startswith("duck.sys.")) and
+              .execution_state == "disabled"
+            )
+          ' "$index"

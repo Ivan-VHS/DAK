@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duckos.pytyliki-system-program-index.v1.schema.json",
+  "title": "Duck Pytyliki system program index v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "operating_system",
+    "canonical_source",
+    "language",
+    "target",
+    "catalogue",
+    "execution",
+    "programs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "duckos.pytyliki-system-program-index.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "operating_system": {
+      "const": "Duck"
+    },
+    "canonical_source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "ref",
+        "path",
+        "schema",
+        "synchronization"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/Pytyliki"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "path": {
+          "const": "integrations/duck/system-programs.v1.json"
+        },
+        "schema": {
+          "const": "pytyliki.duck-system-programs.v1"
+        },
+        "synchronization": {
+          "const": "generated_id_projection"
+        }
+      },
+      "additionalProperties": false
+    },
+    "language": {
+      "const": "Pytyliki"
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "architecture",
+        "abi",
+        "abi_status"
+      ],
+      "properties": {
+        "architecture": {
+          "const": "x86_64"
+        },
+        "abi": {
+          "const": "DABI64"
+        },
+        "abi_status": {
+          "const": "not_qualified"
+        }
+      },
+      "additionalProperties": false
+    },
+    "catalogue": {
+      "type": "object",
+      "required": [
+        "expected_program_count",
+        "registered_program_count",
+        "maturity",
+        "install_path"
+      ],
+      "properties": {
+        "expected_program_count": {
+          "const": 563
+        },
+        "registered_program_count": {
+          "const": 563
+        },
+        "maturity": {
+          "const": "catalogue_only"
+        },
+        "install_path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "default_policy",
+        "executables_installed",
+        "native_processes_connected",
+        "source_execution_enabled",
+        "host_adapters_connected"
+      ],
+      "properties": {
+        "default_policy": {
+          "const": "deny"
+        },
+        "executables_installed": {
+          "const": false
+        },
+        "native_processes_connected": {
+          "const": false
+        },
+        "source_execution_enabled": {
+          "const": false
+        },
+        "host_adapters_connected": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 563,
+      "maxItems": 563,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "registration_state",
+          "execution_state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "registration_state": {
+            "const": "catalogued"
+          },
+          "execution_state": {
+            "const": "disabled"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
