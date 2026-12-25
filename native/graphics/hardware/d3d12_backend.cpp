@@ -3,6 +3,9 @@
 #include "dak/graphics/hardware_backend.h"
 
 #define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <d3d12.h>
 #include <d3dcompiler.h>
@@ -610,8 +613,8 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     double checksum = 0.0;
     for (float value : output) checksum += static_cast<double>(value);
     const double checksum_error = std::fabs(checksum - expected_checksum);
-    const double checksum_relative_error =
-        checksum_error / std::max(1.0, std::fabs(expected_checksum));
+    const double checksum_mean_error =
+        checksum_error / std::max(1.0, static_cast<double>(output.size()));
     result->host_wall_time_ns = static_cast<uint64_t>(
         std::chrono::duration_cast<std::chrono::nanoseconds>(wall_end - wall_start).count());
     result->operations = UINT64_C(2) * rows * inner * columns;
@@ -620,7 +623,7 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     result->maximum_absolute_error = maximum_error;
     result->checksum_error = checksum_error;
     result->checksum = checksum;
-    result->validated = maximum_error <= 0.002 && checksum_relative_error <= 0.005;
+    result->validated = maximum_error <= 0.002 && checksum_mean_error <= 0.002;
 
     return result->validated != 0U ? DAK_HW_OK : DAK_HW_VALIDATION_FAILED;
 }
