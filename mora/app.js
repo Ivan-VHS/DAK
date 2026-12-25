@@ -68,15 +68,15 @@ const SUITE_APP_ALIASES = Object.freeze({
   cockos: "ventusample-workbench",
   "concrete-thump": "ventusample-workbench",
   orriganize: "projects",
-  abriganza: "files",
+  abriganza: "abriganza",
   olaab: "kavun",
   "gamecharager": "illidia",
   "exedotexe": "duckbridge",
   "mora-boost": "oplague-workbench",
   "mora-commons": "overview",
-  "desktop": "disk",
+  "desktop": "desktop",
   "runtime": "duckbridge",
-  "provenance": "duckbridge",
+  "provenance": "provenance",
   "poi": "poi",
   "poi-2": "poi-2",
   "po-2": "po",
@@ -84,7 +84,7 @@ const SUITE_APP_ALIASES = Object.freeze({
   "seu-beu": "seu-beu",
   "red-sparrow": "red-sparrow",
   "setupup": "workspace",
-  "sestem": "mora-ai"
+  "sestem": "overview"
 });
 
 const windowLayer = document.getElementById("window-layer");
