@@ -5,6 +5,8 @@ on:
     paths:
       - "dak/ui/reaper_scene_binding_v1.rpr"
       - "dak/ui/reaper_scene_binding_v1.checks.rpr"
+      - "web-surfaces/**"
+      - "frameworks/native_ui_scene_v1.rpr"
       - ".gitmodules"
       - ".github/workflows/reaper-native-ui-binding.yml"
   push:
@@ -41,3 +43,10 @@ jobs:
         run: |
           python -m reaper dak/ui/reaper_scene_binding_v1.checks.rpr | tee dak-reaper-native-ui.txt
           grep -qx "DAK_REAPER_NATIVE_UI_BINDING_V1:PASS" dak-reaper-native-ui.txt
+      - name: Validate DAK Reaper web surface scenes
+        run: |
+          python -m reaper --check web-surfaces/apps-potreby-preview-index.rpr
+          python -m reaper --check web-surfaces/mobile-dak-downloads.rpr
+          python -m reaper --check web-surfaces/checks.rpr
+          python -m reaper web-surfaces/checks.rpr | tee dak-reaper-web-surfaces.txt
+          grep -qx "DAK_REAPER_WEB_SURFACES:PASS" dak-reaper-web-surfaces.txt

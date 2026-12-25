@@ -31,7 +31,7 @@ make SOURCES := [
     ["prototype/mora-home.html", "web-surfaces/prototype-mora-home.rpr", "web.dak.prototype-mora-home", "85a990a40f498a8fdfd62ace2d5d1a2378ba01d3"],
     ["site/index.html", "web-surfaces/site-index.rpr", "web.dak.site-index", "4d2a112ff8f2ac1a45a54cd438c70fae2314e820"],
     ["tools/mora-art/index.html", "web-surfaces/tools-mora-art-index.rpr", "web.dak.tools-mora-art-index", "d48933429a76851e4be9323135f3a14b284e3fe2"],
-    ["tools/ui-foundry/index.html", "web-surfaces/tools-ui-foundry-index.rpr", "web.dak.tools-ui-foundry-index", "d27103ae022a6ad0daf1ee08d58dd2e59a0e43e6"]
+    ["tools/ui-foundry/index.html", "web-surfaces/tools-ui-foundry-index.rpr", "web.dak.tools-ui-foundry-index", "d27103ae022a6ad0daf1ee08d58dd2e59a0e43e6",
     ["apps/potreby/preview/index.html", "web-surfaces/apps-potreby-preview-index.rpr", "web.dak.potreby-preview", "37c5538b26cd822fc27ec5ef70b007669a8817c5"],
     ["mobile-dak/downloads.html", "web-surfaces/mobile-dak-downloads.rpr", "web.dak.mobile-downloads", "ca8cc1fc70974d97fce4423003209cb7fa44720b"]
 
