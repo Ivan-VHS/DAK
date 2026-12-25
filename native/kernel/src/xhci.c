@@ -13,13 +13,11 @@ static void clear_controller(duck_xhci_controller *controller)
     for (size_t i = 0u; i < sizeof(*controller); ++i) bytes[i] = 0u;
 }
 
-void duck_xhci_runtime_init(duck_xhci_runtime *runtime,
-                            dak_mmio_manager *mmio_manager)
+void duck_xhci_runtime_init(duck_xhci_runtime *runtime)
 {
     if (runtime == NULL) return;
     for (size_t i = 0u; i < sizeof(*runtime); ++i)
         ((unsigned char *)runtime)[i] = 0u;
-    runtime->mmio_manager = mmio_manager;
 }
 
 static dak_driver_status xhci_probe(
@@ -123,7 +121,7 @@ static dak_driver_status xhci_probe(
         }
     }
     if (controller == NULL) {
-        (void)dak_mmio_unmap(runtime->mmio_manager, device->instance_id, lease_id);
+        (void)dak_mmio_unmap(platform->mmio_manager, device->instance_id, lease_id);
         return DAK_DRIVER_CAPACITY;
     }
 
