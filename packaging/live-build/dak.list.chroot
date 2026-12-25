@@ -160,3 +160,15 @@ dracut-core
 kexec-tools
 linux-cpupower
 power-profiles-daemon
+
+# Additional providers used by applet dispatch and telemetry adapters
+htop
+btop
+smem
+ripgrep
+iotop
+sysstat
+logwatch
+acct
+pamtester
+numactl
