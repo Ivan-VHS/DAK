@@ -576,11 +576,18 @@ extern "C" DakHwStatus dak_hw_vulkan_enumerate(
     return total == 0U ? DAK_HW_NO_DEVICE : DAK_HW_OK;
 }
 
-extern "C" DakHwStatus dak_hw_vulkan_matmul(
-    uint32_t device_index, const DakHwMatmulRequest *request,
+extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
+    uint32_t device_index,
+    const DakHwMatmulRequest *request,
+    const float *input_left,
+    const float *input_right,
+    float *output_data,
     DakHwMatmulResult *result)
 {
-    if (request == nullptr || result == nullptr) return DAK_HW_INVALID_ARGUMENT;
+    if (request == nullptr || input_left == nullptr || input_right == nullptr ||
+        output_data == nullptr || result == nullptr) {
+        return DAK_HW_INVALID_ARGUMENT;
+    }
 
     VulkanContext context;
     if (!initialize_device(&context, device_index)) return DAK_HW_NO_DEVICE;
@@ -609,18 +616,9 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
         return DAK_HW_CAPACITY;
     }
 
-    std::vector<float> left(static_cast<size_t>(left_elements));
-    std::vector<float> right(static_cast<size_t>(right_elements));
-    std::vector<float> output(static_cast<size_t>(output_elements), 0.0F);
-
-    for (size_t i = 0U; i < left.size(); ++i) {
-        const int value = static_cast<int>((i * 13U) % 31U) - 15;
-        left[i] = static_cast<float>(value) / 31.0F;
-    }
-    for (size_t i = 0U; i < right.size(); ++i) {
-        const int value = static_cast<int>((i * 7U) % 29U) - 14;
-        right[i] = static_cast<float>(value) / 29.0F;
-    }
+    const float *matrix_a = input_left;
+    const float *matrix_b = input_right;
+    float *matrix_c = output_data;
 
     Buffer device_left;
     Buffer device_right;
@@ -651,8 +649,8 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
         create_buffer(&context, output_bytes, VK_BUFFER_USAGE_TRANSFER_DST_BIT,
                       host_required, host_preferred, &readback_output);
     if (!buffers_ready ||
-        !upload_buffer(&context, &upload_left, left.data(), static_cast<size_t>(left_bytes)) ||
-        !upload_buffer(&context, &upload_right, right.data(), static_cast<size_t>(right_bytes))) {
+        !upload_buffer(&context, &upload_left, matrix_a, static_cast<size_t>(left_bytes)) ||
+        !upload_buffer(&context, &upload_right, matrix_b, static_cast<size_t>(right_bytes))) {
         destroy_buffer(&context, &device_left);
         destroy_buffer(&context, &device_right);
         destroy_buffer(&context, &device_output);
@@ -840,7 +838,7 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
     }
     const auto wall_end = std::chrono::steady_clock::now();
 
-    if (!download_buffer(&context, &readback_output, output.data(),
+    if (!download_buffer(&context, &readback_output, matrix_c,
                          static_cast<size_t>(output_bytes))) {
         destroy_buffer(&context, &device_left);
         destroy_buffer(&context, &device_right);
@@ -886,7 +884,7 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
         store_statistics(times, result);
     }
 
-    const size_t sample_count = std::min(output.size(), static_cast<size_t>(4096U));
+    const size_t sample_count = std::min(static_cast<size_t>(output_elements), static_cast<size_t>(4096U));
     double maximum_error = 0.0;
     for (size_t sample = 0U; sample < sample_count; ++sample) {
         const size_t index = static_cast<size_t>(
@@ -896,11 +894,11 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
         const uint32_t column = static_cast<uint32_t>(index % request->columns);
         double expected_value = 0.0;
         for (uint32_t k = 0U; k < request->inner; ++k) {
-            expected_value += static_cast<double>(left[static_cast<size_t>(row) * request->inner + k]) *
-                              static_cast<double>(right[static_cast<size_t>(k) * request->columns + column]);
+            expected_value += static_cast<double>(matrix_a[static_cast<size_t>(row) * request->inner + k]) *
+                              static_cast<double>(matrix_b[static_cast<size_t>(k) * request->columns + column]);
         }
         maximum_error = std::max(maximum_error,
-            std::fabs(static_cast<double>(output[index]) - expected_value));
+            std::fabs(static_cast<double>(matrix_c[index]) - expected_value));
     }
 
     double expected_checksum = 0.0;
@@ -917,7 +915,9 @@ extern "C" DakHwStatus dak_hw_vulkan_matmul(
     }
 
     double checksum = 0.0;
-    for (float value : output) checksum += static_cast<double>(value);
+    for (size_t i = 0U; i < static_cast<size_t>(output_elements); ++i) {
+        checksum += static_cast<double>(matrix_c[i]);
+    }
     const double checksum_error = std::fabs(checksum - expected_checksum);
     const double checksum_mean_error =
         checksum_error / std::max(1.0, static_cast<double>(output.size()));
