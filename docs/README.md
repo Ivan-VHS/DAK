@@ -18,6 +18,7 @@
 
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
 - [DuckOS Reaper System Manager v1](SYSTEM_MANAGER_V1.md) — generation-aware process control, DABI64 request composition, signed ELF launch admission, kernel/CPU gates and service supervision.
+- [Duck desktop suite — Reaper control plane v1](REAPER_DESKTOP_SUITE_V1.md) — antivirus, file manager, boot/OS selection, Ventu plugin policy, IDE profiles, 24 widgets, Jora, packages, launcher, Potreby, calendar and repository modes.
 
 - [DAK Game Engine — Next-Level Subsystem Map v1](DAK_GAME_ENGINE_NEXT_LEVEL_V1.md)
 - [DAK Game Runtime Services v1](DAK_GAME_RUNTIME_SERVICES_V1.md) — bounded C17 ECS, 2D scene and skeletal animation, input/network/replay, asset lifecycle, render graph and UI-neutral editor model. — ownership, implementation maturity and acceptance gates for ECS, scene graph, physics, rendering, assets, animation, audio, input, networking, replay, scripting and editor.
