@@ -48,3 +48,16 @@ fonts-dejavu-core
 fonts-noto-color-emoji
 linux-image-amd64
 passwd
+
+# Safe second-OS installation frontend and Linux storage/firmware adapters
+parted
+gdisk
+dosfstools
+e2fsprogs
+squashfs-tools
+grub-efi-amd64-bin
+grub-pc-bin
+grub2-common
+efibootmgr
+ntfs-3g
+policykit-1
