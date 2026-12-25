@@ -90,6 +90,10 @@ COMMAND_ADAPTERS: dict[str, tuple[str, ...]] = {
     "svc-reload": ("systemctl", "daemon-reload"),
     "svc-reconcile": ("systemctl", "daemon-reload"),
     "restorecon": ("restorecon", "-v"),
+    "eventctl": ("journalctl", "--no-pager"),
+    "ftrace": ("trace-cmd",),
+    "memleak": ("smem",),
+    "pkg": ("apt-cache",),
 }
 
 SHELL_ONLY = {
@@ -303,7 +307,7 @@ class SystemProgramBroker:
                 return 69
             self.stdout.write(path.read_text(encoding="utf-8", errors="replace"))
             return 0
-        if name in {"healthctl", "statusctl", "reportctl", "sysinfo-snapshot"}:
+        if name in {"healthctl", "statusctl", "reportctl", "sysinfo-snapshot", "metrics", "metricctl"}:
             report: dict[str, Any] = {
                 "os": "Duck",
                 "uptime_seconds": None,
@@ -337,6 +341,21 @@ class SystemProgramBroker:
             except OSError:
                 pass
             print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2), file=self.stdout)
+            return 0
+        if name == "oomscore":
+            if len(argv) > 1:
+                self._diagnostic("Usage: oomscore [PID]")
+                return 2
+            try:
+                pid = int(argv[0]) if argv else os.getpid()
+                if pid <= 0:
+                    raise ValueError("PID must be positive")
+                score = Path(f"/proc/{pid}/oom_score").read_text(encoding="ascii").strip()
+                adjustment = Path(f"/proc/{pid}/oom_score_adj").read_text(encoding="ascii").strip()
+            except (OSError, ValueError) as error:
+                self._diagnostic(f"cannot inspect OOM score: {error}")
+                return 1
+            print(f"pid={pid} oom_score={score} oom_score_adj={adjustment}", file=self.stdout)
             return 0
         if name in {"backup", "backupctl", "snapshot", "snapshotctl", "checkpoint"}:
             return self._create_snapshot(name, argv)
