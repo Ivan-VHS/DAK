@@ -477,9 +477,18 @@ class LinuxInstaller:
         required = list(self.REQUIRED) + ["sgdisk"]
         if disk.firmware != "uefi":
             required = [tool for tool in required if tool != "efibootmgr"]
+        else:
+            required.append("mokutil")
         self.storage.require_tools(required)
         if disk.firmware == "uefi" and not Path("/sys/firmware/efi").is_dir():
             raise InstallerError("UEFI installation must be started in UEFI mode")
+        if disk.firmware == "uefi":
+            secure_boot = self.runner.run(["mokutil", "--sb-state"], check=False).stdout.lower()
+            if "secureboot enabled" in secure_boot or "secure boot enabled" in secure_boot:
+                raise InstallerError(
+                    "Secure Boot is enabled, but signed Duck shim/GRUB deployment is not qualified. "
+                    "No target-disk write was attempted."
+                )
         extent_bytes = extent.sectors * disk.sector_size
         used_partition_numbers = {p.number for p in disk.partitions}
         new_number = next((n for n in range(1, 129) if n not in used_partition_numbers), None)
@@ -660,18 +669,6 @@ class LinuxInstaller:
                     "    insmod fat",
                     f"    search --no-floppy --fs-uuid --set=esp {os_entry.get('esp_uuid') or esp_uuid}",
                     f"    chainloader ($esp){path}",
-                    "}",
-                ])
-            elif os_entry["kind"] in {"windows-bios", "linux-bios"} and os_entry.get("fs_uuid"):
-                safe_name = re.sub(r"[^A-Za-z0-9 _.-]", "", os_entry["name"]) or "Existing OS"
-                entries.extend([
-                    "",
-                    f"menuentry '{safe_name}' --id '{os_entry['id']}' {{",
-                    "    insmod part_gpt",
-                    "    insmod ntfs",
-                    "    insmod ext2",
-                    f"    search --no-floppy --fs-uuid --set=root {os_entry['fs_uuid']}",
-                    "    chainloader +1",
                     "}",
                 ])
             elif os_entry["kind"] in {"windows-bios", "linux-bios"} and os_entry.get("fs_uuid"):
@@ -1007,8 +1004,8 @@ class LinuxInstaller:
         plan_path = backup / "installation-plan.json"
         state_path = backup / "transaction-state.json"
         manifest_path = backup / "backup-manifest.json"
-        if not plan_path.is_file() or not state_path.is_file() or not manifest_path.is_file():
-            raise InstallerError("backup lacks the plan, transaction state, or verified manifest")
+        if not plan_path.is_file() or not manifest_path.is_file():
+            raise InstallerError("backup lacks the reviewed plan or verified manifest")
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if state_path.is_file():
