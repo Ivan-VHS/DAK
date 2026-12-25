@@ -212,7 +212,7 @@ QWidget *BlacklineShellWindow::buildFilesPage()
         postNotification(QStringLiteral("Файл выбран для просмотра: %1").arg(info.fileName()));
     });
     connect(workbench, &QPushButton::clicked, this, [this] {
-        NativeApps::open(QStringLiteral("file-manager"), QStringLiteral("files"), QStringLiteral("DAK Files"), this);
+        NativeApps::open(QStringLiteral("file-manager"), QStringLiteral("files"), QStringLiteral("Duck Files"), catalog_.rootPath(), this);
     });
     split->addWidget(details, 2);
     layout->addLayout(split, 1);
@@ -323,7 +323,7 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     for (const auto &entry : panels) {
         auto *button = makeAction(entry.first, page);
         connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
-            NativeApps::open(id, id, title, this);
+            NativeApps::open(id, id, title, catalog_.rootPath(), this);
         });
         actions->addWidget(button);
     }
