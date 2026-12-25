@@ -43,6 +43,10 @@ fi
 
 mkdir -p "$WORK_DIR"
 WORK_DIR="$(cd "$WORK_DIR" && pwd)"
+case "$WORK_DIR/" in
+    "$PWD/"*) ;;
+    *) echo "refusing to remove QEMU work directory outside workspace: $WORK_DIR" >&2; exit 2 ;;
+esac
 rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR"
 
@@ -316,7 +320,7 @@ verify_rollback() {
 run_one() {
     local firmware="$1" mode="$2"
     echo "=== QEMU \${firmware^^} / $mode ==="
-    make_target_disk "$firmware"
+    make_target_disk "$firmware" "$mode"
     local before="$WORK_DIR/\${firmware}-before-partitions.txt"
     partition_rows "$TARGET" > "$before"
     if [[ "$mode" == "rollback" ]]; then
