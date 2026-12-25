@@ -1172,6 +1172,153 @@ private:
             QStringLiteral("ESC  BACK TO MAIN MENU     ·     C  CPU / LOCAL OPPONENT"));
     }
 
+    void paint_tactical_plan(QPainter &painter)
+    {
+        paint_background(painter, QStringLiteral("Tactical cell combat"));
+        const QRect panel(28, 56, width() - 56, height() - 94);
+        painter.fillRect(panel, QColor(QStringLiteral("#141411")));
+        painter.setPen(QPen(QColor(QStringLiteral("#3D3B2C")), 1.0));
+        painter.drawRect(panel);
+
+        QFont title = painter.font();
+        title.setPointSize(27);
+        title.setBold(true);
+        title.setLetterSpacing(QFont::AbsoluteSpacing, 0.8);
+        painter.setFont(title);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(52, 82, width() - 104, 46),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("TACTICAL CELL PLAN"));
+
+        QFont subtitle = painter.font();
+        subtitle.setPointSize(10);
+        subtitle.setBold(false);
+        painter.setFont(subtitle);
+        painter.setPen(QColor(QStringLiteral("#B4B1A4")));
+        painter.drawText(QRect(54, 132, width() - 108, 28),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("PLAYER %1  /  SELECT EIGHT ACTION CELLS")
+                .arg(static_cast<int>(tactical_plan_player_) + 1));
+
+        const int left = 36;
+        const int top = 215;
+        const int gap = 10;
+        const int card_width = (width() - 72 - 7 * gap) / 8;
+        const int card_height = 186;
+        const PotrebyTacticalPlan &plan = tactical_plans_[tactical_plan_player_];
+        for (int index = 0; index < static_cast<int>(POTREBY_TACTICAL_CELL_COUNT); ++index) {
+            const QRect card(left + index * (card_width + gap), top, card_width, card_height);
+            const uint8_t action = plan.actions[static_cast<size_t>(index)];
+            const bool active = index == tactical_cell_index_;
+            QColor accent(QStringLiteral("#77766D"));
+            QString action_name = QStringLiteral("EMPTY");
+            QString action_hint = QStringLiteral("SELECT");
+            if (action == POTREBY_TACTICAL_HAND) {
+                accent = QColor(QStringLiteral("#C9B98A"));
+                action_name = QStringLiteral("HAND");
+                action_hint = QStringLiteral("SHORT RANGE");
+            } else if (action == POTREBY_TACTICAL_LEG) {
+                accent = QColor(QStringLiteral("#8FA8B2"));
+                action_name = QStringLiteral("LEG");
+                action_hint = QStringLiteral("LONG RANGE");
+            } else if (action == POTREBY_TACTICAL_DEFEND) {
+                accent = QColor(QStringLiteral("#8FA28A"));
+                action_name = QStringLiteral("DEFEND");
+                action_hint = QStringLiteral("GUARD / EVADE");
+            }
+            painter.fillRect(card, active ? QColor(QStringLiteral("#242319"))
+                                          : QColor(QStringLiteral("#1B1B17")));
+            painter.setPen(QPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                       : QColor(QStringLiteral("#39392F")),
+                                active ? 2.0 : 1.0));
+            painter.drawRect(card);
+            painter.fillRect(QRect(card.x() + 1, card.y() + 1, card.width() - 2, 6),
+                active ? QColor(QStringLiteral("#F2E52E")) : accent);
+
+            QFont number = painter.font();
+            number.setPointSize(10);
+            number.setBold(true);
+            painter.setFont(number);
+            painter.setPen(QColor(QStringLiteral("#908E82")));
+            painter.drawText(QRect(card.x() + 10, card.y() + 20, card.width() - 20, 24),
+                Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("CELL %1").arg(index + 1));
+
+            QFont action_font = painter.font();
+            action_font.setPointSize(card_width < 115 ? 13 : 16);
+            action_font.setBold(true);
+            action_font.setLetterSpacing(QFont::AbsoluteSpacing, 0.4);
+            painter.setFont(action_font);
+            painter.setPen(action == UINT8_MAX ? QColor(QStringLiteral("#77766D")) : accent);
+            painter.drawText(QRect(card.x() + 5, card.y() + 66, card.width() - 10, 34),
+                Qt::AlignCenter, action_name);
+
+            QFont hint = painter.font();
+            hint.setPointSize(7);
+            hint.setBold(false);
+            hint.setLetterSpacing(QFont::AbsoluteSpacing, 0.7);
+            painter.setFont(hint);
+            painter.setPen(QColor(QStringLiteral("#9B998D")));
+            painter.drawText(QRect(card.x() + 4, card.y() + 105, card.width() - 8, 24),
+                Qt::AlignCenter, action_hint);
+            painter.drawText(QRect(card.x() + 4, card.y() + 146, card.width() - 8, 22),
+                Qt::AlignCenter, action == UINT8_MAX
+                    ? QStringLiteral("NOT SET") : QStringLiteral("5–15 SEC"));
+        }
+
+        const QRect guide(40, top + card_height + 26, width() - 80, 92);
+        painter.fillRect(guide, QColor(QStringLiteral("#1D1D18")));
+        painter.setPen(QPen(QColor(QStringLiteral("#39392F")), 1.0));
+        painter.drawRect(guide);
+        QFont controls = painter.font();
+        controls.setPointSize(9);
+        controls.setBold(true);
+        painter.setFont(controls);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(guide.x() + 18, guide.y() + 12, guide.width() - 36, 24),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("1  HAND     2  LEG     3  DEFEND     ↑ / ↓  CYCLE ACTION"));
+        painter.setPen(QColor(QStringLiteral("#B4B1A4")));
+        painter.drawText(QRect(guide.x() + 18, guide.y() + 42, guide.width() - 36, 24),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("← / →  SELECT CELL     ·     ENTER  NEXT EMPTY / CONFIRM PLAN     ·     BACKSPACE  CLEAR     ·     ESC  BACK"));
+        painter.setPen(QColor(QStringLiteral("#77766D")));
+        painter.drawText(QRect(guide.x() + 18, guide.y() + 68, guide.width() - 36, 18),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            tactical_player_ == 0U && !cpu_opponent_
+                ? QStringLiteral("PLAYER 1 CONFIRMS FIRST; PLAYER 2 BUILDS A SEPARATE PLAN NEXT.")
+                : QStringLiteral("THE CPU PLAN IS GENERATED FROM THE MATCH SEED."));
+    }
+
+    void paint_tactical_hud(QPainter &painter)
+    {
+        if (!tactical_mode_ || !tactical_director_ready_) return;
+        PotrebyTacticalLocation location{};
+        if (potreby_tactical_locate(
+            &tactical_director_.schedule, match_.round_frame, &location) != POTREBY_TACTICAL_OK) {
+            return;
+        }
+        const uint8_t action = tactical_plans_[0].actions[location.cell_index];
+        const QString action_name = action == POTREBY_TACTICAL_HAND
+            ? QStringLiteral("HAND") : action == POTREBY_TACTICAL_LEG
+                ? QStringLiteral("LEG") : QStringLiteral("DEFEND");
+        const QRect strip(24, 98, width() - 48, 26);
+        painter.fillRect(strip, QColor(9, 9, 7, 220));
+        painter.setPen(QPen(QColor(QStringLiteral("#676344")), 1.0));
+        painter.drawRect(strip);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont font = painter.font();
+        font.setPointSize(8);
+        font.setBold(true);
+        font.setLetterSpacing(QFont::AbsoluteSpacing, 1.0);
+        painter.setFont(font);
+        painter.drawText(strip.adjusted(10, 0, -10, 0),
+            Qt::AlignVCenter | Qt::AlignLeft,
+            QStringLiteral("TACTICAL  /  CELL %1 OF 8  /  %2  /  BEAT %3 OF 15  /  %4s LEFT")
+                .arg(static_cast<int>(location.cell_index) + 1)
+                .arg(action_name)
+                .arg(static_cast<int>(location.beat_index) + 1)
+                .arg((static_cast<double>(location.cell_remaining_frames) / 60.0), 0, 'f', 1));
+    }
+
     void paint_settings(QPainter &painter)
     {
         paint_background(painter, QStringLiteral("Settings"));
@@ -1459,6 +1606,7 @@ private:
         draw_health_bar(painter, 32.0, 24.0, 390.0, match_.fighters[0], false);
         draw_health_bar(painter, static_cast<qreal>(width()) - 422.0, 24.0,
                         390.0, match_.fighters[1], true);
+        paint_tactical_hud(painter);
 
         painter.setPen(QColor(QStringLiteral("#D9DEE7")));
         painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 44.0,
