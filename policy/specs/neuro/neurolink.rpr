@@ -79,6 +79,15 @@ export craft validate_request(request) {
         yield ["ERR", "DAK-NL-0011", "Batch tensor element budget exceeded."]
     }
     when request["operation"] == "train" {
+        when not _nl_digest(request["dataset_sha256"]) or
+             not _nl_digest(request["train_split_sha256"]) or
+             not _nl_digest(request["validation_split_sha256"]) or
+             not _nl_digest(request["test_split_sha256"]) or
+             request["train_split_sha256"] == request["validation_split_sha256"] or
+             request["train_split_sha256"] == request["test_split_sha256"] or
+             request["validation_split_sha256"] == request["test_split_sha256"] {
+            yield ["ERR", "DAK-NL-0014", "Training requires distinct, digest-identified data splits."]
+        }
         when not request["operator_approved"] or not request["consent_verified"] or
              not request["rights_verified"] or not request["provenance_verified"] or
              not request["train_validation_test_distinct"] or not request["test_held_out"] {
@@ -112,21 +121,19 @@ export craft prepare_host_action(request, capability_evidence) {
     }
     vary backend := "cpu"
     vary required := ["compute.tensor", "mem.region"]
-    when request["backend"] == "gpu" {
-        when capability_evidence["gpu_profile"] != "verified" or
-             not capability_evidence["device_accelerator"] or
-             not capability_evidence["device_dma"] or
-             not capability_evidence["gpu_budget_reserved"] {
-            when request["allow_cpu_fallback"] {
-                change backend := "cpu"
-            } otherwise {
-                yield ["ERR", "DAK-NL-0021", "GPU/NPU dispatch requires a verified profile, accelerator and DMA capabilities, and a reserved memory budget."]
-            }
-        } otherwise {
+    when request["backend"] == "gpu" or request["backend"] == "auto" {
+        when capability_evidence["gpu_profile"] == "verified" and
+             capability_evidence["device_accelerator"] and
+             capability_evidence["device_dma"] and
+             capability_evidence["gpu_budget_reserved"] {
             change backend := "gpu"
             change required := ["compute.tensor", "mem.region", "device.accelerator", "device.dma"]
+        } otherwise {
+            when request["backend"] == "gpu" and not request["allow_cpu_fallback"] {
+                yield ["ERR", "DAK-NL-0021", "GPU/NPU dispatch requires a verified profile, accelerator and DMA capabilities, and a reserved memory budget."]
+            }
+            change backend := "cpu"
         }
-        change required := ["compute.tensor", "mem.region", "device.accelerator", "device.dma"]
     }
     when request["backend"] != "cpu" and request["backend"] != "gpu" and request["backend"] != "auto" {
         yield ["ERR", "DAK-NL-0022", "Unknown NeuroLink backend preference."]
