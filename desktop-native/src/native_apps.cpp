@@ -608,9 +608,14 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
     const QString normalizedJar = QDir::fromNativeSeparators(canonicalJar);
     QString rootPrefix = normalizedRoot;
     if (!rootPrefix.isEmpty() && !rootPrefix.endsWith(QLatin1Char('/'))) rootPrefix.append(QLatin1Char('/'));
+#ifdef Q_OS_WIN
+    constexpr Qt::CaseSensitivity packagePathCase = Qt::CaseInsensitive;
+#else
+    constexpr Qt::CaseSensitivity packagePathCase = Qt::CaseSensitive;
+#endif
     const bool jarInsidePackage = !rootPrefix.isEmpty()
         && !normalizedJar.isEmpty()
-        && normalizedJar.startsWith(rootPrefix, Qt::CaseSensitive);
+        && normalizedJar.startsWith(rootPrefix, packagePathCase);
     const bool scannerReady = jarInfo.isFile() && !jarInfo.isSymLink() && jarInsidePackage;
     const QString javaPath = QStandardPaths::findExecutable(QStringLiteral("java"));
     const bool runtimeReady = !javaPath.isEmpty();
@@ -656,6 +661,7 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
     auto *process = new QProcess(dialog);
     process->setProcessChannelMode(QProcess::MergedChannels);
     auto selectedDirectory = std::make_shared<QString>();
+    auto scanReport = std::make_shared<QByteArray>();
 
     QObject::connect(choose, &QPushButton::clicked, dialog, [dialog, targetLabel, selectedDirectory] {
         const QString selected = QFileDialog::getExistingDirectory(
@@ -670,20 +676,29 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
         targetLabel->setText(QStringLiteral("TARGET · %1").arg(QDir::toNativeSeparators(*selectedDirectory)));
     });
 
-    QObject::connect(process, &QProcess::readyRead, dialog, [process, output] {
+    QObject::connect(process, &QProcess::readyRead, dialog, [process, output, scanReport] {
+        const QByteArray bytes = process->readAll();
+        *scanReport += bytes;
         output->moveCursor(QTextCursor::End);
-        output->insertPlainText(QString::fromUtf8(process->readAll()));
+        output->insertPlainText(QString::fromUtf8(bytes));
         output->moveCursor(QTextCursor::End);
     });
 
     QObject::connect(process,
         qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
         dialog,
-        [scan, cancel, output](int exitCode, QProcess::ExitStatus exitStatus) {
+        [scan, cancel, output, scanReport](int exitCode, QProcess::ExitStatus exitStatus) {
             scan->setEnabled(true);
             cancel->setEnabled(false);
+            QJsonParseError reportError;
+            const QJsonDocument report = QJsonDocument::fromJson(*scanReport, &reportError);
+            const bool coverageComplete = reportError.error == QJsonParseError::NoError
+                && report.isObject()
+                && report.object().value(QStringLiteral("coverage_complete")).toBool(false);
             if (exitStatus != QProcess::NormalExit) {
                 output->appendPlainText(QStringLiteral("\nRESULT · INDETERMINATE · scanner did not exit normally."));
+            } else if (!coverageComplete) {
+                output->appendPlainText(QStringLiteral("\nRESULT · INCOMPLETE · the scan report does not prove complete coverage."));
             } else if (exitCode == 0) {
                 output->appendPlainText(QStringLiteral("\nRESULT · NO LOCAL INDICATOR MATCHED · this is not a vendor-wide clean verdict."));
             } else if (exitCode == 1) {
@@ -711,6 +726,7 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
             }
             if (process->state() != QProcess::NotRunning) return;
             output->clear();
+            scanReport->clear();
             output->appendPlainText(QStringLiteral("Starting bounded local scan…"));
             output->appendPlainText(QStringLiteral("Target: %1").arg(QDir::toNativeSeparators(*selectedDirectory)));
             scan->setEnabled(false);
