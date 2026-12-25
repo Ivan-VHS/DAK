@@ -121,6 +121,10 @@ int main(int argc, char *argv[])
     }
 
     DesktopWindow window(std::move(catalog), continuum);
+    if (parser.isSet(smokeOption) && !window.shellContractSatisfied()) {
+        dak_global_state_destroy(continuum);
+        return 4;
+    }
     window.showMaximized();
     if (parser.isSet(fullscreenOption)) window.showFullScreen();
     if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
