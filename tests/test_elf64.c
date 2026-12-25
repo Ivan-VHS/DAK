@@ -1,4 +1,4 @@
-#include "duckboot/elf64.h"
+#include "dakboot/elf64.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -93,12 +93,12 @@ static void build_dabi64_image(uint32_t flags)
 
     build_image(flags);
     memcpy(&header, image, sizeof(header));
-    header.ident[7] = DUCKBOOT_ELF64_DABI64_OSABI;
+    header.ident[7] = DAKBOOT_ELF64_DABI64_OSABI;
     header.program_count = 2u;
     memcpy(image, &header, sizeof(header));
 
     note_segment.type = 4u; /* PT_NOTE */
-    note_segment.flags = DUCKBOOT_ELF64_PF_R;
+    note_segment.flags = DAKBOOT_ELF64_PF_R;
     note_segment.offset = note_offset;
     note_segment.file_size = 36u;
     note_segment.memory_size = 36u;
@@ -108,60 +108,60 @@ static void build_dabi64_image(uint32_t flags)
 
     put_u32(note, 7u);  /* namesz, including the NUL */
     put_u32(note + 4u, 16u);
-    put_u32(note + 8u, DUCKBOOT_ELF64_DABI64_NOTE_TYPE);
+    put_u32(note + 8u, DAKBOOT_ELF64_DABI64_NOTE_TYPE);
     memcpy(note + 12u, "DUCKOS", 6u);
     note[18] = 0u;
     note[19] = 0u;     /* 4-byte padded name */
-    put_u32(note + 20u, DUCKBOOT_ELF64_DABI64_MAJOR);
-    put_u32(note + 24u, DUCKBOOT_ELF64_DABI64_MINOR);
-    put_u32(note + 28u, DUCKBOOT_ELF64_DABI64_ARCH_X86_64);
+    put_u32(note + 20u, DAKBOOT_ELF64_DABI64_MAJOR);
+    put_u32(note + 24u, DAKBOOT_ELF64_DABI64_MINOR);
+    put_u32(note + 28u, DAKBOOT_ELF64_DABI64_ARCH_X86_64);
     put_u32(note + 32u, 0u);
 }
 
 static void test_accepts_exact_dabi64_note(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_dabi64_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X);
-    assert(duckboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
-           DUCKBOOT_ELF_OK);
-    assert(parsed.osabi == DUCKBOOT_ELF64_DABI64_OSABI);
-    assert(parsed.abi_major == DUCKBOOT_ELF64_DABI64_MAJOR);
-    assert(parsed.abi_minor == DUCKBOOT_ELF64_DABI64_MINOR);
-    assert(parsed.abi_arch == DUCKBOOT_ELF64_DABI64_ARCH_X86_64);
+    dakboot_elf_image parsed = {0};
+    build_dabi64_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X);
+    assert(dakboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
+           DAKBOOT_ELF_OK);
+    assert(parsed.osabi == DAKBOOT_ELF64_DABI64_OSABI);
+    assert(parsed.abi_major == DAKBOOT_ELF64_DABI64_MAJOR);
+    assert(parsed.abi_minor == DAKBOOT_ELF64_DABI64_MINOR);
+    assert(parsed.abi_arch == DAKBOOT_ELF64_DABI64_ARCH_X86_64);
     assert(parsed.abi_features == 0u);
 }
 
 static void test_rejects_missing_dabi64_note(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X);
-    image[7] = DUCKBOOT_ELF64_DABI64_OSABI;
-    assert(duckboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
-           DUCKBOOT_ELF_ABI_REQUIRED);
+    dakboot_elf_image parsed = {0};
+    build_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X);
+    image[7] = DAKBOOT_ELF64_DABI64_OSABI;
+    assert(dakboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
+           DAKBOOT_ELF_ABI_REQUIRED);
 }
 
 static void test_rejects_wrong_osabi(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_dabi64_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X);
+    dakboot_elf_image parsed = {0};
+    build_dabi64_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X);
     image[7] = 0u;
-    assert(duckboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
-           DUCKBOOT_ELF_ABI_MISMATCH);
+    assert(dakboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
+           DAKBOOT_ELF_ABI_MISMATCH);
 }
 
 static void test_rejects_incompatible_dabi64_version(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_dabi64_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X);
-    put_u32(image + 0x1800u + 20u, DUCKBOOT_ELF64_DABI64_MAJOR + 1u);
-    assert(duckboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
-           DUCKBOOT_ELF_ABI_MISMATCH);
+    dakboot_elf_image parsed = {0};
+    build_dabi64_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X);
+    put_u32(image + 0x1800u + 20u, DAKBOOT_ELF64_DABI64_MAJOR + 1u);
+    assert(dakboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
+           DAKBOOT_ELF_ABI_MISMATCH);
 }
 
 static void test_rejects_truncated_dabi64_note(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_dabi64_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X);
+    dakboot_elf_image parsed = {0};
+    build_dabi64_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X);
     test_elf64_phdr note_segment;
     const size_t note_header_offset =
         sizeof(test_elf64_header) + sizeof(test_elf64_phdr);
@@ -169,37 +169,37 @@ static void test_rejects_truncated_dabi64_note(void)
     note_segment.file_size = 20u;
     note_segment.memory_size = 20u;
     memcpy(image + note_header_offset, &note_segment, sizeof(note_segment));
-    assert(duckboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
-           DUCKBOOT_ELF_INVALID_NOTE);
+    assert(dakboot_elf64_inspect_dabi64(image, sizeof(image), &parsed) ==
+           DAKBOOT_ELF_INVALID_NOTE);
 }
 
 static void test_accepts_bounded_rx_image(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X);
-    assert(duckboot_elf64_inspect(image, sizeof(image), &parsed) == DUCKBOOT_ELF_OK);
+    dakboot_elf_image parsed = {0};
+    build_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X);
+    assert(dakboot_elf64_inspect(image, sizeof(image), &parsed) == DAKBOOT_ELF_OK);
     assert(parsed.segment_count == 1u);
     assert(parsed.entry == UINT64_C(0x0000400000000000));
     assert(parsed.segments[0].file_size == 1u);
     assert(parsed.segments[0].memory_size == 0x1000u);
-    assert((parsed.segments[0].flags & DUCKBOOT_ELF64_PF_X) != 0u);
+    assert((parsed.segments[0].flags & DAKBOOT_ELF64_PF_X) != 0u);
 }
 
 static void test_rejects_writable_executable_image(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_W |
-                DUCKBOOT_ELF64_PF_X);
-    assert(duckboot_elf64_inspect(image, sizeof(image), &parsed) ==
-           DUCKBOOT_ELF_WRITABLE_EXECUTABLE);
+    dakboot_elf_image parsed = {0};
+    build_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_W |
+                DAKBOOT_ELF64_PF_X);
+    assert(dakboot_elf64_inspect(image, sizeof(image), &parsed) ==
+           DAKBOOT_ELF_WRITABLE_EXECUTABLE);
 }
 
 static void test_rejects_truncated_load_segment(void)
 {
-    duckboot_elf_image parsed = {0};
-    build_image(DUCKBOOT_ELF64_PF_R | DUCKBOOT_ELF64_PF_X);
-    assert(duckboot_elf64_inspect(image, 0x1000u, &parsed) ==
-           DUCKBOOT_ELF_INVALID_SEGMENT);
+    dakboot_elf_image parsed = {0};
+    build_image(DAKBOOT_ELF64_PF_R | DAKBOOT_ELF64_PF_X);
+    assert(dakboot_elf64_inspect(image, 0x1000u, &parsed) ==
+           DAKBOOT_ELF_INVALID_SEGMENT);
 }
 
 int main(void)
