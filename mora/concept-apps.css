@@ -1,0 +1,243 @@
+/* Duck OS concept applications — IVHS Triad 22 */
+.duck-concept-heading{margin:0 0 20px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.11)}
+.duck-concept-heading>span{display:block;color:#FFE600;font:800 10px/1.4 "Segoe UI",sans-serif;letter-spacing:.16em}
+.duck-concept-heading h2{margin:6px 0 7px;color:#FFF;font:750 clamp(22px,2.2vw,30px)/1.08 "Segoe UI",sans-serif;letter-spacing:-.045em}
+.duck-concept-heading p{max-width:760px;margin:0;color:#B8BCC2;font:13px/1.65 "Segoe UI",sans-serif}
+.duck-concept-notice{margin:17px 0 0;padding:12px 14px;border:1px solid #353535;border-left:3px solid #FFE600;background:#161616;color:#D5D5D5;font:12px/1.6 "Segoe UI",sans-serif}
+.duck-concept-notice.warning{border-left-color:#D5A600}
+.duck-concept-empty{padding:24px 16px;border:1px dashed #464646;color:#A8ADB4;text-align:center;font:12px/1.6 "Segoe UI",sans-serif}
+.duck-concept-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 17px}
+.duck-concept-button,.duck-concept-toolbar button,.duck-concept-form button,.duck-concept-command button,.duck-terminal form button{
+ display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid #FFE600;border-radius:8px;background:#FFE600;color:#101010;font:750 12px "Segoe UI",sans-serif;cursor:pointer
+}
+.duck-concept-button{position:relative;overflow:hidden}
+.duck-concept-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.duck-concept-toolbar button.secondary,.duck-concept-form button.secondary,.duck-concept-toolbar button.secondary,.duck-concept-row button.secondary{
+ border-color:#494949;background:#202020;color:#F1F1F1
+}
+.duck-concept-row button.danger,.duck-concept-toolbar button.danger{border-color:#8B5B24;background:#2A2117;color:#FFD28B}
+.duck-concept-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:15px}
+.duck-concept-columns>section,.duck-concept-panel,.duck-terminal,.duck-concept-command{
+ min-width:0;padding:15px;border:1px solid #393939;border-radius:12px;background:#121212
+}
+.duck-concept-columns h3{margin:0 0 12px;color:#EDEDED;font:700 13px "Segoe UI",sans-serif}
+.duck-concept-output,.duck-concept-columns pre,.duck-terminal-output{
+ display:block;max-height:300px;min-height:100px;overflow:auto;margin:0;padding:12px;border:1px solid #2D2D2D;border-radius:8px;background:#080808;color:#EEE;font:12px/1.65 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.duck-concept-list{display:flex;flex-direction:column;gap:8px}
+.duck-concept-row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-width:0;padding:13px 14px;border:1px solid #363636;border-radius:10px;background:#171717}
+.duck-concept-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.duck-concept-row strong{color:#F5F5F5;font:700 13px "Segoe UI",sans-serif;overflow-wrap:anywhere}
+.duck-concept-row span{color:#9FA4AB;font:11px/1.5 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+.duck-concept-row a{color:#FFE600;font:700 11px "Segoe UI",sans-serif;text-decoration:none;white-space:nowrap}
+.duck-concept-row a:hover{text-decoration:underline;text-underline-offset:3px}
+.duck-concept-row button{flex:0 0 auto;min-height:34px;padding:0 11px;border:1px solid #FFE600;border-radius:7px;background:#FFE600;color:#101010;font:700 11px "Segoe UI",sans-serif;cursor:pointer}
+.duck-concept-row-actions{flex-wrap:wrap}
+.duck-concept-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:17px;padding:15px;border:1px solid #393939;border-radius:12px;background:#121212}
+.duck-concept-form label,.duck-concept-label{display:flex;flex-direction:column;gap:6px;min-width:0;color:#D4D7DA;font:650 11px "Segoe UI",sans-serif}
+.duck-concept-form label:nth-child(3){grid-column:1/-1}
+.duck-concept-form button{grid-column:1/-1}
+.duck-concept-form input,.duck-concept-label input,.duck-concept-label textarea,.duck-terminal input{
+ width:100%;min-width:0;min-height:39px;padding:9px 11px;border:1px solid #444;border-radius:7px;background:#090909;color:#FFF;font:12px "Segoe UI",sans-serif
+}
+.duck-concept-label{margin-bottom:13px}
+.duck-concept-label textarea{min-height:250px;resize:vertical;font:13px/1.65 Consolas,"Cascadia Mono",monospace}
+.duck-concept-status{margin:12px 0 0;color:#B7BDC4;font:11px/1.6 "Segoe UI",sans-serif}
+.duck-concept-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.duck-concept-metrics article{min-width:0;padding:15px;border:1px solid #363636;border-radius:10px;background:#171717}
+.duck-concept-metrics span,.duck-concept-metrics small{display:block;color:#AEB4BA;font:10px/1.5 "Segoe UI",sans-serif}
+.duck-concept-metrics strong{display:block;margin:7px 0;color:#FFE600;font:750 clamp(18px,2vw,25px)/1 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+.duck-concept-panel{margin:12px 0}
+.duck-concept-panel>strong{color:#FFF;font:750 13px "Segoe UI",sans-serif}
+.duck-concept-panel p{color:#B5BAC0;font:12px/1.65 "Segoe UI",sans-serif}
+.duck-concept-panel pre{padding:11px;border:1px solid #363636;border-radius:7px;background:#080808;color:#FFE600;font:14px Consolas,monospace}
+.duck-concept-panel a{color:#FFE600;font:700 12px "Segoe UI",sans-serif}
+.duck-concept-command{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:9px 11px}
+.duck-concept-command code{color:#F4F4F4;font:11px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.duck-concept-command button{flex:0 0 auto;min-height:32px;padding:0 10px;border:1px solid #555;border-radius:7px;background:#222;color:#FFF;font:650 10px "Segoe UI",sans-serif;cursor:pointer}
+.duck-terminal{padding:0;overflow:hidden}
+.duck-terminal-output{max-height:330px;min-height:190px;border:0;border-radius:0;color:#E9E9E9}
+.duck-terminal form{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid #333}
+.duck-terminal form label{color:#FFE600;font:12px Consolas,monospace}
+.duck-terminal form input{flex:1}
+.duck-concept-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.duck-concept-gallery figure{min-width:0;overflow:hidden;margin:0;border:1px solid #393939;border-radius:9px;background:#141414}
+.duck-concept-gallery img{display:block;width:100%;height:140px;object-fit:cover;background:#080808}
+.duck-concept-gallery figcaption{padding:8px;color:#B9BEC5;font:10px/1.45 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+.duck-concept-heading h2,.duck-concept-heading p,.duck-concept-row,.duck-concept-panel{overflow-wrap:anywhere}
+.duck-concept-form input:focus-visible,.duck-concept-label input:focus-visible,.duck-concept-label textarea:focus-visible,.duck-terminal input:focus-visible,.duck-concept-row button:focus-visible,.duck-concept-command button:focus-visible{
+ outline:2px solid #FFE600;outline-offset:2px
+}
+@media(max-width:760px){
+ .duck-concept-columns{grid-template-columns:1fr}
+ .duck-concept-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duck-concept-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duck-concept-form{grid-template-columns:1fr}
+ .duck-concept-form label:nth-child(3),.duck-concept-form button{grid-column:auto}
+ .duck-terminal form{align-items:stretch;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+ .duck-concept-app *{scroll-behavior:auto;transition:none!important;animation:none!important}
+}
+
+/* Unified Duck Suite — one host window for every concept module. */
+.app-window.duck-suite-window{
+ width:min(1220px,calc(100vw - 28px));
+ height:min(820px,calc(100vh - 78px));
+ max-height:calc(100vh - 78px);
+ min-height:540px;
+ border:1px solid #555;
+ border-radius:18px;
+ background:#080808;
+ box-shadow:0 30px 90px rgba(0,0,0,.62);
+}
+.app-window.duck-suite-window .window-titlebar{
+ min-height:50px;
+ background:#0A0A0A;
+ border-bottom:1px solid #333;
+}
+.app-window.duck-suite-window .window-body,
+.app-window.duck-suite-window .duck-suite-host{
+ display:flex;
+ flex:1 1 auto;
+ min-width:0;
+ min-height:0;
+ padding:0;
+ overflow:hidden;
+}
+.duck-suite{display:grid;grid-template-columns:248px minmax(0,1fr);width:100%;height:100%;min-width:0;min-height:0;background:#090909;color:#FFF}
+.duck-suite-sidebar{display:flex;flex-direction:column;gap:17px;min-width:0;padding:19px 13px 13px;border-right:1px solid #333;background:linear-gradient(180deg,#141414,#0C0C0C 58%,#101010)}
+.duck-suite-brand{display:flex;align-items:center;gap:11px;padding:0 7px 13px;border-bottom:1px solid #343434}
+.duck-suite-brand-mark,.duck-suite-topbar-mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid #FFE600;border-radius:11px;background:#25220E;color:#FFE600;font:800 19px Georgia,serif;box-shadow:inset 0 1px rgba(255,255,255,.12)}
+.duck-suite-brand strong,.duck-suite-brand small{display:block}
+.duck-suite-brand strong{font:780 15px "Segoe UI",sans-serif;letter-spacing:-.03em}
+.duck-suite-brand small{margin-top:3px;color:#A6A6A6;font:800 8px "Segoe UI",sans-serif;letter-spacing:.16em}
+.duck-suite-search{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 11px;border:1px solid #3C3C3C;border-radius:9px;background:#090909}
+.duck-suite-search span{color:#FFE600;font:20px "Segoe UI",sans-serif}
+.duck-suite-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#FFF;font:11px "Segoe UI",sans-serif}
+.duck-suite-search input::placeholder{color:#929292}
+.duck-suite-nav{display:flex;flex:1 1 auto;flex-direction:column;gap:13px;min-height:0;overflow:auto;padding-right:3px;scrollbar-width:thin;scrollbar-color:#5A5A5A transparent}
+.duck-suite-nav-group{display:flex;flex-direction:column;gap:3px}
+.duck-suite-nav-caption{padding:4px 10px 6px;color:#939393;font:800 8px "Segoe UI",sans-serif;letter-spacing:.15em}
+.duck-suite-nav-item{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#C9C9C9;text-align:left;cursor:pointer}
+.duck-suite-nav-item>span{display:grid;place-items:center;width:20px;height:20px;color:#CFCFCF;font:14px "Segoe UI",sans-serif}
+.duck-suite-nav-item strong{overflow:hidden;color:inherit;font:600 11px "Segoe UI",sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.duck-suite-nav-item:hover{border-color:#3A3A3A;background:#1A1A1A;color:#FFF}
+.duck-suite-nav-item.active{border-color:rgba(255,230,0,.32);background:linear-gradient(90deg,rgba(255,230,0,.14),rgba(255,230,0,.035));color:#FFE600}
+.duck-suite-nav-item.active>span{color:#FFE600}
+.duck-suite-nav-item.overview{min-height:41px;border-color:#393939;background:#1B1B1B;color:#FFF}
+.duck-suite-nav-item.overview.active{border-color:rgba(255,230,0,.48);background:#262313;color:#FFE600}
+.duck-suite-nav-item[hidden],.duck-suite-nav-group[hidden]{display:none}
+.duck-suite-sidebar-foot{display:flex;align-items:center;gap:8px;padding:12px 9px 2px;border-top:1px solid #333;color:#A6A6A6;font:10px "Segoe UI",sans-serif}
+.duck-suite-live-dot{width:7px;height:7px;border-radius:50%;background:#FFE600;box-shadow:0 0 0 3px rgba(255,230,0,.1)}
+.duck-suite-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:#090909}
+.duck-suite-topbar{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:16px;min-height:65px;padding:12px 24px;border-bottom:1px solid #303030;background:linear-gradient(90deg,#121212,#0B0B0B)}
+.duck-suite-topbar-kicker{display:block;margin-bottom:4px;color:#A7A7A7;font:800 8px "Segoe UI",sans-serif;letter-spacing:.16em}
+.duck-suite-topbar strong{color:#FFF;font:750 17px "Segoe UI",sans-serif;letter-spacing:-.035em}
+.duck-suite-topbar-meta{display:flex;align-items:center;gap:11px;color:#BEBEBE;font:800 8px "Segoe UI",sans-serif;letter-spacing:.13em}
+.duck-suite-topbar-mark{width:27px;height:27px;border-radius:8px;font-size:13px}
+.duck-suite-content{flex:1 1 auto;min-width:0;min-height:0;overflow:auto;padding:24px clamp(18px,3vw,36px) 30px;scrollbar-width:thin;scrollbar-color:#666 transparent;overscroll-behavior:contain}
+.duck-suite-overview{max-width:1050px;margin:0 auto}
+.duck-suite-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:170px;padding:26px 29px;border:1px solid #454545;border-radius:14px;background:linear-gradient(120deg,#1C1C1C,#111 62%,#1B190E);box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.duck-suite-eyebrow{display:block;margin-bottom:13px;color:#FFE600;font:800 9px "Segoe UI",sans-serif;letter-spacing:.18em}
+.duck-suite-welcome h2{margin:0 0 9px;color:#FFF;font:780 clamp(24px,3vw,38px)/1.05 "Segoe UI",sans-serif;letter-spacing:-.055em}
+.duck-suite-welcome p{max-width:570px;margin:0;color:#C0C0C0;font:13px/1.65 "Segoe UI",sans-serif}
+.duck-suite-mark{display:grid;flex:0 0 auto;place-items:center;width:78px;height:78px;border:1px solid rgba(255,230,0,.7);border-radius:22px;background:linear-gradient(145deg,#302B12,#121212);color:#FFE600;font:800 47px Georgia,serif;box-shadow:inset 0 1px rgba(255,255,255,.12),0 10px 35px rgba(0,0,0,.3)}
+.duck-suite-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0 25px}
+.duck-suite-stats article{min-width:0;padding:14px 15px;border:1px solid #3A3A3A;border-radius:10px;background:#151515}
+.duck-suite-stats span,.duck-suite-stats small{display:block;color:#AFAFAF;font:10px "Segoe UI",sans-serif}
+.duck-suite-stats strong{display:block;margin:8px 0;color:#FFE600;font:800 25px "Segoe UI",sans-serif;letter-spacing:-.04em}
+.duck-suite-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 12px}
+.duck-suite-section-heading span{color:#FFE600;font:800 8px "Segoe UI",sans-serif;letter-spacing:.16em}
+.duck-suite-section-heading h3{margin:4px 0 0;color:#FFF;font:740 16px "Segoe UI",sans-serif}
+.duck-suite-section-heading>small{color:#A5A5A5;font:10px "Segoe UI",sans-serif}
+.duck-suite-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duck-suite-quick button{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center;min-height:88px;padding:13px 15px;border:1px solid #3B3B3B;border-radius:10px;background:#141414;text-align:left;cursor:pointer}
+.duck-suite-quick button:hover{border-color:#FFE600;background:#1D1B11}
+.duck-suite-quick button>span{grid-row:1 / span 3;display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,230,0,.3);border-radius:10px;background:#232010;color:#FFE600;font:17px "Segoe UI",sans-serif}
+.duck-suite-quick button strong{color:#FFF;font:700 12px "Segoe UI",sans-serif}
+.duck-suite-quick button small{margin-top:3px;color:#AFAFAF;font:10px "Segoe UI",sans-serif}
+.duck-suite-quick button i{margin-top:5px;color:#FFE600;font:700 9px "Segoe UI",sans-serif;font-style:normal}
+.duck-suite-footnote{margin-top:19px;color:#999;font:10px/1.65 "Segoe UI",sans-serif}
+.duck-concept-link{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border:1px solid #FFE600;border-radius:8px;background:#FFE600;color:#101010;font:750 11px "Segoe UI",sans-serif;text-decoration:none}
+.duck-concept-link.secondary{border-color:#505050;background:#202020;color:#FFF}
+.duck-concept-row input[type="checkbox"]{width:17px;height:17px;accent-color:#FFE600;flex:0 0 auto}
+.duck-suite-launch-tile{display:flex;flex-direction:column;align-items:stretch;gap:8px;grid-column:1/-1;width:100%;min-height:164px;padding:19px 21px;border:1px solid #595959;border-radius:15px;background:linear-gradient(115deg,#202020,#121212 66%,#28220D);color:#FFF;text-align:left;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.07),0 15px 30px rgba(0,0,0,.2)}
+.duck-suite-launch-tile:hover{border-color:#FFE600;background:linear-gradient(115deg,#252525,#151515 66%,#302A12)}
+.duck-suite-launch-top{display:flex;align-items:center;gap:10px}
+.duck-suite-launch-mark{display:grid;place-items:center;width:35px;height:35px;border:1px solid #FFE600;border-radius:10px;background:#28240E;color:#FFE600;font:800 18px Georgia,serif}
+.duck-suite-launch-kicker{color:#FFE600;font:800 9px "Segoe UI",sans-serif;letter-spacing:.16em}
+.duck-suite-launch-available{margin-left:auto;padding:5px 8px;border:1px solid #535353;border-radius:20px;color:#D8D8D8;font:800 8px "Segoe UI",sans-serif;letter-spacing:.1em}
+.duck-suite-launch-tile>strong{margin-top:4px;font:780 24px "Segoe UI",sans-serif;letter-spacing:-.04em}
+.duck-suite-launch-tile>span:not(.duck-suite-launch-top){color:#BFC0C2;font:11px/1.55 "Segoe UI",sans-serif}
+.duck-suite-launch-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);color:#FFE600!important;font-weight:750!important}
+.duck-suite-launch-bottom b{font-size:17px}
+.duck-suite-promo-line{margin-top:14px;padding:12px 15px;border:1px solid #373737;border-radius:10px;background:#111;color:#B9B9B9;font:11px/1.6 "Segoe UI",sans-serif}
+.duck-suite-promo-line strong{color:#FFE600}
+@media(max-width:760px){
+ .app-window.duck-suite-window{width:calc(100vw - 12px);height:calc(100dvh - 66px);max-height:calc(100dvh - 66px);min-height:0;border-radius:12px}
+ .app-window.duck-suite-window .window-titlebar{min-height:44px;padding:0 11px}
+ .app-window.duck-suite-window .window-body{padding:0}
+ .duck-suite{grid-template-columns:68px minmax(0,1fr)}
+ .duck-suite-sidebar{gap:12px;padding:12px 6px 8px}
+ .duck-suite-brand{justify-content:center;padding:0 0 10px}
+ .duck-suite-brand>div,.duck-suite-search,.duck-suite-nav-caption,.duck-suite-nav-item strong,.duck-suite-sidebar-foot span:last-child{display:none}
+ .duck-suite-nav{gap:9px}
+ .duck-suite-nav-group{gap:4px}
+ .duck-suite-nav-item,.duck-suite-nav-item.overview{justify-content:center;min-height:39px;padding:0}
+ .duck-suite-nav-item>span{font-size:17px}
+ .duck-suite-sidebar-foot{justify-content:center;padding:9px 0}
+ .duck-suite-topbar{min-height:55px;padding:9px 13px}
+ .duck-suite-topbar strong{font-size:14px}
+ .duck-suite-topbar-meta>span:first-child{display:none}
+ .duck-suite-content{padding:13px}
+ .duck-suite-welcome{min-height:142px;padding:18px}
+ .duck-suite-mark{width:54px;height:54px;border-radius:15px;font-size:33px}
+ .duck-suite-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 18px}
+ .duck-suite-stats article{padding:11px}
+ .duck-suite-stats strong{font-size:21px}
+ .duck-suite-quick{grid-template-columns:1fr}
+}
+@media(max-width:430px){
+ .duck-suite-welcome{align-items:flex-start}
+ .duck-suite-mark{display:none}
+ .duck-suite-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duck-concept-row{align-items:flex-start}
+}
+
+#app-grid.duck-suite-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+#app-grid.duck-suite-grid .duck-suite-launch-tile{min-height:176px}
+@media(max-width:760px){
+ #app-grid.duck-suite-grid{grid-template-columns:minmax(0,1fr)}
+ #app-grid.duck-suite-grid .duck-suite-launch-tile{min-height:158px}
+}
+
+.duck-potreby-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 15px}
+.duck-potreby-metrics article{min-width:0;padding:13px;border:1px solid #3B3B3B;border-radius:10px;background:#151515}
+.duck-potreby-metrics span,.duck-potreby-metrics small{display:block;color:#A8A8A8;font:9px/1.5 "Segoe UI",sans-serif;letter-spacing:.05em}
+.duck-potreby-metrics strong{display:block;margin:6px 0;color:#FFE600;font:800 22px "Segoe UI",sans-serif;letter-spacing:-.03em}
+.duck-potreby-frame{width:100%;height:min(690px,72vh);min-height:450px;overflow:hidden;border:1px solid #454545;border-radius:12px;background:#090B10;box-shadow:0 14px 35px rgba(0,0,0,.27)}
+.duck-potreby-frame iframe{display:block;width:100%;height:100%;border:0;background:#090B10}
+@media(max-width:760px){
+ .duck-potreby-metrics{grid-template-columns:1fr}
+ .duck-potreby-frame{height:620px;min-height:420px}
+}
+
+/* Duck Suite system modules */
+.duck-concept-row.is-active{border-color:rgba(255,230,0,.58);background:linear-gradient(90deg,rgba(255,230,0,.10),#171717 58%)}
+.duck-concept-row button:disabled{opacity:.5;cursor:default}
+.duck-concept-panel [data-workspace-current]{display:block;margin-top:7px;color:#FFE600;font:750 22px "Segoe UI",sans-serif}
+.duck-concept-status-label{display:block;color:#AFAFAF;font:800 8px "Segoe UI",sans-serif;letter-spacing:.15em}
+.duck-concept-gallery video{display:block;width:100%;height:170px;object-fit:contain;background:#050505}
+.duck-concept-gallery figure{min-width:0;overflow:hidden}
+.duck-concept-gallery img,.duck-concept-gallery video{border-bottom:1px solid #333}
+[data-host-metrics] article{min-height:112px}
+[data-host-metrics] article strong{font-size:clamp(15px,1.6vw,22px)}
+[data-cloud-status],[data-host-metrics-status]{max-width:800px;overflow-wrap:anywhere}
+@media(max-width:760px){
+ [data-host-metrics].duck-concept-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duck-concept-gallery video{height:140px}
+}
+
+.duck-vhs-play{display:inline-flex;align-items:center;justify-content:center;min-height:32px;margin:0;padding:0 10px;border:1px solid #4D4D4D;border-radius:0;background:#171717;color:#FFE600;font:700 10px "Segoe UI",sans-serif;cursor:pointer}
+.duck-vhs-play:hover{border-color:#FFE600;background:#202020}

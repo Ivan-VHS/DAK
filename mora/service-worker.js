@@ -1,9 +1,11 @@
-const CACHE = "mora-shell-v9-ecosystem";
+const CACHE = "mora-shell-v10-duck-suite";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./concept-apps.js",
+  "./concept-apps.css",
   "./commons-catalog.js",
   "./core.js",
   "./local-store.js",

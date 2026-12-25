@@ -1,5 +1,6 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
+import { CONCEPT_APP_IDS, LEGACY_SUITE_MODULE_IDS, mountConceptSuite } from "./concept-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -36,7 +37,7 @@ const appDefinitions = {
   "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
   gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
   exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
-  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
+  "mora-ai": { name: "Duck AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
@@ -49,8 +50,47 @@ const appDefinitions = {
   "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" }
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  files: { name: "Файлы", subtitle: "Локальный файловый менеджер", color: DAK_ACCENT, glyph: "▤" },
+  terminal: { name: "Терминал", subtitle: "Безопасные команды Mora", color: DAK_ACCENT, glyph: ">_" },
+  git: { name: "Git", subtitle: "Репозитории и проекты", color: DAK_ACCENT, glyph: "⑂" },
+  projects: { name: "Проекты", subtitle: "Локальная доска проектов", color: DAK_ACCENT, glyph: "▣" },
+  documents: { name: "Документы", subtitle: "Локальный Markdown", color: DAK_ACCENT, glyph: "▤" },
+  trash: { name: "Корзина", subtitle: "Восстановление записей Mora", color: DAK_ACCENT, glyph: "⌫" },
+  disk: { name: "Диск", subtitle: "Квота браузерного хранилища", color: DAK_ACCENT, glyph: "▱" },
+  downloads: { name: "Загрузки", subtitle: "Экспорт рабочего пространства", color: DAK_ACCENT, glyph: "↓" },
+  duckbridge: { name: "DuckBridge", subtitle: "Инспектор PE / ELF", color: DAK_ACCENT, glyph: "⇄" },
+  "kaskad-studio": { name: "Kaskad Mat Studio", subtitle: "Математическое исследование и K3", color: DAK_ACCENT, glyph: "∑" },
+  "duck-suite": { name: "Duck Suite", subtitle: "Единая среда приложений Mora", color: DAK_ACCENT, glyph: "D" }
 };
+
+const SUITE_APP_ALIASES = Object.freeze({
+  cockos: "ventusample-workbench",
+  "concrete-thump": "ventusample-workbench",
+  orriganize: "projects",
+  abriganza: "abriganza",
+  olaab: "kavun",
+  "gamecharager": "illidia",
+  "exedotexe": "duckbridge",
+  "mora-boost": "oplague-workbench",
+  "mora-commons": "overview",
+  "desktop": "desktop",
+  "runtime": "duckbridge",
+  "provenance": "provenance",
+  "poi": "poi",
+  "poi-2": "poi-2",
+  "po-2": "po",
+  "love-il": "love-il",
+  "seu-beu": "seu-beu",
+  "red-sparrow": "red-sparrow",
+  "setupup": "workspace",
+  "sestem": "overview",
+  "dak-store": "overview",
+  "reaper-terminal": "terminal",
+  "expedition": "files",
+  "mora-control-center": "workspace",
+  "settings": "workspace"
+});
 
 const windowLayer = document.getElementById("window-layer");
 const activeAppLabel = document.getElementById("active-app");
@@ -64,8 +104,8 @@ let pendingIntentPlan = null;
 
 const LOCALE_KEY = "DAK.mora.locale.v1";
 const LOCALE_TEXT = {
-  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
-  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"34 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
+  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"1 ЕДИНАЯ СРЕДА · 37 МОДУЛЕЙ", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
+  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"1 个统一工作空间 · 37 个模块", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
 };
 function readLocale() {
   try { const value = localStorage.getItem(LOCALE_KEY); return value === "zh-CN" || value === "ru-RU" ? value : "ru-RU"; }
@@ -94,6 +134,9 @@ function setLocale(locale) {
   updateClock();
   const control = windowLayer.querySelector('[data-window="workspace"]');
   if (control) control.querySelector(".window-body").innerHTML = panelMarkup("workspace");
+  const suite = windowLayer.querySelector(".duck-suite-window");
+  const suiteContent = suite && suite.querySelector(".duck-suite-content[data-suite-module=\"workspace\"]");
+  if (suiteContent && typeof suite.__openSuiteSection === "function") suite.__openSuiteSection("workspace");
   updateWorkspacePanel();
   const sparrow = windowLayer.querySelector('[data-window="red-sparrow"]');
   if (sparrow) {
@@ -188,7 +231,8 @@ function executeApprovedPlan() {
 
   persistPreferences();
   pendingIntentPlan = null;
-  const agentWindow = windowLayer.querySelector('[data-window="mora-ai"]');
+  const agentWindow = windowLayer.querySelector('[data-window="mora-ai"]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="mora-ai"]');
   if (agentWindow) {
     renderIntentPlan(agentWindow, null);
     agentWindow.querySelector("[data-intent-status]").textContent = "Подтверждённые локальные настройки применены.";
@@ -198,12 +242,14 @@ function executeApprovedPlan() {
 }
 
 function setRecoveryStatus(message) {
-  const status = windowLayer.querySelector('[data-window="updates"] [data-recovery-status]');
+  const status = windowLayer.querySelector('[data-window="updates"] [data-recovery-status]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="updates"] [data-recovery-status]');
   if (status) status.textContent = message;
 }
 
 function updateSecurityPanel() {
-  const panel = windowLayer.querySelector('[data-window="security"]');
+  const panel = windowLayer.querySelector('[data-window="security"]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="security"]');
   if (!panel) return;
   panel.querySelectorAll("[data-capability]").forEach((button) => {
     const enabled = preferences.permissions[button.dataset.capability] === true;
@@ -213,7 +259,8 @@ function updateSecurityPanel() {
 }
 
 function updateWorkspacePanel() {
-  const panel = windowLayer.querySelector('[data-window="workspace"]');
+  const panel = windowLayer.querySelector('[data-window="workspace"]') ||
+    windowLayer.querySelector('.duck-suite-content[data-suite-module="workspace"]');
   if (!panel) return;
   const localeSelect = panel.querySelector("[data-locale-select]");
   if (localeSelect) localeSelect.value = currentLocale;
@@ -837,17 +884,31 @@ function focusWindow(appWindow) {
   updateActiveApp();
 }
 
-function openApp(appId) {
+function openApp(requestedAppId) {
+  let appId = requestedAppId;
+  let initialModule = null;
+
+  if (CONCEPT_APP_IDS.has(requestedAppId) || LEGACY_SUITE_MODULE_IDS.has(requestedAppId)) {
+    appId = "duck-suite";
+    initialModule = requestedAppId;
+  } else if (Object.prototype.hasOwnProperty.call(SUITE_APP_ALIASES, requestedAppId)) {
+    appId = "duck-suite";
+    initialModule = SUITE_APP_ALIASES[requestedAppId];
+  }
+
   const definition = appDefinitions[appId];
   if (!definition) return;
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
   if (appWindow) {
+    if (initialModule && typeof appWindow.__openSuiteSection === "function") {
+      appWindow.__openSuiteSection(initialModule);
+    }
     focusWindow(appWindow);
     return;
   }
 
   appWindow = document.createElement("section");
-  appWindow.className = "app-window";
+  appWindow.className = "app-window" + (appId === "duck-suite" ? " duck-suite-window" : "");
   appWindow.dataset.window = appId;
   appWindow.setAttribute("role", "dialog");
   appWindow.setAttribute("aria-modal", "false");
@@ -856,14 +917,33 @@ function openApp(appId) {
   appWindow.style.zIndex = String(++nextZIndex);
   appWindow.innerHTML =
     '<header class="window-titlebar"><span class="window-app-icon">' + definition.glyph + '</span><span class="window-title">' + definition.name + '</span><button class="window-close" data-action="close" aria-label="Закрыть окно">×</button></header>' +
-    '<div class="window-body">' + panelMarkup(appId) + '</div>';
+    '<div class="window-body"></div>';
   windowLayer.appendChild(appWindow);
+  const windowBody = appWindow.querySelector(".window-body");
+
+  if (appId === "duck-suite") {
+    const disposeSuite = mountConceptSuite(windowBody, {
+      initialModule,
+      openApp,
+      notify: showToast,
+      renderLegacyPanel: (moduleId, target) => {
+        target.innerHTML = panelMarkup(moduleId);
+      }
+    });
+    if (typeof disposeSuite === "function") {
+      appWindow.__disposeConceptPanel = disposeSuite;
+      appWindow.__openSuiteSection = (moduleId) => disposeSuite.openSection(moduleId);
+    }
+  } else {
+    windowBody.innerHTML = panelMarkup(appId);
+  }
+
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
 
-  const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
-  const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
+  const left = Math.max(12, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
+  const top = Math.max(12, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 12);
   appWindow.style.left = left + "px";
   appWindow.style.top = top + "px";
   appWindow.style.transform = "none";
@@ -874,6 +954,10 @@ function openApp(appId) {
 
 function closeWindow(appWindow) {
   if (!appWindow) return;
+  if (typeof appWindow.__disposeConceptPanel === "function") {
+    appWindow.__disposeConceptPanel();
+    delete appWindow.__disposeConceptPanel;
+  }
   appWindow.remove();
   updateActiveApp();
 }

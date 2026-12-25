@@ -10,6 +10,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="concept-apps.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -94,56 +95,15 @@
           <div><span class="eyebrow" data-i18n="yourSpace">ВАШЕ ПРОСТРАНСТВО</span><h1 data-i18n="applications">Приложения</h1></div>
           <span class="tiny-counter" data-i18n="appsCount">34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА</span>
         </div>
-        <div class="app-grid" id="app-grid">
-          <button class="app-tile" data-app="cockos" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M5 25h5l4-11 7 23 7-30 7 27 4-9h4" /></svg></span>
-            <span class="app-name">Cockos</span><span class="app-subtitle" data-i18n="audio">Звук и запись</span>
-          </button>
-          <button class="app-tile" data-app="kavun" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M24 7c-3-5-10-5-13 0M24 7c3-5 10-5 13 0"/><path d="M24 8C12 8 5 17 7 28c2 10 10 15 17 15s15-5 17-15C43 17 36 8 24 8Z"/><path d="M24 10v31M11 18l24 16M37 18 13 34"/></svg></span>
-            <span class="app-name">Kavun</span><span class="app-subtitle" data-i18n="photos">Фотографии</span>
-          </button>
-          <button class="app-tile" data-app="kabon" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M29 16c-1.5-2-9-3-10 2-1.1 5 12 3 11 9-.8 5-9 6-13 2M24 11v26"/></svg></span>
-            <span class="app-name">Ka-bon</span><span class="app-subtitle" data-i18n="finance">Финансы</span>
-          </button>
-          <button class="app-tile" data-app="gloverty" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M27 4 10 27h12l-2 17 18-25H25Z"/></svg></span>
-            <span class="app-name">Gloverty</span><span class="app-subtitle" data-i18n="routines">Сценарии</span>
-          </button>
-          <button class="app-tile" data-app="po" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="m30 13-4 13-13 9 4-13Z"/><circle cx="24" cy="24" r="2"/></svg></span>
-            <span class="app-name">Po</span><span class="app-subtitle" data-i18n="compass">Компас</span>
-          </button>
-          <button class="app-tile" data-app="illidia" style="--accent:#2B2200">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M15 15h18c6 0 10 6 11 15 1 8-5 10-10 3l-4-5H18l-4 5c-5 7-11 5-10-3 1-9 5-15 11-15Z"/><path d="M15 20v10M10 25h10M32 22h.1M37 28h.1"/></svg></span>
-            <span class="app-name">Illidia</span><span class="app-subtitle" data-i18n="games">Игры</span>
-          </button>
-          <button class="app-tile" data-app="unify" style="--accent:#2B2200">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M19 29 14 34a9 9 0 0 1-13-13l8-8a9 9 0 0 1 13 0l3 3M29 19l5-5a9 9 0 0 1 13 13l-8 8a9 9 0 0 1-13 0l-3-3M16 32l16-16"/></svg></span>
-            <span class="app-name">Unify</span><span class="app-subtitle" data-i18n="devices">Устройства</span>
+        <div class="app-grid duck-suite-grid" id="app-grid">
+          <button class="duck-suite-launch-tile" type="button" data-app="duck-suite" aria-label="Открыть Duck Suite">
+            <span class="duck-suite-launch-top"><span class="duck-suite-launch-mark">D</span><span class="duck-suite-launch-kicker">MORA / UNIFIED WORKSPACE</span><span class="duck-suite-launch-available">READY</span></span>
+            <strong>Duck Suite</strong>
+            <span>Файлы · проекты · Git · Kaskad · Potreby · Kavun · Ka-bon · Illidia · Reaper · Pytyliki · OPlague · VentuSample</span>
+            <span class="duck-suite-launch-bottom">Открыть единое рабочее пространство <b>↗</b></span>
           </button>
         </div>
-        <div class="system-section-heading extension-section-heading">
-          <div><span class="eyebrow">РАСШИРЕННЫЙ НАБОР</span><h2>Новые приложения Duck</h2></div>
-          <span class="system-section-note">14 дополнительных инструментов Duck</span>
-        </div>
-        <div class="extension-app-grid" id="extension-app-grid">
-          <button class="app-tile" data-app="sestem" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">♟</span></span><span class="app-name">Sestem</span><span class="app-subtitle">Статус системы</span></button>
-          <button class="app-tile" data-app="setupup" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">✳</span></span><span class="app-name">SetupUP</span><span class="app-subtitle">Первичная настройка</span></button>
-          <button class="app-tile" data-app="orriganize" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">ORGze</span><span class="app-subtitle">Задачи и проекты</span></button>
-          <button class="app-tile" data-app="abriganza" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">▤</span></span><span class="app-name">Abriganza</span><span class="app-subtitle">Архивы и файлы</span></button>
-          <button class="app-tile" data-app="olaab" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">◈</span></span><span class="app-name">Olaab</span><span class="app-subtitle">Медиатека</span></button>
-          <button class="app-tile" data-app="concrete-thump" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">♫</span></span><span class="app-name">Concrete Thump</span><span class="app-subtitle">Ритм и темп</span></button>
-          <button class="app-tile" data-app="seu-beu" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">◇</span></span><span class="app-name">Seu-Beu</span><span class="app-subtitle">Проверка обмена</span></button>
-          <button class="app-tile" data-app="love-il" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">♡</span></span><span class="app-name">Love-IL</span><span class="app-subtitle">Личный дневник</span></button>
-          <button class="app-tile" data-app="poi" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">⌖</span></span><span class="app-name">Poi</span><span class="app-subtitle">Быстрые заметки</span></button>
-          <button class="app-tile" data-app="poi-2" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">▧</span></span><span class="app-name">Poi-2</span><span class="app-subtitle">База знаний</span></button>
-          <button class="app-tile" data-app="po-2" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">➤</span></span><span class="app-name">Po-2</span><span class="app-subtitle">Маршруты и точки</span></button>
-          <button class="app-tile" data-app="gamecharager" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">▣</span></span><span class="app-name">GameCharager</span><span class="app-subtitle">Игровая библиотека</span></button>
-          <button class="app-tile" data-app="exedotexe" style="--accent:#a6a6a6"><span class="app-icon"><span class="system-glyph"><></span></span><span class="app-name">EXEdotEXE</span><span class="app-subtitle">EXE-инспектор</span></button>
-          <button class="app-tile red-sparrow-tile" data-app="red-sparrow"><span class="app-icon"><span class="system-glyph">雀</span></span><span class="app-name">赤雀 · Red Sparrow</span><span class="app-subtitle">Wuxia · 场景编排</span></button>
-        </div>
+        <div class="duck-suite-promo-line"><strong>Единая среда.</strong> Все пользовательские приложения и инструменты открываются внутри Duck Suite. Старые ярлыки сохраняют переход в соответствующий раздел общего окна.</div>
         <div class="system-section-heading">
           <div><span class="eyebrow">СИСТЕМА MORA</span><h2>Инструменты рабочего пространства</h2></div>
           <span class="system-section-note">Локальные функции и центры управления</span>
@@ -152,16 +112,7 @@
           <button class="app-tile" data-app="mora-ai" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">✦</span></span><span class="app-name">Duck AI</span><span class="app-subtitle">Намерения и планы</span></button>
           <button class="app-tile" data-app="security" style="--accent:#2B2200"><span class="app-icon"><span class="system-glyph">◇</span></span><span class="app-name">Sentinel</span><span class="app-subtitle">Права и доверие</span></button>
           <button class="app-tile" data-app="updates" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">↶</span></span><span class="app-name">Restore</span><span class="app-subtitle">Обновления и откат</span></button>
-          <button class="app-tile" data-app="runtime" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">⇄</span></span><span class="app-name">Bridge</span><span class="app-subtitle">PE и ELF инспектор</span></button>
           <button class="app-tile" data-app="workspace" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">⌘</span></span><span class="app-name">Control</span><span class="app-subtitle">Среда и питание</span></button>
-          <button class="app-tile" data-app="provenance" style="--accent:#2B2200"><span class="app-icon"><span class="system-glyph">⌁</span></span><span class="app-name">Proof</span><span class="app-subtitle">Файлы и SHA-256</span></button>
-          <button class="app-tile" data-app="mora-boost" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">⚡</span></span><span class="app-name">Duck Boost</span><span class="app-subtitle">Игровая производительность</span></button>
-          <button class="app-tile" data-app="desktop" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">Duck Desktop</span><span class="app-subtitle">Оптимизация рабочего пространства</span></button>
-          <button class="app-tile" data-app="mora-commons" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">✣</span></span><span class="app-name">Duck Commons</span><span class="app-subtitle">Единый каталог приложений</span></button>
-          <button class="app-tile" data-app="reaper-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">R</span></span><span class="app-name">Reaper</span><span class="app-subtitle">Язык и toolchain</span></button>
-          <button class="app-tile" data-app="pytyliki-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">P</span></span><span class="app-name">Pytyliki</span><span class="app-subtitle">Вычисления и диагностика</span></button>
-          <button class="app-tile" data-app="oplague-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">O</span></span><span class="app-name">OPlague</span><span class="app-subtitle">Инспекция устройств</span></button>
-          <button class="app-tile" data-app="ventusample-workbench" style="--accent:#FFE600"><span class="app-icon"><span class="system-glyph">V</span></span><span class="app-name">VentuSample</span><span class="app-subtitle">Аудио и DSP</span></button>
         </div>
       </section>
 
@@ -169,32 +120,24 @@
         <button class="widget-card finance-widget" data-app="kabon">
           <span class="widget-top"><span class="widget-icon money-icon">₴</span><span class="widget-link">Открыть <span>↗</span></span></span>
           <span class="widget-title">Ka-bon</span>
-          <span class="widget-caption" data-i18n="expensesToday">РАСХОДЫ СЕГОДНЯ</span>
-          <span class="widget-amount">₴ 1 840<span class="widget-change">−8,4%</span></span>
-          <span class="mini-bars" aria-hidden="true"><i style="height:30%"></i><i style="height:55%"></i><i style="height:42%"></i><i style="height:78%"></i><i style="height:49%"></i><i style="height:65%"></i><i style="height:38%"></i><i style="height:90%"></i><i style="height:53%"></i><i style="height:73%"></i><i style="height:44%"></i><i style="height:61%"></i></span>
-          <span class="widget-foot"><span>План на день</span><strong>₴ 2 500</strong></span>
+          <span class="widget-caption">ЛОКАЛЬНЫЕ ЗАПИСИ · KA-BON</span>
+          <span class="widget-amount">Ручной журнал</span>
+          <span class="widget-foot"><span>Без банковского подключения</span><strong>Открыть ↗</strong></span>
         </button>
         <button class="widget-card devices-widget" data-app="unify">
           <span class="widget-top"><span class="widget-icon device-icon">⌘</span><span class="widget-link">Открыть <span>↗</span></span></span>
           <span class="widget-title">Unify</span>
-          <span class="widget-caption" data-i18n="devicesLabel">УСТРОЙСТВА</span>
-          <span class="device-summary"><strong>3</strong><span data-i18n="connected">подключено</span></span>
-          <span class="device-mini-list"><i></i><span>Ноутбук Duck</span><b>ONLINE</b></span>
-          <span class="device-mini-list"><i></i><span>Наушники</span><b>ONLINE</b></span>
-          <span class="device-mini-list muted"><i></i><span>Геймпад</span><b data-i18n="offline">ОФЛАЙН</b></span>
+          <span class="widget-caption">UNIFY · РЕЕСТР УСТРОЙСТВ</span>
+          <span class="device-summary"><strong>Реестр</strong><span>ручной список</span></span>
+          <span class="device-mini-list"><i></i><span>Данные пользователя</span><b>LOCAL</b></span>
+          <span class="device-mini-list muted"><i></i><span>Автосканирование</span><b>НЕ ПОДКЛЮЧЕНО</b></span>
         </button>
       </aside>
     </div>
 
     <footer class="dock-wrap">
       <nav class="dock" aria-label="Панель приложений" data-i18n-aria="dock">
-        <button class="dock-item" data-app="cockos" aria-label="Cockos"><span class="dock-glyph">∿</span><i></i></button>
-        <button class="dock-item" data-app="kavun" aria-label="Kavun"><span class="dock-glyph">◒</span><i></i></button>
-        <button class="dock-item" data-app="kabon" aria-label="Ka-bon"><span class="dock-glyph">₴</span><i></i></button>
-        <button class="dock-item" data-app="gloverty" aria-label="Gloverty"><span class="dock-glyph">ϟ</span><i></i></button>
-        <button class="dock-item" data-app="po" aria-label="Po"><span class="dock-glyph">⌖</span><i></i></button>
-        <button class="dock-item" data-app="illidia" aria-label="Illidia"><span class="dock-glyph">⌘</span><i></i></button>
-        <button class="dock-item" data-app="unify" aria-label="Unify"><span class="dock-glyph">∞</span><i></i></button>
+        <button class="dock-item" data-app="duck-suite" aria-label="Duck Suite"><span class="dock-glyph">D</span><i></i></button>
       </nav>
     </footer>
 
