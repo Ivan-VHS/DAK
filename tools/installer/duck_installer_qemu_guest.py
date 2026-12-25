@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import py_compile
 import subprocess
 import sys
@@ -138,6 +139,19 @@ def main() -> int:
             f"start={plan['start_lba']} end={plan['end_lba']}"
         )
 
+        if target.firmware == "uefi":
+            existing_entries = command(["efibootmgr", "-v"])
+            if "Windows Boot Manager" not in existing_entries:
+                command([
+                    "efibootmgr", "--create-only", "--disk", target.path,
+                    "--part", str(plan["target_esp_number"]),
+                    "--label", "Windows Boot Manager",
+                    "--loader", r"\EFI\Microsoft\Boot\bootmgfw.efi",
+                ])
+            existing_entries = command(["efibootmgr", "-v"])
+            if "Windows Boot Manager" not in existing_entries:
+                raise RuntimeError("QEMU UEFI fixture could not establish the prior Windows Boot Manager entry")
+
         os.environ["DUCK_INSTALLER_QEMU_TEST"] = "1"
         if mode == "recover":
             manual_backup = BACKUP_MOUNT / "manual-recovery"
@@ -194,6 +208,10 @@ def main() -> int:
             current = installer._disk(target.stable_id)
             if recovered.get("status") != "rolled-back" or partition_snapshot(current) != baseline:
                 raise RuntimeError("manual recovery did not restore the original target partition map")
+            if target.firmware == "uefi":
+                boot_entries = command(["efibootmgr", "-v"])
+                if "Windows Boot Manager" not in boot_entries or re.search(r"Boot[0-9A-Fa-f]{4}\\*? Duck OS", boot_entries):
+                    raise RuntimeError("manual UEFI recovery did not preserve Windows and remove Duck NVRAM entry")
             emit(f"DUCK_QEMU_MANUAL_RECOVERY_OK firmware={target.firmware}")
             command(["sync"], check=False)
             subprocess.run(["systemctl", "poweroff", "--no-block"], check=False)
@@ -215,6 +233,10 @@ def main() -> int:
             current = installer._disk(target.stable_id)
             if partition_snapshot(current) != baseline:
                 raise RuntimeError("partition table differs from its pre-install snapshot after rollback")
+            if target.firmware == "uefi":
+                boot_entries = command(["efibootmgr", "-v"])
+                if "Windows Boot Manager" not in boot_entries or re.search(r"Boot[0-9A-Fa-f]{4}\\*? Duck OS", boot_entries):
+                    raise RuntimeError("automatic UEFI rollback did not preserve Windows and remove Duck NVRAM entry")
             emit(f"DUCK_QEMU_ROLLBACK_OK firmware={target.firmware}")
             command(["sync"], check=False)
             subprocess.run(["systemctl", "poweroff", "--no-block"], check=False)
@@ -223,6 +245,10 @@ def main() -> int:
         result = installer.install(plan, plan["confirmation"])
         if result.get("status") != "installed":
             raise RuntimeError(f"unexpected install result: {result}")
+        if target.firmware == "uefi":
+            boot_entries = command(["efibootmgr", "-v"])
+            if "Windows Boot Manager" not in boot_entries or not re.search(r"Boot[0-9A-Fa-f]{4}\\*? Duck OS", boot_entries):
+                raise RuntimeError("UEFI install did not retain Windows and add a separate Duck NVRAM entry")
         current = installer._disk(target.stable_id)
         if len(current.partitions) != len(baseline) + 1:
             raise RuntimeError("the install did not add exactly one partition")
