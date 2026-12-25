@@ -210,3 +210,7 @@ This index is a documentation entry point. It does not itself assert that any pa
 ## Repository reorganization
 
 - [Repository-specific reorganization plan](REPOSITORY_REORGANIZATION_PLAN.md) — concrete migration priorities, canonical paths, safety boundaries and acceptance checks.
+
+## Reaper system utilities
+
+- [Duck: 563 system programs](SYSTEM_PROGRAMS_563.md) — Reaper policy catalogue, versioned JSON inventory, capability-gated request admission and execution maturity boundaries.
