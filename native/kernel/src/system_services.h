@@ -55,6 +55,7 @@ typedef struct DuckNativeServiceDescriptor {
 typedef struct DuckNativeServiceRequest {
  uint32_t abi_version, service_id, principal_id, principal_generation, action, flags;
  uint64_t capabilities, argument0, argument1;
+ /* Kernel-owned frame/data only; user buffers must be copied before dispatch. */
  const void *input;
  size_t input_size;
  void *output; size_t output_capacity;
