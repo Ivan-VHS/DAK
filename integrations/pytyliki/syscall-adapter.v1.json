@@ -1,0 +1,148 @@
+{
+  "schema": "duckos.pytyliki-syscall-adapter.v1",
+  "version": 1,
+  "operating_system": "Duck",
+  "owner_repository": "Ivan-VHS/DAK",
+  "consumer_repository": "Ivan-VHS/Pytyliki",
+  "source_of_truth": {
+    "syscall_registry": "kernel/core/syscall_policy.c",
+    "syscall_dispatcher": "kernel/src/syscall.c",
+    "public_policy_header": "kernel/core/syscall_policy.h",
+    "registry_documentation": "docs/SYSCALL_ABI_REGISTRY_V1.md",
+    "capability_broker": "foundation/capability_broker.c"
+  },
+  "active_kernel_transport": {
+    "status": "implemented_registry_and_int80_invoke_path",
+    "entry_instruction": "int 0x80",
+    "syscall_number_register": "RAX",
+    "argument_registers": [
+      "RDI",
+      "RSI",
+      "RDX",
+      "R10",
+      "R8",
+      "R9"
+    ],
+    "return_register": "RAX",
+    "clobbered_registers": [
+      "RCX",
+      "R11"
+    ],
+    "note": "This is the currently implemented kernel syscall path. It is separate from DABI64 function calls using R10= DuckCallFrame and R11=DuckCallResult."
+  },
+  "syscalls": [
+    {
+      "number": 1,
+      "id": "io.write",
+      "maturity": "implemented",
+      "adapter_state": "not_connected",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 2,
+      "id": "io.read",
+      "maturity": "implemented",
+      "adapter_state": "not_connected",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 3,
+      "id": "fs.open",
+      "maturity": "implemented",
+      "adapter_state": "not_connected",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 4,
+      "id": "fs.close",
+      "maturity": "implemented",
+      "adapter_state": "not_connected",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 5,
+      "id": "scheduler.yield",
+      "maturity": "implemented",
+      "adapter_state": "not_connected",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 6,
+      "id": "process.spawn",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 7,
+      "id": "process.wait",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 8,
+      "id": "ipc.send",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 9,
+      "id": "ipc.receive",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 10,
+      "id": "net.socket",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 11,
+      "id": "net.connect",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 12,
+      "id": "clock.gettime",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    },
+    {
+      "number": 13,
+      "id": "memory.map",
+      "maturity": "planned",
+      "adapter_state": "disabled",
+      "capability_authorization": "not_implemented"
+    }
+  ],
+  "policy_boundary": {
+    "capability_broker_connected_to_live_syscall_dispatcher": false,
+    "syscall_policy_enforces_capabilities": false,
+    "syscall_policy_validates_pointer_length_shape_only": true,
+    "pytyliki_host_runtime_connected": false,
+    "arbitrary_user_pointer_copy_and_validation": "must_be_qualified_at_the_kernel_boundary_before_adapter_activation",
+    "default_pytyliki_syscall_execution": "deny"
+  },
+  "activation_requirements": [
+    "Freeze the active int 0x80 register ABI or land a reviewed migration to a single versioned DABI64 syscall entry contract.",
+    "Resolve the current task principal inside the kernel; never trust a PID or principal supplied by user memory.",
+    "Authorize each syscall against the task's current scoped capability token through the DAK capability broker.",
+    "Validate and copy user buffers and paths using the active address-space implementation before VFS or service access.",
+    "Map kernel errors to stable Pytyliki result/error values without ambiguous success values.",
+    "Audit capability denials and mutating operations with request identity and resource generation.",
+    "Pass unit, boundary, malformed-pointer, capability-denial, process and QEMU tests before enabling a Pytyliki adapter."
+  ],
+  "qualification": {
+    "qualified": false,
+    "execution_enabled": false,
+    "note": "Kernel syscall dispatch and Pytyliki syscall adapter are separate maturity dimensions. Registry presence does not imply capability enforcement or adapter readiness."
+  }
+}
