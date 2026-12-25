@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import py_compile
 import subprocess
 import sys
 import time
@@ -94,6 +95,14 @@ def main() -> int:
     try:
         if os.geteuid() != 0:
             raise RuntimeError("QEMU test guest must run as root")
+        gui = Path("/usr/lib/duck-installer/duck_installer_gui.py")
+        session = Path("/usr/share/xsessions/duck-installer.desktop")
+        helper = Path("/usr/lib/duck-installer/duck-installer-root")
+        if not (gui.is_file() and session.is_file() and helper.is_file()):
+            raise RuntimeError("the Live graphical Duck Installer session is not fully installed")
+        py_compile.compile(str(gui), doraise=True)
+        emit("DUCK_QEMU_LIVE_GUI_SESSION_READY")
+
         backup_source = mount_backup()
         mode_file = BACKUP_MOUNT / "mode"
         if not mode_file.is_file():
