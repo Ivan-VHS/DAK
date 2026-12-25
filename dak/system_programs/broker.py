@@ -474,20 +474,23 @@ class SystemProgramBroker:
             # In tests or embedding hosts StringIO-like streams have no OS fd.
             # Capture only in that case; terminal applets retain interactive TTYs.
             capture_streams = True
+        run_options: dict[str, Any] = {
+            "check": False,
+            "shell": False,
+            "env": safe_child_environment(),
+            "timeout": self.policy.timeout_seconds,
+        }
+        if capture_streams:
+            run_options.update({
+                "capture_output": True,
+                "text": True,
+                "encoding": "utf-8",
+                "errors": "replace",
+            })
+        else:
+            run_options.update({"stdout": self.stdout, "stderr": self.stderr})
         try:
-            completed = subprocess.run(
-                command,
-                check=False,
-                shell=False,
-                env=safe_child_environment(),
-                timeout=self.policy.timeout_seconds,
-                capture_output=capture_streams,
-                text=capture_streams,
-                encoding="utf-8" if capture_streams else None,
-                errors="replace" if capture_streams else None,
-                stdout=None if capture_streams else self.stdout,
-                stderr=None if capture_streams else self.stderr,
-            )
+            completed = subprocess.run(command, **run_options)
             if capture_streams:
                 self.stdout.write(completed.stdout or "")
                 self.stderr.write(completed.stderr or "")
