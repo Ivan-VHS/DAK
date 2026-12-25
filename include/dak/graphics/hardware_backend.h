@@ -119,6 +119,19 @@ DakHwStatus dak_hw_enumerate(
  * physical device. Software devices require allow_software_device != 0.
  * The result is returned only after the readback has passed CPU validation.
  */
+DakHwStatus dak_hw_matmul_f32(
+    DakHwBackend backend,
+    uint32_t device_index,
+    const DakHwMatmulRequest *request,
+    const float *left,
+    size_t left_elements,
+    const float *right,
+    size_t right_elements,
+    float *output,
+    size_t output_elements,
+    DakHwMatmulResult *result
+);
+
 DakHwStatus dak_hw_matmul_benchmark(
     DakHwBackend backend,
     uint32_t device_index,
