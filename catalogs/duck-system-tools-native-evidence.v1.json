@@ -1,0 +1,78 @@
+{
+  "schema_id": "duck.system-tools.native-evidence.v1",
+  "version": 1,
+  "system": "Duck",
+  "source_catalog": "catalogs/duck-system-programs-3.v1.json",
+  "catalog_count": 3,
+  "dispatcher": {
+    "state": "not-connected",
+    "abi": "DKSYS-to-DABI64 dispatch registration is not implemented",
+    "registered_tool_count": 0,
+    "registered_tool_ids": [],
+    "note": "Reaper validates three bounded native result snapshots. No DKSYS entry is callable from Mora until the kernel-owned DABI64 adapter is registered."
+  },
+  "providers": [
+    {
+      "id": "boot.initramfs-validator",
+      "title": "Native CPIO initramfs validator",
+      "catalog_ids": [
+        "DKSYS-0018"
+      ],
+      "maturity": "native-workflow-test-configured",
+      "sources": [
+        "native/kernel/src/initramfs.c",
+        "native/kernel/src/initramfs.h"
+      ],
+      "tests": [
+        "native/tests/test_initramfs_validator.c"
+      ],
+      "checks": [
+        "native/kernel/Makefile links initramfs.c into kernel.elf",
+        ".github/workflows/native.yml contains a CPIO validator compile-and-run step"
+      ],
+      "execution_boundary": "The native kernel calls initramfs_validate() during boot. Reaper validates the copied boolean/entry-count/archive-size result; it does not parse the archive or call the C function itself."
+    },
+    {
+      "id": "memory.frame-allocator",
+      "title": "Physical frame allocator accounting",
+      "catalog_ids": [
+        "DKSYS-0083"
+      ],
+      "maturity": "ctest-target-configured",
+      "sources": [
+        "foundation/frame_allocator.c",
+        "foundation/frame_allocator.h"
+      ],
+      "tests": [
+        "tests/test_frame_allocator.c"
+      ],
+      "checks": [
+        "CMake target dak_frame_allocator",
+        "CTest target dakos-frame-allocator"
+      ],
+      "execution_boundary": "The native allocator exposes DAK_frame_allocator_accounting_valid(). Reaper checks a bounded six-field snapshot for consistent page totals and the 4 KiB page-size contract. It is not a live syscall handler."
+    },
+    {
+      "id": "network.firewall-rules",
+      "title": "Native firewall rule-table validator",
+      "catalog_ids": [
+        "DKSYS-0215"
+      ],
+      "maturity": "ctest-target-configured",
+      "sources": [
+        "kernel/net/firewall.c",
+        "kernel/net/firewall.h",
+        "kernel/net/firewall_system.c",
+        "kernel/net/firewall_system.h"
+      ],
+      "tests": [
+        "tests/test_kernel_net_firewall.c"
+      ],
+      "checks": [
+        "CMake target dak_kernel_net",
+        "CTest target dak-kernel-net-firewall"
+      ],
+      "execution_boundary": "The native firewall validates rule structure, direction, match flags, protocol, IPv4 and ports. Reaper validates a copied list of those rules. The system rule table does not imply a live NIC datapath or a registered DABI64 handler."
+    }
+  ]
+}

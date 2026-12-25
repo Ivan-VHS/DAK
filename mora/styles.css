@@ -1221,3 +1221,23 @@ input[type="range"] { accent-color: #FFE600; }
   .app-window[data-window="dak-anthem"] { aspect-ratio:auto;height:auto; }
 }
 
+/* Duck 563 System Tools — evidence-first searchable catalogue. */
+.system-tools-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.system-tools-summary>div,.system-tool-provider{border:1px solid rgba(255,230,0,.2);border-radius:11px;background:rgba(255,255,255,.035);padding:11px}
+.system-tools-summary strong,.system-tools-summary span,.system-tool-provider strong,.system-tool-provider small{display:block}
+.system-tools-summary strong{font-size:19px;color:var(--mora-brand)}.system-tools-summary span{font-size:10px;color:var(--mora-muted)}
+.system-tools-notice{padding:11px 12px;border:1px solid rgba(255,230,0,.25);border-radius:10px;margin:10px 0;font-size:11px;line-height:1.5}
+.system-tools-warning{background:rgba(255,190,0,.07)}
+.system-tools-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(130px,1fr);gap:8px;margin:12px 0}
+.system-tools-filters input,.system-tools-filters select{min-width:0;width:100%;background:#080808;color:#fff;border:1px solid rgba(255,230,0,.24);border-radius:9px;padding:10px}
+.system-tools-count{font-size:11px;color:var(--mora-muted);margin:8px 0}
+.system-tools-list{display:grid;gap:7px;max-height:480px;overflow:auto;padding-right:4px}
+.system-tool-row{padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.025);min-width:0}
+.system-tool-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.system-tool-head strong{color:var(--mora-brand);font-size:10px;letter-spacing:.04em}
+.system-tool-head span{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.system-tool-row p,.system-tool-provider p{margin:6px 0;color:var(--mora-muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.system-tool-row small,.system-tool-provider small{display:block;color:rgba(255,255,255,.65);font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.system-tools-provider-list{display:grid;gap:8px;margin-top:16px}.system-tools-provider-list h3{margin:0;font-size:14px}
+.system-tool-provider strong{font-size:11px;margin-bottom:5px}
+@media(max-width:560px){.system-tools-filters{grid-template-columns:1fr}.system-tools-summary strong{font-size:16px}}
