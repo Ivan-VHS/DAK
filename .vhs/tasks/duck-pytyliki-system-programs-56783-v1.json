@@ -12,17 +12,20 @@
   "rationale": "Duck owns OS-specific integration and privilege enforcement. Pytyliki owns bounded native mechanisms. This first task registers a versioned source-check-only primitive slice and a measurable 56,783-program target without treating source wrappers as installed OS programs.",
   "acceptance": [
     "A versioned catalogue records the 56,783-program target and strict counting rules.",
-    "The Pytyliki module contains 16 source functions restricted to the currently supported Core v1 syntax.",
-    "Pytyliki CI parses and type/effect checks the source module.",
-    "A DAK integration contract records the source revision, frontend verification and execution maturity.",
+    "The Pytyliki module contains 16 source functions in the supported Core v1 syntax.",
+    "A narrow pure-i64 DABI64 ELF64 ET_REL code generator and its fixture tests are added.",
+    "DAK carries a fixed-width DABI64 layout parity test for the R10/R11 v1 call contract.",
+    "CI verifies parser, object codegen and ABI layout checks before this task is promoted.",
     "The existing default-deny, read-only Pytyliki platform grant remains unchanged.",
-    "No device, MMIO, DMA, firmware, power, process or filesystem privileges are added.",
-    "No source function is counted as an executable program until it has a verified object, ABI integration, tests and Duck installation evidence."
+    "No device, MMIO, DMA, firmware, power, process, network or filesystem privileges are added.",
+    "No function is counted as an installed program until linked, packaged and verified inside Duck."
   ],
   "current_status": {
     "source_functions": 16,
-    "source_check": "pending_pull_request_ci",
-    "executable_programs": 0,
+    "codegen_subset": "pure_i64_identity_only",
+    "codegen_ci": "pending",
+    "dabi64_layout_parity_ci": "pending",
+    "linked_programs": 0,
     "installed_programs": 0
   }
 }
