@@ -167,3 +167,15 @@ int duckos_process_info_at(size_t index, DuckOsProcessInfo *info) {
     info->name[i] = '\0';
     return 1;
 }
+
+
+size_t duckos_process_state_count(DuckOsProcessState state) {
+    size_t count = 0u;
+    const DuckOsProcess *process = processes;
+    if (state < DUCKOS_PROCESS_READY || state > DUCKOS_PROCESS_ZOMBIE) return 0u;
+    while (process != NULL) {
+        if (process->state == state) ++count;
+        process = process->next;
+    }
+    return count;
+}
