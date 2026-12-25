@@ -77,7 +77,7 @@ static void test_attention_execution(void) {
 
     call.abi_version = DAK_NEUROLINK_HOST_ABI;
     call.structure_size = (uint32_t)sizeof(call);
-    call.admission = make_admission(9U);
+    call.admission = make_admission(12U);
     call.operation = (uint32_t)DAK_NEUROLINK_OP_ATTENTION_F32;
     call.input_a = query;
     call.a_rows = 1U;
@@ -133,7 +133,7 @@ static void test_policy_and_shape_denials(void) {
     assert(dak_neurolink_execute_tensor(&call, &report) == DAK_NEUROLINK_HOST_BACKEND_UNAVAILABLE);
 
     call.admission = make_admission(8U);
-    call.a_columns = 3U;
+    call.b_rows = 1U;
     assert(dak_neurolink_execute_tensor(&call, &report) == DAK_NEUROLINK_HOST_TENSOR_FAILED);
     assert(report.tensor_status == (uint32_t)DAK_NEURO_SHAPE_MISMATCH);
 }
