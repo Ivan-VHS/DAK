@@ -98,7 +98,8 @@ static dak_driver_status xhci_probe(
     doorbell &= ~UINT32_C(0x3);
     runtime_registers &= ~UINT32_C(0x1f);
 
-    operation_end = (uint64_t)operational_offset + UINT64_C(0x40) +
+    /* PORTSC blocks start at operational base + 0x400 (xHCI spec). */
+    operation_end = (uint64_t)operational_offset + UINT64_C(0x400) +
         (uint64_t)max_ports * UINT64_C(0x10);
     doorbell_end = (uint64_t)doorbell +
         ((uint64_t)max_slots + 1u) * UINT64_C(4);
