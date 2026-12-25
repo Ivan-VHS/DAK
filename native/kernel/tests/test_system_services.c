@@ -61,6 +61,66 @@ static void test_memory_device_and_health_queries(void){
  q=request_for(184u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value1==2u);
  q=request_for(283u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DIAGNOSTICS));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==0u&&r.value1==2u&&r.value2==1u);
 }
+static void test_initramfs_archive_queries(void){
+ static uint8_t archive[512];
+ static const char payload[]="abc";
+ static const char filename[]="boot.txt";
+ uint64_t used=0u,entry_count=0u;
+ const uint32_t fields[13]={1u,0100644u,0u,0u,1u,0u,3u,0u,0u,0u,0u,(uint32_t)sizeof(filename),0u};
+ static const char digits[]="0123456789abcdef";
+ DuckNativeServiceContext context;
+ DuckNativeServiceRequest request;
+ DuckNativeServiceResponse response;
+ duck_initramfs_entry_info output[2];
+ for(size_t record=0u;record<2u;++record){
+  const char *name=record==0u?filename:"TRAILER!!!";
+  const size_t name_size=record==0u?sizeof(filename):sizeof("TRAILER!!!");
+  uint32_t f[13];
+  for(size_t j=0u;j<13u;++j)f[j]=record==0u?fields[j]:(j==11u?(uint32_t)name_size:0u);
+  memcpy(archive+used,"070701",6u);used+=6u;
+  for(size_t j=0u;j<13u;++j){
+   for(int shift=28;shift>=0;shift-=4)archive[used++]=(uint8_t)digits[(f[j]>>(unsigned)shift)&15u];
+  }
+  memcpy(archive+used,name,name_size);used+=name_size;
+  while((used&3u)!=0u)archive[used++]=0u;
+  if(record==0u){memcpy(archive+used,payload,3u);used+=3u;while((used&3u)!=0u)archive[used++]=0u;}
+ }
+ assert(initramfs_validate(archive,used,&entry_count)&&entry_count==1u);
+ memset(&context,0,sizeof(context));
+ context.initramfs_validated=1u;context.initramfs_archive=archive;context.initramfs_archive_size=used;
+ request=request_for(461u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_BACKUP));
+ assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
+ assert(response.value0==1u&&response.value1==used);
+ request=request_for(468u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_BACKUP));
+ request.output=output;request.output_capacity=sizeof(output);
+ assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
+ assert(response.value0==1u&&response.value1==1u&&response.value2==1u);
+ assert(strcmp(output[0].name,"boot.txt")==0&&output[0].file_size==3u);
+ assert(output[0].data_offset<used&&output[0].mode==0100644u);
+}
+static void test_service_registry_queries(void){
+ duck_service_registry services;
+ DuckNativeServiceContext context;
+ DuckNativeServiceRequest request;
+ DuckNativeServiceResponse response;
+ duck_service_record output[4];
+ duck_service_registry_init(&services);
+ assert(duck_service_register(&services,1u,"memory",DUCK_SERVICE_READY,1u));
+ assert(duck_service_register(&services,2u,"network",DUCK_SERVICE_DEGRADED,2u));
+ memset(&context,0,sizeof(context));context.service_registry=&services;
+ request=request_for(246u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_SERVICES));
+ request.output=output;request.output_capacity=sizeof(output);
+ assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
+ assert(response.value0==2u&&response.value1==2u&&response.value2==1u);
+ assert(output[0].id==1u&&output[1].id==2u);
+ request=request_for(247u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_SERVICES));
+ request.argument0=2u;
+ assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
+ assert(response.value0==DUCK_SERVICE_DEGRADED);
+ request=request_for(254u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_SERVICES));
+ assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
+ assert(response.value0==1u&&response.value1==1u&&response.value2==0u);
+}
 static void test_permissions_and_provider_boundary(void){
  DuckNativeServiceContext c;DuckNativeServiceRequest q;DuckNativeServiceResponse r;uint32_t calls=0u;
  memset(&c,0,sizeof(c));q=request_for(2u,DUCK_NATIVE_ACTION_QUERY,0u);assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_ACCESS_DENIED);
@@ -72,4 +132,4 @@ static void test_permissions_and_provider_boundary(void){
  c.provider_dispatch=test_provider;c.provider_context=&calls;q.action=DUCK_NATIVE_ACTION_QUERY;
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(calls==1u&&r.value0==1u);
 }
-int main(void){test_catalog();test_boot_queries();test_memory_device_and_health_queries();test_permissions_and_provider_boundary();puts("Duck native system service tests passed.");return 0;}
+int main(void){test_catalog();test_boot_queries();test_memory_device_and_health_queries();test_permissions_and_provider_boundary();test_initramfs_archive_queries();test_service_registry_queries();puts("Duck native system service tests passed.");return 0;}
