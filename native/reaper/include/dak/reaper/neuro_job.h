@@ -69,7 +69,8 @@ enum {
     DAK_NEURO_FLAG_TRAIN_TEST_SPLITS_DISTINCT = 1U << 5,
     DAK_NEURO_FLAG_TEST_SPLIT_HELD_OUT = 1U << 6,
     DAK_NEURO_FLAG_EXTERNAL_TRANSFER = 1U << 7,
-    DAK_NEURO_FLAG_ALLOW_CPU_FALLBACK = 1U << 8
+    DAK_NEURO_FLAG_ALLOW_CPU_FALLBACK = 1U << 8,
+    DAK_NEURO_FLAG_GPU_PROFILE_VERIFIED = 1U << 9
 };
 
 typedef struct {
@@ -91,7 +92,10 @@ typedef struct {
     uint32_t batch_size;
     uint32_t deadline_ms;
     uint32_t memory_budget_mib;
+    /* Populated by the trusted DAK service from the capability broker.
+     * Never copy these bits directly from an untrusted application request. */
     uint32_t available_capabilities;
+    /* Evidence flags are also service-populated after source verification. */
     uint32_t flags;
     uint32_t epochs;
     uint32_t train_batch_size;
