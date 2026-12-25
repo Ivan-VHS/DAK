@@ -1,5 +1,8 @@
-# DAK — Reaper 优先的操作系统架构
+# Duck — x86-64 实验性操作系统架构
 
+<!-- README_LANGUAGE_SWITCHER -->
+**语言：** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
 > 项目总览：[Ivan-VHS 项目组合索引](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 
 ![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
