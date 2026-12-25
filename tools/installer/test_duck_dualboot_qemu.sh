@@ -183,7 +183,8 @@ build_qemu_args() {
     if [[ "$with_live" == "yes" ]]; then
         QEMU_ARGS+=(
             -drive "if=none,id=livecd,media=cdrom,format=raw,file=$ISO,readonly=on"
-            -device ide-cd,drive=livecd
+            -device virtio-scsi-pci,id=scsi
+            -device scsi-cd,drive=livecd
             -boot order=d
         )
     else
@@ -199,6 +200,7 @@ run_live_case() {
     build_qemu_args "$firmware" "$log" "$vars" yes
     "$QEMU" "${QEMU_ARGS[@]}" &
     local pid=$!
+    wait_for_marker "$log" "DUCK_QEMU_LIVE_GUI_SESSION_READY" "$pid" "$TIMEOUT"
     if [[ "$mode" == "rollback" ]]; then
         wait_for_marker "$log" "DUCK_QEMU_ROLLBACK_OK firmware=$firmware" "$pid" "$TIMEOUT"
     else
@@ -285,9 +287,9 @@ verify_install() {
 verify_rollback() {
     local firmware="$1" current="$WORK_DIR/${firmware}-rollback-partitions.txt"
     partition_rows "$TARGET" > "$current"
-    if ! cmp -s "$WORK_DIR/${firmware}-before-partitions.txt" "$current"; then
+    if ! cmp -s "$WORK_DIR/${firmware}-rollback-before-partitions.txt" "$current"; then
         echo "$firmware rollback changed the partition table" >&2
-        diff -u "$WORK_DIR/${firmware}-before-partitions.txt" "$current" >&2 || true
+        diff -u "$WORK_DIR/${firmware}-rollback-before-partitions.txt" "$current" >&2 || true
         return 1
     fi
     if [[ "$firmware" == "uefi" ]]; then
@@ -321,11 +323,8 @@ run_one() {
     local firmware="$1" mode="$2"
     echo "=== QEMU ${firmware^^} / $mode ==="
     make_target_disk "$firmware" "$mode"
-    local before="$WORK_DIR/${firmware}-before-partitions.txt"
+    local before="$WORK_DIR/${firmware}-${mode}-before-partitions.txt"
     partition_rows "$TARGET" > "$before"
-    if [[ "$mode" == "rollback" ]]; then
-        cp "$before" "$WORK_DIR/${firmware}-before-partitions.txt"
-    fi
     make_backup_disk "$firmware" "$mode"
     local vars
     vars="$(run_live_case "$firmware" "$mode")"
