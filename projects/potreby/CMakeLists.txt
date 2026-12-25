@@ -2,11 +2,13 @@ add_library(dak_potreby_combat STATIC
     src/combat.c
     src/replay.c
     src/round_director.c
+    src/tactical_cells.c
     src/hyr_ai.c
     vendor/hope_you_rise/src/hope_you_rise_combat.c
     include/potreby/combat.h
     include/potreby/replay.h
     include/potreby/round_director.h
+    include/potreby/tactical_cells.h
     include/potreby/hyr_ai.h
     vendor/hope_you_rise/include/reaper/hope_you_rise_combat.h
 )
@@ -116,6 +118,24 @@ if(BUILD_TESTING)
         target_link_options(dak_potreby_combat_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-potreby-combat COMMAND dak_potreby_combat_tests)
+
+    add_executable(dak_potreby_tactical_cells_tests tests/test_tactical_cells.c)
+    target_link_libraries(dak_potreby_tactical_cells_tests PRIVATE dak_potreby_combat)
+    set_target_properties(dak_potreby_tactical_cells_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_potreby_tactical_cells_tests PRIVATE /W4 /sdl /UNDEBUG)
+    else()
+        target_compile_options(dak_potreby_tactical_cells_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_potreby_tactical_cells_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_potreby_tactical_cells_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-potreby-tactical-cells COMMAND dak_potreby_tactical_cells_tests)
 
     add_executable(dak_potreby_round_director_tests tests/test_round_director.c)
     target_link_libraries(dak_potreby_round_director_tests PRIVATE dak_potreby_combat)
