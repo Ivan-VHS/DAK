@@ -15,7 +15,18 @@
     "source_validation": "pending_pull_request_ci",
     "machine_code_objects": 0,
     "executable_programs": 0,
-    "programs_installed_into_duck": 0
+    "programs_installed_into_duck": 0,
+    "native_source_commit": "9fa12b9d82912ef42e8248b4d3e95dce9f65fc5d",
+    "frontend_build_commit": "f4a5485463c55bb571045156c098514dd4b1566a",
+    "codegen_tool": "pytyliki-dabi64-compile",
+    "codegen_fixtures": [
+      "return_first",
+      "return_second"
+    ],
+    "codegen_status": "pending_pull_request_ci",
+    "codegen_scope": "pure i64 identity functions only; DABI64-marked ELF64 ET_REL",
+    "linked_programs": 0,
+    "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract"
   },
   "program_domains": [
     "boot_and_platform",
