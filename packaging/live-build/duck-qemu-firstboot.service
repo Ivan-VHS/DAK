@@ -1,6 +1,6 @@
 [Unit]
 Description=Duck OS dual-boot QEMU first-boot verification
-After=multi-user.target
+After=local-fs.target
 ConditionPathExists=/etc/duck-qemu-installed
 
 [Service]
