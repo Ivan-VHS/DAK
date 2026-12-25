@@ -1,0 +1,93 @@
+{
+  "schema": "ivan-vhs.neuro-link-integration.v1",
+  "version": 1,
+  "owner": "DAK",
+  "policy_language": "Reaper",
+  "execution_boundary": "user_space_only",
+  "repositories": {
+    "Ivan-VHS/Reaper": {
+      "role": "canonical neural semantics, model contracts, RVoid and reference model families",
+      "components": [
+        {
+          "id": "rvoid.transformer.v1",
+          "status": "source_runtime_present",
+          "weights": "pretrained_general_weights_not_shipped"
+        },
+        {
+          "id": "reaper.neural-network.v1",
+          "status": "cpu_reference_present"
+        },
+        {
+          "id": "reaper.neural-contract.v1",
+          "status": "policy_contract_present"
+        },
+        {
+          "id": "reaper.compute-fabric.v1",
+          "status": "bounded_native_reference"
+        }
+      ],
+      "pinned_commit": "51eddf5d49e48b308cafb85fbce6f746892692a8",
+      "contract_pin_policy": "exact_commit"
+    },
+    "Ivan-VHS/DIND": {
+      "role": "creative application and neural work-order orchestration",
+      "request_schema": "dind.reaper-neural-request.v1",
+      "result_schema": "dind.reaper-neural-result.v1",
+      "adapter_status": "feature_branch_contract_and_routing_added",
+      "media_models": "separate_provider_artifacts_required"
+    },
+    "Ivan-VHS/DAK": {
+      "role": "capability admission, user-space native tensor primitives and service boundary",
+      "cpu_primitives": "dak.neuro-runtime.v1",
+      "admission_abi": "dak.neuro-job.v1",
+      "gpu_npu_execution": "not_implemented",
+      "kernel_model_runtime": false,
+      "remote_inference": "denied_in_v1",
+      "host_dispatcher": {
+        "abi": "dak.neurolink-host.v1",
+        "status": "cpu_tensor_primitive_dispatch_source_added",
+        "operations": [
+          "matmul_f32",
+          "softmax_f32",
+          "layer_norm_f32",
+          "attention_f32",
+          "conv1d_valid_f32",
+          "max_pool1d_f32"
+        ],
+        "execution": "caller_owned_buffers_user_space",
+        "model_loader": false,
+        "gpu_executor": false,
+        "kernel_link": false
+      },
+      "tensor_handoff": {
+        "request_schema": "dak.neurolink-tensor-request.v1",
+        "host_action": "neuro.tensor_op",
+        "policy_function": "prepare_tensor_host_action",
+        "native_abi": "dak.neurolink-host.v1",
+        "primitive_abi": "dak.neuro-runtime.v1",
+        "state": "policy_and_cpu_dispatch_source_added",
+        "opaque_reference_resolution": "trusted_host_adapter_required"
+      }
+    }
+  },
+  "invariants": [
+    "Reaper owns neural policy and model semantics.",
+    "DAK kernel does not load or execute models.",
+    "DIND uses approved host actions and provenance-bearing results.",
+    "Model and tokenizer artifact digests are rechecked by trusted loaders.",
+    "Training is local/offline and requires explicit approval and data governance.",
+    "GPU/NPU requires verified hardware profile, device accelerator and DMA capabilities."
+  ],
+  "system_service_neurolink_operations": {
+    "source": "dak-system-services.v1.json",
+    "ids": [
+      121,
+      122,
+      123,
+      124,
+      125
+    ],
+    "status": "planned",
+    "promotion_policy": "require native providers, syscall/compiler integration and end-to-end conformance"
+  }
+}
