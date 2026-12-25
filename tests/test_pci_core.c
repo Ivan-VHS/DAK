@@ -59,7 +59,7 @@ static void add_function(mock_pci *mock, uint8_t bus, uint8_t device,
 static int test_enumeration_and_bridge_binding(void) {
     static mock_pci mock;
     dak_pci_config_ops ops = {
-        &mock, mock_read32, DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE, 0u
+        &mock, mock_read32, DAK_PCI_EXTENDED_CONFIG_SPACE_SIZE, 0u, NULL
     };
     dak_pci_function functions[8];
     dak_driver_registry registry;

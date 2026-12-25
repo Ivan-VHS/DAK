@@ -40,7 +40,7 @@ static int mock_read32(void *context, uint8_t bus, uint8_t device,
     if (device == 2u) {
         switch (offset) {
         case 0x00u: *value = UINT32_C(0x100e8086); break;
-        case 0x04u: *value = 0u; break;
+        case 0x04u: *value = mock->command[device]; break;
         case 0x08u: *value = UINT32_C(0x02000001); break;
         case 0x0cu: *value = 0u; break;
         case 0x2cu: *value = UINT32_C(0x00018086); break;

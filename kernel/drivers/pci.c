@@ -210,8 +210,14 @@ restore:
     if (!ok) return 0;
 
     if (bar->type == DAK_PCI_BAR_IO) {
-        mask = (uint64_t)(mask_low & UINT32_C(0xfffffffc));
-        size = (uint64_t)((uint32_t)(~(uint32_t)mask) + 1u);
+        if ((mask_low & UINT32_C(0xffff0000)) == 0u) {
+            const uint16_t mask16 = (uint16_t)(mask_low & UINT32_C(0x0000fffc));
+            size = (uint64_t)((uint16_t)(~mask16 + 1u));
+        } else {
+            mask = (uint64_t)(mask_low & UINT32_C(0xfffffffc));
+            size = (uint64_t)((uint32_t)(~(uint32_t)mask) + 1u);
+        }
+        if (size > UINT64_C(0x10000)) return 1;
     } else if (is_64) {
         mask = ((uint64_t)mask_high << 32u) |
             (uint64_t)(mask_low & UINT32_C(0xfffffff0));
@@ -289,9 +295,13 @@ dak_pci_status dak_pci_size_bars(
             out->length = resource->size;
             out->type = resource->type == DAK_PCI_BAR_IO
                 ? DAK_RESOURCE_IOPORT : DAK_RESOURCE_MMIO;
-            out->flags = resource->prefetchable != 0u ? 1u : 0u;
+            out->flags = 0u;
+            if (out->type == DAK_RESOURCE_MMIO)
+                function->device.capabilities |= DAK_DEVICE_CAP_MMIO;
             if (resource->consumes_next != 0u) ++bar;
         }
+        if (function->device.resource_count == 0u)
+            function->device.capabilities &= ~DAK_DEVICE_CAP_MMIO;
     }
     return DAK_PCI_OK;
 }

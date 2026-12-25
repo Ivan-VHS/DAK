@@ -18,6 +18,9 @@ typedef struct dak_pci_x86_ecam_context {
 } dak_pci_x86_ecam_context;
 
 static dak_pci_x86_ecam_context active_ecam;
+static void unmap_current_bus(dak_pci_x86_ecam_context *context);
+static int map_ecam_bus(dak_pci_x86_ecam_context *context,
+                        size_t allocation_index, uint8_t bus);
 
 static uint32_t config_address(
     uint8_t bus,

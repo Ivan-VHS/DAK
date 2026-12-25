@@ -174,6 +174,10 @@ duck_native_pci_status duck_native_pci_runtime_init(
         }
         runtime->bar_sizing_complete = 1u;
     }
+    else {
+        for (size_t i = 0u; i < runtime->function_count; ++i)
+            runtime->functions[i].device.capabilities &= ~DAK_DEVICE_CAP_MMIO;
+    }
 
     if (dak_pci_bind_all(
             &runtime->driver_registry, runtime->functions,
