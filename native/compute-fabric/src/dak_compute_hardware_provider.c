@@ -210,7 +210,9 @@ DakCfStatus dak_cf_register_hardware_devices(
         descriptor.device_id = device_id;
         descriptor.vendor_id = (uint16_t)device->vendor_id;
         descriptor.product_id = (uint16_t)device->device_id;
-        descriptor.bus = (device->flags & DAK_HW_DEVICE_PCI_LOCATION_VALID) != 0U
+        descriptor.bus = (device->flags &
+            (DAK_HW_DEVICE_PCI_LOCATION_VALID |
+             DAK_HW_DEVICE_PCI_LOCATION_PARTIAL)) != 0U
             ? DAK_CF_BUS_PCI : DAK_CF_BUS_GRAPHICS_API;
         descriptor.capabilities = DAK_CF_CAP_GPU | DAK_CF_CAP_COMPUTE |
                                   DAK_CF_CAP_TENSOR | DAK_CF_CAP_FP32;
