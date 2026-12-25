@@ -701,2255 +701,2275 @@ export craft dispatch_decision(program_id, argv, grants, caller_state, user_conf
     yield "policy-only-no-effect-executed"
 }
 
+export craft program_invocation_plan(program_id, argv, grants, caller_state, user_confirmed) {
+    vary decision := dispatch_decision(program_id, argv, grants, caller_state, user_confirmed)
+    when decision != "policy-only-no-effect-executed" {
+        yield ["denied", decision]
+    }
+    vary program := program_find(program_id)
+    yield [
+        "provider-request-v1",
+        program[0],
+        program[1],
+        program[8],
+        argv,
+        program[6],
+        program[7],
+        program[10],
+        "provider-must-revalidate",
+        "policy-only-no-effect-executed"
+    ]
+}
+
 # Individually addressable Reaper entry points; all share the same fail-closed policy gate.
 export craft system_health_uptime(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.uptime", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.uptime", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_version(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.version", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.version", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_release(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.release", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.release", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_architecture(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.architecture", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.architecture", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_kernel_release(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.kernel-release", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.kernel-release", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_boot_id(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.boot-id", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.boot-id", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_hostname(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.hostname", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.hostname", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_clock(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.clock", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.clock", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_timezone(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.timezone", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.timezone", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_locale(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.locale", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.locale", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_cpu_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.cpu-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.cpu-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_cpu_topology(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.cpu-topology", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.cpu-topology", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_load_average(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.load-average", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.load-average", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_memory_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.memory-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.memory-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_memory_pressure(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.memory-pressure", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.memory-pressure", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_storage_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.storage-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.storage-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_filesystem_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.filesystem-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.filesystem-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_mount_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.mount-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.mount-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_device_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.device-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.device-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_driver_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.driver-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.driver-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_service_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.service-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.service-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_process_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.process-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.process-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_session_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.session-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.session-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_user_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.user-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.user-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_network_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.network-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.network-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_route_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.route-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.route-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_power_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.power-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.power-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_thermal_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.thermal-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.thermal-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_firmware_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.firmware-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.firmware-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_virtualization_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.virtualization-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.virtualization-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_capability_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.capability-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.capability-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_provider_readiness(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.provider-readiness", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.provider-readiness", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_dependency_readiness(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.dependency-readiness", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.dependency-readiness", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_system_integrity(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.system-integrity", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.system-integrity", argv, grants, caller_state, user_confirmed)
 }
 
 export craft system_health_diagnostic_bundle(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.system.health.diagnostic-bundle", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.system.health.diagnostic-bundle", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_list_processes(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.list-processes", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.list-processes", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_inspect_process(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.inspect-process", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.inspect-process", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_tree(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-tree", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-tree", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_threads(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-threads", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-threads", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_fds(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-fds", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-fds", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_maps(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-maps", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-maps", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_limits(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-limits", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-limits", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_environment_keys(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-environment-keys", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-environment-keys", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_cwd(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-cwd", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-cwd", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_exe(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-exe", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-exe", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_io(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-io", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-io", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_cpu(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-cpu", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-cpu", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_memory(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-memory", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-memory", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_children(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-children", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-children", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_parent(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-parent", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-parent", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_groups(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-groups", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-groups", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_session_leaders(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.session-leaders", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.session-leaders", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_list_threads(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.list-threads", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.list-threads", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_inspect_thread(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.inspect-thread", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.inspect-thread", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_thread_affinity(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.thread-affinity", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.thread-affinity", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_thread_priority(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.thread-priority", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.thread-priority", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_thread_state(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.thread-state", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.thread-state", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_thread_stack_usage(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.thread-stack-usage", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.thread-stack-usage", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_thread_queue(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.thread-queue", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.thread-queue", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_scheduler_runqueue(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.scheduler-runqueue", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.scheduler-runqueue", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_scheduler_policy(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.scheduler-policy", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.scheduler-policy", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_scheduler_latency(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.scheduler-latency", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.scheduler-latency", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_scheduler_deadlines(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.scheduler-deadlines", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.scheduler-deadlines", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_signal_queue(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.signal-queue", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.signal-queue", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_inspect_signals(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.inspect-signals", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.inspect-signals", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_signal_own_process(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.signal-own-process", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.signal-own-process", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_terminate_own_process(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.terminate-own-process", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.terminate-own-process", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_suspend_own_process(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.suspend-own-process", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.suspend-own-process", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_resume_own_process(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.resume-own-process", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.resume-own-process", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_renice_own_process(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.renice-own-process", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.renice-own-process", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_cgroup(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-cgroup", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-cgroup", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_namespace(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-namespace", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-namespace", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_process_handle_count(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.process-handle-count", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.process-handle-count", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_zombie_processes(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.zombie-processes", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.zombie-processes", argv, grants, caller_state, user_confirmed)
 }
 
 export craft processes_orphan_processes(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.processes.orphan-processes", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.processes.orphan-processes", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_list_files(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.list-files", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.list-files", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_stat_file(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.stat-file", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.stat-file", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_type(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-type", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-type", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_hash(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-hash", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-hash", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_metadata(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-metadata", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-metadata", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_permissions(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-permissions", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-permissions", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_owner(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-owner", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-owner", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_acl(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-acl", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-acl", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_xattrs(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-xattrs", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-xattrs", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_links(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-links", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-links", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_symlink_target(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.symlink-target", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.symlink-target", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_directory_tree(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.directory-tree", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.directory-tree", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_directory_size(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.directory-size", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.directory-size", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_directory_count(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.directory-count", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.directory-count", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_disk_usage(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.disk-usage", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.disk-usage", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_volume_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.volume-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.volume-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_volume_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.volume-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.volume-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_free_space(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-free-space", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-free-space", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_fragmentation(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-fragmentation", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-fragmentation", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_inode_usage(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.inode-usage", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.inode-usage", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_mount_table(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.mount-table", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.mount-table", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_mount_options(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.mount-options", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.mount-options", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_open_file_table(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.open-file-table", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.open-file-table", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_locks(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-locks", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-locks", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_file_handle_limits(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.file-handle-limits", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.file-handle-limits", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_path_resolve(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.path-resolve", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.path-resolve", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_path_canonicalize(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.path-canonicalize", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.path-canonicalize", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_path_policy_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.path-policy-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.path-policy-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_path_traversal_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.path-traversal-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.path-traversal-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_archive_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.archive-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.archive-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_archive_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.archive-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.archive-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_archive_test(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.archive-test", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.archive-test", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_archive_extract_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.archive-extract-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.archive-extract-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_archive_create_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.archive-create-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.archive-create-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_copy_file_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.copy-file-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.copy-file-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_move_file_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.move-file-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.move-file-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_rename_file_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.rename-file-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.rename-file-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_create_directory_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.create-directory-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.create-directory-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_remove_file_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.remove-file-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.remove-file-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_remove_directory_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.remove-directory-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.remove-directory-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_truncate_file_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.truncate-file-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.truncate-file-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_sync_file_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.sync-file-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.sync-file-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_set_file_mode_selected(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.set-file-mode-selected", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.set-file-mode-selected", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_set_file_owner_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.set-file-owner-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.set-file-owner-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_set_file_acl_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.set-file-acl-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.set-file-acl-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_mount_volume_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.mount-volume-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.mount-volume-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_unmount_volume_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.unmount-volume-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.unmount-volume-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_remount_volume_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.remount-volume-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.remount-volume-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_check_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-check-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-check-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_repair_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-repair-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-repair-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_format_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-format-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-format-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_quota_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.quota-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.quota-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_quota_edit_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.quota-edit-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.quota-edit-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_deduplicate_scan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.deduplicate-scan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.deduplicate-scan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_readonly_snapshot(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-readonly-snapshot", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-readonly-snapshot", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_balance_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-balance-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-balance-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft filesystem_storage_filesystem_snapshot_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.filesystem.storage.filesystem-snapshot-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.filesystem.storage.filesystem-snapshot-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_physical_memory_map(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.physical-memory-map", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.physical-memory-map", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_frame_allocator_stats(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.frame-allocator-stats", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.frame-allocator-stats", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_free_frame_count(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.free-frame-count", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.free-frame-count", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_allocated_frame_count(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.allocated-frame-count", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.allocated-frame-count", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_page_size(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.page-size", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.page-size", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_page_table_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.page-table-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.page-table-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_virtual_map_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.virtual-map-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.virtual-map-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_process_working_set(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.process-working-set", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.process-working-set", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_process_rss(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.process-rss", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.process-rss", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_process_commit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.process-commit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.process-commit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_heap_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.heap-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.heap-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_slab_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.slab-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.slab-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_cache_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.cache-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.cache-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_page_cache_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.page-cache-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.page-cache-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_swap_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.swap-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.swap-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_swap_pressure(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.swap-pressure", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.swap-pressure", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_huge_page_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.huge-page-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.huge-page-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_numa_topology(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.numa-topology", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.numa-topology", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_numa_locality(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.numa-locality", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.numa-locality", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_memory_fragmentation(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.memory-fragmentation", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.memory-fragmentation", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_memory_leak_candidate(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.memory-leak-candidate", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.memory-leak-candidate", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_oom_events(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.oom-events", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.oom-events", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_oom_score_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.oom-score-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.oom-score-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_memory_pressure_history(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.memory-pressure-history", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.memory-pressure-history", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_page_fault_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.page-fault-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.page-fault-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_major_faults(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.major-faults", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.major-faults", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_minor_faults(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.minor-faults", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.minor-faults", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_pinned_page_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.pinned-page-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.pinned-page-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_dma_memory_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.dma-memory-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.dma-memory-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_io_buffer_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.io-buffer-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.io-buffer-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_address_space_limits(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.address-space-limits", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.address-space-limits", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_guard_page_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.guard-page-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.guard-page-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_memory_snapshot_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.memory-snapshot-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.memory-snapshot-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_reclaim_page_cache_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.reclaim-page-cache-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.reclaim-page-cache-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft memory_virtual_swap_policy_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.memory.virtual.swap-policy-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.memory.virtual.swap-policy-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_interfaces(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.interfaces", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.interfaces", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_interface_addresses(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.interface-addresses", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.interface-addresses", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_interface_stats(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.interface-stats", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.interface-stats", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_interface_counters(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.interface-counters", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.interface-counters", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_link_state(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.link-state", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.link-state", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_link_speed(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.link-speed", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.link-speed", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_arp_cache(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.arp-cache", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.arp-cache", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_neighbor_cache(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.neighbor-cache", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.neighbor-cache", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_route_table(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.route-table", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.route-table", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_route_lookup(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.route-lookup", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.route-lookup", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_dns_config(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.dns-config", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.dns-config", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_dns_resolve(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.dns-resolve", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.dns-resolve", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_dns_cache(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.dns-cache", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.dns-cache", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_dhcp_lease(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.dhcp-lease", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.dhcp-lease", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_socket_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.socket-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.socket-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_socket_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.socket-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.socket-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_tcp_connections(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.tcp-connections", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.tcp-connections", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_tcp_stats(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.tcp-stats", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.tcp-stats", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_udp_sockets(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.udp-sockets", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.udp-sockets", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_udp_stats(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.udp-stats", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.udp-stats", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_listening_sockets(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.listening-sockets", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.listening-sockets", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_unix_sockets(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.unix-sockets", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.unix-sockets", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_connection_trace(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.connection-trace", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.connection-trace", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_packet_capture_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.packet-capture-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.packet-capture-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_firewall_rules(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.firewall-rules", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.firewall-rules", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_firewall_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.firewall-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.firewall-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_firewall_rule_add_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.firewall-rule-add-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.firewall-rule-add-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_firewall_rule_remove_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.firewall-rule-remove-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.firewall-rule-remove-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_firewall_policy_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.firewall-policy-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.firewall-policy-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_network_profile_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.network-profile-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.network-profile-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_network_profile_select_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.network-profile-select-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.network-profile-select-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_wifi_scan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.wifi-scan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.wifi-scan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_wifi_signal(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.wifi-signal", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.wifi-signal", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_wifi_network_forget_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.wifi-network-forget-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.wifi-network-forget-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_wifi_connect_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.wifi-connect-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.wifi-connect-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_proxy_config(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.proxy-config", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.proxy-config", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_vpn_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.vpn-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.vpn-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_vpn_connect_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.vpn-connect-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.vpn-connect-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_vpn_disconnect_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.vpn-disconnect-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.vpn-disconnect-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_mtu_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.mtu-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.mtu-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_mtu_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.mtu-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.mtu-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_bandwidth_sample(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.bandwidth-sample", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.bandwidth-sample", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_latency_probe(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.latency-probe", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.latency-probe", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_path_mtu_probe(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.path-mtu-probe", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.path-mtu-probe", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_port_connectivity_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.port-connectivity-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.port-connectivity-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_network_health(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.network-health", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.network-health", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_route_policy_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.route-policy-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.route-policy-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft network_network_diagnostics_bundle(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.network.network-diagnostics-bundle", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.network.network-diagnostics-bundle", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_pci_tree(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.pci-tree", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.pci-tree", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_pci_device_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.pci-device-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.pci-device-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_usb_tree(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.usb-tree", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.usb-tree", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_usb_device_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.usb-device-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.usb-device-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_device_nodes(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.device-nodes", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.device-nodes", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_device_attributes(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.device-attributes", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.device-attributes", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_binding(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-binding", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-binding", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_binding_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-binding-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-binding-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_load_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-load-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-load-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_unload_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-unload-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-unload-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_signature_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-signature-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-signature-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_driver_dependency_graph(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.driver-dependency-graph", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.driver-dependency-graph", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_interrupt_map(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.interrupt-map", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.interrupt-map", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_irq_counters(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.irq-counters", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.irq-counters", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_dma_mapping_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.dma-mapping-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.dma-mapping-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_mmio_region_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.mmio-region-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.mmio-region-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_iommu_group_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.iommu-group-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.iommu-group-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_iommu_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.iommu-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.iommu-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_block_device_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.block-device-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.block-device-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_block_device_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.block-device-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.block-device-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_nvme_health(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.nvme-health", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.nvme-health", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_smart_health(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.smart-health", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.smart-health", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_battery_health(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.battery-health", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.battery-health", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_thermal_sensors(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.thermal-sensors", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.thermal-sensors", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_fan_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.fan-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.fan-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_display_adapters(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.display-adapters", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.display-adapters", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_gpu_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.gpu-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.gpu-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_audio_devices(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.audio-devices", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.audio-devices", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_input_devices(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.input-devices", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.input-devices", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_camera_devices(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.camera-devices", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.camera-devices", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_printer_devices(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.printer-devices", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.printer-devices", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_firmware_inventory(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.firmware-inventory", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.firmware-inventory", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_firmware_version(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.firmware-version", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.firmware-version", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_firmware_update_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.firmware-update-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.firmware-update-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_firmware_write_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.firmware-write-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.firmware-write-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_device_power_state(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.device-power-state", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.device-power-state", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_device_rescan_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.device-rescan-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.device-rescan-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft devices_hardware_inventory_export(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.devices.hardware-inventory-export", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.devices.hardware-inventory-export", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_capability_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.capability-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.capability-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_capability_grants(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.capability-grants", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.capability-grants", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_capability_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.capability-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.capability-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_permission_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.permission-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.permission-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_sandbox_profiles(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.sandbox-profiles", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.sandbox-profiles", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_sandbox_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.sandbox-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.sandbox-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_process_isolation_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.process-isolation-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.process-isolation-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_syscall_policy(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.syscall-policy", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.syscall-policy", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_syscall_denials(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.syscall-denials", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.syscall-denials", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_security_events(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.security-events", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.security-events", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_signature_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.signature-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.signature-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_hash_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.hash-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.hash-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_package_origin_chain(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.package-origin-chain", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.package-origin-chain", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_sbom_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.sbom-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.sbom-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_trust_store_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.trust-store-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.trust-store-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_trust_key_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.trust-key-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.trust-key-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_certificate_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.certificate-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.certificate-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_certificate_expiry(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.certificate-expiry", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.certificate-expiry", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_secret_store_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.secret-store-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.secret-store-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_credential_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.credential-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.credential-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_login_history(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.login-history", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.login-history", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_auth_provider_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.auth-provider-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.auth-provider-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_lockout_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.lockout-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.lockout-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_session_permissions(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.session-permissions", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.session-permissions", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_file_access_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.file-access-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.file-access-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_device_access_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.device-access-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.device-access-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_network_listener_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.network-listener-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.network-listener-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_open_port_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.open-port-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.open-port-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_setuid_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.setuid-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.setuid-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_privileged_file_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.privileged-file-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.privileged-file-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_kernel_module_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.kernel-module-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.kernel-module-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_secure_boot_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.secure-boot-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.secure-boot-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_boot_chain_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.boot-chain-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.boot-chain-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_policy_diff(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.policy-diff", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.policy-diff", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_policy_lint(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.policy-lint", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.policy-lint", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_permission_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.permission-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.permission-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_capability_revoke_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.capability-revoke-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.capability-revoke-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_key_rotation_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.key-rotation-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.key-rotation-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_credential_rotate_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.credential-rotate-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.credential-rotate-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_security_update_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.security-update-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.security-update-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_quarantine_file_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.quarantine-file-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.quarantine-file-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_quarantine_release_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.quarantine-release-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.quarantine-release-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_incident_bundle_create(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.incident-bundle-create", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.incident-bundle-create", argv, grants, caller_state, user_confirmed)
 }
 
 export craft security_security_posture_report(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.security.security-posture-report", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.security.security-posture-report", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_dependencies(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-dependencies", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-dependencies", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_dependents(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-dependents", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-dependents", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_health(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-health", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-health", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_readiness(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-readiness", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-readiness", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_logs(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-logs", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-logs", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_resources(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-resources", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-resources", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_queue_depth(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-queue-depth", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-queue-depth", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_restart_history(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-restart-history", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-restart-history", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_restart_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-restart-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-restart-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_start_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-start-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-start-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_stop_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-stop-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-stop-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_enable_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-enable-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-enable-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_disable_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-disable-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-disable-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_reload_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-reload-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-reload-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_config_validate(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-config-validate", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-config-validate", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_config_diff(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-config-diff", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-config-diff", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_service_unit_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.service-unit-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.service-unit-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_init_target_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.init-target-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.init-target-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_boot_target_dependencies(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.boot-target-dependencies", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.boot-target-dependencies", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_endpoints(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-endpoints", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-endpoints", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_endpoint_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-endpoint-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-endpoint-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_message_schema(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-message-schema", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-message-schema", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_queue_stats(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-queue-stats", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-queue-stats", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_queue_drain_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-queue-drain-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-queue-drain-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_backpressure_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-backpressure-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-backpressure-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_peer_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-peer-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-peer-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_peer_identity(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-peer-identity", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-peer-identity", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_permission_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-permission-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-permission-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_ipc_session_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.ipc-session-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.ipc-session-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_event_bus_subscriptions(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.event-bus-subscriptions", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.event-bus-subscriptions", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_event_bus_lag(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.event-bus-lag", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.event-bus-lag", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_event_bus_replay_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.event-bus-replay-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.event-bus-replay-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_timer_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.timer-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.timer-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_scheduled_job_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.scheduled-job-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.scheduled-job-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_scheduled_job_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.scheduled-job-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.scheduled-job-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_scheduled_job_run_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.scheduled-job-run-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.scheduled-job-run-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_scheduled_job_cancel_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.scheduled-job-cancel-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.scheduled-job-cancel-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_worker_pool_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.worker-pool-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.worker-pool-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft services_ipc_supervisor_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.services.ipc.supervisor-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.services.ipc.supervisor-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_files(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-files", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-files", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_dependencies(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-dependencies", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-dependencies", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_dependents(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-dependents", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-dependents", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_version(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-version", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-version", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_source_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-source-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-source-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_repository_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-repository-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-repository-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_manifest_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-manifest-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-manifest-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_signature_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-signature-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-signature-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_hash_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-hash-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-hash-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_provenance(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-provenance", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-provenance", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_install_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-install-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-install-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_install_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-install-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-install-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_remove_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-remove-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-remove-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_remove_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-remove-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-remove-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_upgrade_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-upgrade-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-upgrade-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_upgrade_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-upgrade-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-upgrade-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_downgrade_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-downgrade-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-downgrade-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_downgrade_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-downgrade-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-downgrade-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_hold_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-hold-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-hold-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_hold_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-hold-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-hold-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_unhold_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-unhold-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-unhold-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_cache_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-cache-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-cache-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_cache_clean_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-cache-clean-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-cache-clean-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_cache_clean_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-cache-clean-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-cache-clean-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_conflicts(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-conflicts", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-conflicts", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_vulnerability_audit(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-vulnerability-audit", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-vulnerability-audit", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_sbom(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-sbom", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-sbom", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_file_integrity(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-file-integrity", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-file-integrity", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_update_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.update-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.update-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_update_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.update-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.update-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_update_stage_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.update-stage-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.update-stage-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_update_stage_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.update-stage-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.update-stage-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_update_rollback_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.update-rollback-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.update-rollback-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_update_rollback_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.update-rollback-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.update-rollback-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_update_history(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.update-history", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.update-history", argv, grants, caller_state, user_confirmed)
 }
 
 export craft packages_updates_package_lockfile_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.packages.updates.package-lockfile-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.packages.updates.package-lockfile-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_records(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-records", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-records", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_attempt_history(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-attempt-history", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-attempt-history", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_parameters(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-parameters", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-parameters", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_parameter_validate(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-parameter-validate", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-parameter-validate", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_entry_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-entry-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-entry-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_entry_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-entry-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-entry-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_entry_edit_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-entry-edit-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-entry-edit-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_default_entry(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-default-entry", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-default-entry", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_default_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-default-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-default-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_bootloader_version(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.bootloader-version", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.bootloader-version", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_bootloader_config_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.bootloader-config-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.bootloader-config-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_initramfs_inventory(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.initramfs-inventory", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.initramfs-inventory", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_initramfs_integrity(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.initramfs-integrity", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.initramfs-integrity", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_version(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-version", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-version", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_config(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-config", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-config", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_symbol_map(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-symbol-map", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-symbol-map", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_taint_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-taint-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-taint-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_log_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-log-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-log-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_module_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-module-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-module-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_module_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-module-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-module-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_module_dependency(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-module-dependency", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-module-dependency", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_module_load_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-module-load-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-module-load-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_module_unload_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-module-unload-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-module-unload-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_syscall_table_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.syscall-table-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.syscall-table-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_abi_version(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.abi-version", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.abi-version", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_abi_compatibility_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.abi-compatibility-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.abi-compatibility-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_interrupt_table_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.interrupt-table-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.interrupt-table-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_exception_history(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.exception-history", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.exception-history", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_panic_records(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.panic-records", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.panic-records", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_crashdump_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.crashdump-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.crashdump-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_crashdump_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.crashdump-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.crashdump-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_feature_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-feature-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-feature-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_debug_config(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-debug-config", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-debug-config", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_kernel_debug_enable_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.kernel-debug-enable-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.kernel-debug-enable-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_boot_chain_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.boot-chain-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.boot-chain-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_reboot_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.reboot-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.reboot-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_reboot_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.reboot-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.reboot-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft boot_kernel_shutdown_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.boot.kernel.shutdown-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.boot.kernel.shutdown-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_journal_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.journal-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.journal-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_journal_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.journal-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.journal-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_journal_search(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.journal-search", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.journal-search", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_journal_tail(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.journal-tail", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.journal-tail", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_journal_export_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.journal-export-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.journal-export-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_file_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-file-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-file-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_file_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-file-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-file-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_search(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-search", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-search", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_tail(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-tail", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-tail", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_follow_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-follow-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-follow-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_rotation_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-rotation-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-rotation-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_retention_policy(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-retention-policy", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-retention-policy", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_retention_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-retention-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-retention-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_integrity_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-integrity-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-integrity-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_log_redaction_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.log-redaction-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.log-redaction-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_audit_log_search(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.audit-log-search", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.audit-log-search", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_audit_log_export_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.audit-log-export-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.audit-log-export-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_event_timeline(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.event-timeline", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.event-timeline", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_event_correlation(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.event-correlation", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.event-correlation", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_event_rate_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.event-rate-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.event-rate-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_telemetry_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.telemetry-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.telemetry-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_telemetry_sample(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.telemetry-sample", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.telemetry-sample", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_telemetry_series(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.telemetry-series", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.telemetry-series", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_telemetry_export_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.telemetry-export-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.telemetry-export-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_metrics_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.metrics-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.metrics-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_metric_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.metric-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.metric-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_trace_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.trace-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.trace-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_trace_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.trace-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.trace-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_trace_export_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.trace-export-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.trace-export-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_span_search(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.span-search", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.span-search", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_health_event_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.health-event-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.health-event-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_crash_event_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.crash-event-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.crash-event-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_service_error_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.service-error-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.service-error-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_dropped_event_count(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.dropped-event-count", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.dropped-event-count", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_ring_buffer_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.ring-buffer-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.ring-buffer-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_boot_trace_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.boot-trace-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.boot-trace-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_performance_profile_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.performance-profile-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.performance-profile-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft logs_telemetry_diagnostic_report_build(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.logs.telemetry.diagnostic-report-build", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.logs.telemetry.diagnostic-report-build", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_desktop_session_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.desktop-session-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.desktop-session-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_desktop_session_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.desktop-session-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.desktop-session-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_active_user_session(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.active-user-session", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.active-user-session", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_lock_state(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.lock-state", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.lock-state", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_screen_layout(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.screen-layout", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.screen-layout", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_display_mode(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.display-mode", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.display-mode", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_display_mode_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.display-mode-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.display-mode-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_display_brightness(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.display-brightness", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.display-brightness", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_brightness_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.brightness-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.brightness-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_wallpaper_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.wallpaper-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.wallpaper-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_wallpaper_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.wallpaper-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.wallpaper-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_theme_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.theme-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.theme-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_theme_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.theme-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.theme-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_font_scale(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.font-scale", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.font-scale", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_font_scale_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.font-scale-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.font-scale-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_accessibility_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.accessibility-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.accessibility-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_accessibility_settings(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.accessibility-settings", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.accessibility-settings", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_keyboard_layout(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.keyboard-layout", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.keyboard-layout", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_keyboard_layout_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.keyboard-layout-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.keyboard-layout-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_input_device_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.input-device-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.input-device-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_pointer_settings(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.pointer-settings", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.pointer-settings", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_pointer_settings_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.pointer-settings-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.pointer-settings-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_audio_routing_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.audio-routing-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.audio-routing-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_audio_route_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.audio-route-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.audio-route-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_notification_queue(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.notification-queue", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.notification-queue", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_notification_policy(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.notification-policy", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.notification-policy", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_do_not_disturb_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.do-not-disturb-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.do-not-disturb-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_workspace_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.workspace-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.workspace-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_workspace_create_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.workspace-create-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.workspace-create-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_workspace_remove_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.workspace-remove-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.workspace-remove-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_window_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.window-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.window-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_window_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.window-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.window-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_window_focus_history(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.window-focus-history", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.window-focus-history", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_window_layout_save(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.window-layout-save", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.window-layout-save", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_window_layout_restore_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.window-layout-restore-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.window-layout-restore-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_startup_app_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.startup-app-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.startup-app-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_startup_app_change_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.startup-app-change-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.startup-app-change-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft desktop_session_desktop_health(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.desktop.session.desktop-health", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.desktop.session.desktop-health", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_reaper_source_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.reaper-source-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.reaper-source-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_reaper_source_format_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.reaper-source-format-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.reaper-source-format-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_reaper_module_graph(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.reaper-module-graph", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.reaper-module-graph", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_reaper_symbol_index(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.reaper-symbol-index", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.reaper-symbol-index", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_reaper_diagnostic_report(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.reaper-diagnostic-report", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.reaper-diagnostic-report", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_system_api_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.system-api-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.system-api-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_system_api_diff(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.system-api-diff", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.system-api-diff", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_abi_header_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.abi-header-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.abi-header-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_abi_schema_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.abi-schema-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.abi-schema-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_syscall_contract_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.syscall-contract-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.syscall-contract-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_service_manifest_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.service-manifest-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.service-manifest-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_component_manifest_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.component-manifest-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.component-manifest-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_package_manifest_lint(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.package-manifest-lint", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.package-manifest-lint", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_config_lint(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.config-lint", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.config-lint", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_config_diff(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.config-diff", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.config-diff", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_build_target_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.build-target-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.build-target-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_build_target_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.build-target-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.build-target-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_build_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.build-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.build-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_build_dependency_graph(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.build-dependency-graph", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.build-dependency-graph", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_build_cache_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.build-cache-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.build-cache-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_build_cache_clean_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.build-cache-clean-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.build-cache-clean-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_artifact_hash(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.artifact-hash", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.artifact-hash", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_artifact_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.artifact-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.artifact-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_reproducible_build_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.reproducible-build-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.reproducible-build-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_toolchain_version(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.toolchain-version", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.toolchain-version", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_toolchain_self_test(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.toolchain-self-test", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.toolchain-self-test", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_linker_map_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.linker-map-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.linker-map-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_elf_header_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.elf-header-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.elf-header-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_elf_section_inspect(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.elf-section-inspect", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.elf-section-inspect", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_binary_symbols(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.binary-symbols", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.binary-symbols", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_binary_dependencies(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.binary-dependencies", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.binary-dependencies", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_debug_symbol_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.debug-symbol-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.debug-symbol-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_test_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.test-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.test-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft developer_tools_test_report_summary(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.developer.tools.test-report-summary", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.developer.tools.test-report-summary", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_backup_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.backup-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.backup-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_backup_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.backup-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.backup-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_backup_integrity_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.backup-integrity-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.backup-integrity-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_info(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-info", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-info", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_compare(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-compare", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-compare", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_diff(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-diff", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-diff", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_create_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-create-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-create-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_create_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-create-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-create-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_delete_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-delete-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-delete-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_snapshot_delete_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.snapshot-delete-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.snapshot-delete-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_restore_point_list(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.restore-point-list", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.restore-point-list", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_restore_point_verify(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.restore-point-verify", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.restore-point-verify", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_restore_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.restore-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.restore-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_restore_preview(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.restore-preview", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.restore-preview", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_restore_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.restore-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.restore-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_restore_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.restore-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.restore-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_recovery_environment_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.recovery-environment-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.recovery-environment-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_recovery_log(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.recovery-log", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.recovery-log", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_filesystem_recovery_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.filesystem-recovery-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.filesystem-recovery-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_filesystem_recovery_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.filesystem-recovery-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.filesystem-recovery-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_filesystem_recovery_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.filesystem-recovery-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.filesystem-recovery-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_boot_repair_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.boot-repair-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.boot-repair-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_boot_repair_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.boot-repair-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.boot-repair-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_configuration_backup_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.configuration-backup-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.configuration-backup-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_configuration_restore_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.configuration-restore-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.configuration-restore-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_user_data_export_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.user-data-export-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.user-data-export-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_user_data_import_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.user-data-import-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.user-data-import-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_rescue_media_check(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.rescue-media-check", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.rescue-media-check", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_rescue_media_build_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.rescue-media-build-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.rescue-media-build-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_rollback_point_status(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.rollback-point-status", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.rollback-point-status", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_rollback_plan(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.rollback-plan", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.rollback-plan", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_rollback_request(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.rollback-request", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.rollback-request", argv, grants, caller_state, user_confirmed)
 }
 
 export craft recovery_backup_recovery_report(argv, grants, caller_state, user_confirmed) {
-    yield dispatch_decision("duck.recovery.backup.recovery-report", argv, grants, caller_state, user_confirmed)
+    yield program_invocation_plan("duck.recovery.backup.recovery-report", argv, grants, caller_state, user_confirmed)
 }
