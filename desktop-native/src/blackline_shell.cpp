@@ -44,6 +44,7 @@
 #include <QWidget>
 #include <QProcess>
 #include <QScreen>
+#include <QResizeEvent>
 #include <QGuiApplication>
 
 #include <algorithm>
@@ -61,15 +62,15 @@ BlacklineShellWindow::BlacklineShellWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("DAK OS // BLACKLINE"));
+    setWindowTitle(QStringLiteral("Duck // BLACKLINE"));
     resize(1600, 960);
-    setMinimumSize(1080, 720);
+    setMinimumSize(960, 640);
     setWindowFlag(Qt::Window, true);
     buildUi();
 
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
-    applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("mora-home")).toString(), false);
+    applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("nxe-noir")).toString(), false);
     refreshSystemFacts();
     refreshNotifications();
 
@@ -229,6 +230,29 @@ void BlacklineShellWindow::buildUi()
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
+    }
+}
+
+bool BlacklineShellWindow::shellContractSatisfied() const
+{
+    return pages_ != nullptr
+        && pages_->count() == 10
+        && navigation_ != nullptr
+        && navigation_->buttons().size() == 10
+        && profileSelector_ != nullptr
+        && profileSelector_->count() > 0
+        && catalog_.find(QStringLiteral("files")) != nullptr
+        && catalog_.find(QStringLiteral("security")) != nullptr;
+}
+
+void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    const int availableWidth = event->size().width();
+    const int nextColumns = availableWidth < 1120 ? 2 : (availableWidth < 1500 ? 3 : 4);
+    if (nextColumns != applicationColumns_) {
+        applicationColumns_ = nextColumns;
+        rebuildApplicationCards();
     }
 }
 
