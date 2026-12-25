@@ -113,6 +113,7 @@ void duckos_process_exit(int64_t exit_code);
 void duckos_scheduler_run(void);
 uint64_t duckos_process_current_id(void);
 size_t duckos_process_count(void);
+size_t duckos_process_state_count(DuckOsProcessState state);
 int duckos_process_info_at(size_t index, DuckOsProcessInfo *info);
 
 #endif
