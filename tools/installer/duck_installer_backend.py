@@ -649,7 +649,8 @@ class LinuxInstaller:
         return value
 
     def _write_grub_config(self, plan: dict[str, Any], target: Path,
-                           root_uuid: str, esp_uuid: str | None) -> None:
+                           root_uuid: str, esp_uuid: str | None,
+                           test_console: bool = False) -> None:
         entries = [
             "set timeout=12",
             "set default=0",
@@ -658,7 +659,8 @@ class LinuxInstaller:
             "",
             "menuentry 'Duck OS' --class duck --id duckos {",
             f"    search --no-floppy --fs-uuid --set=root {root_uuid}",
-            "    linux /boot/vmlinuz-duck root=UUID=" + root_uuid + " ro quiet",
+            "    linux /boot/vmlinuz-duck root=UUID=" + root_uuid + " ro quiet"
+            + (" console=ttyS0,115200n8 systemd.unit=multi-user.target" if test_console else ""),
             "    initrd /boot/initrd.img-duck",
             "}",
         ]
@@ -863,6 +865,22 @@ class LinuxInstaller:
                     marker = root / "etc" / "duck-qemu-installed"
                     marker.parent.mkdir(parents=True, exist_ok=True)
                     marker.write_text("installed\\n", encoding="utf-8")
+                    service_source = Path("/usr/lib/duck-installer/duck-qemu-firstboot.service")
+                    if not service_source.is_file():
+                        raise InstallerError("QEMU test first-boot service is missing from the Live image")
+                    target_service = root / "etc" / "systemd" / "system" / "duck-qemu-firstboot.service"
+                    target_service.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(service_source, target_service)
+                    wants = target_service.parent / "multi-user.target.wants"
+                    wants.mkdir(exist_ok=True)
+                    link = wants / target_service.name
+                    if link.exists() or link.is_symlink():
+                        link.unlink()
+                    link.symlink_to("../" + target_service.name)
+                    self._write_grub_config(
+                        plan, root, root_uuid, plan.get("target_esp_uuid") or None,
+                        test_console=True
+                    )
                 if os.environ.get("DUCK_INSTALLER_TEST_FAILPOINT") == "after-firmware":
                     raise InstallerError("test failpoint after firmware deployment")
                 (root / "etc").mkdir(exist_ok=True)
