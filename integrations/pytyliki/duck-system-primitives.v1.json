@@ -6,8 +6,8 @@
   "native_source_repository": "Ivan-VHS/Pytyliki",
   "native_source_branch": "feat/duck-system-primitives-v1",
   "native_source_path": "examples/function-first/duck_system_primitives.ptl",
-  "native_source_commit": "a316bb2e18a32c63a65c5c2c6e3650acce3923f9",
-  "frontend_build_commit": "c313907175392954619107c0ebdf1fffda8e12fd",
+  "native_source_commit": "9fa12b9d82912ef42e8248b4d3e95dce9f65fc5d",
+  "frontend_build_commit": "f4a5485463c55bb571045156c098514dd4b1566a",
   "module": {
     "name": "duck.system.primitives",
     "target": "x86_64",
@@ -30,21 +30,29 @@
       "atomic_load",
       "atomic_store",
       "atomic_fetch_add"
+    ],
+    "codegen_fixtures": [
+      "return_first",
+      "return_second"
     ]
   },
   "verification": {
     "frontend": "pytyliki-source-check",
     "regression_test": "pytyliki-core-function-frontend-v1-tests",
     "module_check": "duck-system-primitives-source-check",
+    "codegen": "pytyliki-dabi64-compile",
+    "codegen_test": "pytyliki-dabi64-codegen-v1",
+    "object_smoke": "duck-dabi64-identity-object",
+    "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract",
     "status": "pending_pull_request_ci",
-    "verification_scope": "parse and type/effect check only"
+    "verification_scope": "Core v1 parse/type/effect check plus pure i64 identity-function lowering to a DABI64-marked ELF64 ET_REL object"
   },
   "execution_state": {
-    "object_generated": false,
+    "object_generated_by_test": false,
     "linked": false,
     "loaded_by_duck": false,
     "executed_by_duck": false,
-    "dabi64_adapter": "not_implemented",
+    "dabi64_adapter": "narrow identity-function ELF64 ET_REL codegen exists; a static linker and DAK loader integration are still missing",
     "standalone_programs_delivered": 0
   },
   "effect_boundary": {
@@ -56,11 +64,51 @@
     "privileged_effects": "none"
   },
   "required_follow_up": [
-    "green Pytyliki CI for the source frontend and this module",
-    "qualified Pytyliki object generation and linker output",
-    "versioned DABI64 bridge with ABI layout and negative tests",
-    "DAK kernel-side capability and syscall validation",
-    "QEMU boot and target-specific integration evidence"
+    "green Pytyliki C11 CI and DABI64 codegen tests",
+    "green DAK DABI64 layout-parity test",
+    "typed IR and code generation for constants, arithmetic and local values",
+    "branch fixups, function calls and relocation support",
+    "DABI64 static linker and linked ET_EXEC production",
+    "loader-side OSABI and .note.duckos.abi validation",
+    "kernel-enforced process launch and capability validation",
+    "QEMU boot and target-specific end-to-end execution evidence"
   ],
-  "security_note": "This file is an integration contract, not an install manifest or a capability grant. The existing read-only Pytyliki platform grant remains unchanged."
+  "security_note": "This file is an integration contract, not an install manifest or a capability grant. The existing read-only Pytyliki platform grant remains unchanged.",
+  "code_generation": {
+    "target": "x86_64",
+    "container": "ELF64 ET_REL",
+    "osabi": "0xD5",
+    "abi_note": ".note.duckos.abi",
+    "calling_convention": "Duck DABI64 v1: R10=call frame, R11=result pointer, RAX=status",
+    "supported_source_subset": "pure i64 functions, one or more i64 parameters, no local variables, exactly one return of a parameter",
+    "unsupported_features": [
+      "local values",
+      "checked arithmetic lowering",
+      "memory and atomic intrinsic lowering",
+      "branching",
+      "loops",
+      "relocations",
+      "linking",
+      "dynamic loading"
+    ]
+  },
+  "abi_contract": {
+    "header": "include/duckos/abi/dabi64.h",
+    "abi_major": 1,
+    "abi_minor": 0,
+    "magic": "0x49424144",
+    "note_type": "0x44414249",
+    "call_frame_bytes": 48,
+    "arguments_pointer_offset": 32,
+    "value_bytes": 16,
+    "value_payload_offset": 0,
+    "value_kind_offset": 8,
+    "value_flags_offset": 12,
+    "i64_value_tag": 1,
+    "required_caller_validation": [
+      "duck_dabi64_validate_call",
+      "duck_dabi64_validate_i64_arguments"
+    ],
+    "cross_repository_layout_test": "tests/test_pytyliki_dabi64_contract.c"
+  }
 }
