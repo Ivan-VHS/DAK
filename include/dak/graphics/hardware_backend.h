@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 #define DAK_HW_ABI_VERSION 1u
-#define DAK_HW_MAX_DEVICES 32u
+#define DAK_HW_MAX_DEVICES 64u
 #define DAK_HW_NAME_CAPACITY 256u
 #define DAK_HW_DRIVER_CAPACITY 128u
 
