@@ -46,7 +46,7 @@
     "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract",
     "status": "pending_pull_request_ci",
     "verification_scope": "Core v1 parse/type/effect check plus pure i64 identity-function lowering to a DABI64-marked ELF64 ET_REL object",
-    "elf_loader_test": "dak-duckboot-elf64-dabi64-note-admission"
+    "elf_loader_test": "dak-dakboot-elf64-dabi64-note-admission"
   },
   "execution_state": {
     "object_generated_by_test": false,
@@ -55,7 +55,7 @@
     "executed_by_duck": false,
     "dabi64_adapter": "narrow identity-function ELF64 ET_REL codegen exists; a static linker and DAK loader integration are still missing",
     "standalone_programs_delivered": 0,
-    "dabi64_loader": "Duck user-process loader now requires the DABI64 v1 PT_NOTE on ET_EXEC; no linker or runnable ET_EXEC output exists yet"
+    "dabi64_loader": "The dakboot user-process source now calls strict DABI64 ET_EXEC admission; validator tests are wired to CTest, but the complete Ring-3 kernel build and QEMU run are still pending"
   },
   "effect_boundary": {
     "memory_views": "caller_owned_and_bounded; no implicit allocation or device mapping",
