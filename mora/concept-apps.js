@@ -257,7 +257,7 @@ const BACKUP_OBJECT_KEYS = new Set([
   "documents", "seu-beu", "red-sparrow", "mora-workspaces"
 ]);
 const BACKUP_ALLOWED_KEYS = new Set([...BACKUP_ARRAY_KEYS, ...BACKUP_OBJECT_KEYS]);
-const MAX_BACKUP_BYTES = 1024 * 1024;
+const MAX_BACKUP_BYTES = 4 * 1024 * 1024;
 
 export function validateWorkspaceSnapshot(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) ||
@@ -885,7 +885,7 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       const status = $("[data-cloud-status]", target);
       if (!file || !status) return;
       if (file.size > MAX_BACKUP_BYTES) {
-        status.textContent = "Файл превышает лимит резервной копии (1 МиБ).";
+        status.textContent = "Файл превышает лимит резервной копии (4 МиБ).";
         event.target.value = "";
         return;
       }
