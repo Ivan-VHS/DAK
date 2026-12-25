@@ -47,6 +47,27 @@ def command(args: list[str], *, check: bool = True) -> str:
     return result.stdout.strip()
 
 
+def verify_uefi_boot_state(before_file: Path, *, duck_first: bool = False,
+                               duck_bootnum: str | None = None) -> None:
+    before = before_file.read_text(encoding="utf-8")
+    after = command(["efibootmgr", "-v"])
+    before_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", before))
+    after_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", after))
+    if not before_ids.issubset(after_ids):
+        raise RuntimeError("an existing UEFI Boot#### record disappeared")
+    before_order = re.search(r"^BootOrder:\\s*([0-9A-Fa-f,]+)", before, re.MULTILINE)
+    after_order = re.search(r"^BootOrder:\\s*([0-9A-Fa-f,]+)", after, re.MULTILINE)
+    if before_order is None or after_order is None:
+        raise RuntimeError("UEFI BootOrder is missing from the before/after state")
+    if duck_first:
+        if not duck_bootnum or after_order.group(1).split(",")[0].upper() != duck_bootnum.upper():
+            raise RuntimeError("Duck OS is not the first UEFI BootOrder entry")
+        if "Windows Boot Manager" not in after:
+            raise RuntimeError("Windows Boot Manager disappeared from UEFI NVRAM")
+    elif after_order.group(1).upper() != before_order.group(1).upper():
+        raise RuntimeError("UEFI rollback did not restore the original BootOrder")
+
+
 def partition_snapshot(disk) -> list[tuple[str, int, int, int]]:
     return sorted(
         (part.partuuid, part.number, part.start, part.end)
@@ -264,7 +285,11 @@ def main() -> int:
             bootnum = str(result.get("boot_state", {}).get("bootnum") or "")
             if not bootnum:
                 raise RuntimeError("Duck UEFI NVRAM entry is missing")
-            command(["efibootmgr", "--bootnext", bootnum])
+            verify_uefi_boot_state(
+                Path(result["backup"]) / "efibootmgr-before.txt",
+                duck_first=True,
+                duck_bootnum=bootnum,
+            )
         emit(f"DUCK_QEMU_INSTALL_STAGED firmware={target.firmware}")
         command(["sync"], check=False)
         subprocess.run(["systemctl", "poweroff", "--no-block"], check=False)
