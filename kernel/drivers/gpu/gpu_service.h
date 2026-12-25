@@ -15,6 +15,7 @@ extern "C" {
 #define DUCK_GPU_MAX_RESOURCES 256u
 #define DUCK_GPU_MAX_FENCES 128u
 #define DUCK_GPU_MAX_COMMAND_BYTES 65536u
+#define DUCK_GPU_MAX_SUBMIT_RESOURCES 64u
 #define DUCK_GPU_MAX_RESOURCE_BYTES UINT64_C(1073741824)
 
 typedef struct {
@@ -96,6 +97,21 @@ typedef struct {
 } duck_gpu_device_info;
 
 typedef struct {
+    /* These callbacks must validate the caller's address space before copying. */
+    duck_gpu_status (*copy_from_user)(
+        void *context,
+        dak_capability_principal caller,
+        void *kernel_destination,
+        const void *user_source,
+        size_t bytes
+    );
+    duck_gpu_status (*copy_to_user)(
+        void *context,
+        dak_capability_principal caller,
+        void *user_destination,
+        const void *kernel_source,
+        size_t bytes
+    );
     duck_gpu_status (*create_buffer)(
         void *context,
         const duck_gpu_device_info *device,
@@ -170,6 +186,8 @@ typedef struct {
     duck_gpu_device_slot devices[DUCK_GPU_MAX_DEVICES];
     duck_gpu_resource_slot resources[DUCK_GPU_MAX_RESOURCES];
     duck_gpu_fence_slot fences[DUCK_GPU_MAX_FENCES];
+    duck_gpu_resource_handle resource_scratch[DUCK_GPU_MAX_SUBMIT_RESOURCES];
+    uint8_t command_scratch[DUCK_GPU_MAX_COMMAND_BYTES];
 } duck_gpu_service;
 
 duck_gpu_status duck_gpu_service_init(
