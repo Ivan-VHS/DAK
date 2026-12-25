@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verify Duck system-program catalogue and Reaper entrypoints
+        run: python scripts/verify_duck_system_program_catalog.py
       - name: Configure DABI64 contract tests
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build ABI library and tests
