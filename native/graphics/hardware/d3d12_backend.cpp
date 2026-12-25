@@ -282,7 +282,6 @@ extern "C" DakHwStatus dak_hw_d3d12_enumerate(
     }
     *count = 0U;
 
-    const auto call_start = std::chrono::steady_clock::now();
     std::vector<ComPtr<IDXGIAdapter1>> adapters;
     ComPtr<IDXGIFactory6> factory;
     if (!enumerate_adapters(&adapters, &factory)) return DAK_HW_DRIVER_ERROR;
@@ -316,6 +315,7 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
         return DAK_HW_INVALID_ARGUMENT;
     }
 
+    const auto call_start = std::chrono::steady_clock::now();
     std::vector<ComPtr<IDXGIAdapter1>> adapters;
     ComPtr<IDXGIFactory6> factory;
     if (!enumerate_adapters(&adapters, &factory)) return DAK_HW_DRIVER_ERROR;
@@ -581,6 +581,8 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     }
     query_readback->Unmap(0U, &no_write);
     store_statistics(times, result);
+    result->gpu_timestamps_valid =
+        times.size() == request->measured_iterations ? 1U : 0U;
 
     const size_t sample_count = std::min(static_cast<size_t>(output_elements), static_cast<size_t>(4096U));
     double maximum_error = 0.0;
