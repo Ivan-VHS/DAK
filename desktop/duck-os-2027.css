@@ -173,3 +173,26 @@ body { color:var(--duck-text,#F7F7F7); background:#050505; background-image:none
     animation-duration:.01ms !important; animation-iteration-count:1 !important;
   }
 }
+
+/* Keep the former cinematic orb as a quiet, functional workspace marker. */
+#shell .hero-orb {
+  filter:none;
+  border:1px solid var(--duck-border);
+  background:var(--duck-raised);
+  box-shadow:none;
+}
+#shell .orb-ring,
+#shell .ring-back,
+#shell .ring-front {
+  border-color:var(--duck-border);
+  box-shadow:none;
+  animation:none;
+}
+#shell .orb-core {
+  background:var(--duck-yellow);
+  box-shadow:none;
+}
+#shell .orb-glint,
+#shell .label-pulse {
+  display:none !important;
+}
