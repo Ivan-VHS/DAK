@@ -168,3 +168,49 @@ int64_t duckos_vfs_close(int64_t descriptor) {
     memset(fd, 0, sizeof *fd);
     return 0;
 }
+
+
+void duckos_vfs_get_stats(DuckOsVfsStats *stats) {
+    uint64_t nodes_used = 0u;
+    uint64_t descriptors_used = 0u;
+    uint64_t bytes_used = 0u;
+    uint64_t empty_files = 0u;
+    uint32_t i;
+    if (stats == NULL) return;
+    for (i = 0u; i < VFS_NODE_COUNT; ++i) {
+        if (nodes[i].used == 0u) continue;
+        ++nodes_used;
+        bytes_used += nodes[i].size;
+        if (nodes[i].size == 0u) ++empty_files;
+    }
+    for (i = 0u; i < VFS_FD_COUNT; ++i) {
+        if (descriptors[i].used != 0u) ++descriptors_used;
+    }
+    stats->node_count = nodes_used;
+    stats->descriptor_count = descriptors_used;
+    stats->used_bytes = bytes_used;
+    stats->capacity_bytes = (uint64_t)VFS_NODE_COUNT * (uint64_t)VFS_FILE_CAPACITY;
+    stats->empty_files = empty_files;
+}
+
+int duckos_vfs_get_entry(size_t index, DuckOsVfsEntry *entry) {
+    size_t current = 0u;
+    uint32_t i;
+    if (entry == NULL || index >= VFS_NODE_COUNT) return 0;
+    for (i = 0u; i < VFS_NODE_COUNT; ++i) {
+        if (nodes[i].used == 0u) continue;
+        if (current == index) {
+            size_t j = 0u;
+            while (j < sizeof(entry->path) - 1u && nodes[i].path[j] != '\\0') {
+                entry->path[j] = nodes[i].path[j];
+                ++j;
+            }
+            entry->path[j] = '\\0';
+            entry->size = nodes[i].size;
+            entry->used = 1u;
+            return 1;
+        }
+        ++current;
+    }
+    return 0;
+}

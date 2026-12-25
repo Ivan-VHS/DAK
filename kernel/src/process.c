@@ -134,3 +134,36 @@ void duckos_scheduler_run(void) {
     reap_zombies();
     scheduler_active = 0u;
 }
+
+
+size_t duckos_process_count(void) {
+    size_t count = 0u;
+    const DuckOsProcess *process = processes;
+    while (process != NULL) {
+        if (count == SIZE_MAX) return count;
+        ++count;
+        process = process->next;
+    }
+    return count;
+}
+
+int duckos_process_info_at(size_t index, DuckOsProcessInfo *info) {
+    const DuckOsProcess *process = processes;
+    size_t current = 0u;
+    size_t i = 0u;
+    if (info == NULL) return 0;
+    while (process != NULL && current < index) {
+        process = process->next;
+        ++current;
+    }
+    if (process == NULL) return 0;
+    info->id = process->id;
+    info->state = process->state;
+    info->exit_code = process->exit_code;
+    while (i + 1u < DUCKOS_PROCESS_NAME_CAP && process->name[i] != '\\0') {
+        info->name[i] = process->name[i];
+        ++i;
+    }
+    info->name[i] = '\\0';
+    return 1;
+}

@@ -31,6 +31,31 @@ typedef enum {
 typedef void (*DuckOsProcessEntry)(void *argument);
 
 typedef struct DuckOsProcess DuckOsProcess;
+#define DUCKOS_PROCESS_NAME_CAP 32u
+typedef struct {
+    uint64_t id;
+    DuckOsProcessState state;
+    int64_t exit_code;
+    char name[DUCKOS_PROCESS_NAME_CAP];
+} DuckOsProcessInfo;
+typedef struct {
+    uint64_t allocations;
+    uint64_t allocated_bytes;
+    uint64_t peak_allocated_bytes;
+    uint64_t total_allocations;
+} DuckOsHeapStats;
+typedef struct {
+    uint64_t node_count;
+    uint64_t descriptor_count;
+    uint64_t used_bytes;
+    uint64_t capacity_bytes;
+    uint64_t empty_files;
+} DuckOsVfsStats;
+typedef struct {
+    char path[DUCKOS_MAX_PATH_LENGTH + 1u];
+    uint32_t size;
+    uint32_t used;
+} DuckOsVfsEntry;
 
 typedef struct {
     uint64_t number;
@@ -63,12 +88,15 @@ DuckOsMemoryStats duckos_memory_stats(void);
 void *duckos_kmalloc(size_t size);
 void duckos_kfree(void *pointer);
 void *duckos_kcalloc(size_t count, size_t size);
+DuckOsHeapStats duckos_heap_stats(void);
 
 void duckos_vfs_init(void);
 int64_t duckos_vfs_open(const char *path, uint32_t mode);
 int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity);
 int64_t duckos_vfs_write(int64_t descriptor, const void *buffer, uint64_t length);
 int64_t duckos_vfs_close(int64_t descriptor);
+void duckos_vfs_get_stats(DuckOsVfsStats *stats);
+int duckos_vfs_get_entry(size_t index, DuckOsVfsEntry *entry);
 
 int64_t duckos_syscall_dispatch(uint64_t number,
                                 uint64_t arg0, uint64_t arg1, uint64_t arg2,
@@ -84,5 +112,7 @@ void duckos_process_yield(void);
 void duckos_process_exit(int64_t exit_code);
 void duckos_scheduler_run(void);
 uint64_t duckos_process_current_id(void);
+size_t duckos_process_count(void);
+int duckos_process_info_at(size_t index, DuckOsProcessInfo *info);
 
 #endif
