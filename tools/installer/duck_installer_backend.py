@@ -476,6 +476,8 @@ class LinuxInstaller:
                         remaining -= len(chunk)
                 target.flush()
                 os.fsync(target.fileno())
+            if bios_boot_backup.stat().st_size != bios_boot.size:
+                raise InstallerError("BIOS Boot Partition backup is incomplete")
         if plan["firmware"] == "uefi":
             if shutil.which("efibootmgr") is None:
                 raise InstallerError("efibootmgr is required for UEFI")
@@ -501,6 +503,7 @@ class LinuxInstaller:
             "generation": plan["generation"],
             "partition_map_sha256": _sha256(table_file),
             "boot_area_sha256": _sha256(mbr),
+            "bios_boot_partition_sha256": _sha256(bios_boot_backup) if bios_boot_backup.exists() else None,
             "esp_sha256": _sha256(esp_backup) if esp_backup.exists() else None,
             "efibootmgr_before_sha256": _sha256(efi_state) if efi_state.exists() else None,
         }
@@ -522,9 +525,11 @@ class LinuxInstaller:
         start = int(plan["start_lba"])
         end = int(plan["end_lba"])
         self.runner.run([
-            "parted", "-s", disk_path, "unit", "s", "mkpart",
-            "DuckOS", "ext4", f"{start}s", f"{end}s",
+            "sgdisk", f"--new={number}:{start}:{end}",
+            f"--typecode={number}:8300", f"--change-name={number}:DuckOS",
+            disk_path,
         ])
+        self.runner.run(["sgdisk", "--verify", disk_path])
         self.runner.run(["partprobe", disk_path])
         self.runner.run(["udevadm", "settle"])
         refreshed = self._disk(plan["disk_id"])
@@ -791,12 +796,31 @@ class LinuxInstaller:
             mbr = backup / "mbr-and-boot-gap.bin"
             if mbr.exists():
                 with mbr.open("rb") as source, open(plan["disk_path"], "r+b", buffering=0) as target:
-                    target.write(source.read(440))
+                    target.write(source.read(446))
                     target.flush()
                     os.fsync(target.fileno())
                 with open(plan["disk_path"], "rb", buffering=0) as source:
-                    if source.read(440) != mbr.read_bytes()[:440]:
+                    if source.read(446) != mbr.read_bytes()[:446]:
                         ok = False
+            bios_backup = backup / "bios-boot-partition.bin"
+            if bios_backup.exists():
+                disk_before = self._disk(plan["disk_id"])
+                bios_partition = next(
+                    (item for item in disk_before.partitions if item.parttype == BIOS_BOOT_GUID),
+                    None,
+                )
+                if bios_partition is None or bios_partition.size != bios_backup.stat().st_size:
+                    ok = False
+                else:
+                    with bios_backup.open("rb") as source, open(plan["disk_path"], "r+b", buffering=0) as target:
+                        target.seek(bios_partition.start * plan["sector_size"])
+                        shutil.copyfileobj(source, target, length=1024 * 1024)
+                        target.flush()
+                        os.fsync(target.fileno())
+                    with open(plan["disk_path"], "rb", buffering=0) as target:
+                        target.seek(bios_partition.start * plan["sector_size"])
+                        if hashlib.sha256(target.read(bios_partition.size)).hexdigest() != _sha256(bios_backup):
+                            ok = False
 
         if created_partition:
             disk = self._disk(plan["disk_id"])
