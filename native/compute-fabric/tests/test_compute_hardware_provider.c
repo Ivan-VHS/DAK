@@ -26,7 +26,7 @@ static void test_hardware_registry_discovery_contract(void)
                 DAK_CF_CAP_TENSOR | DAK_CF_CAP_FP32;
             assert(device->device_id != 0U);
             assert((device->capabilities & required) == required);
-            assert(device->bus == DAK_CF_BUS_PCIE ||
+            assert(device->bus == DAK_CF_BUS_PCI ||
                    device->bus == DAK_CF_BUS_GRAPHICS_API);
             assert(device->memory_bytes > 0U);
             assert(device->ops.submit != NULL);
