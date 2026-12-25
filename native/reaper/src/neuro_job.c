@@ -152,7 +152,8 @@ DakNeuroJobStatus dak_neuro_job_admit(
     if (request->backend_preference == DAK_NEURO_BACKEND_CPU) {
         selected_backend = DAK_NEURO_BACKEND_SELECTED_CPU;
     } else if (request->backend_preference == DAK_NEURO_BACKEND_GPU) {
-        if ((request->available_capabilities & gpu_capabilities) == gpu_capabilities) {
+        if ((request->available_capabilities & gpu_capabilities) == gpu_capabilities &&
+            (request->flags & DAK_NEURO_FLAG_GPU_PROFILE_VERIFIED) != 0U) {
             selected_backend = DAK_NEURO_BACKEND_SELECTED_GPU;
             required_capabilities = gpu_capabilities;
         } else if ((request->flags & DAK_NEURO_FLAG_ALLOW_CPU_FALLBACK) != 0U) {
@@ -161,7 +162,8 @@ DakNeuroJobStatus dak_neuro_job_admit(
             return DAK_NEURO_JOB_CAPABILITY_DENIED;
         }
     } else if (request->backend_preference == DAK_NEURO_BACKEND_AUTO) {
-        if ((request->available_capabilities & gpu_capabilities) == gpu_capabilities) {
+        if ((request->available_capabilities & gpu_capabilities) == gpu_capabilities &&
+            (request->flags & DAK_NEURO_FLAG_GPU_PROFILE_VERIFIED) != 0U) {
             selected_backend = DAK_NEURO_BACKEND_SELECTED_GPU;
             required_capabilities = gpu_capabilities;
         } else {
