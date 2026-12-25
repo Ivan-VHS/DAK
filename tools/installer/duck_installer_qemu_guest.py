@@ -210,7 +210,7 @@ def main() -> int:
                 raise RuntimeError("manual recovery did not restore the original target partition map")
             if target.firmware == "uefi":
                 boot_entries = command(["efibootmgr", "-v"])
-                if "Windows Boot Manager" not in boot_entries or re.search(r"Boot[0-9A-Fa-f]{4}\\*? Duck OS", boot_entries):
+                if "Windows Boot Manager" not in boot_entries or re.search(r"Boot[0-9A-Fa-f]{4}\*? Duck OS", boot_entries):
                     raise RuntimeError("manual UEFI recovery did not preserve Windows and remove Duck NVRAM entry")
             emit(f"DUCK_QEMU_MANUAL_RECOVERY_OK firmware={target.firmware}")
             command(["sync"], check=False)
@@ -235,7 +235,7 @@ def main() -> int:
                 raise RuntimeError("partition table differs from its pre-install snapshot after rollback")
             if target.firmware == "uefi":
                 boot_entries = command(["efibootmgr", "-v"])
-                if "Windows Boot Manager" not in boot_entries or re.search(r"Boot[0-9A-Fa-f]{4}\\*? Duck OS", boot_entries):
+                if "Windows Boot Manager" not in boot_entries or re.search(r"Boot[0-9A-Fa-f]{4}\*? Duck OS", boot_entries):
                     raise RuntimeError("automatic UEFI rollback did not preserve Windows and remove Duck NVRAM entry")
             emit(f"DUCK_QEMU_ROLLBACK_OK firmware={target.firmware}")
             command(["sync"], check=False)
@@ -247,7 +247,7 @@ def main() -> int:
             raise RuntimeError(f"unexpected install result: {result}")
         if target.firmware == "uefi":
             boot_entries = command(["efibootmgr", "-v"])
-            if "Windows Boot Manager" not in boot_entries or not re.search(r"Boot[0-9A-Fa-f]{4}\\*? Duck OS", boot_entries):
+            if "Windows Boot Manager" not in boot_entries or not re.search(r"Boot[0-9A-Fa-f]{4}\*? Duck OS", boot_entries):
                 raise RuntimeError("UEFI install did not retain Windows and add a separate Duck NVRAM entry")
         current = installer._disk(target.stable_id)
         if len(current.partitions) != len(baseline) + 1:
