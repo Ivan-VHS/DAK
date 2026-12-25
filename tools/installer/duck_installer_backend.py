@@ -783,25 +783,31 @@ class LinuxInstaller:
         self.runner.run(["mkfs.ext4", "-F", "-L", "DUCK_OS", partition])
         self.runner.run(["mount", partition, str(mountpoint)])
         self.runner.run(["unsquashfs", "-f", "-d", str(mountpoint), str(image)])
-        media = Path(os.environ.get("DUCK_LIVE_MEDIA", "/run/live/medium"))
-        candidates = [
-            (media / "live" / "vmlinuz", media / "live" / "initrd.img"),
-            (media / "live" / "vmlinuz1", media / "live" / "initrd1.img"),
-        ]
-        kernel, initrd = next(
-            ((k, i) for k, i in candidates if k.is_file() and i.is_file()),
-            (None, None),
-        )
-        if kernel is None:
-            boot = mountpoint / "boot"
-            kernels = sorted(boot.glob("vmlinuz-*"))
-            initrds = sorted(boot.glob("initrd.img-*"))
-            if kernels and initrds:
-                kernel, initrd = kernels[-1], initrds[-1]
-            else:
-                raise InstallerError("Live kernel/initrd were not found on the installation medium")
         target_boot = mountpoint / "boot"
         target_boot.mkdir(parents=True, exist_ok=True)
+        kernels = sorted(target_boot.glob("vmlinuz-*"))
+        initrds = sorted(target_boot.glob("initrd.img-*"))
+        if not kernels or not initrds:
+            media = Path(os.environ.get("DUCK_LIVE_MEDIA", "/run/live/medium"))
+            candidates = [
+                (media / "live" / "vmlinuz", media / "live" / "initrd.img"),
+                (media / "live" / "vmlinuz1", media / "live" / "initrd1.img"),
+            ]
+            live_kernel, live_initrd = next(
+                ((kernel, initrd) for kernel, initrd in candidates
+                 if kernel.is_file() and initrd.is_file()),
+                (None, None),
+            )
+            if live_kernel is None:
+                raise InstallerError(
+                    "installed kernel/initrd are missing and no Live fallback was found"
+                )
+            raise InstallerError(
+                "the unpacked OS has no installed kernel/initramfs pair; "
+                "refusing to install a Live-media initrd as the persistent system boot path"
+            )
+        kernel = kernels[-1]
+        initrd = initrds[-1]
         shutil.copy2(kernel, target_boot / "vmlinuz-duck")
         shutil.copy2(initrd, target_boot / "initrd.img-duck")
         return self._root_uuid(partition)
