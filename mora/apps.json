@@ -402,6 +402,33 @@
       "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
       "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
+    },
+    {
+      "id": "dind-motion-studio-workbench",
+      "name": "DIND Motion Studio",
+      "project": "dind-motion-studio",
+      "repository": "Ivan-VHS/DIND",
+      "path": "motion-studio/source/dind-motion-studio",
+      "panel": "mora/app.js#dind-motion-studio-workbench",
+      "documentation": "https://github.com/Ivan-VHS/DIND",
+      "license": "Apache-2.0",
+      "runtime_boundary": "local user-space animation; Blender render and FFmpeg encode are explicit local effects",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "project_extension": ".motion.json",
+      "required_capabilities": [
+        "project.read",
+        "project.write",
+        "render.local-process"
+      ],
+      "denied_capabilities": [
+        "kernel-admin",
+        "driver-install",
+        "unrestricted-filesystem",
+        "network-inference",
+        "arbitrary-shell"
+      ],
+      "auto_execute": false,
+      "maturity": "contracted_native_allowlist_requires_restored_source_and_local_renderers"
     }
   ],
   "native_host_apps": [

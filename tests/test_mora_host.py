@@ -60,8 +60,8 @@ class MoraHostTests(unittest.TestCase):
                 self.assertIsNotNone(asset)
                 self.assertEqual(asset[0].name, filename)
 
-    def test_four_native_tools_are_part_of_the_same_mora_catalog(self) -> None:
-        expected = {"reaper", "oplague", "ventusample", "pytyliki"}
+    def test_five_native_tools_are_part_of_the_same_mora_catalog(self) -> None:
+        expected = {"reaper", "oplague", "ventusample", "pytyliki", "dind-motion-studio"}
         actual = {app["id"] for app in mora_host.APP_SPECS}
         self.assertEqual(actual, expected)
         for app in mora_host.APP_SPECS:
@@ -82,6 +82,8 @@ class MoraHostTests(unittest.TestCase):
         for app_id in ("reaper", "oplague", "ventusample", "pytyliki"):
             with self.subTest(native_app=app_id):
                 self.assertIn('"native-' + app_id + '"', shell)
+        self.assertIn('"dind-motion-studio-workbench"', shell)
+        self.assertIn('/api/launch/dind-motion-studio', shell)
         self.assertIn("../prototype/mora-home.html?app=", shell)
         self.assertIn("/api/apps", shell)
         self.assertIn("/api/launch/", shell)
@@ -131,6 +133,36 @@ class MoraHostTests(unittest.TestCase):
                 [mora_host.sys.executable, str(entry)],
             )
             self.assertIsNone(mora_host.launch_target("unknown", repo))
+
+
+    def test_dind_workbench_requires_restored_package_and_uses_fixed_module_entry(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary) / "DIND"
+            package = repo / "motion-studio" / "source" / "dind-motion-studio"
+            entry = package / "dind_motion" / "ui.py"
+            entry.parent.mkdir(parents=True)
+            entry.write_text("def main(): pass\n", encoding="utf-8")
+            self.assertEqual(
+                mora_host.launch_target("dind-motion-studio", repo),
+                [mora_host.sys.executable, "-m", "dind_motion.ui"],
+            )
+            entry.unlink()
+            self.assertIsNone(mora_host.launch_target("dind-motion-studio", repo))
+
+    def test_dind_launch_context_is_confined_to_restored_source_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary) / "DIND"
+            package = repo / "motion-studio" / "source" / "dind-motion-studio"
+            (package / "dind_motion").mkdir(parents=True)
+            (package / "dind_motion" / "ui.py").write_text("pass\n", encoding="utf-8")
+            with patch.dict(mora_host.os.environ, {"PYTHONPATH": "existing-path"}):
+                cwd, environment = mora_host.launch_context("dind-motion-studio", repo)
+            self.assertEqual(cwd, package.resolve())
+            self.assertEqual(
+                environment["PYTHONPATH"],
+                str(package.resolve()) + mora_host.os.pathsep + "existing-path",
+            )
+            self.assertEqual(environment["MORA_DESKTOP"], "1")
 
     def test_unknown_application_cannot_be_launched(self) -> None:
         with self.assertRaises(KeyError):
