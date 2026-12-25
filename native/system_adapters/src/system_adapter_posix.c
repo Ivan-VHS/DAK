@@ -340,5 +340,5 @@ DakSystemStatus dak_native_system_adapter_invoke(DakNativeSystemAdapterV1 *a,con
 size_t dak_native_system_program_count(void) { return 0U; }
 const char *dak_native_system_program_at(size_t i) { (void)i; return NULL; }
 int dak_native_system_program_supported(const char *id) { (void)id; return 0; }
-DakSystemStatus dak_native_system_program_execute(DakNativeSystemAdapterV1 *a,const DakNativePrincipalV1 *p,const char *id,const void *i,size_t is,void *out,size_t cap,size_t *n,DakSystemError *e) { (void)a;(void)p;(void)id;(void)i;(void)is;(void)out;(void)cap;(void)n;(void)e;return DAK_SYSTEM_HOST_FAILURE; }
+DakSystemStatus dak_native_system_program_execute(DakNativeSystemAdapterV1 *a,const DakNativePrincipalV1 *p,const char *id,uint64_t effects,const void *i,size_t is,void *out,size_t cap,size_t *n,DakSystemError *e) { (void)a;(void)p;(void)id;(void)effects;(void)i;(void)is;(void)out;(void)cap;(void)n;(void)e;return DAK_SYSTEM_HOST_FAILURE; }
 #endif
