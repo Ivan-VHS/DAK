@@ -90,7 +90,6 @@ typedef struct DuckNativeServiceContext {
  uint64_t process_ready_count, process_running_count, process_blocked_count, process_zombie_count;
  const DuckNativeProcessSnapshot *process_snapshot;
  size_t process_snapshot_count;
- uint64_t process_ready_count, process_running_count, process_blocked_count, process_zombie_count;
  uint64_t vfs_node_count, vfs_descriptor_count, vfs_used_bytes, vfs_capacity_bytes, vfs_empty_files;
  uint64_t security_event_count;
  uint32_t memory_available_valid, initramfs_validated, cpu_online_count,
