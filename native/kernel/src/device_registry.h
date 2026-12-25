@@ -57,6 +57,15 @@ typedef struct duck_device_record {
     duck_device_state state;
     uint8_t removable;
     uint8_t critical;
+    uint16_t pci_vendor_id;
+    uint16_t pci_device_id;
+    uint8_t pci_class_code;
+    uint8_t pci_subclass;
+    uint8_t pci_programming_interface;
+    uint8_t pci_header_type;
+    uint8_t pci_interrupt_line;
+    uint8_t pci_interrupt_pin;
+    uint32_t pci_bars[6];
     uint8_t reserved[6];
 } duck_device_record;
 
