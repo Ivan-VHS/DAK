@@ -2,7 +2,7 @@
 :root {
  --mora-canvas:#090A0D; --mora-page:#111317; --mora-surface:#191C21; --mora-elevated:#242830;
  --mora-raised:#303640; --mora-text:#F6F2E8; --mora-secondary:#D4D0C5; --mora-muted:#AAA79F;
- --mora-border:#4A4D52; --mora-accent:#E3B72F; --mora-accent-strong:#FFE36C; --mora-accent-hover:#F1C94C;
+ --mora-border:#4A4D52; --mora-accent:#FFE500; --mora-accent-strong:#FFF176; --mora-accent-hover:#E8CF00;
  --mora-success:#8CC9A6; --mora-warning:#E4B36B; --mora-danger:#D27A72; --mora-info:#8FB3CF;
  --mora-radius-panel:18px; --mora-radius-window:22px; --mora-radius-control:12px;
  --mora-topbar-height:58px; --mora-dock-height:66px; --mora-widget-rail:316px;
