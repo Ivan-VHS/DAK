@@ -3,7 +3,6 @@
 #include <limits.h>
 #include <string.h>
 
-#define DUCK_GPU_MAX_SUBMIT_RESOURCES 64u
 #define DUCK_GPU_USAGE_KNOWN (DUCK_GPU_USAGE_VERTEX | DUCK_GPU_USAGE_INDEX | \
                               DUCK_GPU_USAGE_STORAGE | DUCK_GPU_USAGE_UNIFORM | \
                               DUCK_GPU_USAGE_TRANSFER_SOURCE | \
@@ -254,6 +253,7 @@ duck_gpu_status duck_gpu_service_init(
     const duck_gpu_host_ops *host) {
     if (service == NULL || capabilities == NULL ||
         !principal_valid(kernel_authority) || host == NULL ||
+        host->copy_from_user == NULL || host->copy_to_user == NULL ||
         host->create_buffer == NULL || host->destroy_buffer == NULL ||
         host->submit_commands == NULL || host->wait_fence == NULL) {
         return DUCK_GPU_INVALID_ARGUMENT;
@@ -346,6 +346,8 @@ duck_gpu_status duck_gpu_service_create_buffer(
     uint32_t usage,
     duck_gpu_resource_handle *out_resource) {
     duck_gpu_device_slot *device;
+    duck_gpu_resource_slot *resource;
+    duck_gpu_resource_handle public_handle;
     uint32_t resource_index;
     uint64_t native_resource = 0u;
     dak_capability_ticket ticket;
@@ -357,9 +359,6 @@ duck_gpu_status duck_gpu_service_create_buffer(
         size_bytes == 0u || size_bytes > DUCK_GPU_MAX_RESOURCE_BYTES) {
         return DUCK_GPU_INVALID_ARGUMENT;
     }
-    out_resource->slot = UINT32_MAX;
-    out_resource->reserved = 0u;
-    out_resource->generation = 0u;
     device = get_device(service, device_handle);
     if (device == NULL) {
         return DUCK_GPU_STALE_DEVICE;
@@ -375,8 +374,9 @@ duck_gpu_status duck_gpu_service_create_buffer(
     if (resource_index >= DUCK_GPU_MAX_RESOURCES) {
         return DUCK_GPU_CAPACITY;
     }
-    if (service->resources[resource_index].generation == UINT64_MAX) {
-        service->resources[resource_index].state = 2u;
+    resource = &service->resources[resource_index];
+    if (resource->generation == UINT64_MAX) {
+        resource->state = 2u;
         return DUCK_GPU_CAPACITY;
     }
 
@@ -393,33 +393,43 @@ duck_gpu_status duck_gpu_service_create_buffer(
         abort_capability(service, ticket, caller);
         return status == DUCK_GPU_OK ? DUCK_GPU_HOST_FAILURE : status;
     }
+
+    resource->generation += 1u;
+    resource->owner = caller;
+    resource->device_slot = device_handle.slot;
+    resource->device_generation = device_handle.generation;
+    resource->native_resource = native_resource;
+    resource->size_bytes = size_bytes;
+    resource->usage = usage;
+    resource->active = 1u;
+
+    public_handle.slot = resource_index;
+    public_handle.reserved = 0u;
+    public_handle.generation = resource->generation;
+    status = service->host.copy_to_user(service->host.context, caller,
+                                        out_resource, &public_handle,
+                                        sizeof(public_handle));
+    if (status != DUCK_GPU_OK) {
+        (void)service->host.destroy_buffer(service->host.context,
+                                           &device->info, native_resource);
+        resource->active = 0u;
+        resource->native_resource = 0u;
+        resource->size_bytes = 0u;
+        resource->usage = 0u;
+        abort_capability(service, ticket, caller);
+        return DUCK_GPU_ACCESS_DENIED;
+    }
+
     cap_status = dak_capability_commit(service->capabilities, ticket,
                                        caller, size_bytes);
     if (cap_status != DAK_CAPABILITY_OK) {
         (void)service->host.destroy_buffer(service->host.context,
                                            &device->info, native_resource);
-        abort_capability(service, ticket, caller);
+        resource->active = 0u;
+        resource->native_resource = 0u;
+        resource->size_bytes = 0u;
+        resource->usage = 0u;
         return map_capability_status(cap_status);
-    }
-
-    {
-        duck_gpu_resource_slot *resource = &service->resources[resource_index];
-        if (resource->generation == UINT64_MAX) {
-            (void)service->host.destroy_buffer(service->host.context,
-                                               &device->info, native_resource);
-            resource->state = 2u;
-            return DUCK_GPU_CAPACITY;
-        }
-        resource->generation += 1u;
-        resource->owner = caller;
-        resource->device_slot = device_handle.slot;
-        resource->device_generation = device_handle.generation;
-        resource->native_resource = native_resource;
-        resource->size_bytes = size_bytes;
-        resource->usage = usage;
-        resource->active = 1u;
-        out_resource->slot = resource_index;
-        out_resource->generation = resource->generation;
     }
     return DUCK_GPU_OK;
 }
@@ -490,6 +500,7 @@ duck_gpu_status duck_gpu_service_submit(
     duck_gpu_fence_handle *out_fence) {
     duck_gpu_device_slot *device;
     uint64_t native_resources[DUCK_GPU_MAX_SUBMIT_RESOURCES];
+    duck_gpu_fence_handle public_fence;
     size_t i;
     uint32_t fence_slot;
     dak_capability_ticket ticket;
@@ -503,9 +514,6 @@ duck_gpu_status duck_gpu_service_submit(
         command_bytes > DUCK_GPU_MAX_COMMAND_BYTES || out_fence == NULL) {
         return DUCK_GPU_INVALID_ARGUMENT;
     }
-    out_fence->slot = UINT32_MAX;
-    out_fence->reserved = 0u;
-    out_fence->generation = 0u;
     device = get_device(service, device_handle);
     if (device == NULL) {
         return DUCK_GPU_STALE_DEVICE;
@@ -518,8 +526,23 @@ duck_gpu_status duck_gpu_service_submit(
     if (fence_slot >= DUCK_GPU_MAX_FENCES) {
         return DUCK_GPU_CAPACITY;
     }
+
+    status = service->host.copy_from_user(
+        service->host.context, caller, service->resource_scratch,
+        resources, resource_count * sizeof(service->resource_scratch[0]));
+    if (status != DUCK_GPU_OK) {
+        return DUCK_GPU_ACCESS_DENIED;
+    }
+    status = service->host.copy_from_user(
+        service->host.context, caller, service->command_scratch,
+        commands, command_bytes);
+    if (status != DUCK_GPU_OK) {
+        return DUCK_GPU_ACCESS_DENIED;
+    }
+
     for (i = 0u; i < resource_count; ++i) {
-        duck_gpu_resource_slot *resource = get_resource(service, resources[i]);
+        duck_gpu_resource_slot *resource =
+            get_resource(service, service->resource_scratch[i]);
         if (resource == NULL) {
             return DUCK_GPU_STALE_RESOURCE;
         }
@@ -540,8 +563,8 @@ duck_gpu_status duck_gpu_service_submit(
     }
     status = service->host.submit_commands(
         service->host.context, &device->info,
-        native_resources, resource_count, commands, command_bytes,
-        sequence, &native_fence
+        native_resources, resource_count, service->command_scratch,
+        command_bytes, sequence, &native_fence
     );
     if (status != DUCK_GPU_OK || native_fence == 0u) {
         abort_capability(service, ticket, caller);
@@ -566,8 +589,20 @@ duck_gpu_status duck_gpu_service_submit(
         fence->device_generation = device_handle.generation;
         fence->native_fence = native_fence;
         fence->active = 1u;
-        out_fence->slot = fence_slot;
-        out_fence->generation = fence->generation;
+        public_fence.slot = fence_slot;
+        public_fence.reserved = 0u;
+        public_fence.generation = fence->generation;
+    }
+    status = service->host.copy_to_user(service->host.context, caller,
+                                        out_fence, &public_fence,
+                                        sizeof(public_fence));
+    if (status != DUCK_GPU_OK) {
+        (void)service->host.wait_fence(service->host.context,
+                                       &device->info, native_fence,
+                                       UINT64_C(1000000000));
+        service->fences[fence_slot].active = 0u;
+        service->fences[fence_slot].native_fence = 0u;
+        return DUCK_GPU_ACCESS_DENIED;
     }
     return DUCK_GPU_OK;
 }
