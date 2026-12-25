@@ -123,13 +123,19 @@ static int run_benchmark(
     printf("validated=%s max-sampled-error=%.9g checksum-error=%.9g checksum=%.12g\n",
            result.validated != 0U ? "yes" : "no",
            result.maximum_absolute_error, result.checksum_error, result.checksum);
-    printf("host-wall=%.3f ms kernel median=%.3f ms min=%.3f ms mean=%.3f ms\n",
+    printf("host-call=%.3f ms queue-submit/fence=%.3f ms\n",
            (double)result.host_wall_time_ns / 1000000.0,
-           (double)result.median_kernel_time_ns / 1000000.0,
-           (double)result.minimum_kernel_time_ns / 1000000.0,
-           (double)result.mean_kernel_time_ns / 1000000.0);
-    printf("median=%.3f GFLOP/s min=%.3f GFLOP/s mean=%.3f GFLOP/s\n",
-           result.median_gflops, result.minimum_gflops, result.mean_gflops);
+           (double)result.host_submit_wait_time_ns / 1000000.0);
+    if (result.gpu_timestamps_valid != 0U) {
+        printf("GPU kernel median=%.3f ms min=%.3f ms mean=%.3f ms\n",
+               (double)result.median_kernel_time_ns / 1000000.0,
+               (double)result.minimum_kernel_time_ns / 1000000.0,
+               (double)result.mean_kernel_time_ns / 1000000.0);
+        printf("median=%.3f GFLOP/s min=%.3f GFLOP/s mean=%.3f GFLOP/s\n",
+               result.median_gflops, result.minimum_gflops, result.mean_gflops);
+    } else {
+        puts("GPU timestamps unavailable; kernel throughput not reported.");
+    }
     printf("input=%" PRIu64 " bytes output=%" PRIu64 " bytes\n",
            result.input_bytes, result.output_bytes);
     return result.validated != 0U ? 0 : 1;
