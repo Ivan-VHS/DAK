@@ -499,6 +499,10 @@ _Noreturn void kmain(void)
     native_services_context.process_table_ready = 1u;
     native_services_context.process_count = duckos_process_count();
     native_services_context.process_current_id = duckos_process_current_id();
+    native_services_context.process_ready_count = duckos_process_state_count(DUCKOS_PROCESS_READY);
+    native_services_context.process_running_count = duckos_process_state_count(DUCKOS_PROCESS_RUNNING);
+    native_services_context.process_blocked_count = duckos_process_state_count(DUCKOS_PROCESS_BLOCKED);
+    native_services_context.process_zombie_count = duckos_process_state_count(DUCKOS_PROCESS_ZOMBIE);
 
     native_services_context.framebuffer_state_known = 1u;
     native_services_context.framebuffer_present =
