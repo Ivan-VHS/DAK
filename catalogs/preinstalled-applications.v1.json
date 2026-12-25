@@ -4,7 +4,7 @@
   "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product specification only. The 20 application entries define intended product scope; browser panels are partial local prototypes and do not prove native DAK services or boot-image inclusion.",
+  "note": "Product scope for the 22 preinstalled applications. This is a distribution view of the canonical 50-app Duck registry; catalogue presence does not prove native package readiness.",
   "applications": [
     {
       "id": "cockos",
@@ -148,19 +148,6 @@
       "domain": "device_connectivity",
       "maturity_status": "specified",
       "capabilities": [
-        "paired_device_clipboard",
-        "phone_notification_forwarding",
-        "one_touch_file_transfer",
-        "selected_settings_sync",
-        "browser_tab_sync",
-        "lost_device_discovery"
-      ],
-      "boundaries": [
-        "Pairing must be authenticated and revocable",
-        "Sharing permissions are configurable per data type",
-        "Lost-device discovery is not guaranteed live location tracking"
-      ],
-      "capabilities": [
         "component_formula_parser",
         "bounded_integration_graph",
         "language_toolchain_selection",
@@ -303,22 +290,6 @@
       "naming_review": "not_assessed"
     },
     {
-      "id": "concrete-thump",
-      "name": "Concrete Thump",
-      "domain": "rhythm_planning",
-      "maturity_status": "specified",
-      "capabilities": [
-        "bpm_selection",
-        "swing_selection",
-        "local_rhythm_profiles"
-      ],
-      "boundaries": [
-        "Saves rhythm metadata in Mora browser storage",
-        "Does not synthesize, record or route audio"
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
       "id": "po-2",
       "name": "Po-2",
       "domain": "manual_route_planning",
@@ -367,38 +338,6 @@
       "naming_review": "not_assessed"
     },
     {
-      "id": "sestem",
-      "name": "Sestem",
-      "domain": "system_overview",
-      "maturity_status": "specified",
-      "capabilities": [
-        "shell_health_summary",
-        "subsystem_maturity_view",
-        "shortcuts_to_system_tools"
-      ],
-      "boundaries": [
-        "Reports documented shell and project states only",
-        "Does not read native hardware sensors or claim kernel health"
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
-      "id": "setupup",
-      "name": "SetupUP",
-      "domain": "first_run_setup",
-      "maturity_status": "specified",
-      "capabilities": [
-        "theme_selection",
-        "workspace_preferences",
-        "setup_completion_marker"
-      ],
-      "boundaries": [
-        "Changes Mora browser-profile preferences only",
-        "Not an OS installer, disk partitioner or bootloader configurator"
-      ],
-      "naming_review": "not_assessed"
-    },
-    {
       "id": "seu-beu",
       "name": "Seu-Beu",
       "domain": "sharing_review",
@@ -429,6 +368,76 @@
         "No cloud sync, medical advice or secure-vault claim"
       ],
       "naming_review": "not_assessed"
+    },
+    {
+      "id": "gamecharager",
+      "name": "GameCharager",
+      "domain": "game_library",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_game_catalogue",
+        "selected_executable_inspection",
+        "manual_launch_request"
+      ],
+      "boundaries": [
+        "Library metadata and selected executable inspection only.",
+        "Game launch requires a separate trusted process broker and explicit user approval.",
+        "No automatic executable launch or unverified cloud save is permitted."
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "jora",
+      "name": "Jora",
+      "domain": "application_factory",
+      "maturity_status": "partial",
+      "capabilities": [
+        "component_formula_parser",
+        "bounded_integration_graph",
+        "language_toolchain_selection",
+        "reaper_source_package_generation",
+        "package_sha256_validation",
+        "local_experimental_catalog"
+      ],
+      "boundaries": [
+        "Mora browser interface previews formulas and stores drafts in the current browser profile.",
+        "Native Jora CLI performs source-first package creation and bounded static checks.",
+        "No public store backend, native application installer, kernel service or boot-image integration is provided."
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "docs/JORA_INTEGRATION.md",
+        "projects/reaper/reaper/jora.py"
+      ]
+    },
+    {
+      "id": "beelzebub-av",
+      "name": "Beelzebub AV",
+      "domain": "security",
+      "maturity_status": "partial",
+      "capabilities": [
+        "local_file_scan",
+        "bounded_archive_inspection",
+        "signed_feed_verification",
+        "user_approved_file_quarantine",
+        "encrypted_evidence_store"
+      ],
+      "boundaries": [
+        "User-space scanner only; a no-match result is not a universal clean verdict.",
+        "No kernel minifilter, system-wide file interception or process-execution blocking is implemented.",
+        "Quarantine requires fresh evidence, explicit user approval and a separate capability-authorized provider."
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "apps/beelzebub-av/README.md",
+        "apps/beelzebub-av/test.sh"
+      ]
     }
   ],
   "workflows": [
@@ -510,6 +519,15 @@
       "target": "cockos",
       "trigger": "user_exports_rhythm_profile",
       "action": "hand_off_bpm_and_swing_metadata",
+      "maturity_status": "specified",
+      "user_consent_required": true
+    },
+    {
+      "id": "security.executable-to-beelzebub-av.v1",
+      "source": "exedotexe",
+      "target": "beelzebub-av",
+      "trigger": "user_selects_executable_for_security_review",
+      "action": "request_user_approved_scan",
       "maturity_status": "specified",
       "user_consent_required": true
     }
@@ -595,10 +613,22 @@
         "Stores a manually ordered list of route stops; no GPS or map service."
       ],
       "gamecharager": [
-        "Stores game profile names and uses the read-only executable inspector; no process launch."
+        "Local game library metadata and selected executable inspection only.",
+        "Launching games requires a separate trusted process broker and explicit user approval.",
+        "No automatic executable execution is provided."
       ],
       "exedotexe": [
         "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
+      ],
+      "jora": [
+        "Native Jora CLI creates source-first packages and performs bounded static checks.",
+        "The local catalogue is limited to experimental and verified_preview channels.",
+        "No public store backend, native application installer, kernel service or boot-image integration is provided."
+      ],
+      "beelzebub-av": [
+        "User-space scanner, bounded archive inspection and reversible user-approved quarantine.",
+        "No kernel minifilter, system-wide file interception or process-execution blocking is implemented.",
+        "A missing local match is not a universal clean verdict."
       ]
     }
   },
