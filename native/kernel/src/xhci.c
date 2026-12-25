@@ -168,7 +168,7 @@ static void xhci_remove(dak_device *device, const dak_driver *driver)
         duck_xhci_controller *controller = &runtime->controllers[i];
         if (controller->state == DUCK_XHCI_INVALID ||
             controller->owner_id != device->instance_id) continue;
-        if (dak_mmio_unmap(runtime->mmio_manager, controller->owner_id,
+        if (dak_mmio_unmap(platform->mmio_manager, controller->owner_id,
                            controller->mmio_lease_id) != DAK_HW_RESOURCE_OK)
             return;
         clear_controller(controller);
