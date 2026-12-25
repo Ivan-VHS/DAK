@@ -117,9 +117,15 @@ export craft prepare_host_action(request, capability_evidence) {
              not capability_evidence["device_accelerator"] or
              not capability_evidence["device_dma"] or
              not capability_evidence["gpu_budget_reserved"] {
-            yield ["ERR", "DAK-NL-0021", "GPU/NPU dispatch requires a verified profile, accelerator and DMA capabilities, and a reserved memory budget."]
+            when request["allow_cpu_fallback"] {
+                change backend := "cpu"
+            } otherwise {
+                yield ["ERR", "DAK-NL-0021", "GPU/NPU dispatch requires a verified profile, accelerator and DMA capabilities, and a reserved memory budget."]
+            }
+        } otherwise {
+            change backend := "gpu"
+            change required := ["compute.tensor", "mem.region", "device.accelerator", "device.dma"]
         }
-        change backend := "gpu"
         change required := ["compute.tensor", "mem.region", "device.accelerator", "device.dma"]
     }
     when request["backend"] != "cpu" and request["backend"] != "gpu" and request["backend"] != "auto" {
