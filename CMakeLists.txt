@@ -387,6 +387,128 @@ endif()
 
 include(CTest)
 
+# DAK Compute Fabric: local provider broker and offline CPU fallback.
+add_subdirectory(native/compute-fabric)
+
+# Native Vulkan and Direct3D 12 providers; each is enabled only when its SDK exists.
+add_subdirectory(native/graphics/hardware)
+
+# Register qualified local GPUs as ordinary Duck Compute Fabric providers.
+add_library(dak_compute_hardware_provider STATIC
+    native/compute-fabric/src/dak_compute_hardware_provider.c
+)
+target_include_directories(dak_compute_hardware_provider PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/compute-fabric/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(dak_compute_hardware_provider PUBLIC
+    dak_compute_fabric
+    dak_hardware_backend
+)
+set_target_properties(dak_compute_hardware_provider PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_compute_hardware_provider PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_compute_hardware_provider PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+install(TARGETS dak_compute_hardware_provider ARCHIVE DESTINATION lib)
+install(FILES native/compute-fabric/include/dak_compute_hardware_provider.h
+    DESTINATION include/duckos/compute)
+
+if(BUILD_TESTING)
+    add_executable(dak_compute_hardware_provider_tests
+        native/compute-fabric/tests/test_compute_hardware_provider.c
+    )
+    target_link_libraries(dak_compute_hardware_provider_tests PRIVATE
+        dak_compute_hardware_provider
+    )
+    if(MSVC)
+        target_compile_options(dak_compute_hardware_provider_tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(dak_compute_hardware_provider_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -UNDEBUG
+        )
+    endif()
+    add_test(NAME dak-compute-hardware-provider
+        COMMAND dak_compute_hardware_provider_tests
+    )
+endif()
+
+# Consume the exact Pytyliki-owned source from the pinned submodule without
+# importing its complete workstation build into the OS build graph.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Pytyliki/src/offline_tensor.c")
+    add_library(dak_pytyliki_offline_tensor STATIC
+        ecosystem/Pytyliki/src/offline_tensor.c
+    )
+    target_include_directories(dak_pytyliki_offline_tensor PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Pytyliki/src
+    )
+    set_target_properties(dak_pytyliki_offline_tensor PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_pytyliki_offline_tensor PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_pytyliki_offline_tensor PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+
+    add_library(dak_compute_pytyliki_cpu_provider STATIC
+        native/compute-fabric/src/dak_compute_pytyliki_provider.c
+    )
+    target_include_directories(dak_compute_pytyliki_cpu_provider PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/native/compute-fabric/include
+    )
+    target_link_libraries(dak_compute_pytyliki_cpu_provider PUBLIC
+        dak_compute_fabric
+        dak_pytyliki_offline_tensor
+    )
+    set_target_properties(dak_compute_pytyliki_cpu_provider PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_compute_pytyliki_cpu_provider PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_compute_pytyliki_cpu_provider PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+
+    if(BUILD_TESTING)
+        add_executable(dak_compute_pytyliki_provider_tests
+            native/compute-fabric/tests/test_compute_pytyliki_provider.c
+        )
+        target_link_libraries(dak_compute_pytyliki_provider_tests PRIVATE
+            dak_compute_pytyliki_cpu_provider
+        )
+        if(MSVC)
+            target_compile_options(dak_compute_pytyliki_provider_tests PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_compute_pytyliki_provider_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+            )
+        endif()
+        add_test(NAME dak-pytyliki-offline-cpu-provider
+            COMMAND dak_compute_pytyliki_provider_tests)
+    endif()
+
+    install(TARGETS dak_pytyliki_offline_tensor dak_compute_pytyliki_cpu_provider
+        ARCHIVE DESTINATION lib)
+    install(FILES native/compute-fabric/include/dak_compute_pytyliki_provider.h
+        DESTINATION include/duckos/compute)
+endif()
+
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
 

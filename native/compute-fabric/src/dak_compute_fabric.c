@@ -32,7 +32,7 @@ DakCfStatus dak_cf_register_device(DakCfRegistry *registry,
     size_t i = 0u;
     if (registry == NULL || descriptor == NULL || descriptor->device_id == 0u ||
         descriptor->name[0] == '\0' || descriptor->memory_bytes == 0u ||
-        descriptor->bus < DAK_CF_BUS_HOST || descriptor->bus > DAK_CF_BUS_WASM ||
+        descriptor->bus < DAK_CF_BUS_HOST || descriptor->bus > DAK_CF_BUS_GRAPHICS_API ||
         !valid_ops(&descriptor->ops)) return DAK_CF_INVALID_ARGUMENT;
     if (strlen(descriptor->name) >= DAK_CF_NAME_CAPACITY) return DAK_CF_INVALID_ARGUMENT;
     if ((descriptor->capabilities & DAK_CF_CAP_DMA) != 0u &&

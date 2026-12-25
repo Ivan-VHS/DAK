@@ -29,7 +29,8 @@ typedef enum DakCfBus {
     DAK_CF_BUS_PCIE,
     DAK_CF_BUS_VIRTIO,
     DAK_CF_BUS_REMOTE,
-    DAK_CF_BUS_WASM
+    DAK_CF_BUS_WASM,
+    DAK_CF_BUS_GRAPHICS_API
 } DakCfBus;
 
 typedef enum DakCfJobOperation {
@@ -54,6 +55,9 @@ typedef enum DakCfJobOperation {
 #define DAK_CF_CAP_MEMORY_TAGGING      (UINT64_C(1) << 14)
 #define DAK_CF_CAP_CAPABILITY_POINTERS (UINT64_C(1) << 15)
 #define DAK_CF_CAP_WASM_SANDBOX        (UINT64_C(1) << 16)
+#define DAK_CF_CAP_GPU                 (UINT64_C(1) << 17)
+#define DAK_CF_CAP_COMPUTE             (UINT64_C(1) << 18)
+#define DAK_CF_CAP_FP32                (UINT64_C(1) << 19)
 
 typedef struct DakCfJob {
     uint32_t abi_version;

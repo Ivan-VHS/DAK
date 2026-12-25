@@ -1,0 +1,87 @@
+name: Duck hardware compute backends
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "include/dak/graphics/hardware_backend.h"
+      - "native/graphics/hardware/**"
+      - ".github/workflows/hardware-compute.yml"
+  push:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "include/dak/graphics/hardware_backend.h"
+      - "native/graphics/hardware/**"
+      - ".github/workflows/hardware-compute.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-vulkan:
+    name: Linux Vulkan hardware backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Vulkan loader, headers, shader compiler and Mesa software ICD
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libvulkan-dev glslc mesa-vulkan-drivers
+
+      - name: Configure Duck with Vulkan
+        run: |
+          cmake -S . -B build-hardware -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=OFF -DDAK_ENABLE_VULKAN=ON -DDAK_ENABLE_D3D12=OFF
+
+      - name: Build hardware backend, benchmark CLI and ABI tests
+        run: |
+          cmake --build build-hardware --parallel 2 --target dak_hardware_backend dak-gpu-bench dak-hardware-backend-contract-tests
+
+      - name: Test hardware backend contracts
+        run: |
+          ctest --test-dir build-hardware --output-on-failure -R "dak-hardware-backend-(contracts|enumeration)"
+
+      - name: Execute a real Vulkan compute dispatch through Mesa lavapipe
+        shell: bash
+        run: |
+          ICD="$(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -iname '*lvp*.json' -print -quit)"
+          if [ -z "$ICD" ]; then
+            echo "Mesa lavapipe ICD was not installed"
+            exit 1
+          fi
+          export VK_ICD_FILENAMES="$ICD"
+          build-hardware/native/graphics/hardware/dak-gpu-bench list vulkan
+          build-hardware/native/graphics/hardware/dak-gpu-bench bench vulkan 0 32 --allow-software
+
+  windows-d3d12:
+    name: Windows Direct3D 12 backend
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure Duck with Direct3D 12
+        run: cmake -S . -B build-hardware -A x64 -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=OFF -DDAK_ENABLE_VULKAN=OFF -DDAK_ENABLE_D3D12=ON
+
+      - name: Build hardware backend, benchmark CLI and ABI tests
+        run: cmake --build build-hardware --config Release --target dak_hardware_backend dak-gpu-bench dak-hardware-backend-contract-tests
+
+      - name: Test hardware backend contracts
+        run: ctest --test-dir build-hardware -C Release --output-on-failure -R "dak-hardware-backend-(contracts|enumeration)"
+
+      - name: Enumerate Direct3D 12 adapters
+        shell: pwsh
+        run: |
+          & .\build-hardware\native\graphics\hardware\Release\dak-gpu-bench.exe list d3d12
+          if ($LASTEXITCODE -eq 1) { exit 1 }
+          if ($LASTEXITCODE -eq 2) {
+            Write-Host "No Direct3D 12 adapter is exposed by this runner; compile and ABI tests still passed."
+            exit 0
+          }
