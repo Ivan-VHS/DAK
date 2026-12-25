@@ -24,6 +24,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QProcess>
+#include <QPair>
 #include <QSet>
 
 #include <algorithm>
@@ -201,7 +202,7 @@ void DesktopWindow::buildUi()
     mark->setAlignment(Qt::AlignCenter);
     auto *brandStack = new QVBoxLayout;
     brandStack->setSpacing(0);
-    auto *brand = new QLabel(QStringLiteral("DUCK"), top);
+    auto *brand = new QLabel(QStringLiteral("Duck"), top);
     brand->setObjectName(QStringLiteral("brandName"));
     auto *brandNote = new QLabel(QStringLiteral("MORA  /  NATIVE DESKTOP"), top);
     brandNote->setObjectName(QStringLiteral("hostContext"));
