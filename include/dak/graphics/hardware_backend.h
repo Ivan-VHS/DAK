@@ -87,10 +87,13 @@ typedef struct DakHwMatmulResult {
     uint32_t validated;
     uint32_t warmup_iterations;
     uint32_t measured_iterations;
+    uint32_t gpu_timestamps_valid;
+    uint32_t reserved;
     uint64_t operations;
     uint64_t input_bytes;
     uint64_t output_bytes;
     uint64_t host_wall_time_ns;
+    uint64_t host_submit_wait_time_ns;
     uint64_t minimum_kernel_time_ns;
     uint64_t median_kernel_time_ns;
     uint64_t mean_kernel_time_ns;
