@@ -1,0 +1,58 @@
+/* Duck / Mora Desktop · 2027 visual layer.
+ * Presentation only: app actions and host launch boundaries remain unchanged.
+ */
+:root {
+  --bg: #080808;
+  --bg-deep: #050505;
+  --surface: #141414;
+  --surface-strong: #202020;
+  --surface-soft: #101010;
+  --line: rgba(255,255,255,.17);
+  --line-bright: rgba(255,214,0,.46);
+  --text: #FFFFFF;
+  --muted: #D0D0D0;
+  --muted-soft: #B0B0B0;
+  --cyan: #FFD600;
+  --blue: #D6B200;
+  --violet: #777777;
+  --green: #78B98B;
+  --amber: #FFD600;
+  --shadow: 0 22px 64px rgba(0,0,0,.42);
+}
+html, body { background: var(--bg-deep); color: var(--text); }
+body {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(255,214,0,.055), transparent 34rem),
+    var(--bg-deep);
+}
+.ambient { filter: blur(64px); opacity: .12; }
+.ambient-one, .ambient-two { background: #C7A800; }
+.app-shell {
+  border-color: rgba(255,214,0,.26);
+  border-radius: 16px;
+  background: linear-gradient(155deg, #151515, #080808 72%);
+  box-shadow: 0 28px 90px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.045);
+}
+.topbar, .sidebar {
+  background: rgba(12,12,12,.96);
+  border-color: var(--line);
+}
+.workspace { background: transparent; }
+button, input, select, textarea, .nav-item, .widget, .card, .app-card {
+  font-family: inherit;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.primary-button, .primary, .nav-item.active, .app-icon.active {
+  background-color: var(--cyan);
+  color: #080808;
+}
+.panel, .widget, .card, .app-card, .file-panel, .dialog-body {
+  border-color: rgba(255,255,255,.16);
+  box-shadow: 0 12px 28px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.035);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
