@@ -395,6 +395,21 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
+    add_executable(dak_pytyliki_dabi64_contract_tests
+        tests/test_pytyliki_dabi64_contract.c)
+    target_include_directories(dak_pytyliki_dabi64_contract_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    set_target_properties(dak_pytyliki_dabi64_contract_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_pytyliki_dabi64_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_pytyliki_dabi64_contract_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-pytyliki-dabi64-v1-layout-contract
+        COMMAND dak_pytyliki_dabi64_contract_tests)
+
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
     if(MSVC)
