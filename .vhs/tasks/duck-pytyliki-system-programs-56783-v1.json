@@ -18,7 +18,9 @@
     "CI verifies parser, object codegen and ABI layout checks before this task is promoted.",
     "The existing default-deny, read-only Pytyliki platform grant remains unchanged.",
     "No device, MMIO, DMA, firmware, power, process, network or filesystem privileges are added.",
-    "No function is counted as an installed program until linked, packaged and verified inside Duck."
+    "No function is counted as an installed program until linked, packaged and verified inside Duck.",
+    "Duck's strict ELF64 process admission validates EI_OSABI=0xD5 and the DABI64 v1 PT_NOTE descriptor.",
+    "A linked ET_EXEC and user startup wrapper are required before any generated object can be executed by Duck."
   ],
   "current_status": {
     "source_functions": 16,
@@ -26,6 +28,7 @@
     "codegen_ci": "pending",
     "dabi64_layout_parity_ci": "pending",
     "linked_programs": 0,
-    "installed_programs": 0
+    "installed_programs": 0,
+    "elf_loader_note_validation": "implemented_source_ci_pending"
   }
 }
