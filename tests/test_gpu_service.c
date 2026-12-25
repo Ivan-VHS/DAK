@@ -90,10 +90,8 @@ static void test_capability_gated_gpu_lifecycle(void) {
         1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u,
         9u, 10u, 11u, 12u, 13u, 14u, 15u, 16u
     };
-    const duck_gpu_resource_handle resources[] = {{0u, 0u, 0u}};
     duck_gpu_resource_handle submit_resources[1];
     const duck_gpu_fence_handle zero_fence = {0u, 0u, 0u};
-    uint64_t fence_id = 0u;
 
     assert(dak_capability_ledger_init(&ledger, 1u, authority, NULL) ==
            DAK_CAPABILITY_OK);
