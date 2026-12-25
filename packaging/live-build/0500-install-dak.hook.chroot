@@ -14,7 +14,7 @@ if [ ! -d "$SOURCE/dak" ] || [ ! -d "$SOURCE/mora" ]; then
 fi
 
 cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-cmake --build "$BUILD" --parallel
+cmake --build "$BUILD" --parallel 2
 cmake --install "$BUILD"
 
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
