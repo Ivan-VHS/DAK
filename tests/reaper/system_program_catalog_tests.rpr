@@ -12,9 +12,11 @@ assert(programs["category_count"]("diagnostics") == 33, "diagnostics applet coun
 assert(programs["category_count"]("boot") == 22, "boot applet count")
 
 make rm_program := programs["find"]("rm")
+make chown_program := programs["find"]("chown")
+assert(kind(chown_program) == "list" and chown_program[5] == true, "chown must remain privileged")
 assert(kind(rm_program) == "list", "rm must be registered")
 assert(rm_program[3] == "fs.write", "rm requires filesystem write capability")
-assert(rm_program[5] == true, "rm must be privileged")
+assert(rm_program[5] == false, "rm follows normal file permissions, not a root-only gate")
 
 make native_true := programs["run"]("true", [], ["system.execute"], "running")
 assert(native_true == ["complete", 0, []], "true is a Reaper-native builtin")
