@@ -1,62 +1,71 @@
-# Duck system programs — 563 Reaper applets
+# Duck system programs — 563 Reaper applets and host handlers
 
-## Package contents
+## Installed command surface
 
-This package registers **563 unique system command entry points across 24 categories** in a single Reaper multi-call userland module.
+Duck exposes 563 unique command names across 24 categories. The Reaper catalogue remains the control-plane registry; the Python host broker provides the effectful execution plane.
 
 - Reaper source: `DAK/userland/system_programs.rpr`
-- Versioned catalogue: `catalogs/system-programs.v1.json`
-- JSON Schema: `schemas/system-programs.v1.schema.json`
-- Installed image manifest: `rootfs/usr/share/duck/system-programs.v1.json`
-- Reaper contract tests: `tests/reaper/system_program_catalog_tests.rpr`
+- Source catalogue: `catalogs/system-programs.v1.json`
+- Installed manifest: `/usr/share/duck/system-programs.v1.json`
+- Default policy: `/etc/dak/system-programs-policy.json`
+- Host broker: `dak/system_programs/broker.py`
+- CLI entry point: `duck-system`
+- Runtime applet links: `/usr/local/bin/<applet>`
 
-The module exposes catalogue enumeration, lookup by command name, category filtering, descriptor validation, bounded argument-vector validation, capability checks and a single `run(name, argv, grants, caller_state)` dispatcher.
+## Execution model
 
-## Category allocation
+Each catalogue name enters the same validated dispatch path. The broker resolves it to one of three backends:
 
-| Category | Applets |
-| --- | ---: |
-| shell | 23 |
-| text | 28 |
-| filesystem | 40 |
-| identity | 25 |
-| process | 25 |
-| memory | 20 |
-| devices | 28 |
-| storage | 25 |
-| network | 40 |
-| diagnostics | 33 |
-| packages | 24 |
-| services | 25 |
-| backup | 18 |
-| archive | 20 |
-| security | 24 |
-| sessions | 20 |
-| time | 18 |
-| locale | 16 |
-| devtools | 20 |
-| containers | 20 |
-| virtualization | 16 |
-| telemetry | 20 |
-| power | 13 |
-| boot | 22 |
-| **Total** | **563** |
+1. **Native Reaper applets:** `true`, `false`, `help`, and `version`.
+2. **Host utility/service providers:** installed Linux executables such as coreutils, procps, iproute2, systemd, apt/dpkg, storage, network, diagnostics, container and virtualization tools. A small explicit adapter table translates Duck aliases such as `svc-start`, `pkg-add`, `ip-neigh`, and `ping6` to the corresponding native tool and fixed subcommand.
+3. **Small in-process host adapters:** `meminfo`, `memory-pressure`, `healthctl`, `statusctl`, `reportctl`, `sysinfo-snapshot`, and safe archive-based `backup`/`snapshot`/ `checkpoint`.
 
-## Execution boundary
+Commands are started with a validated argument vector and `shell=False`; no shell interpolation occurs. Child processes run with the invoking user's UID and a reduced environment. Command count, argument count, argument size, and execution time are bounded. If an external provider is not installed, the broker returns exit status 127 with a provider-unavailable diagnostic rather than claiming the operation succeeded.
 
-Four commands are implemented directly in Reaper: `true`, `false`, `help` and `version`.
+## Privilege policy
 
-The other entries are registered brokered applets. Once their capability and caller-state checks pass, Reaper returns a structured request containing the command name, exact argument vector and required capability. It does not run a host shell or imply that a backend exists. Privileged entries are marked in the catalogue and return `service-approval-required`; they need separately reviewed trusted services.
+The image installs a default-deny policy at `/etc/dak/system-programs-policy.json`. Ordinary commands use the invoking user's Linux permissions. System-level operations (for example package mutation, account administration, mounting, device configuration, boot changes and power control) are additionally gated by all of the following:
 
-A catalogue entry is not evidence of a finished kernel syscall, driver or native executable. This implementation deliberately keeps that distinction explicit.
+- the catalogue marks the applet as privileged;
+- the caller is root;
+- `allow_privileged` is explicitly enabled by an administrator;
+- the command name is in `privileged_commands`;
+- its capability is in `allowed_capabilities`.
 
-## Checks
+The shipped image leaves `allow_privileged=false` and `privileged_commands=[]`. This is intentional: the broker is not a setuid helper and does not silently elevate an ordinary session.
+
+## Usage
+
+```sh
+duck-system --list
+duck-system info ls
+duck-system ls -la
+duck-system healthctl
+duck-system meminfo
+duck-system snapshot /home/user/Documents /home/user/Documents.tar.gz
+
+# Direct multicall links are also installed:
+ls -la
+ps -ef
+ip-neigh show
+svc-status NetworkManager
+```
+
+Some names are shell builtins or shell control words (`alias`, `jobs`, `exec`, `bg`, `fg`, `disown`, `logout`). The broker identifies these as shell-context operations rather than pretending they can manipulate another process's shell job table.
+
+## Live image integration
+
+`tools/build-live-image.sh` now uses the repository's existing DAK package list and chroot hook. The hook installs the Python project, catalogue, Reaper source, default policy and 563 multicall links into the live root filesystem. The package list provides common Linux command providers; optional specialist tools not present in the selected distribution remain explicitly unavailable until their provider package is added.
+
+## Verification
 
 ```sh
 python tools/validate_system_program_catalog.py
+python -m compileall -q dak/system_programs
+python -m unittest discover -s tests -p "test_system_program_broker.py" -v
 PYTHONPATH=projects/reaper python -m reaper --check DAK/userland/system_programs.rpr
 PYTHONPATH=projects/reaper python -m reaper tests/reaper/system_program_catalog_tests.rpr
 PYTHONPATH=projects/reaper python -m reaper --engine vm tests/reaper/system_program_catalog_tests.rpr
+sh -n tools/build-live-image.sh
+sh -n packaging/live-build/0500-install-dak.hook.chroot
 ```
-
-The validator checks the exact count, unique IDs and command names, category totals, JSON Schema, Reaper-source parity and the rootfs manifest copy.
