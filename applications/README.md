@@ -133,3 +133,8 @@ The authoritative registry is [`catalogs/duck-applications.v1.json`](../catalogs
 The 15 historical system-utility IDs resolve as aliases to the 15 `dak.*` core applications; they are not another 15 programs. Preinstalled, Mora, base-suite and runtime lists are checked as projections of the canonical catalogue. A panel or policy contract is not considered a completed native app. The release state remains `specified`, `partial-browser-prototype` or `partial-user-space` until its native provider, package and end-to-end target evidence exist.
 
 The cross-app workflow registry has ten consent-gated workflows, including the EXEdotEXE-to-Beelzebub scan request. Every workflow is a metadata hand-off; it does not itself transfer a file or execute a privileged action.
+
+
+## Release matrix
+
+The canonical 50-app registry and per-product native acceptance gates are documented in [Duck Application Release Matrix v1](../docs/DUCK_APPLICATION_RELEASE_MATRIX_V1.md). Catalogue presence, a browser panel and a Reaper policy contract are separate from a verified native package.
