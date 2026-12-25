@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duck-application-catalog.v1.schema.json",
+  "title": "Duck unified application catalogue v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "operating_system",
+    "desktop",
+    "total_applications",
+    "identity_policy",
+    "views",
+    "aliases",
+    "system_utility_aliases",
+    "workflows",
+    "applications"
+  ],
+  "properties": {
+    "schema": {
+      "const": "duck.application-catalog.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "operating_system": {
+      "const": "Duck"
+    },
+    "desktop": {
+      "const": "Mora"
+    },
+    "total_applications": {
+      "const": 50
+    },
+    "identity_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "views": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "mora",
+        "dak_base",
+        "preinstalled",
+        "system_utility_targets"
+      ],
+      "properties": {
+        "runtime": {
+          "$ref": "#/$defs/view"
+        },
+        "mora": {
+          "$ref": "#/$defs/view"
+        },
+        "dak_base": {
+          "$ref": "#/$defs/view"
+        },
+        "preinstalled": {
+          "$ref": "#/$defs/view"
+        },
+        "system_utility_targets": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alias",
+          "target",
+          "source"
+        ],
+        "properties": {
+          "alias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "system_utility_aliases": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alias",
+          "target",
+          "source"
+        ],
+        "properties": {
+          "alias": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "workflows": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source",
+          "target",
+          "trigger",
+          "action",
+          "max_payload_bytes",
+          "user_consent_required",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trigger": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "max_payload_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "user_consent_required": {
+            "const": true
+          },
+          "status": {
+            "enum": [
+              "specified",
+              "partial",
+              "implemented",
+              "verified"
+            ]
+          }
+        }
+      }
+    },
+    "applications": {
+      "type": "array",
+      "minItems": 50,
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/application"
+      }
+    }
+  },
+  "$defs": {
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "ids"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "version",
+        "api_version",
+        "source_language",
+        "domain",
+        "category",
+        "entrypoint",
+        "capabilities",
+        "operations",
+        "data_scope",
+        "network_policy",
+        "sandbox_profile",
+        "resource_budget",
+        "required_services",
+        "surfaces",
+        "distribution",
+        "release_state",
+        "implementation_summary",
+        "legacy_names",
+        "evidence",
+        "release_blockers"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?:dak\\.)?[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "api_version": {
+          "const": "duck.app.v1"
+        },
+        "source_language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entrypoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "data_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "network_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "default",
+            "requires_user_opt_in",
+            "no_ambient_network"
+          ],
+          "properties": {
+            "default": {
+              "enum": [
+                "deny",
+                "opt-in",
+                "loopback-only",
+                "local-only"
+              ]
+            },
+            "requires_user_opt_in": {
+              "type": "boolean"
+            },
+            "no_ambient_network": {
+              "const": true
+            }
+          }
+        },
+        "sandbox_profile": {
+          "type": "string",
+          "pattern": "^duck\\.app\\.[a-z0-9-]+\\.v1$"
+        },
+        "resource_budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "memory_limit_bytes",
+            "cpu_budget_percent",
+            "max_queue_depth",
+            "max_request_bytes",
+            "enforcement"
+          ],
+          "properties": {
+            "memory_limit_bytes": {
+              "type": "integer",
+              "minimum": 16777216
+            },
+            "cpu_budget_percent": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "max_queue_depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "max_request_bytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 16777216
+            },
+            "enforcement": {
+              "const": "provider-revalidated-not-kernel-enforced"
+            }
+          }
+        },
+        "required_services": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "surfaces": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "distribution": {
+          "enum": [
+            "preinstalled",
+            "base-suite",
+            "mora-extension",
+            "optional"
+          ]
+        },
+        "release_state": {
+          "enum": [
+            "specified",
+            "partial-browser-prototype",
+            "partial-user-space"
+          ]
+        },
+        "implementation_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legacy_names": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "release_blockers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
