@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Ivan-VHS/Pytyliki
-          ref: feat/duck-system-suite-563-20261225
+          ref: 7b799b10d5e5728aafd741cd6905df0ea06cfc82
           path: Pytyliki
       - name: Check out the pinned Reaper runtime
         if: inputs.include_reaper
