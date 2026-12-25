@@ -45,7 +45,8 @@
     "object_smoke": "duck-dabi64-identity-object",
     "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract",
     "status": "pending_pull_request_ci",
-    "verification_scope": "Core v1 parse/type/effect check plus pure i64 identity-function lowering to a DABI64-marked ELF64 ET_REL object"
+    "verification_scope": "Core v1 parse/type/effect check plus pure i64 identity-function lowering to a DABI64-marked ELF64 ET_REL object",
+    "elf_loader_test": "dak-duckboot-elf64-dabi64-note-admission"
   },
   "execution_state": {
     "object_generated_by_test": false,
@@ -53,7 +54,8 @@
     "loaded_by_duck": false,
     "executed_by_duck": false,
     "dabi64_adapter": "narrow identity-function ELF64 ET_REL codegen exists; a static linker and DAK loader integration are still missing",
-    "standalone_programs_delivered": 0
+    "standalone_programs_delivered": 0,
+    "dabi64_loader": "Duck user-process loader now requires the DABI64 v1 PT_NOTE on ET_EXEC; no linker or runnable ET_EXEC output exists yet"
   },
   "effect_boundary": {
     "memory_views": "caller_owned_and_bounded; no implicit allocation or device mapping",
@@ -64,14 +66,13 @@
     "privileged_effects": "none"
   },
   "required_follow_up": [
-    "green Pytyliki C11 CI and DABI64 codegen tests",
-    "green DAK DABI64 layout-parity test",
-    "typed IR and code generation for constants, arithmetic and local values",
-    "branch fixups, function calls and relocation support",
-    "DABI64 static linker and linked ET_EXEC production",
-    "loader-side OSABI and .note.duckos.abi validation",
-    "kernel-enforced process launch and capability validation",
-    "QEMU boot and target-specific end-to-end execution evidence"
+    "green Pytyliki C11 and DABI64 codegen CI",
+    "green DAK DABI64 layout and strict PT_NOTE loader tests",
+    "implement the DABI64 static linker and produce ET_EXEC with PT_LOAD plus PT_NOTE",
+    "add a user-space DABI64 startup/call-frame wrapper for compiled function entry points",
+    "kernel-side process/permission/capability and syscall integration tests",
+    "QEMU boot and actual generated-program smoke execution",
+    "package signing, dependency metadata, rollback and atomic rootfs publication"
   ],
   "security_note": "This file is an integration contract, not an install manifest or a capability grant. The existing read-only Pytyliki platform grant remains unchanged.",
   "code_generation": {
@@ -109,6 +110,19 @@
       "duck_dabi64_validate_call",
       "duck_dabi64_validate_i64_arguments"
     ],
-    "cross_repository_layout_test": "tests/test_pytyliki_dabi64_contract.c"
+    "cross_repository_layout_test": "tests/test_pytyliki_dabi64_contract.c",
+    "loader_admission": {
+      "function": "duckboot_elf64_inspect_dabi64",
+      "requires_ei_osabi": "0xD5",
+      "requires_program_header": "PT_NOTE",
+      "note_name": "DUCKOS",
+      "note_type": "0x44414249",
+      "descriptor": {
+        "major": 1,
+        "minor": 0,
+        "arch": "x86_64",
+        "features": 0
+      }
+    }
   }
 }
