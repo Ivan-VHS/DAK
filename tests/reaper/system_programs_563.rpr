@@ -1,0 +1,10 @@
+# Reaper contract checks for Duck's 563-program catalogue.
+import "system/programs/reaper/system_programs_563.rpr" as system_programs
+
+emit system_programs["system_program_count"]()
+emit system_programs["system_program_catalog_valid"]()
+emit system_programs["system_program_domain_count"]("boot")
+emit system_programs["system_program_find"]("DKSYS-0001")
+emit system_programs["system_program_find"]("DKSYS-0563")
+emit system_programs["system_program_request_admit"]("DKSYS-0001", ["system.boot.read"], 1, 1, 0)
+emit system_programs["system_program_request_admit"]("DKSYS-0001", [], 2, 2, 0)
