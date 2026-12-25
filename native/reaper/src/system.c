@@ -111,10 +111,14 @@ DakSystemStatus dak_system_host_validate(
                   "host ABI version or structure size is unsupported");
         return DAK_SYSTEM_UNSUPPORTED_ABI;
     }
-    if (host->dispatch == NULL ||
-        (host->granted_capabilities & ~DAK_SYSTEM_CAP_KNOWN_MASK) != 0U) {
+    if (host->dispatch == NULL) {
+        set_error(error, DAK_SYSTEM_ADAPTER_UNAVAILABLE, DAK_SYSTEM_OP_INVALID,
+                  "no trusted native host adapter is attached");
+        return DAK_SYSTEM_ADAPTER_UNAVAILABLE;
+    }
+    if ((host->granted_capabilities & ~DAK_SYSTEM_CAP_KNOWN_MASK) != 0U) {
         set_error(error, DAK_SYSTEM_INVALID_ARGUMENT, DAK_SYSTEM_OP_INVALID,
-                  "host dispatch or capability mask is invalid");
+                  "host capability mask contains unknown bits");
         return DAK_SYSTEM_INVALID_ARGUMENT;
     }
     set_error(error, DAK_SYSTEM_OK, DAK_SYSTEM_OP_INVALID, "ok");
@@ -202,6 +206,8 @@ const char *dak_system_status_name(DakSystemStatus status) {
         case DAK_SYSTEM_IO_LIMIT: return "io-limit";
         case DAK_SYSTEM_HOST_FAILURE: return "host-failure";
         case DAK_SYSTEM_HOST_CONTRACT_VIOLATION: return "host-contract-violation";
+        case DAK_SYSTEM_DOMAIN_MISMATCH: return "domain-mismatch";
+        case DAK_SYSTEM_ADAPTER_UNAVAILABLE: return "adapter-unavailable";
     }
     return "unknown-status";
 }
