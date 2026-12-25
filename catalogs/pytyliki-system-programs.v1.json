@@ -1,0 +1,3411 @@
+{
+  "schema": "duckos.pytyliki-system-program-index.v1",
+  "version": 1,
+  "operating_system": "Duck",
+  "canonical_source": {
+    "repository": "Ivan-VHS/Pytyliki",
+    "ref": "main",
+    "path": "integrations/duck/system-programs.v1.json",
+    "schema": "pytyliki.duck-system-programs.v1",
+    "synchronization": "generated_id_projection"
+  },
+  "language": "Pytyliki",
+  "target": {
+    "architecture": "x86_64",
+    "abi": "DABI64",
+    "abi_status": "not_qualified"
+  },
+  "catalogue": {
+    "expected_program_count": 563,
+    "registered_program_count": 563,
+    "maturity": "catalogue_only",
+    "install_path": "/usr/share/duck/catalogues/pytyliki-system-programs.v1.json"
+  },
+  "execution": {
+    "default_policy": "deny",
+    "executables_installed": false,
+    "native_processes_connected": false,
+    "source_execution_enabled": false,
+    "host_adapters_connected": false
+  },
+  "programs": [
+    {
+      "id": "duck.sys.boot-stage-timer",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-arg-lint",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-profile-check",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-image-verify",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-order-audit",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.initramfs-inspect",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.initramfs-build",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-entry-manager",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-fallback-select",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-health-check",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-log-view",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-recovery-shell",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-repair-plan",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-slot-status",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-slot-rollback",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-watchdog-ping",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.early-userspace-runner",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.init-sequence-audit",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.kernel-module-map",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.module-dependency-graph",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-startup-graph",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.startup-failure-report",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.recovery-checkpoint",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.recovery-plan-verify",
+      "category": "boot-recovery",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-env-dump",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-maps-view",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-tree",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-watch",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-signal",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-priority",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-affinity",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-limits",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-cgroup",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-open-files",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-socket-list",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-thread-list",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-wait-graph",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-zombie-scan",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.proc-crash-report",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pidfile-check",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.zombie-reaper-init",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.job-queue-mem",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.worker-pool-rx",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.worker-queue-inspect",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.job-deadline-audit",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.job-cancel-plan",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.job-retry-plan",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.process-snapshot",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.process-restore-plan",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.core-dump-triage",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.core-dump-clean",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.signal-tracer",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.strace-lite",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.syscall-summary",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.task-runtime-stat",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.process-health-watch",
+      "category": "process-job-control",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.mmap-bench",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-map-view",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-region-audit",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-usage-snapshot",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-pressure",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-fragmentation",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-leak-canary",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.mem-leak-hunt",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memfd-inspect",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pagecache-dropper",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pagecache-stat",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.page-size-probe",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.madvise-bench",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.slab-top",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.slab-audit",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.heap-profile",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.arena-inspect",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.allocation-trace",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.oom-score-map",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.swap-pressure",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.swap-map-view",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hugepage-audit",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.numa-topology",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.numa-affinity",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.page-fault-stat",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.virtual-memory-check",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.physical-memory-scan",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-quota-check",
+      "category": "memory-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.disk-hotspots",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.disk-usage-tree",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.disk-io-latency",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.disk-health-summary",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fs-dedup-scan",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fsck-report",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.inode-watch",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.dir-size-cache",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.dir-tree-diff",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.zero-byte-hunt",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sparse-hole-map",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-age-hist",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-magic-db",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-lock-tree",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-lock-audit",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.symlink-loop-find",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.xattr-sync",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.acl-lint",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.chmod-batch",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.chown-dry-run",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.umask-check",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.mount-audit",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.mount-table-view",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.unmount-safety-check",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.quota-check",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fs-journal-inspect",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fs-journal-replay-plan",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.atomic-write",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.atomic-rename",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.block-device-map",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.block-trace-parse",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.btrfs-snapshot-diff",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.zfs-arc-stats",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ext4-frag-check",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.nvme-smart-watch",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.trim-advisor",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.io-scheduler-view",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-integrity-scan",
+      "category": "storage-filesystem",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-index",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-search",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-show",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-install-plan",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-remove-plan",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-upgrade-plan",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-rollback-plan",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-dependency-tree",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-conflict-check",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-integrity-verify",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-signature-inspect",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-cache-clean",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-cache-audit",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-repo-status",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-repo-add-plan",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-manifest-validate",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-file-list",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-orphan-scan",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-lock-audit",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-delta-apply-plan",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-snapshot",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pkg-release-channel",
+      "category": "package-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.capability-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.seccomp-gen",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sandbox-profile-check",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sandbox-policy-lint",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.privilege-boundary-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.setuid-scan",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-permission-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.secret-permission-check",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.credential-store-check",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.trust-store-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.signature-verify",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.checksum-verify",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.code-signing-inspect",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.key-rotation-plan",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.key-usage-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.audit-log-verify",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.audit-log-export",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.integrity-baseline",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.tamper-evidence-check",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.policy-diff",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.security-posture",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.attack-surface-map",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.syscall-allowlist-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.network-policy-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.firewall-rule-check",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.firewall-dryrun",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cert-expiry-watch",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.tls-config-audit",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.entropy-gauge",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.rng-health-check",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.auth-session-list",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.access-control-report",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.quarantine-manager",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.threat-scan-index",
+      "category": "security-identity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.netns-sandbox",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-iface-list",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-route-view",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-route-check",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-neighbor-cache",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-arp-watch",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-dns-diagnose",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-dns-cache",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-resolver-check",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-socket-list",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-listener-audit",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-conntrack-view",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-bandwidth-sample",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-latency-probe",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-loss-probe",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-mtu-check",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-path-mtu",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-tcp-summary",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-udp-summary",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-tls-inspect",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-proxy-check",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-capture-metadata",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-packet-stat",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-queue-monitor",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-qdisc-view",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-vpn-status",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-tunnel-inspect",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-firewall-audit",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-port-scan-local",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-interface-reset-plan",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-dhcp-status",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.net-link-watch",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.unix-sock-proxy",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.unix-sock-inspect",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.socket-fd-peek",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fd-pass-demo",
+      "category": "networking",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pci-bar-info",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pci-tree-dump",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pci-capability-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.usb-tree-dump",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.usb-device-info",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.udev-hook-sim",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.device-firmware-info",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.device-tree-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.device-id-inspect",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.device-driver-map",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.driver-dependency-graph",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.driver-signature-check",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.driver-state-report",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.irq-map-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.irq-load-audit",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.irq-balance-check",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.dma-ring-inspect",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.dma-buffer-audit",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.io-port-range-check",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.mmio-region-audit",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-affinity-pin",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-topology-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-feature-probe",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-microcode-status",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.clock-jitter",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.thermal-log",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.thermal-zone-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.thermal-pressure",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.power-domain-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.power-budget-check",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.battery-health-summary",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fan-profile-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.gpu-capability-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.npu-device-view",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pci-link-status",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hardware-watchdog-status",
+      "category": "hardware-device",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sysmon-pulse",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-watch",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-state-dump",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.health-check-runner",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.diagnostics-bundle",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.diagnostics-redactor",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.event-journal-view",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.event-journal-query",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ringbuf-logger",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.kernel-log-follow",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.kernel-log-snapshot",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.boot-metric-snapshot",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.trace-session",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.trace-event-filter",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.trace-buffer-check",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.perf-counter-view",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.perf-sample-summary",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.clock-source-check",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.clock-drift-check",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.latency-histogram",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.scheduler-latency",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.io-latency-report",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fd-watch",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fd-leak-hunt",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.resource-pressure-map",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.watchdog-ping",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.watchdog-history",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-info-snapshot",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-capability-map",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.crash-signature-group",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.panic-record-inspect",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.test-result-archive",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.health-contract-check",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-dependency-audit",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.telemetry-schema-check",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.telemetry-export-preview",
+      "category": "system-diagnostics",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.config-validate",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.config-merge-preview",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.config-diff",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.config-schema-check",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.config-migrate-plan",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.config-lock",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.env-snapshot",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.env-diff",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.env-subst-strict",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.env-path-audit",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.locale-sanity",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.timezone-drift",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.timezone-config-check",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hostname-check",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hosts-file-audit",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.resolv-conf-check",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sysctl-audit",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sysctl-plan",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.kernel-parameter-view",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.kernel-commandline-audit",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.shell-profile-audit",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.terminal-profile",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.console-font-list",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.keymap-view",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.process-umask-report",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-env-check",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-path-audit",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.variable-expansion-check",
+      "category": "configuration-environment",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.user-list",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.user-lookup",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.group-list",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.group-membership-audit",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.session-list",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.session-who",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.login-history",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.login-policy-check",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.session-lock",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.session-resume-plan",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.seat-list",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.seat-device-map",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.user-runtime-dir-check",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.home-permission-audit",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.tmp-session-clean",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.user-service-list",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.user-service-status",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.autostart-audit",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.notification-queue",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.session-env-dump",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.session-timeout-check",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.logout-cleanup-plan",
+      "category": "user-session",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.display-topology",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.display-mode-list",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.display-mode-validate",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.compositor-state",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.window-tree-dump",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.window-focus-inspect",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.window-policy-check",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.input-device-list",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.input-event-inspect",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.keyboard-layout-check",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.keymap-compile",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pointer-device-test",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.touch-calibration-check",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.gesture-map-validate",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.clipboard-policy-check",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.clipboard-history-audit",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.font-cache-inspect",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.font-index-build",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.icon-cache-check",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.theme-validate",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.desktop-session-report",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.screen-capture-policy",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.screen-res-info",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.accessibility-audit",
+      "category": "desktop-input",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.text-encoding-detect",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.text-encoding-convert",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.line-ending-norm",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.bom-stripper",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.text-diff",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.structured-diff",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.json-validate",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.yaml-validate",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.toml-validate",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.xml-validate",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.csv-validate",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.yaml-lint",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.json-format",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.config-redact",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.log-scrub",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.log-merge",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.log-rotate-check",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.line-count",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.word-count",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.checksum-file",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hash-file",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-compare",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.binary-compare",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hexdump-view",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hex-diff",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-tail-follow",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.tail-follow-rot",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pipe-tee-split",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.text-search-index",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.text-replace-plan",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-manifest-view",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.metadata-extract",
+      "category": "text-data",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.backup-create-plan",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.backup-verify",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.backup-restore-plan",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.backup-catalog",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.backup-retention-audit",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.backup-schedule-check",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.snapshot-create-plan",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.snapshot-verify",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.snapshot-restore-plan",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.rollback-point-list",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.rollback-verify",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.recovery-image-check",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.recovery-media-verify",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.rescue-volume-mount-plan",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.data-integrity-scan",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.block-checksum-audit",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.merkle-tree-verify",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.journal-consistency-check",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.replica-lag-check",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.restore-drill-run",
+      "category": "backup-integrity",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.build-plan-inspect",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.build-cache-audit",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.build-repro-check",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.build-artifact-hash",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.compiler-version-report",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.linker-map-view",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.elf-section-map",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.elf-header-peek",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.pe-header-peek",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.elf-relocation-audit",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.elf-symbol-index",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.symbol-lookup",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.binary-dependency-scan",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.abi-compare",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.abi-layout-report",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.api-compat-check",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.module-dep-graph",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.source-map-inspect",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.debug-symbol-check",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.debug-info-index",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.crash-symbolicate",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.coverage-summary",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fuzz-corpus-index",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fuzz-case-replay",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.test-discovery",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.test-runner",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.test-report-merge",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.benchmark-runner",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.benchmark-regression",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.symbol-cache-clean",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.package-build-stamp",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.release-manifest-verify",
+      "category": "developer-build",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-load-watch",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-frequency-report",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-scaling-policy-view",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-thermal-headroom",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.gpu-load-watch",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.gpu-power-summary",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.memory-pressure-watch",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.io-pressure-watch",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.power-profile-view",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.power-policy-check",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.battery-status",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.battery-charge-policy",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.thermal-budget-check",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fan-speed-read",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.fan-curve-preview",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sleep-state-report",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.suspend-readiness",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.hibernate-check",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.wake-source-list",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.energy-consumption-estimate",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.energy-budget-watch",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.resource-fair-share",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.resource-quota-check",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.job-priority-audit",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.background-throttle-policy",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.idle-cpu-summary",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cpu-usage-sample",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.network-power-profile",
+      "category": "resource-power",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-inventory",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-config-validate",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-resource-check",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-image-inspect",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-snapshot-plan",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-snapshot-verify",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-console-log",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-device-assignment-plan",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.vm-network-isolation-check",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.container-list",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.container-inspect",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.container-resource-view",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.container-image-verify",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.namespace-audit",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cgroup-view",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.cgroup-runner",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.chroot-builder",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.overlayfs-check",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.mount-namespace-view",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.namespace-capability-check",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.sandbox-run-plan",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.isolation-smoke-test",
+      "category": "virtualization-isolation",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-manager",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-enable-plan",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-disable-plan",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-restart-plan",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-dependency-graph",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-readiness-check",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-heartbeat-watch",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-restart-budget",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-log-view",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-resource-limit-audit",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ipc-endpoint-list",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ipc-schema-check",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ipc-message-inspect",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ipc-queue-depth",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ipc-backpressure-test",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ipc-deadletter-view",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.ipc-idempotency-check",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.event-bus-inspect",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.event-subscription-list",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.event-delivery-audit",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.shared-memory-map",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.shared-memory-leak-check",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.semaphore-audit",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.rwlock-contend",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.spinlock-sim",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.barrier-sync",
+      "category": "service-ipc",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-list",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-extract-plan",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-create-plan",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-integrity-check",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.tar-peek",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.zip-crc-verify",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.zstd-bench",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.chunk-split",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.chunk-join",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.delta-patch",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-compress",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-decompress",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.compression-ratio-report",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-path-audit",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-size-summary",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-index-build",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.package-unpack-check",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.backup-pack-verify",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.file-dedup-index",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.archive-repair-plan",
+      "category": "archive-compression",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-update-check",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-update-stage-plan",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-update-verify",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-update-commit-plan",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-update-rollback",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-release-info",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-version-report",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-compat-matrix",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-feature-audit",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-capability-report",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-integrity-audit",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-resource-summary",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-maintenance-window",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.system-cleanup-plan",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.temp-file-audit",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.tmp-reaper",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.orphan-file-clean-plan",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.stale-lock-clean-plan",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.stale-socket-clean-plan",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.service-config-reload-plan",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.poweroff-readiness",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.reboot-readiness",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    },
+    {
+      "id": "duck.sys.shutdown-order-audit",
+      "category": "system-management",
+      "registration_state": "catalogued",
+      "execution_state": "disabled"
+    }
+  ]
+}
