@@ -52,6 +52,12 @@ typedef struct duckboot_elf_image {
     uint64_t physical_base;
     uint64_t physical_end;
     size_t segment_count;
+    uint8_t osabi;
+    uint8_t reserved0[3];
+    uint32_t abi_major;
+    uint32_t abi_minor;
+    uint32_t abi_arch;
+    uint32_t abi_features;
     duckboot_elf_segment segments[DUCKBOOT_ELF64_MAX_SEGMENTS];
 } duckboot_elf_image;
 
