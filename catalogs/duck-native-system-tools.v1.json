@@ -1,0 +1,1167 @@
+{
+  "schema": "duckos.system-toolkit.v1",
+  "version": "1.0.0",
+  "operating_system": "Duck",
+  "desktop": "Mora",
+  "title": "Duck Native System Toolkit — 45 Pytyliki Core v1 entrypoints",
+  "maturity_status": "source_contract_only",
+  "distribution_intent": "future-preinstalled",
+  "source": {
+    "repository": "Ivan-VHS/Pytyliki",
+    "branch": "feature/duck-syskit-45",
+    "language": "Pytyliki Core v1",
+    "modules": [
+      {
+        "path": "examples/function-first/duck_syskit/system_observability.ptl",
+        "function_count": 15
+      },
+      {
+        "path": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+        "function_count": 15
+      },
+      {
+        "path": "examples/function-first/duck_syskit/system_events_security.ptl",
+        "function_count": 15
+      }
+    ]
+  },
+  "target": {
+    "architecture": "x86_64",
+    "abi": "DABI64",
+    "freestanding_kernel": false,
+    "userland_native_target": "not_connected"
+  },
+  "integration": {
+    "repository": "Ivan-VHS/DAK",
+    "state": "catalogue_and_contract_only",
+    "installed_in_running_os": false,
+    "native_package": false,
+    "native_process_launch": false,
+    "mora_panel": "not_connected",
+    "provider_runtime": "not_implemented",
+    "machine_code_generation": "not_implemented"
+  },
+  "provider_contract": {
+    "capability_type": "system_capability",
+    "capability_is_opaque": true,
+    "source_declaration_grants_authority": false,
+    "operation_must_be_validated_by_provider": true,
+    "request_type": "bytes",
+    "output_type": "mut_bytes",
+    "return_type": "result_usize",
+    "max_source_module_functions": 16,
+    "unknown_operation": "deny"
+  },
+  "security_policy": {
+    "default_mode": "inspect",
+    "ambient_authority": false,
+    "shell_interpretation": false,
+    "arbitrary_subprocess_launch": false,
+    "signal_injection": false,
+    "filesystem_delete": false,
+    "filesystem_write": false,
+    "page_cache_eviction": false,
+    "process_affinity_mutation": false,
+    "binary_patch_write": false,
+    "driver_load_or_unload": false,
+    "mmio": false,
+    "dma": false,
+    "firmware_write": false,
+    "device_mutation": false,
+    "privilege_escalation": false,
+    "bounded_input": true,
+    "bounded_output": true,
+    "user_selected_targets_only": true
+  },
+  "verification": {
+    "total_tools": 45,
+    "functions_per_source_module": 15,
+    "source_frontend": "parser_type_effect_check_only",
+    "tests": "unit regression tests plus per-module source-check CTest",
+    "verified_native_execution": false,
+    "verified_DABI64_integration": false,
+    "verified_QEMU_boot": false
+  },
+  "tools": [
+    {
+      "id": "sysmon-pulse",
+      "name": "System monitor pulse",
+      "summary": "Read-only kernel and host health snapshot.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "sysmonPulse",
+      "provider_intrinsic": "system.kernel_inspect",
+      "declared_effect": "kernel_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "fd-watch",
+      "name": "File descriptor watch",
+      "summary": "Inspect descriptor ownership, type and lifecycle.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "fdWatch",
+      "provider_intrinsic": "system.process_inspect",
+      "declared_effect": "process_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "mmap-bench",
+      "name": "Memory-map benchmark",
+      "summary": "Run a caller-bounded memory mapping measurement.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "mmapBench",
+      "provider_intrinsic": "system.measure",
+      "declared_effect": "local_measure",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "bounded_measurement_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "dir-tree-diff",
+      "name": "Directory tree diff",
+      "summary": "Compare two directory trees without modifying either.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "dirTreeDiff",
+      "provider_intrinsic": "system.filesystem_inspect",
+      "declared_effect": "filesystem_read",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "inotify-exec",
+      "name": "Filesystem event observer",
+      "summary": "Observe filesystem events; never execute commands from event payloads.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "inotifyExec",
+      "provider_intrinsic": "system.filesystem_watch",
+      "declared_effect": "filesystem_watch",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "proc-env-dump",
+      "name": "Process environment inspector",
+      "summary": "Inspect a selected process environment with sensitive values redacted by default.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "procEnvDump",
+      "provider_intrinsic": "system.process_inspect",
+      "declared_effect": "process_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "disk-hotspots",
+      "name": "Disk hotspot scanner",
+      "summary": "Find read-only storage usage and I/O hotspots.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "diskHotspots",
+      "provider_intrinsic": "system.filesystem_inspect",
+      "declared_effect": "filesystem_read",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "cgroup-runner",
+      "name": "Control-group inspector",
+      "summary": "Inspect cgroup limits and process membership; no task launch or limit changes.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "cgroupRunner",
+      "provider_intrinsic": "system.kernel_inspect",
+      "declared_effect": "kernel_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "netns-sandbox",
+      "name": "Network namespace inspector",
+      "summary": "Inspect namespace and route configuration; no namespace creation or networking changes.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "netnsSandbox",
+      "provider_intrinsic": "system.network_inspect",
+      "declared_effect": "network_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "lockfile-guard",
+      "name": "Lockfile inspector",
+      "summary": "Inspect lock ownership, age and stale candidates.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "lockfileGuard",
+      "provider_intrinsic": "system.filesystem_inspect",
+      "declared_effect": "filesystem_read",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "signal-tracer",
+      "name": "Signal event tracer",
+      "summary": "Inspect recorded signal delivery; never send or inject signals.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "signalTracer",
+      "provider_intrinsic": "system.process_inspect",
+      "declared_effect": "process_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "fs-dedup-scan",
+      "name": "Filesystem deduplication scanner",
+      "summary": "Find duplicate-content candidates without removing or linking files.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "fsDedupScan",
+      "provider_intrinsic": "system.filesystem_inspect",
+      "declared_effect": "filesystem_read",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "tmp-reaper",
+      "name": "Temporary-file cleanup planner",
+      "summary": "Produce a dry-run cleanup plan; no unlink or deletion operation.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "tmpReaper",
+      "provider_intrinsic": "system.plan",
+      "declared_effect": "system_plan",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "dry_run_plan_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "elf-section-map",
+      "name": "ELF section mapper",
+      "summary": "Inspect ELF sections, flags, alignment and segment relationships.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "elfSectionMap",
+      "provider_intrinsic": "system.binary_inspect",
+      "declared_effect": "binary_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "pe-header-peek",
+      "name": "PE header inspector",
+      "summary": "Inspect PE headers and data-directory bounds.",
+      "category": "observability",
+      "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
+      "source_function": "peHeaderPeek",
+      "provider_intrinsic": "system.binary_inspect",
+      "declared_effect": "binary_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "strace-lite",
+      "name": "System call trace inspector",
+      "summary": "Inspect captured syscall summaries; no ptrace attachment by this contract.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "straceLite",
+      "provider_intrinsic": "system.process_inspect",
+      "declared_effect": "process_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "ringbuf-logger",
+      "name": "Ring-buffer telemetry inspector",
+      "summary": "Read bounded ring-buffer counters and loss statistics.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "ringbufLogger",
+      "provider_intrinsic": "system.measure",
+      "declared_effect": "local_measure",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "bounded_measurement_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "udev-hook-sim",
+      "name": "Device event hook simulator",
+      "summary": "Simulate normalized device-event hooks without loading drivers or changing devices.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "udevHookSim",
+      "provider_intrinsic": "system.simulate",
+      "declared_effect": "system_simulate",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "simulation_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "mount-audit",
+      "name": "Mount audit",
+      "summary": "Inspect mount topology, options and namespace visibility.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "mountAudit",
+      "provider_intrinsic": "system.mount_inspect",
+      "declared_effect": "mount_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "cpu-affinity-pin",
+      "name": "CPU affinity plan",
+      "summary": "Preview a reversible per-process affinity plan; do not apply affinity changes.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "cpuAffinityPin",
+      "provider_intrinsic": "system.plan",
+      "declared_effect": "system_plan",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "dry_run_plan_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "pagecache-dropper",
+      "name": "Page-cache reclamation planner",
+      "summary": "Estimate page-cache reclaim impact in dry-run mode; do not evict pages.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "pagecacheDropper",
+      "provider_intrinsic": "system.plan",
+      "declared_effect": "system_plan",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "dry_run_plan_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "socket-fd-peek",
+      "name": "Socket descriptor inspector",
+      "summary": "Inspect socket metadata, state and process ownership.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "socketFdPeek",
+      "provider_intrinsic": "system.network_inspect",
+      "declared_effect": "network_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "core-dump-triage",
+      "name": "Core-dump triage",
+      "summary": "Inspect core-dump metadata and map references; no process execution.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "coreDumpTriage",
+      "provider_intrinsic": "system.binary_inspect",
+      "declared_effect": "binary_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "cron-dryrun",
+      "name": "Scheduler dry-run",
+      "summary": "Evaluate schedule expressions and missed-run behavior without launching jobs.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "cronDryrun",
+      "provider_intrinsic": "system.scheduler_inspect",
+      "declared_effect": "scheduler_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "service-watch",
+      "name": "Service lifecycle watcher",
+      "summary": "Inspect service process state and restart metadata.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "serviceWatch",
+      "provider_intrinsic": "system.process_inspect",
+      "declared_effect": "process_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "bin-patcher",
+      "name": "Binary patch planner",
+      "summary": "Generate a reviewed patch plan only; no binary writes.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "binPatcher",
+      "provider_intrinsic": "system.plan",
+      "declared_effect": "system_plan",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "dry_run_plan_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "hex-diff",
+      "name": "Hexadecimal file diff",
+      "summary": "Compare bounded byte ranges from selected files.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "hexDiff",
+      "provider_intrinsic": "system.filesystem_inspect",
+      "declared_effect": "filesystem_read",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "file-magic-db",
+      "name": "File signature catalog inspector",
+      "summary": "Identify file signatures from a read-only signature catalogue.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "fileMagicDb",
+      "provider_intrinsic": "system.binary_inspect",
+      "declared_effect": "binary_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "swap-pressure",
+      "name": "Swap pressure inspector",
+      "summary": "Inspect swap usage, pressure and counters.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "swapPressure",
+      "provider_intrinsic": "system.memory_inspect",
+      "declared_effect": "memory_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "io_uring-echo",
+      "name": "io_uring capability inspector",
+      "summary": "Inspect io_uring availability and queue parameters; no kernel setup or submission.",
+      "category": "storage-runtime",
+      "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
+      "source_function": "ioUringEcho",
+      "provider_intrinsic": "system.kernel_inspect",
+      "declared_effect": "kernel_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "epoll-mux",
+      "name": "Epoll event wait adapter",
+      "summary": "Wait on an explicitly supplied event set under bounded timeout and result limits.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "epollMux",
+      "provider_intrinsic": "system.event_wait",
+      "declared_effect": "system_event",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "bounded_event_wait_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "kqueue-watch",
+      "name": "Kqueue event wait adapter",
+      "summary": "Wait on a caller-supplied kqueue set; no implicit registration or process control.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "kqueueWatch",
+      "provider_intrinsic": "system.event_wait",
+      "declared_effect": "system_event",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "bounded_event_wait_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "dev-null-tap",
+      "name": "Null-device stream observer",
+      "summary": "Observe a synthetic or caller-supplied stream; no device-node mutation.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "devNullTap",
+      "provider_intrinsic": "system.event_wait",
+      "declared_effect": "system_event",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "bounded_event_wait_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "sparse-hole-map",
+      "name": "Sparse-file extent mapper",
+      "summary": "Inspect sparse extents and holes without rewriting files.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "sparseHoleMap",
+      "provider_intrinsic": "system.filesystem_inspect",
+      "declared_effect": "filesystem_read",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "xattr-sync",
+      "name": "Extended-attribute sync planner",
+      "summary": "Compare extended attributes and produce a plan only; no attribute writes.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "xattrSync",
+      "provider_intrinsic": "system.plan",
+      "declared_effect": "system_plan",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "dry_run_plan_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "acl-lint",
+      "name": "Access-control-list linter",
+      "summary": "Check ACL structure and least-privilege findings without modifying permissions.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "aclLint",
+      "provider_intrinsic": "system.security_inspect",
+      "declared_effect": "security_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "zombie-reaper-init",
+      "name": "Zombie process cleanup planner",
+      "summary": "Report orphan/zombie process cleanup candidates; never kill or reap arbitrary processes.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "zombieReaperInit",
+      "provider_intrinsic": "system.plan",
+      "declared_effect": "system_plan",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "dry_run_plan_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "oom-score-map",
+      "name": "OOM score inspector",
+      "summary": "Inspect process memory pressure and OOM score metadata.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "oomScoreMap",
+      "provider_intrinsic": "system.memory_inspect",
+      "declared_effect": "memory_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "sysfs-browser",
+      "name": "Sysfs browser",
+      "summary": "Browse a bounded read-only sysfs subset.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "sysfsBrowser",
+      "provider_intrinsic": "system.kernel_inspect",
+      "declared_effect": "kernel_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "boot-stage-timer",
+      "name": "Boot-stage timer",
+      "summary": "Read boot-stage timestamps and monotonic timing deltas.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "bootStageTimer",
+      "provider_intrinsic": "system.clock_read",
+      "declared_effect": "clock_read",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "fd-leak-hunt",
+      "name": "File descriptor leak detector",
+      "summary": "Compare descriptor snapshots and flag likely leaks.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "fdLeakHunt",
+      "provider_intrinsic": "system.process_inspect",
+      "declared_effect": "process_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "mem-leak-canary",
+      "name": "Memory leak canary",
+      "summary": "Measure caller-owned allocation counters and bounded leak indicators.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "memLeakCanary",
+      "provider_intrinsic": "system.measure",
+      "declared_effect": "local_measure",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "bounded_measurement_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "slab-top",
+      "name": "Slab allocator inspector",
+      "summary": "Inspect allocator slab counters without touching allocator state.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "slabTop",
+      "provider_intrinsic": "system.memory_inspect",
+      "declared_effect": "memory_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "irq-balance-check",
+      "name": "Interrupt balance inspector",
+      "summary": "Inspect interrupt distribution and counters without rebalancing IRQs.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "irqBalanceCheck",
+      "provider_intrinsic": "system.kernel_inspect",
+      "declared_effect": "kernel_inspect",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "read_only_inspection",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    },
+    {
+      "id": "clock-jitter",
+      "name": "Clock jitter measurement",
+      "summary": "Run a bounded local clock-jitter measurement.",
+      "category": "events-security",
+      "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
+      "source_function": "clockJitter",
+      "provider_intrinsic": "system.measure",
+      "declared_effect": "local_measure",
+      "input": {
+        "type": "bytes",
+        "max_bytes": 65536
+      },
+      "output": {
+        "type": "mut_bytes",
+        "caller_owned": true
+      },
+      "result_type": "result_usize",
+      "maturity": "source_type_effect_checked",
+      "native_execution": "not_implemented",
+      "mode": "bounded_measurement_contract_only",
+      "destructive_effects": false,
+      "capabilities_are_granted_by_source": false
+    }
+  ]
+}
