@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Duck System Program Catalogue 563",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "version",
+    "project",
+    "repository",
+    "status",
+    "total_programs",
+    "native_execution",
+    "execution_boundary",
+    "categories",
+    "programs"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "schema": {
+      "const": "duck.system-program-catalogue.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "project": {
+      "const": "Duck OS"
+    },
+    "repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "status": {
+      "const": "policy-integrated"
+    },
+    "total_programs": {
+      "const": 563
+    },
+    "native_execution": {
+      "const": false
+    },
+    "execution_boundary": {
+      "type": "string",
+      "minLength": 20
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "program_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "program_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 563,
+      "maxItems": 563,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ordinal",
+          "id",
+          "entrypoint",
+          "category",
+          "title_en",
+          "summary",
+          "operation",
+          "capability",
+          "risk",
+          "max_args",
+          "max_output_bytes",
+          "maturity",
+          "execution"
+        ],
+        "properties": {
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 563
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+          },
+          "entrypoint": {
+            "type": "string",
+            "pattern": "^program_[a-z0-9_]+$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "boot",
+              "process",
+              "memory",
+              "storage",
+              "device",
+              "network",
+              "security",
+              "package",
+              "observability",
+              "power",
+              "session",
+              "desktop",
+              "virtualization",
+              "backup",
+              "developer",
+              "automation",
+              "configuration",
+              "ipc"
+            ]
+          },
+          "title_en": {
+            "type": "string",
+            "minLength": 2
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 40
+          },
+          "operation": {
+            "enum": [
+              "read",
+              "mutate"
+            ]
+          },
+          "capability": {
+            "type": "string",
+            "pattern": "^system\\.[a-z]+\\.(read|manage)$"
+          },
+          "risk": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "max_args": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "max_output_bytes": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 65536
+          },
+          "maturity": {
+            "const": "policy-only"
+          },
+          "execution": {
+            "const": "verified-native-broker-required"
+          }
+        }
+      }
+    }
+  }
+}

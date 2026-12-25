@@ -1,0 +1,35 @@
+name: Duck system programs 563
+on:
+  push:
+    branches: [main]
+    paths:
+      - "DAK/system/programs_563.rpr"
+      - "DAK/system/composition_root.rpr"
+      - "catalogs/system-programs-563.v1.json"
+      - "schemas/system-programs-563.v1.schema.json"
+      - "tools/validate_system_programs_563.py"
+      - ".github/workflows/system-programs-563.yml"
+  pull_request:
+    paths:
+      - "DAK/system/programs_563.rpr"
+      - "DAK/system/composition_root.rpr"
+      - "catalogs/system-programs-563.v1.json"
+      - "schemas/system-programs-563.v1.schema.json"
+      - "tools/validate_system_programs_563.py"
+      - ".github/workflows/system-programs-563.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: Validate 563 Reaper system programs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate catalogue and Reaper entrypoints
+        run: python tools/validate_system_programs_563.py
