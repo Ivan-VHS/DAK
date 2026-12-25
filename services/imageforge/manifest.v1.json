@@ -7,7 +7,7 @@
   "description": "Local AI image generation service backed by the Reaper ImageForge runtime.",
   "process": {
     "command": "reaper-imageforge",
-    "arguments": ["serve", "--host", "127.0.0.1", "--port", "8765"],
+    "arguments": ["--models-dir", "~/.local/share/duck/models/image", "--output-dir", "~/.local/share/duck/images", "serve", "--host", "127.0.0.1", "--port", "8765"],
     "restart": "on-failure"
   },
   "endpoint": {
@@ -20,8 +20,8 @@
   },
   "capabilities": [
     "gpu.inference",
-    "filesystem.read:models/image",
-    "filesystem.write:output/image"
+    "filesystem.read:~/.local/share/duck/models/image",
+    "filesystem.write:~/.local/share/duck/images"
   ],
   "security": {
     "network_scope": "loopback-only",
