@@ -1,0 +1,73 @@
+name: Duck system programs 563
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "DAK/userland/system_programs.rpr"
+      - "DAK/system/composition_root.rpr"
+      - "catalogs/system-programs.v1.json"
+      - "schemas/system-programs.v1.schema.json"
+      - "rootfs/usr/share/duck/system-programs.v1.json"
+      - "tests/reaper/system_program_catalog_tests.rpr"
+      - "tools/validate_system_program_catalog.py"
+      - "docs/DUCK_SYSTEM_PROGRAMS_563.md"
+      - ".github/workflows/system-program-catalog.yml"
+      - "projects/reaper/**"
+  pull_request:
+    paths:
+      - "DAK/userland/system_programs.rpr"
+      - "DAK/system/composition_root.rpr"
+      - "catalogs/system-programs.v1.json"
+      - "schemas/system-programs.v1.schema.json"
+      - "rootfs/usr/share/duck/system-programs.v1.json"
+      - "tests/reaper/system_program_catalog_tests.rpr"
+      - "tools/validate_system_program_catalog.py"
+      - "docs/DUCK_SYSTEM_PROGRAMS_563.md"
+      - ".github/workflows/system-program-catalog.yml"
+      - "projects/reaper/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-system-programs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out DAK and pinned Reaper
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check --no-input "jsonschema==4.23.0"
+
+      - name: Validate all 563 entries and the installed rootfs manifest
+        run: python tools/validate_system_program_catalog.py
+
+      - name: Check Reaper source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: python -m reaper --check DAK/userland/system_programs.rpr
+
+      - name: Run Reaper reference-runtime contract tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: python -m reaper tests/reaper/system_program_catalog_tests.rpr
+
+      - name: Run Reaper VM contract tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: python -m reaper --engine vm tests/reaper/system_program_catalog_tests.rpr
