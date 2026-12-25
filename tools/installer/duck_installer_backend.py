@@ -506,6 +506,7 @@ class LinuxInstaller:
         required = list(self.REQUIRED) + ["sgdisk"]
         if disk.firmware != "uefi":
             required = [tool for tool in required if tool != "efibootmgr"]
+            required.append("ntfs-3g")
         else:
             required.append("mokutil")
         self.storage.require_tools(required)
@@ -730,7 +731,7 @@ class LinuxInstaller:
                     entries.extend(["    chainloader +1", "}"])
                 else:
                     entries.extend([
-                        "    if [ -f /boot/grub/grub.cfg ]; then",
+                        f"    if [ -f /{os_entry.get('grub_config') or 'boot/grub/grub.cfg'} ]; then",
                         f"        configfile /{os_entry.get('grub_config') or 'boot/grub/grub.cfg'}",
                         "    else",
                         "        chainloader +1",
