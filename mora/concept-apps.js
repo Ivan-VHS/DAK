@@ -967,6 +967,115 @@ function renderShareChecklist(target) {
     checks.filter(([id]) => state[id] === true).length + " из " + checks.length + " проверок отмечено.";
 }
 
+function readWorkspaceState() {
+  const value = readState("mora-workspaces", defaultWorkspaces());
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      value.version !== 1 || !Array.isArray(value.workspaces)) {
+    return defaultWorkspaces();
+  }
+  const workspaces = value.workspaces.filter((space) =>
+    space && typeof space.id === "string" && typeof space.name === "string"
+  ).slice(0, 20);
+  if (!workspaces.length) return defaultWorkspaces();
+  const activeId = workspaces.some((space) => space.id === value.activeId)
+    ? value.activeId : workspaces[0].id;
+  return { version: 1, activeId, workspaces };
+}
+
+function renderWorkspaces(target) {
+  const state = readWorkspaceState();
+  const current = state.workspaces.find((space) => space.id === state.activeId) || state.workspaces[0];
+  const currentLabel = $("[data-workspace-current]", target);
+  if (currentLabel) currentLabel.textContent = current.name;
+  const host = $("[data-workspace-list]", target);
+  host.replaceChildren();
+
+  state.workspaces.forEach((space) => {
+    const active = space.id === state.activeId;
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions" + (active ? " is-active" : "");
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = space.name;
+    const detail = document.createElement("span");
+    detail.textContent = active ? "Активное пространство" : "Локальный профиль · " +
+      new Date(space.createdAt).toLocaleDateString("ru-RU");
+    info.append(name, detail);
+
+    const select = document.createElement("button");
+    select.type = "button";
+    select.dataset.selectWorkspace = space.id;
+    select.textContent = active ? "Активно" : "Открыть";
+    select.disabled = active;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger";
+    remove.dataset.removeWorkspace = space.id;
+    remove.textContent = "Удалить";
+    remove.disabled = state.workspaces.length <= 1;
+
+    row.append(info, select, remove);
+    host.append(row);
+  });
+  const form = $("[data-workspace-form]", target);
+  const submit = form && form.querySelector('button[type="submit"]');
+  if (submit) submit.disabled = state.workspaces.length >= 20;
+}
+
+function appendHostMetric(host, label, value, detail) {
+  const card = document.createElement("article");
+  const title = document.createElement("span");
+  title.textContent = label;
+  const amount = document.createElement("strong");
+  amount.textContent = value;
+  const description = document.createElement("small");
+  description.textContent = detail;
+  card.append(title, amount, description);
+  host.append(card);
+}
+
+function renderHostMetrics(target) {
+  const host = $("[data-host-metrics]", target);
+  const status = $("[data-host-metrics-status]", target);
+  host.replaceChildren();
+
+  const cores = Number.isFinite(navigator.hardwareConcurrency) && navigator.hardwareConcurrency > 0
+    ? String(navigator.hardwareConcurrency) : "Недоступно";
+  appendHostMetric(host, "Логические потоки", cores, "navigator.hardwareConcurrency · подсказка браузера");
+
+  const memory = Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory > 0
+    ? navigator.deviceMemory + " ГиБ" : "Недоступно";
+  appendHostMetric(host, "Оценка RAM", memory, "navigator.deviceMemory · округлённая оценка");
+
+  appendHostMetric(host, "Сетевое состояние", navigator.onLine ? "Онлайн" : "Офлайн",
+    "navigator.onLine · состояние соединения страницы");
+
+  const width = Number.isFinite(screen.width) ? screen.width : null;
+  const height = Number.isFinite(screen.height) ? screen.height : null;
+  const ratio = Number.isFinite(window.devicePixelRatio) ? window.devicePixelRatio.toFixed(2) : "—";
+  appendHostMetric(host, "Экран", width && height ? width + " × " + height : "Недоступно",
+    "CSS px · DPR " + ratio);
+
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const connectionValue = connection
+    ? [connection.effectiveType, Number.isFinite(connection.downlink) ? connection.downlink + " Мбит/с" : null]
+        .filter(Boolean).join(" · ") || "Часть полей скрыта"
+    : "Недоступно";
+  appendHostMetric(host, "Сеть", connectionValue,
+    connection ? "Network Information API · ориентировочные данные" : "Network Information API не предоставлен");
+
+  const heap = performance && performance.memory &&
+    Number.isFinite(performance.memory.usedJSHeapSize)
+    ? fileSize(performance.memory.usedJSHeapSize) : "Недоступно";
+  appendHostMetric(host, "JS heap", heap,
+    "Память JavaScript текущей вкладки · не вся RAM");
+
+  if (status) status.textContent =
+    "Снято " + new Date().toLocaleTimeString("ru-RU") +
+    ". Отсутствующие датчики помечены как недоступные.";
+}
+
 function renderDevices(target) {
   const items = readState("unify", []);
   const host = $("[data-device-list]", target);
