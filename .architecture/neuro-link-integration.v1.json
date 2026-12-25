@@ -25,7 +25,9 @@
           "id": "reaper.compute-fabric.v1",
           "status": "bounded_native_reference"
         }
-      ]
+      ],
+      "pinned_commit": "51eddf5d49e48b308cafb85fbce6f746892692a8",
+      "contract_pin_policy": "exact_commit"
     },
     "Ivan-VHS/DIND": {
       "role": "creative application and neural work-order orchestration",
