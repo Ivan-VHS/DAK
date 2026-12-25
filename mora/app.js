@@ -1,6 +1,6 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
-import { CONCEPT_APP_IDS, mountConceptAppPanel } from "./concept-apps.js";
+import { CONCEPT_APP_IDS, mountConceptSuite } from "./concept-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -60,8 +60,31 @@ const appDefinitions = {
   disk: { name: "Диск", subtitle: "Квота браузерного хранилища", color: DAK_ACCENT, glyph: "▱" },
   downloads: { name: "Загрузки", subtitle: "Экспорт рабочего пространства", color: DAK_ACCENT, glyph: "↓" },
   duckbridge: { name: "DuckBridge", subtitle: "Инспектор PE / ELF", color: DAK_ACCENT, glyph: "⇄" },
-  "kaskad-studio": { name: "Kaskad Mat Studio", subtitle: "Математическое исследование и K3", color: DAK_ACCENT, glyph: "∑" }
+  "kaskad-studio": { name: "Kaskad Mat Studio", subtitle: "Математическое исследование и K3", color: DAK_ACCENT, glyph: "∑" },
+  "duck-suite": { name: "Duck Suite", subtitle: "Единая среда приложений Mora", color: DAK_ACCENT, glyph: "D" }
 };
+
+const SUITE_APP_ALIASES = Object.freeze({
+  cockos: "ventusample-workbench",
+  "concrete-thump": "ventusample-workbench",
+  orriganize: "projects",
+  abriganza: "files",
+  olaab: "kavun",
+  "gamecharager": "illidia",
+  "exedotexe": "duckbridge",
+  "mora-boost": "oplague-workbench",
+  "mora-commons": "overview",
+  "desktop": "disk",
+  "runtime": "duckbridge",
+  "provenance": "duckbridge",
+  "sestem": "overview",
+  "poi": "poi",
+  "poi-2": "poi-2",
+  "po-2": "po",
+  "love-il": "love-il",
+  "seu-beu": "seu-beu",
+  "red-sparrow": "red-sparrow"
+});
 
 const windowLayer = document.getElementById("window-layer");
 const activeAppLabel = document.getElementById("active-app");
@@ -848,17 +871,31 @@ function focusWindow(appWindow) {
   updateActiveApp();
 }
 
-function openApp(appId) {
+function openApp(requestedAppId) {
+  let appId = requestedAppId;
+  let initialModule = null;
+
+  if (CONCEPT_APP_IDS.has(requestedAppId)) {
+    appId = "duck-suite";
+    initialModule = requestedAppId;
+  } else if (Object.prototype.hasOwnProperty.call(SUITE_APP_ALIASES, requestedAppId)) {
+    appId = "duck-suite";
+    initialModule = SUITE_APP_ALIASES[requestedAppId];
+  }
+
   const definition = appDefinitions[appId];
   if (!definition) return;
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
   if (appWindow) {
+    if (initialModule && typeof appWindow.__openSuiteSection === "function") {
+      appWindow.__openSuiteSection(initialModule);
+    }
     focusWindow(appWindow);
     return;
   }
 
   appWindow = document.createElement("section");
-  appWindow.className = "app-window";
+  appWindow.className = "app-window" + (appId === "duck-suite" ? " duck-suite-window" : "");
   appWindow.dataset.window = appId;
   appWindow.setAttribute("role", "dialog");
   appWindow.setAttribute("aria-modal", "false");
@@ -870,21 +907,27 @@ function openApp(appId) {
     '<div class="window-body"></div>';
   windowLayer.appendChild(appWindow);
   const windowBody = appWindow.querySelector(".window-body");
-  if (CONCEPT_APP_IDS.has(appId)) {
-    const disposeConceptPanel = mountConceptAppPanel(appId, windowBody, {
+
+  if (appId === "duck-suite") {
+    const disposeSuite = mountConceptSuite(windowBody, {
+      initialModule,
       openApp,
       notify: showToast
     });
-    if (typeof disposeConceptPanel === "function") appWindow.__disposeConceptPanel = disposeConceptPanel;
+    if (typeof disposeSuite === "function") {
+      appWindow.__disposeConceptPanel = disposeSuite;
+      appWindow.__openSuiteSection = (moduleId) => disposeSuite.openSection(moduleId);
+    }
   } else {
     windowBody.innerHTML = panelMarkup(appId);
   }
+
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
 
-  const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
-  const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
+  const left = Math.max(12, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
+  const top = Math.max(12, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 12);
   appWindow.style.left = left + "px";
   appWindow.style.top = top + "px";
   appWindow.style.transform = "none";
