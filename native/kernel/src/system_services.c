@@ -9,7 +9,7 @@ static const uint32_t builtin_ids[] = {
  38u,39u,55u,58u,75u,77u,82u,85u,
  108u,110u,111u,132u,136u,
  177u,178u,180u,182u,184u,190u,202u,227u,246u,247u,254u,
- 162u,281u,283u,284u,289u,296u,311u,314u,461u,468u
+ 162u,179u,180u,181u,203u,281u,283u,284u,289u,296u,311u,314u,461u,468u
 };
 static void response_clear(DuckNativeServiceResponse *r) {
  r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;r->service_id=0u;r->effect=0u;
@@ -252,6 +252,57 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   r->value0=d->event_count;r->value1=d->next_event_sequence;return DUCK_NATIVE_STATUS_OK;
  case 178u:if(c->device_usb_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_USB,q,r);
  case 180u:if(c->device_pci_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_PCI,q,r);
+ case 179u:
+  if(c->device_pci_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  return copy_devices(d,DUCK_DEVICE_BUS_PCI,q,r);
+ case 181u:
+  if(c->device_pci_scan_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  {
+   uint64_t bars=0u,io_bars=0u,mmio_bars=0u;
+   for(size_t index=0u;index<d->count;++index){
+    const duck_device_record *record=&d->devices[index];
+    if(record->state==DUCK_DEVICE_REMOVED||record->bus!=DUCK_DEVICE_BUS_PCI)continue;
+    for(size_t bar=0u;bar<6u;++bar){
+     const uint32_t raw=record->pci_bars[bar];
+     if(raw==0u)continue;
+     ++bars;
+     if((raw&1u)!=0u)++io_bars;else ++mmio_bars;
+    }
+   }
+   r->value0=bars;r->value1=io_bars;r->value2=mmio_bars;
+   return DUCK_NATIVE_STATUS_OK;
+  }
+ case 203u:
+  if(c->device_pci_scan_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  {
+   size_t count=0u,capacity=0u,copied=0u;
+   duck_device_record *output;
+   for(size_t index=0u;index<d->count;++index)
+    if(d->devices[index].state!=DUCK_DEVICE_REMOVED&&
+       d->devices[index].bus==DUCK_DEVICE_BUS_PCI&&
+       d->devices[index].pci_class_code==0x03u)++count;
+   r->value0=count;
+   if(count==0u)return DUCK_NATIVE_STATUS_OK;
+   if(q->output==NULL||((uintptr_t)q->output%_Alignof(duck_device_record))!=0u||
+      q->output_capacity<sizeof(duck_device_record))
+    return DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL;
+   if(q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES)
+    return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+   capacity=q->output_capacity/sizeof(duck_device_record);
+   if(capacity<count)return DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL;
+   output=(duck_device_record *)q->output;
+   for(size_t index=0u;index<d->count;++index){
+    const duck_device_record *record=&d->devices[index];
+    if(record->state==DUCK_DEVICE_REMOVED||record->bus!=DUCK_DEVICE_BUS_PCI||
+       record->pci_class_code!=0x03u)continue;
+    output[copied++]=*record;
+   }
+   r->output_bytes=copied*sizeof(duck_device_record);
+   return DUCK_NATIVE_STATUS_OK;
+  }
+
  case 182u:if(c->device_pci_scan_complete==0u||c->device_usb_scan_complete==0u||c->device_acpi_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return bus_counts(d,q,r);
  case 184u:
   if(c->device_enumeration_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
