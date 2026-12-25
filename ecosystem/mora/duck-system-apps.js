@@ -113,7 +113,7 @@ export function duckSystemPanelMarkup(id){
     section("ПЛОТНОСТЬ","Размещение элементов",'<select data-personal-density><option value="comfortable">Комфортная</option><option value="compact">Компактная</option></select>')+
     section("ДОСТУПНОСТЬ","Эффекты и читаемость",'<label class="duck-check"><input type="checkbox" data-personal-motion> Уменьшить анимацию</label><label class="duck-check"><input type="checkbox" data-personal-contrast> Высокая контрастность</label>')+
     '<button class="duck-system-action" type="submit">Применить оформление</button><p class="duck-inline-status" data-personal-status>Палитра Duck остаётся чёрно-бело-жёлтой.</p></div>'+
-    '<aside class="duck-personal-preview"><small>LIVE PREVIEW</small><div><span>Duck OS</span><span>19:24</span></div><figure></figure><footer>▦　▤　⚙　◉</footer><strong>Рабочий стол Mora</strong></aside></form></div>';
+    '<aside class="duck-personal-preview"><small>LIVE PREVIEW</small><div><span>Duck OS</span><span>19:24</span></div><figure></figure><footer>▦　▤　⚙　◉</footer><strong>Рабочий стол Mora</strong></aside></form><p class="duck-system-boundary">Палитра Duck фиксирует чёрный, белый и жёлтый цвета. Настройки действуют в оболочке Mora и не меняют оформление сторонних приложений.</p></div>';
   return "";
 }
 function setText(root,selector,value){const el=root.querySelector(selector);if(el)el.textContent=value;}
