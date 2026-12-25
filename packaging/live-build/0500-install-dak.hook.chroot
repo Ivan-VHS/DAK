@@ -55,7 +55,7 @@ done
 if ! getent passwd ducklive >/dev/null 2>&1; then
     useradd --create-home --shell /bin/bash --groups duck-installer,audio,video ducklive
     live_password="$(head -c 32 /dev/urandom | sha256sum | cut -d' ' -f1)"
-    printf 'ducklive:%s\\n' "$live_password" | chpasswd
+    printf '%s\\n' "ducklive:$live_password" | chpasswd
     unset live_password
 fi
 install -d -m 0755 /etc/lightdm/lightdm.conf.d
