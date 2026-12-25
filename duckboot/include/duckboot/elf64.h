@@ -9,6 +9,12 @@
 #define DUCKBOOT_ELF64_PF_X 0x1u
 #define DUCKBOOT_ELF64_PF_W 0x2u
 #define DUCKBOOT_ELF64_PF_R 0x4u
+#define DUCKBOOT_ELF64_DABI64_OSABI 0xD5u
+#define DUCKBOOT_ELF64_DABI64_NOTE_TYPE UINT32_C(0x44414249)
+#define DUCKBOOT_ELF64_DABI64_NOTE_NAME "DUCKOS"
+#define DUCKBOOT_ELF64_DABI64_MAJOR 1u
+#define DUCKBOOT_ELF64_DABI64_MINOR 0u
+#define DUCKBOOT_ELF64_DABI64_ARCH_X86_64 1u
 
 typedef enum duckboot_elf_status {
     DUCKBOOT_ELF_OK = 0,
@@ -25,7 +31,10 @@ typedef enum duckboot_elf_status {
     DUCKBOOT_ELF_TOO_MANY_SEGMENTS = -11,
     DUCKBOOT_ELF_OVERLAPPING_SEGMENTS = -12,
     DUCKBOOT_ELF_INVALID_ENTRY = -13,
-    DUCKBOOT_ELF_WRITABLE_EXECUTABLE = -14
+    DUCKBOOT_ELF_WRITABLE_EXECUTABLE = -14,
+    DUCKBOOT_ELF_ABI_REQUIRED = -15,
+    DUCKBOOT_ELF_ABI_MISMATCH = -16,
+    DUCKBOOT_ELF_INVALID_NOTE = -17
 } duckboot_elf_status;
 
 typedef struct duckboot_elf_segment {
@@ -47,6 +56,15 @@ typedef struct duckboot_elf_image {
 } duckboot_elf_image;
 
 duckboot_elf_status duckboot_elf64_inspect(
+    const void *file_data,
+    size_t file_size,
+    duckboot_elf_image *image
+);
+
+/* Strict executable admission for DABI64 v1 user processes. Requires
+   EI_OSABI=0xD5 and one PT_NOTE record named DUCKOS with the exact v1
+   major/minor/architecture/features descriptor. */
+duckboot_elf_status duckboot_elf64_inspect_dabi64(
     const void *file_data,
     size_t file_size,
     duckboot_elf_image *image
