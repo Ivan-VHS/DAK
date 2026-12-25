@@ -5,7 +5,7 @@ const OPENABLE_APPS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
   "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2", "seu-beu",
-  "love-il", "red-sparrow", "mora-ai", "security", "updates", "workspace",
+  "love-il", "red-sparrow", "potreby", "mora-ai", "security", "updates", "workspace",
   "abriganza", "provenance", "desktop", "reaper-workbench",
   "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
 ]);
@@ -14,7 +14,7 @@ export const CONCEPT_APP_IDS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio",
   "kavun", "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2",
-  "seu-beu", "love-il", "red-sparrow", "reaper-workbench", "pytyliki-workbench",
+  "seu-beu", "love-il", "red-sparrow", "potreby", "reaper-workbench", "pytyliki-workbench",
   "oplague-workbench", "ventusample-workbench"
 ]);
 
@@ -352,6 +352,16 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       '<div class="duck-concept-command"><code>cmake --build build/studio --parallel</code><button type="button" data-copy-text="cmake --build build/studio --parallel">Копировать</button></div>' +
       '<div class="duck-concept-command"><code>ctest --test-dir build/studio --output-on-failure</code><button type="button" data-copy-text="ctest --test-dir build/studio --output-on-failure">Копировать</button></div>' +
       notice("Не выдаём браузерный макет за нативную среду и не меняем статусы математических утверждений.", "neutral");
+  } else if (appId === "potreby") {
+    target.innerHTML = heading("POTREBY / FIGHTING GAME", "Potreby",
+      "Отдельный игровой раздел Duck: тактический бой, оригинальные арены и музыкальные темы внутри игры. Здесь показан встроенный visual showcase, а не симуляция матча.") +
+      '<div class="duck-potreby-metrics"><article><span>RECOVERED NATIVE HOST</span><strong>0.2.0</strong><small>Linux / X11 · Qt 6 host documented</small></article><article><span>VISUAL SHOWCASE</span><strong>V2</strong><small>Neo Arcade · stage and fighter concepts</small></article><article><span>COMBAT AUTHORITY</span><strong>DAK</strong><small>Deterministic C17/C++ combat core</small></article></div>' +
+      '<div class="duck-potreby-frame"><iframe title="Potreby — Neo Arcade visual showcase" src="../apps/potreby/preview/index.html" loading="lazy" referrerpolicy="same-origin"></iframe></div>' +
+      '<div class="duck-concept-panel"><strong>Нативная игровая сборка</strong><p>Проект <code>projects/potreby</code> содержит recovered native host для Linux/X11. Он собирается отдельно; браузерная Mora не запускает исполняемые файлы и не подменяет нативный игровой процесс.</p>' +
+      '<div class="duck-concept-command"><code>cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE=OFF -DPOTREBY_BUILD_NATIVE=ON</code><button type="button" data-copy-text="cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE=OFF -DPOTREBY_BUILD_NATIVE=ON">Копировать</button></div>' +
+      '<div class="duck-concept-command"><code>cmake --build build/potreby --target potreby_native --parallel</code><button type="button" data-copy-text="cmake --build build/potreby --target potreby_native --parallel">Копировать</button></div>' +
+      '<div class="duck-concept-toolbar"><a class="duck-concept-link" href="https://github.com/Ivan-VHS/DAK/tree/main/projects/potreby" target="_blank" rel="noopener noreferrer">Исходники игры ↗</a><a class="duck-concept-link secondary" href="https://github.com/Ivan-VHS/DAK/tree/main/apps/potreby" target="_blank" rel="noopener noreferrer">Visual profile ↗</a></div></div>' +
+      notice("Showcase не запускает бой и не воспроизводит игровой рендерер. Нативный host, production sprite atlases и отдельная проверка аудио/ввода остаются реальными границами сборки.", "warning");
   } else if (appId === "reaper-workbench" || appId === "pytyliki-workbench" ||
              appId === "oplague-workbench" || appId === "ventusample-workbench") {
     const workbenches = {
@@ -1019,7 +1029,8 @@ const SUITE_GROUPS = [
     items: [
       ["kavun", "Kavun", "◒"], ["kabon", "Ka-bon", "₴"],
       ["gloverty", "Gloverty", "ϟ"], ["illidia", "Illidia", "⌘"],
-      ["unify", "Unify", "∞"], ["po", "Po · Маршруты", "⌖"]
+      ["unify", "Unify", "∞"], ["po", "Po · Маршруты", "⌖"],
+      ["potreby", "Potreby · Fighting", "⚔"]
     ]
   },
   {
