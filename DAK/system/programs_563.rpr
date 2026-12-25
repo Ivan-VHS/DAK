@@ -1,6 +1,8 @@
-# Duck system program suite v1: 563 Reaper policy entrypoints.
+# Duck system program suite v2: 563 Reaper entrypoints with explicit hosted-adapter maturity.
 # All entrypoints produce a bounded execution plan for the trusted native broker.
 # This source does not perform syscalls, access devices, spawn processes or modify files.
+
+make duck_native_program_ids := ["sysinfo-snapshot", "clock-jitter", "file-magic-db", "atomic-write"]
 
 make duck_system_program_categories := ["boot", "process", "memory", "storage", "device", "network", "security", "package", "observability", "power", "session", "desktop", "virtualization", "backup", "developer", "automation", "configuration", "ipc"]
 
@@ -110,13 +112,13 @@ make duck_system_program_catalogue := [
     ["fs-dedup-scan", "program_fs_dedup_scan", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["tmp-reaper", "program_tmp_reaper", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
     ["mount-audit", "program_mount_audit", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
-    ["file-magic-db", "program_file_magic_db", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
+    ["file-magic-db", "program_file_magic_db", "storage", "read", "system.storage.read", "low", 16, 16384, "native-adapter-available"],
     ["sparse-hole-map", "program_sparse_hole_map", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["xattr-sync", "program_xattr_sync", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
     ["acl-lint", "program_acl_lint", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["fs-quota-check", "program_fs_quota_check", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["symlink-loop-find", "program_symlink_loop_find", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
-    ["atomic-write", "program_atomic_write", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
+    ["atomic-write", "program_atomic_write", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "native-adapter-available"],
     ["file-lock-tree", "program_file_lock_tree", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
     ["btrfs-snap-diff", "program_btrfs_snap_diff", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["zfs-arc-stats", "program_zfs_arc_stats", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
@@ -301,7 +303,7 @@ make duck_system_program_catalogue := [
     ["service-watch", "program_service_watch", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
     ["fd-leak-hunt", "program_fd_leak_hunt", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
     ["coredump-clean", "program_coredump_clean", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
-    ["sysinfo-snapshot", "program_sysinfo_snapshot", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
+    ["sysinfo-snapshot", "program_sysinfo_snapshot", "observability", "read", "system.observability.read", "low", 16, 16384, "native-adapter-available"],
     ["strace-lite", "program_strace_lite", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
     ["tail-follow-rot", "program_tail_follow_rot", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
     ["observability-sysinfo-snapshot", "program_observability_sysinfo_snapshot", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
@@ -328,7 +330,7 @@ make duck_system_program_catalogue := [
     ["observability-telemetry-verify", "program_observability_telemetry_verify", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
     ["observability-telemetry-alert", "program_observability_telemetry_alert", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
     ["observability-telemetry-aggregate", "program_observability_telemetry_aggregate", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
-    ["clock-jitter", "program_clock_jitter", "power", "mutate", "system.power.manage", "medium", 24, 8192, "policy-only"],
+    ["clock-jitter", "program_clock_jitter", "power", "read", "system.power.read", "low", 16, 16384, "native-adapter-available"],
     ["thermal-log", "program_thermal_log", "power", "mutate", "system.power.manage", "medium", 24, 8192, "policy-only"],
     ["power-power-profile-inspect", "program_power_power_profile_inspect", "power", "read", "system.power.read", "low", 16, 16384, "policy-only"],
     ["power-power-profile-monitor", "program_power_power_profile_monitor", "power", "read", "system.power.read", "low", 16, 16384, "policy-only"],
@@ -602,7 +604,7 @@ export craft system_program_descriptor_valid(program) {
          program[7] < 128 or program[7] > 65536 {
         yield false
     }
-    yield program[8] == "policy-only"
+    yield program[8] == "policy-only" or program[8] == "native-adapter-available"
 }
 
 export craft system_program_find(program_id) {
@@ -612,6 +614,28 @@ export craft system_program_find(program_id) {
         }
     }
     yield []
+}
+
+export craft system_program_native_adapter_catalogue_valid() {
+    when size(duck_native_program_ids) != 4 {
+        yield false
+    }
+    vary available_count := 0
+    each program in duck_system_program_catalogue {
+        when program[8] == "native-adapter-available" {
+            change available_count := available_count + 1
+        }
+    }
+    when available_count != 4 {
+        yield false
+    }
+    each program_id in duck_native_program_ids {
+        make program := system_program_find(program_id)
+        when size(program) != 9 or program[8] != "native-adapter-available" {
+            yield false
+        }
+    }
+    yield true
 }
 
 export craft system_program_catalogue_valid() {
@@ -630,7 +654,7 @@ export craft system_program_catalogue_valid() {
         change seen_ids := push(seen_ids, program[0])
         change seen_entrypoints := push(seen_entrypoints, program[1])
     }
-    yield size(seen_ids) == 563 and size(seen_entrypoints) == 563
+    yield size(seen_ids) == 563 and size(seen_entrypoints) == 563 and system_program_native_adapter_catalogue_valid()
 }
 
 export craft system_program_admit(program, request, grants, caller_state,
@@ -658,7 +682,7 @@ export craft system_program_admit(program, request, grants, caller_state,
     }
     yield ["DUCK_SYSTEM_PROGRAM_PLAN_V1", program[0], program[1],
            program[2], program[3], program[4], program[5], request,
-           program[7], "native_broker_required_not_executed"]
+           program[7], program[8], "native_broker_handoff_required"]
 }
 
 export craft system_program_request(program_id, request, grants, caller_state,

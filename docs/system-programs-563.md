@@ -1,60 +1,42 @@
-# Duck OS — 563 Reaper system programs
+# Duck OS — Reaper System Programs 563
 
-This package adds **563 stable Reaper policy entrypoints** to `DAK/system/programs_563.rpr`.
+The v2 catalogue records all **563 stable Reaper entrypoints**. Four entries currently have POSIX-hosted native adapters; the other 559 remain policy-only and fail closed at the native broker boundary.
 
-## Coverage
+## Native adapter coverage
 
-| Domain | Programs |
-|---|---:|
-| Boot and recovery | 31 |
-| Process and scheduler | 37 |
-| Memory and performance | 31 |
-| Storage and filesystems | 44 |
-| Devices and hardware | 35 |
-| Networking and connectivity | 41 |
-| Security and identity | 41 |
-| Packages and updates | 31 |
-| Monitoring, telemetry and logs | 34 |
-| Power and thermal management | 23 |
-| Users and sessions | 26 |
-| Desktop and display | 31 |
-| Virtualization and containers | 24 |
-| Backup and restoration | 24 |
-| Developer and diagnostic tools | 37 |
-| Automation and scheduling | 23 |
-| Configuration and localization | 31 |
-| Interprocess communication | 19 |
-| **Total** | **563** |
+| Reaper program ID | Native operation |
+|---|---|
+| `sysinfo-snapshot` | Process ID/parent ID and monotonic/realtime clock snapshot |
+| `clock-jitter` | Bounded monotonic-clock interval sampling |
+| `file-magic-db` | Read up to 16 bytes in the sandbox and identify ELF, PE, PNG, GIF, PDF, ZIP or GZIP signatures |
+| `atomic-write` | Create-only atomic file publication beneath the sandbox root; no replacement |
 
-## Files
+The historical v1 catalogue is retained. The current execution/maturity contract is `catalogs/system-programs-563.v2.json`.
 
-- `DAK/system/programs_563.rpr` — catalogue, common admission policy and 563 individually exported `craft` entrypoints.
-- `catalogs/system-programs-563.v1.json` — stable IDs, capabilities, risk levels, limits and maturity records.
-- `schemas/system-programs-563.v1.schema.json` — versioned JSON Schema contract.
-- `tools/validate_system_programs_563.py` — standard-library parity and integrity validator.
-- `.github/workflows/system-programs-563.yml` — CI gate for every change to the package.
-- `DAK/system/composition_root.rpr` — imports the module and validates its catalogue as part of system composition.
+## Native API
 
-## Admission contract
+- `native/system_adapters/include/dak/native/system_adapter.h`
+- `native/system_adapters/src/system_adapter_posix.c`
+- `native/system_adapters/tests/test_native_system_adapter.c`
 
-Every entrypoint accepts the same bounded interface:
+The host adapter plugs into Reaper's existing `DakSystemHost` ABI. Its owning service initializes a sandbox directory, grants a bounded capability mask, supplies a kernel-owned principal and serializes calls to one adapter instance. Caller identity must come from the live kernel task object; never forward a user-supplied PID or task ID.
 
-```text
-(request, grants, caller_state, explicit_approval, adapter_verified)
-```
+## Safety boundary
 
-It validates the descriptor, argument-list bound, running caller state, required capability, adapter verification, and explicit approval for mutating operations. It returns a `DUCK_SYSTEM_PROGRAM_PLAN_V1` record for a trusted native broker. Unknown IDs and failed checks are denied.
+- Relative paths are walked beneath the opened sandbox root. Parent components use `O_NOFOLLOW | O_DIRECTORY`; final file opens use `O_NOFOLLOW`.
+- Reads are bounded by the Reaper ABI buffer limit and program-specific output structures.
+- File publication uses a temporary file, `fsync`, and `linkat` no-clobber publication. Existing files are not overwritten.
+- `atomic-write` requires the trusted `DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE` policy bit and `DAK_SYSTEM_CAP_FS_WRITE`.
+- Unknown catalogue IDs and unsupported platform operations fail closed.
+- This is hosted user-space code, not a freestanding Duck kernel driver. It does not implement process spawning, arbitrary command execution, firmware writes, device control, mount operations, network changes or power transitions.
 
-## Execution maturity
-
-The 563 entrypoints are implemented as Reaper policy and planning functions. They do **not** claim to be 563 completed native binaries or drivers. No direct syscalls, process creation, device writes, filesystem mutation or network operations are performed by this policy module. The native broker must independently validate the plan, enforce OS-level permissions, and provide the actual hardware/kernel implementation before a program can execute a system action.
-
-## Validation
-
-Run locally:
+## Build and tests
 
 ```sh
+cmake -S native/system_adapters -B build/native-system-adapters -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native-system-adapters --parallel
+ctest --test-dir build/native-system-adapters --output-on-failure
 python tools/validate_system_programs_563.py
 ```
 
-The validator checks exact cardinality, uniqueness, contiguous ordinals, category totals, schema envelope, Reaper catalogue parity, all 563 wrapper bodies, and composition-root integration.
+The root `CMakeLists.txt` includes the adapter target so trusted DAK native services can link it.

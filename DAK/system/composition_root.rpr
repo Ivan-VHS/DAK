@@ -67,6 +67,7 @@ export craft owned_contracts_valid() {
     when size(application_runtime["app_catalog"]()) == 0 { yield false }
     when not application_workflows["workflow_catalog_valid"]() { yield false }
     when not system_programs["system_program_catalogue_valid"]() { yield false }
+    when not system_programs["system_program_native_adapter_catalogue_valid"]() { yield false }
     yield true
 }
 

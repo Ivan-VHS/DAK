@@ -387,6 +387,9 @@ endif()
 
 include(CTest)
 
+# POSIX-hosted adapter boundary for the Reaper system ABI.
+add_subdirectory(native/system_adapters)
+
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
 
