@@ -11,6 +11,9 @@
 #include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QImage>
+#include <QVector>
+#include <QStatusBar>
+#include <QMap>
 #include <QImageReader>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -41,6 +44,8 @@
 #include <cstdint>
 #include <limits>
 #include <vector>
+#include <utility>
+#include <functional>
 
 namespace {
 constexpr quint64 kRasterLimit = UINT64_C(536870912);
