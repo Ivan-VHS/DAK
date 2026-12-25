@@ -17,6 +17,10 @@ CATALOG_PATH = ROOT / "catalogs" / "system-programs.v1.json"
 PACKAGED_PATH = ROOT / "rootfs" / "usr" / "share" / "duck" / "system-programs.v1.json"
 SCHEMA_PATH = ROOT / "schemas" / "system-programs.v1.schema.json"
 SOURCE_PATH = ROOT / "DAK" / "userland" / "system_programs.rpr"
+POLICY_PATH = ROOT / "distribution" / "system-programs-policy.v1.json"
+BROKER_PATH = ROOT / "dak" / "system_programs" / "broker.py"
+HOOK_PATH = ROOT / "packaging" / "live-build" / "0500-install-dak.hook.chroot"
+BUILD_SCRIPT_PATH = ROOT / "tools" / "build-live-image.sh"
 
 ROW = re.compile(
     r'^\s*\["(SYS-[0-9]{3})", "([^"]+)", "([^"]+)", "([^"]+)", '
@@ -53,6 +57,7 @@ def validate() -> list[str]:
         packaged = read_json(PACKAGED_PATH)
         schema = read_json(SCHEMA_PATH)
         source = source_programs()
+        policy = read_json(POLICY_PATH)
     except (OSError, json.JSONDecodeError) as exc:
         return [f"cannot load catalogue inputs: {exc}"]
 
@@ -94,6 +99,33 @@ def validate() -> list[str]:
         errors.append(f"unexpected builtin set: {sorted(native)}")
     if any(item.get("privileged") and item.get("mode") == "reaper-native" for item in programs):
         errors.append("privileged commands cannot be direct Reaper builtins")
+    if not isinstance(policy, dict) or policy.get("schema") != "duck.system-programs-policy/v1":
+        errors.append("default image policy schema is missing or invalid")
+    else:
+        privileged_commands = policy.get("privileged_commands", [])
+        allowed_capabilities = policy.get("allowed_capabilities", [])
+        if policy.get("allow_privileged") is not False or privileged_commands != []:
+            errors.append("image policy must keep privileged commands disabled by default")
+        expected_caps = sorted({item.get("capability") for item in programs if not item.get("privileged")})
+        if sorted(allowed_capabilities) != expected_caps:
+            errors.append("default policy capabilities do not match non-privileged catalogue entries")
+    try:
+        broker_text = BROKER_PATH.read_text(encoding="utf-8")
+        hook_text = HOOK_PATH.read_text(encoding="utf-8")
+        build_text = BUILD_SCRIPT_PATH.read_text(encoding="utf-8")
+        pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        if "shell=False" not in broker_text or "subprocess.run(" not in broker_text:
+            errors.append("host broker must use direct argv subprocess execution")
+        if "duck-system" not in pyproject_text:
+            errors.append("duck-system console entry point is missing from pyproject.toml")
+        if "system-programs.v1.json" not in hook_text or "/usr/local/bin/duck-system" not in hook_text:
+            errors.append("live rootfs hook does not install the catalogue and applet links")
+        if "dak.list.chroot" not in build_text or "0500-install-dak.hook.chroot" not in build_text:
+            errors.append("live image builder does not use the current DAK package list and hook")
+        if "duckos.list.chroot" in build_text or "0500-install-duckos.hook.chroot" in build_text:
+            errors.append("live image builder still references missing legacy DuckOS packaging files")
+    except OSError as exc:
+        errors.append(f"host broker or live image packaging input is missing: {exc}")
     return errors
 
 
@@ -103,7 +135,7 @@ def main() -> int:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print("Validated 563 unique Duck applets, 24 categories, Reaper parity and rootfs manifest.")
+    print("Validated 563 Duck applets, Reaper/rootfs parity, host broker, least-privilege policy and live-image wiring.")
     return 0
 
 
