@@ -58,6 +58,15 @@
         "model_loader": false,
         "gpu_executor": false,
         "kernel_link": false
+      },
+      "tensor_handoff": {
+        "request_schema": "dak.neurolink-tensor-request.v1",
+        "host_action": "neuro.tensor_op",
+        "policy_function": "prepare_tensor_host_action",
+        "native_abi": "dak.neurolink-host.v1",
+        "primitive_abi": "dak.neuro-runtime.v1",
+        "state": "policy_and_cpu_dispatch_source_added",
+        "opaque_reference_resolution": "trusted_host_adapter_required"
       }
     }
   },
