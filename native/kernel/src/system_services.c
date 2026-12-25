@@ -9,7 +9,7 @@ static const uint32_t builtin_ids[] = {
  38u,39u,55u,58u,75u,77u,82u,85u,
  108u,110u,111u,132u,136u,
  177u,178u,180u,182u,183u,184u,190u,202u,227u,246u,247u,251u,254u,
- 281u,283u,284u,289u,296u,311u,314u
+ 281u,283u,284u,289u,296u,311u,314u,461u,468u
 };
 static void response_clear(DuckNativeServiceResponse *r) {
  r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;r->service_id=0u;r->effect=0u;
@@ -149,6 +149,46 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   r->value1=duck_service_count_ready(c->service_registry);
   r->value2=c->service_registry->revision;
   return DUCK_NATIVE_STATUS_OK;
+ case 461u:
+  if(c->initramfs_validated==0u||c->initramfs_archive==NULL)
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  {
+   uint64_t entry_count=0u;
+   if(!initramfs_validate(c->initramfs_archive,c->initramfs_archive_size,&entry_count))
+    return DUCK_NATIVE_STATUS_PROVIDER_FAILURE;
+   r->value0=entry_count;r->value1=c->initramfs_archive_size;r->value2=1u;
+   return DUCK_NATIVE_STATUS_OK;
+  }
+ case 468u:
+  if(c->initramfs_validated==0u||c->initramfs_archive==NULL)
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  {
+   uint64_t entry_count=0u;
+   size_t capacity, copied=0u;
+   duck_initramfs_entry_info *output;
+   if(!initramfs_validate(c->initramfs_archive,c->initramfs_archive_size,&entry_count))
+    return DUCK_NATIVE_STATUS_PROVIDER_FAILURE;
+   r->value1=entry_count;
+   if(q->argument0>entry_count)return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+   if(q->argument0==entry_count)return DUCK_NATIVE_STATUS_OK;
+   if(q->output==NULL||
+      ((uintptr_t)q->output%_Alignof(duck_initramfs_entry_info))!=0u||
+      q->output_capacity<sizeof(duck_initramfs_entry_info))
+    return DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL;
+   capacity=q->output_capacity/sizeof(duck_initramfs_entry_info);
+   if(q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES)
+    return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+   output=(duck_initramfs_entry_info *)q->output;
+   for(uint64_t index=q->argument0;index<entry_count&&copied<capacity;++index){
+    if(!initramfs_entry_at(c->initramfs_archive,c->initramfs_archive_size,index,&output[copied]))
+     return DUCK_NATIVE_STATUS_PROVIDER_FAILURE;
+    ++copied;
+   }
+   r->output_bytes=copied*sizeof(duck_initramfs_entry_info);
+   r->value0=copied;
+   r->value2=q->argument0+(uint64_t)copied;
+   return DUCK_NATIVE_STATUS_OK;
+  }
  case 75u:
   if(c->memory_total_bytes==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=c->memory_total_bytes;r->value1=c->memory_available_valid?c->memory_available_bytes:0u;r->value2=c->memory_available_valid;return DUCK_NATIVE_STATUS_OK;
