@@ -84,9 +84,9 @@
           "count": {
             "type": "integer",
             "minimum": 1
-          },
-          "additionalProperties": false
-        }
+          }
+        },
+        "additionalProperties": false
       }
     },
     "programs": {
