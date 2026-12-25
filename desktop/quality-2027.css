@@ -1,0 +1,407 @@
+/* DAK Mora — visual reliability finish 2027.
+   Matte materials, readable controls and resolution-independent geometry.
+   Presentation only: no OS, service, file or application behavior is changed. */
+:root {
+  --dak-2027-canvas: #080808;
+  --dak-2027-surface: #141414;
+  --dak-2027-raised: #202020;
+  --dak-2027-ink: #f6f6f2;
+  --dak-2027-copy: #d0d0ca;
+  --dak-2027-muted: #aaa9a2;
+  --dak-2027-line: #3b3b38;
+  --dak-2027-accent: #e6cf55;
+  --dak-2027-focus: #f2dc70;
+}
+
+#shell {
+  --bg: var(--dak-2027-canvas);
+  --bg-deep: var(--dak-2027-canvas);
+  --surface: var(--dak-2027-surface);
+  --surface-strong: var(--dak-2027-raised);
+  --surface-soft: #191919;
+  --line: var(--dak-2027-line);
+  --line-bright: #73663a;
+  --text: var(--dak-2027-ink);
+  --muted: var(--dak-2027-copy);
+  --muted-soft: var(--dak-2027-muted);
+  --cyan: var(--dak-2027-focus);
+  --blue: #a5a59e;
+  --violet: #85857f;
+  --green: #91a28f;
+  --amber: #c5aa64;
+  color: var(--dak-2027-ink);
+  background: var(--dak-2027-canvas);
+  font-size: clamp(15px, .22vw, 20px);
+  text-rendering: optimizeLegibility;
+}
+
+.ambient,
+.ambient-one,
+.ambient-two,
+#shell .ambient,
+#shell .ambient-one,
+#shell .ambient-two {
+  display: none !important;
+}
+
+#shell .topbar {
+  color: var(--dak-2027-ink);
+  background: #0b0b0b;
+  border-color: var(--dak-2027-line);
+  box-shadow: 0 5px 18px rgba(0,0,0,.22);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#shell .brand,
+#shell .top-context,
+#shell .top-context strong,
+#shell .icon-button,
+#shell .user-chip,
+#shell .user-label strong {
+  color: var(--dak-2027-ink);
+}
+
+#shell .brand-mark {
+  color: #111;
+  background: var(--dak-2027-accent);
+  border-color: #9f8d42;
+  box-shadow: inset 0 1px rgba(255,255,255,.28);
+}
+
+#shell .brand-channel,
+#shell .sidebar-heading,
+#shell .sidebar-footer small,
+#shell .project-item small,
+#shell .nav-key,
+#shell .wallpaper-picker,
+#shell .panel-heading small,
+#shell .file-meta small,
+#shell .file-size,
+#shell .panel-footnote,
+#shell .network-footer,
+#shell .notification-row small {
+  color: var(--dak-2027-copy);
+}
+
+#shell .sidebar {
+  background: #111;
+  border-color: var(--dak-2027-line);
+}
+
+#shell .nav-item,
+#shell .project-item {
+  min-height: 44px;
+  color: var(--dak-2027-ink);
+  border-color: transparent;
+}
+
+#shell .nav-item:hover,
+#shell .project-item:hover {
+  background: #232323;
+  border-color: #55554f;
+}
+
+#shell .nav-item.active,
+#shell .project-item.active {
+  color: #fff;
+  background: #292821;
+  border-color: #6a5e35;
+  box-shadow: inset 3px 0 var(--dak-2027-accent);
+}
+
+#shell .workspace {
+  min-width: 0;
+  color: var(--dak-2027-ink);
+  background-color: #090909;
+  background-image:
+    linear-gradient(112deg, rgba(9,9,9,.94), rgba(9,9,9,.82) 52%, rgba(9,9,9,.92)),
+    var(--mora-wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-attachment: local;
+}
+
+#shell .welcome-copy h1,
+#shell .section-heading h2,
+#shell .panel-heading h3,
+#shell .metric-number,
+#shell .file-meta strong,
+#shell .network-values strong {
+  color: var(--dak-2027-ink);
+}
+
+#shell .welcome-copy p,
+#shell .workspace .muted,
+#shell .metric-bottom,
+#shell .metric-bottom small,
+#shell .file-meta small,
+#shell .panel-footnote,
+#shell .network-values small {
+  color: var(--dak-2027-copy);
+}
+
+#shell .eyebrow,
+#shell .section-kicker,
+#shell .metric-icon,
+#shell .panel-icon,
+#shell .quick-symbol,
+#shell .text-button,
+#shell .quiet-button,
+#shell .more-button,
+#shell .live-tag,
+#shell .nav-count {
+  color: var(--dak-2027-accent);
+}
+
+#shell .hero-orb,
+#shell .orb-ring,
+#shell .orb-core,
+#shell .orb-glint,
+#shell .hero-dak {
+  filter: none;
+  box-shadow: none;
+}
+
+#shell .hero-orb {
+  border-color: #514a32;
+  background: radial-gradient(circle at 50% 50%, rgba(230,207,85,.06), transparent 70%);
+}
+
+#shell .orb-ring,
+#shell .orb-ring.ring-front {
+  border-color: #514a32;
+}
+
+#shell .orb-core {
+  border-color: #514a32;
+  background: #151515;
+}
+
+#shell .metric-card,
+#shell .surface,
+#shell .quick-control,
+#shell .files-panel,
+#shell .network-panel,
+#shell .file-workbench,
+#shell .quick-panel,
+#shell .notifications-panel,
+#shell .app-dialog,
+#shell .command-dialog {
+  min-width: 0;
+  color: var(--dak-2027-ink);
+  background: #151515;
+  border: 1px solid var(--dak-2027-line);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.20);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#shell .metric-card:hover,
+#shell .surface:hover,
+#shell .quick-control:hover {
+  border-color: #76683d;
+  box-shadow: 0 12px 28px rgba(0,0,0,.24);
+  transform: translateY(-1px);
+}
+
+#shell .primary-button,
+#shell .dialog-ok {
+  min-height: 44px;
+  color: #101010;
+  background: var(--dak-2027-accent);
+  border: 1px solid #a68e37;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+#shell .primary-button:hover,
+#shell .dialog-ok:hover {
+  color: #101010;
+  background: #f0dc83;
+  border-color: #c2aa56;
+  filter: none;
+}
+
+#shell .icon-button,
+#shell .user-chip,
+#shell .quiet-button,
+#shell .text-button,
+#shell .more-button,
+#shell input,
+#shell select,
+#shell textarea {
+  min-height: 44px;
+  color: var(--dak-2027-ink);
+  background: #1b1b1b;
+  border: 1px solid #4a4a45;
+  box-shadow: none;
+}
+
+#shell .notification-dot,
+#shell .context-dot {
+  background: var(--dak-2027-accent);
+  box-shadow: none;
+}
+
+#shell .notice-icon.blue,
+#shell .blue,
+#shell .violet {
+  color: #c4c4bd;
+}
+
+#shell .notice-icon.success,
+#shell .success,
+#shell .green {
+  color: #9caf9b;
+}
+
+#shell .notice-icon.amber,
+#shell .amber {
+  color: #d0b66e;
+}
+
+#shell .mini-track {
+  background: #383832;
+}
+
+#shell .mini-track i,
+#shell .violet-track i,
+#shell .green-track i,
+#shell .amber-track i {
+  background: var(--dak-2027-accent);
+}
+
+#shell .dock {
+  border: 1px solid #4a4a45;
+  background: #151515;
+  box-shadow: 0 12px 28px rgba(0,0,0,.24);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#shell .dock-app,
+#shell .dock-home {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--dak-2027-ink);
+}
+
+#shell .dock-app:hover,
+#shell .dock-home:hover,
+#shell .dock-app.active {
+  color: #fff;
+  background: #343124;
+}
+
+#shell :where(p, li, label, small, strong, span, a, button) {
+  overflow-wrap: anywhere;
+}
+
+#shell .workspace :where(img, video, svg, canvas) {
+  max-width: 100%;
+}
+
+#shell .workspace :where(section, article, aside, div, header, footer) {
+  min-width: 0;
+}
+
+#shell :where(button, a, input, select, textarea, [role="button"]) {
+  outline-color: var(--dak-2027-focus);
+  outline-offset: 3px;
+}
+
+#shell :where(button, input, select, textarea, [role="button"]) {
+  touch-action: manipulation;
+}
+
+#shell dialog[open] {
+  width: min(1680px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+
+@media (min-width: 1920px) {
+  #shell .workspace {
+    padding-inline: clamp(24px, 1.8vw, 112px);
+  }
+
+  #shell .metric-grid,
+  #shell .content-grid,
+  #shell .bottom-grid {
+    min-width: 0;
+    gap: clamp(12px, .45vw, 32px);
+  }
+}
+
+@media (min-width: 3840px) {
+  #shell .workspace {
+    padding-inline: clamp(48px, 2.4vw, 184px);
+  }
+
+  #shell .welcome-row,
+  #shell .section-heading {
+    max-width: 100%;
+  }
+
+  #shell .metric-card,
+  #shell .surface,
+  #shell .quick-control {
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  #shell .workspace {
+    overflow: visible;
+    height: auto;
+    padding: 18px 14px 112px;
+  }
+
+  #shell .dock {
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  #shell .workspace {
+    padding-inline: 12px;
+  }
+
+  #shell .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #shell .content-grid,
+  #shell .bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-contrast: more) {
+  #shell .surface,
+  #shell .metric-card,
+  #shell .app-dialog,
+  #shell .command-dialog,
+  #shell button,
+  #shell input,
+  #shell select,
+  #shell textarea {
+    border-width: 2px;
+    border-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #shell *,
+  #shell *::before,
+  #shell *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
