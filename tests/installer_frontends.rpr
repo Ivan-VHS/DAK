@@ -54,7 +54,7 @@ emit "DAK installer frontend Reaper contracts passed."
 # is eligible for a new partition and no erase-existing operation is admitted.
 assert(installer["dualboot_admission"](
     ["nvme-eui.duck-target", 137438953472, 512, "uefi", "gpt",
-     42, false, false, false, false],
+     42, false, false, false, false, true],
     ["free-01", 101054464, 20971520],
     [[2048, 1048576], [1050624, 100000000]],
     "usb-installer", "usb-backup", 1,
