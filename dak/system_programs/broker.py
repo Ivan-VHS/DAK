@@ -387,17 +387,32 @@ class SystemProgramBroker:
                 pass
             else:
                 raise BrokerError("snapshot destination cannot be inside the source tree")
-            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-            if hasattr(os, "O_NOFOLLOW"):
-                flags |= os.O_NOFOLLOW
-            descriptor = os.open(destination, flags, 0o600)
+            descriptor, temporary_name = tempfile.mkstemp(
+                prefix=f".{destination.name}.",
+                suffix=".tmp",
+                dir=parent,
+            )
+            temporary = Path(temporary_name)
             try:
                 with os.fdopen(descriptor, "wb") as stream:
                     with tarfile.open(fileobj=stream, mode="w:gz") as archive:
                         archive.add(source, arcname=source.name, recursive=True)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                # A hard link publishes the completed file atomically and fails
+                # when the destination already exists; os.replace would overwrite.
+                os.link(temporary, destination, follow_symlinks=False)
+                temporary.unlink()
+                directory_fd = os.open(parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
             except Exception:
                 with contextlib.suppress(OSError):
-                    destination.unlink()
+                    os.close(descriptor)
+                with contextlib.suppress(OSError):
+                    temporary.unlink()
                 raise
         except (OSError, BrokerError) as error:
             self._diagnostic(f"cannot create snapshot: {error}")
