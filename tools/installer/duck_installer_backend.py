@@ -337,6 +337,53 @@ class LinuxStorage:
                 finally:
                     if mounted:
                         self.runner.run(["umount", str(mountpoint)], check=False)
+        if self.firmware() == "bios":
+            for part in partitions:
+                if not part.path:
+                    continue
+                if part.fstype in {"ntfs", "ntfs3"}:
+                    entries.append({
+                        "id": f"windows-bios-{part.partuuid or part.path}",
+                        "name": part.label or "Windows",
+                        "kind": "windows-bios",
+                        "partition": part.path,
+                        "partuuid": part.partuuid,
+                        "fs_uuid": part.uuid,
+                    })
+                    continue
+                if part.fstype not in {"ext2", "ext3", "ext4", "btrfs", "xfs"}:
+                    continue
+                with tempfile.TemporaryDirectory(prefix="duck-os-scan-") as temp:
+                    mountpoint = Path(temp) / "root"
+                    mountpoint.mkdir()
+                    mounted = False
+                    try:
+                        options = "ro,nosuid,nodev,noexec"
+                        if part.fstype == "ext4":
+                            options += ",noload"
+                        self.runner.run(["mount", "-o", options, part.path, str(mountpoint)])
+                        mounted = True
+                        release = mountpoint / "etc" / "os-release"
+                        if release.is_file():
+                            fields: dict[str, str] = {}
+                            for line in release.read_text(encoding="utf-8", errors="replace").splitlines():
+                                if "=" in line and not line.startswith("#"):
+                                    key, value = line.split("=", 1)
+                                    fields[key] = value.strip().strip('"')
+                            name = fields.get("PRETTY_NAME", fields.get("NAME", "Linux"))
+                            entries.append({
+                                "id": f"linux-bios-{part.partuuid or part.path}",
+                                "name": name,
+                                "kind": "linux-bios",
+                                "partition": part.path,
+                                "partuuid": part.partuuid,
+                                "fs_uuid": part.uuid,
+                            })
+                    except InstallerError:
+                        pass
+                    finally:
+                        if mounted:
+                            self.runner.run(["umount", str(mountpoint)], check=False)
         unique: dict[str, dict[str, str]] = {}
         for entry in entries:
             unique[entry["id"]] = entry
@@ -572,6 +619,18 @@ class LinuxInstaller:
                     "    insmod fat",
                     f"    search --no-floppy --fs-uuid --set=esp {esp_uuid}",
                     f"    chainloader ($esp){path}",
+                    "}",
+                ])
+            elif os_entry["kind"] in {"windows-bios", "linux-bios"} and os_entry.get("fs_uuid"):
+                safe_name = re.sub(r"[^A-Za-z0-9 _.-]", "", os_entry["name"]) or "Existing OS"
+                entries.extend([
+                    "",
+                    f"menuentry '{safe_name}' --id '{os_entry['id']}' {{",
+                    "    insmod part_gpt",
+                    "    insmod ntfs",
+                    "    insmod ext2",
+                    f"    search --no-floppy --fs-uuid --set=root {os_entry['fs_uuid']}",
+                    "    chainloader +1",
                     "}",
                 ])
             elif os_entry["kind"] == "linux" and os_entry.get("efi_path") and esp_uuid:
