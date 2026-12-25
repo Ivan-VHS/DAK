@@ -443,6 +443,8 @@ private:
 
     void begin_character_select(bool cpu_opponent, bool tactical_mode = false)
     {
+        const bool adjusted_tactical_timer = tactical_mode && round_duration_seconds_ < 40U;
+        if (adjusted_tactical_timer) round_duration_seconds_ = 60U;
         timer_.stop();
         cpu_opponent_ = cpu_opponent;
         tactical_mode_ = tactical_mode;
@@ -461,6 +463,9 @@ private:
             : (cpu_opponent_
                 ? QStringLiteral("QUICK DUEL / choose your fighter and the CPU opponent.")
                 : QStringLiteral("LOCAL VERSUS / choose one fighter for each player.")));
+        if (adjusted_tactical_timer) {
+            show_notice(QStringLiteral("Tactical Cell Combat needs at least 40 seconds; round timer adjusted to 60 seconds."));
+        }
     }
 
     void open_replay_theater(FrontendScreen return_screen)
@@ -1627,9 +1632,11 @@ private:
         painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 44.0,
                                 static_cast<qreal>(width()) - 48.0, 24.0),
             Qt::AlignCenter,
-            cpu_opponent_
-                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
-                : QStringLiteral("P1  A / D · F / G / H · S · W JUMP       P2  ← / → · J / K / L · ↓ · ↑ JUMP       C  CPU   ·   P  PAUSE"));
+            tactical_mode_
+                ? QStringLiteral("8 CELL PLAN  ·  15 BEATS PER CELL  ·  5–15 SEC WINDOWS  ·  P  PAUSE")
+                : (cpu_opponent_
+                    ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
+                    : QStringLiteral("P1  A / D · F / G / H · S · W JUMP       P2  ← / → · J / K / L · ↓ · ↑ JUMP       C  CPU   ·   P  PAUSE")));
 
         QFont hud = painter.font();
         hud.setPointSize(9);
