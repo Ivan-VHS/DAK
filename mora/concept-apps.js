@@ -6,7 +6,8 @@ const OPENABLE_APPS = new Set([
   "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
   "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2", "seu-beu",
   "love-il", "red-sparrow", "mora-ai", "security", "updates", "workspace",
-  "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
+  "abriganza", "provenance", "desktop", "reaper-workbench",
+  "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
 ]);
 
 export const CONCEPT_APP_IDS = new Set([
@@ -18,7 +19,8 @@ export const CONCEPT_APP_IDS = new Set([
 ]);
 
 export const LEGACY_SUITE_MODULE_IDS = new Set([
-  "mora-ai", "security", "updates", "workspace"
+  "mora-ai", "security", "updates", "workspace", "abriganza",
+  "provenance", "desktop"
 ]);
 
 const $ = (selector, root) => root.querySelector(selector);
@@ -1008,6 +1010,7 @@ const SUITE_GROUPS = [
     items: [
       ["terminal", "Терминал", ">_"], ["git", "Git", "⑂"],
       ["disk", "Хранилище", "▱"], ["duckbridge", "DuckBridge", "⇄"],
+      ["abriganza", "Архивы", "▤"], ["provenance", "Proof", "⌁"],
       ["kaskad-studio", "Kaskad Mat Studio", "∑"]
     ]
   },
@@ -1031,7 +1034,8 @@ const SUITE_GROUPS = [
     title: "СИСТЕМА И ДОСТУП",
     items: [
       ["mora-ai", "Duck AI", "✦"], ["security", "Sentinel", "◇"],
-      ["updates", "Restore", "↶"], ["workspace", "Control", "⌘"]
+      ["updates", "Restore", "↶"], ["workspace", "Control", "⌘"],
+      ["desktop", "Duck Desktop", "▦"]
     ]
   },
   {
