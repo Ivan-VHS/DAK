@@ -13,6 +13,7 @@ extern "C" {
 #define DUCK_GPU_SERVICE_VERSION 1u
 #define DUCK_GPU_MAX_DEVICES 16u
 #define DUCK_GPU_MAX_RESOURCES 256u
+#define DUCK_GPU_MAX_FENCES 128u
 #define DUCK_GPU_MAX_COMMAND_BYTES 65536u
 #define DUCK_GPU_MAX_RESOURCE_BYTES UINT64_C(1073741824)
 
@@ -27,6 +28,12 @@ typedef struct {
     uint32_t reserved;
     uint64_t generation;
 } duck_gpu_resource_handle;
+
+typedef struct {
+    uint32_t slot;
+    uint32_t reserved;
+    uint64_t generation;
+} duck_gpu_fence_handle;
 
 typedef enum {
     DUCK_GPU_PROVIDER_VULKAN = 1u,
@@ -139,6 +146,15 @@ typedef struct {
     uint64_t size_bytes;
 } duck_gpu_resource_slot;
 
+typedef struct {
+    uint32_t active;
+    uint32_t device_slot;
+    uint64_t generation;
+    dak_capability_principal owner;
+    uint64_t device_generation;
+    uint64_t native_fence;
+} duck_gpu_fence_slot;
+
 /*
  * Internal OS-service state. All entry points are serialized by the GPU
  * service worker; the host adapter must not re-enter this service.
@@ -151,6 +167,7 @@ typedef struct {
     duck_gpu_host_ops host;
     duck_gpu_device_slot devices[DUCK_GPU_MAX_DEVICES];
     duck_gpu_resource_slot resources[DUCK_GPU_MAX_RESOURCES];
+    duck_gpu_fence_slot fences[DUCK_GPU_MAX_FENCES];
 } duck_gpu_service;
 
 duck_gpu_status duck_gpu_service_init(
@@ -204,14 +221,14 @@ duck_gpu_status duck_gpu_service_submit(
     size_t command_bytes,
     uint64_t sequence,
     uint64_t now,
-    uint64_t *out_fence
+    duck_gpu_fence_handle *out_fence
 );
 duck_gpu_status duck_gpu_service_wait_fence(
     duck_gpu_service *service,
     dak_capability_principal caller,
     dak_capability_handle capability,
     duck_gpu_device_handle device,
-    uint64_t fence_id,
+    duck_gpu_fence_handle fence,
     uint64_t sequence,
     uint64_t now,
     uint64_t timeout_ns
