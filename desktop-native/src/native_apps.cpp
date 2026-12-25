@@ -48,6 +48,7 @@
 #include <QUrl>
 #include <QTreeView>
 #include <QVBoxLayout>
+#include <memory>
 
 namespace {
 QString appDataDirectory()
@@ -651,19 +652,19 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
 
     auto *process = new QProcess(dialog);
     process->setProcessChannelMode(QProcess::MergedChannels);
-    QString selectedDirectory;
+    auto selectedDirectory = std::make_shared<QString>();
 
-    QObject::connect(choose, &QPushButton::clicked, dialog, [dialog, targetLabel, &selectedDirectory] {
+    QObject::connect(choose, &QPushButton::clicked, dialog, [dialog, targetLabel, selectedDirectory] {
         const QString selected = QFileDialog::getExistingDirectory(
             dialog, QStringLiteral("Выберите папку для локальной проверки"), QDir::homePath());
         if (selected.isEmpty()) return;
-        selectedDirectory = QFileInfo(selected).canonicalFilePath();
-        if (selectedDirectory.isEmpty() || !QFileInfo(selectedDirectory).isDir()) {
-            selectedDirectory.clear();
+        *selectedDirectory = QFileInfo(selected).canonicalFilePath();
+        if (selectedDirectory->isEmpty() || !QFileInfo(*selectedDirectory).isDir()) {
+            selectedDirectory->clear();
             targetLabel->setText(QStringLiteral("Не удалось проверить выбранную папку."));
             return;
         }
-        targetLabel->setText(QStringLiteral("TARGET · %1").arg(QDir::toNativeSeparators(selectedDirectory)));
+        targetLabel->setText(QStringLiteral("TARGET · %1").arg(QDir::toNativeSeparators(*selectedDirectory)));
     });
 
     QObject::connect(process, &QProcess::readyRead, dialog, [process, output] {
@@ -700,21 +701,21 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
         });
 
     QObject::connect(scan, &QPushButton::clicked, dialog,
-        [scan, cancel, output, process, &selectedDirectory, javaPath, canonicalJar, root] {
-            if (selectedDirectory.isEmpty()) {
+        [scan, cancel, output, process, selectedDirectory, javaPath, canonicalJar, root] {
+            if (selectedDirectory->isEmpty()) {
                 output->appendPlainText(QStringLiteral("Select a folder before starting a scan."));
                 return;
             }
             if (process->state() != QProcess::NotRunning) return;
             output->clear();
             output->appendPlainText(QStringLiteral("Starting bounded local scan…"));
-            output->appendPlainText(QStringLiteral("Target: %1").arg(QDir::toNativeSeparators(selectedDirectory)));
+            output->appendPlainText(QStringLiteral("Target: %1").arg(QDir::toNativeSeparators(*selectedDirectory)));
             scan->setEnabled(false);
             cancel->setEnabled(true);
             process->setWorkingDirectory(root);
             process->start(javaPath, {
                 QStringLiteral("-jar"), canonicalJar,
-                QStringLiteral("--scan"), selectedDirectory
+                QStringLiteral("--scan"), *selectedDirectory
             });
         });
 
