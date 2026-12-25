@@ -1099,7 +1099,7 @@
       "id": "SYS-119",
       "name": "pkill",
       "category": "process",
-      "capability": "process.inspect",
+      "capability": "process.control",
       "mode": "brokered",
       "privileged": false,
       "summary": "pkill: process system utility."
@@ -1117,7 +1117,7 @@
       "id": "SYS-121",
       "name": "kill",
       "category": "process",
-      "capability": "process.inspect",
+      "capability": "process.control",
       "mode": "brokered",
       "privileged": false,
       "summary": "kill: process system utility."
@@ -1126,7 +1126,7 @@
       "id": "SYS-122",
       "name": "killall",
       "category": "process",
-      "capability": "process.inspect",
+      "capability": "process.control",
       "mode": "brokered",
       "privileged": false,
       "summary": "killall: process system utility."
@@ -1432,9 +1432,9 @@
       "id": "SYS-156",
       "name": "zramctl",
       "category": "memory",
-      "capability": "memory.inspect",
+      "capability": "memory.tune",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "zramctl: memory system utility."
     },
     {
@@ -1981,9 +1981,9 @@
       "id": "SYS-217",
       "name": "iproute",
       "category": "network",
-      "capability": "network.inspect",
+      "capability": "network.configure",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "iproute: network system utility."
     },
     {
@@ -2620,9 +2620,9 @@
       "id": "SYS-288",
       "name": "pkg",
       "category": "packages",
-      "capability": "packages.inspect",
+      "capability": "packages.manage",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "pkg: packages system utility."
     },
     {
@@ -2836,9 +2836,9 @@
       "id": "SYS-312",
       "name": "service",
       "category": "services",
-      "capability": "services.inspect",
+      "capability": "services.manage",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "service: services system utility."
     },
     {
@@ -2935,9 +2935,9 @@
       "id": "SYS-323",
       "name": "svc",
       "category": "services",
-      "capability": "services.inspect",
+      "capability": "services.manage",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "svc: services system utility."
     },
     {
@@ -4465,9 +4465,9 @@
       "id": "SYS-493",
       "name": "vmctl",
       "category": "virtualization",
-      "capability": "vm.inspect",
+      "capability": "vm.admin",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "vmctl: virtualization system utility."
     },
     {
@@ -4681,9 +4681,9 @@
       "id": "SYS-517",
       "name": "metricctl",
       "category": "telemetry",
-      "capability": "telemetry.manage",
+      "capability": "telemetry.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "metricctl: telemetry system utility."
     },
     {
@@ -4717,18 +4717,18 @@
       "id": "SYS-521",
       "name": "healthctl",
       "category": "telemetry",
-      "capability": "telemetry.manage",
+      "capability": "telemetry.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "healthctl: telemetry system utility."
     },
     {
       "id": "SYS-522",
       "name": "statusctl",
       "category": "telemetry",
-      "capability": "telemetry.manage",
+      "capability": "telemetry.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "statusctl: telemetry system utility."
     },
     {
@@ -4744,9 +4744,9 @@
       "id": "SYS-524",
       "name": "eventctl",
       "category": "telemetry",
-      "capability": "telemetry.manage",
+      "capability": "telemetry.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "eventctl: telemetry system utility."
     },
     {
