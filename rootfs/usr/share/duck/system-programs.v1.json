@@ -1,0 +1,5104 @@
+{
+  "$schema": "../schemas/system-programs.v1.schema.json",
+  "schema_version": "1.0.0",
+  "os": "Duck",
+  "catalog_id": "duck.system.programs",
+  "count": 563,
+  "image_path": "/usr/share/duck/system-programs.v1.json",
+  "execution_contract": "Reaper validates command identity, bounded argv and capability grants. The Duck host broker executes installed system binaries or native service adapters without shell interpolation. Privileged operations require root, an explicit command allowlist and policy approval. Missing providers fail explicitly.",
+  "category_counts": {
+    "shell": 23,
+    "text": 28,
+    "filesystem": 40,
+    "identity": 25,
+    "process": 25,
+    "memory": 20,
+    "devices": 28,
+    "storage": 25,
+    "network": 40,
+    "diagnostics": 33,
+    "packages": 24,
+    "services": 25,
+    "backup": 18,
+    "archive": 20,
+    "security": 24,
+    "sessions": 20,
+    "time": 18,
+    "locale": 16,
+    "devtools": 20,
+    "containers": 20,
+    "virtualization": 16,
+    "telemetry": 20,
+    "power": 13,
+    "boot": 22
+  },
+  "programs": [
+    {
+      "id": "SYS-001",
+      "name": "sh",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sh: shell system utility."
+    },
+    {
+      "id": "SYS-002",
+      "name": "bash",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bash: shell system utility."
+    },
+    {
+      "id": "SYS-003",
+      "name": "zsh",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "zsh: shell system utility."
+    },
+    {
+      "id": "SYS-004",
+      "name": "fish",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "fish: shell system utility."
+    },
+    {
+      "id": "SYS-005",
+      "name": "env",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "env: shell system utility."
+    },
+    {
+      "id": "SYS-006",
+      "name": "exec",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "exec: shell system utility."
+    },
+    {
+      "id": "SYS-007",
+      "name": "command",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "command: shell system utility."
+    },
+    {
+      "id": "SYS-008",
+      "name": "builtin",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "builtin: shell system utility."
+    },
+    {
+      "id": "SYS-009",
+      "name": "alias",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "alias: shell system utility."
+    },
+    {
+      "id": "SYS-010",
+      "name": "unalias",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unalias: shell system utility."
+    },
+    {
+      "id": "SYS-011",
+      "name": "printf",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "printf: shell system utility."
+    },
+    {
+      "id": "SYS-012",
+      "name": "echo",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "echo: shell system utility."
+    },
+    {
+      "id": "SYS-013",
+      "name": "true",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "reaper-native",
+      "privileged": false,
+      "summary": "true: shell system utility."
+    },
+    {
+      "id": "SYS-014",
+      "name": "false",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "reaper-native",
+      "privileged": false,
+      "summary": "false: shell system utility."
+    },
+    {
+      "id": "SYS-015",
+      "name": "test",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "test: shell system utility."
+    },
+    {
+      "id": "SYS-016",
+      "name": "sleep",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sleep: shell system utility."
+    },
+    {
+      "id": "SYS-017",
+      "name": "timeout",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "timeout: shell system utility."
+    },
+    {
+      "id": "SYS-018",
+      "name": "time",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "time: shell system utility."
+    },
+    {
+      "id": "SYS-019",
+      "name": "nohup",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nohup: shell system utility."
+    },
+    {
+      "id": "SYS-020",
+      "name": "setsid",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "setsid: shell system utility."
+    },
+    {
+      "id": "SYS-021",
+      "name": "chroot",
+      "category": "shell",
+      "capability": "system.isolate",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chroot: shell system utility."
+    },
+    {
+      "id": "SYS-022",
+      "name": "help",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "reaper-native",
+      "privileged": false,
+      "summary": "help: shell system utility."
+    },
+    {
+      "id": "SYS-023",
+      "name": "version",
+      "category": "shell",
+      "capability": "system.execute",
+      "mode": "reaper-native",
+      "privileged": false,
+      "summary": "version: shell system utility."
+    },
+    {
+      "id": "SYS-024",
+      "name": "cat",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cat: text system utility."
+    },
+    {
+      "id": "SYS-025",
+      "name": "tac",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tac: text system utility."
+    },
+    {
+      "id": "SYS-026",
+      "name": "head",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "head: text system utility."
+    },
+    {
+      "id": "SYS-027",
+      "name": "tail",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tail: text system utility."
+    },
+    {
+      "id": "SYS-028",
+      "name": "cut",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cut: text system utility."
+    },
+    {
+      "id": "SYS-029",
+      "name": "paste",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "paste: text system utility."
+    },
+    {
+      "id": "SYS-030",
+      "name": "sort",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sort: text system utility."
+    },
+    {
+      "id": "SYS-031",
+      "name": "uniq",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "uniq: text system utility."
+    },
+    {
+      "id": "SYS-032",
+      "name": "tr",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tr: text system utility."
+    },
+    {
+      "id": "SYS-033",
+      "name": "sed",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sed: text system utility."
+    },
+    {
+      "id": "SYS-034",
+      "name": "awk",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "awk: text system utility."
+    },
+    {
+      "id": "SYS-035",
+      "name": "grep",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "grep: text system utility."
+    },
+    {
+      "id": "SYS-036",
+      "name": "egrep",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "egrep: text system utility."
+    },
+    {
+      "id": "SYS-037",
+      "name": "fgrep",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "fgrep: text system utility."
+    },
+    {
+      "id": "SYS-038",
+      "name": "rg",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "rg: text system utility."
+    },
+    {
+      "id": "SYS-039",
+      "name": "wc",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "wc: text system utility."
+    },
+    {
+      "id": "SYS-040",
+      "name": "nl",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nl: text system utility."
+    },
+    {
+      "id": "SYS-041",
+      "name": "fold",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "fold: text system utility."
+    },
+    {
+      "id": "SYS-042",
+      "name": "fmt",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "fmt: text system utility."
+    },
+    {
+      "id": "SYS-043",
+      "name": "column",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "column: text system utility."
+    },
+    {
+      "id": "SYS-044",
+      "name": "expand",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "expand: text system utility."
+    },
+    {
+      "id": "SYS-045",
+      "name": "unexpand",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unexpand: text system utility."
+    },
+    {
+      "id": "SYS-046",
+      "name": "rev",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "rev: text system utility."
+    },
+    {
+      "id": "SYS-047",
+      "name": "strings",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "strings: text system utility."
+    },
+    {
+      "id": "SYS-048",
+      "name": "od",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "od: text system utility."
+    },
+    {
+      "id": "SYS-049",
+      "name": "hexdump",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "hexdump: text system utility."
+    },
+    {
+      "id": "SYS-050",
+      "name": "xxd",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "xxd: text system utility."
+    },
+    {
+      "id": "SYS-051",
+      "name": "diff",
+      "category": "text",
+      "capability": "data.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "diff: text system utility."
+    },
+    {
+      "id": "SYS-052",
+      "name": "ls",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ls: filesystem system utility."
+    },
+    {
+      "id": "SYS-053",
+      "name": "dir",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "dir: filesystem system utility."
+    },
+    {
+      "id": "SYS-054",
+      "name": "vdir",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "vdir: filesystem system utility."
+    },
+    {
+      "id": "SYS-055",
+      "name": "pwd",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pwd: filesystem system utility."
+    },
+    {
+      "id": "SYS-056",
+      "name": "basename",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "basename: filesystem system utility."
+    },
+    {
+      "id": "SYS-057",
+      "name": "dirname",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "dirname: filesystem system utility."
+    },
+    {
+      "id": "SYS-058",
+      "name": "realpath",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "realpath: filesystem system utility."
+    },
+    {
+      "id": "SYS-059",
+      "name": "readlink",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "readlink: filesystem system utility."
+    },
+    {
+      "id": "SYS-060",
+      "name": "stat",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "stat: filesystem system utility."
+    },
+    {
+      "id": "SYS-061",
+      "name": "file",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "file: filesystem system utility."
+    },
+    {
+      "id": "SYS-062",
+      "name": "touch",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "touch: filesystem system utility."
+    },
+    {
+      "id": "SYS-063",
+      "name": "mkdir",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mkdir: filesystem system utility."
+    },
+    {
+      "id": "SYS-064",
+      "name": "rmdir",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "rmdir: filesystem system utility."
+    },
+    {
+      "id": "SYS-065",
+      "name": "cp",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cp: filesystem system utility."
+    },
+    {
+      "id": "SYS-066",
+      "name": "mv",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mv: filesystem system utility."
+    },
+    {
+      "id": "SYS-067",
+      "name": "install",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "install: filesystem system utility."
+    },
+    {
+      "id": "SYS-068",
+      "name": "rm",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "rm: filesystem system utility."
+    },
+    {
+      "id": "SYS-069",
+      "name": "shred",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "shred: filesystem system utility."
+    },
+    {
+      "id": "SYS-070",
+      "name": "ln",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ln: filesystem system utility."
+    },
+    {
+      "id": "SYS-071",
+      "name": "link",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "link: filesystem system utility."
+    },
+    {
+      "id": "SYS-072",
+      "name": "unlink",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unlink: filesystem system utility."
+    },
+    {
+      "id": "SYS-073",
+      "name": "find",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "find: filesystem system utility."
+    },
+    {
+      "id": "SYS-074",
+      "name": "locate",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "locate: filesystem system utility."
+    },
+    {
+      "id": "SYS-075",
+      "name": "updatedb",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "updatedb: filesystem system utility."
+    },
+    {
+      "id": "SYS-076",
+      "name": "tree",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tree: filesystem system utility."
+    },
+    {
+      "id": "SYS-077",
+      "name": "du",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "du: filesystem system utility."
+    },
+    {
+      "id": "SYS-078",
+      "name": "df",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "df: filesystem system utility."
+    },
+    {
+      "id": "SYS-079",
+      "name": "sync",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sync: filesystem system utility."
+    },
+    {
+      "id": "SYS-080",
+      "name": "chattr",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chattr: filesystem system utility."
+    },
+    {
+      "id": "SYS-081",
+      "name": "lsattr",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lsattr: filesystem system utility."
+    },
+    {
+      "id": "SYS-082",
+      "name": "getfacl",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "getfacl: filesystem system utility."
+    },
+    {
+      "id": "SYS-083",
+      "name": "setfacl",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "setfacl: filesystem system utility."
+    },
+    {
+      "id": "SYS-084",
+      "name": "chmod",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "chmod: filesystem system utility."
+    },
+    {
+      "id": "SYS-085",
+      "name": "chown",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chown: filesystem system utility."
+    },
+    {
+      "id": "SYS-086",
+      "name": "chgrp",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "chgrp: filesystem system utility."
+    },
+    {
+      "id": "SYS-087",
+      "name": "umask",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "umask: filesystem system utility."
+    },
+    {
+      "id": "SYS-088",
+      "name": "mktemp",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mktemp: filesystem system utility."
+    },
+    {
+      "id": "SYS-089",
+      "name": "tempfile",
+      "category": "filesystem",
+      "capability": "fs.write",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tempfile: filesystem system utility."
+    },
+    {
+      "id": "SYS-090",
+      "name": "namei",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "namei: filesystem system utility."
+    },
+    {
+      "id": "SYS-091",
+      "name": "pathchk",
+      "category": "filesystem",
+      "capability": "fs.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pathchk: filesystem system utility."
+    },
+    {
+      "id": "SYS-092",
+      "name": "id",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "id: identity system utility."
+    },
+    {
+      "id": "SYS-093",
+      "name": "whoami",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "whoami: identity system utility."
+    },
+    {
+      "id": "SYS-094",
+      "name": "groups",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "groups: identity system utility."
+    },
+    {
+      "id": "SYS-095",
+      "name": "logname",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "logname: identity system utility."
+    },
+    {
+      "id": "SYS-096",
+      "name": "users",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "users: identity system utility."
+    },
+    {
+      "id": "SYS-097",
+      "name": "getent",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "getent: identity system utility."
+    },
+    {
+      "id": "SYS-098",
+      "name": "passwd",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "passwd: identity system utility."
+    },
+    {
+      "id": "SYS-099",
+      "name": "chpasswd",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chpasswd: identity system utility."
+    },
+    {
+      "id": "SYS-100",
+      "name": "useradd",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "useradd: identity system utility."
+    },
+    {
+      "id": "SYS-101",
+      "name": "usermod",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "usermod: identity system utility."
+    },
+    {
+      "id": "SYS-102",
+      "name": "userdel",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "userdel: identity system utility."
+    },
+    {
+      "id": "SYS-103",
+      "name": "groupadd",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "groupadd: identity system utility."
+    },
+    {
+      "id": "SYS-104",
+      "name": "groupmod",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "groupmod: identity system utility."
+    },
+    {
+      "id": "SYS-105",
+      "name": "groupdel",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "groupdel: identity system utility."
+    },
+    {
+      "id": "SYS-106",
+      "name": "su",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "su: identity system utility."
+    },
+    {
+      "id": "SYS-107",
+      "name": "sudo",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "sudo: identity system utility."
+    },
+    {
+      "id": "SYS-108",
+      "name": "doas",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "doas: identity system utility."
+    },
+    {
+      "id": "SYS-109",
+      "name": "login",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "login: identity system utility."
+    },
+    {
+      "id": "SYS-110",
+      "name": "logout",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "logout: identity system utility."
+    },
+    {
+      "id": "SYS-111",
+      "name": "newgrp",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "newgrp: identity system utility."
+    },
+    {
+      "id": "SYS-112",
+      "name": "chage",
+      "category": "identity",
+      "capability": "identity.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chage: identity system utility."
+    },
+    {
+      "id": "SYS-113",
+      "name": "last",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "last: identity system utility."
+    },
+    {
+      "id": "SYS-114",
+      "name": "lastlog",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lastlog: identity system utility."
+    },
+    {
+      "id": "SYS-115",
+      "name": "faillog",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "faillog: identity system utility."
+    },
+    {
+      "id": "SYS-116",
+      "name": "pamtester",
+      "category": "identity",
+      "capability": "identity.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pamtester: identity system utility."
+    },
+    {
+      "id": "SYS-117",
+      "name": "ps",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ps: process system utility."
+    },
+    {
+      "id": "SYS-118",
+      "name": "pgrep",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pgrep: process system utility."
+    },
+    {
+      "id": "SYS-119",
+      "name": "pkill",
+      "category": "process",
+      "capability": "process.control",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkill: process system utility."
+    },
+    {
+      "id": "SYS-120",
+      "name": "pidof",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pidof: process system utility."
+    },
+    {
+      "id": "SYS-121",
+      "name": "kill",
+      "category": "process",
+      "capability": "process.control",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "kill: process system utility."
+    },
+    {
+      "id": "SYS-122",
+      "name": "killall",
+      "category": "process",
+      "capability": "process.control",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "killall: process system utility."
+    },
+    {
+      "id": "SYS-123",
+      "name": "top",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "top: process system utility."
+    },
+    {
+      "id": "SYS-124",
+      "name": "htop",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "htop: process system utility."
+    },
+    {
+      "id": "SYS-125",
+      "name": "btop",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "btop: process system utility."
+    },
+    {
+      "id": "SYS-126",
+      "name": "nice",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nice: process system utility."
+    },
+    {
+      "id": "SYS-127",
+      "name": "renice",
+      "category": "process",
+      "capability": "process.control",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "renice: process system utility."
+    },
+    {
+      "id": "SYS-128",
+      "name": "ionice",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ionice: process system utility."
+    },
+    {
+      "id": "SYS-129",
+      "name": "taskset",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "taskset: process system utility."
+    },
+    {
+      "id": "SYS-130",
+      "name": "chrt",
+      "category": "process",
+      "capability": "process.control",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chrt: process system utility."
+    },
+    {
+      "id": "SYS-131",
+      "name": "schedtool",
+      "category": "process",
+      "capability": "process.control",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "schedtool: process system utility."
+    },
+    {
+      "id": "SYS-132",
+      "name": "jobs",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "jobs: process system utility."
+    },
+    {
+      "id": "SYS-133",
+      "name": "bg",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bg: process system utility."
+    },
+    {
+      "id": "SYS-134",
+      "name": "fg",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "fg: process system utility."
+    },
+    {
+      "id": "SYS-135",
+      "name": "disown",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "disown: process system utility."
+    },
+    {
+      "id": "SYS-136",
+      "name": "waitpid",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "waitpid: process system utility."
+    },
+    {
+      "id": "SYS-137",
+      "name": "watch",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "watch: process system utility."
+    },
+    {
+      "id": "SYS-138",
+      "name": "cgroups",
+      "category": "process",
+      "capability": "process.control",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "cgroups: process system utility."
+    },
+    {
+      "id": "SYS-139",
+      "name": "pstree",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pstree: process system utility."
+    },
+    {
+      "id": "SYS-140",
+      "name": "lsof",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lsof: process system utility."
+    },
+    {
+      "id": "SYS-141",
+      "name": "fuser",
+      "category": "process",
+      "capability": "process.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "fuser: process system utility."
+    },
+    {
+      "id": "SYS-142",
+      "name": "free",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "free: memory system utility."
+    },
+    {
+      "id": "SYS-143",
+      "name": "vmstat",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "vmstat: memory system utility."
+    },
+    {
+      "id": "SYS-144",
+      "name": "pmap",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pmap: memory system utility."
+    },
+    {
+      "id": "SYS-145",
+      "name": "smem",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "smem: memory system utility."
+    },
+    {
+      "id": "SYS-146",
+      "name": "slabtop",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "slabtop: memory system utility."
+    },
+    {
+      "id": "SYS-147",
+      "name": "meminfo",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "meminfo: memory system utility."
+    },
+    {
+      "id": "SYS-148",
+      "name": "numastat",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "numastat: memory system utility."
+    },
+    {
+      "id": "SYS-149",
+      "name": "mmap",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mmap: memory system utility."
+    },
+    {
+      "id": "SYS-150",
+      "name": "madvise",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "madvise: memory system utility."
+    },
+    {
+      "id": "SYS-151",
+      "name": "mincore",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mincore: memory system utility."
+    },
+    {
+      "id": "SYS-152",
+      "name": "mlock",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mlock: memory system utility."
+    },
+    {
+      "id": "SYS-153",
+      "name": "munlock",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "munlock: memory system utility."
+    },
+    {
+      "id": "SYS-154",
+      "name": "swapon",
+      "category": "memory",
+      "capability": "memory.tune",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "swapon: memory system utility."
+    },
+    {
+      "id": "SYS-155",
+      "name": "swapoff",
+      "category": "memory",
+      "capability": "memory.tune",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "swapoff: memory system utility."
+    },
+    {
+      "id": "SYS-156",
+      "name": "zramctl",
+      "category": "memory",
+      "capability": "memory.tune",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "zramctl: memory system utility."
+    },
+    {
+      "id": "SYS-157",
+      "name": "oomctl",
+      "category": "memory",
+      "capability": "memory.tune",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "oomctl: memory system utility."
+    },
+    {
+      "id": "SYS-158",
+      "name": "oomscore",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "oomscore: memory system utility."
+    },
+    {
+      "id": "SYS-159",
+      "name": "memory-pressure",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "memory-pressure: memory system utility."
+    },
+    {
+      "id": "SYS-160",
+      "name": "memleak",
+      "category": "memory",
+      "capability": "memory.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "memleak: memory system utility."
+    },
+    {
+      "id": "SYS-161",
+      "name": "pagecache",
+      "category": "memory",
+      "capability": "memory.tune",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pagecache: memory system utility."
+    },
+    {
+      "id": "SYS-162",
+      "name": "lsusb",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lsusb: devices system utility."
+    },
+    {
+      "id": "SYS-163",
+      "name": "lspci",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lspci: devices system utility."
+    },
+    {
+      "id": "SYS-164",
+      "name": "lscpu",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lscpu: devices system utility."
+    },
+    {
+      "id": "SYS-165",
+      "name": "lsblk",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lsblk: devices system utility."
+    },
+    {
+      "id": "SYS-166",
+      "name": "lshw",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lshw: devices system utility."
+    },
+    {
+      "id": "SYS-167",
+      "name": "hwinfo",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "hwinfo: devices system utility."
+    },
+    {
+      "id": "SYS-168",
+      "name": "udevadm",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "udevadm: devices system utility."
+    },
+    {
+      "id": "SYS-169",
+      "name": "modprobe",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "modprobe: devices system utility."
+    },
+    {
+      "id": "SYS-170",
+      "name": "insmod",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "insmod: devices system utility."
+    },
+    {
+      "id": "SYS-171",
+      "name": "rmmod",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "rmmod: devices system utility."
+    },
+    {
+      "id": "SYS-172",
+      "name": "lsmod",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lsmod: devices system utility."
+    },
+    {
+      "id": "SYS-173",
+      "name": "modinfo",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "modinfo: devices system utility."
+    },
+    {
+      "id": "SYS-174",
+      "name": "depmod",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "depmod: devices system utility."
+    },
+    {
+      "id": "SYS-175",
+      "name": "mdev",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mdev: devices system utility."
+    },
+    {
+      "id": "SYS-176",
+      "name": "firmwarectl",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "firmwarectl: devices system utility."
+    },
+    {
+      "id": "SYS-177",
+      "name": "sysfsctl",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "sysfsctl: devices system utility."
+    },
+    {
+      "id": "SYS-178",
+      "name": "devmem",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "devmem: devices system utility."
+    },
+    {
+      "id": "SYS-179",
+      "name": "i2cdetect",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "i2cdetect: devices system utility."
+    },
+    {
+      "id": "SYS-180",
+      "name": "i2cget",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "i2cget: devices system utility."
+    },
+    {
+      "id": "SYS-181",
+      "name": "i2cset",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "i2cset: devices system utility."
+    },
+    {
+      "id": "SYS-182",
+      "name": "sensors",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sensors: devices system utility."
+    },
+    {
+      "id": "SYS-183",
+      "name": "fancontrol",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "fancontrol: devices system utility."
+    },
+    {
+      "id": "SYS-184",
+      "name": "rfkill",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "rfkill: devices system utility."
+    },
+    {
+      "id": "SYS-185",
+      "name": "evtest",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "evtest: devices system utility."
+    },
+    {
+      "id": "SYS-186",
+      "name": "inputctl",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "inputctl: devices system utility."
+    },
+    {
+      "id": "SYS-187",
+      "name": "gpuinfo",
+      "category": "devices",
+      "capability": "device.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "gpuinfo: devices system utility."
+    },
+    {
+      "id": "SYS-188",
+      "name": "drmctl",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "drmctl: devices system utility."
+    },
+    {
+      "id": "SYS-189",
+      "name": "backlightctl",
+      "category": "devices",
+      "capability": "device.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "backlightctl: devices system utility."
+    },
+    {
+      "id": "SYS-190",
+      "name": "blkid",
+      "category": "storage",
+      "capability": "storage.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "blkid: storage system utility."
+    },
+    {
+      "id": "SYS-191",
+      "name": "mount",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "mount: storage system utility."
+    },
+    {
+      "id": "SYS-192",
+      "name": "umount",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "umount: storage system utility."
+    },
+    {
+      "id": "SYS-193",
+      "name": "findmnt",
+      "category": "storage",
+      "capability": "storage.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "findmnt: storage system utility."
+    },
+    {
+      "id": "SYS-194",
+      "name": "fdisk",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "fdisk: storage system utility."
+    },
+    {
+      "id": "SYS-195",
+      "name": "sfdisk",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "sfdisk: storage system utility."
+    },
+    {
+      "id": "SYS-196",
+      "name": "parted",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "parted: storage system utility."
+    },
+    {
+      "id": "SYS-197",
+      "name": "mkfs",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "mkfs: storage system utility."
+    },
+    {
+      "id": "SYS-198",
+      "name": "mkfs.ext4",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "mkfs.ext4: storage system utility."
+    },
+    {
+      "id": "SYS-199",
+      "name": "fsck",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "fsck: storage system utility."
+    },
+    {
+      "id": "SYS-200",
+      "name": "e2fsck",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "e2fsck: storage system utility."
+    },
+    {
+      "id": "SYS-201",
+      "name": "tune2fs",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "tune2fs: storage system utility."
+    },
+    {
+      "id": "SYS-202",
+      "name": "resize2fs",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "resize2fs: storage system utility."
+    },
+    {
+      "id": "SYS-203",
+      "name": "btrfs",
+      "category": "storage",
+      "capability": "storage.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "btrfs: storage system utility."
+    },
+    {
+      "id": "SYS-204",
+      "name": "zpool",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "zpool: storage system utility."
+    },
+    {
+      "id": "SYS-205",
+      "name": "zfs",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "zfs: storage system utility."
+    },
+    {
+      "id": "SYS-206",
+      "name": "cryptsetup",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "cryptsetup: storage system utility."
+    },
+    {
+      "id": "SYS-207",
+      "name": "veritysetup",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "veritysetup: storage system utility."
+    },
+    {
+      "id": "SYS-208",
+      "name": "losetup",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "losetup: storage system utility."
+    },
+    {
+      "id": "SYS-209",
+      "name": "dmsetup",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "dmsetup: storage system utility."
+    },
+    {
+      "id": "SYS-210",
+      "name": "fstrim",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "fstrim: storage system utility."
+    },
+    {
+      "id": "SYS-211",
+      "name": "badblocks",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "badblocks: storage system utility."
+    },
+    {
+      "id": "SYS-212",
+      "name": "hdparm",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "hdparm: storage system utility."
+    },
+    {
+      "id": "SYS-213",
+      "name": "smartctl",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "smartctl: storage system utility."
+    },
+    {
+      "id": "SYS-214",
+      "name": "nvme",
+      "category": "storage",
+      "capability": "storage.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "nvme: storage system utility."
+    },
+    {
+      "id": "SYS-215",
+      "name": "ip",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "ip: network system utility."
+    },
+    {
+      "id": "SYS-216",
+      "name": "ifconfig",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "ifconfig: network system utility."
+    },
+    {
+      "id": "SYS-217",
+      "name": "iproute",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "iproute: network system utility."
+    },
+    {
+      "id": "SYS-218",
+      "name": "route",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "route: network system utility."
+    },
+    {
+      "id": "SYS-219",
+      "name": "arp",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "arp: network system utility."
+    },
+    {
+      "id": "SYS-220",
+      "name": "ip-neigh",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "ip-neigh: network system utility."
+    },
+    {
+      "id": "SYS-221",
+      "name": "ping",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ping: network system utility."
+    },
+    {
+      "id": "SYS-222",
+      "name": "ping6",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ping6: network system utility."
+    },
+    {
+      "id": "SYS-223",
+      "name": "traceroute",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "traceroute: network system utility."
+    },
+    {
+      "id": "SYS-224",
+      "name": "tracepath",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tracepath: network system utility."
+    },
+    {
+      "id": "SYS-225",
+      "name": "mtr",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mtr: network system utility."
+    },
+    {
+      "id": "SYS-226",
+      "name": "ss",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ss: network system utility."
+    },
+    {
+      "id": "SYS-227",
+      "name": "netstat",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "netstat: network system utility."
+    },
+    {
+      "id": "SYS-228",
+      "name": "nc",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nc: network system utility."
+    },
+    {
+      "id": "SYS-229",
+      "name": "socat",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "socat: network system utility."
+    },
+    {
+      "id": "SYS-230",
+      "name": "curl",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "curl: network system utility."
+    },
+    {
+      "id": "SYS-231",
+      "name": "wget",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "wget: network system utility."
+    },
+    {
+      "id": "SYS-232",
+      "name": "ftp",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ftp: network system utility."
+    },
+    {
+      "id": "SYS-233",
+      "name": "sftp",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sftp: network system utility."
+    },
+    {
+      "id": "SYS-234",
+      "name": "scp",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "scp: network system utility."
+    },
+    {
+      "id": "SYS-235",
+      "name": "ssh",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ssh: network system utility."
+    },
+    {
+      "id": "SYS-236",
+      "name": "ssh-keygen",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ssh-keygen: network system utility."
+    },
+    {
+      "id": "SYS-237",
+      "name": "ssh-agent",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ssh-agent: network system utility."
+    },
+    {
+      "id": "SYS-238",
+      "name": "ssh-add",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ssh-add: network system utility."
+    },
+    {
+      "id": "SYS-239",
+      "name": "dig",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "dig: network system utility."
+    },
+    {
+      "id": "SYS-240",
+      "name": "nslookup",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nslookup: network system utility."
+    },
+    {
+      "id": "SYS-241",
+      "name": "host",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "host: network system utility."
+    },
+    {
+      "id": "SYS-242",
+      "name": "resolvconf",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "resolvconf: network system utility."
+    },
+    {
+      "id": "SYS-243",
+      "name": "dhclient",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "dhclient: network system utility."
+    },
+    {
+      "id": "SYS-244",
+      "name": "udhcpc",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "udhcpc: network system utility."
+    },
+    {
+      "id": "SYS-245",
+      "name": "ethtool",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "ethtool: network system utility."
+    },
+    {
+      "id": "SYS-246",
+      "name": "iw",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "iw: network system utility."
+    },
+    {
+      "id": "SYS-247",
+      "name": "iwconfig",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "iwconfig: network system utility."
+    },
+    {
+      "id": "SYS-248",
+      "name": "wirelessctl",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "wirelessctl: network system utility."
+    },
+    {
+      "id": "SYS-249",
+      "name": "tcpdump",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tcpdump: network system utility."
+    },
+    {
+      "id": "SYS-250",
+      "name": "tshark",
+      "category": "network",
+      "capability": "network.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tshark: network system utility."
+    },
+    {
+      "id": "SYS-251",
+      "name": "nft",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "nft: network system utility."
+    },
+    {
+      "id": "SYS-252",
+      "name": "iptables",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "iptables: network system utility."
+    },
+    {
+      "id": "SYS-253",
+      "name": "ip6tables",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "ip6tables: network system utility."
+    },
+    {
+      "id": "SYS-254",
+      "name": "tc",
+      "category": "network",
+      "capability": "network.configure",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "tc: network system utility."
+    },
+    {
+      "id": "SYS-255",
+      "name": "dmesg",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "dmesg: diagnostics system utility."
+    },
+    {
+      "id": "SYS-256",
+      "name": "journalctl",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "journalctl: diagnostics system utility."
+    },
+    {
+      "id": "SYS-257",
+      "name": "logread",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "logread: diagnostics system utility."
+    },
+    {
+      "id": "SYS-258",
+      "name": "syslogctl",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "syslogctl: diagnostics system utility."
+    },
+    {
+      "id": "SYS-259",
+      "name": "strace",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "strace: diagnostics system utility."
+    },
+    {
+      "id": "SYS-260",
+      "name": "ltrace",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ltrace: diagnostics system utility."
+    },
+    {
+      "id": "SYS-261",
+      "name": "perf",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "perf: diagnostics system utility."
+    },
+    {
+      "id": "SYS-262",
+      "name": "ftrace",
+      "category": "diagnostics",
+      "capability": "diagnostics.attach",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "ftrace: diagnostics system utility."
+    },
+    {
+      "id": "SYS-263",
+      "name": "trace-cmd",
+      "category": "diagnostics",
+      "capability": "diagnostics.attach",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "trace-cmd: diagnostics system utility."
+    },
+    {
+      "id": "SYS-264",
+      "name": "bpftrace",
+      "category": "diagnostics",
+      "capability": "diagnostics.attach",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "bpftrace: diagnostics system utility."
+    },
+    {
+      "id": "SYS-265",
+      "name": "bpftool",
+      "category": "diagnostics",
+      "capability": "diagnostics.attach",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "bpftool: diagnostics system utility."
+    },
+    {
+      "id": "SYS-266",
+      "name": "crash",
+      "category": "diagnostics",
+      "capability": "diagnostics.attach",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "crash: diagnostics system utility."
+    },
+    {
+      "id": "SYS-267",
+      "name": "coredumpctl",
+      "category": "diagnostics",
+      "capability": "diagnostics.attach",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "coredumpctl: diagnostics system utility."
+    },
+    {
+      "id": "SYS-268",
+      "name": "core-dump",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "core-dump: diagnostics system utility."
+    },
+    {
+      "id": "SYS-269",
+      "name": "pstack",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pstack: diagnostics system utility."
+    },
+    {
+      "id": "SYS-270",
+      "name": "gdb",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "gdb: diagnostics system utility."
+    },
+    {
+      "id": "SYS-271",
+      "name": "lldb",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lldb: diagnostics system utility."
+    },
+    {
+      "id": "SYS-272",
+      "name": "valgrind",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "valgrind: diagnostics system utility."
+    },
+    {
+      "id": "SYS-273",
+      "name": "rr",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "rr: diagnostics system utility."
+    },
+    {
+      "id": "SYS-274",
+      "name": "ldd",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ldd: diagnostics system utility."
+    },
+    {
+      "id": "SYS-275",
+      "name": "readelf",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "readelf: diagnostics system utility."
+    },
+    {
+      "id": "SYS-276",
+      "name": "objdump",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "objdump: diagnostics system utility."
+    },
+    {
+      "id": "SYS-277",
+      "name": "nm",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nm: diagnostics system utility."
+    },
+    {
+      "id": "SYS-278",
+      "name": "addr2line",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "addr2line: diagnostics system utility."
+    },
+    {
+      "id": "SYS-279",
+      "name": "size",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "size: diagnostics system utility."
+    },
+    {
+      "id": "SYS-280",
+      "name": "timechart",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "timechart: diagnostics system utility."
+    },
+    {
+      "id": "SYS-281",
+      "name": "irqtop",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "irqtop: diagnostics system utility."
+    },
+    {
+      "id": "SYS-282",
+      "name": "systemd-analyze",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "systemd-analyze: diagnostics system utility."
+    },
+    {
+      "id": "SYS-283",
+      "name": "iostat",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "iostat: diagnostics system utility."
+    },
+    {
+      "id": "SYS-284",
+      "name": "iotop",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "iotop: diagnostics system utility."
+    },
+    {
+      "id": "SYS-285",
+      "name": "pidstat",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pidstat: diagnostics system utility."
+    },
+    {
+      "id": "SYS-286",
+      "name": "mpstat",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mpstat: diagnostics system utility."
+    },
+    {
+      "id": "SYS-287",
+      "name": "powertop",
+      "category": "diagnostics",
+      "capability": "diagnostics.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "powertop: diagnostics system utility."
+    },
+    {
+      "id": "SYS-288",
+      "name": "pkg",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg: packages system utility."
+    },
+    {
+      "id": "SYS-289",
+      "name": "pkg-add",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-add: packages system utility."
+    },
+    {
+      "id": "SYS-290",
+      "name": "pkg-remove",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-remove: packages system utility."
+    },
+    {
+      "id": "SYS-291",
+      "name": "pkg-query",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-query: packages system utility."
+    },
+    {
+      "id": "SYS-292",
+      "name": "pkg-info",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-info: packages system utility."
+    },
+    {
+      "id": "SYS-293",
+      "name": "pkg-search",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-search: packages system utility."
+    },
+    {
+      "id": "SYS-294",
+      "name": "pkg-update",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-update: packages system utility."
+    },
+    {
+      "id": "SYS-295",
+      "name": "pkg-upgrade",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-upgrade: packages system utility."
+    },
+    {
+      "id": "SYS-296",
+      "name": "pkg-verify",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-verify: packages system utility."
+    },
+    {
+      "id": "SYS-297",
+      "name": "pkg-audit",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-audit: packages system utility."
+    },
+    {
+      "id": "SYS-298",
+      "name": "pkg-clean",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-clean: packages system utility."
+    },
+    {
+      "id": "SYS-299",
+      "name": "pkg-files",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-files: packages system utility."
+    },
+    {
+      "id": "SYS-300",
+      "name": "pkg-owner",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-owner: packages system utility."
+    },
+    {
+      "id": "SYS-301",
+      "name": "pkg-deps",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-deps: packages system utility."
+    },
+    {
+      "id": "SYS-302",
+      "name": "pkg-repo",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-repo: packages system utility."
+    },
+    {
+      "id": "SYS-303",
+      "name": "pkg-sign",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-sign: packages system utility."
+    },
+    {
+      "id": "SYS-304",
+      "name": "pkg-key",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-key: packages system utility."
+    },
+    {
+      "id": "SYS-305",
+      "name": "pkg-cache",
+      "category": "packages",
+      "capability": "packages.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-cache: packages system utility."
+    },
+    {
+      "id": "SYS-306",
+      "name": "pkg-rollback",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-rollback: packages system utility."
+    },
+    {
+      "id": "SYS-307",
+      "name": "pkg-hold",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-hold: packages system utility."
+    },
+    {
+      "id": "SYS-308",
+      "name": "pkg-unhold",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-unhold: packages system utility."
+    },
+    {
+      "id": "SYS-309",
+      "name": "pkg-pin",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-pin: packages system utility."
+    },
+    {
+      "id": "SYS-310",
+      "name": "pkg-lock",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-lock: packages system utility."
+    },
+    {
+      "id": "SYS-311",
+      "name": "pkg-unlock",
+      "category": "packages",
+      "capability": "packages.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pkg-unlock: packages system utility."
+    },
+    {
+      "id": "SYS-312",
+      "name": "service",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "service: services system utility."
+    },
+    {
+      "id": "SYS-313",
+      "name": "sv",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sv: services system utility."
+    },
+    {
+      "id": "SYS-314",
+      "name": "runsv",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "runsv: services system utility."
+    },
+    {
+      "id": "SYS-315",
+      "name": "svstat",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "svstat: services system utility."
+    },
+    {
+      "id": "SYS-316",
+      "name": "start-stop-daemon",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "start-stop-daemon: services system utility."
+    },
+    {
+      "id": "SYS-317",
+      "name": "systemctl",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "systemctl: services system utility."
+    },
+    {
+      "id": "SYS-318",
+      "name": "loginctl",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "loginctl: services system utility."
+    },
+    {
+      "id": "SYS-319",
+      "name": "timedatectl",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "timedatectl: services system utility."
+    },
+    {
+      "id": "SYS-320",
+      "name": "hostnamectl",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "hostnamectl: services system utility."
+    },
+    {
+      "id": "SYS-321",
+      "name": "localectl",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "localectl: services system utility."
+    },
+    {
+      "id": "SYS-322",
+      "name": "networkctl",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "networkctl: services system utility."
+    },
+    {
+      "id": "SYS-323",
+      "name": "svc",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc: services system utility."
+    },
+    {
+      "id": "SYS-324",
+      "name": "svc-start",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-start: services system utility."
+    },
+    {
+      "id": "SYS-325",
+      "name": "svc-stop",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-stop: services system utility."
+    },
+    {
+      "id": "SYS-326",
+      "name": "svc-restart",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-restart: services system utility."
+    },
+    {
+      "id": "SYS-327",
+      "name": "svc-status",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "svc-status: services system utility."
+    },
+    {
+      "id": "SYS-328",
+      "name": "svc-enable",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-enable: services system utility."
+    },
+    {
+      "id": "SYS-329",
+      "name": "svc-disable",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-disable: services system utility."
+    },
+    {
+      "id": "SYS-330",
+      "name": "svc-mask",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-mask: services system utility."
+    },
+    {
+      "id": "SYS-331",
+      "name": "svc-unmask",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-unmask: services system utility."
+    },
+    {
+      "id": "SYS-332",
+      "name": "svc-list",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "svc-list: services system utility."
+    },
+    {
+      "id": "SYS-333",
+      "name": "svc-inspect",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "svc-inspect: services system utility."
+    },
+    {
+      "id": "SYS-334",
+      "name": "svc-logs",
+      "category": "services",
+      "capability": "services.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "svc-logs: services system utility."
+    },
+    {
+      "id": "SYS-335",
+      "name": "svc-reload",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-reload: services system utility."
+    },
+    {
+      "id": "SYS-336",
+      "name": "svc-reconcile",
+      "category": "services",
+      "capability": "services.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "svc-reconcile: services system utility."
+    },
+    {
+      "id": "SYS-337",
+      "name": "backup",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "backup: backup system utility."
+    },
+    {
+      "id": "SYS-338",
+      "name": "backupctl",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "backupctl: backup system utility."
+    },
+    {
+      "id": "SYS-339",
+      "name": "restore",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "restore: backup system utility."
+    },
+    {
+      "id": "SYS-340",
+      "name": "restorectl",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "restorectl: backup system utility."
+    },
+    {
+      "id": "SYS-341",
+      "name": "snapshot",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "snapshot: backup system utility."
+    },
+    {
+      "id": "SYS-342",
+      "name": "snapshotctl",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "snapshotctl: backup system utility."
+    },
+    {
+      "id": "SYS-343",
+      "name": "checkpoint",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "checkpoint: backup system utility."
+    },
+    {
+      "id": "SYS-344",
+      "name": "rollback",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "rollback: backup system utility."
+    },
+    {
+      "id": "SYS-345",
+      "name": "recover",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "recover: backup system utility."
+    },
+    {
+      "id": "SYS-346",
+      "name": "rescue",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "rescue: backup system utility."
+    },
+    {
+      "id": "SYS-347",
+      "name": "fsck-repair",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "fsck-repair: backup system utility."
+    },
+    {
+      "id": "SYS-348",
+      "name": "undelete",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "undelete: backup system utility."
+    },
+    {
+      "id": "SYS-349",
+      "name": "rsync",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "rsync: backup system utility."
+    },
+    {
+      "id": "SYS-350",
+      "name": "rclone",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "rclone: backup system utility."
+    },
+    {
+      "id": "SYS-351",
+      "name": "duplicity",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "duplicity: backup system utility."
+    },
+    {
+      "id": "SYS-352",
+      "name": "restic",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "restic: backup system utility."
+    },
+    {
+      "id": "SYS-353",
+      "name": "borg",
+      "category": "backup",
+      "capability": "backup.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "borg: backup system utility."
+    },
+    {
+      "id": "SYS-354",
+      "name": "timeshift",
+      "category": "backup",
+      "capability": "backup.restore",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "timeshift: backup system utility."
+    },
+    {
+      "id": "SYS-355",
+      "name": "tar",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tar: archive system utility."
+    },
+    {
+      "id": "SYS-356",
+      "name": "cpio",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cpio: archive system utility."
+    },
+    {
+      "id": "SYS-357",
+      "name": "pax",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pax: archive system utility."
+    },
+    {
+      "id": "SYS-358",
+      "name": "zip",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "zip: archive system utility."
+    },
+    {
+      "id": "SYS-359",
+      "name": "unzip",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unzip: archive system utility."
+    },
+    {
+      "id": "SYS-360",
+      "name": "gzip",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "gzip: archive system utility."
+    },
+    {
+      "id": "SYS-361",
+      "name": "gunzip",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "gunzip: archive system utility."
+    },
+    {
+      "id": "SYS-362",
+      "name": "bzip2",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bzip2: archive system utility."
+    },
+    {
+      "id": "SYS-363",
+      "name": "bunzip2",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bunzip2: archive system utility."
+    },
+    {
+      "id": "SYS-364",
+      "name": "xz",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "xz: archive system utility."
+    },
+    {
+      "id": "SYS-365",
+      "name": "unxz",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unxz: archive system utility."
+    },
+    {
+      "id": "SYS-366",
+      "name": "zstd",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "zstd: archive system utility."
+    },
+    {
+      "id": "SYS-367",
+      "name": "unzstd",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unzstd: archive system utility."
+    },
+    {
+      "id": "SYS-368",
+      "name": "lz4",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lz4: archive system utility."
+    },
+    {
+      "id": "SYS-369",
+      "name": "unlz4",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unlz4: archive system utility."
+    },
+    {
+      "id": "SYS-370",
+      "name": "lzop",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lzop: archive system utility."
+    },
+    {
+      "id": "SYS-371",
+      "name": "7z",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "7z: archive system utility."
+    },
+    {
+      "id": "SYS-372",
+      "name": "ar",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ar: archive system utility."
+    },
+    {
+      "id": "SYS-373",
+      "name": "cpio-list",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cpio-list: archive system utility."
+    },
+    {
+      "id": "SYS-374",
+      "name": "archive-verify",
+      "category": "archive",
+      "capability": "archive.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "archive-verify: archive system utility."
+    },
+    {
+      "id": "SYS-375",
+      "name": "capsh",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "capsh: security system utility."
+    },
+    {
+      "id": "SYS-376",
+      "name": "getcap",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "getcap: security system utility."
+    },
+    {
+      "id": "SYS-377",
+      "name": "setcap",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "setcap: security system utility."
+    },
+    {
+      "id": "SYS-378",
+      "name": "getenforce",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "getenforce: security system utility."
+    },
+    {
+      "id": "SYS-379",
+      "name": "setenforce",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "setenforce: security system utility."
+    },
+    {
+      "id": "SYS-380",
+      "name": "sestatus",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sestatus: security system utility."
+    },
+    {
+      "id": "SYS-381",
+      "name": "semanage",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "semanage: security system utility."
+    },
+    {
+      "id": "SYS-382",
+      "name": "restorecon",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "restorecon: security system utility."
+    },
+    {
+      "id": "SYS-383",
+      "name": "chcon",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chcon: security system utility."
+    },
+    {
+      "id": "SYS-384",
+      "name": "auditctl",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "auditctl: security system utility."
+    },
+    {
+      "id": "SYS-385",
+      "name": "ausearch",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ausearch: security system utility."
+    },
+    {
+      "id": "SYS-386",
+      "name": "aureport",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "aureport: security system utility."
+    },
+    {
+      "id": "SYS-387",
+      "name": "seccheck",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "seccheck: security system utility."
+    },
+    {
+      "id": "SYS-388",
+      "name": "seccomp-gen",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "seccomp-gen: security system utility."
+    },
+    {
+      "id": "SYS-389",
+      "name": "apparmor_parser",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "apparmor_parser: security system utility."
+    },
+    {
+      "id": "SYS-390",
+      "name": "aa-status",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "aa-status: security system utility."
+    },
+    {
+      "id": "SYS-391",
+      "name": "aa-enforce",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "aa-enforce: security system utility."
+    },
+    {
+      "id": "SYS-392",
+      "name": "aa-disable",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "aa-disable: security system utility."
+    },
+    {
+      "id": "SYS-393",
+      "name": "gpg",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "gpg: security system utility."
+    },
+    {
+      "id": "SYS-394",
+      "name": "gpg-agent",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "gpg-agent: security system utility."
+    },
+    {
+      "id": "SYS-395",
+      "name": "ssh-keyscan",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ssh-keyscan: security system utility."
+    },
+    {
+      "id": "SYS-396",
+      "name": "keyctl",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "keyctl: security system utility."
+    },
+    {
+      "id": "SYS-397",
+      "name": "cryptctl",
+      "category": "security",
+      "capability": "security.audit",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cryptctl: security system utility."
+    },
+    {
+      "id": "SYS-398",
+      "name": "policyctl",
+      "category": "security",
+      "capability": "security.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "policyctl: security system utility."
+    },
+    {
+      "id": "SYS-399",
+      "name": "utmpdump",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "utmpdump: sessions system utility."
+    },
+    {
+      "id": "SYS-400",
+      "name": "ac",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ac: sessions system utility."
+    },
+    {
+      "id": "SYS-401",
+      "name": "lastcomm",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lastcomm: sessions system utility."
+    },
+    {
+      "id": "SYS-402",
+      "name": "sess",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sess: sessions system utility."
+    },
+    {
+      "id": "SYS-403",
+      "name": "sessionctl",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "sessionctl: sessions system utility."
+    },
+    {
+      "id": "SYS-404",
+      "name": "seatctl",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "seatctl: sessions system utility."
+    },
+    {
+      "id": "SYS-405",
+      "name": "tty",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tty: sessions system utility."
+    },
+    {
+      "id": "SYS-406",
+      "name": "stty",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "stty: sessions system utility."
+    },
+    {
+      "id": "SYS-407",
+      "name": "fgconsole",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "fgconsole: sessions system utility."
+    },
+    {
+      "id": "SYS-408",
+      "name": "openvt",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "openvt: sessions system utility."
+    },
+    {
+      "id": "SYS-409",
+      "name": "chvt",
+      "category": "sessions",
+      "capability": "session.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "chvt: sessions system utility."
+    },
+    {
+      "id": "SYS-410",
+      "name": "sulogin",
+      "category": "sessions",
+      "capability": "session.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "sulogin: sessions system utility."
+    },
+    {
+      "id": "SYS-411",
+      "name": "vlock",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "vlock: sessions system utility."
+    },
+    {
+      "id": "SYS-412",
+      "name": "vtctl",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "vtctl: sessions system utility."
+    },
+    {
+      "id": "SYS-413",
+      "name": "wall",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "wall: sessions system utility."
+    },
+    {
+      "id": "SYS-414",
+      "name": "write",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "write: sessions system utility."
+    },
+    {
+      "id": "SYS-415",
+      "name": "mesg",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "mesg: sessions system utility."
+    },
+    {
+      "id": "SYS-416",
+      "name": "consolectl",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "consolectl: sessions system utility."
+    },
+    {
+      "id": "SYS-417",
+      "name": "greetdctl",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "greetdctl: sessions system utility."
+    },
+    {
+      "id": "SYS-418",
+      "name": "wtmpctl",
+      "category": "sessions",
+      "capability": "session.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "wtmpctl: sessions system utility."
+    },
+    {
+      "id": "SYS-419",
+      "name": "date",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "date: time system utility."
+    },
+    {
+      "id": "SYS-420",
+      "name": "cal",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cal: time system utility."
+    },
+    {
+      "id": "SYS-421",
+      "name": "ncal",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ncal: time system utility."
+    },
+    {
+      "id": "SYS-422",
+      "name": "hwclock",
+      "category": "time",
+      "capability": "time.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "hwclock: time system utility."
+    },
+    {
+      "id": "SYS-423",
+      "name": "clockdiff",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "clockdiff: time system utility."
+    },
+    {
+      "id": "SYS-424",
+      "name": "ntpdate",
+      "category": "time",
+      "capability": "time.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "ntpdate: time system utility."
+    },
+    {
+      "id": "SYS-425",
+      "name": "chronyc",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "chronyc: time system utility."
+    },
+    {
+      "id": "SYS-426",
+      "name": "ntpq",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ntpq: time system utility."
+    },
+    {
+      "id": "SYS-427",
+      "name": "timedate",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "timedate: time system utility."
+    },
+    {
+      "id": "SYS-428",
+      "name": "clockctl",
+      "category": "time",
+      "capability": "time.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "clockctl: time system utility."
+    },
+    {
+      "id": "SYS-429",
+      "name": "timezonectl",
+      "category": "time",
+      "capability": "time.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "timezonectl: time system utility."
+    },
+    {
+      "id": "SYS-430",
+      "name": "adjtimex",
+      "category": "time",
+      "capability": "time.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "adjtimex: time system utility."
+    },
+    {
+      "id": "SYS-431",
+      "name": "tzselect",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "tzselect: time system utility."
+    },
+    {
+      "id": "SYS-432",
+      "name": "zdump",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "zdump: time system utility."
+    },
+    {
+      "id": "SYS-433",
+      "name": "zic",
+      "category": "time",
+      "capability": "time.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "zic: time system utility."
+    },
+    {
+      "id": "SYS-434",
+      "name": "rtcwake",
+      "category": "time",
+      "capability": "time.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "rtcwake: time system utility."
+    },
+    {
+      "id": "SYS-435",
+      "name": "at",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "at: time system utility."
+    },
+    {
+      "id": "SYS-436",
+      "name": "atq",
+      "category": "time",
+      "capability": "time.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "atq: time system utility."
+    },
+    {
+      "id": "SYS-437",
+      "name": "locale",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "locale: locale system utility."
+    },
+    {
+      "id": "SYS-438",
+      "name": "localedef",
+      "category": "locale",
+      "capability": "locale.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "localedef: locale system utility."
+    },
+    {
+      "id": "SYS-439",
+      "name": "iconv",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "iconv: locale system utility."
+    },
+    {
+      "id": "SYS-440",
+      "name": "gettext",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "gettext: locale system utility."
+    },
+    {
+      "id": "SYS-441",
+      "name": "msgfmt",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "msgfmt: locale system utility."
+    },
+    {
+      "id": "SYS-442",
+      "name": "msgmerge",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "msgmerge: locale system utility."
+    },
+    {
+      "id": "SYS-443",
+      "name": "msgcat",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "msgcat: locale system utility."
+    },
+    {
+      "id": "SYS-444",
+      "name": "envsubst",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "envsubst: locale system utility."
+    },
+    {
+      "id": "SYS-445",
+      "name": "setfont",
+      "category": "locale",
+      "capability": "locale.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "setfont: locale system utility."
+    },
+    {
+      "id": "SYS-446",
+      "name": "loadkeys",
+      "category": "locale",
+      "capability": "locale.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "loadkeys: locale system utility."
+    },
+    {
+      "id": "SYS-447",
+      "name": "dumpkeys",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "dumpkeys: locale system utility."
+    },
+    {
+      "id": "SYS-448",
+      "name": "kbd_mode",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "kbd_mode: locale system utility."
+    },
+    {
+      "id": "SYS-449",
+      "name": "unicode",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unicode: locale system utility."
+    },
+    {
+      "id": "SYS-450",
+      "name": "wcwidth",
+      "category": "locale",
+      "capability": "locale.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "wcwidth: locale system utility."
+    },
+    {
+      "id": "SYS-451",
+      "name": "keymapctl",
+      "category": "locale",
+      "capability": "locale.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "keymapctl: locale system utility."
+    },
+    {
+      "id": "SYS-452",
+      "name": "i18nctl",
+      "category": "locale",
+      "capability": "locale.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "i18nctl: locale system utility."
+    },
+    {
+      "id": "SYS-453",
+      "name": "make",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "make: devtools system utility."
+    },
+    {
+      "id": "SYS-454",
+      "name": "cmake",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cmake: devtools system utility."
+    },
+    {
+      "id": "SYS-455",
+      "name": "ninja",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ninja: devtools system utility."
+    },
+    {
+      "id": "SYS-456",
+      "name": "meson",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "meson: devtools system utility."
+    },
+    {
+      "id": "SYS-457",
+      "name": "pkg-config",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "pkg-config: devtools system utility."
+    },
+    {
+      "id": "SYS-458",
+      "name": "cc",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cc: devtools system utility."
+    },
+    {
+      "id": "SYS-459",
+      "name": "c++",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "c++: devtools system utility."
+    },
+    {
+      "id": "SYS-460",
+      "name": "as",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "as: devtools system utility."
+    },
+    {
+      "id": "SYS-461",
+      "name": "ld",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ld: devtools system utility."
+    },
+    {
+      "id": "SYS-462",
+      "name": "llvm-ar",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "llvm-ar: devtools system utility."
+    },
+    {
+      "id": "SYS-463",
+      "name": "ranlib",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ranlib: devtools system utility."
+    },
+    {
+      "id": "SYS-464",
+      "name": "strip",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "strip: devtools system utility."
+    },
+    {
+      "id": "SYS-465",
+      "name": "objcopy",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "objcopy: devtools system utility."
+    },
+    {
+      "id": "SYS-466",
+      "name": "clang",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "clang: devtools system utility."
+    },
+    {
+      "id": "SYS-467",
+      "name": "clang-format",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "clang-format: devtools system utility."
+    },
+    {
+      "id": "SYS-468",
+      "name": "clang-tidy",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "clang-tidy: devtools system utility."
+    },
+    {
+      "id": "SYS-469",
+      "name": "ccache",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ccache: devtools system utility."
+    },
+    {
+      "id": "SYS-470",
+      "name": "distcc",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "distcc: devtools system utility."
+    },
+    {
+      "id": "SYS-471",
+      "name": "patch",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "patch: devtools system utility."
+    },
+    {
+      "id": "SYS-472",
+      "name": "git",
+      "category": "devtools",
+      "capability": "toolchain.execute",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "git: devtools system utility."
+    },
+    {
+      "id": "SYS-473",
+      "name": "containerctl",
+      "category": "containers",
+      "capability": "container.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "containerctl: containers system utility."
+    },
+    {
+      "id": "SYS-474",
+      "name": "podman",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "podman: containers system utility."
+    },
+    {
+      "id": "SYS-475",
+      "name": "docker",
+      "category": "containers",
+      "capability": "container.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "docker: containers system utility."
+    },
+    {
+      "id": "SYS-476",
+      "name": "nerdctl",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nerdctl: containers system utility."
+    },
+    {
+      "id": "SYS-477",
+      "name": "crictl",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "crictl: containers system utility."
+    },
+    {
+      "id": "SYS-478",
+      "name": "ctr",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ctr: containers system utility."
+    },
+    {
+      "id": "SYS-479",
+      "name": "runc",
+      "category": "containers",
+      "capability": "container.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "runc: containers system utility."
+    },
+    {
+      "id": "SYS-480",
+      "name": "runsc",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "runsc: containers system utility."
+    },
+    {
+      "id": "SYS-481",
+      "name": "buildah",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "buildah: containers system utility."
+    },
+    {
+      "id": "SYS-482",
+      "name": "skopeo",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "skopeo: containers system utility."
+    },
+    {
+      "id": "SYS-483",
+      "name": "umoci",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "umoci: containers system utility."
+    },
+    {
+      "id": "SYS-484",
+      "name": "nsenter",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "nsenter: containers system utility."
+    },
+    {
+      "id": "SYS-485",
+      "name": "unshare",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "unshare: containers system utility."
+    },
+    {
+      "id": "SYS-486",
+      "name": "cgroupctl",
+      "category": "containers",
+      "capability": "container.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "cgroupctl: containers system utility."
+    },
+    {
+      "id": "SYS-487",
+      "name": "cgroup-run",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "cgroup-run: containers system utility."
+    },
+    {
+      "id": "SYS-488",
+      "name": "pivot-root",
+      "category": "containers",
+      "capability": "container.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "pivot-root: containers system utility."
+    },
+    {
+      "id": "SYS-489",
+      "name": "setns",
+      "category": "containers",
+      "capability": "container.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "setns: containers system utility."
+    },
+    {
+      "id": "SYS-490",
+      "name": "mountns",
+      "category": "containers",
+      "capability": "container.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "mountns: containers system utility."
+    },
+    {
+      "id": "SYS-491",
+      "name": "netns",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "netns: containers system utility."
+    },
+    {
+      "id": "SYS-492",
+      "name": "userns",
+      "category": "containers",
+      "capability": "container.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "userns: containers system utility."
+    },
+    {
+      "id": "SYS-493",
+      "name": "vmctl",
+      "category": "virtualization",
+      "capability": "vm.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "vmctl: virtualization system utility."
+    },
+    {
+      "id": "SYS-494",
+      "name": "qemu-system",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "qemu-system: virtualization system utility."
+    },
+    {
+      "id": "SYS-495",
+      "name": "qemu-img",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "qemu-img: virtualization system utility."
+    },
+    {
+      "id": "SYS-496",
+      "name": "qemu-nbd",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "qemu-nbd: virtualization system utility."
+    },
+    {
+      "id": "SYS-497",
+      "name": "virt-install",
+      "category": "virtualization",
+      "capability": "vm.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "virt-install: virtualization system utility."
+    },
+    {
+      "id": "SYS-498",
+      "name": "virsh",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "virsh: virtualization system utility."
+    },
+    {
+      "id": "SYS-499",
+      "name": "virt-clone",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "virt-clone: virtualization system utility."
+    },
+    {
+      "id": "SYS-500",
+      "name": "virt-edit",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "virt-edit: virtualization system utility."
+    },
+    {
+      "id": "SYS-501",
+      "name": "virt-top",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "virt-top: virtualization system utility."
+    },
+    {
+      "id": "SYS-502",
+      "name": "virt-host-validate",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "virt-host-validate: virtualization system utility."
+    },
+    {
+      "id": "SYS-503",
+      "name": "vhostctl",
+      "category": "virtualization",
+      "capability": "vm.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "vhostctl: virtualization system utility."
+    },
+    {
+      "id": "SYS-504",
+      "name": "kvm-ok",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "kvm-ok: virtualization system utility."
+    },
+    {
+      "id": "SYS-505",
+      "name": "vboxmanage",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "vboxmanage: virtualization system utility."
+    },
+    {
+      "id": "SYS-506",
+      "name": "hvctl",
+      "category": "virtualization",
+      "capability": "vm.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "hvctl: virtualization system utility."
+    },
+    {
+      "id": "SYS-507",
+      "name": "vmmctl",
+      "category": "virtualization",
+      "capability": "vm.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "vmmctl: virtualization system utility."
+    },
+    {
+      "id": "SYS-508",
+      "name": "virtioctl",
+      "category": "virtualization",
+      "capability": "vm.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "virtioctl: virtualization system utility."
+    },
+    {
+      "id": "SYS-509",
+      "name": "logger",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "logger: telemetry system utility."
+    },
+    {
+      "id": "SYS-510",
+      "name": "logrotate",
+      "category": "telemetry",
+      "capability": "telemetry.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "logrotate: telemetry system utility."
+    },
+    {
+      "id": "SYS-511",
+      "name": "logwatch",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "logwatch: telemetry system utility."
+    },
+    {
+      "id": "SYS-512",
+      "name": "logtail",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "logtail: telemetry system utility."
+    },
+    {
+      "id": "SYS-513",
+      "name": "logdump",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "logdump: telemetry system utility."
+    },
+    {
+      "id": "SYS-514",
+      "name": "journal-export",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "journal-export: telemetry system utility."
+    },
+    {
+      "id": "SYS-515",
+      "name": "journal-import",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "journal-import: telemetry system utility."
+    },
+    {
+      "id": "SYS-516",
+      "name": "metrics",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "metrics: telemetry system utility."
+    },
+    {
+      "id": "SYS-517",
+      "name": "metricctl",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "metricctl: telemetry system utility."
+    },
+    {
+      "id": "SYS-518",
+      "name": "trace-export",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "trace-export: telemetry system utility."
+    },
+    {
+      "id": "SYS-519",
+      "name": "trace-import",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "trace-import: telemetry system utility."
+    },
+    {
+      "id": "SYS-520",
+      "name": "telemetryctl",
+      "category": "telemetry",
+      "capability": "telemetry.manage",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "telemetryctl: telemetry system utility."
+    },
+    {
+      "id": "SYS-521",
+      "name": "healthctl",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "healthctl: telemetry system utility."
+    },
+    {
+      "id": "SYS-522",
+      "name": "statusctl",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "statusctl: telemetry system utility."
+    },
+    {
+      "id": "SYS-523",
+      "name": "reportctl",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "reportctl: telemetry system utility."
+    },
+    {
+      "id": "SYS-524",
+      "name": "eventctl",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "eventctl: telemetry system utility."
+    },
+    {
+      "id": "SYS-525",
+      "name": "ringbuf",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ringbuf: telemetry system utility."
+    },
+    {
+      "id": "SYS-526",
+      "name": "ringbuf-dump",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "ringbuf-dump: telemetry system utility."
+    },
+    {
+      "id": "SYS-527",
+      "name": "watchman",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "watchman: telemetry system utility."
+    },
+    {
+      "id": "SYS-528",
+      "name": "audit-export",
+      "category": "telemetry",
+      "capability": "telemetry.read",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "audit-export: telemetry system utility."
+    },
+    {
+      "id": "SYS-529",
+      "name": "poweroff",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "poweroff: power system utility."
+    },
+    {
+      "id": "SYS-530",
+      "name": "reboot",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "reboot: power system utility."
+    },
+    {
+      "id": "SYS-531",
+      "name": "shutdown",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "shutdown: power system utility."
+    },
+    {
+      "id": "SYS-532",
+      "name": "halt",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "halt: power system utility."
+    },
+    {
+      "id": "SYS-533",
+      "name": "suspend",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "suspend: power system utility."
+    },
+    {
+      "id": "SYS-534",
+      "name": "hibernate",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "hibernate: power system utility."
+    },
+    {
+      "id": "SYS-535",
+      "name": "cpupower",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "cpupower: power system utility."
+    },
+    {
+      "id": "SYS-536",
+      "name": "powerprofilesctl",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "powerprofilesctl: power system utility."
+    },
+    {
+      "id": "SYS-537",
+      "name": "thermaldctl",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "thermaldctl: power system utility."
+    },
+    {
+      "id": "SYS-538",
+      "name": "fanctl",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "fanctl: power system utility."
+    },
+    {
+      "id": "SYS-539",
+      "name": "batteryctl",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "batteryctl: power system utility."
+    },
+    {
+      "id": "SYS-540",
+      "name": "thermalctl",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "thermalctl: power system utility."
+    },
+    {
+      "id": "SYS-541",
+      "name": "powerctl",
+      "category": "power",
+      "capability": "power.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "powerctl: power system utility."
+    },
+    {
+      "id": "SYS-542",
+      "name": "init",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "init: boot system utility."
+    },
+    {
+      "id": "SYS-543",
+      "name": "initctl",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "initctl: boot system utility."
+    },
+    {
+      "id": "SYS-544",
+      "name": "bootctl",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bootctl: boot system utility."
+    },
+    {
+      "id": "SYS-545",
+      "name": "efibootmgr",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "efibootmgr: boot system utility."
+    },
+    {
+      "id": "SYS-546",
+      "name": "grub-install",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "grub-install: boot system utility."
+    },
+    {
+      "id": "SYS-547",
+      "name": "grub-mkconfig",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "grub-mkconfig: boot system utility."
+    },
+    {
+      "id": "SYS-548",
+      "name": "grub-set-default",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "grub-set-default: boot system utility."
+    },
+    {
+      "id": "SYS-549",
+      "name": "mkinitcpio",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "mkinitcpio: boot system utility."
+    },
+    {
+      "id": "SYS-550",
+      "name": "dracut",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "dracut: boot system utility."
+    },
+    {
+      "id": "SYS-551",
+      "name": "update-initramfs",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "update-initramfs: boot system utility."
+    },
+    {
+      "id": "SYS-552",
+      "name": "lsinitrd",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "lsinitrd: boot system utility."
+    },
+    {
+      "id": "SYS-553",
+      "name": "kernel-install",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "kernel-install: boot system utility."
+    },
+    {
+      "id": "SYS-554",
+      "name": "kexec",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "kexec: boot system utility."
+    },
+    {
+      "id": "SYS-555",
+      "name": "bootlog",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bootlog: boot system utility."
+    },
+    {
+      "id": "SYS-556",
+      "name": "bootstat",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bootstat: boot system utility."
+    },
+    {
+      "id": "SYS-557",
+      "name": "systemd-boot",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "systemd-boot: boot system utility."
+    },
+    {
+      "id": "SYS-558",
+      "name": "bootentry",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bootentry: boot system utility."
+    },
+    {
+      "id": "SYS-559",
+      "name": "bootcfg",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bootcfg: boot system utility."
+    },
+    {
+      "id": "SYS-560",
+      "name": "bootverify",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bootverify: boot system utility."
+    },
+    {
+      "id": "SYS-561",
+      "name": "bootrepair",
+      "category": "boot",
+      "capability": "boot.admin",
+      "mode": "brokered",
+      "privileged": true,
+      "summary": "bootrepair: boot system utility."
+    },
+    {
+      "id": "SYS-562",
+      "name": "initramfs-verify",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "initramfs-verify: boot system utility."
+    },
+    {
+      "id": "SYS-563",
+      "name": "bootctl-status",
+      "category": "boot",
+      "capability": "boot.inspect",
+      "mode": "brokered",
+      "privileged": false,
+      "summary": "bootctl-status: boot system utility."
+    }
+  ]
+}
