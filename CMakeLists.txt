@@ -670,3 +670,73 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+
+# Reaper Neural Compute / DAK NeuroLink host-side libraries.
+# These targets are intentionally outside the freestanding kernel image.
+add_library(dak_neuro_runtime STATIC
+    native/reaper/src/neuro_runtime.c
+    native/reaper/include/dak/reaper/neuro_runtime.h
+)
+target_include_directories(dak_neuro_runtime PUBLIC
+    \${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+set_target_properties(dak_neuro_runtime PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(dak_neuro_runtime PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak_neuro_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_neuro_runtime PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+add_library(dak_neuro_job STATIC
+    native/reaper/src/neuro_job.c
+    native/reaper/include/dak/reaper/neuro_job.h
+)
+target_include_directories(dak_neuro_job PUBLIC
+    \${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+set_target_properties(dak_neuro_job PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_neuro_job PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_neuro_job PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_neuro_runtime_tests
+        native/reaper/tests/test_neuro_runtime.c
+    )
+    target_link_libraries(dak_neuro_runtime_tests PRIVATE dak_neuro_runtime)
+    set_target_properties(dak_neuro_runtime_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    add_test(NAME dak-neuro-runtime-contracts COMMAND dak_neuro_runtime_tests)
+
+    add_executable(dak_neuro_job_tests
+        native/reaper/tests/test_neuro_job.c
+    )
+    target_link_libraries(dak_neuro_job_tests PRIVATE dak_neuro_job)
+    set_target_properties(dak_neuro_job_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    add_test(NAME dak-neuro-job-admission COMMAND dak_neuro_job_tests)
+endif()
