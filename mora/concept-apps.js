@@ -1133,6 +1133,7 @@ export function mountConceptSuite(target, options = {}) {
       disposeModule = null;
     }
     activeModule = moduleId;
+    content.dataset.suiteModule = moduleId;
     target.querySelectorAll("[data-suite-id]").forEach((button) => {
       const active = button.dataset.suiteId === moduleId;
       button.classList.toggle("active", active);
