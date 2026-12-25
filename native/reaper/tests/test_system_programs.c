@@ -36,6 +36,7 @@ static int mock_dispatch(void *context, DakSystemOperation operation,
 
 static void test_three_program_registry(void) {
     static const uint32_t expected_records[] = {361U, 132U, 70U};
+    static const size_t expected_category_counts[] = {13U, 5U, 2U};
     static const DakSystemProgramId expected_ids[] = {
         DAK_SYSTEM_PROGRAM_CORE,
         DAK_SYSTEM_PROGRAM_STORAGE,
@@ -51,6 +52,7 @@ static void test_three_program_registry(void) {
         assert(program->name != NULL && program->name[0] != '\0');
         assert(program->reaper_module != NULL && program->reaper_module[0] != '\0');
         assert(program->catalogue_records == expected_records[i]);
+        assert(program->category_count == expected_category_counts[i]);
         total += program->catalogue_records;
     }
     assert(total == DAK_SYSTEM_PROGRAMS_CATALOGUE_COUNT);
@@ -61,6 +63,43 @@ static void test_three_program_registry(void) {
     assert(dak_system_program_for_domain(DAK_SYSTEM_DOMAIN_NETWORK) == DAK_SYSTEM_PROGRAM_NET);
     assert(dak_system_program_for_domain(DAK_SYSTEM_DOMAIN_CRYPTO) == DAK_SYSTEM_PROGRAM_NET);
     assert(dak_system_program_for_domain(DAK_SYSTEM_DOMAIN_INVALID) == DAK_SYSTEM_PROGRAM_INVALID);
+}
+
+static void test_all_twenty_catalogue_categories(void) {
+    static const char *const core_categories[] = {
+        "boot-recovery", "configuration-environment", "desktop-input",
+        "developer-build", "hardware-device", "memory-management",
+        "process-job-control", "resource-power", "service-ipc",
+        "system-diagnostics", "system-management", "user-session",
+        "virtualization-isolation"
+    };
+    static const char *const storage_categories[] = {
+        "archive-compression", "backup-integrity", "package-management",
+        "storage-filesystem", "text-data"
+    };
+    static const char *const net_categories[] = {
+        "networking", "security-identity"
+    };
+
+    for (size_t i = 0U; i < sizeof(core_categories) / sizeof(core_categories[0]); ++i) {
+        assert(dak_system_program_for_category(core_categories[i]) == DAK_SYSTEM_PROGRAM_CORE);
+        assert(dak_system_program_owns_category(DAK_SYSTEM_PROGRAM_CORE, core_categories[i]));
+        assert(!dak_system_program_owns_category(DAK_SYSTEM_PROGRAM_STORAGE, core_categories[i]));
+        assert(!dak_system_program_owns_category(DAK_SYSTEM_PROGRAM_NET, core_categories[i]));
+    }
+    for (size_t i = 0U; i < sizeof(storage_categories) / sizeof(storage_categories[0]); ++i) {
+        assert(dak_system_program_for_category(storage_categories[i]) == DAK_SYSTEM_PROGRAM_STORAGE);
+        assert(dak_system_program_owns_category(DAK_SYSTEM_PROGRAM_STORAGE, storage_categories[i]));
+        assert(!dak_system_program_owns_category(DAK_SYSTEM_PROGRAM_CORE, storage_categories[i]));
+    }
+    for (size_t i = 0U; i < sizeof(net_categories) / sizeof(net_categories[0]); ++i) {
+        assert(dak_system_program_for_category(net_categories[i]) == DAK_SYSTEM_PROGRAM_NET);
+        assert(dak_system_program_owns_category(DAK_SYSTEM_PROGRAM_NET, net_categories[i]));
+        assert(!dak_system_program_owns_category(DAK_SYSTEM_PROGRAM_STORAGE, net_categories[i]));
+    }
+    assert(dak_system_program_for_category("unknown-domain") == DAK_SYSTEM_PROGRAM_INVALID);
+    assert(dak_system_program_for_category("") == DAK_SYSTEM_PROGRAM_INVALID);
+    assert(dak_system_program_for_category(NULL) == DAK_SYSTEM_PROGRAM_INVALID);
 }
 
 static void test_every_registered_operation_has_one_owner(void) {
@@ -172,6 +211,7 @@ static void test_fail_closed_boundaries(void) {
 
 int main(void) {
     test_three_program_registry();
+    test_all_twenty_catalogue_categories();
     test_every_registered_operation_has_one_owner();
     test_host_dispatch_and_capabilities();
     test_fail_closed_boundaries();
