@@ -222,3 +222,19 @@
  .duck-potreby-metrics{grid-template-columns:1fr}
  .duck-potreby-frame{height:620px;min-height:420px}
 }
+
+/* Duck Suite system modules */
+.duck-concept-row.is-active{border-color:rgba(255,230,0,.58);background:linear-gradient(90deg,rgba(255,230,0,.10),#171717 58%)}
+.duck-concept-row button:disabled{opacity:.5;cursor:default}
+.duck-concept-panel [data-workspace-current]{display:block;margin-top:7px;color:#FFE600;font:750 22px "Segoe UI",sans-serif}
+.duck-concept-status-label{display:block;color:#AFAFAF;font:800 8px "Segoe UI",sans-serif;letter-spacing:.15em}
+.duck-concept-gallery video{display:block;width:100%;height:170px;object-fit:contain;background:#050505}
+.duck-concept-gallery figure{min-width:0;overflow:hidden}
+.duck-concept-gallery img,.duck-concept-gallery video{border-bottom:1px solid #333}
+[data-host-metrics] article{min-height:112px}
+[data-host-metrics] article strong{font-size:clamp(15px,1.6vw,22px)}
+[data-cloud-status],[data-host-metrics-status]{max-width:800px;overflow-wrap:anywhere}
+@media(max-width:760px){
+ [data-host-metrics].duck-concept-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duck-concept-gallery video{height:140px}
+}
