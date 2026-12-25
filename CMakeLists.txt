@@ -141,7 +141,6 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_event_journal
     dak_capability_ledger
     dak_mora_theme_contract
-    dak_gpu_service
 )
 
 foreach(target
@@ -378,6 +377,9 @@ else()
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
     )
 endif()
+
+# Add the provider only after its CMake target exists.
+target_link_libraries(dak_boot_contract INTERFACE dak_gpu_service)
 
 # Native IPv4 firewall policy and UDP socket enforcement path. The current
 # network driver inventory is discovery-only; this target does not imply a NIC.
