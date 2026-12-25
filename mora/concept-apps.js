@@ -5,8 +5,8 @@ const OPENABLE_APPS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
   "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2", "seu-beu",
-  "love-il", "red-sparrow", "reaper-workbench", "pytyliki-workbench",
-  "oplague-workbench", "ventusample-workbench"
+  "love-il", "red-sparrow", "mora-ai", "security", "updates", "workspace",
+  "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
 ]);
 
 export const CONCEPT_APP_IDS = new Set([
@@ -239,7 +239,8 @@ function renderTrash(target) {
 
 function createSnapshot() {
   const keys = [
-    "projects", "documents", "trash", "kabon", "gloverty", "illidia", "unify"
+    "projects", "documents", "trash", "kabon", "gloverty", "illidia", "unify",
+    "po", "poi", "poi-2", "love-il", "seu-beu", "red-sparrow"
   ];
   const data = {};
   for (const id of keys) data[id] = readState(id, id === "documents" ? null : []);
@@ -633,7 +634,8 @@ export function mountConceptAppPanel(appId, target, options = {}) {
         report.textContent = "Не удалось прочитать заголовок выбранного файла.";
       }
     } else if (event.target.matches("[data-share-check]")) {
-      const state = readState("seu-beu", {});
+      const saved = readState("seu-beu", {});
+      const state = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
       state[event.target.dataset.shareCheck] = event.target.checked;
       writeState("seu-beu", state);
       renderShareChecklist(target);
@@ -907,14 +909,21 @@ function restoreTrashItem(id, target) {
   const item = list.find((entry) => entry.id === id);
   if (!item) return;
   const { deletedAt, kind, id: itemId, ...rest } = item;
-  const destination = kind === "project" ? "projects" :
-    kind === "kabon" ? "kabon" : null;
-  if (!destination) {
-    notify("Для этого типа записи восстановление из корзины пока не поддерживается.");
-    return;
+  if (kind === "document") {
+    if (!writeState("documents", { title: rest.title || "Восстановленный документ", body: rest.body || "", restoredAt: new Date().toISOString() })) return;
+  } else {
+    const destinations = new Set([
+      "project", "kabon", "illidia", "unify", "po", "poi", "poi-2", "love-il"
+    ]);
+    if (!destinations.has(kind)) {
+      notify("Для этого типа записи восстановление из корзины пока не поддерживается.");
+      return;
+    }
+    const destination = kind === "project" ? "projects" : kind;
+    const current = readState(destination, []);
+    const restored = { id: Date.now().toString(36), ...rest };
+    if (!writeState(destination, [restored, ...(Array.isArray(current) ? current : [])].slice(0, MAX_ROWS))) return;
   }
-  const current = readState(destination, []);
-  if (!writeState(destination, [rest, ...(Array.isArray(current) ? current : [])].slice(0, MAX_ROWS))) return;
   writeState("trash", list.filter((entry) => entry.id !== itemId));
   renderTrash(target);
   notify("Запись восстановлена.");
