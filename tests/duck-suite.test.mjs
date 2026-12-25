@@ -155,7 +155,7 @@ test("system modules stay browser-bounded and visual-only media stays muted", as
   assert.match(concept, /media\.defaultMuted = true/u);
   assert.match(concept, /data-vhs-toggle/u);
   assert.match(concept, /applyWorkspaceSnapshot/u);
-  assert.match(concept, /MAX_BACKUP_BYTES = 1024 \* 1024/u);
+  assert.match(concept, /MAX_BACKUP_BYTES = 4 \* 1024 \* 1024/u);
   assert.match(app, /"mora-control-center": "workspace"/u);
   assert.match(app, /"reaper-terminal": "terminal"/u);
   assert.match(app, /37 МОДУЛ/u);
