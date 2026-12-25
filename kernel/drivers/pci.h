@@ -76,6 +76,7 @@ typedef struct dak_pci_function {
     uint16_t pcie_extended_capability_count;
     uint16_t pcie_extended_capability_ids[DAK_PCI_EXT_CAP_MAX_RECORDED];
     dak_pci_bar bars[DAK_PCI_MAX_BARS];
+    void *platform_context;
 } dak_pci_function;
 
 typedef struct dak_pci_binding_summary {

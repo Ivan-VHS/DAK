@@ -6,6 +6,7 @@
 
 #include "device_registry.h"
 #include "pci.h"
+#include "xhci.h"
 
 #define DUCK_NATIVE_PCI_FUNCTION_LIMIT 128u
 
@@ -26,12 +27,14 @@ typedef struct duck_native_pci_runtime {
     uint32_t scan_complete;
     uint32_t bar_sizing_complete;
     uint32_t truncated;
+    duck_xhci_runtime xhci;
 } duck_native_pci_runtime;
 
 duck_native_pci_status duck_native_pci_runtime_init(
     duck_native_pci_runtime *runtime,
     duck_device_registry *devices,
-    const dak_pci_config_ops *config_ops
+    const dak_pci_config_ops *config_ops,
+    dak_mmio_manager *mmio_manager
 );
 
 #endif
