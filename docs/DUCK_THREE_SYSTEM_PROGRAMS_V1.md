@@ -31,6 +31,7 @@ The generated owner map is `catalogs/duck-three-system-programs.v1.json`. It inc
 - `kernel/duck_core.rpr`, `kernel/duck_storage.rpr` and `kernel/duck_net.rpr` are the three Reaper policy modules. They expose stable owner IDs, counts, category ownership, input validation, planning and capability admission, and explicit native-effect boundaries.
 - `native/reaper/include/dak/reaper/system_programs.h` and `native/reaper/src/system_programs.c` provide the native three-owner registry and operation router.
 - The router rejects unknown program IDs, unknown operations, cross-owner operations, absent adapters, missing capabilities and invalid host responses.
+- The root install rules place the three Reaper modules under `share/duck/reaper/system` and the 563-record owner map under `share/duck/catalogs`. This packages them for Duck's Reaper loader; it does not create a missing loader or privileged provider.
 - For operations already represented by ReaperSystem ABI v1, dispatch goes through `dak_system_invoke`, which rechecks ABI version, capabilities, bounded input/output sizes and host callback results.
 - The current native operation ABI exposes process, thread, synchronization, filesystem, clock, network, crypto and desktop domains. `dak_system_program_for_category` nevertheless maps all 20 source categories to the correct top-level owner; it does not invent unimplemented low-level operations.
 - CMake builds the router into `dak_reaper_system_abi` and registers `dak-system-programs-owner-routing` in CTest. `tests/test_system_programs.c` checks all 20 categories, all registered ABI operations, the 563-record count, capability denial, cross-owner denial, adapter absence and host-contract violations. The Reaper policy test is `tests/duck_three_system_programs.rpr`.
@@ -60,6 +61,7 @@ From the Duck repository root:
 cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build --target dak_system_program_tests
 ctest --test-dir build --output-on-failure -R dak-system-programs-owner-routing
+cmake --install build --prefix /usr
 `
 
 The Python standard-library catalogue validator is registered as `dak-three-system-catalogue-contract` when Python 3 is available; it checks all 563 source IDs, all 20 categories, unique ownership and preserved source metadata. The Reaper source-policy test is evaluated with the repository's Reaper test runner; it is not proof of a privileged kernel effect. A release image must separately link the required native adapters and demonstrate their hardware/QEMU integration tests.
