@@ -84,3 +84,9 @@ jobs:
           grep -qx "DUCK_SYSTEM_PROGRAMS_3:PASS" duck-system-programs-3.txt
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm tests/reaper/system_programs_3.rpr | tee duck-system-programs-3-vm.txt
           grep -qx "DUCK_SYSTEM_PROGRAMS_3:PASS" duck-system-programs-3-vm.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$GITHUB_WORKSPACE/kernel/reaper-heritage/desktop_suite.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$GITHUB_WORKSPACE/examples/reaper-heritage/desktop_suite.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper "$GITHUB_WORKSPACE/examples/reaper-heritage/desktop_suite.rpr" | tee duck-desktop-suite.txt
+          grep -qx "DUCK_REAPER_DESKTOP_SUITE_V1:PASS" duck-desktop-suite.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/examples/reaper-heritage/desktop_suite.rpr" | tee duck-desktop-suite-vm.txt
+          grep -qx "DUCK_REAPER_DESKTOP_SUITE_V1:PASS" duck-desktop-suite-vm.txt
