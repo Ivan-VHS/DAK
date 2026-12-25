@@ -55,8 +55,8 @@ def verify_uefi_boot_state(before_file: Path, *, duck_first: bool = False,
     after_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", after))
     if not before_ids.issubset(after_ids):
         raise RuntimeError("an existing UEFI Boot#### record disappeared")
-    before_order = re.search(r"^BootOrder:\\s*([0-9A-Fa-f,]+)", before, re.MULTILINE)
-    after_order = re.search(r"^BootOrder:\\s*([0-9A-Fa-f,]+)", after, re.MULTILINE)
+    before_order = re.search(r"^BootOrder:\s*([0-9A-Fa-f,]+)", before, re.MULTILINE)
+    after_order = re.search(r"^BootOrder:\s*([0-9A-Fa-f,]+)", after, re.MULTILINE)
     if before_order is None or after_order is None:
         raise RuntimeError("UEFI BootOrder is missing from the before/after state")
     if duck_first:
