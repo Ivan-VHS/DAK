@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import copy
 import json
-import tempfile
+import sys
 import unittest
 from pathlib import Path
 
-from validate_duck_syskit_catalog import validate
-
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from validate_duck_syskit_catalog import validate  # noqa: E402
 
 
 class DuckSyskitCatalogTests(unittest.TestCase):
