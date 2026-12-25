@@ -568,6 +568,10 @@ class LinuxInstaller:
         backup_disk = next((item for item in discovered if item.path == backup_parent), None)
         if backup_disk is None or not backup_disk.stable_id:
             raise InstallerError("backup device has no stable /dev/disk/by-id identity")
+        if backup_disk.read_only:
+            raise InstallerError("backup device is read-only")
+        if shutil.disk_usage(backup_dir).free < 1024 * 1024 * 1024:
+            raise InstallerError("backup device needs at least 1 GiB of free space")
         if backup_parent == disk.path:
             raise InstallerError("backup destination is on the target disk")
         if disk.source_disk and backup_parent == disk.source_disk:
@@ -601,6 +605,16 @@ class LinuxInstaller:
                     "No target-disk write was attempted."
                 )
         extent_bytes = extent.sectors * disk.sector_size
+        image_bytes = Path(image).stat().st_size
+        minimum_install_bytes = max(
+            MIN_ROOT_BYTES,
+            16 * 1024**3,
+            image_bytes * 3 + 2 * 1024**3,
+        )
+        if extent_bytes < minimum_install_bytes:
+            raise InstallerError(
+                f"selected free extent is too small; at least {minimum_install_bytes // (1024**3)} GiB is required for this Live image"
+            )
         used_partition_numbers = {p.number for p in disk.partitions}
         new_number = next((n for n in range(1, 129) if n not in used_partition_numbers), None)
         if new_number is None:
@@ -620,6 +634,7 @@ class LinuxInstaller:
             "end_lba": extent.end,
             "partition_number": new_number,
             "partition_bytes": extent_bytes,
+            "minimum_install_bytes": minimum_install_bytes,
             "backup_dir": os.path.realpath(backup_dir),
             "backup_source": os.path.realpath(backup_mount),
             "backup_disk_path": backup_parent,
