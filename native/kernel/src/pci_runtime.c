@@ -195,9 +195,6 @@ duck_native_pci_status duck_native_pci_runtime_init(
     for (size_t i = 0u; i < runtime->function_count; ++i)
         runtime->functions[i].platform_context = &runtime->xhci;
 
-    for (size_t i = 0u; i < runtime->function_count; ++i)
-        runtime->functions[i].platform_context = &runtime->xhci;
-
     if (dak_pci_bind_all(
             &runtime->driver_registry, runtime->functions,
             runtime->function_count, &runtime->binding) != DAK_PCI_OK) {
