@@ -72,7 +72,7 @@ int main(int argc, char *argv[])
     app.setFont(interfaceFont);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · Duck Native Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Duck · Blackline Native Desktop"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for Duck. It does not embed a browser or WebView."));
