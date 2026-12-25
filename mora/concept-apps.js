@@ -331,7 +331,8 @@ function createSnapshot() {
   const data = {};
   for (const id of keys) {
     data[id] = readState(id, id === "documents" ? { title: "Новая заметка", body: "" } :
-      id === "red-sparrow" || id === "seu-beu" ? {} :
+      id === "red-sparrow" ? { text: "" } :
+      id === "seu-beu" ? {} :
       id === "mora-workspaces" ? defaultWorkspaces() : []);
   }
   return {
