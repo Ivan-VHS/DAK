@@ -42,7 +42,7 @@ export craft admission_decision(request, descriptor, capabilities, previous_sequ
     when request[4] != previous_sequence + 1 { yield "deny-replay-or-sequence-gap" }
     when kind(capabilities) != "list" { yield "deny-malformed-capabilities" }
 
-    make required_capability := descriptor[3]
+    vary required_capability := descriptor[3]
     when request[5] == "prepare" or request[5] == "apply" {
         change required_capability := descriptor[4]
     }
