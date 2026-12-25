@@ -18,7 +18,7 @@ Each catalogue name enters the same validated dispatch path. The broker resolves
 
 1. **Native Reaper applets:** `true`, `false`, `help`, and `version`.
 2. **Host utility/service providers:** installed Linux executables such as coreutils, procps, iproute2, systemd, apt/dpkg, storage, network, diagnostics, container and virtualization tools. A small explicit adapter table translates Duck aliases such as `svc-start`, `pkg-add`, `ip-neigh`, and `ping6` to the corresponding native tool and fixed subcommand.
-3. **Small in-process host adapters:** `meminfo`, `memory-pressure`, `healthctl`, `statusctl`, `reportctl`, `sysinfo-snapshot`, and safe archive-based `backup`/`snapshot`/ `checkpoint`.
+3. **Small in-process host adapters:** `meminfo`, `memory-pressure`, `oomscore`, `healthctl`, `statusctl`, `reportctl`, `sysinfo-snapshot`, `metrics`, `metricctl`, and safe archive-based `backup`/`snapshot`/`checkpoint`. Snapshot archives are written to a same-directory temporary file, flushed and fsynced, then published with an atomic no-overwrite link.
 
 Commands are started with a validated argument vector and `shell=False`; no shell interpolation occurs. Child processes run with the invoking user's UID and a reduced environment. Command count, argument count, argument size, and execution time are bounded. If an external provider is not installed, the broker returns exit status 127 with a provider-unavailable diagnostic rather than claiming the operation succeeded.
 
