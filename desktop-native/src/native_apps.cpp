@@ -573,7 +573,7 @@ void NativeApps::showSystemOverview(QWidget *parent)
     text->setWordWrap(true);
     text->setText(QStringLiteral(
         "<b>Duck Native Desktop</b><br>"
-        "Mora is running as a native Qt Widgets application. No browser engine or WebView is loaded.<br><br>"
+        "Duck Blackline is running as a native Qt Widgets application. No browser engine or WebView is loaded.<br><br>"
         "<b>Host:</b> %1<br><b>Architecture:</b> %2<br><b>Qt:</b> %3<br>"
         "<b>Kernel user session:</b> the current Stage 1 path validates the initramfs archive but does not yet extract it, mount the VFS, execute /init or start this desktop from the kernel.<br>"
         "<b>Process model:</b> host QProcess launcher with explicit per-app targets; not a DAK kernel process manager.")
@@ -604,10 +604,13 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
         QStringLiteral("apps/beelzebub-av/build/beelzebub-av.jar"));
     const QFileInfo jarInfo(jarCandidate);
     const QString canonicalJar = jarInfo.canonicalFilePath();
-    const QString rootPrefix = root.isEmpty() ? QString() : QDir::cleanPath(root) + QDir::separator();
+    const QString normalizedRoot = QDir::fromNativeSeparators(QDir::cleanPath(root));
+    const QString normalizedJar = QDir::fromNativeSeparators(canonicalJar);
+    QString rootPrefix = normalizedRoot;
+    if (!rootPrefix.isEmpty() && !rootPrefix.endsWith(QLatin1Char('/'))) rootPrefix.append(QLatin1Char('/'));
     const bool jarInsidePackage = !rootPrefix.isEmpty()
-        && !canonicalJar.isEmpty()
-        && canonicalJar.startsWith(rootPrefix, Qt::CaseSensitive);
+        && !normalizedJar.isEmpty()
+        && normalizedJar.startsWith(rootPrefix, Qt::CaseSensitive);
     const bool scannerReady = jarInfo.isFile() && !jarInfo.isSymLink() && jarInsidePackage;
     const QString javaPath = QStandardPaths::findExecutable(QStringLiteral("java"));
     const bool runtimeReady = !javaPath.isEmpty();
