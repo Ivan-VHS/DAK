@@ -199,26 +199,27 @@ class SafeAdmissionTests(unittest.TestCase):
 
     def test_backup_device_identity_must_match_the_reviewed_plan(self):
         installer = backend.LinuxInstaller()
-        disk = self._disk()
-        installer._parent_disk_for_test = "/dev/vdb"
         installer.runner.run = lambda args, check=False: subprocess.CompletedProcess(
             args, 0, stdout="/dev/vdb1\\n", stderr=""
         )
-        original = backend._parent_disk
+        original_parent = backend._parent_disk
+        original_ids = backend._stable_disk_ids
         backend._parent_disk = lambda _path, _runner: "/dev/vdb"
+        backend._stable_disk_ids = lambda _path: ["virtio-DUCK_BACKUP"]
         try:
             plan = {
                 "backup_dir": "/mnt/backup",
-                "backup_disk_path": "/dev/vdb",
+                "backup_disk_id": "virtio-DUCK_BACKUP",
                 "disk_path": "/dev/vda",
                 "installer_source_disk": "/dev/sr0",
             }
             self.assertEqual(installer._validate_backup_location(plan), "/dev/vdb")
-            plan["backup_disk_path"] = "/dev/vdc"
-            with self.assertRaisesRegex(backend.InstallerError, "identity changed"):
+            plan["backup_disk_id"] = "virtio-OTHER_BACKUP"
+            with self.assertRaisesRegex(backend.InstallerError, "stable identity changed"):
                 installer._validate_backup_location(plan)
         finally:
-            backend._parent_disk = original
+            backend._parent_disk = original_parent
+            backend._stable_disk_ids = original_ids
 
     def test_refuses_mounted_target_partition(self):
         installer = backend.LinuxInstaller()
