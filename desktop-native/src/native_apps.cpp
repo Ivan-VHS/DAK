@@ -521,7 +521,7 @@ void NativeApps::showFileInspector(QWidget *parent, bool hashFile)
 
 void NativeApps::showCalculator(QWidget *parent)
 {
-    auto *dialog = makeDialog(QStringLiteral("DuckOS Calculator"), parent);
+    auto *dialog = makeDialog(QStringLiteral("Duck Calculator"), parent);
     auto *layout = new QVBoxLayout(dialog);
     auto *form = new QFormLayout;
     auto *left = new QDoubleSpinBox(dialog);
@@ -567,15 +567,15 @@ void NativeApps::showCalculator(QWidget *parent)
 
 void NativeApps::showSystemOverview(QWidget *parent)
 {
-    auto *dialog = makeDialog(QStringLiteral("Sestem · DuckOS status"), parent);
+    auto *dialog = makeDialog(QStringLiteral("Sestem · Duck status"), parent);
     auto *layout = new QVBoxLayout(dialog);
     auto *text = new QLabel(dialog);
     text->setWordWrap(true);
     text->setText(QStringLiteral(
-        "<b>DAK Native Desktop</b><br>"
+        "<b>Duck Native Desktop</b><br>"
         "Mora is running as a native Qt Widgets application. No browser engine or WebView is loaded.<br><br>"
         "<b>Host:</b> %1<br><b>Architecture:</b> %2<br><b>Qt:</b> %3<br>"
-        "<b>Kernel:</b> Stage 1 boot foundation; current kernel halts after the DUCKOS_BOOT_OK marker.<br>"
+        "<b>Kernel user session:</b> the current Stage 1 path validates the initramfs archive but does not yet extract it, mount the VFS, execute /init or start this desktop from the kernel.<br>"
         "<b>Process model:</b> host QProcess launcher with explicit per-app targets; not a DAK kernel process manager.")
         .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(), QString::fromLatin1(qVersion())));
     layout->addWidget(text);
