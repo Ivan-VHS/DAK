@@ -42,7 +42,11 @@ export make REPOSITORY_PROFILES := [
     ["OPlague", "OPlague", "device-evidence", ["Overview", "Devices", "Health", "Reports", "Help"], ["Source", "Device profiles", "Driver analysis", "Package validation", "Evidence", "Tests", "Build"]],
     ["Pytyliki", "Pytyliki", "processor-workbench", ["Overview", "Processor", "Measurements", "Reports", "Help"], ["Source", "C11 core", "Adapters", "Benchmarks", "Fuzzing", "Tests", "Build"]],
     ["VentuSample", "VentuSample", "creative-audio", ["Projects", "Samples", "Plugins", "Presets", "Help"], ["Source", "Plugin registry", "DSP", "Host ABI", "Tests", "Benchmarks", "Build"]],
-    ["Potreby", "Potreby", "offline-fighting-game", ["Play", "Fighters", "Training", "Results", "Settings"], ["Game source", "Renderer", "Assets", "Simulation", "Input", "Tests", "Build"]]
+    ["Potreby", "Potreby", "offline-fighting-game", ["Play", "Fighters", "Training", "Results", "Settings"], ["Game source", "Renderer", "Assets", "Simulation", "Input", "Tests", "Build"]],
+    ["Kaskad", "Kaskad", "research-ledger", ["Overview", "Hypotheses", "Evidence", "Reports", "Help"], ["Source", "Models", "Solvers", "Proofs", "Test vectors", "Build"]],
+    ["SAM", "SAM", "project-workspace", ["Overview", "Files", "Tasks", "Reports", "Help"], ["Source", "Architecture", "Tests", "Build", "Diagnostics", "Git"]],
+    ["Kungen", "Kungen", "creative-workspace", ["Projects", "Library", "Review", "Exports", "Help"], ["Source", "Assets", "Pipeline", "Validation", "Tests", "Build"]],
+    ["DIND", "DIND", "cinematic-production", ["Projects", "Shots", "Characters", "Review", "Help"], ["Pipeline", "References", "Generation", "Render", "Compositing", "QC", "Tests"]]
 ]
 
 export make POTREBY_SCREENS := ["title", "fighter-select", "arena", "fight-hud", "pause", "training", "results", "settings"]
@@ -271,7 +275,8 @@ export craft repository_mode_plan(repository_id, mode) {
 
 export craft repository_action_decision(repository_id, mode, action, capability_granted, confirmed) {
     when kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-repository-action" }
-    when not repository_mode_plan(repository_id, mode)[0] { yield "deny-unknown-repository-or-mode" }
+    vary plan := repository_mode_plan(repository_id, mode)
+    when not plan[0] { yield "deny-unknown-repository-or-mode" }
     when action == "view" or action == "inspect" or action == "status" or action == "history" {
         yield "dispatch-read-only-repository-provider"
     }
