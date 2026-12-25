@@ -15,8 +15,17 @@ static int match_compatible(const PotrebyReplay *replay, const PotrebyMatch *mat
         strcmp(replay->fighter_ids[1], match->fighters[1].definition->id) == 0;
 }
 
+/*
+ * The selectable roster is the authority for replay eligibility. Keep this
+ * lookup data-driven so adding a fighter cannot silently disable its replays.
+ * The on-disk v1 header reserves a fixed 16-byte ID field.
+ */
 static int supported_fighter(const char *id) {
-    return id != NULL && (strcmp(id, "ivan") == 0 || strcmp(id, "mora") == 0);
+    const PotrebyFighterDefinition *fighter;
+    if (id == NULL) return 0;
+    fighter = potreby_fighter_find(id);
+    return fighter != NULL &&
+        strlen(fighter->id) < POTREBY_REPLAY_FIGHTER_ID_CAPACITY;
 }
 
 static uint32_t crc32_bytes(const uint8_t *bytes, size_t length) {
