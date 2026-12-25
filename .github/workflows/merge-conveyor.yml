@@ -3,21 +3,13 @@ name: Merge Conveyor
 on:
   pull_request_target:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+    types: [opened, reopened, synchronize, ready_for_review]
   pull_request_review:
     types: [submitted, edited, dismissed]
   workflow_run:
     branches-ignore: [main]
     workflows:
-      - "Repository completeness gate"
-      - "Repository automation contract"
-      - "Workflow Static Analysis"
-      - "Automatic Copilot code review"
-      - "Reaper contract tests"
-      - "Native kernel contract and boot ISO evidence"
-      - "DAK Native Static Analysis"
       - "Orchestration Contract"
-      - "Dak bootstrap validation"
     types: [completed]
   push:
     branches: [main]
