@@ -390,10 +390,44 @@ include(CTest)
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
 
+# Double-Hyper composes the checked GPU runtime with a bounded
+# two-adapter planner. Physical submission stays with trusted providers.
+add_library(dak_graphics_runtime STATIC
+    native/graphics/gpu_runtime.c
+    native/graphics/double_hyper.c
+)
+target_include_directories(dak_graphics_runtime PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_graphics_runtime PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_graphics_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_graphics_runtime PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_graphics_runtime_tests
+        native/graphics/tests/test_gpu_runtime.c
+    )
+    target_link_libraries(dak_graphics_runtime_tests PRIVATE dak_graphics_runtime)
+    add_test(NAME dak-gpu-runtime-contracts COMMAND dak_graphics_runtime_tests)
+
+    add_executable(dak_double_hyper_tests
+        native/graphics/tests/test_double_hyper.c
+    )
+    target_link_libraries(dak_double_hyper_tests PRIVATE dak_graphics_runtime)
+    add_test(NAME dak-double-hyper-contracts COMMAND dak_double_hyper_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
