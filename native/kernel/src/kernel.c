@@ -11,6 +11,8 @@
 #include "cycle_sentinel.h"
 #include "boot_trace.h"
 #include "device_registry.h"
+#include "pci_probe.h"
+#include "service_registry.h"
 #include "desktop_services.h"
 #include "system_services.h"
 #include "limine_memory.h"
@@ -64,6 +66,7 @@ static duck_device_registry device_registry;
 static DakDesktopCore desktop_core;
 static DakDesktopRegistry desktop_services;
 static DuckNativeServiceContext native_services_context;
+static duck_service_registry kernel_service_registry;
 
 static void record_boot(
     const char *stage,
@@ -325,6 +328,7 @@ _Noreturn void kmain(void)
     serial_init();
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
+    duck_service_registry_init(&kernel_service_registry);
     native_services_context.boot_trace = &boot_trace;
     native_services_context.devices = &device_registry;
     native_services_context.cpu_online_count = 0u;
@@ -505,13 +509,39 @@ _Noreturn void kmain(void)
 
     record_boot("device-registry", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "fixed-capacity device registry initialized");
-    record_boot("device-registry", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
-                "device registry ready for platform enumeration");
+    size_t pci_devices_found = 0u;
+    size_t pci_buses_scanned = 0u;
+    const duck_pci_probe_status pci_status = duck_pci_probe_legacy_config(
+        &device_registry, &pci_devices_found, &pci_buses_scanned
+    );
+    native_services_context.device_pci_scan_complete =
+        pci_status == DUCK_PCI_PROBE_OK ? 1u : 0u;
+    native_services_context.device_enumeration_complete =
+        native_services_context.device_pci_scan_complete;
+    serial_write("[pci] buses scanned=");
+    serial_write_dec(pci_buses_scanned);
+    serial_write(", PCI devices registered=");
+    serial_write_dec(pci_devices_found);
+    serial_write("\n");
+    record_boot("device-registry", pci_status == DUCK_PCI_PROBE_OK
+                    ? DUCK_BOOT_COMPLETED : DUCK_BOOT_FAILED,
+                pci_status == DUCK_PCI_PROBE_OK ? DUCK_BOOT_INFO : DUCK_BOOT_ERROR,
+                trace_time++, "legacy PCI configuration scan finished");
 
     record_boot("early-kernel", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel stage complete");
     native_services_context.logical_uptime_ticks = trace_time;
     native_services_context.kernel_ready = 1u;
+    (void)duck_service_register(&kernel_service_registry, 1u, "memory", DUCK_SERVICE_READY, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 2u, "heap", DUCK_SERVICE_READY, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 3u, "vfs", DUCK_SERVICE_READY, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 4u, "process", DUCK_SERVICE_READY, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 5u, "security", DUCK_SERVICE_READY, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 6u, "pci-enumerator",
+        pci_status == DUCK_PCI_PROBE_OK ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 7u, "network",
+        DUCK_SERVICE_DEGRADED, trace_time);
+    native_services_context.service_registry = &kernel_service_registry;
     serial_write("[process] starting cooperative native scheduler\\n");
     duckos_scheduler_run();
     native_services_context.process_count = duckos_process_count();
