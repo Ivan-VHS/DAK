@@ -50,11 +50,24 @@ assert(privileged_request == "require-reviewed-privileged-service", "package ins
 make privileged_without_consent := programs["dispatch_decision"]("duck.packages.updates.package-install-request", [], ["packages.install.request"], "running", false)
 assert(privileged_without_consent == "deny-user-consent", "privileged package changes require explicit consent first")
 
-assert(programs["system_health_uptime"]([], ["system.status.read"], "running", false) == "policy-only-no-effect-executed", "health entry point resolves through the common policy gate")
-assert(programs["filesystem_storage_file_hash"]([], ["files.read.selected"], "running", false) == "policy-only-no-effect-executed", "storage entry point resolves through the common policy gate")
-assert(programs["network_wifi_connect_request"]([], ["network.configure.request"], "running", false) == "deny-user-consent", "network mutation entry point requires consent")
-assert(programs["security_capability_audit"]([], ["security.audit.read"], "running", false) == "policy-only-no-effect-executed", "security audit entry point is callable")
-assert(programs["packages_updates_package_install_request"]([], ["packages.install.request"], "running", true) == "require-reviewed-privileged-service", "package entry point cannot execute privileged work")
-assert(programs["recovery_backup_recovery_report"]([], ["recovery.inspect"], "running", false) == "policy-only-no-effect-executed", "recovery entry point is callable")
+
+
+
+
+
+
+
+make uptime_plan := programs["system_health_uptime"]([], ["system.status.read"], "running", false)
+assert(uptime_plan == ["provider-request-v1", "duck.system.health.uptime", "duck-uptime", "duck.provider.system-status.v1", [], "system.status.read", "read-only", 1048576, "provider-must-revalidate", "policy-only-no-effect-executed"], "health entry point returns a bounded provider request envelope")
+make storage_plan := programs["filesystem_storage_file_hash"]([], ["files.read.selected"], "running", false)
+assert(storage_plan[0] == "provider-request-v1" and storage_plan[3] == "duck.provider.storage.v1", "storage entry point targets its declared provider")
+make network_denied := programs["network_wifi_connect_request"]([], ["network.configure.request"], "running", false)
+assert(network_denied == ["denied", "deny-user-consent"], "network mutation entry point requires consent")
+make audit_plan := programs["security_capability_audit"]([], ["security.audit.read"], "running", false)
+assert(audit_plan[0] == "provider-request-v1", "security audit entry point is callable")
+make package_denied := programs["packages_updates_package_install_request"]([], ["packages.install.request"], "running", true)
+assert(package_denied == ["denied", "require-reviewed-privileged-service"], "package entry point cannot execute privileged work")
+make recovery_plan := programs["recovery_backup_recovery_report"]([], ["recovery.inspect"], "running", false)
+assert(recovery_plan[0] == "provider-request-v1", "recovery entry point is callable")
 
 emit "DUCK_SYSTEM_PROGRAM_CATALOG_563:PASS"
