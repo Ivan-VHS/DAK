@@ -102,6 +102,8 @@ The older DABI64 design proposal for a typed `SYSCALL` entry and its proposed sy
 
 The current syscall policy checks maturity and pointer/length shape. It does not yet authorize each operation through the DAK capability broker. Consequently, the presence of a syscall number in the registry is not a scoped capability grant and is not sufficient to activate a user-space host adapter.
 
+The repository additionally contains a separate early **single-shot DABI64 Ring-3 smoke-process** entry in `kernel/arch/x86_64/dabi64_syscall.S` and `kernel/process/user_process.c`. That path currently exposes `console.write=1` and `process.exit=2`, checks two supervisor-populated process capability bits and validates user-page access in the active process address space. It is not the generic registry above, is not backed by the kernel capability ledger, and is not a general multi-process syscall ABI. It still needs its own QEMU process-path qualification; source presence alone is not proof of a running user-mode adapter.
+
 ## 5. Object identity and linker contract
 
 DABI v1 uses ELF64 as a container, not as the System V calling convention. A final DuckOS-linked image is required to use EM_X86_64, EI_OSABI `0xD5` and a mandatory `.note.duckos.abi` record containing ABI version, architecture and required features.
