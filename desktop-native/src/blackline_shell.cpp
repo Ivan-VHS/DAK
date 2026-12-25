@@ -114,7 +114,7 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->setContentsMargins(12, 14, 12, 14);
     sidebarLayout->setSpacing(8);
 
-    auto *brand = new QLabel(QStringLiteral("DAK OS\nBLACKLINE"), sidebar);
+    auto *brand = new QLabel(QStringLiteral("DUCK OS\nBLACKLINE"), sidebar);
     brand->setObjectName(QStringLiteral("brandMark"));
     brand->setWordWrap(true);
     sidebarLayout->addWidget(brand);
