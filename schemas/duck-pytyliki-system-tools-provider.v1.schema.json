@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duck-pytyliki-system-tools-provider.v1.schema.json",
+  "title": "Duck Pytyliki system tools provider v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider_id",
+    "os",
+    "language_owner",
+    "policy_owner",
+    "source_catalog",
+    "native_source",
+    "target_profile",
+    "attachment",
+    "coverage",
+    "bindings"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "duck.pytyliki-system-tools-provider.v1"
+    },
+    "provider_id": {
+      "const": "pytyliki.duck.system-tools.bootstrap.v1"
+    },
+    "os": {
+      "const": "Duck"
+    },
+    "language_owner": {
+      "const": "Pytyliki"
+    },
+    "policy_owner": {
+      "const": "Reaper"
+    },
+    "source_catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path",
+        "schema",
+        "count"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "path": {
+          "const": "catalogs/duck-system-programs-563.v1.json"
+        },
+        "schema": {
+          "const": "duck.system-programs.563.v1"
+        },
+        "count": {
+          "const": 563
+        }
+      }
+    },
+    "native_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "submodule_path",
+        "module_path",
+        "implementation",
+        "compiled_from_pytyliki",
+        "maturity"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/Pytyliki"
+        },
+        "submodule_path": {
+          "const": "ecosystem/Pytyliki"
+        },
+        "module_path": {
+          "const": "modules/duck_system_tools_bootstrap"
+        },
+        "implementation": {
+          "const": "C11 bootstrap compatibility layer"
+        },
+        "compiled_from_pytyliki": {
+          "const": false
+        },
+        "maturity": {
+          "const": "bootstrap-host-probe"
+        }
+      }
+    },
+    "target_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "platforms",
+        "effects",
+        "max_arguments",
+        "max_output_bytes"
+      ],
+      "properties": {
+        "id": {
+          "const": "linux-host-readonly-v1"
+        },
+        "platforms": {
+          "const": [
+            "linux"
+          ]
+        },
+        "effects": {
+          "const": [
+            "read"
+          ]
+        },
+        "max_arguments": {
+          "const": 0
+        },
+        "max_output_bytes": {
+          "const": 65536
+        }
+      }
+    },
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reaper_admission_policy",
+        "native_execution_adapter",
+        "duck_runtime_attached",
+        "host_adapter_required",
+        "independent_capability_revalidation_required"
+      ],
+      "properties": {
+        "reaper_admission_policy": {
+          "const": "system/programs/reaper/pytyliki_host_provider_v1.rpr"
+        },
+        "native_execution_adapter": {
+          "const": "not-attached"
+        },
+        "duck_runtime_attached": {
+          "const": false
+        },
+        "host_adapter_required": {
+          "const": true
+        },
+        "independent_capability_revalidation_required": {
+          "const": true
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogue_entries",
+        "native_bootstrap_handlers",
+        "catalogue_entries_without_native_handler",
+        "write_handlers",
+        "privileged_handlers"
+      ],
+      "properties": {
+        "catalogue_entries": {
+          "const": 563
+        },
+        "native_bootstrap_handlers": {
+          "const": 14
+        },
+        "catalogue_entries_without_native_handler": {
+          "const": 549
+        },
+        "write_handlers": {
+          "const": 0
+        },
+        "privileged_handlers": {
+          "const": 0
+        }
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "capability",
+          "effect",
+          "native_operation",
+          "provider",
+          "maturity",
+          "target_profile"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DKSYS-\\d{4}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability": {
+            "type": "string",
+            "pattern": "^system\\.[a-z]+\\.read$"
+          },
+          "effect": {
+            "const": "read"
+          },
+          "native_operation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maturity": {
+            "const": "bootstrap-host-probe"
+          },
+          "target_profile": {
+            "const": "linux-host-readonly-v1"
+          }
+        }
+      }
+    }
+  }
+}
