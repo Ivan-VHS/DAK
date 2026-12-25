@@ -70,6 +70,51 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
                       const QString &repositoryRoot, QWidget *parent)
 {
+    if (action == QStringLiteral("frameforge-studio")) {
+        const QString canonicalRoot = QFileInfo(repositoryRoot).canonicalFilePath();
+        if (canonicalRoot.isEmpty()) {
+            QMessageBox::warning(parent, appName, QStringLiteral("Корень DAK не найден; FrameForge не запускается."));
+            return;
+        }
+#if defined(Q_OS_WIN)
+        const QStringList candidates{
+            QStringLiteral("release/bin/dak-frameforge-studio.exe"),
+            QStringLiteral("build/desktop-native/ui-foundry/dak-frameforge-studio.exe")
+        };
+#else
+        const QStringList candidates{
+            QStringLiteral("release/bin/dak-frameforge-studio"),
+            QStringLiteral("build/desktop-native/ui-foundry/dak-frameforge-studio")
+        };
+#endif
+        QString executable;
+        for (const QString &relative : candidates) {
+            const QFileInfo info(QDir(canonicalRoot).filePath(relative));
+            if (!info.isFile() || info.isSymLink() || !info.isExecutable()) continue;
+            const QString candidate = info.canonicalFilePath();
+            const QString withinRoot = QDir(canonicalRoot).relativeFilePath(candidate);
+            if (candidate.isEmpty() || withinRoot == QStringLiteral("..")
+                || withinRoot.startsWith(QStringLiteral("../"))
+                || QDir::isAbsolutePath(withinRoot)) continue;
+            executable = candidate;
+            break;
+        }
+        if (executable.isEmpty()) {
+            QMessageBox::information(parent, appName,
+                QStringLiteral("FrameForge Studio ещё не собран или не установлен. Соберите цель dak-frameforge-studio и установите её в release/bin."));
+            return;
+        }
+        const auto answer = QMessageBox::question(parent, appName,
+            QStringLiteral("Запустить FrameForge Studio отдельным пользовательским процессом?"),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (answer != QMessageBox::Yes) return;
+        qint64 processId = 0;
+        if (!QProcess::startDetached(executable, {}, QFileInfo(executable).absolutePath(), &processId)) {
+            QMessageBox::warning(parent, appName, QStringLiteral("Хостовая ОС не смогла запустить FrameForge Studio."));
+        }
+        return;
+    }
+
     if (action == QStringLiteral("virtualization-lab")) {
         showVirtualizationLab(parent);
     } else if (action == QStringLiteral("gaming-center")) {
