@@ -1,0 +1,75 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+#include "system_services.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static duck_device_record make_device(const char *id,duck_device_bus bus,const char *driver,const char *parent){
+ duck_device_record r;memset(&r,0,sizeof(r));
+ (void)snprintf(r.instance_id,sizeof(r.instance_id),"%s",id);
+ (void)snprintf(r.friendly_name,sizeof(r.friendly_name),"%s","native test device");
+ (void)snprintf(r.hardware_id,sizeof(r.hardware_id),"%s","TEST\\VEN_1234");
+ (void)snprintf(r.driver_id,sizeof(r.driver_id),"%s",driver);
+ (void)snprintf(r.parent_id,sizeof(r.parent_id),"%s",parent);
+ r.bus=bus;r.state=DUCK_DEVICE_ENUMERATED;return r;
+}
+static DuckNativeServiceRequest request_for(uint32_t id,DuckNativeServiceAction action,uint64_t caps){
+ DuckNativeServiceRequest q;memset(&q,0,sizeof(q));q.abi_version=DUCK_NATIVE_SERVICE_ABI_VERSION;
+ q.service_id=id;q.principal_id=1u;q.principal_generation=1u;q.action=(uint32_t)action;q.capabilities=caps;return q;
+}
+static DuckNativeServiceStatus test_provider(void *ctx,const DuckNativeServiceDescriptor *d,const DuckNativeServiceRequest *q,DuckNativeServiceResponse *r){
+ uint32_t *calls=(uint32_t *)ctx;assert(d!=NULL);assert(q!=NULL);++*calls;r->value0=d->id;r->value1=q->argument0;return DUCK_NATIVE_STATUS_OK;
+}
+static void test_catalog(void){
+ size_t id;assert(duck_native_service_catalog_valid());assert(duck_native_service_count()==563u);
+ assert(duck_native_service_implemented_count()==24u);
+ assert(strcmp(duck_native_service_lookup(1u)->name,"boot-argument-lint")==0);
+ assert(strcmp(duck_native_service_lookup(563u)->name,"host-compatibility-report")==0);
+ assert(duck_native_service_lookup(0u)==NULL);assert(duck_native_service_lookup(564u)==NULL);
+ for(id=1u;id<=563u;++id){const DuckNativeServiceDescriptor *d=duck_native_service_lookup((uint32_t)id);assert(d!=NULL);assert(d->id==(uint32_t)id);}
+}
+static void test_boot_queries(void){
+ duck_boot_trace t;DuckNativeServiceContext c;DuckNativeServiceRequest q;DuckNativeServiceResponse r;duck_boot_event out[4];
+ duck_boot_trace_init(&t);
+ assert(duck_boot_trace_record(&t,"limine",DUCK_BOOT_STARTED,DUCK_BOOT_INFO,10u,"protocol probe")==DUCK_BOOT_OK);
+ assert(duck_boot_trace_record(&t,"limine",DUCK_BOOT_COMPLETED,DUCK_BOOT_INFO,20u,"protocol ok")==DUCK_BOOT_OK);
+ assert(duck_boot_trace_record(&t,"memory",DUCK_BOOT_STARTED,DUCK_BOOT_INFO,21u,"map")==DUCK_BOOT_OK);
+ assert(duck_boot_trace_record(&t,"memory",DUCK_BOOT_FAILED,DUCK_BOOT_ERROR,22u,"test failure")==DUCK_BOOT_OK);
+ memset(&c,0,sizeof(c));c.boot_trace=&t;
+ q=request_for(2u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_BOOT));q.argument0=2u;
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==20u);assert(r.value1==DUCK_BOOT_COMPLETED);
+ q.service_id=3u;assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==1u);assert(r.value1==1u);
+ q.service_id=6u;assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==4u);assert(r.value1==4u);
+ q.service_id=25u;q.output=out;q.output_capacity=sizeof(out);
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.output_bytes==sizeof(out));assert(strcmp(out[3].stage,"memory")==0);
+}
+static void test_memory_device_and_health_queries(void){
+ duck_boot_trace t;duck_device_registry d;duck_device_record pci,usb,listed[2];uint64_t bus[6];
+ DuckNativeServiceContext c;DuckNativeServiceRequest q;DuckNativeServiceResponse r;
+ duck_boot_trace_init(&t);assert(duck_boot_trace_record(&t,"kernel",DUCK_BOOT_STARTED,DUCK_BOOT_INFO,1u,"started")==DUCK_BOOT_OK);
+ duck_device_registry_init(&d);pci=make_device("pci0",DUCK_DEVICE_BUS_PCI,"pci","");usb=make_device("usb0",DUCK_DEVICE_BUS_USB,"usb","pci0");
+ assert(duck_device_registry_add(&d,&pci,0u)==DUCK_DEVICE_OK);assert(duck_device_registry_add(&d,&usb,1u)==DUCK_DEVICE_OK);
+ memset(&c,0,sizeof(c));c.boot_trace=&t;c.devices=&d;c.memory_total_bytes=UINT64_C(8589934592);
+ c.memory_available_bytes=UINT64_C(2147483648);c.memory_available_valid=1u;c.cpu_online_count=1u;c.framebuffer_state_known=1u;c.framebuffer_present=1u;c.kernel_ready=1u;
+ q=request_for(75u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==c.memory_total_bytes);assert(r.value1==c.memory_available_bytes);
+ q=request_for(180u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));q.output=listed;q.output_capacity=sizeof(listed);
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==1u);assert(r.output_bytes==sizeof(duck_device_record));
+ q.service_id=182u;q.output=bus;q.output_capacity=sizeof(bus);assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(bus[1]==1u&&bus[2]==1u);
+ q=request_for(184u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value1==2u);
+ q=request_for(283u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DIAGNOSTICS));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==0u&&r.value1==2u&&r.value2==1u);
+}
+static void test_permissions_and_provider_boundary(void){
+ DuckNativeServiceContext c;DuckNativeServiceRequest q;DuckNativeServiceResponse r;uint32_t calls=0u;
+ memset(&c,0,sizeof(c));q=request_for(2u,DUCK_NATIVE_ACTION_QUERY,0u);assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_ACCESS_DENIED);
+ q=request_for(564u,DUCK_NATIVE_ACTION_INSPECT,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_BOOT));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_NOT_FOUND);
+ q=request_for(304u,DUCK_NATIVE_ACTION_PREPARE,DUCK_NATIVE_CAP_MANAGE(DUCK_NATIVE_GROUP_DIAGNOSTICS));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_DRY_RUN_REQUIRED);
+ q.flags=DUCK_NATIVE_REQUEST_DRY_RUN;assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_PLAN_READY);
+ q.action=DUCK_NATIVE_ACTION_APPLY;q.flags=DUCK_NATIVE_REQUEST_OPERATOR_CONSENT;assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_PROVIDER_UNAVAILABLE);
+ q=request_for(1u,DUCK_NATIVE_ACTION_INSPECT,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_BOOT));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.native_handler_present==0u);
+ c.provider_dispatch=test_provider;c.provider_context=&calls;q.action=DUCK_NATIVE_ACTION_QUERY;
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(calls==1u&&r.value0==1u);
+}
+int main(void){test_catalog();test_boot_queries();test_memory_device_and_health_queries();test_permissions_and_provider_boundary();puts("Duck native system service tests passed.");return 0;}

@@ -1,0 +1,190 @@
+#include "system_services.h"
+#include <stdint.h>
+
+static const DuckNativeServiceDescriptor catalog[] = {
+#include "system_services_catalog.inc"
+};
+static const uint32_t builtin_ids[] = {
+ 2u,3u,6u,11u,12u,24u,25u,33u,75u,177u,178u,180u,182u,183u,184u,
+ 190u,202u,281u,283u,284u,289u,296u,311u,314u
+};
+static void response_clear(DuckNativeServiceResponse *r) {
+ r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;r->service_id=0u;r->effect=0u;
+ r->native_handler_present=0u;r->value0=0u;r->value1=0u;r->value2=0u;r->output_bytes=0u;
+}
+size_t duck_native_service_count(void){return sizeof(catalog)/sizeof(catalog[0]);}
+const DuckNativeServiceDescriptor *duck_native_service_lookup(uint32_t id){
+ if(id==0u||id>duck_native_service_count()||catalog[id-1u].id!=id)return NULL;
+ return &catalog[id-1u];
+}
+size_t duck_native_service_implemented_count(void){return sizeof(builtin_ids)/sizeof(builtin_ids[0]);}
+int duck_native_service_is_implemented(uint32_t id){
+ size_t i;for(i=0u;i<duck_native_service_implemented_count();++i)if(builtin_ids[i]==id)return 1;
+ return 0;
+}
+int duck_native_service_catalog_valid(void){
+ size_t i;if(duck_native_service_count()!=DUCK_NATIVE_SERVICE_COUNT)return 0;
+ for(i=0u;i<duck_native_service_count();++i){
+  const DuckNativeServiceDescriptor *d=&catalog[i];
+  if(d->id!=(uint32_t)(i+1u)||d->name==NULL||d->name[0]=='\\0'||
+     d->group<DUCK_NATIVE_GROUP_BOOT||d->group>DUCK_NATIVE_GROUP_MAINTENANCE||
+     d->effect<DUCK_NATIVE_EFFECT_READ_ONLY||d->effect>DUCK_NATIVE_EFFECT_POWER)return 0;
+ }
+ return 1;
+}
+static int boot_valid(const duck_boot_trace *t){
+ size_t i,oldest;uint64_t seq=0u,time=0u;
+ if(t==NULL||t->count>DUCK_BOOT_TRACE_CAPACITY||t->head>=DUCK_BOOT_TRACE_CAPACITY)return 0;
+ oldest=(t->head+DUCK_BOOT_TRACE_CAPACITY-t->count)%DUCK_BOOT_TRACE_CAPACITY;
+ for(i=0u;i<t->count;++i){
+  const duck_boot_event *e=&t->events[(oldest+i)%DUCK_BOOT_TRACE_CAPACITY];
+  if(e->sequence==0u||(i!=0u&&e->sequence<=seq)||(i!=0u&&e->timestamp<time))return 0;
+  seq=e->sequence;time=e->timestamp;
+ }
+ return 1;
+}
+static const duck_boot_event *boot_by_seq(const duck_boot_trace *t,uint64_t seq){
+ size_t i,oldest;if(!boot_valid(t)||seq==0u)return NULL;
+ oldest=(t->head+DUCK_BOOT_TRACE_CAPACITY-t->count)%DUCK_BOOT_TRACE_CAPACITY;
+ for(i=0u;i<t->count;++i){const duck_boot_event *e=&t->events[(oldest+i)%DUCK_BOOT_TRACE_CAPACITY];if(e->sequence==seq)return e;}
+ return NULL;
+}
+static size_t devices_by_bus(const duck_device_registry *r,duck_device_bus bus){
+ size_t i,n=0u;if(r==NULL||r->count>DUCK_DEVICE_MAX)return 0u;
+ for(i=0u;i<r->count;++i)if(r->devices[i].state!=DUCK_DEVICE_REMOVED&&r->devices[i].bus==bus)++n;
+ return n;
+}
+static DuckNativeServiceStatus copy_boot(const duck_boot_trace *t,const DuckNativeServiceRequest *q,DuckNativeServiceResponse *r){
+ size_t cap,n;if(!boot_valid(t))return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+ if(t->count==0u)return DUCK_NATIVE_STATUS_OK;
+ if(q->output==NULL||((uintptr_t)q->output%_Alignof(duck_boot_event))!=0u||q->output_capacity<sizeof(duck_boot_event))return DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL;
+ if(q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES)return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+ cap=q->output_capacity/sizeof(duck_boot_event);
+ n=duck_boot_trace_copy(t,(duck_boot_event *)q->output,cap);
+ r->output_bytes=n*sizeof(duck_boot_event);r->value0=n;r->value1=t->count;
+ return DUCK_NATIVE_STATUS_OK;
+}
+static DuckNativeServiceStatus copy_devices(const duck_device_registry *d,duck_device_bus bus,const DuckNativeServiceRequest *q,DuckNativeServiceResponse *r){
+ size_t i,n=0u,cap,out=0u;duck_device_record *records;
+ if(d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+ n=devices_by_bus(d,bus);r->value0=n;if(n==0u)return DUCK_NATIVE_STATUS_OK;
+ if(q->output==NULL||((uintptr_t)q->output%_Alignof(duck_device_record))!=0u||q->output_capacity<sizeof(duck_device_record))return DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL;
+ if(q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES)return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+ cap=q->output_capacity/sizeof(duck_device_record);if(cap<n)return DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL;
+ records=(duck_device_record *)q->output;
+ for(i=0u;i<d->count;++i)if(d->devices[i].state!=DUCK_DEVICE_REMOVED&&d->devices[i].bus==bus)records[out++]=d->devices[i];
+ r->output_bytes=out*sizeof(duck_device_record);return DUCK_NATIVE_STATUS_OK;
+}
+static DuckNativeServiceStatus bus_counts(const duck_device_registry *d,const DuckNativeServiceRequest *q,DuckNativeServiceResponse *r){
+ static const duck_device_bus buses[]={DUCK_DEVICE_BUS_UNKNOWN,DUCK_DEVICE_BUS_PCI,DUCK_DEVICE_BUS_USB,DUCK_DEVICE_BUS_ACPI,DUCK_DEVICE_BUS_VIRTIO,DUCK_DEVICE_BUS_PLATFORM};
+ uint64_t *out;size_t i,bytes=sizeof(uint64_t)*6u;
+ if(d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+ if(q->output==NULL||((uintptr_t)q->output%_Alignof(uint64_t))!=0u||q->output_capacity<bytes)return DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL;
+ if(q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES)return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+ out=(uint64_t *)q->output;for(i=0u;i<6u;++i)out[i]=(uint64_t)devices_by_bus(d,buses[i]);
+ r->output_bytes=bytes;r->value0=out[1];r->value1=out[2];r->value2=out[3];return DUCK_NATIVE_STATUS_OK;
+}
+static DuckNativeServiceStatus boot_profile(const duck_boot_trace *t,DuckNativeServiceResponse *r){
+ size_t oldest;if(!boot_valid(t)||t->count==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+ oldest=(t->head+DUCK_BOOT_TRACE_CAPACITY-t->count)%DUCK_BOOT_TRACE_CAPACITY;
+ r->value0=t->events[oldest].timestamp;
+ r->value1=t->events[(t->head+DUCK_BOOT_TRACE_CAPACITY-1u)%DUCK_BOOT_TRACE_CAPACITY].timestamp;
+ r->value2=t->count;return DUCK_NATIVE_STATUS_OK;
+}
+static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,const DuckNativeServiceRequest *q,DuckNativeServiceResponse *r){
+ const duck_boot_trace *t=c->boot_trace;const duck_device_registry *d=c->devices;
+ size_t i,bound=0u;
+ switch(q->service_id){
+ case 2u:{const duck_boot_event *e=boot_by_seq(t,q->argument0);if(e==NULL)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;r->value0=e->timestamp;r->value1=(uint64_t)e->state;r->value2=(uint64_t)e->level;return DUCK_NATIVE_STATUS_OK;}
+ case 3u:case 24u:
+  if(!boot_valid(t))return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=duck_boot_trace_failed_count(t);r->value1=t->fatal_seen;r->value2=t->dropped_events;return DUCK_NATIVE_STATUS_OK;
+ case 6u:
+  if(!boot_valid(t))return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=t->count;r->value1=t->next_sequence==0u?0u:t->next_sequence-1u;r->value2=t->dropped_events;return DUCK_NATIVE_STATUS_OK;
+ case 11u:case 12u:
+  if(c->initramfs_validated==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->initramfs_entries;r->value1=1u;return DUCK_NATIVE_STATUS_OK;
+ case 25u:case 289u:return copy_boot(t,q,r);
+ case 33u:case 284u:return boot_profile(t,r);
+ case 75u:
+  if(c->memory_total_bytes==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->memory_total_bytes;r->value1=c->memory_available_valid?c->memory_available_bytes:0u;r->value2=c->memory_available_valid;return DUCK_NATIVE_STATUS_OK;
+ case 177u:
+  if(d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=d->event_count;r->value1=d->next_event_sequence;return DUCK_NATIVE_STATUS_OK;
+ case 178u:return copy_devices(d,DUCK_DEVICE_BUS_USB,q,r);
+ case 180u:return copy_devices(d,DUCK_DEVICE_BUS_PCI,q,r);
+ case 182u:return bus_counts(d,q,r);
+ case 183u:
+  if(d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=d->count;r->value1=d->revision;return DUCK_NATIVE_STATUS_OK;
+ case 184u:
+  if(d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  for(i=0u;i<d->count;++i)if(d->devices[i].state!=DUCK_DEVICE_REMOVED&&d->devices[i].driver_id[0]!='\\0')++bound;
+  r->value0=d->count;r->value1=bound;return DUCK_NATIVE_STATUS_OK;
+ case 190u:return copy_devices(d,DUCK_DEVICE_BUS_ACPI,q,r);
+ case 202u:
+  if(c->framebuffer_state_known==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->framebuffer_present;r->value1=c->framebuffer_present?1u:0u;return DUCK_NATIVE_STATUS_OK;
+ case 281u:
+  if(c->memory_total_bytes==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->memory_total_bytes;r->value1=c->memory_available_valid?c->memory_available_bytes:0u;r->value2=c->cpu_online_count;return DUCK_NATIVE_STATUS_OK;
+ case 283u:
+  if(!boot_valid(t))return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=duck_boot_trace_failed_count(t);r->value1=d!=NULL&&d->count<=DUCK_DEVICE_MAX?d->count:0u;r->value2=c->kernel_ready;return DUCK_NATIVE_STATUS_OK;
+ case 296u:
+  if(c->cpu_online_count==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->cpu_online_count;r->value1=c->cpu_topology_complete;return DUCK_NATIVE_STATUS_OK;
+ case 311u:
+  if(c->uptime_ticks_valid==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->logical_uptime_ticks;return DUCK_NATIVE_STATUS_OK;
+ case 314u:
+  if(!boot_valid(t)||c->memory_total_bytes==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=duck_boot_trace_failed_count(t);r->value1=c->memory_total_bytes;r->value2=c->kernel_ready;return DUCK_NATIVE_STATUS_OK;
+ default:return DUCK_NATIVE_STATUS_PROVIDER_UNAVAILABLE;
+ }
+}
+DuckNativeServiceStatus duck_native_service_call(const DuckNativeServiceContext *c,const DuckNativeServiceRequest *q,DuckNativeServiceResponse *r){
+ const DuckNativeServiceDescriptor *d;uint64_t cap;DuckNativeServiceStatus status;
+ if(r==NULL)return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;response_clear(r);
+ if(c==NULL||q==NULL)return r->status;
+ if(q->abi_version!=DUCK_NATIVE_SERVICE_ABI_VERSION){r->status=DUCK_NATIVE_STATUS_UNSUPPORTED_ABI;return r->status;}
+ if(q->principal_id==0u||q->principal_generation==0u||(q->flags&~(uint32_t)DUCK_NATIVE_REQUEST_KNOWN_FLAGS)!=0u||q->output_capacity>DUCK_NATIVE_SERVICE_MAX_OUTPUT_BYTES){r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;return r->status;}
+ d=duck_native_service_lookup(q->service_id);if(d==NULL){r->status=DUCK_NATIVE_STATUS_NOT_FOUND;return r->status;}
+ r->service_id=d->id;r->effect=(uint32_t)d->effect;r->native_handler_present=(uint32_t)duck_native_service_is_implemented(d->id);
+ if(q->action==DUCK_NATIVE_ACTION_INSPECT||q->action==DUCK_NATIVE_ACTION_QUERY)cap=DUCK_NATIVE_CAP_OBSERVE(d->group);
+ else if(q->action==DUCK_NATIVE_ACTION_PREPARE||q->action==DUCK_NATIVE_ACTION_APPLY)cap=DUCK_NATIVE_CAP_MANAGE(d->group);
+ else {r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;return r->status;}
+ if((q->capabilities&cap)!=cap){r->status=DUCK_NATIVE_STATUS_ACCESS_DENIED;return r->status;}
+ if(q->action==DUCK_NATIVE_ACTION_INSPECT){r->value0=(uint64_t)d->group;r->value1=(uint64_t)d->effect;r->value2=r->native_handler_present;r->status=DUCK_NATIVE_STATUS_OK;return r->status;}
+ if(q->action==DUCK_NATIVE_ACTION_PREPARE){
+  if(d->effect==DUCK_NATIVE_EFFECT_READ_ONLY){r->status=DUCK_NATIVE_STATUS_READ_ONLY;return r->status;}
+  if((q->flags&DUCK_NATIVE_REQUEST_DRY_RUN)==0u){r->status=DUCK_NATIVE_STATUS_DRY_RUN_REQUIRED;return r->status;}
+  r->value0=d->id;r->value1=(uint64_t)d->effect;r->status=DUCK_NATIVE_STATUS_PLAN_READY;return r->status;
+ }
+ if(q->action==DUCK_NATIVE_ACTION_APPLY){
+  if(d->effect==DUCK_NATIVE_EFFECT_READ_ONLY){r->status=DUCK_NATIVE_STATUS_READ_ONLY;return r->status;}
+  if((q->flags&DUCK_NATIVE_REQUEST_DRY_RUN)!=0u){r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;return r->status;}
+  if((q->flags&DUCK_NATIVE_REQUEST_OPERATOR_CONSENT)==0u){r->status=DUCK_NATIVE_STATUS_CONSENT_REQUIRED;return r->status;}
+  if((d->effect==DUCK_NATIVE_EFFECT_PRIVILEGED||d->effect==DUCK_NATIVE_EFFECT_DEVICE||d->effect==DUCK_NATIVE_EFFECT_POWER)&&
+     (((q->flags&DUCK_NATIVE_REQUEST_ELEVATED_CONSENT)==0u)||(q->capabilities&DUCK_NATIVE_CAP_ADMIN)==0u)){r->status=DUCK_NATIVE_STATUS_ELEVATION_REQUIRED;return r->status;}
+  if(c->provider_dispatch==NULL){r->status=DUCK_NATIVE_STATUS_PROVIDER_UNAVAILABLE;return r->status;}
+  status=c->provider_dispatch(c->provider_context,d,q,r);r->status=status;return status;
+ }
+ status=query_native(c,q,r);
+ if(status==DUCK_NATIVE_STATUS_PROVIDER_UNAVAILABLE&&c->provider_dispatch!=NULL)status=c->provider_dispatch(c->provider_context,d,q,r);
+ r->status=status;return status;
+}
+const char *duck_native_service_status_name(DuckNativeServiceStatus s){
+ switch(s){
+ case DUCK_NATIVE_STATUS_OK:return "ok";case DUCK_NATIVE_STATUS_PLAN_READY:return "plan_ready";
+ case DUCK_NATIVE_STATUS_INVALID_ARGUMENT:return "invalid_argument";case DUCK_NATIVE_STATUS_UNSUPPORTED_ABI:return "unsupported_abi";
+ case DUCK_NATIVE_STATUS_NOT_FOUND:return "not_found";case DUCK_NATIVE_STATUS_ACCESS_DENIED:return "access_denied";
+ case DUCK_NATIVE_STATUS_PROVIDER_UNAVAILABLE:return "provider_unavailable";case DUCK_NATIVE_STATUS_READ_ONLY:return "read_only";
+ case DUCK_NATIVE_STATUS_DRY_RUN_REQUIRED:return "dry_run_required";case DUCK_NATIVE_STATUS_CONSENT_REQUIRED:return "consent_required";
+ case DUCK_NATIVE_STATUS_ELEVATION_REQUIRED:return "elevation_required";case DUCK_NATIVE_STATUS_BUFFER_TOO_SMALL:return "buffer_too_small";
+ case DUCK_NATIVE_STATUS_DATA_UNAVAILABLE:return "data_unavailable";case DUCK_NATIVE_STATUS_PROVIDER_FAILURE:return "provider_failure";
+ }
+ return "unknown";
+}

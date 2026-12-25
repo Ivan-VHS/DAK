@@ -69,3 +69,26 @@ if(BUILD_TESTING)
     target_link_libraries(duckos_boot_trace_tests PRIVATE duckos_boot_trace)
     add_test(NAME duckos-boot-trace-contracts COMMAND duckos_boot_trace_tests)
 endif()
+
+
+# Native kernel-facing dispatcher for the 563 stable Duck system-program IDs.
+add_library(duckos_system_services STATIC
+    kernel/src/system_services.c kernel/src/boot_trace.c kernel/src/device_registry.c
+)
+target_include_directories(duckos_system_services PUBLIC kernel/src)
+set_target_properties(duckos_system_services PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(duckos_system_services PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_system_services PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+if(BUILD_TESTING)
+    add_executable(duckos_system_services_tests kernel/tests/test_system_services.c)
+    target_link_libraries(duckos_system_services_tests PRIVATE duckos_system_services)
+    if(MSVC)
+        target_compile_options(duckos_system_services_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(duckos_system_services_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME duckos-native-system-services-563 COMMAND duckos_system_services_tests)
+endif()
