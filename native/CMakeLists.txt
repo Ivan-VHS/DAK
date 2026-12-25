@@ -115,3 +115,50 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME duckos-service-registry-contracts COMMAND duckos_service_registry_tests)
 endif()
+
+add_library(duckos_pci_runtime STATIC
+    kernel/src/pci_runtime.c
+    kernel/src/device_registry.c
+    ../kernel/drivers/device.c
+    ../kernel/drivers/pci.c
+)
+target_include_directories(duckos_pci_runtime PUBLIC
+    kernel/src ../kernel/drivers ../foundation
+)
+set_target_properties(duckos_pci_runtime PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(duckos_pci_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_pci_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_executable(duckos_pci_runtime_tests kernel/tests/test_pci_runtime.c)
+target_link_libraries(duckos_pci_runtime_tests PRIVATE duckos_pci_runtime)
+set_target_properties(duckos_pci_runtime_tests PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(duckos_pci_runtime_tests PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_pci_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+add_test(NAME duckos-pci-driver-binding COMMAND duckos_pci_runtime_tests)
+
+add_library(duckos_firmware_runtime STATIC
+    kernel/src/firmware_runtime.c
+    ../kernel/drivers/acpi_mcfg.c
+    ../kernel/drivers/acpi_madt.c
+)
+target_include_directories(duckos_firmware_runtime PUBLIC
+    kernel/src ../kernel/drivers
+)
+set_target_properties(duckos_firmware_runtime PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(duckos_firmware_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_firmware_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()

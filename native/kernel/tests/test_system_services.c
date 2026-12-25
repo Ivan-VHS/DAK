@@ -53,7 +53,7 @@ static void test_memory_device_and_health_queries(void){
  pci.pci_vendor_id=0x1234u;pci.pci_device_id=0x5678u;pci.pci_class_code=0x03u;pci.pci_subclass=0x00u;pci.pci_bars[0]=0x80000008u;pci.pci_bars[1]=0x0000c001u;
  assert(duck_device_registry_add(&d,&pci,0u)==DUCK_DEVICE_OK);assert(duck_device_registry_add(&d,&usb,1u)==DUCK_DEVICE_OK);
  memset(&c,0,sizeof(c));c.boot_trace=&t;c.devices=&d;c.memory_total_bytes=UINT64_C(8589934592);
- c.memory_available_bytes=UINT64_C(2147483648);c.memory_available_valid=1u;c.cpu_online_count=1u;c.framebuffer_state_known=1u;c.framebuffer_present=1u;c.kernel_ready=1u;c.device_enumeration_complete=1u;c.device_pci_scan_complete=1u;c.device_usb_scan_complete=1u;c.device_acpi_scan_complete=1u;
+ c.memory_available_bytes=UINT64_C(2147483648);c.memory_available_valid=1u;c.cpu_online_count=1u;c.framebuffer_state_known=1u;c.framebuffer_present=1u;c.kernel_ready=1u;c.device_enumeration_complete=1u;c.device_pci_scan_complete=1u;c.device_usb_scan_complete=1u;c.device_acpi_scan_complete=1u;c.pci_discovered_count=1u;c.device_pci_scan_complete=1u;c.device_usb_scan_complete=1u;c.device_acpi_scan_complete=1u;
  q=request_for(75u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==c.memory_total_bytes);assert(r.value1==c.memory_available_bytes);
  q=request_for(180u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));q.output=listed;q.output_capacity=sizeof(listed);
@@ -66,7 +66,7 @@ static void test_memory_device_and_health_queries(void){
  q=request_for(203u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));q.output=listed;q.output_capacity=sizeof(listed);
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==1u&&listed[0].pci_class_code==0x03u);
  q.service_id=182u;q.output=bus;q.output_capacity=sizeof(bus);assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(bus[1]==1u&&bus[2]==1u);
- q=request_for(184u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value1==2u);
+ q=request_for(184u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==1u&&r.value1==1u&&r.value2==0u);
  q=request_for(283u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DIAGNOSTICS));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==0u&&r.value1==2u&&r.value2==1u);
 }
 static void test_native_network_packet_inspection(void){

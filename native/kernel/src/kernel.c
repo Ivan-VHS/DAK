@@ -11,7 +11,8 @@
 #include "cycle_sentinel.h"
 #include "boot_trace.h"
 #include "device_registry.h"
-#include "pci_probe.h"
+#include "pci_runtime.h"
+#include "firmware_runtime.h"
 #include "service_registry.h"
 #include "desktop_services.h"
 #include "system_services.h"
@@ -56,6 +57,11 @@ static volatile struct limine_bootloader_info_request bootloader_request = {
 };
 
 __attribute__((used, section(".limine_requests")))
+static volatile struct limine_rsdp_request rsdp_request = {
+    .id = LIMINE_RSDP_REQUEST_ID,
+    .revision = 0
+};
+
 static volatile struct limine_module_request module_request = {
     .id = LIMINE_MODULE_REQUEST_ID,
     .revision = 0
@@ -73,6 +79,8 @@ static DakDesktopRegistry desktop_services;
 static DuckNativeServiceContext native_services_context;
 static DuckNativeProcessSnapshot native_process_snapshot[DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY];
 static duck_service_registry kernel_service_registry;
+static duck_native_pci_runtime pci_runtime;
+static duck_native_firmware_runtime firmware_runtime;
 
 static void record_boot(
     const char *stage,
@@ -497,6 +505,42 @@ _Noreturn void kmain(void)
                     "memory map unavailable");
     }
 
+    record_boot("acpi-firmware", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "checking Limine RSDP and parsing ACPI tables read-only");
+    void *rsdp_address = rsdp_request.response != NULL
+        ? rsdp_request.response->address : NULL;
+    if (duck_native_firmware_discover(
+            rsdp_address, memmap_request.response,
+            hhdm_request.response->offset, &firmware_runtime)) {
+        native_services_context.acpi_rsdp_valid = firmware_runtime.rsdp_valid;
+        native_services_context.acpi_madt_valid = firmware_runtime.madt_valid;
+        native_services_context.acpi_mcfg_valid = firmware_runtime.mcfg_valid;
+        native_services_context.acpi_local_apic_address =
+            firmware_runtime.madt.local_apic_address;
+        native_services_context.acpi_mcfg_allocation_count =
+            firmware_runtime.mcfg_count;
+        native_services_context.acpi_processor_count =
+            firmware_runtime.madt.processor_count;
+        native_services_context.acpi_ioapic_count =
+            firmware_runtime.madt.ioapic_count;
+        native_services_context.acpi_interrupt_override_count =
+            firmware_runtime.madt.override_count;
+        serial_write("[acpi] RSDP ok; MADT=");
+        serial_write(firmware_runtime.madt_valid ? "ok" : "unavailable");
+        serial_write(", MCFG allocations=");
+        serial_write_dec(firmware_runtime.mcfg_count);
+        serial_write(", processors=");
+        serial_write_dec(firmware_runtime.madt.processor_count);
+        serial_write(", IOAPICs=");
+        serial_write_dec(firmware_runtime.madt.ioapic_count);
+        serial_write("\n");
+        record_boot("acpi-firmware", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
+                    trace_time++, "validated RSDP and parsed ACPI inventory");
+    } else {
+        record_boot("acpi-firmware", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
+                    trace_time++, "no safely mapped ACPI RSDP supplied");
+    }
+
     record_boot("initramfs", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "checking boot archive presence");
     if (module_request.response != NULL) {
@@ -571,24 +615,34 @@ _Noreturn void kmain(void)
 
     record_boot("device-registry", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "fixed-capacity device registry initialized");
-    size_t pci_devices_found = 0u;
-    size_t pci_buses_scanned = 0u;
-    const duck_pci_probe_status pci_status = duck_pci_probe_legacy_config(
-        &device_registry, &pci_devices_found, &pci_buses_scanned
-    );
+    dak_pci_config_ops pci_config_ops;
+    dak_pci_x86_64_config_ops(&pci_config_ops);
+    const duck_native_pci_status pci_status =
+        duck_native_pci_runtime_init(&pci_runtime, &device_registry, &pci_config_ops);
     native_services_context.device_pci_scan_complete =
-        pci_status == DUCK_PCI_PROBE_OK ? 1u : 0u;
-    native_services_context.device_enumeration_complete =
-        native_services_context.device_pci_scan_complete;
-    serial_write("[pci] buses scanned=");
-    serial_write_dec(pci_buses_scanned);
-    serial_write(", PCI devices registered=");
-    serial_write_dec(pci_devices_found);
+        pci_status == DUCK_NATIVE_PCI_OK ? 1u : 0u;
+    native_services_context.device_enumeration_complete = 0u;
+    native_services_context.pci_discovered_count = pci_runtime.binding.discovered;
+    native_services_context.pci_bound_count = pci_runtime.binding.bound;
+    native_services_context.pci_unbound_count = pci_runtime.binding.unbound;
+    native_services_context.pci_failed_count = pci_runtime.binding.failed;
+    native_services_context.pci_driver_count = pci_runtime.driver_registry.count;
+    native_services_context.pci_scan_truncated =
+        pci_runtime.truncated != 0u ? 1u : 0u;
+    serial_write("[pci] discovered=");
+    serial_write_dec(pci_runtime.binding.discovered);
+    serial_write(", bound=");
+    serial_write_dec(pci_runtime.binding.bound);
+    serial_write(", unbound=");
+    serial_write_dec(pci_runtime.binding.unbound);
+    serial_write(", failed=");
+    serial_write_dec(pci_runtime.binding.failed);
     serial_write("\n");
-    record_boot("device-registry", pci_status == DUCK_PCI_PROBE_OK
+    record_boot("device-registry", pci_status == DUCK_NATIVE_PCI_OK
                     ? DUCK_BOOT_COMPLETED : DUCK_BOOT_FAILED,
-                pci_status == DUCK_PCI_PROBE_OK ? DUCK_BOOT_INFO : DUCK_BOOT_ERROR,
-                trace_time++, "legacy PCI configuration scan finished");
+                pci_status == DUCK_NATIVE_PCI_OK
+                    ? DUCK_BOOT_INFO : DUCK_BOOT_ERROR,
+                trace_time++, "PCI discovery and static bridge-driver binding finished");
 
     record_boot("early-kernel", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel stage complete");
@@ -599,15 +653,20 @@ _Noreturn void kmain(void)
     (void)duck_service_register(&kernel_service_registry, 3u, "vfs", DUCK_SERVICE_READY, trace_time);
     (void)duck_service_register(&kernel_service_registry, 4u, "process", DUCK_SERVICE_READY, trace_time);
     (void)duck_service_register(&kernel_service_registry, 5u, "security", DUCK_SERVICE_READY, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 6u, "pci-enumerator",
-        pci_status == DUCK_PCI_PROBE_OK ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 7u, "network",
+    (void)duck_service_register(&kernel_service_registry, 6u, "pci-driver-binding",
+        pci_status == DUCK_NATIVE_PCI_OK ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 7u, "acpi-firmware",
+        native_services_context.acpi_rsdp_valid != 0u
+            ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 8u, "usb-enumeration",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 8u, "driver-binding",
+    (void)duck_service_register(&kernel_service_registry, 9u, "network",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 9u, "power",
+    (void)duck_service_register(&kernel_service_registry, 10u, "block-storage",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 10u, "recovery-inspection",
+    (void)duck_service_register(&kernel_service_registry, 11u, "power-hardware",
+        DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 12u, "recovery-inspection",
         native_services_context.initramfs_validated != 0u
             ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
     native_services_context.service_registry = &kernel_service_registry;
