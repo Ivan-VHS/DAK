@@ -19,6 +19,12 @@ jobs:
     steps:
       - name: Check out DuckOS
         uses: actions/checkout@v4
+      - name: Check out Pytyliki system-suite source
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Pytyliki
+          ref: 7b799b10d5e5728aafd741cd6905df0ea06cfc82
+          path: Pytyliki
       - name: Check out the pinned Reaper runtime
         if: inputs.include_reaper
         uses: actions/checkout@v4
@@ -37,11 +43,13 @@ jobs:
           if [[ "${{ inputs.include_reaper }}" == "true" ]]; then
             sudo env \
               DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
+              PYTYLIKI_SOURCE_DIR="$GITHUB_WORKSPACE/Pytyliki" \
               REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/Reaper" \
               "$GITHUB_WORKSPACE/tools/build-live-image.sh"
           else
             sudo env \
               DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
+              PYTYLIKI_SOURCE_DIR="$GITHUB_WORKSPACE/Pytyliki" \
               "$GITHUB_WORKSPACE/tools/build-live-image.sh"
           fi
       - name: Publish ISO artifact
