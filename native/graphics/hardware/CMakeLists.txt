@@ -93,7 +93,7 @@ install(TARGETS dak_hardware_backend dak-gpu-bench
     RUNTIME DESTINATION bin
 )
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../../include/dak/graphics/hardware_backend.h
-    DESTINATION include/duckos/graphics)
+    DESTINATION include/dak/graphics)
 
 if(BUILD_TESTING)
     add_executable(dak-hardware-backend-contract-tests
