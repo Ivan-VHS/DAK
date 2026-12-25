@@ -96,6 +96,8 @@ class Disk:
     generation: str
     firmware: str
     source_disk: str | None = None
+    removable: bool = False
+    read_only: bool = False
 
 
 def _sha256(path: Path) -> str:
@@ -298,6 +300,8 @@ class LinuxStorage:
                 generation=generation,
                 firmware=self.firmware(),
                 source_disk=source_disk,
+                removable=bool(node.get("rm")),
+                read_only=bool(node.get("ro")),
             ))
         return result
 
@@ -328,6 +332,7 @@ class LinuxStorage:
                             "partition": part.path,
                             "partuuid": part.partuuid,
                             "esp": part.path,
+                            "esp_uuid": self.runner.run(["blkid", "-s", "UUID", "-o", "value", part.path], check=False).stdout.strip(),
                             "efi_path": r"\EFI\Microsoft\Boot\bootmgfw.efi",
                         })
                     if efi.is_dir():
@@ -344,6 +349,7 @@ class LinuxStorage:
                                         "partition": part.path,
                                         "partuuid": part.partuuid,
                                         "esp": part.path,
+                                        "esp_uuid": self.runner.run(["blkid", "-s", "UUID", "-o", "value", part.path], check=False).stdout.strip(),
                                         "efi_path": "\\" + candidate.relative_to(mountpoint).as_posix().replace("/", "\\"),
                                     })
                                     break
@@ -424,9 +430,18 @@ class LinuxInstaller:
 
     def build_plan(self, disk_id: str, extent_id: str, backup_dir: str,
                    image: str) -> dict[str, Any]:
-        disk = self._disk(disk_id)
+        discovered = self.storage.discover()
+        disk = next((item for item in discovered if disk_id in (item.stable_id, item.path)), None)
+        if disk is None:
+            raise InstallerError("selected disk is no longer present by its stable ID")
         if disk.path == disk.source_disk:
             raise InstallerError("installer source media cannot be the target")
+        if disk.removable:
+            raise InstallerError("removable target disks are disabled by default")
+        if disk.read_only:
+            raise InstallerError("target disk is read-only")
+        if any(part.mountpoints for part in disk.partitions):
+            raise InstallerError("unmount all target-disk partitions in the Live desktop before installation")
         if disk.table != "gpt":
             raise InstallerError("the physical installer backend currently supports GPT only")
         if disk.firmware == "uefi":
@@ -434,7 +449,10 @@ class LinuxInstaller:
                 raise InstallerError("UEFI requires an existing EFI System Partition")
         elif not any(p.parttype == BIOS_BOOT_GUID for p in disk.partitions):
             raise InstallerError("BIOS on GPT requires an existing BIOS Boot Partition")
-        os_entries = [entry for entry in disk.os_entries]
+        os_entries = [entry for item in discovered for entry in item.os_entries]
+        target_esp = next((part for part in disk.partitions if part.parttype == ESP_GUID), None)
+        if disk.firmware == "uefi" and target_esp is None:
+            raise InstallerError("the target disk has no EFI System Partition for Duck's boot files")
         if not os_entries:
             raise InstallerError("no bootable existing operating system was detected")
         extents = {extent.extent_id: extent for extent in disk.free_extents}
@@ -486,6 +504,9 @@ class LinuxInstaller:
             "backup_source": os.path.realpath(backup_mount),
             "image": os.path.realpath(image),
             "existing_os": os_entries,
+            "target_esp_path": target_esp.path if target_esp else "",
+            "target_esp_number": target_esp.number if target_esp else 0,
+            "target_esp_uuid": self.runner.run(["blkid", "-s", "UUID", "-o", "value", target_esp.path], check=False).stdout.strip() if target_esp else "",
             "operations": [
                 "Back up and verify GPT partition map",
                 "Back up and verify the existing firmware boot state",
@@ -518,8 +539,7 @@ class LinuxInstaller:
         if mbr.stat().st_size != 1024 * 1024:
             raise InstallerError("boot-area backup is incomplete")
 
-        esp = next((entry for entry in plan["existing_os"]
-                    if entry["kind"] == "windows"), None)
+        esp_path_for_backup = plan.get("target_esp_path") or self._find_esp_path(plan)
         esp_backup = backup / "efi-system-partition.tar"
         efi_state = backup / "efibootmgr-before.txt"
         bios_boot_backup = backup / "bios-boot-partition.bin"
@@ -545,7 +565,7 @@ class LinuxInstaller:
                 raise InstallerError("efibootmgr is required for UEFI")
             boot_entries = self.runner.run(["efibootmgr", "-v"]).stdout
             efi_state.write_text(boot_entries, encoding="utf-8")
-            esp_path = esp["esp"] if esp else self._find_esp_path(plan)
+            esp_path = esp_path_for_backup
             with tempfile.TemporaryDirectory(prefix="duck-esp-backup-") as temp:
                 mountpoint = Path(temp) / "esp"
                 mountpoint.mkdir()
@@ -579,6 +599,8 @@ class LinuxInstaller:
         return manifest
 
     def _find_esp_path(self, plan: dict[str, Any]) -> str:
+        if plan.get("target_esp_path"):
+            return str(plan["target_esp_path"])
         disk = self._disk(plan["disk_id"])
         part = next((p for p in disk.partitions if p.parttype == ESP_GUID), None)
         if part is None:
@@ -636,7 +658,7 @@ class LinuxInstaller:
                     "menuentry 'Windows Boot Manager' --class windows --id windows {",
                     "    insmod part_gpt",
                     "    insmod fat",
-                    f"    search --no-floppy --fs-uuid --set=esp {esp_uuid}",
+                    f"    search --no-floppy --fs-uuid --set=esp {os_entry.get('esp_uuid') or esp_uuid}",
                     f"    chainloader ($esp){path}",
                     "}",
                 ])
@@ -681,7 +703,7 @@ class LinuxInstaller:
                     f"menuentry '{safe_name}' --class gnu-linux --id '{os_entry['id']}' {{",
                     "    insmod part_gpt",
                     "    insmod fat",
-                    f"    search --no-floppy --fs-uuid --set=esp {esp_uuid}",
+                    f"    search --no-floppy --fs-uuid --set=esp {os_entry.get('esp_uuid') or esp_uuid}",
                     f"    chainloader ($esp){path}",
                     "}",
                 ])
@@ -695,21 +717,8 @@ class LinuxInstaller:
         root_uuid = self._root_uuid(partition)
         boot_state: dict[str, Any] = {}
         if plan["firmware"] == "uefi":
-            esp_part = next((entry for entry in plan["existing_os"]
-                             if entry["kind"] == "windows"), None)
-            if esp_part is None:
-                disk = self._disk(plan["disk_id"])
-                esp = next((p for p in disk.partitions if p.parttype == ESP_GUID), None)
-                if esp is None:
-                    raise InstallerError("EFI System Partition not found after partition creation")
-                esp_path = esp.path
-                esp_number = esp.number
-            else:
-                esp_path = esp_part["esp"]
-                esp_number = next(
-                    p.number for p in self._disk(plan["disk_id"]).partitions
-                    if p.path == esp_path
-                )
+            esp_path = str(plan["target_esp_path"])
+            esp_number = int(plan["target_esp_number"])
             boot_state["esp_path"] = esp_path
             boot_state["esp_number"] = esp_number
             with tempfile.TemporaryDirectory(prefix="duck-esp-install-") as temp:
@@ -726,8 +735,8 @@ class LinuxInstaller:
                     loader = esp_mount / "EFI" / DUCK_EFI_DIR / "grubx64.efi"
                     if not loader.is_file():
                         raise InstallerError("GRUB did not create EFI/DUCKOS/grubx64.efi")
-                    esp_uuid = self._root_uuid(esp_path)
-                    self._write_grub_config(plan, root, root_uuid, esp_uuid)
+                    target_esp_uuid = str(plan["target_esp_uuid"])
+                    self._write_grub_config(plan, root, root_uuid, target_esp_uuid)
                 finally:
                     self.runner.run(["umount", str(esp_mount)])
             before = (backup / "efibootmgr-before.txt").read_text(encoding="utf-8")
@@ -745,7 +754,7 @@ class LinuxInstaller:
             ]
             if not added:
                 raise InstallerError("UEFI NVRAM entry was not created or could not be identified")
-            boot_state["bootnum"] = added[-1][0]
+            boot_state["bootnum"] = added[-1]
             boot_state["loader"] = DUCK_EFI_LOADER
         else:
             self._write_grub_config(plan, root, root_uuid, None)
