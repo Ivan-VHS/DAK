@@ -55,6 +55,7 @@ def main() -> int:
         composition = COMPOSITION.read_text(encoding="utf-8")
         adapter_source = ADAPTER_SOURCE.read_text(encoding="utf-8")
         adapter_header = ADAPTER_HEADER.read_text(encoding="utf-8")
+        adapter_tests = (ROOT / "native" / "system_adapters" / "tests" / "test_native_system_adapter.c").read_text(encoding="utf-8")
     except OSError as error:
         fail(f"cannot read implementation source: {error}")
 
@@ -163,10 +164,18 @@ def main() -> int:
     for required in (
         "dak_native_system_adapter_init", "dak_native_system_adapter_invoke",
         "dak_native_system_program_execute", "DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE",
-        "O_NOFOLLOW", "AT_SYMLINK_NOFOLLOW", "O_EXCL", "linkat",
+        "request_approved_effects", "O_NOFOLLOW", "AT_SYMLINK_NOFOLLOW", "O_EXCL", "linkat",
     ):
         if required not in adapter_source + adapter_header:
             fail("native adapter implementation contract missing: " + required)
+
+    if '"atomic-write", 0U, &request' not in adapter_tests:
+        fail("native tests must reject atomic writes without per-call approval")
+    if "DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE, &request" not in adapter_tests:
+        fail("native tests must cover an explicitly approved create-only write")
+    non_posix_stub = adapter_source.rsplit("#else", 1)[-1]
+    if "const char *id,uint64_t effects" not in non_posix_stub:
+        fail("non-POSIX adapter stub must match the versioned approval ABI")
 
     for required in (
         "system_program_catalogue_valid()",
