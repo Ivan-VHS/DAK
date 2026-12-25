@@ -9,7 +9,7 @@ static const uint32_t builtin_ids[] = {
  38u,39u,55u,58u,75u,77u,82u,85u,
  108u,110u,111u,132u,136u,
  177u,178u,180u,182u,183u,184u,190u,202u,227u,246u,247u,254u,
- 281u,283u,284u,289u,296u,311u,314u,461u,468u
+ 162u,281u,283u,284u,289u,296u,311u,314u,461u,468u
 };
 static void response_clear(DuckNativeServiceResponse *r) {
  r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;r->service_id=0u;r->effect=0u;
@@ -222,6 +222,26 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
    r->output_bytes=copied*sizeof(duck_initramfs_entry_info);
    r->value0=copied;
    r->value2=q->argument0+(uint64_t)copied;
+   return DUCK_NATIVE_STATUS_OK;
+  }
+ case 162u:
+  {
+   dak_net_packet packet;
+   dak_net_error error;
+   if(q->input==NULL||q->input_size==0u||q->input_size>65536u)
+    return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+   const dak_net_status net_status=dak_net_parse_ethernet_ipv4(
+    q->input,q->input_size,&packet,&error);
+   if(net_status!=DAK_NET_OK){
+    r->value0=(uint64_t)net_status;
+    r->value1=(uint64_t)error.offset;
+    return DUCK_NATIVE_STATUS_INVALID_ARGUMENT;
+   }
+   r->value0=packet.source_ipv4;
+   r->value1=packet.destination_ipv4;
+   r->value2=((uint64_t)packet.protocol<<32u)|
+             ((uint64_t)packet.source_port<<16u)|
+             (uint64_t)packet.destination_port;
    return DUCK_NATIVE_STATUS_OK;
   }
  case 75u:
