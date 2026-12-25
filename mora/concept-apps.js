@@ -683,6 +683,26 @@ export function mountConceptAppPanel(appId, target, options = {}) {
   const handleClick = (event) => {
     const button = event.target.closest("button");
     if (!button) return;
+    if (button.dataset.vhsToggle) {
+      const video = Array.from(target.querySelectorAll("video[data-vhs-id]"))
+        .find((item) => item.dataset.vhsId === button.dataset.vhsToggle);
+      if (video) {
+        video.muted = true;
+        video.defaultMuted = true;
+        video.volume = 0;
+        if (video.paused) {
+          video.play().then(() => {
+            button.textContent = "Остановить";
+          }).catch(() => {
+            notify("Браузер не разрешил воспроизвести выбранное видео.");
+          });
+        } else {
+          video.pause();
+          button.textContent = "Просмотреть без звука";
+        }
+      }
+      return;
+    }
     if (button.dataset.action === "clear-files") {
       selectedFiles = [];
       renderFileList(target, [], "");
@@ -841,10 +861,23 @@ export function mountConceptAppPanel(appId, target, options = {}) {
           media.alt = file.name;
         }
         media.src = url;
+        if (file.type.startsWith("video/")) {
+          const previewId = "vhs-" + objectUrls.size.toString(36);
+          media.dataset.vhsId = previewId;
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.dataset.vhsToggle = previewId;
+          toggle.className = "duck-vhs-play";
+          toggle.textContent = "Просмотреть без звука";
+          media.addEventListener("ended", () => { toggle.textContent = "Просмотреть без звука"; });
+          figure.append(media, toggle);
+        } else {
+          figure.append(media);
+        }
         const caption = document.createElement("figcaption");
         caption.textContent = file.name + " · " + fileSize(file.size) +
           (file.type.startsWith("video/") ? " · muted preview" : "");
-        figure.append(media, caption);
+        figure.append(caption);
         grid.append(figure);
       }
     } else if (event.target.matches("[data-cloud-import]")) {
@@ -1382,7 +1415,7 @@ const SUITE_GROUPS = [
   }
 ];
 
-const SUITE_MODULES = SUITE_GROUPS.flatMap((group) =>
+export const SUITE_MODULES = SUITE_GROUPS.flatMap((group) =>
   group.items.map(([id, name, glyph]) => ({ id, name, glyph, group: group.title }))
 );
 
