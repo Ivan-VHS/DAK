@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/duck-system-programs-4563.v1.schema.json",
+  "title": "Duck System Programs 4563",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "system",
+    "source_language",
+    "version",
+    "count",
+    "execution_contract",
+    "maturity",
+    "implementation_boundary",
+    "limits",
+    "domains",
+    "programs"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "duck.system-programs.4563.v1"
+    },
+    "system": {
+      "const": "Duck"
+    },
+    "source_language": {
+      "const": "Reaper"
+    },
+    "version": {
+      "const": 1
+    },
+    "count": {
+      "const": 4563
+    },
+    "execution_contract": {
+      "const": "capability-checked request admission only"
+    },
+    "maturity": {
+      "const": "policy-catalogued"
+    },
+    "implementation_boundary": {
+      "type": "string",
+      "minLength": 40
+    },
+    "limits": {
+      "type": "object",
+      "required": [
+        "max_argument_bytes",
+        "max_request_id",
+        "max_sequence"
+      ],
+      "properties": {
+        "max_argument_bytes": {
+          "const": 65536
+        },
+        "max_request_id": {
+          "const": 4294967295
+        },
+        "max_sequence": {
+          "const": 4294967295
+        }
+      },
+      "additionalProperties": false
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 23,
+      "maxItems": 23,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 4563,
+      "maxItems": 4563,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "object",
+          "action",
+          "capability",
+          "effect",
+          "provider",
+          "maturity",
+          "execution",
+          "summary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DKSYS-[0-9]{4}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)+$",
+            "maxLength": 96
+          },
+          "domain": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "capability": {
+            "type": "string",
+            "pattern": "^system\\.[a-z]+\\.(read|write|admin)$"
+          },
+          "effect": {
+            "enum": [
+              "read",
+              "write",
+              "privileged"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "pattern": "^native\\.[a-z]+$"
+          },
+          "maturity": {
+            "const": "policy-catalogued"
+          },
+          "execution": {
+            "const": "native-adapter-required"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 30
+          }
+        }
+      }
+    }
+  }
+}
