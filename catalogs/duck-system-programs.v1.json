@@ -18573,15 +18573,14 @@
       "planned_source_path": "integrations/duck-system-tools/filesystem/fd-tree-audit.ptl",
       "planned_install_path": "/usr/libexec/duckos/system-tools/fd-tree-audit",
       "effects": [
-        "observe",
-        "selected-resource.write"
+        "observe"
       ],
       "required_capabilities": [
         "filesystem.metadata.read",
         "filesystem.selected.write"
       ],
-      "default_mode": "plan_only",
-      "confirmation_required": true,
+      "default_mode": "inspect_only",
+      "confirmation_required": false,
       "privileged_authority_required": false,
       "resource_limits": {
         "wall_time_ms": 3000,
