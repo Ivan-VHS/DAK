@@ -51,12 +51,7 @@ def validate(root: Path) -> dict:
 
     discovered: dict[str, set[str]] = {}
     for relative_path, expected_count in expected_paths.items():
-        source_path = root.parent / "Pytyliki" / relative_path
-        if not source_path.is_file():
-            # Repository checkouts can be supplied side-by-side or through an explicit
-            # environment path when this validator runs in CI.
-            source_root = root / "_pytyliki_source"
-            source_path = source_root / relative_path
+        source_path = root / "_pytyliki_source" / relative_path
         if not source_path.is_file():
             fail(f"missing upstream Pytyliki source file: {relative_path}")
         source = source_path.read_text(encoding="utf-8")
