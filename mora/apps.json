@@ -3,7 +3,7 @@
   "shell": {
     "id": "ivan-vhs.duckos.mora",
     "name": "Mora",
-    "data_policy": "fictional_demo_data"
+    "data_policy": "local_first_browser_profile; manual_inputs_only; native_actions_require_allowlisted_host_services"
   },
   "built_in_apps": [
     {
@@ -161,7 +161,7 @@
     },
     {
       "id": "mora-ai",
-      "name": "Mora AI",
+      "name": "Duck AI",
       "category": "system",
       "panel": "mora/app.js#mora-ai",
       "maturity": "partial_local_rules"
@@ -228,22 +228,31 @@
     },
     {
       "id": "mora-commons",
-      "name": "Mora Commons",
+      "name": "Duck Commons",
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "duck-suite",
+      "name": "Duck Suite",
+      "category": "workspace",
+      "panel": "mora/app.js#duck-suite",
+      "maturity": "unified_local_first_workspace",
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented"
     }
   ],
   "widgets": [
     {
       "id": "kabon.expenses_today",
       "app_id": "kabon",
-      "kind": "expenses_summary"
+      "kind": "manual_expense_journal_entry"
     },
     {
       "id": "unify.device_status",
       "app_id": "unify",
-      "kind": "device_status"
+      "kind": "manual_device_register_entry"
     }
   ],
   "integration": {
