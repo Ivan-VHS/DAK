@@ -1158,6 +1158,11 @@ assert(p045["admission_decision"](prepare_request, ["process.manage"], 0) == "po
 make apply_request := [1, 45, 7, 1, 1, "apply", 256, false, true]
 assert(p045["admission_decision"](apply_request, ["process.manage"], 0) == "native-provider-required",
        "mutating actions stop before dispatch when no native provider is qualified")
+make privileged_descriptor := [46, "root-account-audit", "identity-and-security", "security.audit", "security.manage", "privileged", "policy-only"]
+assert(runtime["admission_decision"](apply_request, privileged_descriptor, ["security.manage"], 0) == "deny-elevation-capability",
+       "privileged requests require an explicit elevation grant")
+assert(runtime["admission_decision"](apply_request, privileged_descriptor, ["security.manage", "system.admin"], 0) == "native-provider-required",
+       "elevation alone cannot replace a qualified native provider")
 make no_consent_request := [1, 45, 7, 1, 1, "apply", 256, false, false]
 assert(p045["admission_decision"](no_consent_request, ["process.manage"], 0) == "deny-explicit-operator-consent",
        "mutating actions require explicit operator consent")
