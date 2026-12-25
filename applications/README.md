@@ -2,7 +2,7 @@
 
 **Version:** 1  
 **Language:** Reaper  
-**Status:** the application contract layer is present in the tracked repository source; application backends are not claimed complete.
+**Status:** the canonical registry, Reaper policy contracts and consistency gates are present; native application backends are not claimed complete.
 
 ## Scope
 
@@ -13,7 +13,7 @@ The current source catalogues reconcile to **50 unique canonical application ide
 - 32 entries in `mora/apps.json`;
 - 32 entries in `catalogs/dak-base-applications.v1.yaml`;
 - 14 product identities occur in both catalogue views;
-- the 20-entry preinstalled catalogue is a subset, not an additional set of 20.
+- the 22-entry preinstalled catalogue is a subset, not an additional set of 22.
 
 `catalogs/duck-applications.v1.json` is the single canonical inventory. Its schema records one stable identity, app API version, exact capabilities, data/network policy, sandbox profile, resource budget, required services, launch surface, evidence and release blockers for each application. The other catalogues are explicit distribution or launcher views, not independent sources of truth.
 
@@ -21,8 +21,8 @@ The current source catalogues reconcile to **50 unique canonical application ide
 
 - `runtime.rpr` — 50 canonical descriptors, legacy-ID resolution, capability/operation admission, consent gates, bounded request metadata and lifecycle transitions.
 - `domain_contracts.rpr` — bounded, application-specific payload validators for all 50 registered identities.
-- `workflows.rpr` — the nine cross-application workflows already specified by the preinstalled catalogue.
-- `../contract_tests.rpr` — tree-walk and VM contract tests for the three modules.
+- `workflows.rpr` — ten consent-gated cross-application workflows.
+- `../tests/reaper/application_catalog_50_tests.rpr` — tree-walk and VM conformance for all 50 application identities and ten workflows.
 
 ## Request envelope
 
