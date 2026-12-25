@@ -1,0 +1,59 @@
+name: Pytyliki Duck System Suite
+
+on:
+  push:
+    branches:
+      - main
+      - feat/pytyliki-system-suite-563-20261225
+    paths:
+      - "catalogs/pytyliki-system-suite.v1.json"
+      - "schemas/pytyliki-system-suite.v1.schema.json"
+      - "tools/validate_pytyliki_system_suite.py"
+      - "tools/pytyliki-system-suite/**"
+      - "integrations/pytyliki/**"
+      - ".github/workflows/pytyliki-system-suite.yml"
+  pull_request:
+    paths:
+      - "catalogs/pytyliki-system-suite.v1.json"
+      - "schemas/pytyliki-system-suite.v1.schema.json"
+      - "tools/validate_pytyliki_system_suite.py"
+      - "tools/pytyliki-system-suite/**"
+      - "integrations/pytyliki/**"
+      - ".github/workflows/pytyliki-system-suite.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-build-stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout DAK
+        uses: actions/checkout@v4
+      - name: Checkout Pytyliki source
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Pytyliki
+          ref: feat/duck-system-suite-563-20261225
+          path: pytyliki
+      - name: Validate mirrored catalogue
+        run: python tools/validate_pytyliki_system_suite.py --source pytyliki/duck-system-suite/catalog.v1.json
+      - name: Build, test and stage Duck userland binary
+        run: >-
+          python tools/pytyliki-system-suite/install.py
+          --source pytyliki
+          --build-dir build/pytyliki-duck-system-suite
+          --prefix build/duck-rootfs/usr
+      - name: Smoke test staged command
+        run: |
+          build/duck-rootfs/usr/bin/pytyliki-duck-system version
+          build/duck-rootfs/usr/bin/pytyliki-duck-system list --status implemented
+      - name: Upload staged userland package
+        uses: actions/upload-artifact@v4
+        with:
+          name: duck-system-suite-linux-x86_64
+          path: |
+            build/duck-rootfs/usr/bin/pytyliki-duck-system
+            build/duck-rootfs/usr/share/duck/system-suite/catalog.v1.json
+            build/duck-rootfs/usr/share/duck/system-suite/README.md
