@@ -72,8 +72,34 @@ static int list_devices(DakHwBackend backend)
 static int run_benchmark(
     DakHwBackend backend, uint32_t device_index, uint32_t size, int allow_software)
 {
+    DakHwDeviceInfo devices[DAK_HW_MAX_DEVICES];
+    DakHwDeviceInfo *selected_device = NULL;
+    size_t device_count = 0U;
+    DakHwStatus inventory_status;
     DakHwMatmulRequest request;
     DakHwMatmulResult result;
+
+    inventory_status = dak_hw_enumerate(
+        backend, devices, sizeof(devices) / sizeof(devices[0]), &device_count);
+    if (inventory_status != DAK_HW_OK) {
+        fprintf(stderr, "device inventory: %s\\n", dak_hw_status_name(inventory_status));
+        return inventory_status == DAK_HW_NO_DEVICE ? 2 : 1;
+    }
+    for (size_t i = 0U; i < device_count; ++i) {
+        if (devices[i].device_index == device_index) {
+            selected_device = &devices[i];
+            break;
+        }
+    }
+    if (selected_device == NULL) {
+        fprintf(stderr, "device index %u was not found for %s\\n",
+                device_index, dak_hw_backend_name(backend));
+        return 2;
+    }
+
+    puts("selected hardware device:");
+    print_device(selected_device);
+
     (void)memset(&request, 0, sizeof(request));
     request.abi_version = DAK_HW_ABI_VERSION;
     request.struct_size = (uint32_t)sizeof(request);
