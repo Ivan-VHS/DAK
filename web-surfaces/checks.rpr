@@ -1,0 +1,76 @@
+# Full repository web-surface validation through the canonical Reaper scene contract.
+import "manifest.rpr" as manifest
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+import "web-surfaces/control-center-index.rpr" as surface_001
+import "web-surfaces/design-system-type-foundry-preview.rpr" as surface_002
+import "web-surfaces/desktop-affect-studio-index.rpr" as surface_003
+import "web-surfaces/desktop-demo-index.rpr" as surface_004
+import "web-surfaces/desktop-index.rpr" as surface_005
+import "web-surfaces/desktop-mora-spatial-index.rpr" as surface_006
+import "web-surfaces/desktop-newsroom-index.rpr" as surface_007
+import "web-surfaces/desktop-pomni-index.rpr" as surface_008
+import "web-surfaces/docs-screenshot-atlas-index.rpr" as surface_009
+import "web-surfaces/ecosystem-desktop-demo-index.rpr" as surface_010
+import "web-surfaces/ecosystem-desktop-demo-mora-home.rpr" as surface_011
+import "web-surfaces/ecosystem-mora-aether-win03.rpr" as surface_012
+import "web-surfaces/ecosystem-mora-index.rpr" as surface_013
+import "web-surfaces/ecosystem-portal-site-index.rpr" as surface_014
+import "web-surfaces/index.rpr" as surface_015
+import "web-surfaces/mini-apps-index.rpr" as surface_016
+import "web-surfaces/mobile-dak-blackline.rpr" as surface_017
+import "web-surfaces/mobile-dak-index.rpr" as surface_018
+import "web-surfaces/mora-apps-kontexa-kontexa-web-index.rpr" as surface_019
+import "web-surfaces/mora-hardware-index.rpr" as surface_020
+import "web-surfaces/mora-index.rpr" as surface_021
+import "web-surfaces/portal-index.rpr" as surface_022
+import "web-surfaces/projects-duck-everyday-index.rpr" as surface_023
+import "web-surfaces/projects-oplague-docs-resource-allocation-500-uah.rpr" as surface_024
+import "web-surfaces/projects-pytyliki-docs-resource-allocation-500-uah.rpr" as surface_025
+import "web-surfaces/projects-reaper-docs-resource-allocation-500-uah.rpr" as surface_026
+import "web-surfaces/projects-ventusample-docs-resource-allocation-500-.rpr" as surface_027
+import "web-surfaces/projects-vertical-wardrobe-index.rpr" as surface_028
+import "web-surfaces/prototype-mora-home.rpr" as surface_029
+import "web-surfaces/site-index.rpr" as surface_030
+import "web-surfaces/tools-mora-art-index.rpr" as surface_031
+import "web-surfaces/tools-ui-foundry-index.rpr" as surface_032
+import "web-surfaces/apps-potreby-preview-index.rpr" as surface_033
+import "web-surfaces/mobile-dak-downloads.rpr" as surface_034
+
+assert(manifest["validate"](), "web-surface manifest must contain unique source paths")
+assert(manifest["source_count"]() == size(manifest["sources"]()), "manifest count must match its source table")
+assert(ui["ui_scene_valid"](surface_001["scene"]()), "invalid Reaper scene: web-surfaces/control-center-index.rpr")
+assert(ui["ui_scene_valid"](surface_002["scene"]()), "invalid Reaper scene: web-surfaces/design-system-type-foundry-preview.rpr")
+assert(ui["ui_scene_valid"](surface_003["scene"]()), "invalid Reaper scene: web-surfaces/desktop-affect-studio-index.rpr")
+assert(ui["ui_scene_valid"](surface_004["scene"]()), "invalid Reaper scene: web-surfaces/desktop-demo-index.rpr")
+assert(ui["ui_scene_valid"](surface_005["scene"]()), "invalid Reaper scene: web-surfaces/desktop-index.rpr")
+assert(ui["ui_scene_valid"](surface_006["scene"]()), "invalid Reaper scene: web-surfaces/desktop-mora-spatial-index.rpr")
+assert(ui["ui_scene_valid"](surface_007["scene"]()), "invalid Reaper scene: web-surfaces/desktop-newsroom-index.rpr")
+assert(ui["ui_scene_valid"](surface_008["scene"]()), "invalid Reaper scene: web-surfaces/desktop-pomni-index.rpr")
+assert(ui["ui_scene_valid"](surface_009["scene"]()), "invalid Reaper scene: web-surfaces/docs-screenshot-atlas-index.rpr")
+assert(ui["ui_scene_valid"](surface_010["scene"]()), "invalid Reaper scene: web-surfaces/ecosystem-desktop-demo-index.rpr")
+assert(ui["ui_scene_valid"](surface_011["scene"]()), "invalid Reaper scene: web-surfaces/ecosystem-desktop-demo-mora-home.rpr")
+assert(ui["ui_scene_valid"](surface_012["scene"]()), "invalid Reaper scene: web-surfaces/ecosystem-mora-aether-win03.rpr")
+assert(ui["ui_scene_valid"](surface_013["scene"]()), "invalid Reaper scene: web-surfaces/ecosystem-mora-index.rpr")
+assert(ui["ui_scene_valid"](surface_014["scene"]()), "invalid Reaper scene: web-surfaces/ecosystem-portal-site-index.rpr")
+assert(ui["ui_scene_valid"](surface_015["scene"]()), "invalid Reaper scene: web-surfaces/index.rpr")
+assert(ui["ui_scene_valid"](surface_016["scene"]()), "invalid Reaper scene: web-surfaces/mini-apps-index.rpr")
+assert(ui["ui_scene_valid"](surface_017["scene"]()), "invalid Reaper scene: web-surfaces/mobile-dak-blackline.rpr")
+assert(ui["ui_scene_valid"](surface_018["scene"]()), "invalid Reaper scene: web-surfaces/mobile-dak-index.rpr")
+assert(ui["ui_scene_valid"](surface_019["scene"]()), "invalid Reaper scene: web-surfaces/mora-apps-kontexa-kontexa-web-index.rpr")
+assert(ui["ui_scene_valid"](surface_020["scene"]()), "invalid Reaper scene: web-surfaces/mora-hardware-index.rpr")
+assert(ui["ui_scene_valid"](surface_021["scene"]()), "invalid Reaper scene: web-surfaces/mora-index.rpr")
+assert(ui["ui_scene_valid"](surface_022["scene"]()), "invalid Reaper scene: web-surfaces/portal-index.rpr")
+assert(ui["ui_scene_valid"](surface_023["scene"]()), "invalid Reaper scene: web-surfaces/projects-duck-everyday-index.rpr")
+assert(ui["ui_scene_valid"](surface_024["scene"]()), "invalid Reaper scene: web-surfaces/projects-oplague-docs-resource-allocation-500-uah.rpr")
+assert(ui["ui_scene_valid"](surface_025["scene"]()), "invalid Reaper scene: web-surfaces/projects-pytyliki-docs-resource-allocation-500-uah.rpr")
+assert(ui["ui_scene_valid"](surface_026["scene"]()), "invalid Reaper scene: web-surfaces/projects-reaper-docs-resource-allocation-500-uah.rpr")
+assert(ui["ui_scene_valid"](surface_027["scene"]()), "invalid Reaper scene: web-surfaces/projects-ventusample-docs-resource-allocation-500-.rpr")
+assert(ui["ui_scene_valid"](surface_028["scene"]()), "invalid Reaper scene: web-surfaces/projects-vertical-wardrobe-index.rpr")
+assert(ui["ui_scene_valid"](surface_029["scene"]()), "invalid Reaper scene: web-surfaces/prototype-mora-home.rpr")
+assert(ui["ui_scene_valid"](surface_030["scene"]()), "invalid Reaper scene: web-surfaces/site-index.rpr")
+assert(ui["ui_scene_valid"](surface_031["scene"]()), "invalid Reaper scene: web-surfaces/tools-mora-art-index.rpr")
+assert(ui["ui_scene_valid"](surface_032["scene"]()), "invalid Reaper scene: web-surfaces/tools-ui-foundry-index.rpr")
+assert(ui["ui_scene_valid"](surface_033["scene"]()), "invalid Reaper scene: web-surfaces/apps-potreby-preview-index.rpr")
+assert(ui["ui_scene_valid"](surface_034["scene"]()), "invalid Reaper scene: web-surfaces/mobile-dak-downloads.rpr")
+
+emit "REAPER_WEB_SURFACES_V1:PASS"
