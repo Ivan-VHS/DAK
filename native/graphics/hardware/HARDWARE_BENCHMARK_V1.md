@@ -3,7 +3,7 @@
 The `dak-gpu-bench` executable records:
 
 - adapter identity: backend, device index, vendor/device ID, name and driver version;
-- PCI BDF only when an OS/API match is positively available;
+- full PCI BDF on Vulkan when the driver exposes it; partial PCI bus/device/function on Windows when the exact PnP match is unique;
 - device-local memory and, when exposed, dynamic local memory budget/current usage;
 - API queue capabilities and queue-family count;
 - workload dimensions, input/output sizes, warmup and measured iteration counts;
