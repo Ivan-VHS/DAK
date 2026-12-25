@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -165,6 +166,8 @@ class DuckInstallerApp:
         footer.pack(fill="x", padx=24, pady=(0, 22))
         ttk.Button(footer, text="Refresh disks", style="Secondary.TButton",
                    command=self.refresh_inventory).pack(side="left")
+        ttk.Button(footer, text="Recover from backup", style="Secondary.TButton",
+                   command=self.recover).pack(side="left", padx=(8, 0))
         self.plan_button = ttk.Button(footer, text="Review installation plan",
                                       style="Secondary.TButton", command=self.make_plan)
         self.plan_button.pack(side="right", padx=(8, 0))
@@ -235,7 +238,7 @@ class DuckInstallerApp:
             return
         extents = []
         for extent in disk["free_extents"]:
-            gib = (extent["end"] - extent["start"] + 1) * 512 / (1024 ** 3)
+            gib = (extent["end"] - extent["start"] + 1) * disk["sector_size"] / (1024 ** 3)
             label = f'{gib:.1f} GiB  ·  sectors {extent["start"]}–{extent["end"]}'
             self.extent_by_label[label] = extent
             extents.append(label)
@@ -341,26 +344,83 @@ class DuckInstallerApp:
         )
         if not messagebox.askyesno("Final installation confirmation", message, icon="warning"):
             return
+        plan_path = self.plan_path
         self.install_button.configure(state="disabled")
-        self.status_var.set("Installing Duck OS · do not power off the computer")
-        self.root.update_idletasks()
+        self.plan_button.configure(state="disabled")
+        self.status_var.set("Installing Duck OS · the window remains responsive")
+        threading.Thread(
+            target=self._install_worker,
+            args=(plan_path, confirm),
+            daemon=True,
+        ).start()
+
+    def _install_worker(self, plan_path: Path, confirm: str) -> None:
         result = self._backend(
-            "install", "--plan-file", str(self.plan_path), "--confirm", confirm
+            "install", "--plan-file", str(plan_path), "--confirm", confirm
         )
+        self.root.after(0, lambda: self._install_finished(result))
+
+    def _install_finished(self, result: subprocess.CompletedProcess[str]) -> None:
         if result.returncode == 0:
             self._set_review("INSTALLATION COMPLETE\n\n" + result.stdout)
             self.status_var.set("Duck OS installation completed")
-            messagebox.showinfo("Duck OS installed",
-                                "The installation was completed. Restart and choose Duck OS from the firmware boot menu.")
+            messagebox.showinfo(
+                "Duck OS installed",
+                "The installation was completed. Restart and choose Duck OS from the firmware boot menu.",
+            )
         else:
             self._set_review("INSTALLATION DID NOT COMPLETE\n\n" + (result.stderr or result.stdout))
             self.status_var.set("Installation stopped · review recovery status")
-            messagebox.showerror("Installation stopped",
-                                 result.stderr or "The installer stopped. Keep the backup drive connected and follow the recovery instructions.")
+            messagebox.showerror(
+                "Installation stopped",
+                result.stderr or "The installer stopped. Keep the backup drive connected and use Recover from backup if needed.",
+            )
         self.plan = None
         self.plan_path = None
         self.confirm_var.set("")
         self.reviewed_var.set(False)
+        self.plan_button.configure(state="normal")
+        self.install_button.configure(state="disabled")
+
+    def recover(self) -> None:
+        selected = filedialog.askdirectory(
+            title="Select a DuckOS-<transaction-id> recovery folder on the backup drive"
+        )
+        if not selected:
+            return
+        if not messagebox.askyesno(
+            "Restore previous boot state",
+            "This will remove only the failed Duck partition and restore the backed-up bootloader state. Continue?",
+            icon="warning",
+        ):
+            return
+        self.status_var.set("Verifying backup and restoring boot state…")
+        self.install_button.configure(state="disabled")
+        self.plan_button.configure(state="disabled")
+        threading.Thread(
+            target=self._recover_worker, args=(selected,), daemon=True
+        ).start()
+
+    def _recover_worker(self, backup_dir: str) -> None:
+        result = self._backend("recover", "--backup-dir", backup_dir)
+        self.root.after(0, lambda: self._recover_finished(result))
+
+    def _recover_finished(self, result: subprocess.CompletedProcess[str]) -> None:
+        if result.returncode == 0:
+            self._set_review("RECOVERY VERIFIED\n\n" + result.stdout)
+            self.status_var.set("Previous boot state restored")
+            messagebox.showinfo(
+                "Recovery complete",
+                "The failed Duck partition was removed and the previous boot state was restored.",
+            )
+        else:
+            self._set_review("RECOVERY NEEDS ATTENTION\n\n" + (result.stderr or result.stdout))
+            self.status_var.set("Recovery could not be independently verified")
+            messagebox.showerror(
+                "Recovery required",
+                result.stderr or "Keep the backup drive connected and seek recovery assistance.",
+            )
+        self.plan_button.configure(state="normal")
         self.install_button.configure(state="disabled")
 
 
