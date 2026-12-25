@@ -67,7 +67,7 @@ static DakCfStatus hardware_submit(
     left_elements = (size_t)request.rows * (size_t)request.inner;
     right_elements = (size_t)request.inner * (size_t)request.columns;
     output_elements = (size_t)request.rows * (size_t)request.columns;
-    if (left_elements > (size_t)DAK_GPU_MAX_RESOURCE_BYTES ||
+    if (left_elements > (size_t)DAK_CF_HARDWARE_MAX_ELEMENTS ||
         right_elements > (size_t)DAK_GPU_MAX_RESOURCE_BYTES ||
         output_elements > (size_t)DAK_GPU_MAX_RESOURCE_BYTES) {
         return DAK_CF_CAPACITY;
