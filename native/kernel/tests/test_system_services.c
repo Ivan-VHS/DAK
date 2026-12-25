@@ -163,8 +163,8 @@ static void test_process_memory_heap_vfs_and_security_providers(void){
  memset(&c,0,sizeof(c));
  DuckNativeProcessSnapshot processes[2];
  memset(processes,0,sizeof(processes));
- processes[0].id=2u;processes[0].parent_id=1u;processes[0].state=DUCKOS_PROCESS_RUNNING;
- processes[1].id=3u;processes[1].parent_id=2u;processes[1].state=DUCKOS_PROCESS_READY;
+ processes[0].id=2u;processes[0].parent_id=1u;processes[0].state=DUCK_NATIVE_PROCESS_RUNNING;
+ processes[1].id=3u;processes[1].parent_id=2u;processes[1].state=DUCK_NATIVE_PROCESS_READY;
  c.process_table_ready=1u;c.process_count=2u;c.process_current_id=2u;
  c.process_ready_count=1u;c.process_running_count=1u;c.process_blocked_count=0u;c.process_zombie_count=0u;
  c.process_snapshot=processes;c.process_snapshot_count=2u;
@@ -180,9 +180,9 @@ static void test_process_memory_heap_vfs_and_security_providers(void){
  assert(output[0].parent_id==1u&&output[1].id==3u);
  q=request_for(39u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));q.argument0=3u;
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);
- assert(r.value0==DUCKOS_PROCESS_READY&&r.value2==2u);
+ assert(r.value0==DUCK_NATIVE_PROCESS_READY&&r.value2==2u);
  q=request_for(39u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));
- assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==DUCKOS_PROCESS_RUNNING);
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==DUCK_NATIVE_PROCESS_RUNNING);
  q=request_for(58u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==1u&&r.value1==1u&&r.value2==0u);
  q=request_for(82u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
