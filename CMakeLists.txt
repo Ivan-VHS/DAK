@@ -231,6 +231,27 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Duck's 563-entry Reaper policy catalogue and native admission boundary.
+add_library(dak_system_program_catalog STATIC
+    native/reaper/src/system_program_catalog.c
+    native/reaper/include/dak/reaper/system_program_catalog.h
+)
+target_include_directories(dak_system_program_catalog PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+set_target_properties(dak_system_program_catalog PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_system_program_catalog PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_system_program_catalog PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 
 
 # The compiler itself remains owned by Reaper. DAK links its pinned toolchain
@@ -516,6 +537,19 @@ if(BUILD_TESTING)
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_system_program_catalog_tests
+        native/reaper/tests/test_system_program_catalog.c
+    )
+    target_link_libraries(dak_system_program_catalog_tests PRIVATE dak_system_program_catalog)
+    if(MSVC)
+        target_compile_options(dak_system_program_catalog_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_program_catalog_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-system-program-catalog COMMAND dak_system_program_catalog_tests)
 
     add_executable(dak_event_journal_tests tests/test_event_journal.c)
     target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
