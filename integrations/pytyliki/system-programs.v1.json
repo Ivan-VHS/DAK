@@ -39,5 +39,22 @@
     "The DAK capability broker and service supervisor must enforce the requested effects independently.",
     "Every promoted utility must pass positive, negative, boundary, sandbox and recovery tests.",
     "The canonical source manifest must be pinned to a reviewed Pytyliki commit before a Duck release."
-  ]
+  ],
+  "compiler_pipeline": {
+    "status": "host_executable_scalar_subset",
+    "typed_ir": "pytyliki.typed-ir.v1",
+    "typed_ir_independent_verifier": true,
+    "codegen": "x86_64 DABI64 v1 pure i64 arithmetic subset",
+    "runtime_abi": "partial scalar runtime-reference ABI v1; full execution runtime not connected",
+    "codegen_host_smoke_tests": "pending-ci",
+    "runtime_reference_implemented": true,
+    "runtime_reference_scope": "unit/i64/bool values, structured errors, borrowed byte-view validation, fuel/memory accounting, call-depth budget and checked i64 arithmetic"
+  },
+  "syscall_adapter": {
+    "contract": "integrations/pytyliki/syscall-adapter.v1.json",
+    "status": "not_connected",
+    "qualified": false,
+    "execution_enabled": false,
+    "default_policy": "deny"
+  }
 }
