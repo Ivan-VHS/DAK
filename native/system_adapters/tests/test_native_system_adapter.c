@@ -4,9 +4,6 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
-#ifdef NDEBUG
-#undef NDEBUG
-#endif
 #include <assert.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -43,7 +40,7 @@ static void test_process_and_clock(const char *root) {
     assert(result.samples == 31U && result.minimum_delta_ns <= result.average_delta_ns &&
            result.average_delta_ns <= result.maximum_delta_ns);
     DakNativePrincipalV1 impostor = {4243U, 7U};
-    assert(dak_native_system_program_execute(&adapter, &impostor, "sysinfo-snapshot", NULL, 0U,
+    assert(dak_native_system_program_execute(&adapter, &impostor, "sysinfo-snapshot", 0U, NULL, 0U,
         &snap, sizeof(snap), &out, &error) == DAK_SYSTEM_ACCESS_DENIED);
     dak_native_system_adapter_destroy(&adapter);
 }
