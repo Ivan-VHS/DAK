@@ -23,7 +23,8 @@
         "path": "examples/function-first/duck_syskit/system_events_security.ptl",
         "function_count": 15
       }
-    ]
+    ],
+    "commit": "ccdd80ca3afea33c35a231964601d5a464f690de"
   },
   "target": {
     "architecture": "x86_64",
@@ -89,7 +90,7 @@
       "summary": "Read-only kernel and host health snapshot.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "sysmonPulse",
+      "source_function": "sysmon_pulse",
       "provider_intrinsic": "system.kernel_inspect",
       "declared_effect": "kernel_inspect",
       "input": {
@@ -113,7 +114,7 @@
       "summary": "Inspect descriptor ownership, type and lifecycle.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "fdWatch",
+      "source_function": "fd_watch",
       "provider_intrinsic": "system.process_inspect",
       "declared_effect": "process_inspect",
       "input": {
@@ -137,7 +138,7 @@
       "summary": "Run a caller-bounded memory mapping measurement.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "mmapBench",
+      "source_function": "mmap_bench",
       "provider_intrinsic": "system.measure",
       "declared_effect": "local_measure",
       "input": {
@@ -161,7 +162,7 @@
       "summary": "Compare two directory trees without modifying either.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "dirTreeDiff",
+      "source_function": "dir_tree_diff",
       "provider_intrinsic": "system.filesystem_inspect",
       "declared_effect": "filesystem_read",
       "input": {
@@ -185,7 +186,7 @@
       "summary": "Observe filesystem events; never execute commands from event payloads.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "inotifyExec",
+      "source_function": "inotify_exec",
       "provider_intrinsic": "system.filesystem_watch",
       "declared_effect": "filesystem_watch",
       "input": {
@@ -209,7 +210,7 @@
       "summary": "Inspect a selected process environment with sensitive values redacted by default.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "procEnvDump",
+      "source_function": "proc_env_dump",
       "provider_intrinsic": "system.process_inspect",
       "declared_effect": "process_inspect",
       "input": {
@@ -233,7 +234,7 @@
       "summary": "Find read-only storage usage and I/O hotspots.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "diskHotspots",
+      "source_function": "disk_hotspots",
       "provider_intrinsic": "system.filesystem_inspect",
       "declared_effect": "filesystem_read",
       "input": {
@@ -257,7 +258,7 @@
       "summary": "Inspect cgroup limits and process membership; no task launch or limit changes.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "cgroupRunner",
+      "source_function": "cgroup_runner",
       "provider_intrinsic": "system.kernel_inspect",
       "declared_effect": "kernel_inspect",
       "input": {
@@ -281,7 +282,7 @@
       "summary": "Inspect namespace and route configuration; no namespace creation or networking changes.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "netnsSandbox",
+      "source_function": "netns_sandbox",
       "provider_intrinsic": "system.network_inspect",
       "declared_effect": "network_inspect",
       "input": {
@@ -305,7 +306,7 @@
       "summary": "Inspect lock ownership, age and stale candidates.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "lockfileGuard",
+      "source_function": "lockfile_guard",
       "provider_intrinsic": "system.filesystem_inspect",
       "declared_effect": "filesystem_read",
       "input": {
@@ -329,7 +330,7 @@
       "summary": "Inspect recorded signal delivery; never send or inject signals.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "signalTracer",
+      "source_function": "signal_tracer",
       "provider_intrinsic": "system.process_inspect",
       "declared_effect": "process_inspect",
       "input": {
@@ -353,7 +354,7 @@
       "summary": "Find duplicate-content candidates without removing or linking files.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "fsDedupScan",
+      "source_function": "fs_dedup_scan",
       "provider_intrinsic": "system.filesystem_inspect",
       "declared_effect": "filesystem_read",
       "input": {
@@ -377,7 +378,7 @@
       "summary": "Produce a dry-run cleanup plan; no unlink or deletion operation.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "tmpReaper",
+      "source_function": "tmp_reaper",
       "provider_intrinsic": "system.plan",
       "declared_effect": "system_plan",
       "input": {
@@ -401,7 +402,7 @@
       "summary": "Inspect ELF sections, flags, alignment and segment relationships.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "elfSectionMap",
+      "source_function": "elf_section_map",
       "provider_intrinsic": "system.binary_inspect",
       "declared_effect": "binary_inspect",
       "input": {
@@ -425,7 +426,7 @@
       "summary": "Inspect PE headers and data-directory bounds.",
       "category": "observability",
       "source_file": "examples/function-first/duck_syskit/system_observability.ptl",
-      "source_function": "peHeaderPeek",
+      "source_function": "pe_header_peek",
       "provider_intrinsic": "system.binary_inspect",
       "declared_effect": "binary_inspect",
       "input": {
@@ -449,7 +450,7 @@
       "summary": "Inspect captured syscall summaries; no ptrace attachment by this contract.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "straceLite",
+      "source_function": "strace_lite",
       "provider_intrinsic": "system.process_inspect",
       "declared_effect": "process_inspect",
       "input": {
@@ -473,7 +474,7 @@
       "summary": "Read bounded ring-buffer counters and loss statistics.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "ringbufLogger",
+      "source_function": "ringbuf_logger",
       "provider_intrinsic": "system.measure",
       "declared_effect": "local_measure",
       "input": {
@@ -497,7 +498,7 @@
       "summary": "Simulate normalized device-event hooks without loading drivers or changing devices.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "udevHookSim",
+      "source_function": "udev_hook_sim",
       "provider_intrinsic": "system.simulate",
       "declared_effect": "system_simulate",
       "input": {
@@ -521,7 +522,7 @@
       "summary": "Inspect mount topology, options and namespace visibility.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "mountAudit",
+      "source_function": "mount_audit",
       "provider_intrinsic": "system.mount_inspect",
       "declared_effect": "mount_inspect",
       "input": {
@@ -545,7 +546,7 @@
       "summary": "Preview a reversible per-process affinity plan; do not apply affinity changes.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "cpuAffinityPin",
+      "source_function": "cpu_affinity_pin",
       "provider_intrinsic": "system.plan",
       "declared_effect": "system_plan",
       "input": {
@@ -569,7 +570,7 @@
       "summary": "Estimate page-cache reclaim impact in dry-run mode; do not evict pages.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "pagecacheDropper",
+      "source_function": "pagecache_dropper",
       "provider_intrinsic": "system.plan",
       "declared_effect": "system_plan",
       "input": {
@@ -593,7 +594,7 @@
       "summary": "Inspect socket metadata, state and process ownership.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "socketFdPeek",
+      "source_function": "socket_fd_peek",
       "provider_intrinsic": "system.network_inspect",
       "declared_effect": "network_inspect",
       "input": {
@@ -617,7 +618,7 @@
       "summary": "Inspect core-dump metadata and map references; no process execution.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "coreDumpTriage",
+      "source_function": "core_dump_triage",
       "provider_intrinsic": "system.binary_inspect",
       "declared_effect": "binary_inspect",
       "input": {
@@ -641,7 +642,7 @@
       "summary": "Evaluate schedule expressions and missed-run behavior without launching jobs.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "cronDryrun",
+      "source_function": "cron_dryrun",
       "provider_intrinsic": "system.scheduler_inspect",
       "declared_effect": "scheduler_inspect",
       "input": {
@@ -665,7 +666,7 @@
       "summary": "Inspect service process state and restart metadata.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "serviceWatch",
+      "source_function": "service_watch",
       "provider_intrinsic": "system.process_inspect",
       "declared_effect": "process_inspect",
       "input": {
@@ -689,7 +690,7 @@
       "summary": "Generate a reviewed patch plan only; no binary writes.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "binPatcher",
+      "source_function": "bin_patcher",
       "provider_intrinsic": "system.plan",
       "declared_effect": "system_plan",
       "input": {
@@ -713,7 +714,7 @@
       "summary": "Compare bounded byte ranges from selected files.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "hexDiff",
+      "source_function": "hex_diff",
       "provider_intrinsic": "system.filesystem_inspect",
       "declared_effect": "filesystem_read",
       "input": {
@@ -737,7 +738,7 @@
       "summary": "Identify file signatures from a read-only signature catalogue.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "fileMagicDb",
+      "source_function": "file_magic_db",
       "provider_intrinsic": "system.binary_inspect",
       "declared_effect": "binary_inspect",
       "input": {
@@ -761,7 +762,7 @@
       "summary": "Inspect swap usage, pressure and counters.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "swapPressure",
+      "source_function": "swap_pressure",
       "provider_intrinsic": "system.memory_inspect",
       "declared_effect": "memory_inspect",
       "input": {
@@ -785,7 +786,7 @@
       "summary": "Inspect io_uring availability and queue parameters; no kernel setup or submission.",
       "category": "storage-runtime",
       "source_file": "examples/function-first/duck_syskit/system_storage_runtime.ptl",
-      "source_function": "ioUringEcho",
+      "source_function": "io_uring_echo",
       "provider_intrinsic": "system.kernel_inspect",
       "declared_effect": "kernel_inspect",
       "input": {
@@ -809,7 +810,7 @@
       "summary": "Wait on an explicitly supplied event set under bounded timeout and result limits.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "epollMux",
+      "source_function": "epoll_mux",
       "provider_intrinsic": "system.event_wait",
       "declared_effect": "system_event",
       "input": {
@@ -833,7 +834,7 @@
       "summary": "Wait on a caller-supplied kqueue set; no implicit registration or process control.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "kqueueWatch",
+      "source_function": "kqueue_watch",
       "provider_intrinsic": "system.event_wait",
       "declared_effect": "system_event",
       "input": {
@@ -857,7 +858,7 @@
       "summary": "Observe a synthetic or caller-supplied stream; no device-node mutation.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "devNullTap",
+      "source_function": "dev_null_tap",
       "provider_intrinsic": "system.event_wait",
       "declared_effect": "system_event",
       "input": {
@@ -881,7 +882,7 @@
       "summary": "Inspect sparse extents and holes without rewriting files.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "sparseHoleMap",
+      "source_function": "sparse_hole_map",
       "provider_intrinsic": "system.filesystem_inspect",
       "declared_effect": "filesystem_read",
       "input": {
@@ -905,7 +906,7 @@
       "summary": "Compare extended attributes and produce a plan only; no attribute writes.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "xattrSync",
+      "source_function": "xattr_sync",
       "provider_intrinsic": "system.plan",
       "declared_effect": "system_plan",
       "input": {
@@ -929,7 +930,7 @@
       "summary": "Check ACL structure and least-privilege findings without modifying permissions.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "aclLint",
+      "source_function": "acl_lint",
       "provider_intrinsic": "system.security_inspect",
       "declared_effect": "security_inspect",
       "input": {
@@ -953,7 +954,7 @@
       "summary": "Report orphan/zombie process cleanup candidates; never kill or reap arbitrary processes.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "zombieReaperInit",
+      "source_function": "zombie_reaper_init",
       "provider_intrinsic": "system.plan",
       "declared_effect": "system_plan",
       "input": {
@@ -977,7 +978,7 @@
       "summary": "Inspect process memory pressure and OOM score metadata.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "oomScoreMap",
+      "source_function": "oom_score_map",
       "provider_intrinsic": "system.memory_inspect",
       "declared_effect": "memory_inspect",
       "input": {
@@ -1001,7 +1002,7 @@
       "summary": "Browse a bounded read-only sysfs subset.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "sysfsBrowser",
+      "source_function": "sysfs_browser",
       "provider_intrinsic": "system.kernel_inspect",
       "declared_effect": "kernel_inspect",
       "input": {
@@ -1025,7 +1026,7 @@
       "summary": "Read boot-stage timestamps and monotonic timing deltas.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "bootStageTimer",
+      "source_function": "boot_stage_timer",
       "provider_intrinsic": "system.clock_read",
       "declared_effect": "clock_read",
       "input": {
@@ -1049,7 +1050,7 @@
       "summary": "Compare descriptor snapshots and flag likely leaks.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "fdLeakHunt",
+      "source_function": "fd_leak_hunt",
       "provider_intrinsic": "system.process_inspect",
       "declared_effect": "process_inspect",
       "input": {
@@ -1073,7 +1074,7 @@
       "summary": "Measure caller-owned allocation counters and bounded leak indicators.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "memLeakCanary",
+      "source_function": "mem_leak_canary",
       "provider_intrinsic": "system.measure",
       "declared_effect": "local_measure",
       "input": {
@@ -1097,7 +1098,7 @@
       "summary": "Inspect allocator slab counters without touching allocator state.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "slabTop",
+      "source_function": "slab_top",
       "provider_intrinsic": "system.memory_inspect",
       "declared_effect": "memory_inspect",
       "input": {
@@ -1121,7 +1122,7 @@
       "summary": "Inspect interrupt distribution and counters without rebalancing IRQs.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "irqBalanceCheck",
+      "source_function": "irq_balance_check",
       "provider_intrinsic": "system.kernel_inspect",
       "declared_effect": "kernel_inspect",
       "input": {
@@ -1145,7 +1146,7 @@
       "summary": "Run a bounded local clock-jitter measurement.",
       "category": "events-security",
       "source_file": "examples/function-first/duck_syskit/system_events_security.ptl",
-      "source_function": "clockJitter",
+      "source_function": "clock_jitter",
       "provider_intrinsic": "system.measure",
       "declared_effect": "local_measure",
       "input": {
