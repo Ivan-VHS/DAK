@@ -1,0 +1,39 @@
+name: Duck system-program catalogue contract
+
+on:
+  push:
+    paths:
+      - "catalogs/duck-system-programs-563.v1.json"
+      - "schemas/duck-system-programs-563.v1.schema.json"
+      - "tools/validate_duck_system_programs.py"
+      - "tests/test_duck_system_programs.py"
+      - "integrations/pytyliki/duck-system-tools.v1.json"
+      - "DAK/system/pytyliki_tools.rpr"
+      - "system_platform_tests.rpr"
+      - ".github/workflows/duck-system-programs-contract.yml"
+  pull_request:
+    paths:
+      - "catalogs/duck-system-programs-563.v1.json"
+      - "schemas/duck-system-programs-563.v1.schema.json"
+      - "tools/validate_duck_system_programs.py"
+      - "tests/test_duck_system_programs.py"
+      - "integrations/pytyliki/duck-system-tools.v1.json"
+      - "DAK/system/pytyliki_tools.rpr"
+      - "system_platform_tests.rpr"
+      - ".github/workflows/duck-system-programs-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  catalogue-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate canonical 563-entry DKSYS catalogue
+        run: python tools/validate_duck_system_programs.py --self-test
+      - name: Run catalogue regression tests
+        run: python -m unittest discover -s tests -p test_duck_system_programs.py -v
