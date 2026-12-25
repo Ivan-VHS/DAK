@@ -35,6 +35,9 @@
   text-rendering: optimizeLegibility;
 }
 
+.ambient,
+.ambient-one,
+.ambient-two,
 #shell .ambient,
 #shell .ambient-one,
 #shell .ambient-two {
