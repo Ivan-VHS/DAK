@@ -421,6 +421,25 @@ install(TARGETS dak_compute_hardware_provider ARCHIVE DESTINATION lib)
 install(FILES native/compute-fabric/include/dak_compute_hardware_provider.h
     DESTINATION include/duckos/compute)
 
+if(BUILD_TESTING)
+    add_executable(dak_compute_hardware_provider_tests
+        native/compute-fabric/tests/test_compute_hardware_provider.c
+    )
+    target_link_libraries(dak_compute_hardware_provider_tests PRIVATE
+        dak_compute_hardware_provider
+    )
+    if(MSVC)
+        target_compile_options(dak_compute_hardware_provider_tests PRIVATE /W4 /UNDEBUG)
+    else()
+        target_compile_options(dak_compute_hardware_provider_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -UNDEBUG
+        )
+    endif()
+    add_test(NAME dak-compute-hardware-provider
+        COMMAND dak_compute_hardware_provider_tests
+    )
+endif()
+
 # Consume the exact Pytyliki-owned source from the pinned submodule without
 # importing its complete workstation build into the OS build graph.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Pytyliki/src/offline_tensor.c")
