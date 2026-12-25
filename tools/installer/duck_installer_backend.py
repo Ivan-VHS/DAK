@@ -761,7 +761,7 @@ class LinuxInstaller:
             before_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", before))
             added = [
                 entry for entry in re.findall(
-                    r"Boot([0-9A-Fa-f]{4})\\*? Duck OS(?:\\s|$)", after
+                    r"Boot([0-9A-Fa-f]{4})\*? Duck OS(?:\s|$)", after
                 ) if entry not in before_ids
             ]
             if not added:
@@ -874,7 +874,7 @@ class LinuxInstaller:
                 if os.environ.get("DUCK_INSTALLER_QEMU_TEST") == "1":
                     marker = root / "etc" / "duck-qemu-installed"
                     marker.parent.mkdir(parents=True, exist_ok=True)
-                    marker.write_text("installed\\n", encoding="utf-8")
+                    marker.write_text("installed" + chr(10), encoding="utf-8")
                     service_source = Path("/usr/lib/duck-installer/duck-qemu-firstboot.service")
                     if not service_source.is_file():
                         raise InstallerError("QEMU test first-boot service is missing from the Live image")
@@ -948,12 +948,12 @@ class LinuxInstaller:
             if before.exists():
                 before_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", before.read_text(encoding="utf-8")))
             after = self.runner.run(["efibootmgr", "-v"], check=False).stdout
-            bootnums = set(re.findall(r"Boot([0-9A-Fa-f]{4})\\*? Duck OS", after))
+            bootnums = set(re.findall(r"Boot([0-9A-Fa-f]{4})\*? Duck OS", after))
             for bootnum in sorted(bootnums - before_ids):
                 self.runner.run(["efibootmgr", "--bootnum", bootnum, "--delete-bootnum"],
                                 check=False)
             after_delete = self.runner.run(["efibootmgr", "-v"], check=False).stdout
-            if any(re.search(rf"Boot{re.escape(number)}\\b", after_delete)
+            if any(re.search(rf"Boot{re.escape(number)}\b", after_delete)
                    for number in (bootnums - before_ids)):
                 ok = False
             esp_path = boot_state.get("esp_path")
