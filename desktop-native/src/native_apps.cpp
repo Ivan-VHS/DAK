@@ -85,6 +85,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showSystemOverview(parent);
     } else if (action == QStringLiteral("settings")) {
         showSettings(parent);
+    } else if (action == QStringLiteral("duck-system-panel")) {
+        showDuckSystemPanel(appId, appName, repositoryRoot, parent);
     } else if (action == QStringLiteral("file-manager")) {
         showFileManager(parent);
     } else if (action == QStringLiteral("executable-inspector")) {
