@@ -24,7 +24,7 @@ static DuckNativeServiceStatus test_provider(void *ctx,const DuckNativeServiceDe
 }
 static void test_catalog(void){
  size_t id;assert(duck_native_service_catalog_valid());assert(duck_native_service_count()==563u);
- assert(duck_native_service_implemented_count()==42u);
+ assert(duck_native_service_implemented_count()==45u);
  assert(strcmp(duck_native_service_lookup(1u)->name,"boot-argument-lint")==0);
  assert(strcmp(duck_native_service_lookup(563u)->name,"host-compatibility-report")==0);
  assert(duck_native_service_lookup(0u)==NULL);assert(duck_native_service_lookup(564u)==NULL);
@@ -50,6 +50,7 @@ static void test_memory_device_and_health_queries(void){
  DuckNativeServiceContext c;DuckNativeServiceRequest q;DuckNativeServiceResponse r;
  duck_boot_trace_init(&t);assert(duck_boot_trace_record(&t,"kernel",DUCK_BOOT_STARTED,DUCK_BOOT_INFO,1u,"started")==DUCK_BOOT_OK);
  duck_device_registry_init(&d);pci=make_device("pci0",DUCK_DEVICE_BUS_PCI,"pci","");usb=make_device("usb0",DUCK_DEVICE_BUS_USB,"usb","pci0");
+ pci.pci_vendor_id=0x1234u;pci.pci_device_id=0x5678u;pci.pci_class_code=0x03u;pci.pci_subclass=0x00u;pci.pci_bars[0]=0x80000008u;pci.pci_bars[1]=0x0000c001u;
  assert(duck_device_registry_add(&d,&pci,0u)==DUCK_DEVICE_OK);assert(duck_device_registry_add(&d,&usb,1u)==DUCK_DEVICE_OK);
  memset(&c,0,sizeof(c));c.boot_trace=&t;c.devices=&d;c.memory_total_bytes=UINT64_C(8589934592);
  c.memory_available_bytes=UINT64_C(2147483648);c.memory_available_valid=1u;c.cpu_online_count=1u;c.framebuffer_state_known=1u;c.framebuffer_present=1u;c.kernel_ready=1u;c.device_enumeration_complete=1u;c.device_pci_scan_complete=1u;c.device_usb_scan_complete=1u;c.device_acpi_scan_complete=1u;
@@ -57,6 +58,13 @@ static void test_memory_device_and_health_queries(void){
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==c.memory_total_bytes);assert(r.value1==c.memory_available_bytes);
  q=request_for(180u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));q.output=listed;q.output_capacity=sizeof(listed);
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==1u);assert(r.output_bytes==sizeof(duck_device_record));
+ assert(listed[0].pci_vendor_id==0x1234u&&listed[0].pci_device_id==0x5678u);
+ q=request_for(179u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));q.output=listed;q.output_capacity=sizeof(listed);
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==1u);
+ q=request_for(181u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==2u&&r.value1==1u&&r.value2==1u);
+ q=request_for(203u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));q.output=listed;q.output_capacity=sizeof(listed);
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==1u&&listed[0].pci_class_code==0x03u);
  q.service_id=182u;q.output=bus;q.output_capacity=sizeof(bus);assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(bus[1]==1u&&bus[2]==1u);
  q=request_for(184u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value1==2u);
  q=request_for(283u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DIAGNOSTICS));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==0u&&r.value1==2u&&r.value2==1u);
