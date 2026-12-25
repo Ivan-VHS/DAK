@@ -1,0 +1,47 @@
+# Duck OS · Mora ImageForge integration v1
+
+## Purpose
+
+Expose the Reaper ImageForge runtime as a first-party creative tool in Mora. Duck owns the OS-side service boundary, user permissions, filesystem picker, GPU policy and application lifecycle. Reaper owns inference and model/pipeline semantics.
+
+## Runtime boundary
+
+The initial provider is a host-side Reaper process. Start it with:
+
+~~~sh
+reaper-imageforge serve --host 127.0.0.1 --port 8765
+~~~
+
+The service is intentionally bound to loopback. The DAK service manifest at services/imageforge/manifest.v1.json records the expected command, endpoints and capabilities. Its current maturity is host-adapter-contract; it must not be presented as a freestanding kernel feature until Duck's user-service host can launch and supervise it.
+
+## Mora surface
+
+Add ImageForge to the Creative category with a compact native window layout:
+
+- Left rail: prompt, negative prompt, task, model, recent presets and generation queue.
+- Main canvas: image preview, compare, zoom, pan and generated batch strip.
+- Inspector: width/height, steps, guidance, seed, scheduler, strength, LoRA and ControlNet scale.
+- Footer: GPU/device, model readiness, VRAM status, progress, elapsed time and output location.
+
+Use Duck's black / white / yellow design tokens and shared Mora window chrome. Keep generation controls disabled until a compatible model is available.
+
+## Supported workflows
+
+Text-to-image, image-to-image, masked inpainting, outpainting, ControlNet conditioning and diffusion upscaling. Images are written to a user-selected output folder; model weights stay in a local model store and are not bundled into the OS image.
+
+## Capability checks
+
+Before submission, the Mora host adapter must verify the application has read access to the chosen source/mask/control images, read access to the selected model, and write access to the chosen output folder. Never accept arbitrary remote URLs or non-loopback API endpoints from an untrusted project manifest.
+
+## Required UI states
+
+Model store empty, scanning, model ready, model incompatible with task, GPU unavailable, CPU fallback, queue waiting, generating, completed, cancelled, failed, permission denied and disk full. A successful API submission is not a successful image; only a completed job with an existing output file is success.
+
+## Acceptance
+
+1. Mora discovers the app from a versioned manifest.
+2. The service starts under the user-service supervisor, not as a kernel subsystem.
+3. The host enforces filesystem and GPU capability checks.
+4. Generation is asynchronous and cancellable at the job/provider boundary in a later API revision.
+5. Output files are indexed in the user's creative library with prompt, model and seed provenance.
+6. Native integration tests prove that a disconnected service or missing model is shown as unavailable, not silently simulated.
