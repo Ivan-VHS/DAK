@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 ISO=""
-WORK_DIR="${PWD}/build/duck-qemu"
+WORK_DIR="$ROOT/build/duck-qemu"
 OVMF_CODE=""
 OVMF_VARS=""
 QEMU="${QEMU_SYSTEM_X86_64:-qemu-system-x86_64}"
