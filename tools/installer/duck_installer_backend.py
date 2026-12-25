@@ -227,30 +227,33 @@ class LinuxStorage:
             parted = self.runner.run([
                 "parted", "-m", "-s", path, "unit", "s", "print", "free"
             ]).stdout
-            free_pairs, _ = _parse_parted_free(parted)
+            free_pairs, partition_rows = _parse_parted_free(parted)
             parts: list[Partition] = []
-            for child in node.get("children") or []:
-                try:
-                    number = int(child.get("partn") or child.get("name", "").rstrip("0123456789") or 0)
-                    start = int(child.get("start") or 0)
-                    part_size = int(child.get("size") or 0)
-                    if part_size <= 0:
-                        continue
-                    parts.append(Partition(
-                        number=int(child.get("partn") or 0),
-                        path=str(child.get("path") or ""),
-                        start=start // sector,
-                        end=(start + part_size) // sector - 1,
-                        size=part_size,
-                        partuuid=str(child.get("partuuid") or ""),
-                        fstype=str(child.get("fstype") or "").lower(),
-                        uuid=str(child.get("uuid") or ""),
-                        label=str(child.get("label") or ""),
-                        parttype=str(child.get("parttype") or "").lower(),
-                        mountpoints=_mountpoints(child),
-                    ))
-                except (TypeError, ValueError):
+            children = {
+                int(child.get("partn") or 0): child
+                for child in (node.get("children") or [])
+                if str(child.get("partn") or "").isdigit()
+            }
+            for row in partition_rows:
+                number = int(row["number"])
+                child = children.get(number, {})
+                start_lba = int(row["start"])
+                end_lba = int(row["end"])
+                if end_lba < start_lba:
                     continue
+                parts.append(Partition(
+                    number=number,
+                    path=str(child.get("path") or f"{path}{'p' if path[-1:].isdigit() else ''}{number}"),
+                    start=start_lba,
+                    end=end_lba,
+                    size=(end_lba - start_lba + 1) * sector,
+                    partuuid=str(child.get("partuuid") or ""),
+                    fstype=str(child.get("fstype") or "").lower(),
+                    uuid=str(child.get("uuid") or ""),
+                    label=str(child.get("label") or row.get("name") or ""),
+                    parttype=str(child.get("parttype") or "").lower(),
+                    mountpoints=_mountpoints(child),
+                ))
 
             alignment = ALIGNMENT_BYTES // sector
             extents = []
@@ -342,7 +345,7 @@ class LinuxStorage:
 
 class LinuxInstaller:
     REQUIRED = [
-        "parted", "partprobe", "udevadm", "blkid", "blockdev", "mkfs.ext4",
+        "parted", "partprobe", "udevadm", "blkid", "blockdev", "sgdisk", "mkfs.ext4",
         "mount", "umount", "unsquashfs", "grub-install", "grub-mkconfig",
         "efibootmgr", "tar", "dd", "sha256sum",
     ]
@@ -362,8 +365,18 @@ class LinuxInstaller:
         disk = self._disk(disk_id)
         if disk.path == disk.source_disk:
             raise InstallerError("installer source media cannot be the target")
-        if disk.table != "gpt":
-            raise InstallerError("this backend currently supports GPT only; MBR plans are blocked")
+        if disk.table == "gpt":
+            if disk.firmware == "uefi" and not any(p.parttype == ESP_GUID for p in disk.partitions):
+                raise InstallerError("UEFI requires an existing EFI System Partition")
+            if disk.firmware == "bios" and not any(p.parttype == BIOS_BOOT_GUID for p in disk.partitions):
+                raise InstallerError("BIOS on GPT requires an existing BIOS Boot Partition")
+        elif disk.table == "msdos" and disk.firmware == "bios":
+            primary_count = sum(1 for p in disk.partitions if p.number <= 4)
+            has_extended = any(p.parttype in {"5", "f", "85"} for p in disk.partitions)
+            if primary_count >= 4 or has_extended:
+                raise InstallerError("legacy MBR is supported only with a free primary slot and no extended partition")
+        else:
+            raise InstallerError("UEFI requires GPT; BIOS supports GPT with a BIOS Boot Partition or simple MBR")
         if disk.firmware == "uefi":
             if not any(p.parttype == ESP_GUID for p in disk.partitions):
                 raise InstallerError("UEFI requires an existing EFI System Partition")
@@ -457,6 +470,22 @@ class LinuxInstaller:
                     if entry["kind"] == "windows"), None)
         esp_backup = backup / "efi-system-partition.tar"
         efi_state = backup / "efibootmgr-before.txt"
+        bios_boot_backup = backup / "bios-boot-partition.bin"
+        bios_boot = next((p for p in self._disk(plan["disk_id"]).partitions
+                          if p.parttype == BIOS_BOOT_GUID), None)
+        if plan["firmware"] == "bios" and bios_boot:
+            with bios_boot_backup.open("wb") as target:
+                with open(plan["disk_path"], "rb", buffering=0) as source:
+                    source.seek(bios_boot.start * plan["sector_size"])
+                    remaining = bios_boot.size
+                    while remaining:
+                        chunk = source.read(min(1024 * 1024, remaining))
+                        if not chunk:
+                            raise InstallerError("could not back up BIOS Boot Partition")
+                        target.write(chunk)
+                        remaining -= len(chunk)
+                target.flush()
+                os.fsync(target.fileno())
         if plan["firmware"] == "uefi":
             if shutil.which("efibootmgr") is None:
                 raise InstallerError("efibootmgr is required for UEFI")
@@ -587,6 +616,8 @@ class LinuxInstaller:
                     p.number for p in self._disk(plan["disk_id"]).partitions
                     if p.path == esp_path
                 )
+            boot_state["esp_path"] = esp_path
+            boot_state["esp_number"] = esp_number
             with tempfile.TemporaryDirectory(prefix="duck-esp-install-") as temp:
                 esp_mount = Path(temp) / "esp"
                 esp_mount.mkdir()
@@ -612,17 +643,15 @@ class LinuxInstaller:
                 "--loader", DUCK_EFI_LOADER,
             ])
             after = self.runner.run(["efibootmgr", "-v"]).stdout
-            before_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})\\*", before))
+            before_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", before))
             added = [
                 entry for entry in re.findall(
-                    r"Boot([0-9A-Fa-f]{4})\\*? Duck OS\\s+(.+)", after
-                ) if entry[0] not in before_ids
+                    r"Boot([0-9A-Fa-f]{4})\\*? Duck OS(?:\\s|$)", after
+                ) if entry not in before_ids
             ]
             if not added:
                 raise InstallerError("UEFI NVRAM entry was not created or could not be identified")
             boot_state["bootnum"] = added[-1][0]
-            boot_state["esp_path"] = esp_path
-            boot_state["esp_number"] = esp_number
             boot_state["loader"] = DUCK_EFI_LOADER
         else:
             self._write_grub_config(plan, root, root_uuid, None)
