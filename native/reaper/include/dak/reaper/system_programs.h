@@ -23,15 +23,24 @@ typedef struct DakSystemProgramInfo {
     const char *reaper_module;
     uint32_t domain_mask;
     uint32_t catalogue_records;
+    const char *const *categories;
+    size_t category_count;
 } DakSystemProgramInfo;
 
 /* The mask uses (1U << DakSystemDomain). */
 #define DAK_SYSTEM_DOMAIN_MASK(domain) (UINT32_C(1) << (uint32_t)(domain))
 
-/* Stable, three-owner registry. Existing source IDs remain unchanged. */
+/* Three stable owner programs for the 563-record Pytyliki Duck catalogue. */
 size_t dak_system_program_count(void);
 const DakSystemProgramInfo *dak_system_program_at(size_t index);
 const DakSystemProgramInfo *dak_system_program_find(DakSystemProgramId id);
+
+/* Category mapping covers all 20 source categories and is exact-match only. */
+DakSystemProgramId dak_system_program_for_category(const char *category);
+int dak_system_program_owns_category(DakSystemProgramId program,
+                                     const char *category);
+
+/* Maps only operations actually declared by the current ReaperSystem ABI v1. */
 DakSystemProgramId dak_system_program_for_domain(DakSystemDomain domain);
 DakSystemProgramId dak_system_program_for_operation(DakSystemOperation operation);
 int dak_system_program_accepts(DakSystemProgramId program,
@@ -42,8 +51,8 @@ int dak_system_program_accepts(DakSystemProgramId program,
  * but only when the selected program owns that operation's domain.
  * Capabilities and one-MiB buffer limits are rechecked by dak_system_invoke.
  *
- * A missing host callback returns DAK_SYSTEM_ADAPTER_UNAVAILABLE. This is an
- * explicit integration boundary, not a successful no-op implementation.
+ * Missing callbacks, missing kernel services and missing hardware adapters
+ * fail explicitly. Catalogue ownership alone never grants authority.
  */
 DakSystemStatus dak_system_program_invoke(
     DakSystemProgramId program,
