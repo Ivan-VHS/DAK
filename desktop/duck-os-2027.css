@@ -36,7 +36,7 @@ body { color:var(--duck-text,#F7F7F7); background:#050505; background-image:none
 #shell .topbar { min-height:66px; padding:0 20px; border-bottom:1px solid var(--duck-border); background:var(--duck-surface); box-shadow:none; }
 #shell .brand { min-width:0; gap:11px; color:var(--duck-text); font-size:18px; font-weight:800; letter-spacing:-.045em; }
 #shell .brand-mark { width:36px; height:36px; border:1px solid var(--duck-yellow); border-radius:10px; background:var(--duck-yellow); color:var(--duck-ink); box-shadow:none; }
-#shell .brand-mark svg { width:25px; height:25px; filter:none; }
+#shell .brand-mark { display:grid; place-items:center; font-size:18px; font-weight:900; letter-spacing:-.08em; }
 #shell .brand-channel { padding:4px 8px; border:1px solid var(--duck-border); border-radius:6px; color:var(--duck-yellow); background:transparent; font-size:9px; font-weight:800; letter-spacing:.16em; }
 #shell .top-context, #shell .top-context strong { color:var(--duck-muted); }
 #shell .context-dot { width:7px; height:7px; background:var(--duck-yellow); box-shadow:none; }
