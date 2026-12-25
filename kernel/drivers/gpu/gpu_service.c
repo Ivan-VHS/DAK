@@ -86,7 +86,9 @@ static int device_info_valid(const duck_gpu_device_info *info) {
     }
     if (info->provider == (uint32_t)DUCK_GPU_PROVIDER_VULKAN &&
         (info->device_type == (uint32_t)DUCK_GPU_DEVICE_CPU_SOFTWARE ||
-         info->hardware_accelerated == 0u)) {
+         ((info->device_type == (uint32_t)DUCK_GPU_DEVICE_DISCRETE ||
+           info->device_type == (uint32_t)DUCK_GPU_DEVICE_INTEGRATED) &&
+          info->hardware_accelerated == 0u))) {
         return 0;
     }
     if (info->provider == (uint32_t)DUCK_GPU_PROVIDER_D3D12 &&
