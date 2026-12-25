@@ -30,6 +30,37 @@ static int resource_handle_valid(duck_gpu_resource_handle handle) {
            handle.generation != 0u;
 }
 
+static int fence_handle_valid(duck_gpu_fence_handle handle) {
+    return handle.reserved == 0u &&
+           handle.slot < DUCK_GPU_MAX_FENCES &&
+           handle.generation != 0u;
+}
+
+static duck_gpu_fence_slot *get_fence(
+    duck_gpu_service *service,
+    duck_gpu_fence_handle handle) {
+    duck_gpu_fence_slot *slot;
+    if (service == NULL || !fence_handle_valid(handle)) {
+        return NULL;
+    }
+    slot = &service->fences[handle.slot];
+    if (slot->active == 0u || slot->generation != handle.generation) {
+        return NULL;
+    }
+    return slot;
+}
+
+static uint32_t find_free_fence_slot(const duck_gpu_service *service) {
+    uint32_t i;
+    for (i = 0u; i < DUCK_GPU_MAX_FENCES; ++i) {
+        if (service->fences[i].active == 0u &&
+            service->fences[i].generation != UINT64_MAX) {
+            return i;
+        }
+    }
+    return DUCK_GPU_MAX_FENCES;
+}
+
 static int device_info_valid(const duck_gpu_device_info *info) {
     if (info == NULL || info->stable_id == 0u || info->generation == 0u ||
         info->provider < (uint32_t)DUCK_GPU_PROVIDER_VULKAN ||
@@ -172,7 +203,9 @@ static void abort_capability(
 static uint32_t find_free_resource_slot(const duck_gpu_service *service) {
     uint32_t i;
     for (i = 0u; i < DUCK_GPU_MAX_RESOURCES; ++i) {
-        if (service->resources[i].active == 0u) {
+        if (service->resources[i].active == 0u &&
+            service->resources[i].state != 2u &&
+            service->resources[i].generation != UINT64_MAX) {
             return i;
         }
     }
@@ -321,6 +354,10 @@ duck_gpu_status duck_gpu_service_create_buffer(
     if (resource_index >= DUCK_GPU_MAX_RESOURCES) {
         return DUCK_GPU_CAPACITY;
     }
+    if (service->resources[resource_index].generation == UINT64_MAX) {
+        service->resources[resource_index].state = 2u;
+        return DUCK_GPU_CAPACITY;
+    }
 
     status = reserve_capability(service, capability, caller, &device->info,
                                 DAK_CAP_WRITE, sequence, now,
@@ -432,13 +469,14 @@ duck_gpu_status duck_gpu_service_submit(
     size_t command_bytes,
     uint64_t sequence,
     uint64_t now,
-    uint64_t *out_fence) {
+    duck_gpu_fence_handle *out_fence) {
     duck_gpu_device_slot *device;
     uint64_t native_resources[DUCK_GPU_MAX_SUBMIT_RESOURCES];
     size_t i;
+    uint32_t fence_slot;
     dak_capability_ticket ticket;
     duck_gpu_status status;
-    uint64_t fence_id = 0u;
+    uint64_t native_fence = 0u;
 
     if (service == NULL || service->initialized == 0u ||
         !principal_valid(caller) || resources == NULL ||
@@ -447,7 +485,9 @@ duck_gpu_status duck_gpu_service_submit(
         command_bytes > DUCK_GPU_MAX_COMMAND_BYTES || out_fence == NULL) {
         return DUCK_GPU_INVALID_ARGUMENT;
     }
-    *out_fence = 0u;
+    out_fence->slot = UINT32_MAX;
+    out_fence->reserved = 0u;
+    out_fence->generation = 0u;
     device = get_device(service, device_handle);
     if (device == NULL) {
         return DUCK_GPU_STALE_DEVICE;
@@ -455,6 +495,10 @@ duck_gpu_status duck_gpu_service_submit(
     if ((device->info.feature_bits &
          (DUCK_GPU_FEATURE_GRAPHICS | DUCK_GPU_FEATURE_COMPUTE)) == 0u) {
         return DUCK_GPU_UNSUPPORTED;
+    }
+    fence_slot = find_free_fence_slot(service);
+    if (fence_slot >= DUCK_GPU_MAX_FENCES) {
+        return DUCK_GPU_CAPACITY;
     }
     for (i = 0u; i < resource_count; ++i) {
         duck_gpu_resource_slot *resource = get_resource(service, resources[i]);
@@ -479,18 +523,34 @@ duck_gpu_status duck_gpu_service_submit(
     status = service->host.submit_commands(
         service->host.context, &device->info,
         native_resources, resource_count, commands, command_bytes,
-        sequence, &fence_id
+        sequence, &native_fence
     );
-    if (status != DUCK_GPU_OK || fence_id == 0u) {
+    if (status != DUCK_GPU_OK || native_fence == 0u) {
         abort_capability(service, ticket, caller);
         return status == DUCK_GPU_OK ? DUCK_GPU_HOST_FAILURE : status;
     }
     status = commit_capability(service, ticket, caller,
                                (uint64_t)command_bytes);
     if (status != DUCK_GPU_OK) {
+        (void)service->host.wait_fence(service->host.context,
+                                       &device->info, native_fence,
+                                       UINT64_C(1000000000));
         return status;
     }
-    *out_fence = fence_id;
+    {
+        duck_gpu_fence_slot *fence = &service->fences[fence_slot];
+        fence->generation += 1u;
+        if (fence->generation == 0u) {
+            fence->generation = 1u;
+        }
+        fence->owner = caller;
+        fence->device_slot = device_handle.slot;
+        fence->device_generation = device_handle.generation;
+        fence->native_fence = native_fence;
+        fence->active = 1u;
+        out_fence->slot = fence_slot;
+        out_fence->generation = fence->generation;
+    }
     return DUCK_GPU_OK;
 }
 
@@ -499,20 +559,33 @@ duck_gpu_status duck_gpu_service_wait_fence(
     dak_capability_principal caller,
     dak_capability_handle capability,
     duck_gpu_device_handle device_handle,
-    uint64_t fence_id,
+    duck_gpu_fence_handle fence_handle,
     uint64_t sequence,
     uint64_t now,
     uint64_t timeout_ns) {
     duck_gpu_device_slot *device;
+    duck_gpu_fence_slot *fence;
     dak_capability_ticket ticket;
     duck_gpu_status status;
 
     if (service == NULL || service->initialized == 0u ||
-        !principal_valid(caller) || fence_id == 0u || timeout_ns == 0u) {
+        !principal_valid(caller) || timeout_ns == 0u ||
+        !fence_handle_valid(fence_handle)) {
         return DUCK_GPU_INVALID_ARGUMENT;
     }
     device = get_device(service, device_handle);
     if (device == NULL) {
+        return DUCK_GPU_STALE_DEVICE;
+    }
+    fence = get_fence(service, fence_handle);
+    if (fence == NULL) {
+        return DUCK_GPU_STALE_RESOURCE;
+    }
+    if (!principal_equal(fence->owner, caller)) {
+        return DUCK_GPU_ACCESS_DENIED;
+    }
+    if (fence->device_slot != device_handle.slot ||
+        fence->device_generation != device_handle.generation) {
         return DUCK_GPU_STALE_DEVICE;
     }
     status = reserve_capability(service, capability, caller, &device->info,
@@ -521,12 +594,18 @@ duck_gpu_status duck_gpu_service_wait_fence(
         return status;
     }
     status = service->host.wait_fence(service->host.context,
-                                      &device->info, fence_id, timeout_ns);
+                                      &device->info, fence->native_fence,
+                                      timeout_ns);
     if (status != DUCK_GPU_OK) {
         abort_capability(service, ticket, caller);
         return status;
     }
-    return commit_capability(service, ticket, caller, 0u);
+    status = commit_capability(service, ticket, caller, 0u);
+    if (status == DUCK_GPU_OK) {
+        fence->active = 0u;
+        fence->native_fence = 0u;
+    }
+    return status;
 }
 
 const char *duck_gpu_status_name(duck_gpu_status status) {
