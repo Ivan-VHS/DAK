@@ -51,13 +51,15 @@ class DuckCutApp:
         self.duration=tk.Label(row,text="0 сек",bg=BG,fg=YELLOW); self.duration.pack(side="right")
         self.button(row,"+ Видео",lambda:self.add_track("video")).pack(side="right",padx=3)
         self.button(row,"+ Звук",lambda:self.add_track("audio")).pack(side="right",padx=3)
-        frame=tk.Frame(main,bg=PANEL); frame.pack(fill="both",expand=True)
-        cols=("track","kind","position","length","name")
-        self.table=ttk.Treeview(frame,columns=cols,show="headings",height=9,selectmode="browse")
-        for key,label,width in (("track","Дорожка",115),("kind","Тип",65),("position","Старт",75),("length","Длина",75),("name","Клип / титр",250)):
-            self.table.heading(key,text=label); self.table.column(key,width=width,stretch=key=="name")
-        self.table.pack(side="left",fill="both",expand=True); self.table.bind("<<TreeviewSelect>>",self.select_row)
-        sb=ttk.Scrollbar(frame,orient="vertical",command=self.table.yview); sb.pack(side="right",fill="y"); self.table.configure(yscrollcommand=sb.set)
+        frame=tk.Frame(main,bg=PANEL); frame.pack(fill="x",pady=(0,4))
+        self.timeline=tk.Canvas(frame,bg="#111111",height=224,highlightthickness=0,scrollregion=(0,0,900,260))
+        self.timeline.grid(row=0,column=0,sticky="nsew")
+        xscroll=ttk.Scrollbar(frame,orient="horizontal",command=self.timeline.xview)
+        yscroll=ttk.Scrollbar(frame,orient="vertical",command=self.timeline.yview)
+        xscroll.grid(row=1,column=0,sticky="ew"); yscroll.grid(row=0,column=1,sticky="ns")
+        self.timeline.configure(xscrollcommand=xscroll.set,yscrollcommand=yscroll.set)
+        frame.grid_columnconfigure(0,weight=1); frame.grid_rowconfigure(0,weight=1)
+        self.timeline.bind("<Button-1>",self.select_timeline)
         ops=tk.Frame(main,bg=BG,pady=6); ops.pack(fill="x")
         for label,fn in (("Разрезать",self.split),("− 0.25 с",lambda:self.nudge(-.25)),("+ 0.25 с",lambda:self.nudge(.25)),("Удалить",self.delete)):
             self.button(ops,label,fn).pack(side="right",padx=2)
@@ -104,24 +106,54 @@ class DuckCutApp:
         self.project=project; self.dirty=True; self.root.title("DuckCut · "+project["name"]+" *"); self.refresh(); self.status.set(note)
 
     def refresh(self):
-        items=self.table.get_children()
-        if items:self.table.delete(*items)
-        self.duration.configure(text=f"{timeline_duration(self.project):.2f} сек")
-        for track in self.project["tracks"]:
+        duration=timeline_duration(self.project)
+        self.duration.configure(text=f"{duration:.2f} сек")
+        scale=72.0; left=122; top=30; row_height=42
+        total=max(10.0,duration)
+        width=max(820,int(left+total*scale+48))
+        height=max(224,top+len(self.project["tracks"])*row_height+12)
+        self.timeline.delete("all")
+        self.timeline.configure(scrollregion=(0,0,width,height))
+        self.timeline.create_rectangle(0,0,width,height,fill="#111111",outline="")
+        self.timeline.create_rectangle(0,0,left-8,height,fill="#191919",outline="")
+        self.timeline.create_text(14,15,text="ДОРОЖКИ",anchor="w",fill=MUTED,font=("Segoe UI",8,"bold"))
+        tick_step=1 if total<=18 else (5 if total<=90 else 10)
+        for second in range(0,int(total)+tick_step,tick_step):
+            x=left+second*scale
+            self.timeline.create_line(x,top-5,x,height,fill="#303030",dash=(2,4))
+            self.timeline.create_text(x+3,15,text=f"{second}s",anchor="w",fill=MUTED,font=("Segoe UI",8))
+        for index,track in enumerate(self.project["tracks"]):
+            y=top+index*row_height
+            lane="#1b1b1b" if index%2==0 else "#151515"
+            self.timeline.create_rectangle(0,y-1,width,y+row_height-2,fill=lane,outline="")
+            kind_label="VIDEO" if track["kind"]=="video" else "AUDIO"
+            self.timeline.create_text(14,y+12,text=track["name"],anchor="w",fill=FG,font=("Segoe UI",9,"bold"))
+            self.timeline.create_text(14,y+27,text=kind_label,anchor="w",fill=MUTED,font=("Segoe UI",7))
             for clip in track["clips"]:
-                label=Path(clip["path"]).name+(" · "+clip["title"] if clip["title"] else "")
-                self.table.insert("","end",iid=clip["id"],values=(track["name"],clip["kind"],f"{clip['position']:.2f}",f"{clip['source_out']-clip['source_in']:.2f}",label))
+                clip_duration=clip["source_out"]-clip["source_in"]
+                x1=left+clip["position"]*scale
+                x2=x1+max(24,clip_duration*scale)
+                selected=self.selected==(track["id"],clip["id"])
+                colour="#665900" if selected else ("#45402a" if track["kind"]=="video" else "#29443a")
+                outline=YELLOW if selected else ("#9e8b36" if track["kind"]=="video" else "#527765")
+                tags=("clip",f"clip:{track['id']}:{clip['id']}")
+                self.timeline.create_rectangle(x1,y+4,x2,y+row_height-6,fill=colour,outline=outline,width=2 if selected else 1,tags=tags)
+                label=Path(clip["path"]).name
+                if clip["title"]: label += " · "+clip["title"]
+                self.timeline.create_text(x1+6,y+row_height/2,text=label,anchor="w",fill=FG,font=("Segoe UI",8),width=max(30,x2-x1-12),tags=tags)
         found=self.chosen()
         if found:
             for key,value in found[1].items():
                 if key in self.fields:self.fields[key].set(str(value))
 
-    def select_row(self,_=None):
-        selected=self.table.selection()
-        if selected:
-            cid=selected[0]
-            for track in self.project["tracks"]:
-                if any(c["id"]==cid for c in track["clips"]):self.selected=(track["id"],cid); self.refresh(); return
+    def select_timeline(self,event):
+        x=self.timeline.canvasx(event.x); y=self.timeline.canvasy(event.y)
+        for item in reversed(self.timeline.find_overlapping(x,y,x,y)):
+            for tag in self.timeline.gettags(item):
+                if tag.startswith("clip:"):
+                    parts=tag.split(":",2)
+                    if len(parts)==3:
+                        self.selected=(parts[1],parts[2]); self.refresh(); return
 
     def add_track(self,kind):
         try:self.accept(add_track(self.project,kind),"Дорожка добавлена.")
