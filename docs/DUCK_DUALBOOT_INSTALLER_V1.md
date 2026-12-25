@@ -20,7 +20,7 @@ This implementation is Linux x86_64 userland over kernel-exposed block devices. 
 - Existing Windows / Linux boot records are discovered read-only and carried into the new GRUB menu.
 - A changed disk identity, sector geometry, partition map, mounted target partition, read-only disk, removable target, installer source, or backup-on-target is a hard stop.
 - The plan shows the disk stable ID, free extent, partition start/end, existing OS records, and every operation. The operator must acknowledge the review and type the exact `INSTALL <disk-id> <extent-id>` phrase.
-- The backup destination is a different mounted block device from the target disk and Live source. GPT metadata, first-MiB boot area, and firmware-specific boot state are saved before the target partition is created.
+- The backup destination is a writable, mounted block device with a stable `/dev/disk/by-id` identity, separate from the target disk and Live source, with at least 1 GiB free. GPT metadata, first-MiB boot area, and firmware-specific boot state are saved before the target partition is created.
 - The squashfs image SHA-256 is captured when the plan is built and recalculated before the first target-disk write. This is a plan-to-execution integrity check, not a publisher signature or Secure Boot attestation.
 
 No free extent means no installation. The installer does not automatically resize Windows or other filesystems. The user must make unallocated space using a separately qualified partition/filesystem tool before returning to the Duck installer.
