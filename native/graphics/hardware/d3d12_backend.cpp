@@ -303,10 +303,17 @@ extern "C" DakHwStatus dak_hw_d3d12_enumerate(
 }
 
 extern "C" DakHwStatus dak_hw_d3d12_matmul(
-    uint32_t device_index, const DakHwMatmulRequest *request,
+    uint32_t device_index,
+    const DakHwMatmulRequest *request,
+    const float *input_left,
+    const float *input_right,
+    float *output_data,
     DakHwMatmulResult *result)
 {
-    if (request == nullptr || result == nullptr) return DAK_HW_INVALID_ARGUMENT;
+    if (request == nullptr || input_left == nullptr || input_right == nullptr ||
+        output_data == nullptr || result == nullptr) {
+        return DAK_HW_INVALID_ARGUMENT;
+    }
 
     std::vector<ComPtr<IDXGIAdapter1>> adapters;
     ComPtr<IDXGIFactory6> factory;
@@ -349,17 +356,9 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     const uint64_t right_bytes = right_elements * sizeof(float);
     const uint64_t output_bytes = output_elements * sizeof(float);
 
-    std::vector<float> left(static_cast<size_t>(left_elements));
-    std::vector<float> right(static_cast<size_t>(right_elements));
-    std::vector<float> output(static_cast<size_t>(output_elements), 0.0F);
-    for (size_t i = 0U; i < left.size(); ++i) {
-        const int value = static_cast<int>((i * 13U) % 31U) - 15;
-        left[i] = static_cast<float>(value) / 31.0F;
-    }
-    for (size_t i = 0U; i < right.size(); ++i) {
-        const int value = static_cast<int>((i * 7U) % 29U) - 14;
-        right[i] = static_cast<float>(value) / 29.0F;
-    }
+    const float *matrix_a = input_left;
+    const float *matrix_b = input_right;
+    float *matrix_c = output_data;
 
     ComPtr<ID3DBlob> shader;
     ComPtr<ID3DBlob> errors;
@@ -454,10 +453,10 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     void *mapped = nullptr;
     D3D12_RANGE no_read{ 0U, 0U };
     if (FAILED(input_a->Map(0U, &no_read, &mapped))) return DAK_HW_DRIVER_ERROR;
-    std::memcpy(mapped, left.data(), static_cast<size_t>(left_bytes));
+    std::memcpy(mapped, matrix_a, static_cast<size_t>(left_bytes));
     input_a->Unmap(0U, nullptr);
     if (FAILED(input_b->Map(0U, &no_read, &mapped))) return DAK_HW_DRIVER_ERROR;
-    std::memcpy(mapped, right.data(), static_cast<size_t>(right_bytes));
+    std::memcpy(mapped, matrix_b, static_cast<size_t>(right_bytes));
     input_b->Unmap(0U, nullptr);
 
     const UINT query_count = request->measured_iterations * 2U;
@@ -558,7 +557,7 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
 
     D3D12_RANGE read_range{ 0U, static_cast<SIZE_T>(output_bytes) };
     if (FAILED(output_readback->Map(0U, &read_range, &mapped))) return DAK_HW_DRIVER_ERROR;
-    std::memcpy(output.data(), mapped, static_cast<size_t>(output_bytes));
+    std::memcpy(matrix_c, mapped, static_cast<size_t>(output_bytes));
     D3D12_RANGE no_write{ 0U, 0U };
     output_readback->Unmap(0U, &no_write);
 
@@ -580,7 +579,7 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     query_readback->Unmap(0U, &no_write);
     store_statistics(times, result);
 
-    const size_t sample_count = std::min(output.size(), static_cast<size_t>(4096U));
+    const size_t sample_count = std::min(static_cast<size_t>(output_elements), static_cast<size_t>(4096U));
     double maximum_error = 0.0;
     for (size_t sample = 0U; sample < sample_count; ++sample) {
         const size_t index = static_cast<size_t>(
@@ -590,11 +589,11 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
         const uint32_t column = static_cast<uint32_t>(index % request->columns);
         double expected_value = 0.0;
         for (uint32_t k = 0U; k < request->inner; ++k) {
-            expected_value += static_cast<double>(left[static_cast<size_t>(row) * request->inner + k]) *
-                              static_cast<double>(right[static_cast<size_t>(k) * request->columns + column]);
+            expected_value += static_cast<double>(matrix_a[static_cast<size_t>(row) * request->inner + k]) *
+                              static_cast<double>(matrix_b[static_cast<size_t>(k) * request->columns + column]);
         }
         maximum_error = std::max(maximum_error,
-            std::fabs(static_cast<double>(output[index]) - expected_value));
+            std::fabs(static_cast<double>(matrix_c[index]) - expected_value));
     }
 
     double expected_checksum = 0.0;
@@ -611,7 +610,9 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     }
 
     double checksum = 0.0;
-    for (float value : output) checksum += static_cast<double>(value);
+    for (size_t i = 0U; i < static_cast<size_t>(output_elements); ++i) {
+        checksum += static_cast<double>(matrix_c[i]);
+    }
     const double checksum_error = std::fabs(checksum - expected_checksum);
     const double checksum_mean_error =
         checksum_error / std::max(1.0, static_cast<double>(output.size()));
