@@ -204,3 +204,10 @@
  .duck-suite-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .duck-concept-row{align-items:flex-start}
 }
+
+#app-grid.duck-suite-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+#app-grid.duck-suite-grid .duck-suite-launch-tile{min-height:176px}
+@media(max-width:760px){
+ #app-grid.duck-suite-grid{grid-template-columns:minmax(0,1fr)}
+ #app-grid.duck-suite-grid .duck-suite-launch-tile{min-height:158px}
+}
