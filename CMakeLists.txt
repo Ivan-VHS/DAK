@@ -354,6 +354,33 @@ if(POTREBY_BUILD_NATIVE)
     set(CMAKE_CXX_EXTENSIONS OFF)
 endif()
 
+# Duck-owned GPU broker. Vendor API objects remain in trusted user-space
+# providers; the kernel service owns process identity, capabilities and handles.
+add_library(dak_gpu_service STATIC
+    kernel/drivers/gpu/gpu_service.c
+    kernel/drivers/gpu/gpu_service.h
+)
+target_include_directories(dak_gpu_service PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers/gpu
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+target_link_libraries(dak_gpu_service PUBLIC dak_capability_ledger)
+set_target_properties(dak_gpu_service PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_gpu_service PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_gpu_service PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+# Add the provider only after its CMake target exists.
+target_link_libraries(dak_boot_contract INTERFACE dak_gpu_service)
+
 # Native IPv4 firewall policy and UDP socket enforcement path. The current
 # network driver inventory is discovery-only; this target does not imply a NIC.
 add_library(dak_kernel_net STATIC
@@ -394,6 +421,27 @@ add_subdirectory(projects/potreby)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_gpu_service_tests tests/test_gpu_service.c)
+    target_link_libraries(dak_gpu_service_tests PRIVATE dak_gpu_service dak_capability_ledger)
+    set_target_properties(dak_gpu_service_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_gpu_service_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_gpu_service_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_gpu_service_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_gpu_service_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-gpu-service-capability-contracts COMMAND dak_gpu_service_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
