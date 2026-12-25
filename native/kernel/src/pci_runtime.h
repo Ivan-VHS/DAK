@@ -38,7 +38,8 @@ duck_native_pci_status duck_native_pci_runtime_init(
     duck_native_pci_runtime *runtime,
     duck_device_registry *devices,
     const dak_pci_config_ops *config_ops,
-    dak_mmio_manager *mmio_manager
+    dak_mmio_manager *mmio_manager,
+    dak_dma_manager *dma_manager
 );
 
 #endif
