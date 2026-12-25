@@ -6,7 +6,8 @@ import {
   CONCEPT_APP_IDS,
   LEGACY_SUITE_MODULE_IDS,
   inspectBinaryHeader,
-  parseConceptCommand
+  parseConceptCommand,
+  validateWorkspaceSnapshot
 } from "../mora/concept-apps.js";
 
 const root = new URL("../", import.meta.url);
@@ -18,7 +19,8 @@ test("the complete concept catalogue is consolidated into Duck Suite modules", a
     "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
     "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2",
     "seu-beu", "love-il", "red-sparrow", "potreby", "reaper-workbench",
-    "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
+    "pytyliki-workbench", "oplague-workbench", "ventusample-workbench",
+    "mora-workspaces", "mora-monitor", "vhs-visual-studio", "dak-cloud"
   ]) {
     assert.ok(CONCEPT_APP_IDS.has(id), "missing suite module: " + id);
   }
@@ -39,6 +41,10 @@ test("the terminal accepts only bounded Duck Suite commands", () => {
   assert.equal(parseConceptCommand("open files").appId, "files");
   assert.equal(parseConceptCommand("open kaskad-studio").appId, "kaskad-studio");
   assert.equal(parseConceptCommand("open security").appId, "security");
+  assert.equal(parseConceptCommand("open mora-workspaces").appId, "mora-workspaces");
+  assert.equal(parseConceptCommand("open mora-monitor").appId, "mora-monitor");
+  assert.equal(parseConceptCommand("open vhs-visual-studio").appId, "vhs-visual-studio");
+  assert.equal(parseConceptCommand("open dak-cloud").appId, "dak-cloud");
   assert.equal(parseConceptCommand("rm -rf /").ok, false);
   assert.equal(parseConceptCommand("open C:\\Windows\\System32").ok, false);
   assert.equal(parseConceptCommand("x".repeat(181)).ok, false);
@@ -97,6 +103,58 @@ test("all legacy launchers and service workers resolve to one offline-capable su
   assert.equal(new Set(registry.built_in_apps.map((appEntry) => appEntry.id)).size,
     registry.built_in_apps.length);
   assert.match(registry.shell.data_policy, /local_first_browser_profile/u);
+});
+
+test("workspace backup import is schema checked and rejects untrusted fields", () => {
+  const valid = validateWorkspaceSnapshot({
+    schema: "duck.mora.workspace-export.v1",
+    exportedAt: "2026-12-25T00:00:00.000Z",
+    data: {
+      projects: [{ id: "p1", title: "Duck" }],
+      documents: { title: "Notes", body: "Local note" },
+      "mora-workspaces": {
+        version: 1,
+        activeId: "ws-main",
+        workspaces: [{ id: "ws-main", name: "Основное" }]
+      }
+    }
+  });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.data.projects.length, 1);
+
+  assert.equal(validateWorkspaceSnapshot({
+    schema: "other.v1", data: { projects: [] }
+  }).ok, false);
+  assert.equal(validateWorkspaceSnapshot({
+    schema: "duck.mora.workspace-export.v1",
+    data: { arbitrary: ["overwrite"] }
+  }).ok, false);
+  assert.equal(validateWorkspaceSnapshot({
+    schema: "duck.mora.workspace-export.v1",
+    data: { projects: "not-an-array" }
+  }).ok, false);
+  assert.equal(validateWorkspaceSnapshot({
+    schema: "duck.mora.workspace-export.v1",
+    data: { "mora-workspaces": { version: 1, activeId: "missing", workspaces: [] } }
+  }).ok, false);
+});
+
+test("system modules stay browser-bounded and visual-only media stays muted", async () => {
+  const concept = await read("mora/concept-apps.js");
+  const registry = JSON.parse(await read("mora/apps.json"));
+  const app = await read("mora/app.js");
+  for (const id of ["mora-workspaces", "mora-monitor", "vhs-visual-studio", "dak-cloud"]) {
+    assert.ok(registry.built_in_apps.some((entry) => entry.id === id));
+    assert.ok(concept.includes('"' + id + '"'));
+  }
+  assert.match(concept, /navigator\.hardwareConcurrency/u);
+  assert.match(concept, /navigator\.deviceMemory/u);
+  assert.match(concept, /media\.muted = true/u);
+  assert.match(concept, /applyWorkspaceSnapshot/u);
+  assert.match(concept, /MAX_BACKUP_BYTES = 1024 \* 1024/u);
+  assert.match(app, /"mora-control-center": "workspace"/u);
+  assert.match(app, /"reaper-terminal": "terminal"/u);
+  assert.match(app, /37 МОДУЛ/u);
 });
 
 test("home widgets do not expose fictional financial or device telemetry", async () => {
