@@ -5,6 +5,7 @@
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
+#include <QResizeEvent>
 #include <QString>
 
 class QComboBox;
@@ -23,6 +24,11 @@ public:
         ApplicationCatalog catalog,
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
+
+    bool shellContractSatisfied() const;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void buildUi();
