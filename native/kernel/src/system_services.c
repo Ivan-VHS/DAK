@@ -8,7 +8,7 @@ static const uint32_t builtin_ids[] = {
  2u,3u,6u,11u,12u,24u,25u,33u,
  38u,39u,55u,58u,75u,77u,82u,85u,
  108u,110u,111u,132u,136u,
- 177u,178u,180u,182u,183u,184u,190u,202u,227u,
+ 177u,178u,180u,182u,183u,184u,190u,202u,227u,246u,247u,251u,254u,
  281u,283u,284u,289u,296u,311u,314u
 };
 static void response_clear(DuckNativeServiceResponse *r) {
