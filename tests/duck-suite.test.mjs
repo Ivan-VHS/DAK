@@ -117,7 +117,7 @@ test("workspace backup import is schema checked and rejects untrusted fields", (
       "mora-workspaces": {
         version: 1,
         activeId: "ws-main",
-        workspaces: [{ id: "ws-main", name: "Основное" }]
+        workspaces: [{ id: "ws-main", name: "Основное", createdAt: "2026-12-25T00:00:00.000Z" }]
       }
     }
   });
