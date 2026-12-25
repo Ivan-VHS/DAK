@@ -13,6 +13,10 @@
 - The new \`neuro_job.c\` validates request identity, model/input digest presence, tensor rank/extent, batch/deadline/memory budgets, backend capabilities, privacy and training governance.
 - Reaper policy is in \`policy/specs/neuro/neurolink.rpr\`; it only emits a host action after validation.
 
+## DIND tensor handoff
+
+DIND sends its `neuro.tensor_op` action with a nested `dak_request`. DAK validates that object with `validate_tensor_request()` and `prepare_tensor_host_action()`. The trusted host resolves opaque references into caller-owned F32 buffers, populates the broker-backed `DakNeuroJobRequest`, and calls `dak_neurolink_execute_tensor()`. The C dispatcher admits the request, then invokes only the existing CPU primitive ABI. The output is returned with a digest/evidence manifest for DIND's tensor-result validator.
+
 ## Security and execution rules
 
 1. The neural runtime and model files are not part of the freestanding kernel.
