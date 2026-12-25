@@ -126,7 +126,6 @@ make duck_system_program_catalogue := [
     ["file-age-hist", "program_file_age_hist", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["ext-hist", "program_ext_hist", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["zero-byte-hunt", "program_zero_byte_hunt", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
-    ["storage-filesystem-scan", "program_storage_filesystem_scan", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["storage-filesystem-inspect", "program_storage_filesystem_inspect", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["storage-filesystem-audit", "program_storage_filesystem_audit", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
     ["storage-filesystem-diff", "program_storage_filesystem_diff", "storage", "read", "system.storage.read", "low", 16, 16384, "policy-only"],
@@ -305,7 +304,6 @@ make duck_system_program_catalogue := [
     ["sysinfo-snapshot", "program_sysinfo_snapshot", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
     ["strace-lite", "program_strace_lite", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
     ["tail-follow-rot", "program_tail_follow_rot", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
-    ["observability-sysinfo-inspect", "program_observability_sysinfo_inspect", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
     ["observability-sysinfo-snapshot", "program_observability_sysinfo_snapshot", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
     ["observability-sysinfo-watch", "program_observability_sysinfo_watch", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
     ["observability-sysinfo-stream", "program_observability_sysinfo_stream", "observability", "mutate", "system.observability.manage", "medium", 24, 8192, "policy-only"],
@@ -458,10 +456,6 @@ make duck_system_program_catalogue := [
     ["backup-backup-set-encrypt", "program_backup_backup_set_encrypt", "backup", "mutate", "system.backup.manage", "high", 24, 8192, "policy-only"],
     ["backup-backup-set-test", "program_backup_backup_set_test", "backup", "read", "system.backup.read", "low", 16, 16384, "policy-only"],
     ["backup-backup-set-report", "program_backup_backup_set_report", "backup", "read", "system.backup.read", "low", 16, 16384, "policy-only"],
-    ["developer-elf-header-inspect", "program_developer_elf_header_inspect", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
-    ["developer-elf-header-map", "program_developer_elf_header_map", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
-    ["developer-elf-header-compare", "program_developer_elf_header_compare", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
-    ["developer-elf-header-verify", "program_developer_elf_header_verify", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
     ["developer-elf-header-lint", "program_developer_elf_header_lint", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
     ["developer-elf-header-patch", "program_developer_elf_header_patch", "developer", "mutate", "system.diagnostics.manage", "medium", 24, 8192, "policy-only"],
     ["developer-elf-header-profile", "program_developer_elf_header_profile", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
@@ -568,6 +562,12 @@ make duck_system_program_catalogue := [
     ["ipc-ipc-channel-benchmark", "program_ipc_ipc_channel_benchmark", "ipc", "read", "system.ipc.read", "low", 16, 16384, "policy-only"],
     ["ipc-ipc-channel-report", "program_ipc_ipc_channel_report", "ipc", "read", "system.ipc.read", "low", 16, 16384, "policy-only"],
     ["ipc-message-queue-inspect", "program_ipc_message_queue_inspect", "ipc", "read", "system.ipc.read", "low", 16, 16384, "policy-only"],
+    ["fd-watch", "program_fd_watch", "observability", "read", "system.observability.read", "low", 16, 16384, "policy-only"],
+    ["elf-section-map", "program_elf_section_map", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
+    ["pe-header-peek", "program_pe_header_peek", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
+    ["hex-diff", "program_hex_diff", "developer", "read", "system.diagnostics.read", "low", 16, 16384, "policy-only"],
+    ["block-trace-parse", "program_block_trace_parse", "storage", "mutate", "system.storage.manage", "high", 24, 8192, "policy-only"],
+    ["module-dep-graph", "program_module_dep_graph", "developer", "mutate", "system.diagnostics.manage", "medium", 24, 8192, "policy-only"],
 ]
 
 export craft system_program_count() {
@@ -1156,10 +1156,6 @@ export craft program_ext_hist(request, grants, caller_state, explicit_approval, 
 
 export craft program_zero_byte_hunt(request, grants, caller_state, explicit_approval, adapter_verified) {
     yield system_program_request("zero-byte-hunt", request, grants, caller_state, explicit_approval, adapter_verified)
-}
-
-export craft program_storage_filesystem_scan(request, grants, caller_state, explicit_approval, adapter_verified) {
-    yield system_program_request("storage-filesystem-scan", request, grants, caller_state, explicit_approval, adapter_verified)
 }
 
 export craft program_storage_filesystem_inspect(request, grants, caller_state, explicit_approval, adapter_verified) {
@@ -1874,10 +1870,6 @@ export craft program_tail_follow_rot(request, grants, caller_state, explicit_app
     yield system_program_request("tail-follow-rot", request, grants, caller_state, explicit_approval, adapter_verified)
 }
 
-export craft program_observability_sysinfo_inspect(request, grants, caller_state, explicit_approval, adapter_verified) {
-    yield system_program_request("observability-sysinfo-inspect", request, grants, caller_state, explicit_approval, adapter_verified)
-}
-
 export craft program_observability_sysinfo_snapshot(request, grants, caller_state, explicit_approval, adapter_verified) {
     yield system_program_request("observability-sysinfo-snapshot", request, grants, caller_state, explicit_approval, adapter_verified)
 }
@@ -2486,22 +2478,6 @@ export craft program_backup_backup_set_report(request, grants, caller_state, exp
     yield system_program_request("backup-backup-set-report", request, grants, caller_state, explicit_approval, adapter_verified)
 }
 
-export craft program_developer_elf_header_inspect(request, grants, caller_state, explicit_approval, adapter_verified) {
-    yield system_program_request("developer-elf-header-inspect", request, grants, caller_state, explicit_approval, adapter_verified)
-}
-
-export craft program_developer_elf_header_map(request, grants, caller_state, explicit_approval, adapter_verified) {
-    yield system_program_request("developer-elf-header-map", request, grants, caller_state, explicit_approval, adapter_verified)
-}
-
-export craft program_developer_elf_header_compare(request, grants, caller_state, explicit_approval, adapter_verified) {
-    yield system_program_request("developer-elf-header-compare", request, grants, caller_state, explicit_approval, adapter_verified)
-}
-
-export craft program_developer_elf_header_verify(request, grants, caller_state, explicit_approval, adapter_verified) {
-    yield system_program_request("developer-elf-header-verify", request, grants, caller_state, explicit_approval, adapter_verified)
-}
-
 export craft program_developer_elf_header_lint(request, grants, caller_state, explicit_approval, adapter_verified) {
     yield system_program_request("developer-elf-header-lint", request, grants, caller_state, explicit_approval, adapter_verified)
 }
@@ -2924,4 +2900,28 @@ export craft program_ipc_ipc_channel_report(request, grants, caller_state, expli
 
 export craft program_ipc_message_queue_inspect(request, grants, caller_state, explicit_approval, adapter_verified) {
     yield system_program_request("ipc-message-queue-inspect", request, grants, caller_state, explicit_approval, adapter_verified)
+}
+
+export craft program_fd_watch(request, grants, caller_state, explicit_approval, adapter_verified) {
+    yield system_program_request("fd-watch", request, grants, caller_state, explicit_approval, adapter_verified)
+}
+
+export craft program_elf_section_map(request, grants, caller_state, explicit_approval, adapter_verified) {
+    yield system_program_request("elf-section-map", request, grants, caller_state, explicit_approval, adapter_verified)
+}
+
+export craft program_pe_header_peek(request, grants, caller_state, explicit_approval, adapter_verified) {
+    yield system_program_request("pe-header-peek", request, grants, caller_state, explicit_approval, adapter_verified)
+}
+
+export craft program_hex_diff(request, grants, caller_state, explicit_approval, adapter_verified) {
+    yield system_program_request("hex-diff", request, grants, caller_state, explicit_approval, adapter_verified)
+}
+
+export craft program_block_trace_parse(request, grants, caller_state, explicit_approval, adapter_verified) {
+    yield system_program_request("block-trace-parse", request, grants, caller_state, explicit_approval, adapter_verified)
+}
+
+export craft program_module_dep_graph(request, grants, caller_state, explicit_approval, adapter_verified) {
+    yield system_program_request("module-dep-graph", request, grants, caller_state, explicit_approval, adapter_verified)
 }
