@@ -9,6 +9,7 @@
 
 struct DuckOsProcess {
     uint64_t id;
+    uint64_t parent_id;
     char name[PROCESS_NAME_LENGTH + 1u];
     DuckOsProcessState state;
     DuckOsProcessEntry entry;
@@ -51,6 +52,7 @@ DuckOsProcess *duckos_process_create(const char *name,
     memcpy(process->name, name, name_length);
     process->name[name_length] = '\0';
     process->id = next_process_id++;
+    process->parent_id = duckos_process_current_id();
     process->state = DUCKOS_PROCESS_READY;
     process->entry = entry;
     process->argument = argument;
@@ -133,4 +135,50 @@ void duckos_scheduler_run(void) {
     }
     reap_zombies();
     scheduler_active = 0u;
+}
+
+
+size_t duckos_process_count(void) {
+    size_t count = 0u;
+    const DuckOsProcess *process = processes;
+    while (process != NULL) {
+        if (count == SIZE_MAX) return count;
+        ++count;
+        process = process->next;
+    }
+    return count;
+}
+
+int duckos_process_info_at(size_t index, DuckOsProcessInfo *info) {
+    const DuckOsProcess *process = processes;
+    size_t current = 0u;
+    size_t i = 0u;
+    if (info == NULL) return 0;
+    while (process != NULL && current < index) {
+        process = process->next;
+        ++current;
+    }
+    if (process == NULL) return 0;
+    info->id = process->id;
+    info->parent_id = process->parent_id;
+    info->state = process->state;
+    info->exit_code = process->exit_code;
+    while (i + 1u < DUCKOS_PROCESS_NAME_CAP && process->name[i] != '\0') {
+        info->name[i] = process->name[i];
+        ++i;
+    }
+    info->name[i] = '\0';
+    return 1;
+}
+
+
+size_t duckos_process_state_count(DuckOsProcessState state) {
+    size_t count = 0u;
+    const DuckOsProcess *process = processes;
+    if (state < DUCKOS_PROCESS_READY || state > DUCKOS_PROCESS_ZOMBIE) return 0u;
+    while (process != NULL) {
+        if (process->state == state) ++count;
+        process = process->next;
+    }
+    return count;
 }

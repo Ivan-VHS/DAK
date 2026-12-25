@@ -42,6 +42,8 @@ typedef struct dak_pci_config_ops {
     );
     uint16_t config_space_size;
     uint16_t reserved;
+    int (*write32)(void *context, uint8_t bus, uint8_t device,
+                   uint8_t function, uint16_t offset, uint32_t value);
 } dak_pci_config_ops;
 
 typedef struct dak_pci_bar {
@@ -50,7 +52,8 @@ typedef struct dak_pci_bar {
     uint8_t assigned;
     uint8_t prefetchable;
     uint8_t consumes_next;
-    uint8_t reserved;
+    uint8_t sizing_valid;
+    uint64_t size;
 } dak_pci_bar;
 
 typedef struct dak_pci_function {
@@ -73,6 +76,7 @@ typedef struct dak_pci_function {
     uint16_t pcie_extended_capability_count;
     uint16_t pcie_extended_capability_ids[DAK_PCI_EXT_CAP_MAX_RECORDED];
     dak_pci_bar bars[DAK_PCI_MAX_BARS];
+    void *platform_context;
 } dak_pci_function;
 
 typedef struct dak_pci_binding_summary {
@@ -93,6 +97,15 @@ dak_pci_status dak_pci_enumerate(
     dak_pci_function *functions,
     size_t capacity,
     size_t *out_count
+);
+
+/* Safely size implemented BAR windows. The helper disables I/O, MEM and
+ * bus-master decoding, preserves all BAR values, then restores the command
+ * register. It performs no base-address allocation or programming. */
+dak_pci_status dak_pci_size_bars(
+    const dak_pci_config_ops *ops,
+    dak_pci_function *functions,
+    size_t count
 );
 
 /* Registers the standard PCI-to-PCI bridge topology driver. */

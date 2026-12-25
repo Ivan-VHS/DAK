@@ -1,0 +1,39 @@
+{
+  "schema": "ivhs.task.v1",
+  "task_id": "duck-system-programs-563",
+  "title": "563 Reaper system-program policy entrypoints for Duck OS",
+  "repository": "Ivan-VHS/DAK",
+  "status": "implementation-added-ci-verification-pending",
+  "language_ownership": {
+    "policy": "Reaper",
+    "native_admission": "C11",
+    "os_ownership": "DAK"
+  },
+  "scope": [
+    "Add 563 unique, separately importable Reaper system-program modules with stable contiguous IDs.",
+    "Add a shared bounded admission runtime and canonical Reaper/JSON registries.",
+    "Add a deterministic C11 pre-dispatch policy boundary and regression tests.",
+    "Run all Reaper module imports through the reference interpreter and VM in CI."
+  ],
+  "source_evidence": [
+    "DAK/system/program_runtime.rpr",
+    "DAK/system/system_programs_563.rpr",
+    "DAK/system/programs/",
+    "catalogs/system-programs-563.v1.json",
+    "schemas/dak.system-programs-563.v1.schema.json",
+    "src/system_program_policy.c",
+    "include/dak/system/program_policy.h"
+  ],
+  "test_evidence": [
+    "tests/reaper/system_programs_563_tests.rpr",
+    "tests/test_system_program_policy.c",
+    "tools/validate_system_programs_563.py",
+    ".github/workflows/reaper-system-platform.yml",
+    "CMakeLists.txt"
+  ],
+  "limits": [
+    "Reaper modules provide policy entrypoints and do not claim native kernel/service execution.",
+    "Mutating actions require a separately qualified native provider and remain blocked until it is registered.",
+    "Hardware, filesystem, network, package, power and kernel effects are not executed by this package."
+  ]
+}

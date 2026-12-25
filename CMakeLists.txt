@@ -84,6 +84,27 @@ set_target_properties(dak_service_recovery PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Host-testable C11 admission boundary for the Reaper system-program catalog.
+add_library(dak_system_program_policy STATIC
+    src/system_program_policy.c
+    include/dak/system/program_policy.h
+)
+target_include_directories(dak_system_program_policy PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_system_program_policy PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_system_program_policy PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_system_program_policy PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -394,6 +415,22 @@ add_subdirectory(projects/potreby)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_system_program_policy_tests tests/test_system_program_policy.c)
+    target_link_libraries(dak_system_program_policy_tests PRIVATE dak_system_program_policy)
+    set_target_properties(dak_system_program_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_system_program_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_program_policy_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-system-program-policy-v1 COMMAND dak_system_program_policy_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)

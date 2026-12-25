@@ -1,0 +1,5639 @@
+{
+  "schema": "duck.system-program-catalog.v1",
+  "version": "1.0.0",
+  "program_count": 563,
+  "execution_model": "reaper-policy-adapter",
+  "native_execution_status": "provider-required",
+  "programs": [
+    {
+      "id": 1,
+      "name": "boot-argument-lint",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/001_boot-argument-lint.rpr"
+    },
+    {
+      "id": 2,
+      "name": "boot-stage-timer",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/002_boot-stage-timer.rpr"
+    },
+    {
+      "id": 3,
+      "name": "boot-entry-audit",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/003_boot-entry-audit.rpr"
+    },
+    {
+      "id": 4,
+      "name": "boot-profile-check",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/004_boot-profile-check.rpr"
+    },
+    {
+      "id": 5,
+      "name": "boot-image-verify",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/005_boot-image-verify.rpr"
+    },
+    {
+      "id": 6,
+      "name": "boot-chain-trace",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/006_boot-chain-trace.rpr"
+    },
+    {
+      "id": 7,
+      "name": "firmware-table-dump",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/007_firmware-table-dump.rpr"
+    },
+    {
+      "id": 8,
+      "name": "acpi-table-audit",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/008_acpi-table-audit.rpr"
+    },
+    {
+      "id": 9,
+      "name": "uefi-variable-read",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/009_uefi-variable-read.rpr"
+    },
+    {
+      "id": 10,
+      "name": "efivar-snapshot",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/010_efivar-snapshot.rpr"
+    },
+    {
+      "id": 11,
+      "name": "initramfs-inspect",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/011_initramfs-inspect.rpr"
+    },
+    {
+      "id": 12,
+      "name": "initramfs-index",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/012_initramfs-index.rpr"
+    },
+    {
+      "id": 13,
+      "name": "kernel-symbol-map",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/013_kernel-symbol-map.rpr"
+    },
+    {
+      "id": 14,
+      "name": "kernel-module-plan",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/014_kernel-module-plan.rpr"
+    },
+    {
+      "id": 15,
+      "name": "module-dep-graph",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/015_module-dep-graph.rpr"
+    },
+    {
+      "id": 16,
+      "name": "module-signature-check",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/016_module-signature-check.rpr"
+    },
+    {
+      "id": 17,
+      "name": "init-service-order",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/017_init-service-order.rpr"
+    },
+    {
+      "id": 18,
+      "name": "service-startup-audit",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/018_service-startup-audit.rpr"
+    },
+    {
+      "id": 19,
+      "name": "early-console-config",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/019_early-console-config.rpr"
+    },
+    {
+      "id": 20,
+      "name": "emergency-shell",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/020_emergency-shell.rpr"
+    },
+    {
+      "id": 21,
+      "name": "recovery-entry-check",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/021_recovery-entry-check.rpr"
+    },
+    {
+      "id": 22,
+      "name": "initrd-size-report",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/022_initrd-size-report.rpr"
+    },
+    {
+      "id": 23,
+      "name": "boot-device-probe",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/023_boot-device-probe.rpr"
+    },
+    {
+      "id": 24,
+      "name": "boot-failure-triage",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/024_boot-failure-triage.rpr"
+    },
+    {
+      "id": 25,
+      "name": "boot-log-export",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/025_boot-log-export.rpr"
+    },
+    {
+      "id": 26,
+      "name": "secure-boot-state",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/026_secure-boot-state.rpr"
+    },
+    {
+      "id": 27,
+      "name": "boot-trust-report",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/027_boot-trust-report.rpr"
+    },
+    {
+      "id": 28,
+      "name": "kernel-commandline-view",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/028_kernel-commandline-view.rpr"
+    },
+    {
+      "id": 29,
+      "name": "bootloader-config-verify",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/029_bootloader-config-verify.rpr"
+    },
+    {
+      "id": 30,
+      "name": "boot-slot-inspect",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/030_boot-slot-inspect.rpr"
+    },
+    {
+      "id": 31,
+      "name": "boot-count-reset-plan",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/031_boot-count-reset-plan.rpr"
+    },
+    {
+      "id": 32,
+      "name": "fallback-entry-check",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/032_fallback-entry-check.rpr"
+    },
+    {
+      "id": 33,
+      "name": "boot-time-profile",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/033_boot-time-profile.rpr"
+    },
+    {
+      "id": 34,
+      "name": "boot-resource-budget",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/034_boot-resource-budget.rpr"
+    },
+    {
+      "id": 35,
+      "name": "boot-manifest-verify",
+      "group": "boot-and-firmware",
+      "read_capability": "boot.observe",
+      "manage_capability": "boot.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/035_boot-manifest-verify.rpr"
+    },
+    {
+      "id": 36,
+      "name": "proc-env-dump",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/036_proc-env-dump.rpr"
+    },
+    {
+      "id": 37,
+      "name": "proc-maps-view",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/037_proc-maps-view.rpr"
+    },
+    {
+      "id": 38,
+      "name": "proc-tree-view",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/038_proc-tree-view.rpr"
+    },
+    {
+      "id": 39,
+      "name": "proc-status-snapshot",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/039_proc-status-snapshot.rpr"
+    },
+    {
+      "id": 40,
+      "name": "proc-limits-audit",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/040_proc-limits-audit.rpr"
+    },
+    {
+      "id": 41,
+      "name": "process-start-plan",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/041_process-start-plan.rpr"
+    },
+    {
+      "id": 42,
+      "name": "process-stop-plan",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/042_process-stop-plan.rpr"
+    },
+    {
+      "id": 43,
+      "name": "process-restart-plan",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/043_process-restart-plan.rpr"
+    },
+    {
+      "id": 44,
+      "name": "process-priority-set",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/044_process-priority-set.rpr"
+    },
+    {
+      "id": 45,
+      "name": "cpu-affinity-pin",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/045_cpu-affinity-pin.rpr"
+    },
+    {
+      "id": 46,
+      "name": "cpu-affinity-audit",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/046_cpu-affinity-audit.rpr"
+    },
+    {
+      "id": 47,
+      "name": "cpu-usage-top",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/047_cpu-usage-top.rpr"
+    },
+    {
+      "id": 48,
+      "name": "process-io-stats",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/048_process-io-stats.rpr"
+    },
+    {
+      "id": 49,
+      "name": "process-fd-list",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/049_process-fd-list.rpr"
+    },
+    {
+      "id": 50,
+      "name": "fd-watch",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/050_fd-watch.rpr"
+    },
+    {
+      "id": 51,
+      "name": "fd-leak-hunt",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/051_fd-leak-hunt.rpr"
+    },
+    {
+      "id": 52,
+      "name": "child-process-audit",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/052_child-process-audit.rpr"
+    },
+    {
+      "id": 53,
+      "name": "zombie-process-scan",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/053_zombie-process-scan.rpr"
+    },
+    {
+      "id": 54,
+      "name": "orphan-process-track",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/054_orphan-process-track.rpr"
+    },
+    {
+      "id": 55,
+      "name": "thread-list",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/055_thread-list.rpr"
+    },
+    {
+      "id": 56,
+      "name": "thread-stack-inspect",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/056_thread-stack-inspect.rpr"
+    },
+    {
+      "id": 57,
+      "name": "thread-scheduler-policy",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/057_thread-scheduler-policy.rpr"
+    },
+    {
+      "id": 58,
+      "name": "runqueue-inspect",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/058_runqueue-inspect.rpr"
+    },
+    {
+      "id": 59,
+      "name": "scheduler-latency",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/059_scheduler-latency.rpr"
+    },
+    {
+      "id": 60,
+      "name": "scheduler-deadline-audit",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/060_scheduler-deadline-audit.rpr"
+    },
+    {
+      "id": 61,
+      "name": "nice-level-plan",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/061_nice-level-plan.rpr"
+    },
+    {
+      "id": 62,
+      "name": "cgroup-runner",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/062_cgroup-runner.rpr"
+    },
+    {
+      "id": 63,
+      "name": "cgroup-budget-audit",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/063_cgroup-budget-audit.rpr"
+    },
+    {
+      "id": 64,
+      "name": "namespace-inspect",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/064_namespace-inspect.rpr"
+    },
+    {
+      "id": 65,
+      "name": "namespace-sandbox",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/065_namespace-sandbox.rpr"
+    },
+    {
+      "id": 66,
+      "name": "session-process-map",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/066_session-process-map.rpr"
+    },
+    {
+      "id": 67,
+      "name": "process-crash-triage",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/067_process-crash-triage.rpr"
+    },
+    {
+      "id": 68,
+      "name": "core-dump-triage",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/068_core-dump-triage.rpr"
+    },
+    {
+      "id": 69,
+      "name": "pidfile-check",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/069_pidfile-check.rpr"
+    },
+    {
+      "id": 70,
+      "name": "job-queue-mem",
+      "group": "process-and-scheduling",
+      "read_capability": "process.observe",
+      "manage_capability": "process.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/070_job-queue-mem.rpr"
+    },
+    {
+      "id": 71,
+      "name": "mmap-bench",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/071_mmap-bench.rpr"
+    },
+    {
+      "id": 72,
+      "name": "page-size-probe",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/072_page-size-probe.rpr"
+    },
+    {
+      "id": 73,
+      "name": "pagecache-dropper",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/073_pagecache-dropper.rpr"
+    },
+    {
+      "id": 74,
+      "name": "swap-pressure",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/074_swap-pressure.rpr"
+    },
+    {
+      "id": 75,
+      "name": "memory-map-audit",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/075_memory-map-audit.rpr"
+    },
+    {
+      "id": 76,
+      "name": "virtual-memory-summary",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/076_virtual-memory-summary.rpr"
+    },
+    {
+      "id": 77,
+      "name": "physical-memory-map",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/077_physical-memory-map.rpr"
+    },
+    {
+      "id": 78,
+      "name": "buddy-allocator-audit",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/078_buddy-allocator-audit.rpr"
+    },
+    {
+      "id": 79,
+      "name": "slab-top",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/079_slab-top.rpr"
+    },
+    {
+      "id": 80,
+      "name": "mem-leak-canary",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/080_mem-leak-canary.rpr"
+    },
+    {
+      "id": 81,
+      "name": "heap-fragmentation-report",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/081_heap-fragmentation-report.rpr"
+    },
+    {
+      "id": 82,
+      "name": "heap-usage-snapshot",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/082_heap-usage-snapshot.rpr"
+    },
+    {
+      "id": 83,
+      "name": "allocation-trace",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/083_allocation-trace.rpr"
+    },
+    {
+      "id": 84,
+      "name": "allocation-quota-check",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/084_allocation-quota-check.rpr"
+    },
+    {
+      "id": 85,
+      "name": "memory-pressure-watch",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/085_memory-pressure-watch.rpr"
+    },
+    {
+      "id": 86,
+      "name": "oom-score-map",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/086_oom-score-map.rpr"
+    },
+    {
+      "id": 87,
+      "name": "oom-event-audit",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/087_oom-event-audit.rpr"
+    },
+    {
+      "id": 88,
+      "name": "hugepage-inventory",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/088_hugepage-inventory.rpr"
+    },
+    {
+      "id": 89,
+      "name": "tlb-flush-plan",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/089_tlb-flush-plan.rpr"
+    },
+    {
+      "id": 90,
+      "name": "page-fault-stats",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/090_page-fault-stats.rpr"
+    },
+    {
+      "id": 91,
+      "name": "page-table-inspect",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/091_page-table-inspect.rpr"
+    },
+    {
+      "id": 92,
+      "name": "memory-region-diff",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/092_memory-region-diff.rpr"
+    },
+    {
+      "id": 93,
+      "name": "shared-memory-inspect",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/093_shared-memory-inspect.rpr"
+    },
+    {
+      "id": 94,
+      "name": "shm-ring-inspect",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/094_shm-ring-inspect.rpr"
+    },
+    {
+      "id": 95,
+      "name": "dma-buffer-audit",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/095_dma-buffer-audit.rpr"
+    },
+    {
+      "id": 96,
+      "name": "zero-copy-path-audit",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/096_zero-copy-path-audit.rpr"
+    },
+    {
+      "id": 97,
+      "name": "cache-line-layout",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/097_cache-line-layout.rpr"
+    },
+    {
+      "id": 98,
+      "name": "numa-topology-view",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/098_numa-topology-view.rpr"
+    },
+    {
+      "id": 99,
+      "name": "numa-affinity-plan",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/099_numa-affinity-plan.rpr"
+    },
+    {
+      "id": 100,
+      "name": "memory-reserve-audit",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/100_memory-reserve-audit.rpr"
+    },
+    {
+      "id": 101,
+      "name": "locked-memory-report",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/101_locked-memory-report.rpr"
+    },
+    {
+      "id": 102,
+      "name": "allocator-stress-plan",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/102_allocator-stress-plan.rpr"
+    },
+    {
+      "id": 103,
+      "name": "memory-scrub-plan",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/103_memory-scrub-plan.rpr"
+    },
+    {
+      "id": 104,
+      "name": "memory-integrity-check",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/104_memory-integrity-check.rpr"
+    },
+    {
+      "id": 105,
+      "name": "address-space-audit",
+      "group": "memory-and-paging",
+      "read_capability": "memory.observe",
+      "manage_capability": "memory.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/105_address-space-audit.rpr"
+    },
+    {
+      "id": 106,
+      "name": "dir-tree-diff",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/106_dir-tree-diff.rpr"
+    },
+    {
+      "id": 107,
+      "name": "disk-hotspots",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/107_disk-hotspots.rpr"
+    },
+    {
+      "id": 108,
+      "name": "disk-usage-report",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/108_disk-usage-report.rpr"
+    },
+    {
+      "id": 109,
+      "name": "disk-io-latency",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/109_disk-io-latency.rpr"
+    },
+    {
+      "id": 110,
+      "name": "inode-pressure-watch",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/110_inode-pressure-watch.rpr"
+    },
+    {
+      "id": 111,
+      "name": "inodes-watch",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/111_inodes-watch.rpr"
+    },
+    {
+      "id": 112,
+      "name": "file-age-hist",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/112_file-age-hist.rpr"
+    },
+    {
+      "id": 113,
+      "name": "ext-hist",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/113_ext-hist.rpr"
+    },
+    {
+      "id": 114,
+      "name": "ext4-frag-check",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/114_ext4-frag-check.rpr"
+    },
+    {
+      "id": 115,
+      "name": "btrfs-snap-diff",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/115_btrfs-snap-diff.rpr"
+    },
+    {
+      "id": 116,
+      "name": "zfs-arc-stats",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/116_zfs-arc-stats.rpr"
+    },
+    {
+      "id": 117,
+      "name": "fs-dedup-scan",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/117_fs-dedup-scan.rpr"
+    },
+    {
+      "id": 118,
+      "name": "fs-mount-audit",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/118_fs-mount-audit.rpr"
+    },
+    {
+      "id": 119,
+      "name": "mount-audit",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/119_mount-audit.rpr"
+    },
+    {
+      "id": 120,
+      "name": "mount-table-view",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/120_mount-table-view.rpr"
+    },
+    {
+      "id": 121,
+      "name": "mount-namespace-map",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/121_mount-namespace-map.rpr"
+    },
+    {
+      "id": 122,
+      "name": "mount-plan",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/122_mount-plan.rpr"
+    },
+    {
+      "id": 123,
+      "name": "unmount-plan",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/123_unmount-plan.rpr"
+    },
+    {
+      "id": 124,
+      "name": "fsck-readonly-plan",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/124_fsck-readonly-plan.rpr"
+    },
+    {
+      "id": 125,
+      "name": "fs-journal-inspect",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/125_fs-journal-inspect.rpr"
+    },
+    {
+      "id": 126,
+      "name": "file-lock-tree",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/126_file-lock-tree.rpr"
+    },
+    {
+      "id": 127,
+      "name": "lockfile-guard",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/127_lockfile-guard.rpr"
+    },
+    {
+      "id": 128,
+      "name": "symlink-loop-find",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/128_symlink-loop-find.rpr"
+    },
+    {
+      "id": 129,
+      "name": "xattr-sync",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/129_xattr-sync.rpr"
+    },
+    {
+      "id": 130,
+      "name": "acl-lint",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/130_acl-lint.rpr"
+    },
+    {
+      "id": 131,
+      "name": "umask-check",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/131_umask-check.rpr"
+    },
+    {
+      "id": 132,
+      "name": "quota-check",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/132_quota-check.rpr"
+    },
+    {
+      "id": 133,
+      "name": "sparse-hole-map",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/133_sparse-hole-map.rpr"
+    },
+    {
+      "id": 134,
+      "name": "atomic-write-plan",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/134_atomic-write-plan.rpr"
+    },
+    {
+      "id": 135,
+      "name": "file-magic-db",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/135_file-magic-db.rpr"
+    },
+    {
+      "id": 136,
+      "name": "zero-byte-hunt",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/136_zero-byte-hunt.rpr"
+    },
+    {
+      "id": 137,
+      "name": "line-ending-norm",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/137_line-ending-norm.rpr"
+    },
+    {
+      "id": 138,
+      "name": "bom-stripper",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/138_bom-stripper.rpr"
+    },
+    {
+      "id": 139,
+      "name": "chmod-batch-plan",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/139_chmod-batch-plan.rpr"
+    },
+    {
+      "id": 140,
+      "name": "chown-dry-run",
+      "group": "filesystem-and-storage",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/140_chown-dry-run.rpr"
+    },
+    {
+      "id": 141,
+      "name": "netns-sandbox",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/141_netns-sandbox.rpr"
+    },
+    {
+      "id": 142,
+      "name": "netns-route-view",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/142_netns-route-view.rpr"
+    },
+    {
+      "id": 143,
+      "name": "interface-list",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/143_interface-list.rpr"
+    },
+    {
+      "id": 144,
+      "name": "interface-statistics",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/144_interface-statistics.rpr"
+    },
+    {
+      "id": 145,
+      "name": "ip-address-audit",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/145_ip-address-audit.rpr"
+    },
+    {
+      "id": 146,
+      "name": "route-table-view",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/146_route-table-view.rpr"
+    },
+    {
+      "id": 147,
+      "name": "route-change-plan",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/147_route-change-plan.rpr"
+    },
+    {
+      "id": 148,
+      "name": "firewall-rule-audit",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/148_firewall-rule-audit.rpr"
+    },
+    {
+      "id": 149,
+      "name": "socket-fd-peek",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/149_socket-fd-peek.rpr"
+    },
+    {
+      "id": 150,
+      "name": "socket-summary",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/150_socket-summary.rpr"
+    },
+    {
+      "id": 151,
+      "name": "tcp-connection-table",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/151_tcp-connection-table.rpr"
+    },
+    {
+      "id": 152,
+      "name": "udp-endpoint-list",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/152_udp-endpoint-list.rpr"
+    },
+    {
+      "id": 153,
+      "name": "dns-cache-inspect",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/153_dns-cache-inspect.rpr"
+    },
+    {
+      "id": 154,
+      "name": "dns-query-plan",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/154_dns-query-plan.rpr"
+    },
+    {
+      "id": 155,
+      "name": "dhcp-lease-view",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/155_dhcp-lease-view.rpr"
+    },
+    {
+      "id": 156,
+      "name": "arp-neighbor-table",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/156_arp-neighbor-table.rpr"
+    },
+    {
+      "id": 157,
+      "name": "ipv6-address-audit",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/157_ipv6-address-audit.rpr"
+    },
+    {
+      "id": 158,
+      "name": "network-namespace-map",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/158_network-namespace-map.rpr"
+    },
+    {
+      "id": 159,
+      "name": "packet-drop-stats",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/159_packet-drop-stats.rpr"
+    },
+    {
+      "id": 160,
+      "name": "link-state-watch",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/160_link-state-watch.rpr"
+    },
+    {
+      "id": 161,
+      "name": "bandwidth-monitor",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/161_bandwidth-monitor.rpr"
+    },
+    {
+      "id": 162,
+      "name": "connection-trace",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/162_connection-trace.rpr"
+    },
+    {
+      "id": 163,
+      "name": "port-listener-audit",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/163_port-listener-audit.rpr"
+    },
+    {
+      "id": 164,
+      "name": "port-conflict-check",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/164_port-conflict-check.rpr"
+    },
+    {
+      "id": 165,
+      "name": "tls-certificate-audit",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/165_tls-certificate-audit.rpr"
+    },
+    {
+      "id": 166,
+      "name": "certificate-chain-view",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/166_certificate-chain-view.rpr"
+    },
+    {
+      "id": 167,
+      "name": "proxy-environment-check",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/167_proxy-environment-check.rpr"
+    },
+    {
+      "id": 168,
+      "name": "vpn-state-inspect",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/168_vpn-state-inspect.rpr"
+    },
+    {
+      "id": 169,
+      "name": "wifi-scan-report",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/169_wifi-scan-report.rpr"
+    },
+    {
+      "id": 170,
+      "name": "ethernet-link-report",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/170_ethernet-link-report.rpr"
+    },
+    {
+      "id": 171,
+      "name": "resolver-config-check",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/171_resolver-config-check.rpr"
+    },
+    {
+      "id": 172,
+      "name": "tcp-retransmit-report",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/172_tcp-retransmit-report.rpr"
+    },
+    {
+      "id": 173,
+      "name": "network-qos-plan",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/173_network-qos-plan.rpr"
+    },
+    {
+      "id": 174,
+      "name": "conntrack-table-view",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/174_conntrack-table-view.rpr"
+    },
+    {
+      "id": 175,
+      "name": "unix-sock-proxy-plan",
+      "group": "network-and-sockets",
+      "read_capability": "network.observe",
+      "manage_capability": "network.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/175_unix-sock-proxy-plan.rpr"
+    },
+    {
+      "id": 176,
+      "name": "udev-hook-sim",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/176_udev-hook-sim.rpr"
+    },
+    {
+      "id": 177,
+      "name": "udev-event-watch",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/177_udev-event-watch.rpr"
+    },
+    {
+      "id": 178,
+      "name": "usb-tree-dump",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/178_usb-tree-dump.rpr"
+    },
+    {
+      "id": 179,
+      "name": "pci-bar-info",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/179_pci-bar-info.rpr"
+    },
+    {
+      "id": 180,
+      "name": "pci-device-inventory",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/180_pci-device-inventory.rpr"
+    },
+    {
+      "id": 181,
+      "name": "pci-resource-audit",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/181_pci-resource-audit.rpr"
+    },
+    {
+      "id": 182,
+      "name": "device-class-list",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/182_device-class-list.rpr"
+    },
+    {
+      "id": 183,
+      "name": "device-node-audit",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/183_device-node-audit.rpr"
+    },
+    {
+      "id": 184,
+      "name": "driver-binding-view",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/184_driver-binding-view.rpr"
+    },
+    {
+      "id": 185,
+      "name": "driver-dependency-map",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/185_driver-dependency-map.rpr"
+    },
+    {
+      "id": 186,
+      "name": "driver-signature-audit",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/186_driver-signature-audit.rpr"
+    },
+    {
+      "id": 187,
+      "name": "driver-load-plan",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/187_driver-load-plan.rpr"
+    },
+    {
+      "id": 188,
+      "name": "driver-unload-plan",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/188_driver-unload-plan.rpr"
+    },
+    {
+      "id": 189,
+      "name": "firmware-blob-inventory",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/189_firmware-blob-inventory.rpr"
+    },
+    {
+      "id": 190,
+      "name": "acpi-device-map",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/190_acpi-device-map.rpr"
+    },
+    {
+      "id": 191,
+      "name": "interrupt-routing-view",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/191_interrupt-routing-view.rpr"
+    },
+    {
+      "id": 192,
+      "name": "irq-balance-check",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/192_irq-balance-check.rpr"
+    },
+    {
+      "id": 193,
+      "name": "irq-latency-report",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/193_irq-latency-report.rpr"
+    },
+    {
+      "id": 194,
+      "name": "dma-map-audit",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/194_dma-map-audit.rpr"
+    },
+    {
+      "id": 195,
+      "name": "dma-queue-inspect",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/195_dma-queue-inspect.rpr"
+    },
+    {
+      "id": 196,
+      "name": "block-device-list",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/196_block-device-list.rpr"
+    },
+    {
+      "id": 197,
+      "name": "nvme-smart-watch",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/197_nvme-smart-watch.rpr"
+    },
+    {
+      "id": 198,
+      "name": "storage-controller-view",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/198_storage-controller-view.rpr"
+    },
+    {
+      "id": 199,
+      "name": "thermal-sensor-list",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/199_thermal-sensor-list.rpr"
+    },
+    {
+      "id": 200,
+      "name": "sensor-calibration-check",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/200_sensor-calibration-check.rpr"
+    },
+    {
+      "id": 201,
+      "name": "battery-health-report",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/201_battery-health-report.rpr"
+    },
+    {
+      "id": 202,
+      "name": "display-output-list",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/202_display-output-list.rpr"
+    },
+    {
+      "id": 203,
+      "name": "gpu-device-inventory",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/203_gpu-device-inventory.rpr"
+    },
+    {
+      "id": 204,
+      "name": "gpu-memory-summary",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/204_gpu-memory-summary.rpr"
+    },
+    {
+      "id": 205,
+      "name": "audio-device-list",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/205_audio-device-list.rpr"
+    },
+    {
+      "id": 206,
+      "name": "input-device-map",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/206_input-device-map.rpr"
+    },
+    {
+      "id": 207,
+      "name": "bluetooth-adapter-view",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/207_bluetooth-adapter-view.rpr"
+    },
+    {
+      "id": 208,
+      "name": "camera-permission-audit",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/208_camera-permission-audit.rpr"
+    },
+    {
+      "id": 209,
+      "name": "printer-queue-inspect",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/209_printer-queue-inspect.rpr"
+    },
+    {
+      "id": 210,
+      "name": "peripheral-reset-plan",
+      "group": "device-and-driver",
+      "read_capability": "device.observe",
+      "manage_capability": "device.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/210_peripheral-reset-plan.rpr"
+    },
+    {
+      "id": 211,
+      "name": "capability-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/211_capability-audit.rpr"
+    },
+    {
+      "id": 212,
+      "name": "seccomp-gen",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/212_seccomp-gen.rpr"
+    },
+    {
+      "id": 213,
+      "name": "seccomp-profile-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/213_seccomp-profile-audit.rpr"
+    },
+    {
+      "id": 214,
+      "name": "syscall-policy-view",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/214_syscall-policy-view.rpr"
+    },
+    {
+      "id": 215,
+      "name": "privilege-boundary-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/215_privilege-boundary-audit.rpr"
+    },
+    {
+      "id": 216,
+      "name": "sudoers-lint",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/216_sudoers-lint.rpr"
+    },
+    {
+      "id": 217,
+      "name": "root-account-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/217_root-account-audit.rpr"
+    },
+    {
+      "id": 218,
+      "name": "user-account-list",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/218_user-account-list.rpr"
+    },
+    {
+      "id": 219,
+      "name": "group-membership-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/219_group-membership-audit.rpr"
+    },
+    {
+      "id": 220,
+      "name": "credential-store-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/220_credential-store-audit.rpr"
+    },
+    {
+      "id": 221,
+      "name": "password-policy-check",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/221_password-policy-check.rpr"
+    },
+    {
+      "id": 222,
+      "name": "ssh-key-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/222_ssh-key-audit.rpr"
+    },
+    {
+      "id": 223,
+      "name": "ssh-agent-inspect",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/223_ssh-agent-inspect.rpr"
+    },
+    {
+      "id": 224,
+      "name": "authorized-keys-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/224_authorized-keys-audit.rpr"
+    },
+    {
+      "id": 225,
+      "name": "login-history-report",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/225_login-history-report.rpr"
+    },
+    {
+      "id": 226,
+      "name": "auth-log-inspect",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/226_auth-log-inspect.rpr"
+    },
+    {
+      "id": 227,
+      "name": "security-event-viewer",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/227_security-event-viewer.rpr"
+    },
+    {
+      "id": 228,
+      "name": "audit-rule-lint",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/228_audit-rule-lint.rpr"
+    },
+    {
+      "id": 229,
+      "name": "kernel-lockdown-status",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/229_kernel-lockdown-status.rpr"
+    },
+    {
+      "id": 230,
+      "name": "secure-boot-attestation",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/230_secure-boot-attestation.rpr"
+    },
+    {
+      "id": 231,
+      "name": "tpm-state-inspect",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/231_tpm-state-inspect.rpr"
+    },
+    {
+      "id": 232,
+      "name": "disk-encryption-status",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/232_disk-encryption-status.rpr"
+    },
+    {
+      "id": 233,
+      "name": "keyring-inspect",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/233_keyring-inspect.rpr"
+    },
+    {
+      "id": 234,
+      "name": "certificate-store-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/234_certificate-store-audit.rpr"
+    },
+    {
+      "id": 235,
+      "name": "trust-anchor-check",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/235_trust-anchor-check.rpr"
+    },
+    {
+      "id": 236,
+      "name": "firewall-default-policy",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/236_firewall-default-policy.rpr"
+    },
+    {
+      "id": 237,
+      "name": "sandbox-profile-check",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/237_sandbox-profile-check.rpr"
+    },
+    {
+      "id": 238,
+      "name": "namespace-isolation-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/238_namespace-isolation-audit.rpr"
+    },
+    {
+      "id": 239,
+      "name": "container-capability-check",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/239_container-capability-check.rpr"
+    },
+    {
+      "id": 240,
+      "name": "file-permission-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/240_file-permission-audit.rpr"
+    },
+    {
+      "id": 241,
+      "name": "world-writable-scan",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/241_world-writable-scan.rpr"
+    },
+    {
+      "id": 242,
+      "name": "secret-file-inventory",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/242_secret-file-inventory.rpr"
+    },
+    {
+      "id": 243,
+      "name": "immutable-file-audit",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/243_immutable-file-audit.rpr"
+    },
+    {
+      "id": 244,
+      "name": "integrity-manifest-check",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/244_integrity-manifest-check.rpr"
+    },
+    {
+      "id": 245,
+      "name": "tamper-evidence-report",
+      "group": "identity-and-security",
+      "read_capability": "security.audit",
+      "manage_capability": "security.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/245_tamper-evidence-report.rpr"
+    },
+    {
+      "id": 246,
+      "name": "service-watch",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/246_service-watch.rpr"
+    },
+    {
+      "id": 247,
+      "name": "service-status-report",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/247_service-status-report.rpr"
+    },
+    {
+      "id": 248,
+      "name": "service-start-plan",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/248_service-start-plan.rpr"
+    },
+    {
+      "id": 249,
+      "name": "service-stop-plan",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/249_service-stop-plan.rpr"
+    },
+    {
+      "id": 250,
+      "name": "service-restart-policy",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/250_service-restart-policy.rpr"
+    },
+    {
+      "id": 251,
+      "name": "service-dependency-graph",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/251_service-dependency-graph.rpr"
+    },
+    {
+      "id": 252,
+      "name": "service-order-audit",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/252_service-order-audit.rpr"
+    },
+    {
+      "id": 253,
+      "name": "service-crash-loop-watch",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/253_service-crash-loop-watch.rpr"
+    },
+    {
+      "id": 254,
+      "name": "service-health-probe",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/254_service-health-probe.rpr"
+    },
+    {
+      "id": 255,
+      "name": "service-timeout-policy",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/255_service-timeout-policy.rpr"
+    },
+    {
+      "id": 256,
+      "name": "service-budget-profile",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/256_service-budget-profile.rpr"
+    },
+    {
+      "id": 257,
+      "name": "service-log-tail",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/257_service-log-tail.rpr"
+    },
+    {
+      "id": 258,
+      "name": "service-log-rotate",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/258_service-log-rotate.rpr"
+    },
+    {
+      "id": 259,
+      "name": "timer-unit-audit",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/259_timer-unit-audit.rpr"
+    },
+    {
+      "id": 260,
+      "name": "scheduled-job-list",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/260_scheduled-job-list.rpr"
+    },
+    {
+      "id": 261,
+      "name": "cron-dryrun",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/261_cron-dryrun.rpr"
+    },
+    {
+      "id": 262,
+      "name": "task-queue-inspect",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/262_task-queue-inspect.rpr"
+    },
+    {
+      "id": 263,
+      "name": "worker-pool-rx",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/263_worker-pool-rx.rpr"
+    },
+    {
+      "id": 264,
+      "name": "worker-pool-health",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/264_worker-pool-health.rpr"
+    },
+    {
+      "id": 265,
+      "name": "job-queue-depth",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/265_job-queue-depth.rpr"
+    },
+    {
+      "id": 266,
+      "name": "job-retry-policy",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/266_job-retry-policy.rpr"
+    },
+    {
+      "id": 267,
+      "name": "ipc-endpoint-list",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/267_ipc-endpoint-list.rpr"
+    },
+    {
+      "id": 268,
+      "name": "ipc-message-audit",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/268_ipc-message-audit.rpr"
+    },
+    {
+      "id": 269,
+      "name": "ipc-queue-pressure",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/269_ipc-queue-pressure.rpr"
+    },
+    {
+      "id": 270,
+      "name": "event-loop-lag",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/270_event-loop-lag.rpr"
+    },
+    {
+      "id": 271,
+      "name": "eventbus-route-audit",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/271_eventbus-route-audit.rpr"
+    },
+    {
+      "id": 272,
+      "name": "unix-socket-audit",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/272_unix-socket-audit.rpr"
+    },
+    {
+      "id": 273,
+      "name": "fd-pass-demo",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/273_fd-pass-demo.rpr"
+    },
+    {
+      "id": 274,
+      "name": "shared-memory-channel-audit",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/274_shared-memory-channel-audit.rpr"
+    },
+    {
+      "id": 275,
+      "name": "semaphore-inspect",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/275_semaphore-inspect.rpr"
+    },
+    {
+      "id": 276,
+      "name": "rwlock-contend",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/276_rwlock-contend.rpr"
+    },
+    {
+      "id": 277,
+      "name": "spinlock-sim",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/277_spinlock-sim.rpr"
+    },
+    {
+      "id": 278,
+      "name": "barrier-sync",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/278_barrier-sync.rpr"
+    },
+    {
+      "id": 279,
+      "name": "mutex-owner-audit",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/279_mutex-owner-audit.rpr"
+    },
+    {
+      "id": 280,
+      "name": "watchdog-ping",
+      "group": "services-and-ipc",
+      "read_capability": "service.observe",
+      "manage_capability": "service.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/280_watchdog-ping.rpr"
+    },
+    {
+      "id": 281,
+      "name": "sysinfo-snapshot",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/281_sysinfo-snapshot.rpr"
+    },
+    {
+      "id": 282,
+      "name": "sysmon-pulse",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/282_sysmon-pulse.rpr"
+    },
+    {
+      "id": 283,
+      "name": "system-health-summary",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/283_system-health-summary.rpr"
+    },
+    {
+      "id": 284,
+      "name": "boot-stage-timing",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/284_boot-stage-timing.rpr"
+    },
+    {
+      "id": 285,
+      "name": "clock-jitter",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/285_clock-jitter.rpr"
+    },
+    {
+      "id": 286,
+      "name": "entropy-gauge",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/286_entropy-gauge.rpr"
+    },
+    {
+      "id": 287,
+      "name": "thermal-log",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/287_thermal-log.rpr"
+    },
+    {
+      "id": 288,
+      "name": "power-event-log",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/288_power-event-log.rpr"
+    },
+    {
+      "id": 289,
+      "name": "kernel-log-tail",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/289_kernel-log-tail.rpr"
+    },
+    {
+      "id": 290,
+      "name": "journal-query",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/290_journal-query.rpr"
+    },
+    {
+      "id": 291,
+      "name": "log-integrity-check",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/291_log-integrity-check.rpr"
+    },
+    {
+      "id": 292,
+      "name": "log-rotation-audit",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/292_log-rotation-audit.rpr"
+    },
+    {
+      "id": 293,
+      "name": "ringbuf-logger",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/293_ringbuf-logger.rpr"
+    },
+    {
+      "id": 294,
+      "name": "event-rate-report",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/294_event-rate-report.rpr"
+    },
+    {
+      "id": 295,
+      "name": "perf-counter-view",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/295_perf-counter-view.rpr"
+    },
+    {
+      "id": 296,
+      "name": "cpu-topology-probe",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/296_cpu-topology-probe.rpr"
+    },
+    {
+      "id": 297,
+      "name": "cpu-frequency-watch",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/297_cpu-frequency-watch.rpr"
+    },
+    {
+      "id": 298,
+      "name": "load-average-report",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/298_load-average-report.rpr"
+    },
+    {
+      "id": 299,
+      "name": "pressure-stall-view",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/299_pressure-stall-view.rpr"
+    },
+    {
+      "id": 300,
+      "name": "io-wait-profile",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/300_io-wait-profile.rpr"
+    },
+    {
+      "id": 301,
+      "name": "syscall-rate-report",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/301_syscall-rate-report.rpr"
+    },
+    {
+      "id": 302,
+      "name": "page-fault-summary",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/302_page-fault-summary.rpr"
+    },
+    {
+      "id": 303,
+      "name": "interrupt-rate-report",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/303_interrupt-rate-report.rpr"
+    },
+    {
+      "id": 304,
+      "name": "context-switch-profile",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/304_context-switch-profile.rpr"
+    },
+    {
+      "id": 305,
+      "name": "latency-histogram",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/305_latency-histogram.rpr"
+    },
+    {
+      "id": 306,
+      "name": "scheduler-jitter-report",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/306_scheduler-jitter-report.rpr"
+    },
+    {
+      "id": 307,
+      "name": "clock-source-inspect",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/307_clock-source-inspect.rpr"
+    },
+    {
+      "id": 308,
+      "name": "time-sync-status",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/308_time-sync-status.rpr"
+    },
+    {
+      "id": 309,
+      "name": "timezone-drift",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/309_timezone-drift.rpr"
+    },
+    {
+      "id": 310,
+      "name": "locale-sanity",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/310_locale-sanity.rpr"
+    },
+    {
+      "id": 311,
+      "name": "uptime-report",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/311_uptime-report.rpr"
+    },
+    {
+      "id": 312,
+      "name": "crash-signature-index",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/312_crash-signature-index.rpr"
+    },
+    {
+      "id": 313,
+      "name": "watchdog-history",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/313_watchdog-history.rpr"
+    },
+    {
+      "id": 314,
+      "name": "health-check-runner",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/314_health-check-runner.rpr"
+    },
+    {
+      "id": 315,
+      "name": "diagnostic-bundle-build",
+      "group": "diagnostics-and-observability",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/315_diagnostic-bundle-build.rpr"
+    },
+    {
+      "id": 316,
+      "name": "package-index-verify",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/316_package-index-verify.rpr"
+    },
+    {
+      "id": 317,
+      "name": "package-dependency-audit",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/317_package-dependency-audit.rpr"
+    },
+    {
+      "id": 318,
+      "name": "package-install-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/318_package-install-plan.rpr"
+    },
+    {
+      "id": 319,
+      "name": "package-remove-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/319_package-remove-plan.rpr"
+    },
+    {
+      "id": 320,
+      "name": "package-upgrade-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/320_package-upgrade-plan.rpr"
+    },
+    {
+      "id": 321,
+      "name": "package-rollback-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/321_package-rollback-plan.rpr"
+    },
+    {
+      "id": 322,
+      "name": "package-signature-check",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/322_package-signature-check.rpr"
+    },
+    {
+      "id": 323,
+      "name": "package-hash-verify",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/323_package-hash-verify.rpr"
+    },
+    {
+      "id": 324,
+      "name": "package-conflict-check",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/324_package-conflict-check.rpr"
+    },
+    {
+      "id": 325,
+      "name": "package-file-ownership",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/325_package-file-ownership.rpr"
+    },
+    {
+      "id": 326,
+      "name": "package-cache-clean-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/326_package-cache-clean-plan.rpr"
+    },
+    {
+      "id": 327,
+      "name": "repository-config-audit",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/327_repository-config-audit.rpr"
+    },
+    {
+      "id": 328,
+      "name": "repository-key-audit",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/328_repository-key-audit.rpr"
+    },
+    {
+      "id": 329,
+      "name": "update-channel-view",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/329_update-channel-view.rpr"
+    },
+    {
+      "id": 330,
+      "name": "update-policy-check",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/330_update-policy-check.rpr"
+    },
+    {
+      "id": 331,
+      "name": "update-staging-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/331_update-staging-plan.rpr"
+    },
+    {
+      "id": 332,
+      "name": "update-apply-guard",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/332_update-apply-guard.rpr"
+    },
+    {
+      "id": 333,
+      "name": "update-rollback-guard",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/333_update-rollback-guard.rpr"
+    },
+    {
+      "id": 334,
+      "name": "snapshot-create-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/334_snapshot-create-plan.rpr"
+    },
+    {
+      "id": 335,
+      "name": "snapshot-list",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/335_snapshot-list.rpr"
+    },
+    {
+      "id": 336,
+      "name": "snapshot-verify",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/336_snapshot-verify.rpr"
+    },
+    {
+      "id": 337,
+      "name": "restore-point-audit",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/337_restore-point-audit.rpr"
+    },
+    {
+      "id": 338,
+      "name": "restore-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/338_restore-plan.rpr"
+    },
+    {
+      "id": 339,
+      "name": "recovery-mode-switch-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/339_recovery-mode-switch-plan.rpr"
+    },
+    {
+      "id": 340,
+      "name": "recovery-image-verify",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/340_recovery-image-verify.rpr"
+    },
+    {
+      "id": 341,
+      "name": "rescue-environment-check",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/341_rescue-environment-check.rpr"
+    },
+    {
+      "id": 342,
+      "name": "filesystem-repair-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/342_filesystem-repair-plan.rpr"
+    },
+    {
+      "id": 343,
+      "name": "boot-repair-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/343_boot-repair-plan.rpr"
+    },
+    {
+      "id": 344,
+      "name": "system-reset-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/344_system-reset-plan.rpr"
+    },
+    {
+      "id": 345,
+      "name": "config-backup-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/345_config-backup-plan.rpr"
+    },
+    {
+      "id": 346,
+      "name": "config-restore-plan",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/346_config-restore-plan.rpr"
+    },
+    {
+      "id": 347,
+      "name": "deployment-manifest-check",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/347_deployment-manifest-check.rpr"
+    },
+    {
+      "id": 348,
+      "name": "release-compatibility-matrix",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/348_release-compatibility-matrix.rpr"
+    },
+    {
+      "id": 349,
+      "name": "offline-update-bundle",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/349_offline-update-bundle.rpr"
+    },
+    {
+      "id": 350,
+      "name": "package-state-diff",
+      "group": "packages-updates-recovery",
+      "read_capability": "package.read",
+      "manage_capability": "package.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/350_package-state-diff.rpr"
+    },
+    {
+      "id": 351,
+      "name": "window-list",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/351_window-list.rpr"
+    },
+    {
+      "id": 352,
+      "name": "window-focus-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/352_window-focus-audit.rpr"
+    },
+    {
+      "id": 353,
+      "name": "window-geometry-check",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/353_window-geometry-check.rpr"
+    },
+    {
+      "id": 354,
+      "name": "window-layout-save",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/354_window-layout-save.rpr"
+    },
+    {
+      "id": 355,
+      "name": "workspace-list",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/355_workspace-list.rpr"
+    },
+    {
+      "id": 356,
+      "name": "workspace-switch-plan",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/356_workspace-switch-plan.rpr"
+    },
+    {
+      "id": 357,
+      "name": "compositor-status",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/357_compositor-status.rpr"
+    },
+    {
+      "id": 358,
+      "name": "compositor-frame-stats",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/358_compositor-frame-stats.rpr"
+    },
+    {
+      "id": 359,
+      "name": "display-mode-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/359_display-mode-audit.rpr"
+    },
+    {
+      "id": 360,
+      "name": "display-scaling-plan",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/360_display-scaling-plan.rpr"
+    },
+    {
+      "id": 361,
+      "name": "wallpaper-index",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/361_wallpaper-index.rpr"
+    },
+    {
+      "id": 362,
+      "name": "theme-profile-check",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/362_theme-profile-check.rpr"
+    },
+    {
+      "id": 363,
+      "name": "notification-queue-view",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/363_notification-queue-view.rpr"
+    },
+    {
+      "id": 364,
+      "name": "notification-policy-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/364_notification-policy-audit.rpr"
+    },
+    {
+      "id": 365,
+      "name": "clipboard-state-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/365_clipboard-state-audit.rpr"
+    },
+    {
+      "id": 366,
+      "name": "clipboard-history-prune-plan",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/366_clipboard-history-prune-plan.rpr"
+    },
+    {
+      "id": 367,
+      "name": "keyboard-layout-view",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/367_keyboard-layout-view.rpr"
+    },
+    {
+      "id": 368,
+      "name": "keymap-validate",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/368_keymap-validate.rpr"
+    },
+    {
+      "id": 369,
+      "name": "input-event-monitor",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/369_input-event-monitor.rpr"
+    },
+    {
+      "id": 370,
+      "name": "pointer-device-calibrate",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/370_pointer-device-calibrate.rpr"
+    },
+    {
+      "id": 371,
+      "name": "touchpad-settings-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/371_touchpad-settings-audit.rpr"
+    },
+    {
+      "id": 372,
+      "name": "touchscreen-gesture-map",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/372_touchscreen-gesture-map.rpr"
+    },
+    {
+      "id": 373,
+      "name": "accessibility-profile-check",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/373_accessibility-profile-check.rpr"
+    },
+    {
+      "id": 374,
+      "name": "screen-reader-status",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/374_screen-reader-status.rpr"
+    },
+    {
+      "id": 375,
+      "name": "magnifier-profile",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/375_magnifier-profile.rpr"
+    },
+    {
+      "id": 376,
+      "name": "screen-capture-plan",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/376_screen-capture-plan.rpr"
+    },
+    {
+      "id": 377,
+      "name": "screen-recording-plan",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/377_screen-recording-plan.rpr"
+    },
+    {
+      "id": 378,
+      "name": "lock-screen-state",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/378_lock-screen-state.rpr"
+    },
+    {
+      "id": 379,
+      "name": "session-lock-plan",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/379_session-lock-plan.rpr"
+    },
+    {
+      "id": 380,
+      "name": "session-login-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/380_session-login-audit.rpr"
+    },
+    {
+      "id": 381,
+      "name": "desktop-startup-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/381_desktop-startup-audit.rpr"
+    },
+    {
+      "id": 382,
+      "name": "panel-layout-check",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/382_panel-layout-check.rpr"
+    },
+    {
+      "id": 383,
+      "name": "dock-item-audit",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/383_dock-item-audit.rpr"
+    },
+    {
+      "id": 384,
+      "name": "hotkey-conflict-check",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/384_hotkey-conflict-check.rpr"
+    },
+    {
+      "id": 385,
+      "name": "app-launch-trace",
+      "group": "desktop-and-input",
+      "read_capability": "ui.observe",
+      "manage_capability": "ui.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/385_app-launch-trace.rpr"
+    },
+    {
+      "id": 386,
+      "name": "env-subst-strict",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/386_env-subst-strict.rpr"
+    },
+    {
+      "id": 387,
+      "name": "env-variable-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/387_env-variable-audit.rpr"
+    },
+    {
+      "id": 388,
+      "name": "env-file-lint",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/388_env-file-lint.rpr"
+    },
+    {
+      "id": 389,
+      "name": "config-schema-check",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/389_config-schema-check.rpr"
+    },
+    {
+      "id": 390,
+      "name": "config-diff",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/390_config-diff.rpr"
+    },
+    {
+      "id": 391,
+      "name": "config-merge-plan",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/391_config-merge-plan.rpr"
+    },
+    {
+      "id": 392,
+      "name": "config-permission-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/392_config-permission-audit.rpr"
+    },
+    {
+      "id": 393,
+      "name": "config-defaults-report",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/393_config-defaults-report.rpr"
+    },
+    {
+      "id": 394,
+      "name": "system-profile-export",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/394_system-profile-export.rpr"
+    },
+    {
+      "id": 395,
+      "name": "system-profile-import-plan",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/395_system-profile-import-plan.rpr"
+    },
+    {
+      "id": 396,
+      "name": "hostname-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/396_hostname-audit.rpr"
+    },
+    {
+      "id": 397,
+      "name": "hosts-file-check",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/397_hosts-file-check.rpr"
+    },
+    {
+      "id": 398,
+      "name": "resolver-settings-check",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/398_resolver-settings-check.rpr"
+    },
+    {
+      "id": 399,
+      "name": "locale-profile-view",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/399_locale-profile-view.rpr"
+    },
+    {
+      "id": 400,
+      "name": "timezone-profile-view",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/400_timezone-profile-view.rpr"
+    },
+    {
+      "id": 401,
+      "name": "language-pack-index",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/401_language-pack-index.rpr"
+    },
+    {
+      "id": 402,
+      "name": "user-preferences-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/402_user-preferences-audit.rpr"
+    },
+    {
+      "id": 403,
+      "name": "login-shell-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/403_login-shell-audit.rpr"
+    },
+    {
+      "id": 404,
+      "name": "shell-rc-lint",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/404_shell-rc-lint.rpr"
+    },
+    {
+      "id": 405,
+      "name": "shell-history-policy",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/405_shell-history-policy.rpr"
+    },
+    {
+      "id": 406,
+      "name": "umask-default-check",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/406_umask-default-check.rpr"
+    },
+    {
+      "id": 407,
+      "name": "tmp-directory-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/407_tmp-directory-audit.rpr"
+    },
+    {
+      "id": 408,
+      "name": "temp-cleanup-plan",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/408_temp-cleanup-plan.rpr"
+    },
+    {
+      "id": 409,
+      "name": "system-path-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/409_system-path-audit.rpr"
+    },
+    {
+      "id": 410,
+      "name": "executable-path-order",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/410_executable-path-order.rpr"
+    },
+    {
+      "id": 411,
+      "name": "alternatives-view",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/411_alternatives-view.rpr"
+    },
+    {
+      "id": 412,
+      "name": "mime-association-audit",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/412_mime-association-audit.rpr"
+    },
+    {
+      "id": 413,
+      "name": "file-association-check",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/413_file-association-check.rpr"
+    },
+    {
+      "id": 414,
+      "name": "application-autostart-list",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/414_application-autostart-list.rpr"
+    },
+    {
+      "id": 415,
+      "name": "environment-snapshot",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/415_environment-snapshot.rpr"
+    },
+    {
+      "id": 416,
+      "name": "profile-generation",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/416_profile-generation.rpr"
+    },
+    {
+      "id": 417,
+      "name": "config-drift-report",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/417_config-drift-report.rpr"
+    },
+    {
+      "id": 418,
+      "name": "config-transaction-plan",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/418_config-transaction-plan.rpr"
+    },
+    {
+      "id": 419,
+      "name": "service-environment-check",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/419_service-environment-check.rpr"
+    },
+    {
+      "id": 420,
+      "name": "resource-limit-profile",
+      "group": "system-configuration",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/420_resource-limit-profile.rpr"
+    },
+    {
+      "id": 421,
+      "name": "power-state-view",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/421_power-state-view.rpr"
+    },
+    {
+      "id": 422,
+      "name": "power-transition-plan",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/422_power-transition-plan.rpr"
+    },
+    {
+      "id": 423,
+      "name": "shutdown-request-guard",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/423_shutdown-request-guard.rpr"
+    },
+    {
+      "id": 424,
+      "name": "reboot-request-guard",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/424_reboot-request-guard.rpr"
+    },
+    {
+      "id": 425,
+      "name": "suspend-readiness-check",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/425_suspend-readiness-check.rpr"
+    },
+    {
+      "id": 426,
+      "name": "hibernate-image-audit",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/426_hibernate-image-audit.rpr"
+    },
+    {
+      "id": 427,
+      "name": "sleep-policy-check",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/427_sleep-policy-check.rpr"
+    },
+    {
+      "id": 428,
+      "name": "wake-source-list",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/428_wake-source-list.rpr"
+    },
+    {
+      "id": 429,
+      "name": "wake-alarm-audit",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/429_wake-alarm-audit.rpr"
+    },
+    {
+      "id": 430,
+      "name": "battery-state-view",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/430_battery-state-view.rpr"
+    },
+    {
+      "id": 431,
+      "name": "battery-cycle-report",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/431_battery-cycle-report.rpr"
+    },
+    {
+      "id": 432,
+      "name": "battery-charge-limit-plan",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/432_battery-charge-limit-plan.rpr"
+    },
+    {
+      "id": 433,
+      "name": "ac-adapter-status",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/433_ac-adapter-status.rpr"
+    },
+    {
+      "id": 434,
+      "name": "power-profile-select",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "power",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/434_power-profile-select.rpr"
+    },
+    {
+      "id": 435,
+      "name": "cpu-governor-view",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/435_cpu-governor-view.rpr"
+    },
+    {
+      "id": 436,
+      "name": "cpu-governor-plan",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/436_cpu-governor-plan.rpr"
+    },
+    {
+      "id": 437,
+      "name": "frequency-scaling-report",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/437_frequency-scaling-report.rpr"
+    },
+    {
+      "id": 438,
+      "name": "thermal-zone-view",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/438_thermal-zone-view.rpr"
+    },
+    {
+      "id": 439,
+      "name": "thermal-throttle-report",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/439_thermal-throttle-report.rpr"
+    },
+    {
+      "id": 440,
+      "name": "fan-control-audit",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/440_fan-control-audit.rpr"
+    },
+    {
+      "id": 441,
+      "name": "cooling-policy-check",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/441_cooling-policy-check.rpr"
+    },
+    {
+      "id": 442,
+      "name": "device-power-state-map",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/442_device-power-state-map.rpr"
+    },
+    {
+      "id": 443,
+      "name": "runtime-pm-audit",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/443_runtime-pm-audit.rpr"
+    },
+    {
+      "id": 444,
+      "name": "wake-lock-list",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "power",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/444_wake-lock-list.rpr"
+    },
+    {
+      "id": 445,
+      "name": "wake-lock-leak-check",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "power",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/445_wake-lock-leak-check.rpr"
+    },
+    {
+      "id": 446,
+      "name": "energy-consumption-report",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/446_energy-consumption-report.rpr"
+    },
+    {
+      "id": 447,
+      "name": "power-budget-audit",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/447_power-budget-audit.rpr"
+    },
+    {
+      "id": 448,
+      "name": "idle-state-profile",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/448_idle-state-profile.rpr"
+    },
+    {
+      "id": 449,
+      "name": "idle-residency-report",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/449_idle-residency-report.rpr"
+    },
+    {
+      "id": 450,
+      "name": "thermal-emergency-guard",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/450_thermal-emergency-guard.rpr"
+    },
+    {
+      "id": 451,
+      "name": "critical-temperature-watch",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/451_critical-temperature-watch.rpr"
+    },
+    {
+      "id": 452,
+      "name": "power-rail-inventory",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/452_power-rail-inventory.rpr"
+    },
+    {
+      "id": 453,
+      "name": "power-event-trace",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/453_power-event-trace.rpr"
+    },
+    {
+      "id": 454,
+      "name": "power-button-policy",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/454_power-button-policy.rpr"
+    },
+    {
+      "id": 455,
+      "name": "safe-poweroff-plan",
+      "group": "power-and-thermal",
+      "read_capability": "power.observe",
+      "manage_capability": "power.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/455_safe-poweroff-plan.rpr"
+    },
+    {
+      "id": 456,
+      "name": "backup-target-list",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/456_backup-target-list.rpr"
+    },
+    {
+      "id": 457,
+      "name": "backup-plan-validate",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/457_backup-plan-validate.rpr"
+    },
+    {
+      "id": 458,
+      "name": "backup-schedule-audit",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/458_backup-schedule-audit.rpr"
+    },
+    {
+      "id": 459,
+      "name": "backup-snapshot-create",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/459_backup-snapshot-create.rpr"
+    },
+    {
+      "id": 460,
+      "name": "backup-snapshot-verify",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/460_backup-snapshot-verify.rpr"
+    },
+    {
+      "id": 461,
+      "name": "backup-integrity-scan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/461_backup-integrity-scan.rpr"
+    },
+    {
+      "id": 462,
+      "name": "backup-retention-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/462_backup-retention-plan.rpr"
+    },
+    {
+      "id": 463,
+      "name": "backup-prune-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/463_backup-prune-plan.rpr"
+    },
+    {
+      "id": 464,
+      "name": "restore-catalog-list",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/464_restore-catalog-list.rpr"
+    },
+    {
+      "id": 465,
+      "name": "restore-file-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/465_restore-file-plan.rpr"
+    },
+    {
+      "id": 466,
+      "name": "restore-volume-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/466_restore-volume-plan.rpr"
+    },
+    {
+      "id": 467,
+      "name": "restore-integrity-check",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/467_restore-integrity-check.rpr"
+    },
+    {
+      "id": 468,
+      "name": "archive-list",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/468_archive-list.rpr"
+    },
+    {
+      "id": 469,
+      "name": "archive-create-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/469_archive-create-plan.rpr"
+    },
+    {
+      "id": 470,
+      "name": "archive-extract-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/470_archive-extract-plan.rpr"
+    },
+    {
+      "id": 471,
+      "name": "archive-path-audit",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/471_archive-path-audit.rpr"
+    },
+    {
+      "id": 472,
+      "name": "archive-size-report",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/472_archive-size-report.rpr"
+    },
+    {
+      "id": 473,
+      "name": "archive-crc-verify",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/473_archive-crc-verify.rpr"
+    },
+    {
+      "id": 474,
+      "name": "archive-bomb-check",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/474_archive-bomb-check.rpr"
+    },
+    {
+      "id": 475,
+      "name": "compression-benchmark",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/475_compression-benchmark.rpr"
+    },
+    {
+      "id": 476,
+      "name": "zstd-bench",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/476_zstd-bench.rpr"
+    },
+    {
+      "id": 477,
+      "name": "chunk-split",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/477_chunk-split.rpr"
+    },
+    {
+      "id": 478,
+      "name": "chunk-join",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/478_chunk-join.rpr"
+    },
+    {
+      "id": 479,
+      "name": "delta-patch-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/479_delta-patch-plan.rpr"
+    },
+    {
+      "id": 480,
+      "name": "checksum-batch",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/480_checksum-batch.rpr"
+    },
+    {
+      "id": 481,
+      "name": "hash-tree-verify",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/481_hash-tree-verify.rpr"
+    },
+    {
+      "id": 482,
+      "name": "block-map-compare",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/482_block-map-compare.rpr"
+    },
+    {
+      "id": 483,
+      "name": "volume-label-view",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/483_volume-label-view.rpr"
+    },
+    {
+      "id": 484,
+      "name": "volume-health-report",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/484_volume-health-report.rpr"
+    },
+    {
+      "id": 485,
+      "name": "partition-table-view",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/485_partition-table-view.rpr"
+    },
+    {
+      "id": 486,
+      "name": "partition-plan",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/486_partition-plan.rpr"
+    },
+    {
+      "id": 487,
+      "name": "filesystem-label-audit",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/487_filesystem-label-audit.rpr"
+    },
+    {
+      "id": 488,
+      "name": "removable-media-check",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/488_removable-media-check.rpr"
+    },
+    {
+      "id": 489,
+      "name": "write-cache-policy",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/489_write-cache-policy.rpr"
+    },
+    {
+      "id": 490,
+      "name": "flush-barrier-audit",
+      "group": "backup-archive-volume",
+      "read_capability": "storage.read",
+      "manage_capability": "storage.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/490_flush-barrier-audit.rpr"
+    },
+    {
+      "id": 491,
+      "name": "elf-section-map",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/491_elf-section-map.rpr"
+    },
+    {
+      "id": 492,
+      "name": "elf-header-inspect",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/492_elf-header-inspect.rpr"
+    },
+    {
+      "id": 493,
+      "name": "elf-relocation-audit",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/493_elf-relocation-audit.rpr"
+    },
+    {
+      "id": 494,
+      "name": "elf-symbol-list",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/494_elf-symbol-list.rpr"
+    },
+    {
+      "id": 495,
+      "name": "pe-header-peek",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/495_pe-header-peek.rpr"
+    },
+    {
+      "id": 496,
+      "name": "binary-dependency-audit",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/496_binary-dependency-audit.rpr"
+    },
+    {
+      "id": 497,
+      "name": "shared-library-map",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/497_shared-library-map.rpr"
+    },
+    {
+      "id": 498,
+      "name": "dynamic-linker-config",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/498_dynamic-linker-config.rpr"
+    },
+    {
+      "id": 499,
+      "name": "static-link-plan",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/499_static-link-plan.rpr"
+    },
+    {
+      "id": 500,
+      "name": "linker-map-report",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/500_linker-map-report.rpr"
+    },
+    {
+      "id": 501,
+      "name": "symbol-version-check",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/501_symbol-version-check.rpr"
+    },
+    {
+      "id": 502,
+      "name": "debug-symbol-index",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/502_debug-symbol-index.rpr"
+    },
+    {
+      "id": 503,
+      "name": "source-line-ending-normalizer",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/503_source-line-ending-normalizer.rpr"
+    },
+    {
+      "id": 504,
+      "name": "code-format-check",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/504_code-format-check.rpr"
+    },
+    {
+      "id": 505,
+      "name": "compiler-flag-audit",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/505_compiler-flag-audit.rpr"
+    },
+    {
+      "id": 506,
+      "name": "compiler-cache-inspect",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/506_compiler-cache-inspect.rpr"
+    },
+    {
+      "id": 507,
+      "name": "build-environment-snapshot",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/507_build-environment-snapshot.rpr"
+    },
+    {
+      "id": 508,
+      "name": "reproducible-build-check",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/508_reproducible-build-check.rpr"
+    },
+    {
+      "id": 509,
+      "name": "artifact-provenance-report",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/509_artifact-provenance-report.rpr"
+    },
+    {
+      "id": 510,
+      "name": "build-manifest-verify",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/510_build-manifest-verify.rpr"
+    },
+    {
+      "id": 511,
+      "name": "test-target-list",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/511_test-target-list.rpr"
+    },
+    {
+      "id": 512,
+      "name": "test-history-report",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/512_test-history-report.rpr"
+    },
+    {
+      "id": 513,
+      "name": "coverage-summary",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/513_coverage-summary.rpr"
+    },
+    {
+      "id": 514,
+      "name": "fuzz-corpus-check",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/514_fuzz-corpus-check.rpr"
+    },
+    {
+      "id": 515,
+      "name": "fuzz-run-plan",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/515_fuzz-run-plan.rpr"
+    },
+    {
+      "id": 516,
+      "name": "abi-compatibility-check",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/516_abi-compatibility-check.rpr"
+    },
+    {
+      "id": 517,
+      "name": "abi-layout-report",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/517_abi-layout-report.rpr"
+    },
+    {
+      "id": 518,
+      "name": "syscall-number-audit",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/518_syscall-number-audit.rpr"
+    },
+    {
+      "id": 519,
+      "name": "module-interface-check",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/519_module-interface-check.rpr"
+    },
+    {
+      "id": 520,
+      "name": "package-metadata-lint",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/520_package-metadata-lint.rpr"
+    },
+    {
+      "id": 521,
+      "name": "license-inventory",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/521_license-inventory.rpr"
+    },
+    {
+      "id": 522,
+      "name": "dependency-license-audit",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/522_dependency-license-audit.rpr"
+    },
+    {
+      "id": 523,
+      "name": "source-tree-inventory",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/523_source-tree-inventory.rpr"
+    },
+    {
+      "id": 524,
+      "name": "config-secret-scan",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/524_config-secret-scan.rpr"
+    },
+    {
+      "id": 525,
+      "name": "release-artifact-hash",
+      "group": "developer-build-diagnostics",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/525_release-artifact-hash.rpr"
+    },
+    {
+      "id": 526,
+      "name": "chroot-builder",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/526_chroot-builder.rpr"
+    },
+    {
+      "id": 527,
+      "name": "container-rootfs-audit",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/527_container-rootfs-audit.rpr"
+    },
+    {
+      "id": 528,
+      "name": "namespace-enter-plan",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/528_namespace-enter-plan.rpr"
+    },
+    {
+      "id": 529,
+      "name": "coredump-clean",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/529_coredump-clean.rpr"
+    },
+    {
+      "id": 530,
+      "name": "temp-file-reaper",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/530_temp-file-reaper.rpr"
+    },
+    {
+      "id": 531,
+      "name": "tmp-reaper",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/531_tmp-reaper.rpr"
+    },
+    {
+      "id": 532,
+      "name": "atomic-file-replace-plan",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/532_atomic-file-replace-plan.rpr"
+    },
+    {
+      "id": 533,
+      "name": "file-rotation-tail",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/533_file-rotation-tail.rpr"
+    },
+    {
+      "id": 534,
+      "name": "tail-follow-rot",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/534_tail-follow-rot.rpr"
+    },
+    {
+      "id": 535,
+      "name": "pipe-tee-split",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/535_pipe-tee-split.rpr"
+    },
+    {
+      "id": 536,
+      "name": "dev-null-tap",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/536_dev-null-tap.rpr"
+    },
+    {
+      "id": 537,
+      "name": "null-device-audit",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/537_null-device-audit.rpr"
+    },
+    {
+      "id": 538,
+      "name": "fd-table-snapshot",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/538_fd-table-snapshot.rpr"
+    },
+    {
+      "id": 539,
+      "name": "signal-tracer",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/539_signal-tracer.rpr"
+    },
+    {
+      "id": 540,
+      "name": "signal-delivery-audit",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/540_signal-delivery-audit.rpr"
+    },
+    {
+      "id": 541,
+      "name": "process-umask-report",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/541_process-umask-report.rpr"
+    },
+    {
+      "id": 542,
+      "name": "lock-contention-profile",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/542_lock-contention-profile.rpr"
+    },
+    {
+      "id": 543,
+      "name": "rwlock-audit",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/543_rwlock-audit.rpr"
+    },
+    {
+      "id": 544,
+      "name": "futex-wait-queue",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/544_futex-wait-queue.rpr"
+    },
+    {
+      "id": 545,
+      "name": "epoll-mux",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/545_epoll-mux.rpr"
+    },
+    {
+      "id": 546,
+      "name": "io-uring-echo",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/546_io-uring-echo.rpr"
+    },
+    {
+      "id": 547,
+      "name": "kqueue-watch",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/547_kqueue-watch.rpr"
+    },
+    {
+      "id": 548,
+      "name": "eventfd-counter-view",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/548_eventfd-counter-view.rpr"
+    },
+    {
+      "id": 549,
+      "name": "timerfd-audit",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/549_timerfd-audit.rpr"
+    },
+    {
+      "id": 550,
+      "name": "inotify-watch-plan",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/550_inotify-watch-plan.rpr"
+    },
+    {
+      "id": 551,
+      "name": "file-notify-subscription",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/551_file-notify-subscription.rpr"
+    },
+    {
+      "id": 552,
+      "name": "mount-namespace-cleanup",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/552_mount-namespace-cleanup.rpr"
+    },
+    {
+      "id": 553,
+      "name": "stale-lock-detect",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/553_stale-lock-detect.rpr"
+    },
+    {
+      "id": 554,
+      "name": "pid-namespace-audit",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/554_pid-namespace-audit.rpr"
+    },
+    {
+      "id": 555,
+      "name": "orphan-socket-cleanup",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/555_orphan-socket-cleanup.rpr"
+    },
+    {
+      "id": 556,
+      "name": "temp-path-prune-plan",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/556_temp-path-prune-plan.rpr"
+    },
+    {
+      "id": 557,
+      "name": "sparse-file-verify",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/557_sparse-file-verify.rpr"
+    },
+    {
+      "id": 558,
+      "name": "file-age-prune-plan",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/558_file-age-prune-plan.rpr"
+    },
+    {
+      "id": 559,
+      "name": "config-atomic-write",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/559_config-atomic-write.rpr"
+    },
+    {
+      "id": 560,
+      "name": "checksum-manifest-build",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/560_checksum-manifest-build.rpr"
+    },
+    {
+      "id": 561,
+      "name": "support-bundle-redact",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/561_support-bundle-redact.rpr"
+    },
+    {
+      "id": 562,
+      "name": "system-repair-readiness",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "mutation",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/562_system-repair-readiness.rpr"
+    },
+    {
+      "id": 563,
+      "name": "host-compatibility-report",
+      "group": "maintenance-and-misc",
+      "read_capability": "system.observe",
+      "manage_capability": "system.manage",
+      "effect_class": "read-only",
+      "maturity": "policy-only",
+      "source": "DAK/system/programs/563_host-compatibility-report.rpr"
+    }
+  ]
+}

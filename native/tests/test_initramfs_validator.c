@@ -159,6 +159,21 @@ int main(void)
         return 1;
     }
 
+    used = 0;
+    if (!append_entry(regular_name, sizeof(regular_name), 0100755u,
+                      (const uint8_t *)"ok", 2u) || !finish_archive()) {
+        fputs("could not construct metadata fixture\\n", stderr);
+        return 1;
+    }
+    duck_initramfs_entry_info metadata;
+    if (!initramfs_entry_at(archive, used, 0u, &metadata) ||
+        strcmp(metadata.name, "init") != 0 || metadata.file_size != 2u ||
+        metadata.mode != 0100755u || metadata.data_offset >= used ||
+        initramfs_entry_at(archive, used, 1u, &metadata)) {
+        fputs("CPIO metadata enumeration failed\\n", stderr);
+        return 1;
+    }
+
     puts("initramfs validator: all tests passed");
     return 0;
 }

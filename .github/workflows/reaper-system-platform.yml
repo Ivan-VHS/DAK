@@ -63,6 +63,19 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/_deps/Reaper" python -m reaper --engine vm policy/specs/applications/saas_adapters_tests.rpr | tee saas-common-dak-apps-vm.txt
           grep -qx "DAK_APPLICATIONS_SAAS_COMMON_V1:PASS" saas-common-dak-apps-vm.txt
 
+      - name: Validate all 563 Reaper system-program modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/validate_system_programs_563.py
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check DAK/system/program_runtime.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check DAK/system/system_programs_563.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --check tests/reaper/system_programs_563_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper tests/reaper/system_programs_563_tests.rpr | tee system-programs-treewalk.txt
+          grep -qx "DAK_SYSTEM_PROGRAMS_563_V1:PASS" system-programs-treewalk.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm tests/reaper/system_programs_563_tests.rpr | tee system-programs-vm.txt
+          grep -qx "DAK_SYSTEM_PROGRAMS_563_V1:PASS" system-programs-vm.txt
+
       - name: Run system platform contracts with the Reaper VM
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/policy/tests/system_platform_tests.rpr"
 
