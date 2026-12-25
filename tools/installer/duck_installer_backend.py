@@ -577,8 +577,8 @@ class LinuxInstaller:
             disk_path,
         ])
         self.runner.run(["sgdisk", "--verify", disk_path])
-        self.runner.run(["partprobe", disk_path])
-        self.runner.run(["udevadm", "settle"])
+        self.runner.run(["partprobe", disk_path], check=False)
+        self.runner.run(["udevadm", "settle"], check=False)
         refreshed = self._disk(plan["disk_id"])
         candidates = [p for p in refreshed.partitions if p.start == start and p.end == end]
         if len(candidates) != 1:
@@ -887,6 +887,24 @@ class LinuxInstaller:
                             shutil.rmtree(duck_dir)
                         if duck_dir.exists():
                             ok = False
+                        original_esp = backup / "efi-system-partition.tar"
+                        if original_esp.exists():
+                            verify_archive = Path(temp) / "efi-after.tar"
+                            with tarfile.open(verify_archive, "w") as archive:
+                                archive.add(mountpoint / "EFI", arcname="EFI", recursive=True)
+                            if _sha256(verify_archive) != _sha256(original_esp):
+                                ok = False
+                        before_file = backup / "efibootmgr-before.txt"
+                        if before_file.exists():
+                            before_lines = [
+                                line for line in before_file.read_text(encoding="utf-8").splitlines()
+                                if re.match(r"Boot[0-9A-Fa-f]{4}", line)
+                            ]
+                            after_lines = self.runner.run(["efibootmgr", "-v"], check=False).stdout.splitlines()
+                            for line in before_lines:
+                                boot_id = line[:8]
+                                if not any(candidate.startswith(boot_id) for candidate in after_lines):
+                                    ok = False
                     finally:
                         self.runner.run(["umount", str(mountpoint)], check=False)
         elif plan["firmware"] == "bios":
@@ -923,8 +941,9 @@ class LinuxInstaller:
             disk = self._disk(plan["disk_id"])
             part = next((p for p in disk.partitions if p.path == created_partition), None)
             if part:
-                self.runner.run(["parted", "-s", plan["disk_path"], "rm", str(part.number)],
+                self.runner.run(["sgdisk", f"--delete={part.number}", plan["disk_path"]],
                                 check=False)
+                self.runner.run(["sgdisk", "--verify", plan["disk_path"]], check=False)
                 self.runner.run(["partprobe", plan["disk_path"]], check=False)
                 self.runner.run(["udevadm", "settle"], check=False)
                 refreshed = self._disk(plan["disk_id"])
@@ -944,8 +963,23 @@ class LinuxInstaller:
         if not plan_path.is_file() or not state_path.is_file() or not manifest_path.is_file():
             raise InstallerError("backup lacks the plan, transaction state, or verified manifest")
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
-        state = json.loads(state_path.read_text(encoding="utf-8"))
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if state_path.is_file():
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+        else:
+            # Power may have failed after the GPT write but before the first state flush.
+            disk_now = self._disk(plan["disk_id"])
+            created = next((
+                part for part in disk_now.partitions
+                if part.start == int(plan["start_lba"]) and part.end == int(plan["end_lba"])
+            ), None)
+            state = {
+                "schema": "duck-dualboot-transaction.v1",
+                "status": "partition-created" if created else "preparing",
+                "partition": created.path if created else "",
+                "partition_number": created.number if created else plan["partition_number"],
+                "boot_state": {},
+            }
         if manifest.get("disk_id") != plan.get("disk_id"):
             raise InstallerError("backup disk identity does not match its installation plan")
         if state.get("status") == "installed":
