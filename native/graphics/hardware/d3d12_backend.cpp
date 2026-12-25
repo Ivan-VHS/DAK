@@ -23,6 +23,7 @@
 #include <cwchar>
 #include <string>
 #include <vector>
+#include <utility>
 
 #ifndef DAK_D3D12_MATMUL_SHADER_PATH
 #error "DAK_D3D12_MATMUL_SHADER_PATH must point to the HLSL compute shader"
@@ -143,7 +144,7 @@ bool enumerate_adapters(
     ComPtr<IDXGIFactory6> *factory)
 {
     if (adapters == nullptr || factory == nullptr) return false;
-    if (FAILED(CreateDXGIFactory2(0U, IID_PPV_ARGS(factory->ReleaseAndGetAddressOf())))) {
+    if (FAILED(CreateDXGIFactory2(0U, IID_PPV_ARGS(factory.ReleaseAndGetAddressOf())))) {
         return false;
     }
 
