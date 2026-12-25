@@ -164,7 +164,7 @@ static dak_driver_status e1000_probe(
     const dak_device_resource *bar;
     duck_e1000_controller *controller = NULL;
     volatile void *mapped = NULL;
-    size_t offset, mapped_length;
+    size_t mapped_length;
     uint64_t mapped_physical;
     uint64_t dma_ring_length =
         DUCK_E1000_RX_DESCRIPTORS * sizeof(duck_e1000_rx_descriptor);
@@ -173,6 +173,7 @@ static dak_driver_status e1000_probe(
     uint64_t dma_buffer_length =
         DUCK_E1000_RX_DESCRIPTORS * DUCK_E1000_BUFFER_BYTES;
     uint32_t command_status, ral, rah, ctrl;
+    uint8_t bus_master_enabled = 0u;
 
     (void)driver;
     if (device == NULL || device->driver_data == NULL)
@@ -185,6 +186,14 @@ static dak_driver_status e1000_probe(
         platform->config_ops->write32 == NULL)
         return DAK_DRIVER_INVALID_RESOURCE;
     runtime = platform->e1000_runtime;
+    if (platform->dma_manager->ops.allocate == NULL ||
+        platform->dma_manager->ops.release == NULL ||
+        (platform->dma_manager->iommu_ready == 0u &&
+         platform->dma_manager->identity_dma_allowed == 0u) ||
+        (platform->dma_manager->iommu_ready != 0u &&
+         (platform->dma_manager->ops.map_iova == NULL ||
+          platform->dma_manager->ops.unmap_iova == NULL)))
+        return DAK_DRIVER_INVALID_RESOURCE;
     if (runtime == NULL || runtime->count >= DUCK_E1000_MAX_CONTROLLERS ||
         (device->capabilities & DAK_DEVICE_CAP_MMIO) == 0u)
         return DAK_DRIVER_INVALID_RESOURCE;
@@ -299,6 +308,7 @@ static dak_driver_status e1000_probe(
             0x04u, (command_status & UINT32_C(0x0000ffff)) |
                   UINT32_C(0x0004)))
         goto dma_failure;
+    bus_master_enabled = 1u;
 
     reg_write((volatile uint8_t *)registers, E1000_REG_RDBAL,
               (uint32_t)controller->rx_ring_device_address);
@@ -330,11 +340,11 @@ static dak_driver_status e1000_probe(
     return DAK_DRIVER_OK;
 
 dma_failure:
-    disable_bus_master(platform->config_ops, function);
+    if (bus_master_enabled != 0u)
+        disable_bus_master(platform->config_ops, function);
     release_all_dma(platform->dma_manager, controller);
     unmap_mmio(platform->mmio_manager, device->instance_id, controller);
     zero_bytes(controller, sizeof(*controller));
-    (void)offset;
     return DAK_DRIVER_PROBE_FAILED;
 }
 
@@ -403,7 +413,7 @@ int duck_e1000_send(
     duck_e1000_controller *controller;
     duck_e1000_tx_descriptor *descriptor;
     uint8_t *buffer;
-    if (runtime == NULL || controller_index >= runtime->count ||
+    if (runtime == NULL || controller_index >= DUCK_E1000_MAX_CONTROLLERS ||
         frame == NULL || frame_length < 14u ||
         frame_length > DUCK_E1000_BUFFER_BYTES) return 0;
     controller = &runtime->controllers[controller_index];

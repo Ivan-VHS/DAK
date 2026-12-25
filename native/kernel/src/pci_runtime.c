@@ -144,7 +144,8 @@ duck_native_pci_status duck_native_pci_runtime_init(
     duck_native_pci_runtime *runtime,
     duck_device_registry *devices,
     const dak_pci_config_ops *config_ops,
-    dak_mmio_manager *mmio_manager)
+    dak_mmio_manager *mmio_manager,
+    dak_dma_manager *dma_manager)
 {
     dak_pci_status enumerate_status;
     dak_driver_status register_status;
@@ -156,11 +157,22 @@ duck_native_pci_status duck_native_pci_runtime_init(
 
     zero_bytes(runtime, sizeof(*runtime));
     dak_driver_registry_init(&runtime->driver_registry);
-    dak_xhci_runtime_init(&runtime->xhci, mmio_manager);
+    runtime->driver_platform.mmio_manager = mmio_manager;
+    runtime->driver_platform.dma_manager = dma_manager;
+    runtime->driver_platform.config_ops = config_ops;
+    runtime->driver_platform.xhci_runtime = &runtime->xhci;
+    runtime->driver_platform.e1000_runtime = &runtime->e1000;
+    dak_xhci_runtime_init(&runtime->xhci);
+    duck_e1000_runtime_init(&runtime->e1000, &runtime->driver_platform);
     register_status = dak_pci_register_builtin_drivers(&runtime->driver_registry);
     if (register_status != DAK_DRIVER_OK) return DUCK_NATIVE_PCI_BINDING_FAILED;
     if (mmio_manager != NULL) {
         register_status = duck_xhci_register_driver(&runtime->driver_registry);
+        if (register_status != DAK_DRIVER_OK)
+            return DUCK_NATIVE_PCI_BINDING_FAILED;
+    }
+    if (mmio_manager != NULL && dma_manager != NULL) {
+        register_status = duck_e1000_register_driver(&runtime->driver_registry);
         if (register_status != DAK_DRIVER_OK)
             return DUCK_NATIVE_PCI_BINDING_FAILED;
     }
@@ -189,7 +201,7 @@ duck_native_pci_status duck_native_pci_runtime_init(
     }
 
     for (size_t i = 0u; i < runtime->function_count; ++i)
-        runtime->functions[i].platform_context = &runtime->xhci;
+        runtime->functions[i].platform_context = &runtime->driver_platform;
 
     if (dak_pci_bind_all(
             &runtime->driver_registry, runtime->functions,

@@ -4,8 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "hw_resources.h"
-#include "pci.h"
+#include "driver_platform.h"
 
 #define DUCK_XHCI_MAX_CONTROLLERS 8u
 
@@ -35,7 +34,6 @@ typedef struct duck_xhci_controller {
 } duck_xhci_controller;
 
 typedef struct duck_xhci_runtime {
-    dak_mmio_manager *mmio_manager;
     size_t count;
     duck_xhci_controller controllers[DUCK_XHCI_MAX_CONTROLLERS];
 } duck_xhci_runtime;

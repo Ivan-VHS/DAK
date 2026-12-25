@@ -27,6 +27,7 @@ static dak_driver_status xhci_probe(
     const dak_driver *driver)
 {
     dak_pci_function *function;
+    duck_native_pci_driver_platform *platform;
     duck_xhci_runtime *runtime;
     const dak_device_resource *bar = NULL;
     uint64_t page_base, lease_id = 0u;
@@ -44,9 +45,10 @@ static dak_driver_status xhci_probe(
     if (device == NULL || device->driver_data == NULL)
         return DAK_DRIVER_INVALID_ARGUMENT;
     function = (dak_pci_function *)device->driver_data;
-    runtime = (duck_xhci_runtime *)function->platform_context;
-    if (runtime == NULL || runtime->mmio_manager == NULL ||
-        runtime->count >= DUCK_XHCI_MAX_CONTROLLERS ||
+    platform = (duck_native_pci_driver_platform *)function->platform_context;
+    runtime = platform != NULL ? platform->xhci_runtime : NULL;
+    if (platform == NULL || platform->mmio_manager == NULL ||
+        runtime == NULL || runtime->count >= DUCK_XHCI_MAX_CONTROLLERS ||
         (device->capabilities & DAK_DEVICE_CAP_MMIO) == 0u)
         return DAK_DRIVER_INVALID_RESOURCE;
 
@@ -71,7 +73,7 @@ static dak_driver_status xhci_probe(
     mapped_length = (mapped_length + DAK_HW_PAGE_SIZE - 1u) &
         ~(size_t)(DAK_HW_PAGE_SIZE - 1u);
 
-    if (dak_mmio_map(runtime->mmio_manager, device->instance_id,
+    if (dak_mmio_map(platform->mmio_manager, device->instance_id,
             page_base, mapped_length,
             DAK_MMIO_READ | DAK_MMIO_WRITE |
                 DAK_MMIO_UNCACHED | DAK_MMIO_DEVICE,
@@ -80,7 +82,7 @@ static dak_driver_status xhci_probe(
 
     registers = (volatile uint8_t *)mapped + page_offset;
     if ((size_t)bar->length < 0x20u) {
-        (void)dak_mmio_unmap(runtime->mmio_manager, device->instance_id, lease_id);
+        (void)dak_mmio_unmap(platform->mmio_manager, device->instance_id, lease_id);
         return DAK_DRIVER_INVALID_RESOURCE;
     }
 
@@ -110,7 +112,7 @@ static dak_driver_status xhci_probe(
         max_slots == 0u || max_interrupters == 0u || max_ports == 0u ||
         operation_end > bar->length || doorbell_end > bar->length ||
         runtime_end > bar->length) {
-        (void)dak_mmio_unmap(runtime->mmio_manager, device->instance_id, lease_id);
+        (void)dak_mmio_unmap(platform->mmio_manager, device->instance_id, lease_id);
         return DAK_DRIVER_PROBE_FAILED;
     }
 
@@ -155,12 +157,14 @@ static dak_driver_status xhci_probe(
 static void xhci_remove(dak_device *device, const dak_driver *driver)
 {
     dak_pci_function *function;
+    duck_native_pci_driver_platform *platform;
     duck_xhci_runtime *runtime;
     (void)driver;
     if (device == NULL || device->driver_data == NULL) return;
     function = (dak_pci_function *)device->driver_data;
-    runtime = (duck_xhci_runtime *)function->platform_context;
-    if (runtime == NULL || runtime->mmio_manager == NULL) return;
+    platform = (duck_native_pci_driver_platform *)function->platform_context;
+    runtime = platform != NULL ? platform->xhci_runtime : NULL;
+    if (runtime == NULL || platform->mmio_manager == NULL) return;
 
     for (size_t i = 0u; i < DUCK_XHCI_MAX_CONTROLLERS; ++i) {
         duck_xhci_controller *controller = &runtime->controllers[i];

@@ -119,6 +119,7 @@ endif()
 add_library(duckos_pci_runtime STATIC
     kernel/src/pci_runtime.c
     kernel/src/xhci.c
+    kernel/src/e1000.c
     kernel/src/device_registry.c
     ../kernel/drivers/device.c
     ../kernel/drivers/pci.c

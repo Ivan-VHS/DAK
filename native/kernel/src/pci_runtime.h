@@ -7,6 +7,8 @@
 #include "device_registry.h"
 #include "pci.h"
 #include "xhci.h"
+#include "e1000.h"
+#include "driver_platform.h"
 
 #define DUCK_NATIVE_PCI_FUNCTION_LIMIT 128u
 
@@ -27,7 +29,9 @@ typedef struct duck_native_pci_runtime {
     uint32_t scan_complete;
     uint32_t bar_sizing_complete;
     uint32_t truncated;
+    duck_native_pci_driver_platform driver_platform;
     duck_xhci_runtime xhci;
+    duck_e1000_runtime e1000;
 } duck_native_pci_runtime;
 
 duck_native_pci_status duck_native_pci_runtime_init(
