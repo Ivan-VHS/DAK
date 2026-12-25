@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.21)
 option(DAK_ENABLE_VULKAN "Build the Vulkan hardware compute backend when the SDK is present" ON)
 option(DAK_ENABLE_D3D12 "Build the Direct3D 12 hardware compute backend on Windows" ON)
 
+include(GNUInstallDirs)
+
 add_library(dak_hardware_backend STATIC hardware_backend.c)
 target_include_directories(dak_hardware_backend PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../include
@@ -47,8 +49,9 @@ if(DAK_ENABLE_VULKAN)
         target_compile_definitions(dak_hardware_backend PRIVATE
             DAK_HAVE_VULKAN=1
             DAK_VULKAN_MATMUL_SHADER_PATH="${_dak_spirv}"
+            DAK_VULKAN_INSTALL_SHADER_PATH="${CMAKE_INSTALL_FULL_DATADIR}/duck/shaders/dak_matmul.comp.spv"
         )
-        install(FILES ${_dak_spirv} DESTINATION share/duck/shaders)
+        install(FILES ${_dak_spirv} DESTINATION ${CMAKE_INSTALL_DATADIR}/duck/shaders)
         math(EXPR _dak_hardware_backend_count "${_dak_hardware_backend_count} + 1")
     else()
         message(STATUS "Vulkan backend disabled: Vulkan development package or glslc was not found")
@@ -56,6 +59,8 @@ if(DAK_ENABLE_VULKAN)
 endif()
 
 if(DAK_ENABLE_D3D12 AND WIN32)
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/dak_matmul.hlsl
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/duck/shaders)
     enable_language(CXX)
     set(CMAKE_CXX_STANDARD 17)
     set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -67,6 +72,7 @@ if(DAK_ENABLE_D3D12 AND WIN32)
     target_compile_definitions(dak_hardware_backend PRIVATE
         DAK_HAVE_D3D12=1
         DAK_D3D12_MATMUL_SHADER_PATH=L"${CMAKE_CURRENT_SOURCE_DIR}/dak_matmul.hlsl"
+        DAK_D3D12_INSTALL_SHADER_PATH=L"${CMAKE_INSTALL_FULL_DATADIR}/duck/shaders/dak_matmul.hlsl"
     )
     math(EXPR _dak_hardware_backend_count "${_dak_hardware_backend_count} + 1")
 endif()
