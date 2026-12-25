@@ -1,0 +1,43 @@
+{
+  "schema": "duckos.pytyliki-system-programs-integration.v1",
+  "version": 1,
+  "operating_system": "Duck",
+  "owner_repository": "Ivan-VHS/DAK",
+  "implementation_repository": "Ivan-VHS/Pytyliki",
+  "language": "Pytyliki",
+  "source_contract": "pytyliki.core.functions/v1",
+  "source_catalog": "integrations/duck/system-programs.v1.json",
+  "local_index": "catalogs/pytyliki-system-programs.v1.json",
+  "source_frontend": {
+    "status": "bounded_parser_and_type_effect_checker",
+    "executable_codegen": false,
+    "runtime": false
+  },
+  "target": {
+    "architecture": "x86_64",
+    "abi": "DABI64",
+    "qualification": "pending"
+  },
+  "integration_state": "catalogue_registered",
+  "install_mode": "catalogue_only",
+  "expected_program_count": 563,
+  "execution_policy": {
+    "default": "deny",
+    "execute_imported_source": false,
+    "install_executables": false,
+    "start_services": false,
+    "capability_catalogue_grants_authority": false,
+    "device_writes": false,
+    "firmware_writes": false,
+    "dma_mapping": false,
+    "kernel_module_loading": false
+  },
+  "promotion_requirements": [
+    "A versioned Pytyliki runtime ABI and executable backend must exist.",
+    "The x86_64/DABI64 object and linker path must pass target-specific conformance.",
+    "Every utility must have a bounded DAK host adapter with explicit capabilities and typed errors.",
+    "The DAK capability broker and service supervisor must enforce the requested effects independently.",
+    "Every promoted utility must pass positive, negative, boundary, sandbox and recovery tests.",
+    "The canonical source manifest must be pinned to a reviewed Pytyliki commit before a Duck release."
+  ]
+}
