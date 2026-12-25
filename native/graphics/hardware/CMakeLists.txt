@@ -96,6 +96,19 @@ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../../../include/dak/graphics/hardware
     DESTINATION include/duckos/graphics)
 
 if(BUILD_TESTING)
+    add_executable(dak-hardware-backend-contract-tests
+        tests/test_hardware_backend_contract.c)
+    target_link_libraries(dak-hardware-backend-contract-tests PRIVATE
+        dak_hardware_backend)
+    if(MSVC)
+        target_compile_options(dak-hardware-backend-contract-tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak-hardware-backend-contract-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-hardware-backend-contracts
+        COMMAND dak-hardware-backend-contract-tests)
+
     add_test(NAME dak-hardware-backend-enumeration COMMAND dak-gpu-bench list all)
     set_tests_properties(dak-hardware-backend-enumeration PROPERTIES
         SKIP_RETURN_CODE 2
