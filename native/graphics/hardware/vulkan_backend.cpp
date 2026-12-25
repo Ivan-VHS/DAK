@@ -308,7 +308,7 @@ void destroy_buffer(VulkanContext *context, Buffer *buffer)
 bool upload_buffer(VulkanContext *context, Buffer *buffer, const void *data, size_t bytes)
 {
     void *mapped = nullptr;
-    if (vkMapMemory(context->device, buffer->memory, 0U, static_cast<VkDeviceSize>(bytes),
+    if (vkMapMemory(context->device, buffer->memory, 0U, VK_WHOLE_SIZE,
                     0U, &mapped) != VK_SUCCESS) {
         return false;
     }
@@ -354,6 +354,12 @@ bool load_spirv(std::vector<uint32_t> *words)
 {
     if (words == nullptr) return false;
     std::ifstream file(DAK_VULKAN_MATMUL_SHADER_PATH, std::ios::binary | std::ios::ate);
+    if (!file) {
+        file.clear();
+#ifdef DAK_VULKAN_INSTALL_SHADER_PATH
+        file.open(DAK_VULKAN_INSTALL_SHADER_PATH, std::ios::binary | std::ios::ate);
+#endif
+    }
     if (!file) return false;
     const std::streamsize bytes = file.tellg();
     if (bytes <= 0 || (bytes % 4) != 0) return false;
