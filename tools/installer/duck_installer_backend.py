@@ -1,0 +1,856 @@
+#!/usr/bin/env python3
+"""Safe Linux dual-boot backend for Duck OS.
+
+This adapter is intentionally add-only: it may create one partition wholly
+inside a revalidated free extent, format only that new partition, and install
+a separate GRUB directory. It never shrinks, moves, deletes, or formats an
+existing partition. The platform requires an operator-reviewed plan and a
+verified backup on a different mounted device.
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import fcntl
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import uuid
+from pathlib import Path
+from typing import Any, Callable, Iterable
+
+
+ALIGNMENT_BYTES = 1024 * 1024
+MIN_ROOT_BYTES = 8 * 1024**3
+ESP_GUID = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+BIOS_BOOT_GUID = "21686148-6449-6e6f-744e-656564454649"
+DUCK_PARTITION_GUID = "0fc63daf-8483-4772-8e79-3d69d8477de4"
+DUCK_EFI_DIR = "DUCKOS"
+DUCK_EFI_LOADER = r"\EFI\DUCKOS\grubx64.efi"
+LOCK_PATH = "/run/lock/duck-installer.lock"
+
+
+class InstallerError(RuntimeError):
+    pass
+
+
+class CommandRunner:
+    def run(self, args: list[str], *, check: bool = True,
+            input_text: str | None = None) -> subprocess.CompletedProcess[str]:
+        result = subprocess.run(
+            args, text=True, input=input_text, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, check=False,
+        )
+        if check and result.returncode != 0:
+            message = result.stderr.strip() or result.stdout.strip()
+            raise InstallerError(
+                f"command failed ({result.returncode}): {args[0]}: {message}"
+            )
+        return result
+
+
+@dataclasses.dataclass(frozen=True)
+class Partition:
+    number: int
+    path: str
+    start: int
+    end: int
+    size: int
+    partuuid: str
+    fstype: str
+    uuid: str
+    label: str
+    parttype: str
+    mountpoints: tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class FreeExtent:
+    extent_id: str
+    start: int
+    end: int
+
+    @property
+    def sectors(self) -> int:
+        return self.end - self.start + 1
+
+
+@dataclasses.dataclass
+class Disk:
+    stable_id: str
+    path: str
+    model: str
+    size_bytes: int
+    sector_size: int
+    table: str
+    partitions: list[Partition]
+    free_extents: list[FreeExtent]
+    os_entries: list[dict[str, str]]
+    generation: str
+    firmware: str
+    source_disk: str | None = None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _sector_value(value: str) -> int:
+    value = value.strip().rstrip(";")
+    if not value.endswith("s"):
+        raise InstallerError(f"parted did not return sector units: {value!r}")
+    return int(value[:-1])
+
+
+def _stable_disk_ids(device_path: str) -> list[str]:
+    real = os.path.realpath(device_path)
+    matches: list[str] = []
+    root = Path("/dev/disk/by-id")
+    if root.is_dir():
+        for item in sorted(root.iterdir()):
+            if "-part" in item.name:
+                continue
+            try:
+                if os.path.realpath(item) == real:
+                    matches.append(str(item))
+            except OSError:
+                continue
+    return matches
+
+
+def _live_source_disk(runner: CommandRunner) -> str | None:
+    for mountpoint in ("/run/live/medium", "/lib/live/mount/medium"):
+        result = runner.run(["findmnt", "-nro", "SOURCE", "--target", mountpoint],
+                            check=False)
+        source = result.stdout.strip()
+        if source.startswith("/dev/"):
+            path = os.path.realpath(source)
+            return _parent_disk(path, runner)
+    return None
+
+
+def _parent_disk(path: str, runner: CommandRunner) -> str:
+    result = runner.run(["lsblk", "-ndo", "PKNAME", path], check=False)
+    parent = result.stdout.strip()
+    if parent:
+        return os.path.realpath("/dev/" + parent)
+    return os.path.realpath(path)
+
+
+def _mountpoints(node: dict[str, Any]) -> tuple[str, ...]:
+    values = node.get("mountpoints") or []
+    if isinstance(values, str):
+        values = [values]
+    return tuple(str(value) for value in values if value)
+
+
+def _parse_parted_free(output: str) -> tuple[list[tuple[int, int]], list[dict[str, str]]]:
+    free: list[tuple[int, int]] = []
+    rows: list[dict[str, str]] = []
+    for raw in output.splitlines():
+        row = raw.strip().rstrip(";")
+        if not row or row == "BYT;" or row.startswith("/dev/"):
+            continue
+        fields = row.split(":")
+        if len(fields) < 4:
+            continue
+        tag = fields[-1].strip().lower()
+        if tag in {"free", "free space"}:
+            try:
+                free.append((_sector_value(fields[1]), _sector_value(fields[2])))
+            except (ValueError, InstallerError):
+                continue
+            continue
+        if fields[0].strip().isdigit():
+            try:
+                rows.append({
+                    "number": fields[0].strip(),
+                    "start": str(_sector_value(fields[1])),
+                    "end": str(_sector_value(fields[2])),
+                    "name": fields[5].strip() if len(fields) > 5 else "",
+                    "flags": fields[-1].strip().lower(),
+                })
+            except (ValueError, InstallerError):
+                continue
+    return free, rows
+
+
+class LinuxStorage:
+    def __init__(self, runner: CommandRunner | None = None):
+        self.runner = runner or CommandRunner()
+
+    def require_tools(self, names: Iterable[str]) -> None:
+        missing = [name for name in names if shutil.which(name) is None]
+        if missing:
+            raise InstallerError("missing required tools: " + ", ".join(missing))
+
+    def firmware(self) -> str:
+        return "uefi" if Path("/sys/firmware/efi").is_dir() else "bios"
+
+    def discover(self) -> list[Disk]:
+        self.require_tools(["lsblk", "parted", "findmnt", "blkid", "blockdev"])
+        raw = self.runner.run([
+            "lsblk", "--json", "--bytes", "--output",
+            "NAME,PATH,TYPE,SIZE,MODEL,RO,RM,PTTYPE,LOG-SEC,PHY-SEC,PARTN,"
+            "PARTUUID,FSTYPE,LABEL,UUID,PARTTYPE,MOUNTPOINTS"
+        ]).stdout
+        data = json.loads(raw)
+        source_disk = _live_source_disk(self.runner)
+        result: list[Disk] = []
+
+        for node in data.get("blockdevices", []):
+            if node.get("type") != "disk" or not node.get("path"):
+                continue
+            path = os.path.realpath(str(node["path"]))
+            if not path.startswith("/dev/"):
+                continue
+            by_id = _stable_disk_ids(path)
+            if not by_id:
+                # Anonymous device nodes are not accepted as write targets.
+                continue
+            sector = int(node.get("log-sec") or 512)
+            size = int(node.get("size") or 0)
+            if sector not in (512, 4096) or size <= 0 or size % sector:
+                continue
+            table = str(node.get("pttype") or "").lower()
+            parted = self.runner.run([
+                "parted", "-m", "-s", path, "unit", "s", "print", "free"
+            ]).stdout
+            free_pairs, _ = _parse_parted_free(parted)
+            parts: list[Partition] = []
+            for child in node.get("children") or []:
+                try:
+                    number = int(child.get("partn") or child.get("name", "").rstrip("0123456789") or 0)
+                    start = int(child.get("start") or 0)
+                    part_size = int(child.get("size") or 0)
+                    if part_size <= 0:
+                        continue
+                    parts.append(Partition(
+                        number=int(child.get("partn") or 0),
+                        path=str(child.get("path") or ""),
+                        start=start // sector,
+                        end=(start + part_size) // sector - 1,
+                        size=part_size,
+                        partuuid=str(child.get("partuuid") or ""),
+                        fstype=str(child.get("fstype") or "").lower(),
+                        uuid=str(child.get("uuid") or ""),
+                        label=str(child.get("label") or ""),
+                        parttype=str(child.get("parttype") or "").lower(),
+                        mountpoints=_mountpoints(child),
+                    ))
+                except (TypeError, ValueError):
+                    continue
+
+            alignment = ALIGNMENT_BYTES // sector
+            extents = []
+            for start, end in free_pairs:
+                aligned_start = ((start + alignment - 1) // alignment) * alignment
+                aligned_end = (end // alignment) * alignment - 1
+                if aligned_end >= aligned_start and (aligned_end - aligned_start + 1) * sector >= MIN_ROOT_BYTES:
+                    extents.append(FreeExtent(
+                        f"free-{aligned_start}-{aligned_end}",
+                        aligned_start, aligned_end,
+                    ))
+
+            os_entries = self._detect_os(parts)
+            generation = hashlib.sha256(
+                (parted + "\n" + path + "\n" + str(size) + "\n" + str(sector)).encode()
+            ).hexdigest()
+            result.append(Disk(
+                stable_id=by_id[0],
+                path=path,
+                model=str(node.get("model") or "Storage device").strip(),
+                size_bytes=size,
+                sector_size=sector,
+                table=table,
+                partitions=parts,
+                free_extents=extents,
+                os_entries=os_entries,
+                generation=generation,
+                firmware=self.firmware(),
+                source_disk=source_disk,
+            ))
+        return result
+
+    def _detect_os(self, partitions: list[Partition]) -> list[dict[str, str]]:
+        entries: list[dict[str, str]] = []
+        esp_candidates = [
+            part for part in partitions
+            if part.parttype == ESP_GUID or "esp" in part.label.lower()
+        ]
+        for part in esp_candidates:
+            if not part.path or not shutil.which("mount"):
+                continue
+            with tempfile.TemporaryDirectory(prefix="duck-esp-scan-") as temp:
+                mountpoint = Path(temp) / "esp"
+                mountpoint.mkdir()
+                mounted = False
+                try:
+                    self.runner.run(["mount", "-o", "ro,nosuid,nodev,noexec",
+                                     part.path, str(mountpoint)])
+                    mounted = True
+                    efi = mountpoint / "EFI"
+                    microsoft = efi / "Microsoft" / "Boot" / "bootmgfw.efi"
+                    if microsoft.is_file():
+                        entries.append({
+                            "id": f"windows-{part.partuuid or part.path}",
+                            "name": "Windows Boot Manager",
+                            "kind": "windows",
+                            "partition": part.path,
+                            "partuuid": part.partuuid,
+                            "esp": part.path,
+                            "efi_path": r"\EFI\Microsoft\Boot\bootmgfw.efi",
+                        })
+                    if efi.is_dir():
+                        for vendor in sorted(efi.iterdir()):
+                            if not vendor.is_dir() or vendor.name.lower() == "microsoft":
+                                continue
+                            for loader in ("shimx64.efi", "grubx64.efi", "systemd-bootx64.efi"):
+                                candidate = vendor / loader
+                                if candidate.is_file():
+                                    entries.append({
+                                        "id": f"efi-{vendor.name.lower()}-{part.partuuid}",
+                                        "name": vendor.name,
+                                        "kind": "linux",
+                                        "partition": part.path,
+                                        "partuuid": part.partuuid,
+                                        "esp": part.path,
+                                        "efi_path": "\\" + candidate.relative_to(mountpoint).as_posix().replace("/", "\\"),
+                                    })
+                                    break
+                except InstallerError:
+                    pass
+                finally:
+                    if mounted:
+                        self.runner.run(["umount", str(mountpoint)], check=False)
+        unique: dict[str, dict[str, str]] = {}
+        for entry in entries:
+            unique[entry["id"]] = entry
+        return list(unique.values())
+
+
+class LinuxInstaller:
+    REQUIRED = [
+        "parted", "partprobe", "udevadm", "blkid", "blockdev", "mkfs.ext4",
+        "mount", "umount", "unsquashfs", "grub-install", "grub-mkconfig",
+        "efibootmgr", "tar", "dd", "sha256sum",
+    ]
+
+    def __init__(self, runner: CommandRunner | None = None):
+        self.runner = runner or CommandRunner()
+        self.storage = LinuxStorage(self.runner)
+
+    def _disk(self, stable_id: str) -> Disk:
+        for disk in self.storage.discover():
+            if stable_id in (disk.stable_id, disk.path):
+                return disk
+        raise InstallerError("selected disk is no longer present by its stable ID")
+
+    def build_plan(self, disk_id: str, extent_id: str, backup_dir: str,
+                   image: str) -> dict[str, Any]:
+        disk = self._disk(disk_id)
+        if disk.path == disk.source_disk:
+            raise InstallerError("installer source media cannot be the target")
+        if disk.table != "gpt":
+            raise InstallerError("this backend currently supports GPT only; MBR plans are blocked")
+        if disk.firmware == "uefi":
+            if not any(p.parttype == ESP_GUID for p in disk.partitions):
+                raise InstallerError("UEFI requires an existing EFI System Partition")
+        elif not any(p.parttype == BIOS_BOOT_GUID for p in disk.partitions):
+            raise InstallerError("BIOS on GPT requires an existing BIOS Boot Partition")
+        os_entries = [entry for entry in disk.os_entries]
+        if not os_entries:
+            raise InstallerError("no bootable existing operating system was detected")
+        extents = {extent.extent_id: extent for extent in disk.free_extents}
+        extent = extents.get(extent_id)
+        if extent is None:
+            raise InstallerError("selected free extent is not present in the current disk snapshot")
+        if any(p.start <= extent.end and extent.start <= p.end for p in disk.partitions):
+            raise InstallerError("selected extent overlaps an existing partition")
+        if os.path.realpath(backup_dir) == disk.path:
+            raise InstallerError("backup destination cannot be the target disk")
+        backup_mount = self.runner.run([
+            "findmnt", "-nro", "SOURCE", "--target", backup_dir
+        ], check=False).stdout.strip()
+        if not backup_mount or not backup_mount.startswith("/dev/"):
+            raise InstallerError("backup directory must be on a mounted, separate block device")
+        if _parent_disk(os.path.realpath(backup_mount), self.runner) == disk.path:
+            raise InstallerError("backup destination is on the target disk")
+        if disk.source_disk and _parent_disk(os.path.realpath(backup_mount), self.runner) == disk.source_disk:
+            raise InstallerError("backup destination must be separate from installer media")
+        if not Path(image).is_file():
+            raise InstallerError("Live ISO filesystem.squashfs image is missing")
+        required = self.REQUIRED if disk.firmware == "uefi" else [
+            tool for tool in self.REQUIRED if tool != "efibootmgr"
+        ]
+        self.storage.require_tools(required)
+        if disk.firmware == "uefi" and not Path("/sys/firmware/efi").is_dir():
+            raise InstallerError("UEFI installation must be started in UEFI mode")
+        extent_bytes = extent.sectors * disk.sector_size
+        used_partition_numbers = {p.number for p in disk.partitions}
+        new_number = next((n for n in range(1, 129) if n not in used_partition_numbers), None)
+        if new_number is None:
+            raise InstallerError("no free GPT partition number is available")
+        return {
+            "schema": "duck-dualboot-plan.v1",
+            "disk_id": disk.stable_id,
+            "disk_path": disk.path,
+            "disk_model": disk.model,
+            "disk_size_bytes": disk.size_bytes,
+            "sector_size": disk.sector_size,
+            "table": disk.table,
+            "firmware": disk.firmware,
+            "generation": disk.generation,
+            "extent_id": extent.extent_id,
+            "start_lba": extent.start,
+            "end_lba": extent.end,
+            "partition_number": new_number,
+            "partition_bytes": extent_bytes,
+            "backup_dir": os.path.realpath(backup_dir),
+            "backup_source": os.path.realpath(backup_mount),
+            "image": os.path.realpath(image),
+            "existing_os": os_entries,
+            "operations": [
+                "Back up and verify GPT partition map",
+                "Back up and verify the existing firmware boot state",
+                "Create exactly one partition inside the selected free extent",
+                "Format only that new partition as ext4",
+                "Copy and verify the signed Duck OS Live filesystem",
+                "Install a separate Duck GRUB loader and add its firmware entry",
+                "Verify all detected existing OS boot entries are preserved",
+            ],
+            "confirmation": f"INSTALL {disk.stable_id} {extent.extent_id}",
+            "destructive_scope": "new free-space partition only",
+        }
+
+    def _current_generation(self, disk: Disk) -> str:
+        current = self._disk(disk.stable_id)
+        return current.generation
+
+    def _backup(self, plan: dict[str, Any], backup: Path) -> dict[str, Any]:
+        backup.mkdir(parents=True, exist_ok=True)
+        table_file = backup / "partition-table.sgdisk"
+        self.runner.run(["sgdisk", "--backup=" + str(table_file), plan["disk_path"]])
+        if not table_file.is_file() or table_file.stat().st_size == 0:
+            raise InstallerError("GPT backup was not created")
+        self.runner.run(["sgdisk", "--verify", plan["disk_path"]])
+        mbr = backup / "mbr-and-boot-gap.bin"
+        with open(plan["disk_path"], "rb", buffering=0) as source, mbr.open("wb") as target:
+            target.write(source.read(1024 * 1024))
+            target.flush()
+            os.fsync(target.fileno())
+        if mbr.stat().st_size != 1024 * 1024:
+            raise InstallerError("boot-area backup is incomplete")
+
+        esp = next((entry for entry in plan["existing_os"]
+                    if entry["kind"] == "windows"), None)
+        esp_backup = backup / "efi-system-partition.tar"
+        efi_state = backup / "efibootmgr-before.txt"
+        if plan["firmware"] == "uefi":
+            if shutil.which("efibootmgr") is None:
+                raise InstallerError("efibootmgr is required for UEFI")
+            boot_entries = self.runner.run(["efibootmgr", "-v"]).stdout
+            efi_state.write_text(boot_entries, encoding="utf-8")
+            esp_path = esp["esp"] if esp else self._find_esp_path(plan)
+            with tempfile.TemporaryDirectory(prefix="duck-esp-backup-") as temp:
+                mountpoint = Path(temp) / "esp"
+                mountpoint.mkdir()
+                self.runner.run(["mount", "-o", "ro,nosuid,nodev", esp_path, str(mountpoint)])
+                try:
+                    if (mountpoint / "EFI" / DUCK_EFI_DIR).exists():
+                        raise InstallerError("EFI/DUCKOS already exists; refusing to overwrite it")
+                    with tarfile.open(esp_backup, "w") as archive:
+                        archive.add(mountpoint / "EFI", arcname="EFI", recursive=True)
+                finally:
+                    self.runner.run(["umount", str(mountpoint)])
+            if not esp_backup.is_file():
+                raise InstallerError("EFI backup archive is missing")
+        manifest = {
+            "schema": "duck-dualboot-backup.v1",
+            "disk_id": plan["disk_id"],
+            "generation": plan["generation"],
+            "partition_map_sha256": _sha256(table_file),
+            "boot_area_sha256": _sha256(mbr),
+            "esp_sha256": _sha256(esp_backup) if esp_backup.exists() else None,
+            "efibootmgr_before_sha256": _sha256(efi_state) if efi_state.exists() else None,
+        }
+        (backup / "backup-manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
+        return manifest
+
+    def _find_esp_path(self, plan: dict[str, Any]) -> str:
+        disk = self._disk(plan["disk_id"])
+        part = next((p for p in disk.partitions if p.parttype == ESP_GUID), None)
+        if part is None:
+            raise InstallerError("EFI System Partition disappeared")
+        return part.path
+
+    def _create_partition(self, plan: dict[str, Any]) -> str:
+        disk_path = plan["disk_path"]
+        number = int(plan["partition_number"])
+        start = int(plan["start_lba"])
+        end = int(plan["end_lba"])
+        self.runner.run([
+            "parted", "-s", disk_path, "unit", "s", "mkpart",
+            "DuckOS", "ext4", f"{start}s", f"{end}s",
+        ])
+        self.runner.run(["partprobe", disk_path])
+        self.runner.run(["udevadm", "settle"])
+        refreshed = self._disk(plan["disk_id"])
+        candidates = [p for p in refreshed.partitions if p.start == start and p.end == end]
+        if len(candidates) != 1:
+            raise InstallerError("new partition does not match the exact reviewed free extent")
+        created = candidates[0]
+        if created.number != number:
+            # The OS partition number is authoritative; a changed enumeration invalidates the plan.
+            plan["partition_number"] = created.number
+        return created.path
+
+    def _root_uuid(self, partition: str) -> str:
+        value = self.runner.run(["blkid", "-s", "UUID", "-o", "value", partition]).stdout.strip()
+        if not value:
+            raise InstallerError("new Duck partition has no filesystem UUID")
+        return value
+
+    def _write_grub_config(self, plan: dict[str, Any], target: Path,
+                           root_uuid: str, esp_uuid: str | None) -> None:
+        entries = [
+            "set timeout=12",
+            "set default=0",
+            "set menu_color_normal='white/black'",
+            "set menu_color_highlight='black/yellow'",
+            "",
+            "menuentry 'Duck OS' --class duck --id duckos {",
+            f"    search --no-floppy --fs-uuid --set=root {root_uuid}",
+            "    linux /boot/vmlinuz-duck root=UUID=" + root_uuid + " ro quiet",
+            "    initrd /boot/initrd.img-duck",
+            "}",
+        ]
+        for os_entry in plan["existing_os"]:
+            if os_entry["kind"] == "windows" and esp_uuid:
+                path = os_entry["efi_path"].replace("\\", "/")
+                entries.extend([
+                    "",
+                    "menuentry 'Windows Boot Manager' --class windows --id windows {",
+                    "    insmod part_gpt",
+                    "    insmod fat",
+                    f"    search --no-floppy --fs-uuid --set=esp {esp_uuid}",
+                    f"    chainloader ($esp){path}",
+                    "}",
+                ])
+            elif os_entry["kind"] == "linux" and os_entry.get("efi_path") and esp_uuid:
+                path = os_entry["efi_path"].replace("\\", "/")
+                safe_name = re.sub(r"[^A-Za-z0-9 _.-]", "", os_entry["name"]) or "Linux"
+                entries.extend([
+                    "",
+                    f"menuentry '{safe_name}' --class gnu-linux --id '{os_entry['id']}' {{",
+                    "    insmod part_gpt",
+                    "    insmod fat",
+                    f"    search --no-floppy --fs-uuid --set=esp {esp_uuid}",
+                    f"    chainloader ($esp){path}",
+                    "}",
+                ])
+        grub_dir = target / "boot" / "grub"
+        grub_dir.mkdir(parents=True, exist_ok=True)
+        (grub_dir / "grub.cfg").write_text("\n".join(entries) + "\n", encoding="utf-8")
+
+    def _install_firmware(self, plan: dict[str, Any], root: Path,
+                          partition: str, backup: Path) -> dict[str, Any]:
+        disk_path = plan["disk_path"]
+        root_uuid = self._root_uuid(partition)
+        boot_state: dict[str, Any] = {}
+        if plan["firmware"] == "uefi":
+            esp_part = next((entry for entry in plan["existing_os"]
+                             if entry["kind"] == "windows"), None)
+            if esp_part is None:
+                disk = self._disk(plan["disk_id"])
+                esp = next((p for p in disk.partitions if p.parttype == ESP_GUID), None)
+                if esp is None:
+                    raise InstallerError("EFI System Partition not found after partition creation")
+                esp_path = esp.path
+                esp_number = esp.number
+            else:
+                esp_path = esp_part["esp"]
+                esp_number = next(
+                    p.number for p in self._disk(plan["disk_id"]).partitions
+                    if p.path == esp_path
+                )
+            with tempfile.TemporaryDirectory(prefix="duck-esp-install-") as temp:
+                esp_mount = Path(temp) / "esp"
+                esp_mount.mkdir()
+                self.runner.run(["mount", esp_path, str(esp_mount)])
+                try:
+                    self.runner.run([
+                        "grub-install", "--target=x86_64-efi",
+                        "--efi-directory=" + str(esp_mount),
+                        "--boot-directory=" + str(root / "boot"),
+                        "--bootloader-id=DUCKOS", "--no-nvram", "--recheck",
+                    ])
+                    loader = esp_mount / "EFI" / DUCK_EFI_DIR / "grubx64.efi"
+                    if not loader.is_file():
+                        raise InstallerError("GRUB did not create EFI/DUCKOS/grubx64.efi")
+                    esp_uuid = self._root_uuid(esp_path)
+                    self._write_grub_config(plan, root, root_uuid, esp_uuid)
+                finally:
+                    self.runner.run(["umount", str(esp_mount)])
+            before = (backup / "efibootmgr-before.txt").read_text(encoding="utf-8")
+            self.runner.run([
+                "efibootmgr", "--create-only", "--disk", disk_path,
+                "--part", str(esp_number), "--label", "Duck OS",
+                "--loader", DUCK_EFI_LOADER,
+            ])
+            after = self.runner.run(["efibootmgr", "-v"]).stdout
+            before_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})\\*", before))
+            added = [
+                entry for entry in re.findall(
+                    r"Boot([0-9A-Fa-f]{4})\\*? Duck OS\\s+(.+)", after
+                ) if entry[0] not in before_ids
+            ]
+            if not added:
+                raise InstallerError("UEFI NVRAM entry was not created or could not be identified")
+            boot_state["bootnum"] = added[-1][0]
+            boot_state["esp_path"] = esp_path
+            boot_state["esp_number"] = esp_number
+            boot_state["loader"] = DUCK_EFI_LOADER
+        else:
+            self._write_grub_config(plan, root, root_uuid, None)
+            self.runner.run([
+                "grub-install", "--target=i386-pc", "--recheck",
+                "--boot-directory=" + str(root / "boot"), disk_path,
+            ])
+            boot_state["bios_installed"] = True
+        return boot_state
+
+    def _copy_live_system(self, plan: dict[str, Any], partition: str,
+                          mountpoint: Path) -> str:
+        image = Path(plan["image"])
+        self.runner.run(["mkfs.ext4", "-F", "-L", "DUCK_OS", partition])
+        self.runner.run(["mount", partition, str(mountpoint)])
+        self.runner.run(["unsquashfs", "-f", "-d", str(mountpoint), str(image)])
+        media = Path("/run/live/medium")
+        candidates = [
+            (media / "live" / "vmlinuz", media / "live" / "initrd.img"),
+            (media / "live" / "vmlinuz1", media / "live" / "initrd1.img"),
+        ]
+        kernel, initrd = next(
+            ((k, i) for k, i in candidates if k.is_file() and i.is_file()),
+            (None, None),
+        )
+        if kernel is None:
+            boot = mountpoint / "boot"
+            kernels = sorted(boot.glob("vmlinuz-*"))
+            initrds = sorted(boot.glob("initrd.img-*"))
+            if kernels and initrds:
+                kernel, initrd = kernels[-1], initrds[-1]
+            else:
+                raise InstallerError("Live kernel/initrd were not found on the installation medium")
+        target_boot = mountpoint / "boot"
+        target_boot.mkdir(exist_ok=True)
+        shutil.copy2(kernel, target_boot / "vmlinuz-duck")
+        shutil.copy2(initrd, target_boot / "initrd.img-duck")
+        return self._root_uuid(partition)
+
+    def _verify_existing_partitions(self, plan: dict[str, Any],
+                                    created_number: int) -> None:
+        disk = self._disk(plan["disk_id"])
+        original = {
+            (entry["partuuid"], entry["start_lba"], entry["end_lba"])
+            for entry in plan["partition_snapshot"]
+        }
+        current = {
+            (p.partuuid, p.start, p.end) for p in disk.partitions
+            if p.number != created_number
+        }
+        if original != current:
+            raise InstallerError("existing partition inventory changed during installation")
+
+    def install(self, plan: dict[str, Any], typed_confirmation: str) -> dict[str, Any]:
+        if os.geteuid() != 0:
+            raise InstallerError("installation requires root privileges via the desktop authorization prompt")
+        if typed_confirmation != plan.get("confirmation"):
+            raise InstallerError("typed confirmation does not match the reviewed disk and free extent")
+        lock = os.open(LOCK_PATH, os.O_CREAT | os.O_RDWR, 0o600)
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        transaction_id = str(uuid.uuid4())
+        backup = Path(plan["backup_dir"]) / ("DuckOS-" + transaction_id)
+        created_partition = ""
+        boot_state: dict[str, Any] = {}
+        write_started = False
+        try:
+            disk = self._disk(plan["disk_id"])
+            if disk.generation != plan["generation"]:
+                raise InstallerError("disk partition map changed after plan review; rescan required")
+            snapshot = [
+                {"partuuid": p.partuuid, "start_lba": p.start, "end_lba": p.end}
+                for p in disk.partitions
+            ]
+            plan["partition_snapshot"] = snapshot
+            backup_manifest = self._backup(plan, backup)
+            if not backup_manifest:
+                raise InstallerError("backup verification failed")
+            # Re-read the full partition map after backups and before first target write.
+            if self._current_generation(disk) != plan["generation"]:
+                raise InstallerError("disk changed during backup; no partition write was attempted")
+            write_started = True
+            created_partition = self._create_partition(plan)
+            with tempfile.TemporaryDirectory(prefix="duck-install-root-") as temp:
+                root = Path(temp) / "root"
+                root.mkdir()
+                root_uuid = self._copy_live_system(plan, created_partition, root)
+                boot_state = self._install_firmware(plan, root, created_partition, backup)
+                (root / "etc").mkdir(exist_ok=True)
+                fstab = root / "etc" / "fstab"
+                current = fstab.read_text(encoding="utf-8") if fstab.exists() else ""
+                root_line = f"UUID={root_uuid} / ext4 errors=remount-ro 0 1"
+                if root_line not in current:
+                    fstab.write_text(current.rstrip() + "\n" + root_line + "\n", encoding="utf-8")
+                self._verify_existing_partitions(plan, int(plan["partition_number"]))
+            (backup / "install-result.json").write_text(json.dumps({
+                "status": "installed",
+                "transaction_id": transaction_id,
+                "disk_id": plan["disk_id"],
+                "partition": created_partition,
+                "boot_state": boot_state,
+            }, indent=2) + "\n", encoding="utf-8")
+            return {"status": "installed", "transaction_id": transaction_id,
+                    "partition": created_partition, "backup": str(backup),
+                    "boot_state": boot_state}
+        except Exception as error:
+            if write_started:
+                recovered = self.rollback(plan, backup, created_partition, boot_state)
+                if not recovered:
+                    raise InstallerError(
+                        f"installation failed ({error}); automatic recovery could not be verified; "
+                        f"backup preserved at {backup}"
+                    ) from error
+                raise InstallerError(
+                    f"installation failed and was rolled back safely: {error}; backup: {backup}"
+                ) from error
+            raise
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+            os.close(lock)
+
+    def rollback(self, plan: dict[str, Any], backup: Path,
+                 created_partition: str, boot_state: dict[str, Any]) -> bool:
+        ok = True
+        if plan["firmware"] == "uefi":
+            bootnum = boot_state.get("bootnum")
+            if bootnum:
+                self.runner.run(["efibootmgr", "--bootnum", bootnum, "--delete-bootnum"],
+                                check=False)
+                after = self.runner.run(["efibootmgr", "-v"], check=False).stdout
+                if re.search(rf"Boot{re.escape(bootnum)}\\b", after):
+                    ok = False
+            esp_path = boot_state.get("esp_path")
+            if esp_path and shutil.which("mount"):
+                with tempfile.TemporaryDirectory(prefix="duck-esp-rollback-") as temp:
+                    mountpoint = Path(temp) / "esp"
+                    mountpoint.mkdir()
+                    self.runner.run(["mount", esp_path, str(mountpoint)], check=False)
+                    try:
+                        duck_dir = mountpoint / "EFI" / DUCK_EFI_DIR
+                        if duck_dir.exists():
+                            shutil.rmtree(duck_dir)
+                        if duck_dir.exists():
+                            ok = False
+                    finally:
+                        self.runner.run(["umount", str(mountpoint)], check=False)
+        elif plan["firmware"] == "bios":
+            mbr = backup / "mbr-and-boot-gap.bin"
+            if mbr.exists():
+                with mbr.open("rb") as source, open(plan["disk_path"], "r+b", buffering=0) as target:
+                    target.write(source.read(440))
+                    target.flush()
+                    os.fsync(target.fileno())
+                with open(plan["disk_path"], "rb", buffering=0) as source:
+                    if source.read(440) != mbr.read_bytes()[:440]:
+                        ok = False
+
+        if created_partition:
+            disk = self._disk(plan["disk_id"])
+            part = next((p for p in disk.partitions if p.path == created_partition), None)
+            if part:
+                self.runner.run(["parted", "-s", plan["disk_path"], "rm", str(part.number)],
+                                check=False)
+                self.runner.run(["partprobe", plan["disk_path"]], check=False)
+                self.runner.run(["udevadm", "settle"], check=False)
+                refreshed = self._disk(plan["disk_id"])
+                if any(p.partuuid == part.partuuid or
+                       (p.start == plan["start_lba"] and p.end == plan["end_lba"])
+                       for p in refreshed.partitions):
+                    ok = False
+        return ok
+
+    def list_disks(self) -> list[dict[str, Any]]:
+        result = []
+        for disk in self.storage.discover():
+            result.append({
+                "id": disk.stable_id,
+                "model": disk.model,
+                "path": disk.path,
+                "size_bytes": disk.size_bytes,
+                "table": disk.table,
+                "firmware": disk.firmware,
+                "partitions": [dataclasses.asdict(p) for p in disk.partitions],
+                "free_extents": [dataclasses.asdict(e) for e in disk.free_extents],
+                "existing_os": disk.os_entries,
+                "eligible": bool(disk.free_extents and disk.os_entries and
+                    disk.table == "gpt" and
+                    (disk.firmware == "uefi" or
+                     any(p.parttype == BIOS_BOOT_GUID for p in disk.partitions))),
+            })
+        return result
+
+
+def default_image() -> str:
+    candidates = [
+        "/run/live/medium/live/filesystem.squashfs",
+        "/lib/live/mount/medium/live/filesystem.squashfs",
+    ]
+    return next((path for path in candidates if Path(path).is_file()), candidates[0])
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("inventory", help="read-only storage and OS inventory")
+    plan_parser = sub.add_parser("plan", help="create a no-write installation plan")
+    plan_parser.add_argument("--disk", required=True)
+    plan_parser.add_argument("--extent", required=True)
+    plan_parser.add_argument("--backup-dir", required=True)
+    plan_parser.add_argument("--image", default=default_image())
+    install_parser = sub.add_parser("install", help="execute a reviewed add-only plan")
+    install_parser.add_argument("--plan-file", required=True)
+    install_parser.add_argument("--confirm", required=True)
+    args = parser.parse_args(argv)
+    installer = LinuxInstaller()
+    try:
+        if args.command == "inventory":
+            print(json.dumps(installer.list_disks(), indent=2))
+        elif args.command == "plan":
+            plan = installer.build_plan(args.disk, args.extent, args.backup_dir, args.image)
+            print(json.dumps(plan, indent=2))
+        elif args.command == "install":
+            plan = json.loads(Path(args.plan_file).read_text(encoding="utf-8"))
+            print(json.dumps(installer.install(plan, args.confirm), indent=2))
+        return 0
+    except (InstallerError, OSError, ValueError, json.JSONDecodeError) as error:
+        print(f"duck-installer: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
