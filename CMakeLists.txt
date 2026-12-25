@@ -213,6 +213,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/dabi64.c
     native/reaper/src/dabi64_desktop.c
     native/reaper/src/dabi64_process.c
+    native/reaper/src/system_programs.c
 )
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
@@ -504,6 +505,10 @@ if(BUILD_TESTING)
     add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
     target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_system_program_tests native/reaper/tests/test_system_programs.c)
+    target_link_libraries(dak_system_program_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-system-programs-owner-routing COMMAND dak_system_program_tests)
 
     add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
     target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)
