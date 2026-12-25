@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <cstdio>
 #include <cwchar>
 #include <string>
 #include <vector>
@@ -33,8 +34,11 @@ std::string wide_to_utf8(const wchar_t *value)
     if (value == nullptr || value[0] == L'\0') return {};
     const int required = WideCharToMultiByte(CP_UTF8, 0, value, -1, nullptr, 0, nullptr, nullptr);
     if (required <= 1) return {};
-    std::string output(static_cast<size_t>(required - 1), '\0');
-    (void)WideCharToMultiByte(CP_UTF8, 0, value, -1, output.data(), required, nullptr, nullptr);
+    std::string output(static_cast<size_t>(required), '\0');
+    if (WideCharToMultiByte(CP_UTF8, 0, value, -1, output.data(), required, nullptr, nullptr) == 0) {
+        return {};
+    }
+    output.pop_back();
     return output;
 }
 
@@ -260,7 +264,7 @@ void store_statistics(const std::vector<uint64_t> &times, DakHwMatmulResult *res
 
 } // namespace
 
-DakHwStatus dak_hw_d3d12_enumerate(
+extern "C" DakHwStatus dak_hw_d3d12_enumerate(
     DakHwDeviceInfo *devices, size_t capacity, size_t *count)
 {
     if (count == nullptr || (devices == nullptr && capacity != 0U)) {
@@ -274,7 +278,6 @@ DakHwStatus dak_hw_d3d12_enumerate(
 
     size_t written = 0U;
     for (size_t i = 0U; i < adapters.size(); ++i) {
-        const DXGI_ADAPTER_DESC1 *description = nullptr;
         DXGI_ADAPTER_DESC1 local_description{};
         if (FAILED(adapters[i]->GetDesc1(&local_description))) continue;
         if ((local_description.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) == 0U &&
@@ -295,7 +298,7 @@ DakHwStatus dak_hw_d3d12_enumerate(
     return written == 0U ? DAK_HW_NO_DEVICE : DAK_HW_OK;
 }
 
-DakHwStatus dak_hw_d3d12_matmul(
+extern "C" DakHwStatus dak_hw_d3d12_matmul(
     uint32_t device_index, const DakHwMatmulRequest *request,
     DakHwMatmulResult *result)
 {
