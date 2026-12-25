@@ -300,6 +300,24 @@ assert(gaming["transition_valid"]("active", "background"), "foreground loss ente
 assert(gaming["transition_valid"]("background", "restoring"), "game exit begins restoration")
 assert(not gaming["transition_valid"]("idle", "active"), "game session cannot bypass snapshot and starting phases")
 
+# Pytyliki host tools: exact DKSYS IDs, argv, capability and bounded output.
+make profile_tool := ["DKSYS-0065", ["pytyliki-workbench-cli", "--profile", "--json"], "system.scheduler.read", false, 32768]
+make topology_tool := ["DKSYS-0063", ["pytyliki-topology", "--json"], "system.scheduler.read", false, 1048576]
+make stats_tool := ["DKSYS-0389", ["pytyliki-benchstats", "1,2.5,3e1"], "system.diagnostics.read", false, 16384]
+assert(pytyliki_tools["request_valid"](profile_tool), "Pytyliki host profile request is valid")
+assert(pytyliki_tools["request_valid"](topology_tool), "Pytyliki CPU topology request is valid")
+assert(pytyliki_tools["request_valid"](stats_tool), "Pytyliki benchmark statistics request is valid")
+assert(pytyliki_tools["admit_decision"](profile_tool, ["system.scheduler.read"], "running") == "admit-to-duck-supervisor-only", "profile request can pass policy admission")
+assert(pytyliki_tools["admit_decision"](topology_tool, [], "running") == "deny-capability", "missing topology grant is denied")
+assert(pytyliki_tools["admit_decision"](profile_tool, ["system.scheduler.read"], "stopped") == "deny-caller-state", "stopped caller is denied")
+assert(not pytyliki_tools["request_valid"](["DKSYS-0065", ["pytyliki-workbench-cli", "--profile", "--json", ";id"], "system.scheduler.read", false, 1024]), "extra shell argument is denied")
+assert(not pytyliki_tools["request_valid"](["DKSYS-0065", ["pytyliki-workbench-cli", "--profile", "--json"], "system.device.admin", false, 1024]), "provider capability cannot be escalated")
+assert(not pytyliki_tools["request_valid"](["DKSYS-0063", ["pytyliki-topology", "--json"], "system.scheduler.read", true, 1024]), "privileged host-tool request is denied")
+assert(not pytyliki_tools["request_valid"](["DKSYS-0389", ["pytyliki-benchstats", ""], "system.diagnostics.read", false, 1024]), "empty benchmark samples are denied")
+assert(pytyliki_tools["output_valid"](1024, 4096, 0), "bounded provider output is valid")
+assert(not pytyliki_tools["output_valid"](8192, 4096, 0), "oversized provider output is rejected")
+assert(pytyliki_tools["admit_decision"](["DKSYS-0392", ["pytyliki-benchstats", "1,2"], "system.diagnostics.read", false, 1024], ["system.diagnostics.read"], "running") == "deny-invalid-request", "write-class catalogue entry cannot reuse read-only host provider")
+
 emit "DAK Reaper Native System Platform: contract suite passed"
 
 # Pytyliki host tools: exact DKSYS IDs, argv, capability and bounded output.
