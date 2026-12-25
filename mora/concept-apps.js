@@ -283,9 +283,22 @@ export function validateWorkspaceSnapshot(value) {
     }
 
     if (key === "mora-workspaces") {
+      const spaces = Array.isArray(item.workspaces) ? item.workspaces : [];
+      const ids = new Set();
+      const validSpaces = spaces.every((space) => {
+        if (!space || typeof space.id !== "string" ||
+            !/^[a-z0-9-]{3,64}$/u.test(space.id) ||
+            typeof space.name !== "string" || !space.name.trim() ||
+            space.name.length > 48 ||
+            typeof space.createdAt !== "string" ||
+            !Number.isFinite(Date.parse(space.createdAt)) ||
+            ids.has(space.id)) return false;
+        ids.add(space.id);
+        return true;
+      });
       if (item.version !== 1 || !Array.isArray(item.workspaces) ||
-          item.workspaces.length < 1 || item.workspaces.length > 20 ||
-          !item.workspaces.some((space) => space && space.id === item.activeId)) {
+          spaces.length < 1 || spaces.length > 20 || !validSpaces ||
+          !spaces.some((space) => space.id === item.activeId)) {
         return { ok: false, message: "Повреждён список рабочих пространств." };
       }
     }
