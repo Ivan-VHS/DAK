@@ -466,6 +466,14 @@ class SystemProgramBroker:
         if command is None:
             self._diagnostic(f"provider unavailable: no installed executable or native adapter for {name}")
             return 127
+        capture_streams = False
+        try:
+            self.stdout.fileno()
+            self.stderr.fileno()
+        except (AttributeError, OSError, ValueError):
+            # In tests or embedding hosts StringIO-like streams have no OS fd.
+            # Capture only in that case; terminal applets retain interactive TTYs.
+            capture_streams = True
         try:
             completed = subprocess.run(
                 command,
@@ -473,7 +481,16 @@ class SystemProgramBroker:
                 shell=False,
                 env=safe_child_environment(),
                 timeout=self.policy.timeout_seconds,
+                capture_output=capture_streams,
+                text=capture_streams,
+                encoding="utf-8" if capture_streams else None,
+                errors="replace" if capture_streams else None,
+                stdout=None if capture_streams else self.stdout,
+                stderr=None if capture_streams else self.stderr,
             )
+            if capture_streams:
+                self.stdout.write(completed.stdout or "")
+                self.stderr.write(completed.stderr or "")
         except subprocess.TimeoutExpired:
             self._diagnostic(f"{name} exceeded the {self.policy.timeout_seconds}s execution limit")
             return 124
