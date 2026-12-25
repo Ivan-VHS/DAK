@@ -655,6 +655,12 @@ _Noreturn void kmain(void)
         pci_runtime.truncated != 0u ? 1u : 0u;
     native_services_context.xhci_controller_count = pci_runtime.xhci.count;
     native_services_context.xhci_halted_count = 0u;
+    for (size_t xhci_index = 0u; xhci_index < DUCK_XHCI_MAX_CONTROLLERS; ++xhci_index) {
+        if (pci_runtime.xhci.controllers[xhci_index].state == DUCK_XHCI_HALTED)
+            ++native_services_context.xhci_halted_count;
+    }
+    native_services_context.xhci_controller_count = pci_runtime.xhci.count;
+    native_services_context.xhci_halted_count = 0u;
     for (size_t controller_index = 0u;
          controller_index < DUCK_XHCI_MAX_CONTROLLERS;
          ++controller_index) {
