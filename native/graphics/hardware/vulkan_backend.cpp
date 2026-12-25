@@ -589,6 +589,7 @@ extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
         return DAK_HW_INVALID_ARGUMENT;
     }
 
+    const auto call_start = std::chrono::steady_clock::now();
     VulkanContext context;
     if (!initialize_device(&context, device_index)) return DAK_HW_NO_DEVICE;
 
@@ -837,6 +838,8 @@ extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
         return DAK_HW_DEVICE_LOST;
     }
     const auto wall_end = std::chrono::steady_clock::now();
+    result->host_submit_wait_time_ns = static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(wall_end - wall_start).count());
 
     if (!download_buffer(&context, &readback_output, matrix_c,
                          static_cast<size_t>(output_bytes))) {
@@ -882,6 +885,7 @@ extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
             times.push_back(static_cast<uint64_t>(ns));
         }
         store_statistics(times, result);
+        result->gpu_timestamps_valid = times.size() == request->measured_iterations ? 1U : 0U;
     }
 
     const size_t sample_count = std::min(static_cast<size_t>(output_elements), static_cast<size_t>(4096U));
@@ -926,13 +930,15 @@ extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
     result->checksum = checksum;
     result->validated = maximum_error <= 0.002 && checksum_mean_error <= 0.002;
 
-
     destroy_buffer(&context, &device_left);
     destroy_buffer(&context, &device_right);
     destroy_buffer(&context, &device_output);
     destroy_buffer(&context, &upload_left);
     destroy_buffer(&context, &upload_right);
     destroy_buffer(&context, &readback_output);
+    const auto call_end = std::chrono::steady_clock::now();
+    result->host_wall_time_ns = static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(call_end - call_start).count());
     return result->validated != 0U ? DAK_HW_OK : DAK_HW_VALIDATION_FAILED;
 }
 
