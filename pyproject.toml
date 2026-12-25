@@ -19,6 +19,7 @@ native-ffi = ["cffi>=1.16"]
 
 [project.scripts]
 dak-download = "dak.delivery_cli:main"
+duck-system = "dak.system_programs.cli:main"
 dak = "dak.cli:main"
 illidia = "dak.illidia:main"
 # Transitional CLI alias for existing scripts.
