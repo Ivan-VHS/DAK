@@ -27,6 +27,7 @@
 #include <QSet>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 constexpr int kCardMinimumWidth = 252;
