@@ -107,6 +107,7 @@ static void test_director_skips_input_submission_during_hitstop(void) {
 
     assert(potreby_tactical_director_step(&director, &match) == POTREBY_TACTICAL_OK);
     assert(match.fighters[0].last_input_sequence == sequence_before);
+    assert(director.last_step_submitted == 0U);
     assert(potreby_match_step(&match) == POTREBY_OK);
     assert(match.round_frame == round_frame_before);
     assert(match.step_index == 1U);
@@ -119,6 +120,8 @@ static void test_director_skips_input_submission_during_hitstop(void) {
 
     assert(potreby_tactical_director_step(&director, &match) == POTREBY_TACTICAL_OK);
     assert(match.fighters[0].last_input_sequence == sequence_before + 1U);
+    assert(director.last_step_submitted == 1U);
+    assert(director.last_input_sequence[0] == match.fighters[0].last_input_sequence);
     assert(potreby_match_step(&match) == POTREBY_OK);
     assert(match.round_frame == round_frame_before + 1U);
 }

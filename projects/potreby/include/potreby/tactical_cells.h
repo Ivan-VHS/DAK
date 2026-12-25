@@ -64,8 +64,11 @@ typedef struct PotrebyTacticalDirector {
     PotrebyTacticalPlan plans[POTREBY_FIGHTER_COUNT];
     PotrebyTacticalSchedule schedule;
     uint64_t next_step_index;
+    uint16_t last_input_buttons[POTREBY_FIGHTER_COUNT];
+    uint64_t last_input_sequence[POTREBY_FIGHTER_COUNT];
     uint8_t initialized;
-    uint8_t reserved[3];
+    uint8_t last_step_submitted;
+    uint8_t reserved[2];
 } PotrebyTacticalDirector;
 
 PotrebyTacticalStatus potreby_tactical_plan_validate(const PotrebyTacticalPlan *plan);

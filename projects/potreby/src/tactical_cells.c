@@ -302,7 +302,7 @@ PotrebyTacticalStatus potreby_tactical_director_step(
     PotrebyStatus input_status;
     if (director == NULL || match == NULL || director->initialized != 1U ||
         director->reserved[0] != 0U || director->reserved[1] != 0U ||
-        director->reserved[2] != 0U ||
+        director->reserved[1] != 0U ||
         potreby_tactical_schedule_validate(&director->schedule) != POTREBY_TACTICAL_OK ||
         potreby_tactical_plan_validate(&director->plans[0]) != POTREBY_TACTICAL_OK ||
         potreby_tactical_plan_validate(&director->plans[1]) != POTREBY_TACTICAL_OK ||
@@ -311,6 +311,7 @@ PotrebyTacticalStatus potreby_tactical_director_step(
     }
     if (match->state != POTREBY_ROUND_FIGHTING) return POTREBY_TACTICAL_ROUND_FINISHED;
     if (match->step_index != director->next_step_index) return POTREBY_TACTICAL_STALE_TICK;
+    director->last_step_submitted = 0U;
     if (director->next_step_index == UINT64_MAX) return POTREBY_TACTICAL_INVALID_ARGUMENT;
     if (match->hitstop_remaining > 0U) {
         ++director->next_step_index;
@@ -349,8 +350,11 @@ PotrebyTacticalStatus potreby_tactical_director_step(
         const uint64_t sequence = match->fighters[index].last_input_sequence + 1U;
         input_status = potreby_match_submit_input(match, index, sequence, buttons[index]);
         if (input_status != POTREBY_OK) return POTREBY_TACTICAL_INPUT_REJECTED;
+        director->last_input_sequence[index] = sequence;
+        director->last_input_buttons[index] = buttons[index];
     }
     ++director->next_step_index;
+    director->last_step_submitted = 1U;
     return POTREBY_TACTICAL_OK;
 }
 
