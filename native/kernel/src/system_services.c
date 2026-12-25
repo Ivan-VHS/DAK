@@ -6,8 +6,8 @@ static const DuckNativeServiceDescriptor catalog[] = {
 };
 static const uint32_t builtin_ids[] = {
  2u,3u,6u,11u,12u,24u,25u,33u,
- 38u,39u,55u,58u,75u,77u,82u,85u,
- 108u,110u,111u,132u,136u,
+ 38u,39u,58u,75u,77u,82u,85u,
+ 110u,111u,132u,136u,
  177u,178u,180u,182u,184u,190u,202u,227u,246u,247u,254u,
  162u,179u,181u,203u,281u,283u,284u,289u,296u,311u,314u,461u,468u
 };
@@ -111,11 +111,20 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
  case 25u:case 289u:return copy_boot(t,q,r);
  case 33u:case 284u:return boot_profile(t,r);
  case 38u:
+  if(c->process_table_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->process_count;r->value1=c->process_ready_count;
+  r->value2=c->process_running_count;
+  return DUCK_NATIVE_STATUS_OK;
  case 39u:
- case 55u:
+  if(c->process_table_ready==0u||c->process_current_id==0u)
+   return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->process_current_id;r->value1=c->process_count;
+  r->value2=c->process_running_count;
+  return DUCK_NATIVE_STATUS_OK;
  case 58u:
   if(c->process_table_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
-  r->value0=c->process_count;r->value1=c->process_current_id;r->value2=c->process_count;
+  r->value0=c->process_ready_count;r->value1=c->process_running_count;
+  r->value2=c->process_blocked_count;
   return DUCK_NATIVE_STATUS_OK;
  case 77u:
   if(c->memory_total_pages==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
@@ -130,7 +139,7 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   r->value0=c->memory_total_pages;r->value1=c->memory_free_pages;
   r->value2=(c->memory_free_pages*UINT64_C(10000))/c->memory_total_pages;
   return DUCK_NATIVE_STATUS_OK;
- case 108u:case 110u:case 111u:case 132u:case 136u:
+ case 110u:case 111u:case 132u:case 136u:
   if(c->vfs_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=c->vfs_node_count;r->value1=c->vfs_used_bytes;r->value2=c->vfs_capacity_bytes;
   if(q->service_id==136u)r->value0=c->vfs_empty_files;
