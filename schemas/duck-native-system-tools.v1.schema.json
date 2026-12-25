@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/duck-native-system-tools.v1.schema.json",
+  "title": "Duck Native System Toolkit v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "operating_system",
+    "maturity_status",
+    "source",
+    "target",
+    "integration",
+    "provider_contract",
+    "security_policy",
+    "verification",
+    "tools"
+  ],
+  "properties": {
+    "schema": {
+      "const": "duckos.system-toolkit.v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "operating_system": {
+      "const": "Duck"
+    },
+    "desktop": {
+      "const": "Mora"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "maturity_status": {
+      "enum": [
+        "source_contract_only",
+        "provider_partial",
+        "native_integrated"
+      ]
+    },
+    "distribution_intent": {
+      "enum": [
+        "future-preinstalled",
+        "catalogue-only"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "branch",
+        "language",
+        "modules",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/Pytyliki"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "const": "Pytyliki Core v1"
+        },
+        "modules": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "function_count"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^examples/function-first/duck_syskit/.*\\.ptl$"
+              },
+              "function_count": {
+                "const": 15
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "architecture",
+        "abi",
+        "freestanding_kernel",
+        "userland_native_target"
+      ],
+      "properties": {
+        "architecture": {
+          "const": "x86_64"
+        },
+        "abi": {
+          "const": "DABI64"
+        },
+        "freestanding_kernel": {
+          "const": false
+        },
+        "userland_native_target": {
+          "const": "not_connected"
+        }
+      },
+      "additionalProperties": false
+    },
+    "integration": {
+      "type": "object",
+      "required": [
+        "repository",
+        "state",
+        "installed_in_running_os",
+        "native_package",
+        "native_process_launch",
+        "mora_panel",
+        "provider_runtime",
+        "machine_code_generation"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "state": {
+          "enum": [
+            "catalogue_and_contract_only",
+            "native_provider_partial",
+            "fully_integrated"
+          ]
+        },
+        "installed_in_running_os": {
+          "type": "boolean"
+        },
+        "native_package": {
+          "type": "boolean"
+        },
+        "native_process_launch": {
+          "type": "boolean"
+        },
+        "mora_panel": {
+          "type": "string"
+        },
+        "provider_runtime": {
+          "type": "string"
+        },
+        "machine_code_generation": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "provider_contract": {
+      "type": "object",
+      "required": [
+        "capability_type",
+        "capability_is_opaque",
+        "source_declaration_grants_authority",
+        "operation_must_be_validated_by_provider",
+        "request_type",
+        "output_type",
+        "return_type",
+        "max_source_module_functions",
+        "unknown_operation"
+      ],
+      "properties": {
+        "capability_type": {
+          "const": "system_capability"
+        },
+        "capability_is_opaque": {
+          "const": true
+        },
+        "source_declaration_grants_authority": {
+          "const": false
+        },
+        "operation_must_be_validated_by_provider": {
+          "const": true
+        },
+        "request_type": {
+          "const": "bytes"
+        },
+        "output_type": {
+          "const": "mut_bytes"
+        },
+        "return_type": {
+          "const": "result_usize"
+        },
+        "max_source_module_functions": {
+          "const": 16
+        },
+        "unknown_operation": {
+          "const": "deny"
+        }
+      },
+      "additionalProperties": false
+    },
+    "security_policy": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "string"
+        ]
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "total_tools",
+        "functions_per_source_module",
+        "source_frontend",
+        "verified_native_execution",
+        "verified_DABI64_integration",
+        "verified_QEMU_boot"
+      ],
+      "properties": {
+        "total_tools": {
+          "const": 45
+        },
+        "functions_per_source_module": {
+          "const": 15
+        },
+        "source_frontend": {
+          "const": "parser_type_effect_check_only"
+        },
+        "verified_native_execution": {
+          "const": false
+        },
+        "verified_DABI64_integration": {
+          "const": false
+        },
+        "verified_QEMU_boot": {
+          "const": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 45,
+      "maxItems": 45,
+      "items": {
+        "$ref": "#/$defs/tool"
+      }
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "summary",
+        "category",
+        "source_file",
+        "source_function",
+        "provider_intrinsic",
+        "declared_effect",
+        "input",
+        "output",
+        "result_type",
+        "maturity",
+        "native_execution",
+        "mode",
+        "destructive_effects",
+        "capabilities_are_granted_by_source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string"
+        },
+        "source_file": {
+          "type": "string",
+          "pattern": "^examples/function-first/duck_syskit/.*\\.ptl$"
+        },
+        "source_function": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "provider_intrinsic": {
+          "type": "string",
+          "pattern": "^system\\.[a-z_]+$"
+        },
+        "declared_effect": {
+          "type": "string"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "type",
+            "max_bytes"
+          ],
+          "properties": {
+            "type": {
+              "const": "bytes"
+            },
+            "max_bytes": {
+              "const": 65536
+            }
+          },
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "required": [
+            "type",
+            "caller_owned"
+          ],
+          "properties": {
+            "type": {
+              "const": "mut_bytes"
+            },
+            "caller_owned": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "result_type": {
+          "const": "result_usize"
+        },
+        "maturity": {
+          "const": "source_type_effect_check_pending"
+        },
+        "native_execution": {
+          "const": "not_implemented"
+        },
+        "mode": {
+          "enum": [
+            "dry_run_plan_only",
+            "bounded_event_wait_contract_only",
+            "bounded_measurement_contract_only",
+            "simulation_contract_only",
+            "read_only_inspection"
+          ]
+        },
+        "destructive_effects": {
+          "const": false
+        },
+        "capabilities_are_granted_by_source": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
