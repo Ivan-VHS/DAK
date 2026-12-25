@@ -40,7 +40,7 @@ QWidget *BlacklineShellWindow::buildHomePage()
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
     layout->setSpacing(12);
-    layout->addWidget(makeEyebrow(QStringLiteral("01 // DAK OS · MORA DESKTOP"), page));
+    layout->addWidget(makeEyebrow(QStringLiteral("01 // DUCK · MORA DESKTOP"), page));
     auto *hero = makePanel(QStringLiteral("BLACKLINE COMMAND"), page);
     auto *heroLayout = qobject_cast<QVBoxLayout *>(hero->layout());
     auto *clock = makeHeading(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")), hero);
@@ -311,6 +311,20 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     addFact(1, 1, QStringLiteral("NETWORK"), QStringLiteral("Unknown · provider not connected"));
     addFact(1, 2, QStringLiteral("GPU / NPU"), QStringLiteral("Unknown · use native hardware panel"));
     layout->addWidget(gridHost, 1);
+
+    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), page);
+    auto *securityLayout = qobject_cast<QVBoxLayout *>(security->layout());
+    auto *securityNote = new QLabel(
+        QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: "
+                       "системное перехватывание файлов и блокировка запуска пока не подключены."),
+        security);
+    securityNote->setWordWrap(true);
+    securityNote->setObjectName(QStringLiteral("mutedText"));
+    auto *openDefender = makeAction(QStringLiteral("OPEN BEELZEBUB SECURITY CENTER"), security, true);
+    connect(openDefender, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("security")); });
+    securityLayout->addWidget(securityNote);
+    securityLayout->addWidget(openDefender);
+    layout->addWidget(security);
 
     auto *actions = new QHBoxLayout;
     const QList<QPair<QString, QString>> panels = {
