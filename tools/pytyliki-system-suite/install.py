@@ -37,7 +37,7 @@ def main() -> int:
          "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=ON",
          f"-DCMAKE_INSTALL_PREFIX={prefix}"], source)
     run([args.cmake, "--build", str(build), "--target", "pytyliki-duck-system",
-         "--config", "Release", "--parallel", str(args.jobs)], source)
+         "pytyliki-duck-system-catalog-tests", "--config", "Release", "--parallel", str(args.jobs)], source)
     run(["ctest", "--test-dir", str(build), "-C", "Release",
          "-R", "duck-system-suite", "--output-on-failure"], source)
     run([args.cmake, "--install", str(build), "--config", "Release"], source)
