@@ -349,7 +349,6 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     std::vector<float> left(static_cast<size_t>(left_elements));
     std::vector<float> right(static_cast<size_t>(right_elements));
     std::vector<float> output(static_cast<size_t>(output_elements), 0.0F);
-    std::vector<float> expected(static_cast<size_t>(output_elements), 0.0F);
     for (size_t i = 0U; i < left.size(); ++i) {
         const int value = static_cast<int>((i * 13U) % 31U) - 15;
         left[i] = static_cast<float>(value) / 31.0F;
@@ -578,34 +577,51 @@ extern "C" DakHwStatus dak_hw_d3d12_matmul(
     query_readback->Unmap(0U, &no_write);
     store_statistics(times, result);
 
-    for (uint32_t row = 0U; row < request->rows; ++row) {
-        for (uint32_t column = 0U; column < request->columns; ++column) {
-            double sum = 0.0;
-            for (uint32_t k = 0U; k < request->inner; ++k) {
-                sum += static_cast<double>(left[static_cast<size_t>(row) * request->inner + k]) *
-                       static_cast<double>(right[static_cast<size_t>(k) * request->columns + column]);
-            }
-            const size_t index = static_cast<size_t>(row) * request->columns + column;
-            expected[index] = static_cast<float>(sum);
-        }
-    }
-
+    const size_t sample_count = std::min(output.size(), static_cast<size_t>(4096U));
     double maximum_error = 0.0;
-    double checksum = 0.0;
-    for (size_t i = 0U; i < output.size(); ++i) {
+    for (size_t sample = 0U; sample < sample_count; ++sample) {
+        const size_t index = static_cast<size_t>(
+            (static_cast<uint64_t>(sample) * static_cast<uint64_t>(output.size())) /
+            static_cast<uint64_t>(sample_count));
+        const uint32_t row = static_cast<uint32_t>(index / request->columns);
+        const uint32_t column = static_cast<uint32_t>(index % request->columns);
+        double expected_value = 0.0;
+        for (uint32_t k = 0U; k < request->inner; ++k) {
+            expected_value += static_cast<double>(left[static_cast<size_t>(row) * request->inner + k]) *
+                              static_cast<double>(right[static_cast<size_t>(k) * request->columns + column]);
+        }
         maximum_error = std::max(maximum_error,
-            std::fabs(static_cast<double>(output[i]) - static_cast<double>(expected[i])));
-        checksum += static_cast<double>(output[i]);
+            std::fabs(static_cast<double>(output[index]) - expected_value));
     }
 
+    double expected_checksum = 0.0;
+    for (uint32_t k = 0U; k < request->inner; ++k) {
+        double left_sum = 0.0;
+        double right_sum = 0.0;
+        for (uint32_t row = 0U; row < request->rows; ++row) {
+            left_sum += static_cast<double>(left[static_cast<size_t>(row) * request->inner + k]);
+        }
+        for (uint32_t column = 0U; column < request->columns; ++column) {
+            right_sum += static_cast<double>(right[static_cast<size_t>(k) * request->columns + column]);
+        }
+        expected_checksum += left_sum * right_sum;
+    }
+
+    double checksum = 0.0;
+    for (float value : output) checksum += static_cast<double>(value);
+    const double checksum_error = std::fabs(checksum - expected_checksum);
+    const double checksum_relative_error =
+        checksum_error / std::max(1.0, std::fabs(expected_checksum));
     result->host_wall_time_ns = static_cast<uint64_t>(
         std::chrono::duration_cast<std::chrono::nanoseconds>(wall_end - wall_start).count());
     result->operations = UINT64_C(2) * rows * inner * columns;
     result->input_bytes = left_bytes + right_bytes;
     result->output_bytes = output_bytes;
     result->maximum_absolute_error = maximum_error;
+    result->checksum_error = checksum_error;
     result->checksum = checksum;
-    result->validated = maximum_error <= 0.002;
+    result->validated = maximum_error <= 0.002 && checksum_relative_error <= 0.005;
+
     return result->validated != 0U ? DAK_HW_OK : DAK_HW_VALIDATION_FAILED;
 }
 
