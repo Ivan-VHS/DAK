@@ -7,7 +7,8 @@ import {
   LEGACY_SUITE_MODULE_IDS,
   inspectBinaryHeader,
   parseConceptCommand,
-  validateWorkspaceSnapshot
+  validateWorkspaceSnapshot,
+  SUITE_MODULES
 } from "../mora/concept-apps.js";
 
 const root = new URL("../", import.meta.url);
@@ -29,6 +30,7 @@ test("the complete concept catalogue is consolidated into Duck Suite modules", a
   }
 
   const source = await read("mora/concept-apps.js");
+  assert.equal(SUITE_MODULES.length, 37);
   assert.match(source, /export function mountConceptSuite/u);
   assert.match(source, /data-suite-search/u);
   assert.match(source, /data-suite-id/u);
@@ -150,6 +152,8 @@ test("system modules stay browser-bounded and visual-only media stays muted", as
   assert.match(concept, /navigator\.hardwareConcurrency/u);
   assert.match(concept, /navigator\.deviceMemory/u);
   assert.match(concept, /media\.muted = true/u);
+  assert.match(concept, /media\.defaultMuted = true/u);
+  assert.match(concept, /data-vhs-toggle/u);
   assert.match(concept, /applyWorkspaceSnapshot/u);
   assert.match(concept, /MAX_BACKUP_BYTES = 1024 \* 1024/u);
   assert.match(app, /"mora-control-center": "workspace"/u);
