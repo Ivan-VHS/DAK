@@ -1,0 +1,16 @@
+{
+  "schema": "vhs.task.v1",
+  "id": "frameforge-studio-v1",
+  "owner": "Ivan-VHS/DAK",
+  "product": "Duck",
+  "primary_workstream": "Domain & Integration Engineering",
+  "implementation": {
+    "contract": "dak.frameforge.project.v1",
+    "native_core": "C11 user-space library",
+    "desktop": "C++20 Qt6 Widgets application",
+    "reaper_policy": "Ivan-VHS/Reaper/applications/frameforge/studio.rpr"
+  },
+  "privilege": "user-space-only",
+  "native_side_effects": ["selected local project files", "selected export directory", "explicit FFmpeg encode process"],
+  "acceptance": ["C core bounds and interpolation tests", "Qt editor build when Qt6 is installed", "PNG sequence smoke export", "FFmpeg MP4 smoke export on hosts with FFmpeg"]
+}
