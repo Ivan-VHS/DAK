@@ -13,6 +13,8 @@
 #include "device_registry.h"
 #include "desktop_services.h"
 #include "system_services.h"
+#include "limine_memory.h"
+#include "duckos/kernel.h"
 #include "../../../kernel/core/desktop_core.h"
 #include "../../../foundation/resource_governor.h"
 
@@ -113,6 +115,28 @@ static void cycle_sentinel_record(uint64_t subject_id, uint32_t event_code, uint
     } else if (assessment.recommendation == DAK_CYCLE_RECOMMEND_CONTAINMENT) {
         serial_write("[cycle-sentinel] human-reviewed containment recommended; no action taken\n");
     }
+}
+
+
+static void native_init_process(void *argument)
+{
+    static const char path[] = "/init.txt";
+    char buffer[128];
+    (void)argument;
+    serial_write("[process] init task entered; opening VFS /init.txt\\n");
+    const int64_t descriptor = duckos_vfs_open(path, 0u);
+    if (descriptor < 0) {
+        serial_write("[process] VFS open failed\\n");
+        return;
+    }
+    const int64_t count = duckos_vfs_read(descriptor, buffer, sizeof(buffer) - 1u);
+    if (count > 0 && (uint64_t)count < sizeof(buffer)) {
+        buffer[(size_t)count] = '\\0';
+        (void)duckos_vfs_write(1, buffer, (uint64_t)count);
+    }
+    (void)duckos_vfs_close(descriptor);
+    serial_write("[process] init task yielding to cooperative scheduler\\n");
+    duckos_process_yield();
 }
 
 static void draw_boot_screen(void)
@@ -323,6 +347,8 @@ _Noreturn void kmain(void)
                 "early kernel entry reached");
 
     duckos_kernel_security_init();
+    native_services_context.security_ready = (uint32_t)duckos_kernel_security_is_ready();
+    native_services_context.security_event_count = duckos_kernel_security_event_count();
     serial_write("\nDAK kernel bring-up\n");
     if (dak_cycle_sentinel_init(&cycle_sentinel) == DAK_CYCLE_STATUS_OK) {
         cycle_sentinel_record(0u, DAK_CYCLE_EVENT_BOOT, 0u);
@@ -381,7 +407,21 @@ _Noreturn void kmain(void)
     record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "reading physical memory map");
     const uint64_t usable_memory_bytes = report_memory_map();
-    native_services_context.memory_total_bytes = usable_memory_bytes;
+    if (hhdm_request.response == NULL ||
+        !duckos_memory_init_limine(memmap_request.response,
+                                   hhdm_request.response->offset)) {
+        serial_write("[memory] Limine-backed physical page allocator initialization failed\\n");
+        halt_forever();
+    }
+    DuckOsMemoryStats physical_stats = duckos_memory_stats();
+    native_services_context.memory_total_pages = physical_stats.total_pages;
+    native_services_context.memory_free_pages = physical_stats.free_pages;
+    native_services_context.memory_used_pages = physical_stats.used_pages;
+    native_services_context.memory_total_bytes =
+        physical_stats.total_pages * DUCKOS_PAGE_SIZE;
+    native_services_context.memory_available_bytes =
+        physical_stats.free_pages * DUCKOS_PAGE_SIZE;
+    native_services_context.memory_available_valid = 1u;
     initialize_resource_governor(usable_memory_bytes);
     if (memmap_request.response != NULL &&
         memmap_request.response->entries != NULL) {
@@ -428,6 +468,32 @@ _Noreturn void kmain(void)
                     trace_time++, "no initramfs module supplied");
     }
 
+    duckos_vfs_init();
+    DuckOsVfsStats vfs_stats;
+    duckos_vfs_get_stats(&vfs_stats);
+    native_services_context.vfs_ready = 1u;
+    native_services_context.vfs_node_count = vfs_stats.node_count;
+    native_services_context.vfs_descriptor_count = vfs_stats.descriptor_count;
+    native_services_context.vfs_used_bytes = vfs_stats.used_bytes;
+    native_services_context.vfs_capacity_bytes = vfs_stats.capacity_bytes;
+    native_services_context.vfs_empty_files = vfs_stats.empty_files;
+
+    DuckOsHeapStats heap_stats = duckos_heap_stats();
+    native_services_context.heap_ready = 1u;
+    native_services_context.heap_allocations = heap_stats.allocations;
+    native_services_context.heap_allocated_bytes = heap_stats.allocated_bytes;
+    native_services_context.heap_peak_allocated_bytes = heap_stats.peak_allocated_bytes;
+
+    duckos_process_init();
+    DuckOsProcess *init_task = duckos_process_create("init", native_init_process, NULL);
+    if (init_task == NULL) {
+        serial_write("[process] failed to allocate native init task\\n");
+        halt_forever();
+    }
+    native_services_context.process_table_ready = 1u;
+    native_services_context.process_count = duckos_process_count();
+    native_services_context.process_current_id = duckos_process_current_id();
+
     native_services_context.framebuffer_state_known = 1u;
     native_services_context.framebuffer_present =
         framebuffer_request.response != NULL &&
@@ -446,6 +512,11 @@ _Noreturn void kmain(void)
                 "early kernel stage complete");
     native_services_context.logical_uptime_ticks = trace_time;
     native_services_context.kernel_ready = 1u;
+    serial_write("[process] starting cooperative native scheduler\\n");
+    duckos_scheduler_run();
+    native_services_context.process_count = duckos_process_count();
+    native_services_context.process_current_id = duckos_process_current_id();
+    native_services_context.security_event_count = duckos_kernel_security_event_count();
     serial_write("[native-services] live kernel health query: ");
     DuckNativeServiceRequest health_request = {0};
     DuckNativeServiceResponse health_response = {0};

@@ -5,8 +5,11 @@ static const DuckNativeServiceDescriptor catalog[] = {
 #include "system_services_catalog.inc"
 };
 static const uint32_t builtin_ids[] = {
- 2u,3u,6u,11u,12u,24u,25u,33u,75u,177u,178u,180u,182u,183u,184u,
- 190u,202u,281u,283u,284u,289u,296u,311u,314u
+ 2u,3u,6u,11u,12u,24u,25u,33u,
+ 38u,39u,55u,58u,75u,77u,82u,85u,
+ 108u,110u,111u,132u,136u,
+ 177u,178u,180u,182u,183u,184u,190u,202u,227u,
+ 281u,283u,284u,289u,296u,311u,314u
 };
 static void response_clear(DuckNativeServiceResponse *r) {
  r->status=DUCK_NATIVE_STATUS_INVALID_ARGUMENT;r->service_id=0u;r->effect=0u;
@@ -107,6 +110,39 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   r->value0=c->initramfs_entries;r->value1=1u;return DUCK_NATIVE_STATUS_OK;
  case 25u:case 289u:return copy_boot(t,q,r);
  case 33u:case 284u:return boot_profile(t,r);
+ case 38u:
+ case 39u:
+ case 55u:
+ case 58u:
+  if(c->process_table_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->process_count;r->value1=c->process_current_id;r->value2=c->process_count;
+  return DUCK_NATIVE_STATUS_OK;
+ case 77u:
+  if(c->memory_total_pages==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->memory_total_pages;r->value1=c->memory_free_pages;r->value2=c->memory_used_pages;
+  return DUCK_NATIVE_STATUS_OK;
+ case 82u:
+  if(c->heap_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->heap_allocations;r->value1=c->heap_allocated_bytes;r->value2=c->heap_peak_allocated_bytes;
+  return DUCK_NATIVE_STATUS_OK;
+ case 85u:
+  if(c->memory_total_pages==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->memory_total_pages;r->value1=c->memory_free_pages;
+  r->value2=(c->memory_free_pages*UINT64_C(10000))/c->memory_total_pages;
+  return DUCK_NATIVE_STATUS_OK;
+ case 108u:case 110u:case 111u:case 132u:case 136u:
+  if(c->vfs_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->vfs_node_count;r->value1=c->vfs_used_bytes;r->value2=c->vfs_capacity_bytes;
+  if(q->service_id==136u)r->value0=c->vfs_empty_files;
+  if(q->service_id==110u||q->service_id==111u)
+   r->value1=c->vfs_node_count<32u?32u-c->vfs_node_count:0u;
+  if(q->service_id==132u)r->value0=c->vfs_descriptor_count;
+  return DUCK_NATIVE_STATUS_OK;
+ case 227u:
+  if(c->security_ready==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->security_event_count;r->value1=128u;
+  r->value2=c->security_event_count<128u?128u-c->security_event_count:0u;
+  return DUCK_NATIVE_STATUS_OK;
  case 75u:
   if(c->memory_total_bytes==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=c->memory_total_bytes;r->value1=c->memory_available_valid?c->memory_available_bytes:0u;r->value2=c->memory_available_valid;return DUCK_NATIVE_STATUS_OK;

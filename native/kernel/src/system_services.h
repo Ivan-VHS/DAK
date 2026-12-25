@@ -67,9 +67,14 @@ typedef struct DuckNativeServiceContext {
  const duck_boot_trace *boot_trace;
  const duck_device_registry *devices;
  uint64_t memory_total_bytes, memory_available_bytes, logical_uptime_ticks, initramfs_entries;
+ uint64_t memory_total_pages, memory_free_pages, memory_used_pages;
+ uint64_t heap_allocations, heap_allocated_bytes, heap_peak_allocated_bytes;
+ uint64_t process_count, process_current_id;
+ uint64_t vfs_node_count, vfs_descriptor_count, vfs_used_bytes, vfs_capacity_bytes, vfs_empty_files;
+ uint64_t security_event_count;
  uint32_t memory_available_valid, initramfs_validated, cpu_online_count,
           cpu_topology_complete, uptime_ticks_valid, framebuffer_state_known,
-          framebuffer_present, kernel_ready, device_enumeration_complete;
+          framebuffer_present, kernel_ready, device_enumeration_complete, process_table_ready, vfs_ready, heap_ready, security_ready;
  DuckNativeServiceProviderDispatch provider_dispatch;
  void *provider_context;
 } DuckNativeServiceContext;
