@@ -2,30 +2,19 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
-#include "desktop_scene.h"
 
 #include <dak/continuum_state.h>
-#include <QDateTime>
-#include <cstdint>
 #include <QMainWindow>
-#include <QPointer>
-#include <QProcess>
-#include <QRect>
-#include <QSettings>
-#include <QVector>
+#include <QString>
+#include <cstdint>
 
-class QCheckBox;
 class QComboBox;
-class QDialog;
-class QFrame;
 class QGridLayout;
-class QHBoxLayout;
 class QLabel;
 class QLineEdit;
 class QResizeEvent;
 class QScrollArea;
 class QWidget;
-class MoraInnovationHub;
 
 class DesktopWindow final : public QMainWindow {
     Q_OBJECT
@@ -35,26 +24,17 @@ public:
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
 
+    bool shellContractSatisfied() const;
+
 protected:
     void resizeEvent(QResizeEvent *event) override;
 
 private:
-    struct ShellNotification {
-        QString title;
-        QString body;
-        QDateTime createdAt;
-        bool read = false;
-    };
-
-    struct ManagedWindow {
-        QPointer<QWidget> window;
-        QPointer<QToolButton> taskButton;
-    };
-
     void buildUi();
     void rebuildGrid();
+    void rebuildPinnedApps();
     void updateGridColumns();
-    void refreshContinuumContext();
+    void refreshHostContext();
     void showLauncher(const QString &initialQuery = QString());
     void showQuickSettings();
     void showNotifications();
@@ -62,7 +42,7 @@ private:
     void updateGreeting();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
-    void showProcessOutput(const ApplicationInfo &application, QProcess *process);
+    void showProcessOutput(const ApplicationInfo &application, class QProcess *process);
     void showApplicationInfo(const ApplicationInfo &application);
     QString statusText(const ApplicationInfo &application) const;
     QString workspaceName() const;
@@ -70,18 +50,20 @@ private:
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
-    uint32_t gridColumns_ = 4u;
-    uint32_t gridPolicyColumns_ = 4u;
-    QString layoutLabel_ = QStringLiteral("DESKTOP");
+    QString activeWorkspace_ = QStringLiteral("home");
+    int gridColumns_ = 3;
+
+    QComboBox *workspaceSelector_ = nullptr;
+    QComboBox *categorySelector_ = nullptr;
     QLineEdit *search_ = nullptr;
-    QComboBox *category_ = nullptr;
-    QGridLayout *grid_ = nullptr;
-    QWidget *gridHost_ = nullptr;
-    QScrollArea *gridScroll_ = nullptr;
-    QLabel *emptyState_ = nullptr;
-    QLabel *clock_ = nullptr;
-    QLabel *date_ = nullptr;
-    QLabel *status_ = nullptr;
-    QLabel *continuumStatus_ = nullptr;
+    QGridLayout *pinnedGrid_ = nullptr;
+    QGridLayout *appGrid_ = nullptr;
+    QWidget *appGridHost_ = nullptr;
+    QScrollArea *appScroll_ = nullptr;
     QLabel *workspaceHeading_ = nullptr;
+    QLabel *workspaceDescription_ = nullptr;
+    QLabel *appCount_ = nullptr;
+    QLabel *hostContext_ = nullptr;
+    QLabel *clock_ = nullptr;
+    QLabel *status_ = nullptr;
 };
