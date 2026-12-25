@@ -19,7 +19,8 @@
     "network.interface_read",
     "storage.metadata_read",
     "desktop.display_read",
-    "bench.run.bounded"
+    "bench.run.bounded",
+    "system.inspect"
   ],
   "required_resources": [
     "device",
