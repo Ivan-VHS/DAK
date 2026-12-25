@@ -23,7 +23,7 @@ on:
       - "docs/DAK_ARCADE_DX*"
       - ".vhs/tasks/arcade-dx-*.json"
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
     paths-ignore:
       - ".github/workflows/completeness-check.yml"
       - ".github/workflows/native.yml"
