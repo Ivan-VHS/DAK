@@ -68,6 +68,13 @@ typedef struct DuckNativeServiceResponse {
 typedef DuckNativeServiceStatus (*DuckNativeServiceProviderDispatch)(
  void *, const DuckNativeServiceDescriptor *, const DuckNativeServiceRequest *,
  DuckNativeServiceResponse *);
+typedef enum DuckNativeProcessState {
+ DUCK_NATIVE_PROCESS_READY=0,
+ DUCK_NATIVE_PROCESS_RUNNING=1,
+ DUCK_NATIVE_PROCESS_BLOCKED=2,
+ DUCK_NATIVE_PROCESS_ZOMBIE=3
+} DuckNativeProcessState;
+
 #define DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY 16u
 #define DUCK_NATIVE_PROCESS_NAME_CAPACITY 32u
 typedef struct DuckNativeProcessSnapshot {
