@@ -783,16 +783,39 @@ class LinuxInstaller:
             backup_manifest = self._backup(plan, backup)
             if not backup_manifest:
                 raise InstallerError("backup verification failed")
+            (backup / "installation-plan.json").write_text(
+                json.dumps(plan, indent=2) + "\n", encoding="utf-8"
+            )
             # Re-read the full partition map after backups and before first target write.
             if self._current_generation(disk) != plan["generation"]:
                 raise InstallerError("disk changed during backup; no partition write was attempted")
             write_started = True
             created_partition = self._create_partition(plan)
+            state = {
+                "schema": "duck-dualboot-transaction.v1",
+                "status": "partition-created",
+                "partition": created_partition,
+                "partition_number": plan["partition_number"],
+                "boot_state": {},
+            }
+            (backup / "transaction-state.json").write_text(
+                json.dumps(state, indent=2) + "\n", encoding="utf-8"
+            )
             with tempfile.TemporaryDirectory(prefix="duck-install-root-") as temp:
                 root = Path(temp) / "root"
                 root.mkdir()
                 root_uuid = self._copy_live_system(plan, created_partition, root)
                 boot_state = self._install_firmware(plan, root, created_partition, backup)
+                state.update({"status": "bootloader-staged", "boot_state": boot_state})
+                (backup / "transaction-state.json").write_text(
+                    json.dumps(state, indent=2) + "\n", encoding="utf-8"
+                )
+                if os.environ.get("DUCK_INSTALLER_QEMU_TEST") == "1":
+                    marker = root / "etc" / "duck-qemu-installed"
+                    marker.parent.mkdir(parents=True, exist_ok=True)
+                    marker.write_text("installed\\n", encoding="utf-8")
+                if os.environ.get("DUCK_INSTALLER_TEST_FAILPOINT") == "after-firmware":
+                    raise InstallerError("test failpoint after firmware deployment")
                 (root / "etc").mkdir(exist_ok=True)
                 fstab = root / "etc" / "fstab"
                 current = fstab.read_text(encoding="utf-8") if fstab.exists() else ""
@@ -800,6 +823,10 @@ class LinuxInstaller:
                 if root_line not in current:
                     fstab.write_text(current.rstrip() + "\n" + root_line + "\n", encoding="utf-8")
                 self._verify_existing_partitions(plan, int(plan["partition_number"]))
+            state["status"] = "installed"
+            (backup / "transaction-state.json").write_text(
+                json.dumps(state, indent=2) + "\n", encoding="utf-8"
+            )
             (backup / "install-result.json").write_text(json.dumps({
                 "status": "installed",
                 "transaction_id": transaction_id,
@@ -830,14 +857,25 @@ class LinuxInstaller:
                  created_partition: str, boot_state: dict[str, Any]) -> bool:
         ok = True
         if plan["firmware"] == "uefi":
-            bootnum = boot_state.get("bootnum")
-            if bootnum:
+            before = backup / "efibootmgr-before.txt"
+            before_ids = set()
+            if before.exists():
+                before_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", before.read_text(encoding="utf-8")))
+            after = self.runner.run(["efibootmgr", "-v"], check=False).stdout
+            bootnums = set(re.findall(r"Boot([0-9A-Fa-f]{4})\\*? Duck OS", after))
+            for bootnum in sorted(bootnums - before_ids):
                 self.runner.run(["efibootmgr", "--bootnum", bootnum, "--delete-bootnum"],
                                 check=False)
-                after = self.runner.run(["efibootmgr", "-v"], check=False).stdout
-                if re.search(rf"Boot{re.escape(bootnum)}\\b", after):
-                    ok = False
+            after_delete = self.runner.run(["efibootmgr", "-v"], check=False).stdout
+            if any(re.search(rf"Boot{re.escape(number)}\\b", after_delete)
+                   for number in (bootnums - before_ids)):
+                ok = False
             esp_path = boot_state.get("esp_path")
+            if not esp_path:
+                try:
+                    esp_path = self._find_esp_path(plan)
+                except InstallerError:
+                    esp_path = None
             if esp_path and shutil.which("mount"):
                 with tempfile.TemporaryDirectory(prefix="duck-esp-rollback-") as temp:
                     mountpoint = Path(temp) / "esp"
@@ -896,6 +934,39 @@ class LinuxInstaller:
                     ok = False
         return ok
 
+    def recover(self, backup_dir: str) -> dict[str, Any]:
+        if os.geteuid() != 0:
+            raise InstallerError("recovery requires root privileges")
+        backup = Path(backup_dir).resolve(strict=True)
+        plan_path = backup / "installation-plan.json"
+        state_path = backup / "transaction-state.json"
+        manifest_path = backup / "backup-manifest.json"
+        if not plan_path.is_file() or not state_path.is_file() or not manifest_path.is_file():
+            raise InstallerError("backup lacks the plan, transaction state, or verified manifest")
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("disk_id") != plan.get("disk_id"):
+            raise InstallerError("backup disk identity does not match its installation plan")
+        if state.get("status") == "installed":
+            raise InstallerError("this transaction is already installed; refusing automatic rollback")
+        table_file = backup / "partition-table.sgdisk"
+        mbr_file = backup / "mbr-and-boot-gap.bin"
+        esp_file = backup / "efi-system-partition.tar"
+        if not table_file.is_file() or _sha256(table_file) != manifest.get("partition_map_sha256"):
+            raise InstallerError("partition-map backup checksum mismatch")
+        if not mbr_file.is_file() or _sha256(mbr_file) != manifest.get("boot_area_sha256"):
+            raise InstallerError("boot-area backup checksum mismatch")
+        if esp_file.exists() and _sha256(esp_file) != manifest.get("esp_sha256"):
+            raise InstallerError("EFI backup checksum mismatch")
+        created = str(state.get("partition") or "")
+        recovered = self.rollback(plan, backup, created, state.get("boot_state") or {})
+        if not recovered:
+            raise InstallerError("recovery operations could not be independently verified")
+        state["status"] = "rolled-back"
+        state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        return {"status": "rolled-back", "disk_id": plan["disk_id"], "backup": str(backup)}
+
     def list_disks(self) -> list[dict[str, Any]]:
         result = []
         for disk in self.storage.discover():
@@ -938,6 +1009,8 @@ def main(argv: list[str] | None = None) -> int:
     install_parser = sub.add_parser("install", help="execute a reviewed add-only plan")
     install_parser.add_argument("--plan-file", required=True)
     install_parser.add_argument("--confirm", required=True)
+    recover_parser = sub.add_parser("recover", help="restore a failed installation from its verified backup")
+    recover_parser.add_argument("--backup-dir", required=True)
     args = parser.parse_args(argv)
     installer = LinuxInstaller()
     try:
@@ -949,6 +1022,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "install":
             plan = json.loads(Path(args.plan_file).read_text(encoding="utf-8"))
             print(json.dumps(installer.install(plan, args.confirm), indent=2))
+        elif args.command == "recover":
+            print(json.dumps(installer.recover(args.backup_dir), indent=2))
         return 0
     except (InstallerError, OSError, ValueError, json.JSONDecodeError) as error:
         print(f"duck-installer: {error}", file=sys.stderr)
