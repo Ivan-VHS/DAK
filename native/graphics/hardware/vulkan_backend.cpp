@@ -888,7 +888,7 @@ extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
     double maximum_error = 0.0;
     for (size_t sample = 0U; sample < sample_count; ++sample) {
         const size_t index = static_cast<size_t>(
-            (static_cast<uint64_t>(sample) * static_cast<uint64_t>(output.size())) /
+            (static_cast<uint64_t>(sample) * static_cast<uint64_t>(output_elements)) /
             static_cast<uint64_t>(sample_count));
         const uint32_t row = static_cast<uint32_t>(index / request->columns);
         const uint32_t column = static_cast<uint32_t>(index % request->columns);
@@ -906,10 +906,10 @@ extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
         double left_sum = 0.0;
         double right_sum = 0.0;
         for (uint32_t row = 0U; row < request->rows; ++row) {
-            left_sum += static_cast<double>(left[static_cast<size_t>(row) * request->inner + k]);
+            left_sum += static_cast<double>(matrix_a[static_cast<size_t>(row) * request->inner + k]);
         }
         for (uint32_t column = 0U; column < request->columns; ++column) {
-            right_sum += static_cast<double>(right[static_cast<size_t>(k) * request->columns + column]);
+            right_sum += static_cast<double>(matrix_b[static_cast<size_t>(k) * request->columns + column]);
         }
         expected_checksum += left_sum * right_sum;
     }
@@ -920,7 +920,7 @@ extern "C" extern "C" DakHwStatus dak_hw_vulkan_matmul(
     }
     const double checksum_error = std::fabs(checksum - expected_checksum);
     const double checksum_mean_error =
-        checksum_error / std::max(1.0, static_cast<double>(output.size()));
+        checksum_error / std::max(1.0, static_cast<double>(output_elements));
     result->maximum_absolute_error = maximum_error;
     result->checksum_error = checksum_error;
     result->checksum = checksum;
