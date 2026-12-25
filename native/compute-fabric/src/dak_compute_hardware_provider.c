@@ -68,8 +68,8 @@ static DakCfStatus hardware_submit(
     right_elements = (size_t)request.inner * (size_t)request.columns;
     output_elements = (size_t)request.rows * (size_t)request.columns;
     if (left_elements > (size_t)DAK_CF_HARDWARE_MAX_ELEMENTS ||
-        right_elements > (size_t)DAK_GPU_MAX_RESOURCE_BYTES ||
-        output_elements > (size_t)DAK_GPU_MAX_RESOURCE_BYTES) {
+        right_elements > (size_t)DAK_CF_HARDWARE_MAX_ELEMENTS ||
+        output_elements > (size_t)DAK_CF_HARDWARE_MAX_ELEMENTS) {
         return DAK_CF_CAPACITY;
     }
 
@@ -211,7 +211,7 @@ DakCfStatus dak_cf_register_hardware_devices(
         descriptor.vendor_id = (uint16_t)device->vendor_id;
         descriptor.product_id = (uint16_t)device->device_id;
         descriptor.bus = (device->flags & DAK_HW_DEVICE_PCI_LOCATION_VALID) != 0U
-            ? DAK_CF_BUS_PCIE : DAK_CF_BUS_GRAPHICS_API;
+            ? DAK_CF_BUS_PCI : DAK_CF_BUS_GRAPHICS_API;
         descriptor.capabilities = DAK_CF_CAP_GPU | DAK_CF_CAP_COMPUTE |
                                   DAK_CF_CAP_TENSOR | DAK_CF_CAP_FP32;
         descriptor.memory_bytes = local_memory;
