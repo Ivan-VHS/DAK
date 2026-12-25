@@ -400,6 +400,16 @@ endif()
 
 include(CTest)
 
+# Keep the Pytyliki userland catalogue contract in the root CTest release gate.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+    add_test(
+        NAME duck-pytyliki-system-suite-catalogue-contract
+        COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_pytyliki_system_suite.py
+    )
+endif()
+
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
 
