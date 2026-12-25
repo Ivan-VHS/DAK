@@ -522,6 +522,7 @@ class LinuxInstaller:
             "backup_dir": os.path.realpath(backup_dir),
             "backup_source": os.path.realpath(backup_mount),
             "image": os.path.realpath(image),
+            "image_sha256": _sha256(Path(image)),
             "existing_os": os_entries,
             "target_esp_path": target_esp.path if target_esp else "",
             "target_esp_number": target_esp.number if target_esp else 0,
@@ -853,6 +854,9 @@ class LinuxInstaller:
             (backup / "installation-plan.json").write_text(
                 json.dumps(plan, indent=2) + "\n", encoding="utf-8"
             )
+            # Confirm that the exact squashfs reviewed in the plan has not changed.
+            if _sha256(Path(plan["image"])) != plan.get("image_sha256"):
+                raise InstallerError("Live system image checksum changed after review; no target-disk write was attempted")
             # Re-read the full partition map after backups and before first target write.
             if self._current_generation(disk) != plan["generation"]:
                 raise InstallerError("disk changed during backup; no partition write was attempted")
