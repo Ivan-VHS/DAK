@@ -1,0 +1,35 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "system-programs-4563",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "system-policy-catalogue-and-native-contract",
+  "primary_workstream": "system-services-and-program-catalogue",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "reaper",
+    "c17",
+    "python"
+  ],
+  "rationale": "Reaper owns Duck system-program policy and callable entrypoints; JSON is the canonical registry. C17 validates the request ABI only. Python CI checks catalogue and source parity. Native providers must independently implement and authorize operating-system effects.",
+  "catalogue": {
+    "previous_entries": 563,
+    "added_entries": 4000,
+    "total_entries": 4563,
+    "domains": 23,
+    "objects_per_domain": 29,
+    "read_actions_per_domain": 6
+  },
+  "maturity": {
+    "catalogue": "implemented_source",
+    "individual_reaper_entrypoints": "implemented_source",
+    "native_request_validation": "implemented_source",
+    "privileged_dispatch": "not_implemented",
+    "native_providers": "provider_required"
+  },
+  "verification": [
+    "tests/reaper/system_programs_4563.rpr",
+    "tests/test_system_programs_4563.py",
+    "tests/test_system_programs_4563.c",
+    "ctest --test-dir build --output-on-failure"
+  ]
+}
