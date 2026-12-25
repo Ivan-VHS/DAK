@@ -85,7 +85,7 @@ static int run_benchmark(
     inventory_status = dak_hw_enumerate(
         backend, devices, sizeof(devices) / sizeof(devices[0]), &device_count);
     if (inventory_status != DAK_HW_OK) {
-        fprintf(stderr, "device inventory: %s\\n", dak_hw_status_name(inventory_status));
+        fprintf(stderr, "device inventory: %s\n", dak_hw_status_name(inventory_status));
         return inventory_status == DAK_HW_NO_DEVICE ? 2 : 1;
     }
     for (size_t i = 0U; i < device_count; ++i) {
@@ -95,7 +95,7 @@ static int run_benchmark(
         }
     }
     if (selected_device == NULL) {
-        fprintf(stderr, "device index %u was not found for %s\\n",
+        fprintf(stderr, "device index %u was not found for %s\n",
                 device_index, dak_hw_backend_name(backend));
         return 2;
     }
