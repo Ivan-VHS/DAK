@@ -94,9 +94,9 @@ static int run_benchmark(
     printf("backend=%s device=%" PRIu32 " matrix=%" PRIu32 "x%" PRIu32 "x%" PRIu32 "\n",
            dak_hw_backend_name(backend), device_index,
            request.rows, request.inner, request.columns);
-    printf("validated=%s max-error=%.9g checksum=%.12g\n",
+    printf("validated=%s max-sampled-error=%.9g checksum-error=%.9g checksum=%.12g\n",
            result.validated != 0U ? "yes" : "no",
-           result.maximum_absolute_error, result.checksum);
+           result.maximum_absolute_error, result.checksum_error, result.checksum);
     printf("host-wall=%.3f ms kernel median=%.3f ms min=%.3f ms mean=%.3f ms\n",
            (double)result.host_wall_time_ns / 1000000.0,
            (double)result.median_kernel_time_ns / 1000000.0,
@@ -122,6 +122,10 @@ int main(int argc, char **argv)
 {
     if (argc == 1 || strcmp(argv[1], "list") == 0) {
         DakHwBackend backend = DAK_HW_BACKEND_ALL;
+        if (argc > 3) {
+            print_usage(argv[0]);
+            return 2;
+        }
         if (argc > 2) backend = parse_backend(argv[2]);
         if (backend < DAK_HW_BACKEND_ALL || backend > DAK_HW_BACKEND_D3D12) {
             print_usage(argv[0]);
