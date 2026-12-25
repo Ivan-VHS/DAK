@@ -155,6 +155,15 @@ static void disable_bus_master(
         (command_status & UINT32_C(0x0000ffff)) & ~UINT32_C(0x0004));
 }
 
+void duck_e1000_runtime_init(
+    duck_e1000_runtime *runtime,
+    duck_native_pci_driver_platform *platform)
+{
+    if (runtime == NULL) return;
+    zero_bytes(runtime, sizeof(*runtime));
+    runtime->platform = platform;
+}
+
 static dak_driver_status e1000_probe(
     dak_device *device, const dak_driver *driver)
 {
