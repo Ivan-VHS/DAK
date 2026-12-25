@@ -33,7 +33,7 @@
 namespace {
 constexpr int kCardMinimumWidth = 252;
 constexpr int kCardGap = 14;
-constexpr int kMaximumGridColumns = 6;
+constexpr int kMaximumGridColumns = 12;
 
 QString desktopStyle()
 {
