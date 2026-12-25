@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duckos.pytyliki-syscall-adapter.v1.schema.json",
+  "title": "Duck Pytyliki syscall adapter contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "operating_system",
+    "owner_repository",
+    "consumer_repository",
+    "source_of_truth",
+    "active_kernel_transport",
+    "syscalls",
+    "policy_boundary",
+    "activation_requirements",
+    "qualification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "duckos.pytyliki-syscall-adapter.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "operating_system": {
+      "const": "Duck"
+    },
+    "owner_repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "consumer_repository": {
+      "const": "Ivan-VHS/Pytyliki"
+    },
+    "source_of_truth": {
+      "type": "object",
+      "required": [
+        "syscall_registry",
+        "syscall_dispatcher",
+        "public_policy_header",
+        "registry_documentation",
+        "capability_broker"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "active_kernel_transport": {
+      "type": "object",
+      "required": [
+        "status",
+        "entry_instruction",
+        "syscall_number_register",
+        "argument_registers",
+        "return_register",
+        "clobbered_registers",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "const": "implemented_registry_and_int80_invoke_path"
+        },
+        "entry_instruction": {
+          "const": "int 0x80"
+        },
+        "syscall_number_register": {
+          "const": "RAX"
+        },
+        "argument_registers": {
+          "const": [
+            "RDI",
+            "RSI",
+            "RDX",
+            "R10",
+            "R8",
+            "R9"
+          ]
+        },
+        "return_register": {
+          "const": "RAX"
+        },
+        "clobbered_registers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "syscalls": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "required": [
+          "number",
+          "id",
+          "maturity",
+          "adapter_state",
+          "capability_authorization"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string"
+          },
+          "maturity": {
+            "enum": [
+              "implemented",
+              "planned"
+            ]
+          },
+          "adapter_state": {
+            "enum": [
+              "not_connected",
+              "disabled"
+            ]
+          },
+          "capability_authorization": {
+            "const": "not_implemented"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "policy_boundary": {
+      "type": "object",
+      "required": [
+        "capability_broker_connected_to_live_syscall_dispatcher",
+        "syscall_policy_enforces_capabilities",
+        "syscall_policy_validates_pointer_length_shape_only",
+        "pytyliki_host_runtime_connected",
+        "arbitrary_user_pointer_copy_and_validation",
+        "default_pytyliki_syscall_execution"
+      ],
+      "properties": {
+        "capability_broker_connected_to_live_syscall_dispatcher": {
+          "const": false
+        },
+        "syscall_policy_enforces_capabilities": {
+          "const": false
+        },
+        "syscall_policy_validates_pointer_length_shape_only": {
+          "const": true
+        },
+        "pytyliki_host_runtime_connected": {
+          "const": false
+        },
+        "arbitrary_user_pointer_copy_and_validation": {
+          "type": "string"
+        },
+        "default_pytyliki_syscall_execution": {
+          "const": "deny"
+        }
+      },
+      "additionalProperties": false
+    },
+    "activation_requirements": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "string",
+        "minLength": 20
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "required": [
+        "qualified",
+        "execution_enabled",
+        "note"
+      ],
+      "properties": {
+        "qualified": {
+          "const": false
+        },
+        "execution_enabled": {
+          "const": false
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
