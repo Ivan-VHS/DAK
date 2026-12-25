@@ -876,7 +876,39 @@ class LinuxInstaller:
             ]
             if not added:
                 raise InstallerError("UEFI NVRAM entry was not created or could not be identified")
-            boot_state["bootnum"] = added[-1]
+            bootnum = added[-1]
+            after_ids = set(re.findall(r"Boot([0-9A-Fa-f]{4})", after))
+            if not before_ids.issubset(after_ids):
+                raise InstallerError("an existing UEFI NVRAM boot entry disappeared")
+            before_order_match = re.search(
+                r"^BootOrder:\s*([0-9A-Fa-f,]+)",
+                before,
+                re.MULTILINE,
+            )
+            if before_order_match is None:
+                raise InstallerError("UEFI firmware did not expose a BootOrder value; refusing to publish a new default")
+            original_order = [
+                value.upper() for value in before_order_match.group(1).split(",")
+                if value
+            ]
+            retained_order = original_order + sorted(before_ids - set(original_order))
+            new_order = [bootnum.upper()] + [
+                value for value in retained_order if value != bootnum.upper()
+            ]
+            self.runner.run(["efibootmgr", "--bootorder", ",".join(new_order)])
+            final_entries = self.runner.run(["efibootmgr", "-v"]).stdout
+            final_order_match = re.search(
+                r"^BootOrder:\s*([0-9A-Fa-f,]+)",
+                final_entries,
+                re.MULTILINE,
+            )
+            if (final_order_match is None or
+                final_order_match.group(1).split(",")[0].upper() != bootnum.upper() or
+                not before_ids.issubset(set(re.findall(r"Boot([0-9A-Fa-f]{4})", final_entries)))):
+                raise InstallerError("Duck was not made the first UEFI boot entry while preserving existing entries")
+            boot_state["bootnum"] = bootnum
+            boot_state["bootorder_before"] = original_order
+            boot_state["bootorder_after"] = [value.upper() for value in new_order]
             boot_state["loader"] = DUCK_EFI_LOADER
         else:
             self._write_grub_config(plan, root, root_uuid, None)
@@ -1092,6 +1124,23 @@ class LinuxInstaller:
             if any(re.search(rf"Boot{re.escape(number)}\b", after_delete)
                    for number in (bootnums - before_ids)):
                 ok = False
+            before_text = before.read_text(encoding="utf-8") if before.exists() else ""
+            before_order_match = re.search(
+                r"^BootOrder:\s*([0-9A-Fa-f,]+)",
+                before_text,
+                re.MULTILINE,
+            )
+            if before_order_match is not None:
+                original_order = before_order_match.group(1).upper()
+                self.runner.run(["efibootmgr", "--bootorder", original_order], check=False)
+                restored = self.runner.run(["efibootmgr", "-v"], check=False).stdout
+                restored_order = re.search(
+                    r"^BootOrder:\s*([0-9A-Fa-f,]+)",
+                    restored,
+                    re.MULTILINE,
+                )
+                if restored_order is None or restored_order.group(1).upper() != original_order:
+                    ok = False
             esp_path = boot_state.get("esp_path")
             if not esp_path:
                 try:
