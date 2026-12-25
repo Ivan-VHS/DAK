@@ -196,9 +196,52 @@ static int test_pci_binding(void)
     return 1;
 }
 
+static int test_xhci_probe_failure_unmaps_mmio(void)
+{
+    duck_device_registry devices;
+    duck_native_pci_runtime runtime;
+    mock_pci mock = {
+        0u, 0u, {0u, 7u, 7u, 7u},
+        UINT32_C(0xfebc0000), 0u, 0u,
+        UINT32_C(0xfebd0000), 0u, 0u
+    };
+    fake_mmio_backend backend = {0};
+    dak_mmio_ops mmio_ops = {&backend, fake_mmio_map, fake_mmio_unmap};
+    dak_mmio_manager manager;
+    dak_pci_config_ops config_ops = {
+        &mock, mock_read32, DAK_PCI_CONFIG_SPACE_SIZE, 0u, mock_write32
+    };
+
+    store_mmio32(&backend, 0x00u, UINT32_C(0x01000040));
+    store_mmio32(&backend, 0x04u, UINT32_C(0x04000820));
+    store_mmio32(&backend, 0x14u, UINT32_C(0x0000fff0)); /* invalid DBOFF */
+    store_mmio32(&backend, 0x18u, UINT32_C(0x00002000));
+    store_mmio32(&backend, 0x44u, 1u);
+
+    dak_mmio_manager_init(&manager, &mmio_ops);
+    duck_device_registry_init(&devices);
+    CHECK(duck_native_pci_runtime_init(
+        &runtime, &devices, &config_ops, &manager) == DUCK_NATIVE_PCI_OK);
+    CHECK(runtime.binding.discovered == 3u);
+    CHECK(runtime.binding.bound == 1u);
+    CHECK(runtime.binding.unbound == 1u);
+    CHECK(runtime.binding.failed == 1u);
+    CHECK(runtime.xhci.count == 0u);
+    CHECK(backend.maps == 1u);
+    CHECK(backend.unmaps == 1u);
+    CHECK(manager.count == 0u);
+
+    const duck_device_record *xhci =
+        duck_device_registry_find(&devices, "pci-00:03.0");
+    CHECK(xhci != NULL);
+    CHECK(xhci->state == DUCK_DEVICE_DEGRADED);
+    CHECK(xhci->driver_id[0] == '\\0');
+    return 1;
+}
+
 int main(void)
 {
-    if (!test_pci_binding()) return 1;
+    if (!test_pci_binding() || !test_xhci_probe_failure_unmaps_mmio()) return 1;
     puts("Duck native PCI binding tests passed");
     return 0;
 }
