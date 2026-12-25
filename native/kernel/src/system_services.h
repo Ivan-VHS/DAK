@@ -69,7 +69,7 @@ typedef struct DuckNativeServiceContext {
  uint64_t memory_total_bytes, memory_available_bytes, logical_uptime_ticks, initramfs_entries;
  uint32_t memory_available_valid, initramfs_validated, cpu_online_count,
           cpu_topology_complete, uptime_ticks_valid, framebuffer_state_known,
-          framebuffer_present, kernel_ready;
+          framebuffer_present, kernel_ready, device_enumeration_complete;
  DuckNativeServiceProviderDispatch provider_dispatch;
  void *provider_context;
 } DuckNativeServiceContext;
