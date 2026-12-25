@@ -24,7 +24,7 @@ static DuckNativeServiceStatus test_provider(void *ctx,const DuckNativeServiceDe
 }
 static void test_catalog(void){
  size_t id;assert(duck_native_service_catalog_valid());assert(duck_native_service_count()==563u);
- assert(duck_native_service_implemented_count()==45u);
+ assert(duck_native_service_implemented_count()==43u);
  assert(strcmp(duck_native_service_lookup(1u)->name,"boot-argument-lint")==0);
  assert(strcmp(duck_native_service_lookup(563u)->name,"host-compatibility-report")==0);
  assert(duck_native_service_lookup(0u)==NULL);assert(duck_native_service_lookup(564u)==NULL);
@@ -156,6 +156,40 @@ static void test_service_registry_queries(void){
  assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
  assert(response.value0==1u&&response.value1==1u&&response.value2==0u);
 }
+static void test_process_memory_heap_vfs_and_security_providers(void){
+ DuckNativeServiceContext c;
+ DuckNativeServiceRequest q;
+ DuckNativeServiceResponse r;
+ memset(&c,0,sizeof(c));
+ c.process_table_ready=1u;c.process_count=4u;c.process_current_id=2u;
+ c.process_ready_count=2u;c.process_running_count=1u;c.process_blocked_count=1u;c.process_zombie_count=0u;
+ c.memory_total_pages=10u;c.memory_free_pages=7u;c.memory_used_pages=3u;
+ c.heap_ready=1u;c.heap_allocations=3u;c.heap_allocated_bytes=700u;c.heap_peak_allocated_bytes=1024u;
+ c.vfs_ready=1u;c.vfs_node_count=3u;c.vfs_descriptor_count=2u;
+ c.vfs_used_bytes=17u;c.vfs_capacity_bytes=65536u;c.vfs_empty_files=1u;
+ c.security_ready=1u;c.security_event_count=5u;
+ q=request_for(38u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);
+ assert(r.value0==4u&&r.value1==2u&&r.value2==1u);
+ q=request_for(39u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==2u);
+ q=request_for(58u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==2u&&r.value1==1u&&r.value2==1u);
+ q=request_for(77u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==10u&&r.value1==7u&&r.value2==3u);
+ q=request_for(82u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==3u&&r.value1==700u&&r.value2==1024u);
+ q=request_for(85u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value2==7000u);
+ q=request_for(110u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_STORAGE));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==3u&&r.value1==29u);
+ q=request_for(132u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_STORAGE));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==2u);
+ q=request_for(136u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_STORAGE));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==1u);
+ q=request_for(227u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_SECURITY));
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==5u&&r.value1==128u);
+}
 static void test_permissions_and_provider_boundary(void){
  DuckNativeServiceContext c;DuckNativeServiceRequest q;DuckNativeServiceResponse r;uint32_t calls=0u;
  memset(&c,0,sizeof(c));q=request_for(2u,DUCK_NATIVE_ACTION_QUERY,0u);assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_ACCESS_DENIED);
@@ -167,4 +201,4 @@ static void test_permissions_and_provider_boundary(void){
  c.provider_dispatch=test_provider;c.provider_context=&calls;q.action=DUCK_NATIVE_ACTION_QUERY;
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(calls==1u&&r.value0==1u);
 }
-int main(void){test_catalog();test_boot_queries();test_memory_device_and_health_queries();test_permissions_and_provider_boundary();test_native_network_packet_inspection();test_initramfs_archive_queries();test_service_registry_queries();puts("Duck native system service tests passed.");return 0;}
+int main(void){test_catalog();test_boot_queries();test_memory_device_and_health_queries();test_process_memory_heap_vfs_and_security_providers();test_permissions_and_provider_boundary();test_native_network_packet_inspection();test_initramfs_archive_queries();test_service_registry_queries();puts("Duck native system service tests passed.");return 0;}
