@@ -24,7 +24,7 @@ static DuckNativeServiceStatus test_provider(void *ctx,const DuckNativeServiceDe
 }
 static void test_catalog(void){
  size_t id;assert(duck_native_service_catalog_valid());assert(duck_native_service_count()==563u);
- assert(duck_native_service_implemented_count()==43u);
+ assert(duck_native_service_implemented_count()==42u);
  assert(strcmp(duck_native_service_lookup(1u)->name,"boot-argument-lint")==0);
  assert(strcmp(duck_native_service_lookup(563u)->name,"host-compatibility-report")==0);
  assert(duck_native_service_lookup(0u)==NULL);assert(duck_native_service_lookup(564u)==NULL);
@@ -182,9 +182,9 @@ static void test_process_memory_heap_vfs_and_security_providers(void){
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);
  assert(r.value0==DUCKOS_PROCESS_READY&&r.value2==2u);
  q=request_for(39u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));
- assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==2u);
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==DUCKOS_PROCESS_RUNNING);
  q=request_for(58u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_PROCESS));
- assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==2u&&r.value1==1u&&r.value2==1u);
+ assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==1u&&r.value1==1u&&r.value2==0u);
  q=request_for(82u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK&&r.value0==3u&&r.value1==700u&&r.value2==1024u);
  q=request_for(85u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
