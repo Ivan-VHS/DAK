@@ -20,6 +20,11 @@
 #include "../../../kernel/core/desktop_core.h"
 #include "../../../foundation/resource_governor.h"
 
+_Static_assert(DUCKOS_PROCESS_READY == DUCK_NATIVE_PROCESS_READY, "process ready ABI drift");
+_Static_assert(DUCKOS_PROCESS_RUNNING == DUCK_NATIVE_PROCESS_RUNNING, "process running ABI drift");
+_Static_assert(DUCKOS_PROCESS_BLOCKED == DUCK_NATIVE_PROCESS_BLOCKED, "process blocked ABI drift");
+_Static_assert(DUCKOS_PROCESS_ZOMBIE == DUCK_NATIVE_PROCESS_ZOMBIE, "process zombie ABI drift");
+
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
 
