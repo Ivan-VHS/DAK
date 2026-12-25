@@ -65,19 +65,21 @@ static int rsdp_checksum_valid(const uint8_t *rsdp, size_t length)
     return sum == 0u;
 }
 
-static int validate_rsdp(const uint8_t *rsdp, size_t mapped_size,
-                         uint32_t *out_length)
+static int validate_rsdp_prefix(const uint8_t *rsdp)
 {
-    uint32_t length;
-    if (rsdp == NULL || out_length == NULL || mapped_size < 36u) return 0;
+    if (rsdp == NULL) return 0;
     if (rsdp[0] != 'R' || rsdp[1] != 'S' || rsdp[2] != 'D' ||
         rsdp[3] != ' ' || rsdp[4] != 'P' || rsdp[5] != 'T' ||
         rsdp[6] != 'R' || rsdp[7] != ' ') return 0;
-    if (!rsdp_checksum_valid(rsdp, 20u)) return 0;
-    if (rsdp[15] < 2u) {
-        *out_length = 20u;
-        return 1;
-    }
+    return rsdp_checksum_valid(rsdp, 20u);
+}
+
+static int validate_rsdp_extended(const uint8_t *rsdp, size_t mapped_size,
+                                  uint32_t *out_length)
+{
+    uint32_t length;
+    if (rsdp == NULL || out_length == NULL || mapped_size < 36u ||
+        rsdp[15] < 2u) return 0;
     length = (uint32_t)rsdp[20] |
         ((uint32_t)rsdp[21] << 8u) |
         ((uint32_t)rsdp[22] << 16u) |
@@ -98,7 +100,7 @@ int duck_native_firmware_discover(
     dak_acpi_map_ops map_ops;
     uintptr_t rsdp_virtual;
     uint64_t physical;
-    uint32_t rsdp_length = 0u;
+    uint32_t rsdp_length = 20u;
     const uint8_t *rsdp;
 
     if (runtime == NULL || rsdp_address == NULL ||
@@ -114,12 +116,18 @@ int duck_native_firmware_discover(
 
     mapper.memory_map = memory_map;
     mapper.hhdm_offset = hhdm_offset;
-    if (!range_is_allowed(&mapper, physical, 36u)) return 0;
-    rsdp = map_acpi_physical(&mapper, physical, 36u);
-    if (!validate_rsdp(rsdp, 36u, &rsdp_length)) return 0;
-    if (!range_is_allowed(&mapper, physical, (size_t)rsdp_length)) return 0;
-    rsdp = map_acpi_physical(&mapper, physical, (size_t)rsdp_length);
-    if (rsdp == NULL) return 0;
+    if (!range_is_allowed(&mapper, physical, 20u)) return 0;
+    rsdp = map_acpi_physical(&mapper, physical, 20u);
+    if (!validate_rsdp_prefix(rsdp)) return 0;
+
+    if (rsdp[15] >= 2u) {
+        if (!range_is_allowed(&mapper, physical, 36u)) return 0;
+        rsdp = map_acpi_physical(&mapper, physical, 36u);
+        if (!validate_rsdp_extended(rsdp, 36u, &rsdp_length)) return 0;
+        if (!range_is_allowed(&mapper, physical, (size_t)rsdp_length)) return 0;
+        rsdp = map_acpi_physical(&mapper, physical, (size_t)rsdp_length);
+        if (rsdp == NULL) return 0;
+    }
 
     map_ops.context = &mapper;
     map_ops.map = map_acpi_physical;
