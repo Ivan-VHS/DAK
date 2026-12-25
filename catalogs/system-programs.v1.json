@@ -5,7 +5,7 @@
   "catalog_id": "duck.system.programs",
   "count": 563,
   "image_path": "/usr/share/duck/system-programs.v1.json",
-  "execution_contract": "Reaper validates command identity, bounded argv and capabilities. Four basic commands are implemented in-process. Other applets return broker requests; privileged entries require separately reviewed trusted services. A policy decision is not proof that a host operation has executed.",
+  "execution_contract": "Reaper validates command identity, bounded argv and capability grants. The Duck host broker executes installed system binaries or native service adapters without shell interpolation. Privileged operations require root, an explicit command allowlist and policy approval. Missing providers fail explicitly.",
   "category_counts": {
     "shell": 23,
     "text": 28,
@@ -586,7 +586,7 @@
       "id": "SYS-062",
       "name": "touch",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "touch: filesystem system utility."
@@ -595,7 +595,7 @@
       "id": "SYS-063",
       "name": "mkdir",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "mkdir: filesystem system utility."
@@ -604,7 +604,7 @@
       "id": "SYS-064",
       "name": "rmdir",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "rmdir: filesystem system utility."
@@ -613,7 +613,7 @@
       "id": "SYS-065",
       "name": "cp",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "cp: filesystem system utility."
@@ -622,7 +622,7 @@
       "id": "SYS-066",
       "name": "mv",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "mv: filesystem system utility."
@@ -631,7 +631,7 @@
       "id": "SYS-067",
       "name": "install",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "install: filesystem system utility."
@@ -642,7 +642,7 @@
       "category": "filesystem",
       "capability": "fs.write",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "rm: filesystem system utility."
     },
     {
@@ -651,14 +651,14 @@
       "category": "filesystem",
       "capability": "fs.write",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "shred: filesystem system utility."
     },
     {
       "id": "SYS-070",
       "name": "ln",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "ln: filesystem system utility."
@@ -667,7 +667,7 @@
       "id": "SYS-071",
       "name": "link",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "link: filesystem system utility."
@@ -678,7 +678,7 @@
       "category": "filesystem",
       "capability": "fs.write",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "unlink: filesystem system utility."
     },
     {
@@ -777,7 +777,7 @@
       "category": "filesystem",
       "capability": "fs.write",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "setfacl: filesystem system utility."
     },
     {
@@ -786,7 +786,7 @@
       "category": "filesystem",
       "capability": "fs.write",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "chmod: filesystem system utility."
     },
     {
@@ -804,7 +804,7 @@
       "category": "filesystem",
       "capability": "fs.write",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "chgrp: filesystem system utility."
     },
     {
@@ -820,7 +820,7 @@
       "id": "SYS-088",
       "name": "mktemp",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "mktemp: filesystem system utility."
@@ -829,7 +829,7 @@
       "id": "SYS-089",
       "name": "tempfile",
       "category": "filesystem",
-      "capability": "fs.read",
+      "capability": "fs.write",
       "mode": "brokered",
       "privileged": false,
       "summary": "tempfile: filesystem system utility."
@@ -910,9 +910,9 @@
       "id": "SYS-098",
       "name": "passwd",
       "category": "identity",
-      "capability": "identity.admin",
+      "capability": "identity.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "passwd: identity system utility."
     },
     {
@@ -1099,9 +1099,9 @@
       "id": "SYS-119",
       "name": "pkill",
       "category": "process",
-      "capability": "process.control",
+      "capability": "process.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "pkill: process system utility."
     },
     {
@@ -1117,18 +1117,18 @@
       "id": "SYS-121",
       "name": "kill",
       "category": "process",
-      "capability": "process.control",
+      "capability": "process.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "kill: process system utility."
     },
     {
       "id": "SYS-122",
       "name": "killall",
       "category": "process",
-      "capability": "process.control",
+      "capability": "process.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "killall: process system utility."
     },
     {
@@ -1450,9 +1450,9 @@
       "id": "SYS-158",
       "name": "oomscore",
       "category": "memory",
-      "capability": "memory.tune",
+      "capability": "memory.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "oomscore: memory system utility."
     },
     {
@@ -1936,18 +1936,18 @@
       "id": "SYS-212",
       "name": "hdparm",
       "category": "storage",
-      "capability": "storage.inspect",
+      "capability": "storage.admin",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "hdparm: storage system utility."
     },
     {
       "id": "SYS-213",
       "name": "smartctl",
       "category": "storage",
-      "capability": "storage.inspect",
+      "capability": "storage.admin",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "smartctl: storage system utility."
     },
     {
@@ -1999,9 +1999,9 @@
       "id": "SYS-219",
       "name": "arp",
       "category": "network",
-      "capability": "network.inspect",
+      "capability": "network.configure",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "arp: network system utility."
     },
     {
@@ -2377,9 +2377,9 @@
       "id": "SYS-261",
       "name": "perf",
       "category": "diagnostics",
-      "capability": "diagnostics.attach",
+      "capability": "diagnostics.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "perf: diagnostics system utility."
     },
     {
@@ -2458,18 +2458,18 @@
       "id": "SYS-270",
       "name": "gdb",
       "category": "diagnostics",
-      "capability": "diagnostics.attach",
+      "capability": "diagnostics.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "gdb: diagnostics system utility."
     },
     {
       "id": "SYS-271",
       "name": "lldb",
       "category": "diagnostics",
-      "capability": "diagnostics.attach",
+      "capability": "diagnostics.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "lldb: diagnostics system utility."
     },
     {
@@ -2692,9 +2692,9 @@
       "id": "SYS-296",
       "name": "pkg-verify",
       "category": "packages",
-      "capability": "packages.manage",
+      "capability": "packages.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "pkg-verify: packages system utility."
     },
     {
@@ -2872,9 +2872,9 @@
       "id": "SYS-316",
       "name": "start-stop-daemon",
       "category": "services",
-      "capability": "services.manage",
+      "capability": "services.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "start-stop-daemon: services system utility."
     },
     {
@@ -3727,9 +3727,9 @@
       "id": "SYS-411",
       "name": "vlock",
       "category": "sessions",
-      "capability": "session.manage",
+      "capability": "session.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "vlock: sessions system utility."
     },
     {
@@ -4051,9 +4051,9 @@
       "id": "SYS-447",
       "name": "dumpkeys",
       "category": "locale",
-      "capability": "locale.manage",
+      "capability": "locale.read",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "dumpkeys: locale system utility."
     },
     {
@@ -4294,9 +4294,9 @@
       "id": "SYS-474",
       "name": "podman",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "podman: containers system utility."
     },
     {
@@ -4312,27 +4312,27 @@
       "id": "SYS-476",
       "name": "nerdctl",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "nerdctl: containers system utility."
     },
     {
       "id": "SYS-477",
       "name": "crictl",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "crictl: containers system utility."
     },
     {
       "id": "SYS-478",
       "name": "ctr",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "ctr: containers system utility."
     },
     {
@@ -4348,54 +4348,54 @@
       "id": "SYS-480",
       "name": "runsc",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "runsc: containers system utility."
     },
     {
       "id": "SYS-481",
       "name": "buildah",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "buildah: containers system utility."
     },
     {
       "id": "SYS-482",
       "name": "skopeo",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "skopeo: containers system utility."
     },
     {
       "id": "SYS-483",
       "name": "umoci",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "umoci: containers system utility."
     },
     {
       "id": "SYS-484",
       "name": "nsenter",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "nsenter: containers system utility."
     },
     {
       "id": "SYS-485",
       "name": "unshare",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "unshare: containers system utility."
     },
     {
@@ -4411,9 +4411,9 @@
       "id": "SYS-487",
       "name": "cgroup-run",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "cgroup-run: containers system utility."
     },
     {
@@ -4447,54 +4447,54 @@
       "id": "SYS-491",
       "name": "netns",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "netns: containers system utility."
     },
     {
       "id": "SYS-492",
       "name": "userns",
       "category": "containers",
-      "capability": "container.admin",
+      "capability": "container.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "userns: containers system utility."
     },
     {
       "id": "SYS-493",
       "name": "vmctl",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "vmctl: virtualization system utility."
     },
     {
       "id": "SYS-494",
       "name": "qemu-system",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "qemu-system: virtualization system utility."
     },
     {
       "id": "SYS-495",
       "name": "qemu-img",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "qemu-img: virtualization system utility."
     },
     {
       "id": "SYS-496",
       "name": "qemu-nbd",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "qemu-nbd: virtualization system utility."
     },
     {
@@ -4510,27 +4510,27 @@
       "id": "SYS-498",
       "name": "virsh",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "virsh: virtualization system utility."
     },
     {
       "id": "SYS-499",
       "name": "virt-clone",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "virt-clone: virtualization system utility."
     },
     {
       "id": "SYS-500",
       "name": "virt-edit",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "virt-edit: virtualization system utility."
     },
     {
@@ -4573,9 +4573,9 @@
       "id": "SYS-505",
       "name": "vboxmanage",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "vboxmanage: virtualization system utility."
     },
     {
@@ -4600,9 +4600,9 @@
       "id": "SYS-508",
       "name": "virtioctl",
       "category": "virtualization",
-      "capability": "vm.admin",
+      "capability": "vm.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "virtioctl: virtualization system utility."
     },
     {
@@ -4618,9 +4618,9 @@
       "id": "SYS-510",
       "name": "logrotate",
       "category": "telemetry",
-      "capability": "telemetry.read",
+      "capability": "telemetry.manage",
       "mode": "brokered",
-      "privileged": false,
+      "privileged": true,
       "summary": "logrotate: telemetry system utility."
     },
     {
@@ -4906,27 +4906,27 @@
       "id": "SYS-542",
       "name": "init",
       "category": "boot",
-      "capability": "boot.admin",
+      "capability": "boot.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "init: boot system utility."
     },
     {
       "id": "SYS-543",
       "name": "initctl",
       "category": "boot",
-      "capability": "boot.admin",
+      "capability": "boot.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "initctl: boot system utility."
     },
     {
       "id": "SYS-544",
       "name": "bootctl",
       "category": "boot",
-      "capability": "boot.admin",
+      "capability": "boot.inspect",
       "mode": "brokered",
-      "privileged": true,
+      "privileged": false,
       "summary": "bootctl: boot system utility."
     },
     {
