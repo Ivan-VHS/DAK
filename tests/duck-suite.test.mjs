@@ -17,7 +17,7 @@ test("the complete concept catalogue is consolidated into Duck Suite modules", a
     "files", "terminal", "git", "projects", "documents", "trash",
     "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
     "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2",
-    "seu-beu", "love-il", "red-sparrow", "reaper-workbench",
+    "seu-beu", "love-il", "red-sparrow", "potreby", "reaper-workbench",
     "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
   ]) {
     assert.ok(CONCEPT_APP_IDS.has(id), "missing suite module: " + id);
@@ -84,6 +84,10 @@ test("all legacy launchers and service workers resolve to one offline-capable su
   assert.match(app, /__openSuiteSection/u);
   assert.match(html, /data-app="duck-suite"/u);
   assert.match(html, /duck-suite-launch-tile/u);
+  const conceptApps = await read("mora/concept-apps.js");
+  assert.match(conceptApps, /Potreby — Neo Arcade visual showcase/u);
+  assert.match(conceptApps, /\.\.\/apps\/potreby\/preview\/index\.html/u);
+  assert.equal(registry.built_in_apps.find((entry) => entry.id === "potreby").panel, "mora/app.js#duck-suite");
   assert.doesNotMatch(html, /id="extension-app-grid"/u);
   assert.match(css, /\.duck-suite-sidebar/u);
   assert.match(css, /\.duck-suite-nav-item/u);
