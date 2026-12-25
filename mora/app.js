@@ -1,6 +1,6 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
-import { CONCEPT_APP_IDS, mountConceptSuite } from "./concept-apps.js";
+import { CONCEPT_APP_IDS, LEGACY_SUITE_MODULE_IDS, mountConceptSuite } from "./concept-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -37,7 +37,7 @@ const appDefinitions = {
   "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
   gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
   exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
-  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
+  "mora-ai": { name: "Duck AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
@@ -83,7 +83,9 @@ const SUITE_APP_ALIASES = Object.freeze({
   "po-2": "po",
   "love-il": "love-il",
   "seu-beu": "seu-beu",
-  "red-sparrow": "red-sparrow"
+  "red-sparrow": "red-sparrow",
+  "setupup": "workspace",
+  "sestem": "mora-ai"
 });
 
 const windowLayer = document.getElementById("window-layer");
@@ -875,7 +877,7 @@ function openApp(requestedAppId) {
   let appId = requestedAppId;
   let initialModule = null;
 
-  if (CONCEPT_APP_IDS.has(requestedAppId)) {
+  if (CONCEPT_APP_IDS.has(requestedAppId) || LEGACY_SUITE_MODULE_IDS.has(requestedAppId)) {
     appId = "duck-suite";
     initialModule = requestedAppId;
   } else if (Object.prototype.hasOwnProperty.call(SUITE_APP_ALIASES, requestedAppId)) {
@@ -912,7 +914,10 @@ function openApp(requestedAppId) {
     const disposeSuite = mountConceptSuite(windowBody, {
       initialModule,
       openApp,
-      notify: showToast
+      notify: showToast,
+      renderLegacyPanel: (moduleId, target) => {
+        target.innerHTML = panelMarkup(moduleId);
+      }
     });
     if (typeof disposeSuite === "function") {
       appWindow.__disposeConceptPanel = disposeSuite;
