@@ -875,41 +875,47 @@ class LinuxInstaller:
             with tempfile.TemporaryDirectory(prefix="duck-install-root-") as temp:
                 root = Path(temp) / "root"
                 root.mkdir()
-                root_uuid = self._copy_live_system(plan, created_partition, root)
-                boot_state = self._install_firmware(plan, root, created_partition, backup)
-                state.update({"status": "bootloader-staged", "boot_state": boot_state})
-                (backup / "transaction-state.json").write_text(
-                    json.dumps(state, indent=2) + "\n", encoding="utf-8"
-                )
-                if os.environ.get("DUCK_INSTALLER_QEMU_TEST") == "1":
-                    marker = root / "etc" / "duck-qemu-installed"
-                    marker.parent.mkdir(parents=True, exist_ok=True)
-                    marker.write_text("installed" + chr(10), encoding="utf-8")
-                    service_source = Path("/usr/lib/duck-installer/duck-qemu-firstboot.service")
-                    if not service_source.is_file():
-                        raise InstallerError("QEMU test first-boot service is missing from the Live image")
-                    target_service = root / "etc" / "systemd" / "system" / "duck-qemu-firstboot.service"
-                    target_service.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(service_source, target_service)
-                    wants = target_service.parent / "multi-user.target.wants"
-                    wants.mkdir(exist_ok=True)
-                    link = wants / target_service.name
-                    if link.exists() or link.is_symlink():
-                        link.unlink()
-                    link.symlink_to("../" + target_service.name)
-                    self._write_grub_config(
-                        plan, root, root_uuid, plan.get("target_esp_uuid") or None,
-                        test_console=True
+                root_mounted = False
+                try:
+                    root_uuid = self._copy_live_system(plan, created_partition, root)
+                    root_mounted = True
+                    boot_state = self._install_firmware(plan, root, created_partition, backup)
+                    state.update({"status": "bootloader-staged", "boot_state": boot_state})
+                    (backup / "transaction-state.json").write_text(
+                        json.dumps(state, indent=2) + "\n", encoding="utf-8"
                     )
-                if os.environ.get("DUCK_INSTALLER_TEST_FAILPOINT") == "after-firmware":
-                    raise InstallerError("test failpoint after firmware deployment")
-                (root / "etc").mkdir(exist_ok=True)
-                fstab = root / "etc" / "fstab"
-                current = fstab.read_text(encoding="utf-8") if fstab.exists() else ""
-                root_line = f"UUID={root_uuid} / ext4 errors=remount-ro 0 1"
-                if root_line not in current:
-                    fstab.write_text(current.rstrip() + "\n" + root_line + "\n", encoding="utf-8")
-                self._verify_existing_partitions(plan, int(plan["partition_number"]))
+                    if os.environ.get("DUCK_INSTALLER_QEMU_TEST") == "1":
+                        marker = root / "etc" / "duck-qemu-installed"
+                        marker.parent.mkdir(parents=True, exist_ok=True)
+                        marker.write_text("installed" + chr(10), encoding="utf-8")
+                        service_source = Path("/usr/lib/duck-installer/duck-qemu-firstboot.service")
+                        if not service_source.is_file():
+                            raise InstallerError("QEMU test first-boot service is missing from the Live image")
+                        target_service = root / "etc" / "systemd" / "system" / "duck-qemu-firstboot.service"
+                        target_service.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(service_source, target_service)
+                        wants = target_service.parent / "multi-user.target.wants"
+                        wants.mkdir(exist_ok=True)
+                        link = wants / target_service.name
+                        if link.exists() or link.is_symlink():
+                            link.unlink()
+                        link.symlink_to("../" + target_service.name)
+                        self._write_grub_config(
+                            plan, root, root_uuid, plan.get("target_esp_uuid") or None,
+                            test_console=True
+                        )
+                    if os.environ.get("DUCK_INSTALLER_TEST_FAILPOINT") == "after-firmware":
+                        raise InstallerError("test failpoint after firmware deployment")
+                    (root / "etc").mkdir(exist_ok=True)
+                    fstab = root / "etc" / "fstab"
+                    current = fstab.read_text(encoding="utf-8") if fstab.exists() else ""
+                    root_line = f"UUID={root_uuid} / ext4 errors=remount-ro 0 1"
+                    if root_line not in current:
+                        fstab.write_text(current.rstrip() + "\n" + root_line + "\n", encoding="utf-8")
+                    self._verify_existing_partitions(plan, int(plan["partition_number"]))
+                finally:
+                    if root_mounted:
+                        self.runner.run(["umount", str(root)], check=False)
             state["status"] = "installed"
             (backup / "transaction-state.json").write_text(
                 json.dumps(state, indent=2) + "\n", encoding="utf-8"
