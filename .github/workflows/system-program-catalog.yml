@@ -31,6 +31,11 @@ on:
       - "docs/DUCK_SYSTEM_PROGRAMS_563.md"
       - ".github/workflows/system-program-catalog.yml"
       - "projects/reaper/**"
+      - "dak/system_programs/**"
+      - "distribution/system-programs-policy.v1.json"
+      - "tests/test_system_program_broker.py"
+      - "packaging/live-build/**"
+      - "tools/build-live-image.sh"
   workflow_dispatch:
 
 permissions:
