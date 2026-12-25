@@ -35,6 +35,9 @@ static void print_device(const DakHwDeviceInfo *device)
         printf("  PCI=%04" PRIx32 ":%02" PRIx32 ":%02" PRIx32 ".%" PRIx32,
                device->pci_domain, device->pci_bus,
                device->pci_device, device->pci_function);
+    } else if ((device->flags & DAK_HW_DEVICE_PCI_LOCATION_PARTIAL) != 0U) {
+        printf("  PCI=domain-unknown:%02" PRIx32 ":%02" PRIx32 ".%" PRIx32,
+               device->pci_bus, device->pci_device, device->pci_function);
     } else {
         printf("  PCI=not-reported");
     }
