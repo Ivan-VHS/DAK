@@ -116,6 +116,7 @@ void duckos_free_pages(void *address, uint64_t count) {
         virtual_address < memory_hhdm_offset) return;
     physical = virtual_address - memory_hhdm_offset;
     if ((physical & (DUCKOS_PAGE_SIZE - 1u)) != 0u ||
+        physical < DUCKOS_LOW_RESERVED_BYTES ||
         physical >= DUCKOS_MAX_PHYSICAL_ADDRESS ||
         count > (DUCKOS_MAX_PHYSICAL_ADDRESS - physical) / DUCKOS_PAGE_SIZE) return;
     first = physical / DUCKOS_PAGE_SIZE;
