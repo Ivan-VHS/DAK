@@ -548,7 +548,10 @@ class LinuxInstaller:
         if mbr.stat().st_size != 1024 * 1024:
             raise InstallerError("boot-area backup is incomplete")
 
-        esp_path_for_backup = plan.get("target_esp_path") or self._find_esp_path(plan)
+        esp_path_for_backup = (
+            plan.get("target_esp_path") or self._find_esp_path(plan)
+            if plan["firmware"] == "uefi" else ""
+        )
         esp_backup = backup / "efi-system-partition.tar"
         efi_state = backup / "efibootmgr-before.txt"
         bios_boot_backup = backup / "bios-boot-partition.bin"
@@ -886,6 +889,15 @@ class LinuxInstaller:
         except Exception as error:
             if write_started:
                 recovered = self.rollback(plan, backup, created_partition, boot_state)
+                if recovered and backup.is_dir():
+                    state_path = backup / "transaction-state.json"
+                    if state_path.exists():
+                        try:
+                            state = json.loads(state_path.read_text(encoding="utf-8"))
+                            state.update({"status": "rolled-back", "boot_state": boot_state})
+                            state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+                        except (OSError, ValueError):
+                            recovered = False
                 if not recovered:
                     raise InstallerError(
                         f"installation failed ({error}); automatic recovery could not be verified; "
@@ -981,20 +993,23 @@ class LinuxInstaller:
                         if hashlib.sha256(target.read(bios_partition.size)).hexdigest() != _sha256(bios_backup):
                             ok = False
 
-        if created_partition:
-            disk = self._disk(plan["disk_id"])
-            part = next((p for p in disk.partitions if p.path == created_partition), None)
-            if part:
-                self.runner.run(["sgdisk", f"--delete={part.number}", plan["disk_path"]],
-                                check=False)
-                self.runner.run(["sgdisk", "--verify", plan["disk_path"]], check=False)
-                self.runner.run(["partprobe", plan["disk_path"]], check=False)
-                self.runner.run(["udevadm", "settle"], check=False)
-                refreshed = self._disk(plan["disk_id"])
-                if any(p.partuuid == part.partuuid or
-                       (p.start == plan["start_lba"] and p.end == plan["end_lba"])
-                       for p in refreshed.partitions):
-                    ok = False
+        disk = self._disk(plan["disk_id"])
+        created = next((
+            part for part in disk.partitions
+            if (created_partition and part.path == created_partition) or
+               (part.start == int(plan["start_lba"]) and part.end == int(plan["end_lba"]))
+        ), None)
+        if created is not None:
+            self.runner.run(["sgdisk", f"--delete={created.number}", plan["disk_path"]],
+                            check=False)
+            self.runner.run(["sgdisk", "--verify", plan["disk_path"]], check=False)
+            self.runner.run(["partprobe", plan["disk_path"]], check=False)
+            self.runner.run(["udevadm", "settle"], check=False)
+            refreshed = self._disk(plan["disk_id"])
+            if any(p.partuuid == created.partuuid or
+                   (p.start == plan["start_lba"] and p.end == plan["end_lba"])
+                   for p in refreshed.partitions):
+                ok = False
         return ok
 
     def recover(self, backup_dir: str) -> dict[str, Any]:
