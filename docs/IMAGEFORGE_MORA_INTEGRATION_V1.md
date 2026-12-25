@@ -13,11 +13,25 @@ Duck's user-local stores are configured by the service manifest:
 
 The host service runner must expand the user-home path and grant access only to these stores and to user-selected source images.
 
-The initial provider is a host-side Reaper process. Start it with:
+The initial provider is a host-side Reaper process. Install the inference extras, run the hardware preflight, and populate the same model store used by the service manifest:
 
 ~~~sh
-reaper-imageforge serve --host 127.0.0.1 --port 8765
+cd /path/to/Reaper
+python -m pip install -e '.[imageforge]'
+reaper-imageforge doctor
+reaper-imageforge --models-dir "$HOME/.local/share/duck/models/image" install --preset full
+reaper-imageforge --models-dir "$HOME/.local/share/duck/models/image" models
 ~~~
+
+The full preset installs SDXL Base 1.0 and Animagine XL 4.0 as local FP16 Diffusers/Safetensors models. On CUDA/ROCm the practical minimum is 8 GiB dedicated VRAM plus 24 GiB RAM; on Apple MPS, 32 GiB unified memory is recommended. Keep at least 18 GiB free in the model store. For a CUDA card with less than 12 GiB VRAM, launch with the global --low-vram flag to enable CPU offload. These values are conservative recommendations, not guarantees. The Reaper installer stops before downloading if the workstation fails the accelerator/RAM/disk preflight.
+
+Then start the user service:
+
+~~~sh
+reaper-imageforge --models-dir "$HOME/.local/share/duck/models/image" --output-dir "$HOME/.local/share/duck/images" serve --host 127.0.0.1 --port 8765
+~~~
+
+On a lower-memory CUDA workstation, add --low-vram before the serve subcommand.
 
 The service is intentionally bound to loopback. The DAK service manifest at services/imageforge/manifest.v1.json records the expected command, endpoints and capabilities. Its current maturity is host-adapter-contract; it must not be presented as a freestanding kernel feature until Duck's user-service host can launch and supervise it.
 
