@@ -20,7 +20,7 @@ endif()
 
 set(_dak_hardware_backend_count 0)
 
-if(DAK_ENABLE_VULKAN AND NOT WIN32)
+if(DAK_ENABLE_VULKAN)
     find_package(Vulkan QUIET)
     find_program(DAK_GLSLC_EXECUTABLE NAMES glslc)
     if(Vulkan_FOUND AND DAK_GLSLC_EXECUTABLE)
