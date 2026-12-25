@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     linear-gradient(132deg,transparent 0 80%,rgba(255,212,0,.16) 80.2% 82%,transparent 82.3%);
 }
 .status{
-  position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:relative;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;
   min-height:48px;padding:calc(env(safe-area-inset-top) + 10px) 22px 8px;
   color:#fff;font:700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;
   letter-spacing:.03em;
