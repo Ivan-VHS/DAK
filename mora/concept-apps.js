@@ -5,17 +5,20 @@ const OPENABLE_APPS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
   "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2", "seu-beu",
-  "love-il", "red-sparrow", "potreby", "mora-ai", "security", "updates", "workspace",
-  "abriganza", "provenance", "desktop", "reaper-workbench",
-  "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
+  "love-il", "red-sparrow", "potreby", "mora-workspaces",
+  "mora-monitor", "vhs-visual-studio", "dak-cloud",
+  "mora-ai", "security", "updates", "workspace", "abriganza", "provenance",
+  "desktop", "dak-store", "reaper-terminal", "expedition", "mora-control-center", "settings",
+  "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
 ]);
 
 export const CONCEPT_APP_IDS = new Set([
   "files", "terminal", "git", "projects", "documents", "trash",
   "disk", "downloads", "duckbridge", "kaskad-studio",
   "kavun", "kabon", "gloverty", "illidia", "unify", "po", "poi", "poi-2",
-  "seu-beu", "love-il", "red-sparrow", "potreby", "reaper-workbench", "pytyliki-workbench",
-  "oplague-workbench", "ventusample-workbench"
+  "seu-beu", "love-il", "red-sparrow", "potreby", "mora-workspaces",
+  "mora-monitor", "vhs-visual-studio", "dak-cloud",
+  "reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
 ]);
 
 export const LEGACY_SUITE_MODULE_IDS = new Set([
@@ -242,7 +245,7 @@ function renderTrash(target) {
 function createSnapshot() {
   const keys = [
     "projects", "documents", "trash", "kabon", "gloverty", "illidia", "unify",
-    "po", "poi", "poi-2", "love-il", "seu-beu", "red-sparrow"
+    "po", "poi", "poi-2", "love-il", "seu-beu", "red-sparrow", "mora-workspaces"
   ];
   const data = {};
   for (const id of keys) data[id] = readState(id, id === "documents" ? null : []);
@@ -352,6 +355,29 @@ export function mountConceptAppPanel(appId, target, options = {}) {
       '<div class="duck-concept-command"><code>cmake --build build/studio --parallel</code><button type="button" data-copy-text="cmake --build build/studio --parallel">Копировать</button></div>' +
       '<div class="duck-concept-command"><code>ctest --test-dir build/studio --output-on-failure</code><button type="button" data-copy-text="ctest --test-dir build/studio --output-on-failure">Копировать</button></div>' +
       notice("Не выдаём браузерный макет за нативную среду и не меняем статусы математических утверждений.", "neutral");
+  } else if (appId === "mora-workspaces") {
+    target.innerHTML = heading("MORA / WORKSPACE PROFILES", "Рабочие пространства",
+      "Именованные профили для контекста работы. Переключение меняет локальный активный профиль Mora, но не изолирует процессы и файлы ОС.") +
+      '<div class="duck-concept-panel"><span class="duck-concept-status-label">АКТИВНОЕ ПРОСТРАНСТВО</span><strong data-workspace-current>Основное</strong><p>Список хранится в текущем профиле браузера.</p></div>' +
+      '<form data-workspace-form class="duck-concept-form"><label>Название профиля<input name="name" maxlength="48" required placeholder="Например, Разработка"></label><button type="submit">Создать пространство</button></form><div data-workspace-list class="duck-concept-list"></div>' +
+      notice("Профили не создают отдельные системные учётные записи и не дают доступа к процессам или папкам ОС.", "warning");
+    renderWorkspaces(target);
+  } else if (appId === "mora-monitor") {
+    target.innerHTML = heading("MORA MONITOR / BROWSER TELEMETRY", "Mora Monitor",
+      "Только показатели, которые текущий браузер реально предоставляет странице. Не выдаём приблизительную оценку за датчики CPU, GPU, температуру или физическую память.") +
+      '<div class="duck-concept-toolbar"><button type="button" data-action="refresh-host">Обновить показатели</button></div><div data-host-metrics class="duck-concept-metrics"></div><p data-host-metrics-status class="duck-concept-status">Доступность отдельных полей зависит от браузера и политики приватности.</p>' +
+      notice("Нет доступа к температуре CPU/GPU, SMART дисков, PCI, драйверам и системным счётчикам.", "warning");
+    renderHostMetrics(target);
+  } else if (appId === "vhs-visual-studio") {
+    target.innerHTML = heading("VHS VISUAL STUDIO / LOCAL MEDIA BOARD", "VHS Visual Studio",
+      "Локальная доска изображений и беззвучного предпросмотра видео. Аудиопроигрыватель и звуковые модули остаются в VentuSample.") +
+      '<div class="duck-concept-toolbar"><label class="duck-concept-button">Добавить изображения и видео<input data-vhs-files type="file" accept="image/*,video/*" multiple hidden></label><span class="duck-concept-status">Видео открывается только в muted preview.</span></div><div data-vhs-grid class="duck-concept-gallery"></div>' +
+      notice("Оригиналы не загружаются в сеть; предпросмотр работает только пока окно открыто. Видео принудительно muted.", "neutral");
+  } else if (appId === "dak-cloud") {
+    target.innerHTML = heading("DUCK CLOUD / LOCAL BACKUP", "Duck Cloud",
+      "Резервный JSON-снимок данных Duck Suite. Это экспорт/импорт профиля браузера, а не удалённая синхронизация или облачный сервер.") +
+      '<div class="duck-concept-panel"><strong>Резервная копия профиля</strong><p>В снимок входят проекты, заметки, локальный журнал расходов, библиотека игр, устройства, маршруты, творческие записи и рабочие профили.</p><div class="duck-concept-toolbar"><button type="button" data-action="export-cloud">Экспортировать снимок</button><label class="duck-concept-button">Импортировать JSON<input data-cloud-import type="file" accept="application/json,.json" hidden></label></div><p data-cloud-status class="duck-concept-status" role="status">Импорт сначала проверяет схему и размер файла. При ошибке текущие данные сохраняются.</p></div>' +
+      notice("Нет удалённого аккаунта и автоматической синхронизации. Файл резервной копии хранится там, куда его сохранит пользователь.", "warning");
   } else if (appId === "potreby") {
     target.innerHTML = heading("POTREBY / FIGHTING GAME", "Potreby",
       "Отдельный игровой раздел Duck: тактический бой, оригинальные арены и музыкальные темы внутри игры. Здесь показан встроенный visual showcase, а не симуляция матча.") +
@@ -1011,7 +1037,8 @@ const SUITE_GROUPS = [
     title: "РАБОЧЕЕ ПРОСТРАНСТВО",
     items: [
       ["files", "Файлы", "▤"], ["projects", "Проекты", "▣"],
-      ["documents", "Документы", "▤"], ["downloads", "Экспорт", "↓"],
+      ["mora-workspaces", "Пространства", "◫"], ["documents", "Документы", "▤"],
+      ["downloads", "Экспорт", "↓"], ["dak-cloud", "Duck Cloud", "☁"],
       ["trash", "Корзина", "⌫"]
     ]
   },
@@ -1021,7 +1048,7 @@ const SUITE_GROUPS = [
       ["terminal", "Терминал", ">_"], ["git", "Git", "⑂"],
       ["disk", "Хранилище", "▱"], ["duckbridge", "DuckBridge", "⇄"],
       ["abriganza", "Архивы", "▤"], ["provenance", "Proof", "⌁"],
-      ["kaskad-studio", "Kaskad Mat Studio", "∑"]
+      ["mora-monitor", "Mora Monitor", "⌁"], ["kaskad-studio", "Kaskad Mat Studio", "∑"]
     ]
   },
   {
@@ -1030,7 +1057,7 @@ const SUITE_GROUPS = [
       ["kavun", "Kavun", "◒"], ["kabon", "Ka-bon", "₴"],
       ["gloverty", "Gloverty", "ϟ"], ["illidia", "Illidia", "⌘"],
       ["unify", "Unify", "∞"], ["po", "Po · Маршруты", "⌖"],
-      ["potreby", "Potreby · Fighting", "⚔"]
+      ["potreby", "Potreby · Fighting", "⚔"], ["vhs-visual-studio", "VHS Visual Studio", "▨"]
     ]
   },
   {
