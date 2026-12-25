@@ -50,6 +50,7 @@ jobs:
           cmake --build build --parallel 2 --target \
             dak_game_engine_tests \
             dak_potreby_combat_tests \
+            dak_potreby_tactical_cells_tests \
             dak_potreby_round_director_tests \
             dak_potreby_hyr_ai_tests \
             dak_potreby_hyr_engine_tests \

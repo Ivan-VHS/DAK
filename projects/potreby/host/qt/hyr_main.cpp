@@ -2,6 +2,7 @@
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
 #include "potreby/replay.h"
+#include "potreby/tactical_cells.h"
 
 #include <QApplication>
 #include <QColor>
@@ -37,7 +38,7 @@
 
 namespace {
 
-enum class FrontendScreen { MainMenu, CharacterSelect, Settings, ReplayTheater, ReplayViewer, Match, PauseMenu, Results };
+enum class FrontendScreen { MainMenu, CharacterSelect, TacticalPlan, Settings, ReplayTheater, ReplayViewer, Match, PauseMenu, Results };
 
 constexpr uint32_t stage_width_px = 960U;
 constexpr uint32_t stage_height_px = 540U;
@@ -56,6 +57,7 @@ uint16_t button_mask(const QSet<int> &keys, uint8_t player)
         if (keys.contains(Qt::Key_G)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_HEAVY);
         if (keys.contains(Qt::Key_H)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_SPECIAL);
         if (keys.contains(Qt::Key_S)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_GUARD);
+        if (keys.contains(Qt::Key_W)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_JUMP);
     } else {
         if (keys.contains(Qt::Key_Left)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_LEFT);
         if (keys.contains(Qt::Key_Right)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_RIGHT);
@@ -63,6 +65,7 @@ uint16_t button_mask(const QSet<int> &keys, uint8_t player)
         if (keys.contains(Qt::Key_K)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_HEAVY);
         if (keys.contains(Qt::Key_L)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_SPECIAL);
         if (keys.contains(Qt::Key_Down)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_GUARD);
+        if (keys.contains(Qt::Key_Up)) mask = static_cast<uint16_t>(mask | POTREBY_BUTTON_JUMP);
     }
     return mask;
 }
@@ -141,6 +144,7 @@ protected:
         switch (screen_) {
         case FrontendScreen::MainMenu: paint_main_menu(painter); break;
         case FrontendScreen::CharacterSelect: paint_roster_select(painter); break;
+        case FrontendScreen::TacticalPlan: paint_tactical_plan(painter); break;
         case FrontendScreen::Settings: paint_settings(painter); break;
         case FrontendScreen::ReplayTheater: paint_replay_theater(painter); break;
         case FrontendScreen::ReplayViewer: paint_replay_viewer(painter); break;
@@ -157,8 +161,8 @@ protected:
         const int key = event->key();
         switch (screen_) {
         case FrontendScreen::MainMenu:
-            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 4) % 5;
-            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 5;
+            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 6) % 7;
+            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 7;
             else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) activate_main_menu_item();
             else if (key == Qt::Key_Escape) close();
             break;
@@ -176,6 +180,9 @@ protected:
                 selecting_ = true; screen_ = FrontendScreen::MainMenu;
                 selection_player_ = 0U; selection_locked_ = {{false, false}}; timer_.stop();
             }
+            break;
+        case FrontendScreen::TacticalPlan:
+            handle_tactical_plan_key(key);
             break;
         case FrontendScreen::Settings:
             if (key == Qt::Key_Escape || key == Qt::Key_Backspace) screen_ = settings_return_screen_;
@@ -234,7 +241,7 @@ protected:
             if (key == Qt::Key_S) save_current_replay();
             else if (key == Qt::Key_E) open_replay_theater(FrontendScreen::Results);
             else if (key == Qt::Key_Return || key == Qt::Key_Enter) continue_after_result();
-            else if (key == Qt::Key_Escape) { timer_.stop(); screen_ = FrontendScreen::MainMenu; }
+            else if (key == Qt::Key_Escape) { timer_.stop(); tactical_mode_ = false; tactical_director_ready_ = false; screen_ = FrontendScreen::MainMenu; }
             break;
         }
         update();
@@ -252,8 +259,8 @@ protected:
         const QPoint point = event->position().toPoint();
         if (screen_ == FrontendScreen::MainMenu) {
             const int top = height() / 2 - 42;
-            if (point.x() < width() * 5 / 12 && point.y() >= top && point.y() < top + 5 * 58) {
-                menu_index_ = qBound(0, (point.y() - top) / 58, 4);
+            if (point.x() < width() * 5 / 12 && point.y() >= top && point.y() < top + 7 * 58) {
+                menu_index_ = qBound(0, (point.y() - top) / 58, 6);
                 activate_main_menu_item();
             }
         } else if (screen_ == FrontendScreen::CharacterSelect) {
@@ -271,6 +278,17 @@ protected:
                     const int previous = selected_fighters_[selection_player_];
                     selected_fighters_[selection_player_] = index;
                     if (previous == index) confirm_selected_fighter();
+                }
+            }
+        } else if (screen_ == FrontendScreen::TacticalPlan) {
+            const int row_left = 36;
+            const int card_top = 250;
+            const int gap = 10;
+            const int card_width = (width() - 72 - 7 * gap) / 8;
+            if (point.y() >= card_top && point.y() <= card_top + 180 && point.x() >= row_left) {
+                const int index = (point.x() - row_left) / (card_width + gap);
+                if (index >= 0 && index < static_cast<int>(POTREBY_TACTICAL_CELL_COUNT)) {
+                    tactical_cell_index_ = index;
                 }
             }
         } else if (screen_ == FrontendScreen::ReplayTheater) {
@@ -410,8 +428,10 @@ private:
         switch (menu_index_) {
         case 0: begin_character_select(true); break;
         case 1: begin_character_select(false); break;
-        case 2: open_replay_theater(FrontendScreen::MainMenu); break;
-        case 3:
+        case 2: begin_character_select(true, true); break;
+        case 3: begin_character_select(false, true); break;
+        case 4: open_replay_theater(FrontendScreen::MainMenu); break;
+        case 5:
             settings_return_screen_ = FrontendScreen::MainMenu;
             settings_category_ = 0;
             settings_focus_ = 0;
@@ -422,10 +442,14 @@ private:
         update();
     }
 
-    void begin_character_select(bool cpu_opponent)
+    void begin_character_select(bool cpu_opponent, bool tactical_mode = false)
     {
+        const bool adjusted_tactical_timer = tactical_mode && round_duration_seconds_ < 40U;
+        if (adjusted_tactical_timer) round_duration_seconds_ = 60U;
         timer_.stop();
         cpu_opponent_ = cpu_opponent;
+        tactical_mode_ = tactical_mode;
+        tactical_director_ready_ = false;
         selecting_ = true;
         screen_ = FrontendScreen::CharacterSelect;
         selection_player_ = 0U;
@@ -433,9 +457,16 @@ private:
         selected_fighters_ = {{0, 1}};
         pressed_keys_.clear();
         paused_ = false;
-        show_notice(cpu_opponent_
-            ? QStringLiteral("QUICK DUEL / choose your fighter and the CPU opponent.")
-            : QStringLiteral("LOCAL VERSUS / choose one fighter for each player."));
+        show_notice(tactical_mode_
+            ? (cpu_opponent_
+                ? QStringLiteral("TACTICAL CELL COMBAT / choose your fighter; then fill eight action cells.")
+                : QStringLiteral("TACTICAL CELL COMBAT / choose both fighters; then both players fill eight cells."))
+            : (cpu_opponent_
+                ? QStringLiteral("QUICK DUEL / choose your fighter and the CPU opponent.")
+                : QStringLiteral("LOCAL VERSUS / choose one fighter for each player.")));
+        if (adjusted_tactical_timer) {
+            show_notice(QStringLiteral("Tactical Cell Combat needs at least 40 seconds; round timer adjusted to 60 seconds."));
+        }
     }
 
     void open_replay_theater(FrontendScreen return_screen)
@@ -473,6 +504,8 @@ private:
             timer_.stop();
             paused_ = false;
             selecting_ = true;
+            tactical_mode_ = false;
+            tactical_director_ready_ = false;
             screen_ = FrontendScreen::MainMenu;
             break;
         }
@@ -486,6 +519,19 @@ private:
                 show_notice(QStringLiteral("Could not advance round: %1")
                     .arg(QString::fromLatin1(potreby_status_name(status))));
                 return;
+            }
+            if (tactical_mode_) {
+                const PotrebyTacticalStatus tactical_status = potreby_tactical_director_init(
+                    &tactical_director_, &match_, tactical_plans_.data(),
+                    UINT64_C(0x544143544943414C) + match_.round_index + world_serial_);
+                if (tactical_status != POTREBY_TACTICAL_OK) {
+                    error_ = QString::fromLatin1(potreby_tactical_status_name(tactical_status));
+                    return;
+                }
+                tactical_director_ready_ = true;
+                for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
+                    input_sequences_[index] = match_.fighters[index].last_input_sequence + 1U;
+                }
             }
             if (replay_recording_) {
                 const PotrebyReplayStatus replay_status =
@@ -922,6 +968,8 @@ private:
         const QStringList menu_items{
             QStringLiteral("QUICK DUEL"),
             QStringLiteral("LOCAL VERSUS"),
+            QStringLiteral("TACTICAL VS CPU"),
+            QStringLiteral("TACTICAL LOCAL VERSUS"),
             QStringLiteral("REPLAY THEATER"),
             QStringLiteral("SETTINGS"),
             QStringLiteral("EXIT GAME")
@@ -1144,6 +1192,157 @@ private:
         painter.drawText(QRect(34, height() - 32, width() - 68, 18),
             Qt::AlignLeft | Qt::AlignVCenter,
             QStringLiteral("ESC  BACK TO MAIN MENU     ·     C  CPU / LOCAL OPPONENT"));
+    }
+
+    void paint_tactical_plan(QPainter &painter)
+    {
+        paint_background(painter, QStringLiteral("Tactical cell combat"));
+        const QRect panel(28, 56, width() - 56, height() - 94);
+        painter.fillRect(panel, QColor(QStringLiteral("#141411")));
+        painter.setPen(QPen(QColor(QStringLiteral("#3D3B2C")), 1.0));
+        painter.drawRect(panel);
+
+        QFont title = painter.font();
+        title.setPointSize(27);
+        title.setBold(true);
+        title.setLetterSpacing(QFont::AbsoluteSpacing, 0.8);
+        painter.setFont(title);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(52, 82, width() - 104, 46),
+            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("TACTICAL CELL PLAN"));
+
+        QFont subtitle = painter.font();
+        subtitle.setPointSize(10);
+        subtitle.setBold(false);
+        painter.setFont(subtitle);
+        painter.setPen(QColor(QStringLiteral("#B4B1A4")));
+        painter.drawText(QRect(54, 132, width() - 108, 28),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("PLAYER %1  /  SELECT EIGHT ACTION CELLS")
+                .arg(static_cast<int>(tactical_plan_player_) + 1));
+
+        const int left = 36;
+        const int top = 215;
+        const int gap = 10;
+        const int card_width = (width() - 72 - 7 * gap) / 8;
+        const int card_height = 186;
+        const PotrebyTacticalPlan &plan = tactical_plans_[tactical_plan_player_];
+        for (int index = 0; index < static_cast<int>(POTREBY_TACTICAL_CELL_COUNT); ++index) {
+            const QRect card(left + index * (card_width + gap), top, card_width, card_height);
+            const uint8_t action = plan.actions[static_cast<size_t>(index)];
+            const bool active = index == tactical_cell_index_;
+            QColor accent(QStringLiteral("#77766D"));
+            QString action_name = QStringLiteral("EMPTY");
+            QString action_hint = QStringLiteral("SELECT");
+            if (action == POTREBY_TACTICAL_HAND) {
+                accent = QColor(QStringLiteral("#C9B98A"));
+                action_name = QStringLiteral("HAND");
+                action_hint = QStringLiteral("SHORT RANGE");
+            } else if (action == POTREBY_TACTICAL_LEG) {
+                accent = QColor(QStringLiteral("#8FA8B2"));
+                action_name = QStringLiteral("LEG");
+                action_hint = QStringLiteral("LONG RANGE");
+            } else if (action == POTREBY_TACTICAL_DEFEND) {
+                accent = QColor(QStringLiteral("#8FA28A"));
+                action_name = QStringLiteral("DEFEND");
+                action_hint = QStringLiteral("GUARD / EVADE");
+            }
+            painter.fillRect(card, active ? QColor(QStringLiteral("#242319"))
+                                          : QColor(QStringLiteral("#1B1B17")));
+            painter.setPen(QPen(active ? QColor(QStringLiteral("#F2E52E"))
+                                       : QColor(QStringLiteral("#39392F")),
+                                active ? 2.0 : 1.0));
+            painter.drawRect(card);
+            painter.fillRect(QRect(card.x() + 1, card.y() + 1, card.width() - 2, 6),
+                active ? QColor(QStringLiteral("#F2E52E")) : accent);
+
+            QFont number = painter.font();
+            number.setPointSize(10);
+            number.setBold(true);
+            painter.setFont(number);
+            painter.setPen(QColor(QStringLiteral("#908E82")));
+            painter.drawText(QRect(card.x() + 10, card.y() + 20, card.width() - 20, 24),
+                Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("CELL %1").arg(index + 1));
+
+            QFont action_font = painter.font();
+            action_font.setPointSize(card_width < 115 ? 13 : 16);
+            action_font.setBold(true);
+            action_font.setLetterSpacing(QFont::AbsoluteSpacing, 0.4);
+            painter.setFont(action_font);
+            painter.setPen(action == UINT8_MAX ? QColor(QStringLiteral("#77766D")) : accent);
+            painter.drawText(QRect(card.x() + 5, card.y() + 66, card.width() - 10, 34),
+                Qt::AlignCenter, action_name);
+
+            QFont hint = painter.font();
+            hint.setPointSize(7);
+            hint.setBold(false);
+            hint.setLetterSpacing(QFont::AbsoluteSpacing, 0.7);
+            painter.setFont(hint);
+            painter.setPen(QColor(QStringLiteral("#9B998D")));
+            painter.drawText(QRect(card.x() + 4, card.y() + 105, card.width() - 8, 24),
+                Qt::AlignCenter, action_hint);
+            painter.drawText(QRect(card.x() + 4, card.y() + 146, card.width() - 8, 22),
+                Qt::AlignCenter, action == UINT8_MAX
+                    ? QStringLiteral("NOT SET") : QStringLiteral("5–15 SEC"));
+        }
+
+        const QRect guide(40, top + card_height + 26, width() - 80, 92);
+        painter.fillRect(guide, QColor(QStringLiteral("#1D1D18")));
+        painter.setPen(QPen(QColor(QStringLiteral("#39392F")), 1.0));
+        painter.drawRect(guide);
+        QFont controls = painter.font();
+        controls.setPointSize(9);
+        controls.setBold(true);
+        painter.setFont(controls);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        painter.drawText(QRect(guide.x() + 18, guide.y() + 12, guide.width() - 36, 24),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("1  HAND     2  LEG     3  DEFEND     ↑ / ↓  CYCLE ACTION"));
+        painter.setPen(QColor(QStringLiteral("#B4B1A4")));
+        painter.drawText(QRect(guide.x() + 18, guide.y() + 42, guide.width() - 36, 24),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            QStringLiteral("← / →  SELECT CELL     ·     ENTER  NEXT EMPTY / CONFIRM PLAN     ·     BACKSPACE  CLEAR     ·     ESC  BACK"));
+        painter.setPen(QColor(QStringLiteral("#77766D")));
+        painter.drawText(QRect(guide.x() + 18, guide.y() + 68, guide.width() - 36, 18),
+            Qt::AlignLeft | Qt::AlignVCenter,
+            tactical_player_ == 0U && !cpu_opponent_
+                ? QStringLiteral("PLAYER 1 CONFIRMS FIRST; PLAYER 2 BUILDS A SEPARATE PLAN NEXT.")
+                : QStringLiteral("THE CPU PLAN IS GENERATED FROM THE MATCH SEED."));
+    }
+
+    void paint_tactical_hud(QPainter &painter)
+    {
+        if (!tactical_mode_ || !tactical_director_ready_) return;
+        PotrebyTacticalLocation location{};
+        if (potreby_tactical_locate(
+            &tactical_director_.schedule, match_.round_frame, &location) != POTREBY_TACTICAL_OK) {
+            return;
+        }
+        const auto action_name_for = [](uint8_t action) {
+            return action == POTREBY_TACTICAL_HAND
+                ? QStringLiteral("HAND") : action == POTREBY_TACTICAL_LEG
+                    ? QStringLiteral("LEG") : QStringLiteral("DEFEND");
+        };
+        const QString player_one_action = action_name_for(tactical_plans_[0].actions[location.cell_index]);
+        const QString player_two_action = action_name_for(tactical_plans_[1].actions[location.cell_index]);
+        const QRect strip(24, 98, width() - 48, 26);
+        painter.fillRect(strip, QColor(9, 9, 7, 220));
+        painter.setPen(QPen(QColor(QStringLiteral("#676344")), 1.0));
+        painter.drawRect(strip);
+        painter.setPen(QColor(QStringLiteral("#F2E52E")));
+        QFont font = painter.font();
+        font.setPointSize(8);
+        font.setBold(true);
+        font.setLetterSpacing(QFont::AbsoluteSpacing, 1.0);
+        painter.setFont(font);
+        painter.drawText(strip.adjusted(10, 0, -10, 0),
+            Qt::AlignVCenter | Qt::AlignLeft,
+            QStringLiteral("TACTICAL  /  CELL %1 OF 8  /  P1 %2  ·  P2 %3  /  BEAT %4 OF 15  /  %5s LEFT")
+                .arg(static_cast<int>(location.cell_index) + 1)
+                .arg(player_one_action)
+                .arg(player_two_action)
+                .arg(static_cast<int>(location.beat_index) + 1)
+                .arg((static_cast<double>(location.cell_remaining_frames) / 60.0), 0, 'f', 1));
     }
 
     void paint_settings(QPainter &painter)
@@ -1433,14 +1632,17 @@ private:
         draw_health_bar(painter, 32.0, 24.0, 390.0, match_.fighters[0], false);
         draw_health_bar(painter, static_cast<qreal>(width()) - 422.0, 24.0,
                         390.0, match_.fighters[1], true);
+        paint_tactical_hud(painter);
 
         painter.setPen(QColor(QStringLiteral("#D9DEE7")));
         painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 44.0,
                                 static_cast<qreal>(width()) - 48.0, 24.0),
             Qt::AlignCenter,
-            cpu_opponent_
-                ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
-                : QStringLiteral("P1  A / D · F / G / H · S       P2  ← / → · J / K / L · ↓       C  CPU   ·   P  PAUSE"));
+            tactical_mode_
+                ? QStringLiteral("8 CELL PLAN  ·  15 BEATS PER CELL  ·  5–15 SEC WINDOWS  ·  P  PAUSE")
+                : (cpu_opponent_
+                    ? QStringLiteral("SPACE TAP  ATTACK   ·   HOLD  GUARD   ·   C  LOCAL 2P   ·   P  PAUSE")
+                    : QStringLiteral("P1  A / D · F / G / H · S · W JUMP       P2  ← / → · J / K / L · ↓ · ↑ JUMP       C  CPU   ·   P  PAUSE")));
 
         QFont hud = painter.font();
         hud.setPointSize(9);
@@ -1635,6 +1837,93 @@ private:
         }
         selection_locked_[1] = true;
         selecting_ = false;
+        if (tactical_mode_) begin_tactical_plan_setup();
+        else reset_match();
+    }
+
+    void begin_tactical_plan_setup()
+    {
+        for (PotrebyTacticalPlan &plan : tactical_plans_) {
+            for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
+                plan.actions[index] = UINT8_MAX;
+            }
+        }
+        tactical_plan_player_ = 0U;
+        tactical_cell_index_ = 0;
+        screen_ = FrontendScreen::TacticalPlan;
+        timer_.stop();
+        show_notice(QStringLiteral("Choose HAND / LEG / DEFEND for all eight cells. Enter confirms the plan."));
+    }
+
+    bool tactical_plan_complete(uint8_t player) const
+    {
+        if (player >= POTREBY_FIGHTER_COUNT) return false;
+        for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
+            if (tactical_plans_[player].actions[index] > POTREBY_TACTICAL_DEFEND) return false;
+        }
+        return true;
+    }
+
+    void handle_tactical_plan_key(int key)
+    {
+        if (key == Qt::Key_Escape) {
+            tactical_mode_ = false;
+            tactical_director_ready_ = false;
+            selecting_ = true;
+            selection_locked_ = {{false, false}};
+            selection_player_ = 0U;
+            screen_ = FrontendScreen::CharacterSelect;
+            return;
+        }
+        if (key == Qt::Key_Left || key == Qt::Key_A) {
+            tactical_cell_index_ = (tactical_cell_index_ + 7) % 8;
+            return;
+        }
+        if (key == Qt::Key_Right || key == Qt::Key_D) {
+            tactical_cell_index_ = (tactical_cell_index_ + 1) % 8;
+            return;
+        }
+        uint8_t &action = tactical_plans_[tactical_plan_player_].actions[
+            static_cast<size_t>(tactical_cell_index_)];
+        if (key == Qt::Key_1) action = static_cast<uint8_t>(POTREBY_TACTICAL_HAND);
+        else if (key == Qt::Key_2) action = static_cast<uint8_t>(POTREBY_TACTICAL_LEG);
+        else if (key == Qt::Key_3) action = static_cast<uint8_t>(POTREBY_TACTICAL_DEFEND);
+        else if (key == Qt::Key_Backspace || key == Qt::Key_Delete) action = UINT8_MAX;
+        else if (key == Qt::Key_Up || key == Qt::Key_Down) {
+            if (action > POTREBY_TACTICAL_DEFEND) action = static_cast<uint8_t>(POTREBY_TACTICAL_HAND);
+            else action = static_cast<uint8_t>((action + (key == Qt::Key_Down ? 1U : 2U)) % 3U);
+        } else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) {
+            if (action > POTREBY_TACTICAL_DEFEND) {
+                show_notice(QStringLiteral("This cell is empty. Choose 1 HAND, 2 LEG or 3 DEFEND."));
+                return;
+            }
+            if (!tactical_plan_complete(tactical_plan_player_)) {
+                for (int offset = 1; offset <= 8; ++offset) {
+                    const int next = (tactical_cell_index_ + offset) % 8;
+                    if (tactical_plans_[tactical_plan_player_].actions[static_cast<size_t>(next)] >
+                        POTREBY_TACTICAL_DEFEND) {
+                        tactical_cell_index_ = next;
+                        return;
+                    }
+                }
+            }
+            confirm_tactical_plan();
+        }
+    }
+
+    void confirm_tactical_plan()
+    {
+        if (potreby_tactical_plan_validate(&tactical_plans_[tactical_plan_player_]) !=
+            POTREBY_TACTICAL_OK) {
+            show_notice(QStringLiteral("Fill all eight cells before starting the round."));
+            return;
+        }
+        if (tactical_plan_player_ == 0U && !cpu_opponent_) {
+            tactical_plan_player_ = 1U;
+            tactical_cell_index_ = 0;
+            show_notice(QStringLiteral("PLAYER 1 PLAN LOCKED / PLAYER 2: fill your eight cells."));
+            return;
+        }
         reset_match();
     }
 
@@ -1709,6 +1998,30 @@ private:
         }
 
         for (uint32_t step = 0U; step < clock_report.clock.steps; ++step) {
+            if (tactical_mode_) {
+                if (!tactical_director_ready_) {
+                    error_ = QStringLiteral("Tactical director is not initialized.");
+                    timer_.stop();
+                    update();
+                    return;
+                }
+                const PotrebyTacticalStatus tactical_status =
+                    potreby_tactical_director_step(&tactical_director_, &match_);
+                if (tactical_status != POTREBY_TACTICAL_OK) {
+                    error_ = QString::fromLatin1(potreby_tactical_status_name(tactical_status));
+                    timer_.stop();
+                    update();
+                    return;
+                }
+                if (tactical_director_.last_step_submitted != 0U) {
+                    for (uint8_t index = 0U; index < POTREBY_FIGHTER_COUNT; ++index) {
+                        const uint64_t sequence = tactical_director_.last_input_sequence[index];
+                        input_sequences_[index] = sequence + 1U;
+                        record_replay_input(index, sequence,
+                            tactical_director_.last_input_buttons[index]);
+                    }
+                }
+            } else {
             uint16_t player_one_buttons = 0U;
             if (pressed_keys_.contains(Qt::Key_Space)) {
                 if (space_hold_ticks_ == 0U) {
@@ -1757,6 +2070,8 @@ private:
                 record_replay_input(1U, player_two_sequence, player_two_buttons);
             }
 
+            }
+
             const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
                 match_.fighters[0].state, match_.fighters[1].state
             };
@@ -1794,6 +2109,10 @@ private:
 
     void toggle_cpu_opponent()
     {
+        if (tactical_mode_) {
+            show_notice(QStringLiteral("The opponent type is locked for this tactical-cell match."));
+            return;
+        }
         cpu_opponent_ = !cpu_opponent_;
         input_sequences_[1] = match_.fighters[1].last_input_sequence + 1U;
         if (cpu_opponent_) {
@@ -1823,15 +2142,34 @@ private:
             update();
             return;
         }
+        const uint64_t match_seed = UINT64_C(0x5054524542594859) + world_serial_ + 1U;
+        tactical_director_ready_ = false;
         const PotrebyStatus match_status = potreby_match_init_seeded(
             &match_, player_one->id, player_two->id, static_cast<uint16_t>(stage_width_px),
-            round_duration_seconds_,
-            UINT64_C(0x5054524542594859) + world_serial_ + 1U);
+            round_duration_seconds_, match_seed);
         if (match_status != POTREBY_OK) {
             error_ = QString::fromLatin1(potreby_status_name(match_status));
             timer_.stop();
             update();
             return;
+        }
+        if (tactical_mode_) {
+            if (cpu_opponent_) {
+                uint64_t plan_state = match_seed ^ UINT64_C(0x435055504C414E31);
+                for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
+                    plan_state = plan_state * UINT64_C(6364136223846793005) + UINT64_C(1442695040888963407);
+                    tactical_plans_[1].actions[index] = static_cast<uint8_t>((plan_state >> 32U) % 3U);
+                }
+            }
+            const PotrebyTacticalStatus tactical_status = potreby_tactical_director_init(
+                &tactical_director_, &match_, tactical_plans_.data(), match_seed);
+            if (tactical_status != POTREBY_TACTICAL_OK) {
+                error_ = QString::fromLatin1(potreby_tactical_status_name(tactical_status));
+                timer_.stop();
+                update();
+                return;
+            }
+            tactical_director_ready_ = true;
         }
 
         const PotrebyHyrEngineStatus engine_status =
@@ -1869,6 +2207,8 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
+    PotrebyTacticalDirector tactical_director_{};
+    std::array<PotrebyTacticalPlan, POTREBY_FIGHTER_COUNT> tactical_plans_{};
     PotrebyReplay replay_{};
     PotrebyReplayPlayback replay_playback_{};
     std::vector<PotrebyReplayEvent> replay_event_storage_;
@@ -1879,6 +2219,8 @@ private:
     FrontendScreen settings_return_screen_ = FrontendScreen::MainMenu;
     FrontendScreen replay_return_screen_ = FrontendScreen::MainMenu;
     uint8_t selection_player_ = 0U;
+    uint8_t tactical_plan_player_ = 0U;
+    int tactical_cell_index_ = 0;
     int menu_index_ = 0;
     int pause_menu_index_ = 0;
     int settings_category_ = 0;
@@ -1898,6 +2240,8 @@ private:
     bool full_screen_ = false;
     bool high_contrast_ = false;
     bool replay_recording_ = false;
+    bool tactical_mode_ = false;
+    bool tactical_director_ready_ = false;
     bool replay_loaded_ = false;
     bool replay_playing_ = false;
     uint32_t space_hold_ticks_ = 0U;

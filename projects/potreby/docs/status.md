@@ -42,3 +42,14 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - Premultiplied translucent sprites sort far-to-near per authored layer and keep stable source order at equal depth. Texture-set changes cannot reorder transparent sprites.
 - Tests cover the composition path, buffer retry, resolved frame asset, hitstop and equal-depth transparent texture-set conflicts.
 - The packaged X11 renderer, GPU resource backend, full fighter art sheets, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
+
+## Tactical Cell Combat v2 — source increment
+
+- Added an eight-cell C17 tactical director and matching Reaper policy companion.
+- The director builds a deterministic 5–15 second schedule per cell, emits fifteen integer-timed beats per cell, resolves circular neighbour patterns and submits ordinary input masks through the existing Potreby input API.
+- Added deterministic jump input/vertical physics. Jump height is included in world hitbox/hurtbox geometry, render transform, snapshots, interpolation and state digest.
+- Extended replay input validation for the Jump bit and mapped W / Up to Jump in the desktop host.
+- Added C17 tactical-cell and jump/replay regression test sources.
+- Added Qt desktop menu entries for Tactical vs CPU and Tactical Local Versus, a keyboard/mouse eight-cell plan editor, seeded CPU plan generation, per-round tactical director integration, replay input capture and a live cell/beat HUD.
+- **Verification status:** code and tests are committed on a feature branch; the full DAK build, CTest, Reaper runtime tests and packaged renderer smoke tests have not yet been confirmed. Do not mark them passed before CI/runtime evidence exists.
+- Full design contract: docs/TACTICAL_CELL_COMBAT_V2_RU.md.
