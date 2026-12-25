@@ -452,6 +452,11 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Pytyliki/src/offline_tensor.c")
         add_test(NAME dak-pytyliki-offline-cpu-provider
             COMMAND dak_compute_pytyliki_provider_tests)
     endif()
+
+    install(TARGETS dak_pytyliki_offline_tensor dak_compute_pytyliki_cpu_provider
+        ARCHIVE DESTINATION lib)
+    install(FILES native/compute-fabric/include/dak_compute_pytyliki_provider.h
+        DESTINATION include/duckos/compute)
 endif()
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
