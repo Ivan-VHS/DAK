@@ -143,14 +143,20 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   r->value0=c->security_event_count;r->value1=128u;
   r->value2=c->security_event_count<128u?128u-c->security_event_count:0u;
   return DUCK_NATIVE_STATUS_OK;
+ case 246u:case 247u:case 251u:case 254u:
+  if(c->service_registry==NULL)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
+  r->value0=c->service_registry->count;
+  r->value1=duck_service_count_ready(c->service_registry);
+  r->value2=c->service_registry->revision;
+  return DUCK_NATIVE_STATUS_OK;
  case 75u:
   if(c->memory_total_bytes==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=c->memory_total_bytes;r->value1=c->memory_available_valid?c->memory_available_bytes:0u;r->value2=c->memory_available_valid;return DUCK_NATIVE_STATUS_OK;
  case 177u:
   if(c->device_enumeration_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=d->event_count;r->value1=d->next_event_sequence;return DUCK_NATIVE_STATUS_OK;
- case 178u:if(c->device_enumeration_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_USB,q,r);
- case 180u:if(c->device_enumeration_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_PCI,q,r);
+ case 178u:if(c->device_usb_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_USB,q,r);
+ case 180u:if(c->device_pci_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_PCI,q,r);
  case 182u:if(c->device_enumeration_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return bus_counts(d,q,r);
  case 183u:
   if(c->device_enumeration_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
@@ -159,7 +165,7 @@ static DuckNativeServiceStatus query_native(const DuckNativeServiceContext *c,co
   if(c->device_enumeration_complete==0u||d==NULL||d->count>DUCK_DEVICE_MAX)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   for(i=0u;i<d->count;++i)if(d->devices[i].state!=DUCK_DEVICE_REMOVED&&d->devices[i].driver_id[0]!='\\0')++bound;
   r->value0=d->count;r->value1=bound;return DUCK_NATIVE_STATUS_OK;
- case 190u:if(c->device_enumeration_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_ACPI,q,r);
+ case 190u:if(c->device_acpi_scan_complete==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;return copy_devices(d,DUCK_DEVICE_BUS_ACPI,q,r);
  case 202u:
   if(c->framebuffer_state_known==0u)return DUCK_NATIVE_STATUS_DATA_UNAVAILABLE;
   r->value0=c->framebuffer_present;r->value1=c->framebuffer_present?1u:0u;return DUCK_NATIVE_STATUS_OK;

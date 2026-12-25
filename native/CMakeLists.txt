@@ -92,3 +92,26 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME duckos-native-system-services-563 COMMAND duckos_system_services_tests)
 endif()
+
+add_library(duckos_service_registry STATIC
+    kernel/src/service_registry.c
+)
+target_include_directories(duckos_service_registry PUBLIC kernel/src)
+set_target_properties(duckos_service_registry PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(duckos_service_registry PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_service_registry PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+if(BUILD_TESTING)
+    add_executable(duckos_service_registry_tests kernel/tests/test_service_registry.c)
+    target_link_libraries(duckos_service_registry_tests PRIVATE duckos_service_registry)
+    if(MSVC)
+        target_compile_options(duckos_service_registry_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(duckos_service_registry_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME duckos-service-registry-contracts COMMAND duckos_service_registry_tests)
+endif()

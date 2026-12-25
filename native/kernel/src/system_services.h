@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "boot_trace.h"
 #include "device_registry.h"
+#include "service_registry.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -66,6 +67,7 @@ typedef DuckNativeServiceStatus (*DuckNativeServiceProviderDispatch)(
 typedef struct DuckNativeServiceContext {
  const duck_boot_trace *boot_trace;
  const duck_device_registry *devices;
+    const duck_service_registry *service_registry;
  uint64_t memory_total_bytes, memory_available_bytes, logical_uptime_ticks, initramfs_entries;
  uint64_t memory_total_pages, memory_free_pages, memory_used_pages;
  uint64_t heap_allocations, heap_allocated_bytes, heap_peak_allocated_bytes;
