@@ -11,4 +11,7 @@ if [ "$(id -u)" -eq 0 ]; then
     exec "$ROOT_HELPER"
 fi
 
+if [ -n "${DISPLAY:-}" ] && command -v xhost >/dev/null 2>&1; then
+    xhost +SI:localuser:root >/dev/null 2>&1 || true
+fi
 exec /usr/bin/pkexec "$ROOT_HELPER"
