@@ -38,7 +38,7 @@ Text-to-image, image-to-image, masked inpainting, outpainting, ControlNet condit
 
 ## Capability checks
 
-Before submission, the Mora host adapter must verify the application has read access to the chosen source/mask/control images, read access to the selected model, and write access to the chosen output folder. Never accept arbitrary remote URLs or non-loopback API endpoints from an untrusted project manifest.
+Before submission, the Mora host adapter must verify the application has read access to the chosen source/mask/control images, read access to the selected model, and write access to the chosen output folder. Never accept arbitrary remote URLs or non-loopback API endpoints from an untrusted project manifest. Send a stable `Idempotency-Key` for each user-approved generation and reuse it only when retrying the exact same request. A repeated key with the same request returns the existing job; a different payload with the same key returns HTTP 409. A full queue returns HTTP 429 and should be shown as a retryable state.
 
 ## Required UI states
 
