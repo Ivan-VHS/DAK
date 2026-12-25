@@ -62,4 +62,4 @@ cmake --build build --target dak_system_program_tests
 ctest --test-dir build --output-on-failure -R dak-system-programs-owner-routing
 `
 
-The Reaper source-policy test is evaluated with the repository's Reaper test runner; it is not proof of a privileged kernel effect. A release image must separately link the required native adapters and demonstrate their hardware/QEMU integration tests.
+The Python standard-library catalogue validator is registered as `dak-three-system-catalogue-contract` when Python 3 is available; it checks all 563 source IDs, all 20 categories, unique ownership and preserved source metadata. The Reaper source-policy test is evaluated with the repository's Reaper test runner; it is not proof of a privileged kernel effect. A release image must separately link the required native adapters and demonstrate their hardware/QEMU integration tests.
