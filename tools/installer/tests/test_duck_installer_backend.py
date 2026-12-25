@@ -199,6 +199,8 @@ class SafeAdmissionTests(unittest.TestCase):
 
     def test_backup_device_identity_must_match_the_reviewed_plan(self):
         installer = backend.LinuxInstaller()
+        target = self._disk()
+        installer._disk = lambda _stable_id: target
         installer.runner.run = lambda args, check=False: subprocess.CompletedProcess(
             args, 0, stdout="/dev/vdb1\\n", stderr=""
         )
