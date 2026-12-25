@@ -42,3 +42,7 @@ jobs:
           python -m reaper --check "tests/reaper_install_plan_policy_tests.rpr"
           python -m reaper "tests/reaper_install_plan_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-1.log"
           grep -Fxq "DAK_REAPER_INSTALL_PLAN_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-1.log"
+          echo "Checking tests/reaper_manifest_policy_tests.rpr"
+          python -m reaper --check "tests/reaper_manifest_policy_tests.rpr"
+          python -m reaper "tests/reaper_manifest_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-2.log"
+          grep -Fxq "DAK_REAPER_MANIFEST_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-2.log"
