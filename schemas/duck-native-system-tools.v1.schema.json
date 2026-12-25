@@ -52,7 +52,8 @@
         "repository",
         "branch",
         "language",
-        "modules"
+        "modules",
+        "commit"
       ],
       "properties": {
         "repository": {
@@ -86,6 +87,10 @@
             },
             "additionalProperties": false
           }
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
         }
       },
       "additionalProperties": false
