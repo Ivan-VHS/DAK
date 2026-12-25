@@ -68,6 +68,15 @@ typedef struct DuckNativeServiceResponse {
 typedef DuckNativeServiceStatus (*DuckNativeServiceProviderDispatch)(
  void *, const DuckNativeServiceDescriptor *, const DuckNativeServiceRequest *,
  DuckNativeServiceResponse *);
+#define DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY 16u
+#define DUCK_NATIVE_PROCESS_NAME_CAPACITY 32u
+typedef struct DuckNativeProcessSnapshot {
+ uint64_t id, parent_id;
+ uint32_t state, reserved;
+ int64_t exit_code;
+ char name[DUCK_NATIVE_PROCESS_NAME_CAPACITY];
+} DuckNativeProcessSnapshot;
+
 typedef struct DuckNativeServiceContext {
  const duck_boot_trace *boot_trace;
  const duck_device_registry *devices;
@@ -78,6 +87,9 @@ typedef struct DuckNativeServiceContext {
  uint64_t memory_total_pages, memory_free_pages, memory_used_pages;
  uint64_t heap_allocations, heap_allocated_bytes, heap_peak_allocated_bytes;
  uint64_t process_count, process_current_id;
+ uint64_t process_ready_count, process_running_count, process_blocked_count, process_zombie_count;
+ const DuckNativeProcessSnapshot *process_snapshot;
+ size_t process_snapshot_count;
  uint64_t process_ready_count, process_running_count, process_blocked_count, process_zombie_count;
  uint64_t vfs_node_count, vfs_descriptor_count, vfs_used_bytes, vfs_capacity_bytes, vfs_empty_files;
  uint64_t security_event_count;
