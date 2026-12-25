@@ -217,7 +217,8 @@ export craft validate_tensor_request(request) {
     }
     when kind(request["aggregate_elements"]) != "number" or
          request["aggregate_elements"] < output_elements or
-         request["aggregate_elements"] > DAK_NEUROLINK_MAX_ELEMENTS {
+         request["aggregate_elements"] > DAK_NEUROLINK_MAX_ELEMENTS or
+         request["aggregate_elements"] % 1 != 0 {
         yield ["ERR", "DAK-NL-TENSOR-0009", "Aggregate tensor elements must bound all input and output buffers."]
     }
     when kind(request["deadline_ms"]) != "number" or request["deadline_ms"] < 100 or
