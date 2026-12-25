@@ -162,7 +162,7 @@ static int test_pci_binding(void)
     CHECK(bridge != NULL && network != NULL && xhci != NULL);
     CHECK(bridge->state == DUCK_DEVICE_BOUND);
     CHECK(strcmp(bridge->driver_id, "dak-pci-bridge") == 0);
-    CHECK(network->state == DUCK_DEVICE_ENUMERATED);
+    CHECK(network->state == DUCK_DEVICE_DEGRADED);
     CHECK(network->driver_id[0] == '\0');
     CHECK(network->pci_vendor_id == 0x8086u);
     CHECK(network->pci_device_id == 0x100eu);
@@ -210,6 +210,7 @@ static int test_xhci_probe_failure_unmaps_mmio(void)
     fake_mmio_backend backend = {0};
     dak_mmio_ops mmio_ops = {&backend, fake_mmio_map, fake_mmio_unmap};
     dak_mmio_manager manager;
+    dak_dma_manager dma_manager;
     dak_pci_config_ops config_ops = {
         &mock, mock_read32, DAK_PCI_CONFIG_SPACE_SIZE, 0u, mock_write32
     };
@@ -221,13 +222,14 @@ static int test_xhci_probe_failure_unmaps_mmio(void)
     store_mmio32(&backend, 0x44u, 1u);
 
     dak_mmio_manager_init(&manager, &mmio_ops);
+    dak_dma_manager_init(&dma_manager, NULL, 0, 0);
     duck_device_registry_init(&devices);
     CHECK(duck_native_pci_runtime_init(
-        &runtime, &devices, &config_ops, &manager) == DUCK_NATIVE_PCI_OK);
+        &runtime, &devices, &config_ops, &manager, &dma_manager) == DUCK_NATIVE_PCI_OK);
     CHECK(runtime.binding.discovered == 3u);
     CHECK(runtime.binding.bound == 1u);
-    CHECK(runtime.binding.unbound == 1u);
-    CHECK(runtime.binding.failed == 1u);
+    CHECK(runtime.binding.unbound == 0u);
+    CHECK(runtime.binding.failed == 2u);
     CHECK(runtime.xhci.count == 0u);
     CHECK(backend.maps == 1u);
     CHECK(backend.unmaps == 1u);
