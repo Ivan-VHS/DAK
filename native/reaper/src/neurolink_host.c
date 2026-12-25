@@ -199,8 +199,7 @@ DakNeuroLinkHostStatus dak_neurolink_execute_tensor(
         !add_elements(&aggregate_elements, output_elements)) {
         return DAK_NEUROLINK_HOST_RESOURCE_LIMIT;
     }
-    if (admission_request.memory_budget_mib == 0U ||
-        (uint64_t)admission_request.memory_budget_mib > UINT64_MAX / 1048576U) {
+    if (admission_request.memory_budget_mib == 0U) {
         return DAK_NEUROLINK_HOST_RESOURCE_LIMIT;
     }
     memory_budget_bytes =
