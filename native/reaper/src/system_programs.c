@@ -1,6 +1,7 @@
 #include "dak/reaper/system_programs.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #define DOMAIN_BIT(domain_) DAK_SYSTEM_DOMAIN_MASK(domain_)
 #define DOMAINS_CORE (DOMAIN_BIT(DAK_SYSTEM_DOMAIN_PROCESS) | \
@@ -12,13 +13,45 @@
 #define DOMAINS_NET (DOMAIN_BIT(DAK_SYSTEM_DOMAIN_NETWORK) | \
                      DOMAIN_BIT(DAK_SYSTEM_DOMAIN_CRYPTO))
 
+static const char *const CORE_CATEGORIES[] = {
+    "boot-recovery",
+    "configuration-environment",
+    "desktop-input",
+    "developer-build",
+    "hardware-device",
+    "memory-management",
+    "process-job-control",
+    "resource-power",
+    "service-ipc",
+    "system-diagnostics",
+    "system-management",
+    "user-session",
+    "virtualization-isolation"
+};
+
+static const char *const STORAGE_CATEGORIES[] = {
+    "archive-compression",
+    "backup-integrity",
+    "package-management",
+    "storage-filesystem",
+    "text-data"
+};
+
+static const char *const NET_CATEGORIES[] = {
+    "networking",
+    "security-identity"
+};
+
 static const DakSystemProgramInfo PROGRAMS[] = {
     { DAK_SYSTEM_PROGRAM_CORE, "Duck Core", "kernel/duck_core.rpr",
-      DOMAINS_CORE, 361U },
+      DOMAINS_CORE, 361U, CORE_CATEGORIES,
+      sizeof(CORE_CATEGORIES) / sizeof(CORE_CATEGORIES[0]) },
     { DAK_SYSTEM_PROGRAM_STORAGE, "Duck Storage", "kernel/duck_storage.rpr",
-      DOMAINS_STORAGE, 132U },
+      DOMAINS_STORAGE, 132U, STORAGE_CATEGORIES,
+      sizeof(STORAGE_CATEGORIES) / sizeof(STORAGE_CATEGORIES[0]) },
     { DAK_SYSTEM_PROGRAM_NET, "Duck Net", "kernel/duck_net.rpr",
-      DOMAINS_NET, 70U }
+      DOMAINS_NET, 70U, NET_CATEGORIES,
+      sizeof(NET_CATEGORIES) / sizeof(NET_CATEGORIES[0]) }
 };
 
 static void set_program_error(DakSystemError *error, DakSystemStatus status,
@@ -28,6 +61,11 @@ static void set_program_error(DakSystemError *error, DakSystemStatus status,
     error->status = status;
     error->operation = operation;
     (void)snprintf(error->message, sizeof(error->message), "%s", message);
+}
+
+static int text_equal(const char *left, const char *right) {
+    if (left == NULL || right == NULL) return 0;
+    return strcmp(left, right) == 0;
 }
 
 size_t dak_system_program_count(void) {
@@ -44,6 +82,30 @@ const DakSystemProgramInfo *dak_system_program_find(DakSystemProgramId id) {
         if (PROGRAMS[index].id == id) return &PROGRAMS[index];
     }
     return NULL;
+}
+
+DakSystemProgramId dak_system_program_for_category(const char *category) {
+    size_t program_index;
+    if (category == NULL || category[0] == '\0')
+        return DAK_SYSTEM_PROGRAM_INVALID;
+
+    for (program_index = 0U; program_index < dak_system_program_count();
+         ++program_index) {
+        const DakSystemProgramInfo *program = &PROGRAMS[program_index];
+        size_t category_index;
+        for (category_index = 0U; category_index < program->category_count;
+             ++category_index) {
+            if (text_equal(program->categories[category_index], category))
+                return program->id;
+        }
+    }
+    return DAK_SYSTEM_PROGRAM_INVALID;
+}
+
+int dak_system_program_owns_category(DakSystemProgramId program,
+                                     const char *category) {
+    return dak_system_program_find(program) != NULL &&
+           dak_system_program_for_category(category) == program;
 }
 
 DakSystemProgramId dak_system_program_for_domain(DakSystemDomain domain) {
@@ -111,7 +173,7 @@ DakSystemStatus dak_system_program_invoke(
                           "operation belongs to a different Duck system program");
         return DAK_SYSTEM_DOMAIN_MISMATCH;
     }
-    if (host != NULL && host->dispatch == NULL) {
+    if (host == NULL || host->dispatch == NULL) {
         set_program_error(error, DAK_SYSTEM_ADAPTER_UNAVAILABLE, operation,
                           "the selected system host has no native adapter");
         return DAK_SYSTEM_ADAPTER_UNAVAILABLE;
