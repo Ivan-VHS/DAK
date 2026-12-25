@@ -1,0 +1,50 @@
+{
+  "schema": "duck.pytyliki-native-system-tools.v1",
+  "version": 1,
+  "target_os": "Duck",
+  "owner_repository": "Ivan-VHS/DAK",
+  "source_repository": "Ivan-VHS/Pytyliki",
+  "source_catalog": "system_tools/catalog/system_programs.v1.json",
+  "mirrored_catalog": "catalogs/pytyliki-native-tools-563.v1.json",
+  "schema_path": "schemas/pytyliki-native-tools-563.v1.schema.json",
+  "catalogue_size": 563,
+  "id_namespace": "PYT-SYS-0001..PYT-SYS-0563",
+  "relationship_to_reaper_suite": {
+    "reaper_catalog": "catalogs/duck-system-programs-563.v1.json",
+    "reaper_id_namespace": "DKSYS-0001..DKSYS-0563",
+    "relationship": "complementary",
+    "note": "Reaper entries are policy/request-admission entry points. Pytyliki entries are native/userland utility descriptors and bounded mechanisms. These catalogues are not a one-to-one mapping and neither grants the other's authority."
+  },
+  "runtime_boundary": {
+    "execution_layer": "userland-tool",
+    "kernel_linkage": false,
+    "privileged_effects": false,
+    "network_access": false,
+    "hardware_policy": "read-only evidence only through an independently granted adapter",
+    "file_policy": "explicit caller-selected paths",
+    "max_input_bytes": 16777216,
+    "max_hex_source_bytes": 4096
+  },
+  "current_upstream_maturity": {
+    "implemented": 8,
+    "specified": 555
+  },
+  "duck_integration_status": "catalogue-and-contract-only",
+  "package_status": "not_packaged",
+  "auto_build": false,
+  "auto_execute": false,
+  "authority": {
+    "default": "system.inspect",
+    "unknown_program": "deny",
+    "destructive_actions": "not-present",
+    "native_provider_must_revalidate": true
+  },
+  "release_gates": [
+    "Initialize and pin the current Pytyliki source revision through the DAK federation workflow.",
+    "Build the pytyliki-system-tools target with the selected Duck host toolchain.",
+    "Run Pytyliki CTest and schema/inventory verification in CI.",
+    "Implement and qualify one provider per utility before changing its maturity from specified.",
+    "Add a versioned DABI64 userland service adapter with caller identity, capability, quota and audit checks.",
+    "Package binaries only after reproducible build, signature, dependency and install/rollback evidence exists."
+  ]
+}
