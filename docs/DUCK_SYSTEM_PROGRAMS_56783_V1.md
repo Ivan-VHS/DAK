@@ -30,7 +30,7 @@ The integration contract is `integrations/pytyliki/duck-system-primitives.v1.jso
 
 The branch now also contains a narrowly scoped DABI64 code generator. It accepts pure `i64` functions that return one of their `i64` parameters, and emits an x86-64 ELF64 `ET_REL` object with Duck's `EI_OSABI=0xD5` and `.note.duckos.abi` record. Two fixture functions exercise first- and second-argument return.
 
-This is genuine machine-code object generation for a small subset, not a general-purpose compiler. It does not yet lower the primitive module's arithmetic, memory, atomic or I/O operations; it does not produce a linked executable, and Duck's current image loader does not yet consume these relocatable objects. The DAK branch adds a compile-time layout parity test for the DABI64 call-frame/value records. CI has not yet confirmed these additions, so the current object-generation status remains pending.
+This is genuine machine-code object generation for a small subset, not a general-purpose compiler. It does not yet lower the primitive module's arithmetic, memory, atomic or I/O operations; it does not produce a linked executable, and Duck's current image loader does not yet consume these relocatable objects. The DAK branch now has a compile-time layout parity test for the DABI64 call-frame/value records and a strict user-process loader admission check: linked applications must carry EI_OSABI=0xD5 and a PT_NOTE named DUCKOS with the exact v1 descriptor. The loader tests reject missing notes, wrong OSABI and incompatible ABI revisions. CI has not yet confirmed these additions. The ET_REL object cannot be executed directly; a static linker must turn it into an ET_EXEC and preserve the note as PT_NOTE, and a user startup wrapper must establish the DABI64 R10/R11 call frame.
 
 ## Language ownership and trust boundaries
 
@@ -73,6 +73,7 @@ The DAK repository already contains useful partial foundations, but they must no
 4. Implement a deterministic DABI64 static linker and ET_EXEC output with the agreed relocation subset.
 5. Validate DABI64 OSABI/note, segments, permissions and entry point in Duck's user-process loader.
 6. Integrate process/memory/IPC/VFS/network/service mechanisms through Duck-owned kernel capability and syscall checks.
-7. Produce signed package metadata, dependency resolution, rollback and atomic rootfs publication before treating package delivery as production-ready.
-8. Boot the image in QEMU and execute the generated DABI64 smoke program through the actual process loader.
-9. Count each utility only after it has source, contract, tests, reproducible executable, package manifest, and successful Duck integration evidence.
+7. Add a DABI64 user startup wrapper which validates and constructs the call frame before invoking a generated function entry point.
+8. Produce signed package metadata, dependency resolution, rollback and atomic rootfs publication before treating package delivery as production-ready.
+9. Boot the image in QEMU and execute the generated DABI64 smoke program through the actual process loader.
+10. Count each utility only after it has source, contract, tests, reproducible executable, package manifest, and successful Duck integration evidence.
