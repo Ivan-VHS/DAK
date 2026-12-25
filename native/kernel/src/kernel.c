@@ -148,8 +148,17 @@ static void refresh_process_snapshot(void)
         native_process_snapshot[index].state = (uint32_t)info.state;
         native_process_snapshot[index].exit_code = info.exit_code;
         native_process_snapshot[index].reserved = 0u;
-        for (size_t j = 0u; j < DUCK_NATIVE_PROCESS_NAME_CAPACITY; ++j)
-            native_process_snapshot[index].name[j] = info.name[j];
+        size_t name_length = 0u;
+        while (name_length + 1u < DUCK_NATIVE_PROCESS_NAME_CAPACITY &&
+               info.name[name_length] != '\\0') {
+            native_process_snapshot[index].name[name_length] = info.name[name_length];
+            ++name_length;
+        }
+        native_process_snapshot[index].name[name_length] = '\\0';
+        while (name_length + 1u < DUCK_NATIVE_PROCESS_NAME_CAPACITY) {
+            ++name_length;
+            native_process_snapshot[index].name[name_length] = '\\0';
+        }
     }
 }
 
