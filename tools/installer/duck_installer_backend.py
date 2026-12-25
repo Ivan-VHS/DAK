@@ -483,7 +483,17 @@ class LinuxInstaller:
         if disk.firmware == "uefi" and not Path("/sys/firmware/efi").is_dir():
             raise InstallerError("UEFI installation must be started in UEFI mode")
         if disk.firmware == "uefi":
-            secure_boot = self.runner.run(["mokutil", "--sb-state"], check=False).stdout.lower()
+            secure_result = self.runner.run(["mokutil", "--sb-state"], check=False)
+            secure_boot = secure_result.stdout.lower()
+            if secure_result.returncode != 0 or not (
+                "secureboot enabled" in secure_boot or
+                "secureboot disabled" in secure_boot or
+                "secure boot enabled" in secure_boot or
+                "secure boot disabled" in secure_boot
+            ):
+                raise InstallerError(
+                    "Secure Boot state could not be verified; no target-disk write was attempted."
+                )
             if "secureboot enabled" in secure_boot or "secure boot enabled" in secure_boot:
                 raise InstallerError(
                     "Secure Boot is enabled, but signed Duck shim/GRUB deployment is not qualified. "
