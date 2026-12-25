@@ -393,7 +393,7 @@ class LinuxStorage:
 class LinuxInstaller:
     REQUIRED = [
         "parted", "partprobe", "udevadm", "blkid", "blockdev", "sgdisk", "mkfs.ext4",
-        "mount", "umount", "unsquashfs", "grub-install", "grub-mkconfig",
+        "mount", "umount", "unsquashfs", "grub-install",
         "efibootmgr", "tar", "dd", "sha256sum",
     ]
 
