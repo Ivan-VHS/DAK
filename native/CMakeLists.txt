@@ -118,9 +118,11 @@ endif()
 
 add_library(duckos_pci_runtime STATIC
     kernel/src/pci_runtime.c
+    kernel/src/xhci.c
     kernel/src/device_registry.c
     ../kernel/drivers/device.c
     ../kernel/drivers/pci.c
+    ../kernel/drivers/hw_resources.c
 )
 target_include_directories(duckos_pci_runtime PUBLIC
     kernel/src ../kernel/drivers ../foundation

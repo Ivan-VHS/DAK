@@ -12,6 +12,7 @@
 #include "boot_trace.h"
 #include "device_registry.h"
 #include "pci_runtime.h"
+#include "hw_resource_runtime.h"
 #include "firmware_runtime.h"
 #include "service_registry.h"
 #include "desktop_services.h"
@@ -81,6 +82,7 @@ static DuckNativeProcessSnapshot native_process_snapshot[DUCK_NATIVE_PROCESS_SNA
 static duck_service_registry kernel_service_registry;
 static duck_native_pci_runtime pci_runtime;
 static duck_native_firmware_runtime firmware_runtime;
+static duck_native_hw_resource_runtime hardware_resources;
 
 static void record_boot(
     const char *stage,
@@ -486,6 +488,14 @@ _Noreturn void kmain(void)
         serial_write("[memory] Limine-backed physical page allocator initialization failed\\n");
         halt_forever();
     }
+    const duck_native_hw_resource_init_status hw_status =
+        duck_native_hw_resources_init(&hardware_resources,
+                                      hhdm_request.response->offset);
+    if (hw_status == DUCK_NATIVE_HW_RESOURCES_OK) {
+        serial_write("[hw-resources] uncached MMIO window ready; DMA/IRQ remain disabled\\n");
+    } else {
+        serial_write("[hw-resources] MMIO backend unavailable; hardware drivers stay unbound\\n");
+    }
     DuckOsMemoryStats physical_stats = duckos_memory_stats();
     native_services_context.memory_total_pages = physical_stats.total_pages;
     native_services_context.memory_free_pages = physical_stats.free_pages;
@@ -616,9 +626,23 @@ _Noreturn void kmain(void)
     record_boot("device-registry", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "fixed-capacity device registry initialized");
     dak_pci_config_ops pci_config_ops;
-    dak_pci_x86_64_config_ops(&pci_config_ops);
+    if (firmware_runtime.mcfg_valid != 0u &&
+        hardware_resources.page_tables_ready != 0u) {
+        dak_pci_x86_64_config_ops_with_ecam(
+            &pci_config_ops, &hardware_resources.page_tables,
+            hhdm_request.response->offset,
+            firmware_runtime.mcfg, firmware_runtime.mcfg_count
+        );
+        serial_write("[pci] using ACPI MCFG ECAM-first configuration access\\n");
+    } else {
+        dak_pci_x86_64_config_ops(&pci_config_ops);
+        serial_write("[pci] using legacy PCI configuration mechanism #1\\n");
+    }
     const duck_native_pci_status pci_status =
-        duck_native_pci_runtime_init(&pci_runtime, &device_registry, &pci_config_ops);
+        duck_native_pci_runtime_init(&pci_runtime, &device_registry,
+                                     &pci_config_ops,
+                                     hardware_resources.mmio_ready != 0u
+                                         ? &hardware_resources.mmio : NULL);
     native_services_context.device_pci_scan_complete =
         pci_status == DUCK_NATIVE_PCI_OK ? 1u : 0u;
     native_services_context.device_enumeration_complete = 0u;
@@ -629,6 +653,15 @@ _Noreturn void kmain(void)
     native_services_context.pci_driver_count = pci_runtime.driver_registry.count;
     native_services_context.pci_scan_truncated =
         pci_runtime.truncated != 0u ? 1u : 0u;
+    native_services_context.xhci_controller_count = pci_runtime.xhci.count;
+    native_services_context.xhci_halted_count = 0u;
+    for (size_t controller_index = 0u;
+         controller_index < DUCK_XHCI_MAX_CONTROLLERS;
+         ++controller_index) {
+        if (pci_runtime.xhci.controllers[controller_index].state ==
+            DUCK_XHCI_HALTED)
+            ++native_services_context.xhci_halted_count;
+    }
     serial_write("[pci] discovered=");
     serial_write_dec(pci_runtime.binding.discovered);
     serial_write(", bound=");
@@ -658,15 +691,18 @@ _Noreturn void kmain(void)
     (void)duck_service_register(&kernel_service_registry, 7u, "acpi-firmware",
         native_services_context.acpi_rsdp_valid != 0u
             ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 8u, "usb-enumeration",
+    (void)duck_service_register(&kernel_service_registry, 8u, "xhci-controller-probe",
+        pci_runtime.xhci.count != 0u
+            ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 9u, "usb-enumeration",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 9u, "network",
+    (void)duck_service_register(&kernel_service_registry, 10u, "network",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 10u, "block-storage",
+    (void)duck_service_register(&kernel_service_registry, 11u, "block-storage",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 11u, "power-hardware",
+    (void)duck_service_register(&kernel_service_registry, 12u, "power-hardware",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 12u, "recovery-inspection",
+    (void)duck_service_register(&kernel_service_registry, 13u, "recovery-inspection",
         native_services_context.initramfs_validated != 0u
             ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
     native_services_context.service_registry = &kernel_service_registry;
