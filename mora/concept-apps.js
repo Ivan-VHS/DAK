@@ -1,0 +1,792 @@
+const STORE_PREFIX = "duck.mora.concept.";
+const MAX_ROWS = 250;
+const MAX_TEXT_BYTES = 128 * 1024;
+const OPENABLE_APPS = new Set([
+  "files", "terminal", "git", "projects", "documents", "trash",
+  "disk", "downloads", "duckbridge", "kaskad-studio", "kavun",
+  "kabon", "gloverty", "illidia", "unify", "reaper-workbench",
+  "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"
+]);
+
+export const CONCEPT_APP_IDS = new Set([
+  "files", "terminal", "git", "projects", "documents", "trash",
+  "disk", "downloads", "duckbridge", "kaskad-studio",
+  "kavun", "kabon", "gloverty", "illidia", "unify"
+]);
+
+const $ = (selector, root) => root.querySelector(selector);
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function storageKey(appId) {
+  return STORE_PREFIX + appId + ".v1";
+}
+
+function readState(appId, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey(appId)) || "null");
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeState(appId, value) {
+  try {
+    localStorage.setItem(storageKey(appId), JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function heading(kicker, title, description) {
+  return '<div class="duck-concept-heading"><span>' + escapeHTML(kicker) +
+    '</span><h2>' + escapeHTML(title) + '</h2><p>' +
+    escapeHTML(description) + '</p></div>';
+}
+
+function notice(message, tone) {
+  return '<p class="duck-concept-notice ' + (tone || "neutral") + '" role="status">' +
+    escapeHTML(message) + '</p>';
+}
+
+function emptyState(message) {
+  return '<p class="duck-concept-empty">' + escapeHTML(message) + '</p>';
+}
+
+function localDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function fileSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (bytes < 1024) return bytes + " Б";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " КиБ";
+  return (bytes / (1024 * 1024)).toFixed(1) + " МиБ";
+}
+
+export function parseConceptCommand(input) {
+  if (typeof input !== "string" || input.length > 180) {
+    return { ok: false, message: "Команда слишком длинная или имеет неверный формат." };
+  }
+  const parts = input.trim().split(/\s+/u).filter(Boolean);
+  if (parts.length === 0) return { ok: false, message: "Введите help для списка команд." };
+  const command = parts[0].toLocaleLowerCase("en-US");
+  if (command === "help" && parts.length === 1) {
+    return { ok: true, action: "help", message: "help · status · apps · open <app-id> · clear" };
+  }
+  if (command === "status" && parts.length === 1) {
+    return { ok: true, action: "status", message: "Mora browser session is active. Privileged host operations are unavailable." };
+  }
+  if (command === "apps" && parts.length === 1) {
+    return { ok: true, action: "apps", message: Array.from(OPENABLE_APPS).join(", ") };
+  }
+  if (command === "clear" && parts.length === 1) {
+    return { ok: true, action: "clear", message: "" };
+  }
+  if (command === "open" && parts.length === 2 && OPENABLE_APPS.has(parts[1])) {
+    return { ok: true, action: "open", appId: parts[1], message: "Opening " + parts[1] + " in Mora." };
+  }
+  return { ok: false, message: "Команда не входит в локальный allow-list. Используйте help." };
+}
+
+function readU16(bytes, offset, littleEndian) {
+  if (offset < 0 || offset + 2 > bytes.length) return null;
+  return littleEndian
+    ? bytes[offset] | (bytes[offset + 1] << 8)
+    : (bytes[offset] << 8) | bytes[offset + 1];
+}
+
+function readU32(bytes, offset) {
+  if (offset < 0 || offset + 4 > bytes.length) return null;
+  return (bytes[offset] | (bytes[offset + 1] << 8) |
+    (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+}
+
+export function inspectBinaryHeader(input) {
+  const bytes = input instanceof Uint8Array
+    ? input
+    : input instanceof ArrayBuffer ? new Uint8Array(input) : null;
+  if (!bytes || bytes.length < 20) {
+    return { ok: false, format: "unknown", message: "Файл слишком мал для распознавания заголовка." };
+  }
+
+  if (bytes[0] === 0x4D && bytes[1] === 0x5A) {
+    if (bytes.length < 64) {
+      return { ok: false, format: "PE", message: "Есть сигнатура MZ, но заголовок PE обрезан." };
+    }
+    const peOffset = readU32(bytes, 0x3C);
+    if (peOffset === null || peOffset + 24 > bytes.length ||
+        bytes[peOffset] !== 0x50 || bytes[peOffset + 1] !== 0x45 ||
+        bytes[peOffset + 2] !== 0 || bytes[peOffset + 3] !== 0) {
+      return { ok: false, format: "MZ", message: "MZ найден; корректная сигнатура PE не подтверждена." };
+    }
+    const machine = readU16(bytes, peOffset + 4, true);
+    const sections = readU16(bytes, peOffset + 6, true);
+    const optionalMagic = readU16(bytes, peOffset + 24, true);
+    const machineName = ({ 0x014C: "x86", 0x8664: "x86_64", 0xAA64: "ARM64" })[machine] || "unknown";
+    return {
+      ok: true,
+      format: "PE",
+      machine: machineName,
+      machineCode: machine,
+      sections,
+      optionalHeader: optionalMagic === 0x20B ? "PE32+" :
+        optionalMagic === 0x10B ? "PE32" : "unknown",
+      message: "Заголовок PE прочитан без запуска файла."
+    };
+  }
+
+  if (bytes[0] === 0x7F && bytes[1] === 0x45 && bytes[2] === 0x4C && bytes[3] === 0x46) {
+    const elfClass = bytes[4];
+    const encoding = bytes[5];
+    if ((elfClass !== 1 && elfClass !== 2) || (encoding !== 1 && encoding !== 2)) {
+      return { ok: false, format: "ELF", message: "Некорректный класс или порядок байтов ELF." };
+    }
+    const littleEndian = encoding === 1;
+    const machine = readU16(bytes, 18, littleEndian);
+    const machineName = ({ 3: "x86", 62: "x86_64", 183: "AArch64" })[machine] || "unknown";
+    return {
+      ok: true,
+      format: "ELF",
+      class: elfClass === 2 ? "64-bit" : "32-bit",
+      endian: littleEndian ? "little-endian" : "big-endian",
+      machine: machineName,
+      machineCode: machine,
+      message: "Заголовок ELF прочитан без запуска файла."
+    };
+  }
+
+  return { ok: false, format: "unknown", message: "Формат не распознан как PE или ELF." };
+}
+
+function pushToTrash(record) {
+  const items = readState("trash", []);
+  const safeItems = Array.isArray(items) ? items.slice(0, MAX_ROWS - 1) : [];
+  safeItems.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    deletedAt: new Date().toISOString(),
+    ...record
+  });
+  return writeState("trash", safeItems);
+}
+
+function renderFileList(target, files, preview) {
+  const list = $("[data-files-list]", target);
+  const output = $("[data-files-preview]", target);
+  list.replaceChildren();
+  if (!files.length) {
+    list.textContent = "Файлы не выбраны.";
+    output.textContent = "Предпросмотр выбранного текстового файла появится здесь.";
+    return;
+  }
+  for (const file of files) {
+    const row = document.createElement("div");
+    row.className = "duck-concept-row";
+    const name = document.createElement("strong");
+    name.textContent = file.name;
+    const meta = document.createElement("span");
+    meta.textContent = fileSize(file.size) + " · " + (file.type || "тип не указан");
+    row.append(name, meta);
+    list.append(row);
+  }
+  output.textContent = preview || "Содержимое не загружено. Выберите небольшой текстовый файл для локального просмотра.";
+}
+
+function renderTrash(target) {
+  const items = readState("trash", []);
+  const list = Array.isArray(items) ? items : [];
+  const host = $("[data-trash-list]", target);
+  host.replaceChildren();
+  if (!list.length) {
+    host.innerHTML = emptyState("Корзина пуста. Удалённые здесь записи можно восстановить до окончательной очистки.");
+    return;
+  }
+  list.forEach((item) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = item.title || "Без названия";
+    const detail = document.createElement("span");
+    detail.textContent = item.kind + " · " + new Date(item.deletedAt).toLocaleString("ru-RU");
+    info.append(title, detail);
+    const restore = document.createElement("button");
+    restore.type = "button";
+    restore.dataset.restoreTrash = item.id;
+    restore.textContent = "Восстановить";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.dataset.removeTrash = item.id;
+    remove.className = "secondary";
+    remove.textContent = "Удалить навсегда";
+    row.append(info, restore, remove);
+    host.append(row);
+  });
+}
+
+function createSnapshot() {
+  const keys = [
+    "projects", "documents", "trash", "kabon", "gloverty", "illidia", "unify"
+  ];
+  const data = {};
+  for (const id of keys) data[id] = readState(id, id === "documents" ? null : []);
+  return {
+    schema: "duck.mora.workspace-export.v1",
+    exportedAt: new Date().toISOString(),
+    data
+  };
+}
+
+export function mountConceptAppPanel(appId, target, options = {}) {
+  if (!CONCEPT_APP_IDS.has(appId) || !target) return null;
+  const openApp = typeof options.openApp === "function" ? options.openApp : () => {};
+  const notify = typeof options.notify === "function" ? options.notify : () => {};
+  const objectUrls = new Set();
+  let selectedFiles = [];
+
+  if (appId === "files") {
+    target.innerHTML = heading("FILES / LOCAL PICKER", "Файловый менеджер",
+      "Выберите файлы вручную. Браузер не получает доступ ко всему диску и не изменяет оригиналы.") +
+      '<div class="duck-concept-toolbar"><label class="duck-concept-button">Выбрать файлы<input data-files-input type="file" multiple hidden></label><button type="button" data-action="clear-files" class="secondary">Очистить выбор</button></div>' +
+      '<div class="duck-concept-columns"><section><h3>Выбранные файлы</h3><div data-files-list></div></section><section><h3>Текстовый предпросмотр</h3><pre data-files-preview></pre></section></div>' +
+      notice("Доступ ограничен только теми файлами, которые выбрал пользователь.", "neutral");
+    renderFileList(target, [], "");
+  } else if (appId === "terminal") {
+    target.innerHTML = heading("MORA / SAFE COMMANDS", "Терминал Duck",
+      "Командная палитра управляет только окнами и локальным интерфейсом Mora. Shell и произвольное выполнение отключены.") +
+      '<div class="duck-terminal"><div data-terminal-output class="duck-terminal-output">Duck Terminal · browser session\nВведите help для списка безопасных команд.</div><form data-terminal-form><label for="duck-terminal-input">mora $</label><input id="duck-terminal-input" data-terminal-input maxlength="180" autocomplete="off" spellcheck="false" required><button type="submit">Выполнить</button></form></div>' +
+      notice("Нет доступа к Bash, PowerShell, cmd.exe, процессам, системным файлам или ядру.", "warning");
+  } else if (appId === "git") {
+    const repos = [
+      ["DAK", "Система и Mora", "https://github.com/Ivan-VHS/DAK"],
+      ["Kaskad", "Математика и K3", "https://github.com/Ivan-VHS/Kaskad"],
+      ["Reaper", "Язык и toolchain", "https://github.com/Ivan-VHS/Reaper"],
+      ["Pytyliki", "Нативные вычисления", "https://github.com/Ivan-VHS/Pytyliki"],
+      ["VentuSample", "Аудио и DSP", "https://github.com/Ivan-VHS/VentuSample"],
+      ["OPlague", "Инспекция устройств", "https://github.com/Ivan-VHS/OPlague"]
+    ];
+    target.innerHTML = heading("GIT / PROJECT LINKS", "Git и проекты",
+      "Быстрый доступ к репозиториям и командам. Эта панель не хранит токены и не выполняет git-команды.") +
+      '<div class="duck-concept-list" data-git-list></div>' +
+      notice("Для клонирования используйте установленный Git в доверенном терминале. Удалённая авторизация здесь не подключена.", "neutral");
+    const list = $("[data-git-list]", target);
+    repos.forEach(([name, description, url]) => {
+      const row = document.createElement("article");
+      row.className = "duck-concept-row duck-concept-row-actions";
+      const copy = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = name;
+      const detail = document.createElement("span");
+      detail.textContent = description;
+      copy.append(title, detail);
+      const open = document.createElement("a");
+      open.href = url;
+      open.target = "_blank";
+      open.rel = "noopener noreferrer";
+      open.textContent = "GitHub ↗";
+      const clone = document.createElement("button");
+      clone.type = "button";
+      clone.dataset.copyClone = "git clone " + url + ".git";
+      clone.textContent = "Копировать clone";
+      row.append(copy, open, clone);
+      list.append(row);
+    });
+  } else if (appId === "projects") {
+    target.innerHTML = heading("PROJECTS / LOCAL BOARD", "Проекты",
+      "Локальная доска проектов Mora. Записи сохраняются в профиле браузера.") +
+      '<form data-project-form class="duck-concept-form"><label>Название проекта<input name="title" maxlength="80" required></label><label>Краткое описание<input name="description" maxlength="180"></label><button type="submit">Добавить проект</button></form>' +
+      '<div data-project-list class="duck-concept-list"></div>';
+    renderProjectList(target);
+  } else if (appId === "documents") {
+    const documentState = readState("documents", { title: "Новая заметка", body: "" });
+    const doc = documentState && typeof documentState === "object" ? documentState : { title: "Новая заметка", body: "" };
+    target.innerHTML = heading("DOCUMENTS / MARKDOWN", "Документы",
+      "Локальный Markdown-блокнот с сохранением и экспортом. Файлы не отправляются в сеть.") +
+      '<label class="duck-concept-label">Название<input data-doc-title maxlength="100"></label>' +
+      '<label class="duck-concept-label">Содержание<textarea data-doc-body rows="12" maxlength="50000" spellcheck="true"></textarea></label>' +
+      '<div class="duck-concept-toolbar"><button type="button" data-action="save-doc">Сохранить</button><button type="button" data-action="export-doc" class="secondary">Экспорт .md</button><button type="button" data-action="trash-doc" class="danger">В корзину</button></div>' +
+      '<p data-doc-status class="duck-concept-status">Локальная заметка.</p>';
+    $("[data-doc-title]", target).value = String(doc.title || "Новая заметка");
+    $("[data-doc-body]", target).value = String(doc.body || "");
+  } else if (appId === "trash") {
+    target.innerHTML = heading("TRASH / RECOVERY", "Корзина",
+      "Здесь находятся только записи, удалённые из локальных модулей Mora. Удаление файлов ОС не выполняется.") +
+      '<div data-trash-list class="duck-concept-list"></div><button type="button" data-action="empty-trash" class="secondary">Очистить корзину</button>';
+    renderTrash(target);
+  } else if (appId === "disk") {
+    target.innerHTML = heading("STORAGE / ORIGIN QUOTA", "Хранилище",
+      "Показывает только квоту хранилища текущего сайта, не свободное место физических дисков.") +
+      '<div class="duck-concept-metrics" data-disk-metrics></div><div class="duck-concept-toolbar"><button type="button" data-action="refresh-disk">Обновить</button><button type="button" data-action="persist-storage" class="secondary">Запросить постоянное хранение</button></div><p data-disk-status class="duck-concept-status" role="status">Читаю доступную оценку браузера…</p>';
+    refreshDisk(target);
+  } else if (appId === "downloads") {
+    target.innerHTML = heading("DOWNLOADS / EXPORT", "Экспорт и загрузки",
+      "Создайте резервный JSON-снимок локальных данных приложений. Браузер не может просматривать системную папку Downloads.") +
+      '<div class="duck-concept-panel"><strong>Снимок рабочего пространства</strong><p>В архив включаются проекты, заметки, корзина, локальные расходы, библиотека игр и ручной реестр устройств.</p><button type="button" data-action="export-workspace">Скачать JSON-снимок</button></div><p data-download-status class="duck-concept-status" role="status"></p>';
+  } else if (appId === "duckbridge") {
+    target.innerHTML = heading("DUCKBRIDGE / READ-ONLY INSPECTOR", "DuckBridge",
+      "Инспекция заголовков PE и ELF выбранного файла без загрузки DLL, запуска процесса или изменения файла.") +
+      '<label class="duck-concept-button">Выбрать EXE / DLL / ELF<input data-bridge-file type="file" accept=".exe,.dll,.elf,.so" hidden></label><pre data-bridge-report class="duck-concept-output">Файл не выбран.</pre>' +
+      notice("Запуск Windows-приложений требует нативного процесса, Win32 API compatibility runtime и графического backend. Браузер их не подменяет.", "warning");
+  } else if (appId === "kaskad-studio") {
+    target.innerHTML = heading("KASKAD / MATHEMATICAL RESEARCH", "Kaskad Mat Studio",
+      "Нативная математическая среда: точная арифметика K3, исследовательские записи, Reaper source, CSV evidence и графики.") +
+      '<div class="duck-concept-metrics"><article><span>K3 radix</span><strong>1000</strong><small>Канонические позиционные группы</small></article><article><span>Native</span><strong>C11</strong><small>Точное целочисленное ядро</small></article><article><span>Evidence</span><strong>Separate</strong><small>Вычисление не равно доказательству</small></article></div>' +
+      '<div class="duck-concept-panel"><strong>Пример точного вычисления</strong><pre>1k + 1 = 1k1</pre><p>Калькулятор K3 встроен в нативную сборку Studio. Браузерная оболочка здесь служит безопасной точкой запуска и документации.</p><a href="https://github.com/Ivan-VHS/Kaskad" target="_blank" rel="noopener noreferrer">Открыть исходники Kaskad ↗</a></div>' +
+      '<div class="duck-concept-command"><code>cmake -S native/studio -B build/studio</code><button type="button" data-copy-text="cmake -S native/studio -B build/studio">Копировать</button></div>' +
+      '<div class="duck-concept-command"><code>cmake --build build/studio --parallel</code><button type="button" data-copy-text="cmake --build build/studio --parallel">Копировать</button></div>' +
+      '<div class="duck-concept-command"><code>ctest --test-dir build/studio --output-on-failure</code><button type="button" data-copy-text="ctest --test-dir build/studio --output-on-failure">Копировать</button></div>' +
+      notice("Не выдаём браузерный макет за нативную среду и не меняем статусы математических утверждений.", "neutral");
+  } else if (appId === "kavun") {
+    target.innerHTML = heading("KAVUN / LOCAL PHOTO GALLERY", "Kavun",
+      "Выберите изображения для локальной галереи. Оригиналы остаются на устройстве и не отправляются на сервер.") +
+      '<label class="duck-concept-button">Добавить фотографии<input data-kavun-files type="file" accept="image/*" multiple hidden></label><div data-kavun-grid class="duck-concept-gallery"></div><p data-kavun-status class="duck-concept-status">Пока нет выбранных фотографий.</p>';
+  } else if (appId === "kabon") {
+    target.innerHTML = heading("KA-BON / PERSONAL BUDGET", "Ka-bon",
+      "Личный бюджет с ручным вводом. Здесь нет фиктивных банковских подключений и придуманных расходов.") +
+      '<form data-expense-form class="duck-concept-form"><label>Сумма<input name="amount" type="number" min="0.01" max="100000000" step="0.01" required></label><label>Категория<input name="category" maxlength="48" placeholder="Продукты, транспорт…" required></label><label>Дата<input name="date" type="date" required></label><button type="submit">Добавить расход</button></form><div data-expense-summary class="duck-concept-metrics"></div><div data-expense-list class="duck-concept-list"></div>';
+    $("[name=date]", target).value = localDate();
+    renderExpenses(target);
+  } else if (appId === "gloverty") {
+    target.innerHTML = heading("GLOVERTY / LOCAL SCENES", "Gloverty",
+      "Сценарии интерфейса Mora. Переключатели сохраняют локальный профиль и не управляют физическими устройствами.") +
+      '<div class="duck-concept-list" data-scene-list></div><p data-scene-status class="duck-concept-status">Сценарии управляют только предпочтениями оболочки.</p>';
+    renderScenes(target);
+  } else if (appId === "illidia") {
+    target.innerHTML = heading("ILLIDIA / GAME LIBRARY", "Illidia",
+      "Локальная библиотека игр. Регистрация и ссылки работают; запуск EXE и управление игровыми процессами остаются задачей нативного DuckBridge.") +
+      '<form data-game-form class="duck-concept-form"><label>Название игры<input name="title" maxlength="80" required></label><label>Магазин / источник<input name="store" maxlength="48" placeholder="Steam, GOG, Epic…"></label><label>Официальная ссылка<input name="url" type="url" maxlength="300" placeholder="https://…"></label><button type="submit">Добавить игру</button></form><div data-game-list class="duck-concept-list"></div>';
+    renderGames(target);
+  } else if (appId === "unify") {
+    target.innerHTML = heading("UNIFY / DEVICE REGISTER", "Unify",
+      "Ручной реестр устройств. Сканирование Bluetooth, USB, драйверов и подключение устройств требуют нативного системного сервиса.") +
+      '<form data-device-form class="duck-concept-form"><label>Устройство<input name="name" maxlength="80" required></label><label>Тип<input name="kind" maxlength="40" placeholder="Дисплей, контроллер…"></label><button type="submit">Добавить в реестр</button></form><div data-device-list class="duck-concept-list"></div>' +
+      notice("Состояние устройств вводится вручную и не является телеметрией в реальном времени.", "warning");
+    renderDevices(target);
+  }
+
+  const handleSubmit = (event) => {
+    const form = event.target;
+    event.preventDefault();
+    if (form.matches("[data-terminal-form]")) {
+      const input = $("[data-terminal-input]", form);
+      const output = $("[data-terminal-output]", target);
+      const command = input.value;
+      input.value = "";
+      const result = parseConceptCommand(command);
+      if (result.action === "clear") { output.textContent = ""; return; }
+      output.textContent += "\n\nmora $ " + command + "\n" + result.message;
+      if (result.ok && result.action === "open") openApp(result.appId);
+      return;
+    }
+    if (form.matches("[data-project-form]")) {
+      const data = new FormData(form);
+      const items = readState("projects", []);
+      const list = Array.isArray(items) ? items.slice(0, MAX_ROWS - 1) : [];
+      list.unshift({ id: Date.now().toString(36), title: String(data.get("title")).trim(), description: String(data.get("description") || "").trim(), createdAt: new Date().toISOString() });
+      if (writeState("projects", list)) { form.reset(); renderProjectList(target); notify("Проект сохранён локально."); }
+      else notify("Не удалось сохранить проект: хранилище недоступно.");
+      return;
+    }
+    if (form.matches("[data-expense-form]")) {
+      const data = new FormData(form);
+      const amount = Number(data.get("amount"));
+      const category = String(data.get("category") || "").trim();
+      const date = String(data.get("date") || "");
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000 || !category || !/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
+        notify("Проверьте сумму, категорию и дату.");
+        return;
+      }
+      const items = readState("kabon", []);
+      const list = Array.isArray(items) ? items.slice(0, MAX_ROWS - 1) : [];
+      list.unshift({ id: Date.now().toString(36), amount: Math.round(amount * 100) / 100, category, date });
+      if (writeState("kabon", list)) { form.reset(); $("[name=date]", target).value = localDate(); renderExpenses(target); notify("Расход сохранён локально."); }
+      return;
+    }
+    if (form.matches("[data-game-form]")) {
+      const data = new FormData(form);
+      const title = String(data.get("title") || "").trim();
+      const store = String(data.get("store") || "").trim();
+      const url = String(data.get("url") || "").trim();
+      if (!title || (url && !/^https:\/\//iu.test(url))) { notify("Название обязательно; ссылка должна использовать HTTPS."); return; }
+      const items = readState("illidia", []);
+      const list = Array.isArray(items) ? items.slice(0, MAX_ROWS - 1) : [];
+      list.unshift({ id: Date.now().toString(36), title, store, url, addedAt: new Date().toISOString() });
+      if (writeState("illidia", list)) { form.reset(); renderGames(target); notify("Игра добавлена в локальную библиотеку."); }
+      return;
+    }
+    if (form.matches("[data-device-form]")) {
+      const data = new FormData(form);
+      const name = String(data.get("name") || "").trim();
+      const kind = String(data.get("kind") || "").trim();
+      if (!name) return;
+      const items = readState("unify", []);
+      const list = Array.isArray(items) ? items.slice(0, MAX_ROWS - 1) : [];
+      list.unshift({ id: Date.now().toString(36), name, kind, addedAt: new Date().toISOString() });
+      if (writeState("unify", list)) { form.reset(); renderDevices(target); notify("Устройство добавлено вручную."); }
+    }
+  };
+
+  const handleClick = (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.action === "clear-files") {
+      selectedFiles = [];
+      renderFileList(target, [], "");
+    } else if (button.dataset.action === "save-doc") {
+      const doc = { title: $("[data-doc-title]", target).value.trim() || "Без названия", body: $("[data-doc-body]", target).value, updatedAt: new Date().toISOString() };
+      const status = $("[data-doc-status]", target);
+      status.textContent = writeState("documents", doc) ? "Сохранено в локальном профиле браузера." : "Не удалось сохранить: хранилище недоступно.";
+    } else if (button.dataset.action === "export-doc") {
+      const doc = { title: $("[data-doc-title]", target).value.trim() || "document", body: $("[data-doc-body]", target).value };
+      downloadBlob(doc.body, safeFileName(doc.title) + ".md", "text/markdown;charset=utf-8");
+      $("[data-doc-status]", target).textContent = "Markdown-файл подготовлен к загрузке браузером.";
+    } else if (button.dataset.action === "trash-doc") {
+      const doc = { title: $("[data-doc-title]", target).value.trim() || "Без названия", body: $("[data-doc-body]", target).value };
+      if (pushToTrash({ kind: "document", ...doc }) && writeState("documents", { title: "Новая заметка", body: "" })) {
+        $("[data-doc-title]", target).value = "Новая заметка";
+        $("[data-doc-body]", target).value = "";
+        $("[data-doc-status]", target).textContent = "Документ перемещён в локальную корзину.";
+      }
+    } else if (button.dataset.action === "empty-trash") {
+      writeState("trash", []);
+      renderTrash(target);
+    } else if (button.dataset.action === "refresh-disk") {
+      refreshDisk(target);
+    } else if (button.dataset.action === "persist-storage") {
+      requestPersistentStorage(target);
+    } else if (button.dataset.action === "export-workspace") {
+      downloadBlob(JSON.stringify(createSnapshot(), null, 2), "duck-workspace-" + localDate() + ".json", "application/json;charset=utf-8");
+      $("[data-download-status]", target).textContent = "Снимок сформирован из локальных данных текущего браузерного профиля.";
+    } else if (button.dataset.copyText) {
+      copyText(button.dataset.copyText).then((ok) => notify(ok ? "Команда скопирована." : "Не удалось скопировать текст."));
+    } else if (button.dataset.copyClone) {
+      copyText(button.dataset.copyClone).then((ok) => notify(ok ? "Команда Git скопирована." : "Не удалось скопировать команду."));
+    } else if (button.dataset.restoreTrash) {
+      restoreTrashItem(button.dataset.restoreTrash, target);
+    } else if (button.dataset.removeTrash) {
+      const list = readState("trash", []);
+      writeState("trash", (Array.isArray(list) ? list : []).filter((item) => item.id !== button.dataset.removeTrash));
+      renderTrash(target);
+    } else if (button.dataset.removeExpense) {
+      removeEntry("kabon", button.dataset.removeExpense);
+      renderExpenses(target);
+    } else if (button.dataset.removeGame) {
+      removeEntry("illidia", button.dataset.removeGame);
+      renderGames(target);
+    } else if (button.dataset.removeDevice) {
+      removeEntry("unify", button.dataset.removeDevice);
+      renderDevices(target);
+    } else if (button.dataset.sceneId) {
+      const scenes = readState("gloverty", defaultScenes());
+      const updated = scenes.map((scene) => scene.id === button.dataset.sceneId ? { ...scene, enabled: !scene.enabled } : scene);
+      if (writeState("gloverty", updated)) renderScenes(target);
+    }
+  };
+
+  const handleChange = async (event) => {
+    if (event.target.matches("[data-files-input]")) {
+      selectedFiles = Array.from(event.target.files || []).slice(0, 100);
+      let preview = "";
+      const textFile = selectedFiles.find((file) => /\.(txt|md|csv|json|log)$/iu.test(file.name));
+      if (textFile && textFile.size <= MAX_TEXT_BYTES) {
+        try { preview = (await textFile.text()).slice(0, MAX_TEXT_BYTES); }
+        catch { preview = "Не удалось прочитать выбранный текстовый файл."; }
+      } else if (textFile) {
+        preview = "Предпросмотр ограничен размером 128 КиБ; файл не загружен в память.";
+      }
+      renderFileList(target, selectedFiles, preview);
+    } else if (event.target.matches("[data-bridge-file]")) {
+      const file = event.target.files && event.target.files[0];
+      const report = $("[data-bridge-report]", target);
+      if (!file) return;
+      if (file.size > 100 * 1024 * 1024) { report.textContent = "Файл больше лимита инспектора (100 МиБ)."; return; }
+      try {
+        const buffer = await file.slice(0, 4096).arrayBuffer();
+        const result = inspectBinaryHeader(buffer);
+        report.textContent = file.name + "\n" + fileSize(file.size) + "\n" + JSON.stringify(result, null, 2);
+      } catch {
+        report.textContent = "Не удалось прочитать заголовок выбранного файла.";
+      }
+    } else if (event.target.matches("[data-kavun-files]")) {
+      const grid = $("[data-kavun-grid]", target);
+      grid.replaceChildren();
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
+      objectUrls.clear();
+      const files = Array.from(event.target.files || []).filter((file) => file.type.startsWith("image/")).slice(0, 60);
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        objectUrls.add(url);
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = file.name;
+        const caption = document.createElement("figcaption");
+        caption.textContent = file.name + " · " + fileSize(file.size);
+        figure.append(image, caption);
+        grid.append(figure);
+      }
+      $("[data-kavun-status]", target).textContent = files.length + " изображений доступны только в этой сессии галереи.";
+    }
+  };
+
+  const handleInput = (event) => {
+    if (event.target.matches("[data-doc-title], [data-doc-body]")) {
+      const status = $("[data-doc-status]", target);
+      if (status) status.textContent = "Есть несохранённые изменения.";
+    }
+  };
+
+  target.addEventListener("submit", handleSubmit);
+  target.addEventListener("click", handleClick);
+  target.addEventListener("change", handleChange);
+  target.addEventListener("input", handleInput);
+
+  return () => {
+    target.removeEventListener("submit", handleSubmit);
+    target.removeEventListener("click", handleClick);
+    target.removeEventListener("change", handleChange);
+    target.removeEventListener("input", handleInput);
+    objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    objectUrls.clear();
+  };
+}
+
+function renderProjectList(target) {
+  const host = $("[data-project-list]", target);
+  const items = readState("projects", []);
+  host.replaceChildren();
+  if (!Array.isArray(items) || !items.length) {
+    host.innerHTML = emptyState("Проекты ещё не добавлены.");
+    return;
+  }
+  items.forEach((item) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    const description = document.createElement("span");
+    description.textContent = item.description || "Без описания";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger";
+    remove.dataset.removeProject = item.id;
+    remove.textContent = "В корзину";
+    row.append(title, description, remove);
+    host.append(row);
+  });
+  host.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove-project]");
+    if (!button) return;
+    const list = readState("projects", []);
+    const item = (Array.isArray(list) ? list : []).find((entry) => entry.id === button.dataset.removeProject);
+    if (item && pushToTrash({ kind: "project", ...item })) {
+      writeState("projects", list.filter((entry) => entry.id !== item.id));
+      renderProjectList(target);
+    }
+  }, { once: true });
+}
+
+function renderExpenses(target) {
+  const list = readState("kabon", []);
+  const items = Array.isArray(list) ? list : [];
+  const total = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+  $("[data-expense-summary]", target).innerHTML =
+    '<article><span>Записей</span><strong>' + items.length + '</strong><small>Локальный журнал</small></article>' +
+    '<article><span>Всего</span><strong>' + new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(total) + '</strong><small>Введённые суммы</small></article>';
+  const host = $("[data-expense-list]", target);
+  host.replaceChildren();
+  if (!items.length) { host.innerHTML = emptyState("Добавьте первую запись о расходе."); return; }
+  items.forEach((item) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = item.category;
+    const detail = document.createElement("span");
+    detail.textContent = item.date;
+    info.append(title, detail);
+    const amount = document.createElement("strong");
+    amount.textContent = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(item.amount);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.dataset.removeExpense = item.id;
+    remove.className = "danger";
+    remove.textContent = "Удалить";
+    row.append(info, amount, remove);
+    host.append(row);
+  });
+}
+
+function renderGames(target) {
+  const items = readState("illidia", []);
+  const host = $("[data-game-list]", target);
+  host.replaceChildren();
+  if (!Array.isArray(items) || !items.length) { host.innerHTML = emptyState("Добавьте игру, чтобы собрать собственную библиотеку."); return; }
+  items.forEach((game) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = game.title;
+    const detail = document.createElement("span");
+    detail.textContent = game.store || "Локальная запись";
+    info.append(title, detail);
+    if (game.url) {
+      const link = document.createElement("a");
+      link.href = game.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      link.textContent = "Открыть магазин ↗"; row.append(info, link);
+    } else row.append(info);
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.dataset.removeGame = game.id; remove.className = "danger"; remove.textContent = "Удалить";
+    row.append(remove); host.append(row);
+  });
+}
+
+function renderDevices(target) {
+  const items = readState("unify", []);
+  const host = $("[data-device-list]", target);
+  host.replaceChildren();
+  if (!Array.isArray(items) || !items.length) { host.innerHTML = emptyState("Реестр устройств пуст. Добавьте устройство вручную."); return; }
+  items.forEach((device) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = device.name;
+    const detail = document.createElement("span");
+    detail.textContent = device.kind || "Тип не указан";
+    info.append(title, detail);
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.dataset.removeDevice = device.id; remove.className = "danger"; remove.textContent = "Удалить";
+    row.append(info, remove); host.append(row);
+  });
+}
+
+function defaultScenes() {
+  return [
+    { id: "focus", title: "Рабочий режим", detail: "Режим фокуса Mora", enabled: false },
+    { id: "quiet", title: "Тихий вечер", detail: "Снижение движения интерфейса", enabled: false },
+    { id: "compact", title: "Компактное рабочее место", detail: "Сценарий для локальных приложений", enabled: false }
+  ];
+}
+
+function renderScenes(target) {
+  let items = readState("gloverty", null);
+  if (!Array.isArray(items)) { items = defaultScenes(); writeState("gloverty", items); }
+  const host = $("[data-scene-list]", target);
+  host.replaceChildren();
+  items.forEach((scene) => {
+    const row = document.createElement("article");
+    row.className = "duck-concept-row duck-concept-row-actions";
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = scene.title;
+    const detail = document.createElement("span");
+    detail.textContent = scene.detail;
+    info.append(title, detail);
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.dataset.sceneId = scene.id;
+    toggle.setAttribute("aria-pressed", String(scene.enabled));
+    toggle.textContent = scene.enabled ? "Включено" : "Выключено";
+    row.append(info, toggle); host.append(row);
+  });
+}
+
+function removeEntry(appId, id) {
+  const list = readState(appId, []);
+  const item = (Array.isArray(list) ? list : []).find((entry) => entry.id === id);
+  if (item && pushToTrash({ kind: appId, ...item })) {
+    writeState(appId, list.filter((entry) => entry.id !== id));
+  }
+}
+
+function restoreTrashItem(id, target) {
+  const items = readState("trash", []);
+  const list = Array.isArray(items) ? items : [];
+  const item = list.find((entry) => entry.id === id);
+  if (!item) return;
+  const { deletedAt, kind, id: itemId, ...rest } = item;
+  const destination = kind === "project" ? "projects" :
+    kind === "kabon" ? "kabon" : null;
+  if (!destination) {
+    notify("Для этого типа записи восстановление из корзины пока не поддерживается.");
+    return;
+  }
+  const current = readState(destination, []);
+  if (!writeState(destination, [rest, ...(Array.isArray(current) ? current : [])].slice(0, MAX_ROWS))) return;
+  writeState("trash", list.filter((entry) => entry.id !== itemId));
+  renderTrash(target);
+  notify("Запись восстановлена.");
+}
+
+async function refreshDisk(target) {
+  const host = $("[data-disk-metrics]", target);
+  const status = $("[data-disk-status]", target);
+  if (!navigator.storage || typeof navigator.storage.estimate !== "function") {
+    host.innerHTML = emptyState("Браузер не предоставил оценку квоты сайта.");
+    status.textContent = "Доступность Storage API зависит от браузера.";
+    return;
+  }
+  try {
+    const estimate = await navigator.storage.estimate();
+    const usage = Number(estimate.usage) || 0;
+    const quota = Number(estimate.quota) || 0;
+    const percent = quota > 0 ? Math.min(100, usage / quota * 100) : 0;
+    host.innerHTML =
+      '<article><span>Занято</span><strong>' + fileSize(usage) + '</strong><small>Данные этого origin</small></article>' +
+      '<article><span>Оценка квоты</span><strong>' + fileSize(quota) + '</strong><small>Не физический диск</small></article>' +
+      '<article><span>Использовано</span><strong>' + percent.toFixed(1) + '%</strong><small>Приблизительная доля</small></article>';
+    status.textContent = "Оценка относится только к текущему браузерному хранилищу.";
+  } catch {
+    host.innerHTML = emptyState("Не удалось получить оценку браузерного хранилища.");
+  }
+}
+
+async function requestPersistentStorage(target) {
+  const status = $("[data-disk-status]", target);
+  if (!navigator.storage || typeof navigator.storage.persist !== "function") {
+    status.textContent = "Запрос постоянного хранения не поддерживается этим браузером.";
+    return;
+  }
+  try {
+    const granted = await navigator.storage.persist();
+    status.textContent = granted
+      ? "Браузер разрешил постоянное хранение данных этого сайта."
+      : "Браузер не предоставил постоянное хранение. Данные могут быть очищены политикой браузера.";
+  } catch {
+    status.textContent = "Не удалось запросить постоянное хранение.";
+  }
+}
+
+function safeFileName(value) {
+  return String(value || "document").trim().replace(/[\\/:*?"<>|]+/gu, "-").slice(0, 64) || "document";
+}
+
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function copyText(value) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {}
+  return false;
+}
