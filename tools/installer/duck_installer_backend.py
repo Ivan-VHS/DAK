@@ -652,6 +652,27 @@ class LinuxInstaller:
                     "    chainloader +1",
                     "}",
                 ])
+            elif os_entry["kind"] in {"windows-bios", "linux-bios"} and os_entry.get("fs_uuid"):
+                safe_name = re.sub(r"[^A-Za-z0-9 _.-]", "", os_entry["name"]) or "Existing OS"
+                entries.extend([
+                    "",
+                    f"menuentry '{safe_name}' --id '{os_entry['id']}' {{",
+                    "    insmod part_gpt",
+                    "    insmod ntfs",
+                    "    insmod ext2",
+                    f"    search --no-floppy --fs-uuid --set=root {os_entry['fs_uuid']}",
+                ])
+                if os_entry["kind"] == "windows-bios":
+                    entries.extend(["    chainloader +1", "}"])
+                else:
+                    entries.extend([
+                        "    if [ -f /boot/grub/grub.cfg ]; then",
+                        "        configfile /boot/grub/grub.cfg",
+                        "    else",
+                        "        chainloader +1",
+                        "    fi",
+                        "}",
+                    ])
             elif os_entry["kind"] == "linux" and os_entry.get("efi_path") and esp_uuid:
                 path = os_entry["efi_path"].replace("\\", "/")
                 safe_name = re.sub(r"[^A-Za-z0-9 _.-]", "", os_entry["name"]) or "Linux"
