@@ -73,7 +73,7 @@ endif()
 
 # Native kernel-facing dispatcher for the 563 stable Duck system-program IDs.
 add_library(duckos_system_services STATIC
-    kernel/src/system_services.c kernel/src/boot_trace.c kernel/src/device_registry.c
+    kernel/src/system_services.c kernel/src/boot_trace.c kernel/src/device_registry.c kernel/src/service_registry.c
 )
 target_include_directories(duckos_system_services PUBLIC kernel/src)
 set_target_properties(duckos_system_services PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
