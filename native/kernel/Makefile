@@ -46,4 +46,4 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 $(BUILD_DIR)/context-switch.o: ../../kernel/arch/x86_64/context_switch.S | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) --target=x86_64-unknown-none-elf -mno-red-zone -c $< -o $@
