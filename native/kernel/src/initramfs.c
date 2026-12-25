@@ -248,7 +248,7 @@ bool initramfs_entry_at(const void *archive, uint64_t archive_size,
                 if (name[i] == 0u) return false;
                 entry->name[i] = (char)name[i];
             }
-            entry->name[name_bytes] = '\\0';
+            entry->name[name_bytes] = '\0';
             entry->file_size = file_size;
             entry->data_offset = data_offset;
             entry->mode = (uint32_t)mode;
