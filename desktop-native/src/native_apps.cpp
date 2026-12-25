@@ -42,6 +42,9 @@
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QStorageInfo>
+#include <QColor>
+#include <QBrush>
 #include <QTabWidget>
 #include <QStringList>
 #include <QTimer>
@@ -82,6 +85,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showSystemOverview(parent);
     } else if (action == QStringLiteral("settings")) {
         showSettings(parent);
+    } else if (action == QStringLiteral("duck-system-panel")) {
+        showDuckSystemPanel(appId, appName, repositoryRoot, parent);
     } else if (action == QStringLiteral("file-manager")) {
         showFileManager(parent);
     } else if (action == QStringLiteral("executable-inspector")) {
@@ -141,6 +146,325 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
             QStringLiteral("%1 is present in the historical application catalogue, but its native application service has not been ported yet.\n\nThe native shell does not open a browser or pretend a prototype is a finished application.").arg(appName));
     }
 }
+
+void NativeApps::showDuckSystemPanel(const QString &appId, const QString &appName,
+                                     const QString &repositoryRoot, QWidget *parent)
+{
+    auto *dialog = makeDialog(appName, parent);
+    dialog->resize(960, 680);
+    dialog->setMinimumSize(720, 520);
+    dialog->setStyleSheet(QStringLiteral(
+        "QDialog{background:#080a0a;color:#f7f7f2;}"
+        "QLabel{color:#f7f7f2;}"
+        "QLineEdit,QComboBox,QSpinBox,QListWidget{background:#111515;color:#fff;"
+        "border:1px solid rgba(255,212,0,.28);border-radius:8px;padding:8px;}"
+        "QPushButton{background:#f2cc30;color:#17150a;border:1px solid #ffe36b;"
+        "border-radius:8px;padding:9px 14px;font-weight:700;}"
+        "QPushButton:hover{background:#ffe36b;}"
+        "QPushButton:disabled{color:#777;background:#262626;border-color:#383838;}"
+        "QCheckBox{spacing:9px;color:#eee;}"
+        "QListWidget::item{padding:7px;border-bottom:1px solid #242828;}"
+        "QListWidget::item:selected{background:#342d0c;color:#ffe36b;}"
+    ));
+
+    auto *layout = new QVBoxLayout(dialog);
+    auto *kicker = new QLabel(QStringLiteral("DUCK OS  /  SYSTEM APPLICATION"), dialog);
+    kicker->setStyleSheet(QStringLiteral("color:#e8c84e;font-size:10px;font-weight:800;letter-spacing:2px;"));
+    auto *title = new QLabel(appName, dialog);
+    QFont titleFont = title->font();
+    titleFont.setPixelSize(26);
+    titleFont.setWeight(QFont::Bold);
+    title->setFont(titleFont);
+    auto *description = new QLabel(dialog);
+    description->setWordWrap(true);
+    description->setStyleSheet(QStringLiteral("color:rgba(255,255,255,.64);"));
+    layout->addWidget(kicker);
+    layout->addWidget(title);
+    layout->addWidget(description);
+
+    auto *content = new QWidget(dialog);
+    auto *contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(0, 10, 0, 0);
+    layout->addWidget(content, 1);
+    auto *status = new QLabel(dialog);
+    status->setWordWrap(true);
+    status->setStyleSheet(QStringLiteral("color:#e5c84e;padding:8px 0;"));
+    layout->addWidget(status);
+
+    const auto addSectionTitle = [contentLayout](const QString &text) {
+        auto *label = new QLabel(text, contentLayout->parentWidget());
+        label->setStyleSheet(QStringLiteral(
+            "color:#e8c84e;font-size:11px;font-weight:800;letter-spacing:1px;"
+            "padding:9px 0 4px;border-bottom:1px solid rgba(255,212,0,.22);"));
+        contentLayout->addWidget(label);
+    };
+
+    if (appId == QStringLiteral("general-settings")) {
+        description->setText(QStringLiteral("Сведения о host-среде и основные характеристики рабочего места."));
+        addSectionTitle(QStringLiteral("СВЕДЕНИЯ ОБ УСТРОЙСТВЕ"));
+        auto *form = new QFormLayout;
+        form->addRow(QStringLiteral("Платформа"), new QLabel(QSysInfo::prettyProductName(), content));
+        form->addRow(QStringLiteral("Тип системы"), new QLabel(QSysInfo::productType(), content));
+        form->addRow(QStringLiteral("Версия host"), new QLabel(QSysInfo::productVersion(), content));
+        form->addRow(QStringLiteral("Архитектура CPU"), new QLabel(QSysInfo::currentCpuArchitecture(), content));
+        const QStorageInfo rootStorage = QStorageInfo::root();
+        const QString freeSpace = rootStorage.isValid()
+            ? QStringLiteral("%1 GiB").arg(static_cast<double>(rootStorage.bytesAvailable()) / (1024.0 * 1024.0 * 1024.0), 0, 'f', 1)
+            : QStringLiteral("Недоступно");
+        form->addRow(QStringLiteral("Свободное место host"), new QLabel(freeSpace, content));
+        contentLayout->addLayout(form);
+        status->setText(QStringLiteral("Показаны реальные сведения host-платформы. Драйверы, питание и параметры ядра не изменялись."));
+    } else if (appId == QStringLiteral("accounts")) {
+        description->setText(QStringLiteral("Локальные профили Mora. Эта панель не создаёт системные аккаунты Duck и не хранит пароли."));
+        addSectionTitle(QStringLiteral("ПРОФИЛИ MORA"));
+        auto *list = new QListWidget(content);
+        list->setSelectionMode(QAbstractItemView::SingleSelection);
+        contentLayout->addWidget(list, 1);
+        auto *name = new QLineEdit(content);
+        name->setMaxLength(48);
+        name->setPlaceholderText(QStringLiteral("Имя нового профиля"));
+        auto *role = new QComboBox(content);
+        role->addItem(QStringLiteral("Стандартный профиль"), QStringLiteral("standard"));
+        role->addItem(QStringLiteral("Администратор профиля"), QStringLiteral("profile-admin"));
+        auto *form = new QHBoxLayout;
+        form->addWidget(name, 2);
+        form->addWidget(role, 1);
+        auto *add = new QPushButton(QStringLiteral("＋ Создать"), content);
+        form->addWidget(add);
+        contentLayout->addLayout(form);
+        auto *actions = new QHBoxLayout;
+        auto *activate = new QPushButton(QStringLiteral("Сделать активным"), content);
+        auto *remove = new QPushButton(QStringLiteral("Удалить профиль"), content);
+        actions->addWidget(activate);
+        actions->addWidget(remove);
+        contentLayout->addLayout(actions);
+
+        const auto refresh = [list] {
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Mora Profiles"));
+            QStringList profiles = settings.value(QStringLiteral("profiles")).toStringList();
+            if (profiles.isEmpty()) {
+                profiles.append(QStringLiteral("Основной пользователь"));
+                settings.setValue(QStringLiteral("profiles"), profiles);
+            }
+            const QString active = settings.value(QStringLiteral("active"), profiles.first()).toString();
+            list->clear();
+            for (const QString &profile : profiles) {
+                const QString roleId = settings.value(QStringLiteral("roles/") + profile, QStringLiteral("owner")).toString();
+                const QString roleName = roleId == QStringLiteral("owner") ? QStringLiteral("Владелец профиля")
+                    : (roleId == QStringLiteral("profile-admin") ? QStringLiteral("Администратор профиля")
+                                                                  : QStringLiteral("Стандартный профиль"));
+                auto *item = new QListWidgetItem(profile + QStringLiteral("   ·   ") + roleName, list);
+                item->setData(Qt::UserRole, profile);
+                if (profile == active) item->setText(item->text() + QStringLiteral("   ·   ACTIVE"));
+            }
+            if (list->count() > 0) list->setCurrentRow(0);
+        };
+        refresh();
+        QObject::connect(add, &QPushButton::clicked, dialog, [name, role, status, refresh] {
+            const QString value = name->text().trimmed().simplified();
+            if (value.isEmpty() || value.size() > 48) {
+                status->setText(QStringLiteral("Имя профиля должно содержать от 1 до 48 символов."));
+                return;
+            }
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Mora Profiles"));
+            QStringList profiles = settings.value(QStringLiteral("profiles")).toStringList();
+            if (profiles.isEmpty()) profiles.append(QStringLiteral("Основной пользователь"));
+            if (profiles.size() >= 12 || profiles.contains(value, Qt::CaseInsensitive)) {
+                status->setText(QStringLiteral("Профиль уже существует или достигнут лимит в 12 записей."));
+                return;
+            }
+            profiles.append(value);
+            settings.setValue(QStringLiteral("profiles"), profiles);
+            settings.setValue(QStringLiteral("roles/") + value, role->currentData().toString());
+            name->clear();
+            refresh();
+            status->setText(QStringLiteral("Профиль сохранён локально в Mora. Аутентификация ОС не менялась."));
+        });
+        QObject::connect(activate, &QPushButton::clicked, dialog, [list, status, refresh] {
+            const auto *item = list->currentItem();
+            if (!item) return;
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Mora Profiles"));
+            settings.setValue(QStringLiteral("active"), item->data(Qt::UserRole).toString());
+            refresh();
+            status->setText(QStringLiteral("Активный профиль Mora обновлён."));
+        });
+        QObject::connect(remove, &QPushButton::clicked, dialog, [list, status, refresh] {
+            const auto *item = list->currentItem();
+            if (!item) return;
+            const QString selected = item->data(Qt::UserRole).toString();
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Mora Profiles"));
+            const QString active = settings.value(QStringLiteral("active"), QStringLiteral("Основной пользователь")).toString();
+            if (selected == QStringLiteral("Основной пользователь") || selected == active) {
+                status->setText(QStringLiteral("Нельзя удалить основной или активный профиль."));
+                return;
+            }
+            QStringList profiles = settings.value(QStringLiteral("profiles")).toStringList();
+            profiles.removeAll(selected);
+            settings.setValue(QStringLiteral("profiles"), profiles);
+            settings.remove(QStringLiteral("roles/") + selected);
+            refresh();
+            status->setText(QStringLiteral("Профиль удалён из локального списка Mora."));
+        });
+        status->setText(QStringLiteral("Локальные профили Mora. Это не системные логины и не граница безопасности ОС."));
+    } else if (appId == QStringLiteral("rescue-scan")) {
+        description->setText(QStringLiteral("Read-only проверка файловой структуры пакета DAK и доступности хранилища."));
+        addSectionTitle(QStringLiteral("ПРОВЕРКИ ЦЕЛОСТНОСТИ"));
+        auto *results = new QListWidget(content);
+        contentLayout->addWidget(results, 1);
+        auto *run = new QPushButton(QStringLiteral("Запустить быструю проверку"), content);
+        contentLayout->addWidget(run);
+        QObject::connect(run, &QPushButton::clicked, dialog, [results, status, repositoryRoot] {
+            const QStringList paths{
+                QStringLiteral("mora/apps.json"),
+                QStringLiteral("desktop/wallpapers/wallpapers.v1.json"),
+                QStringLiteral("ecosystem/mora/app.js"),
+                QStringLiteral("ecosystem/mora/duck-system-apps.js"),
+                QStringLiteral("ecosystem/mora/duck-system-apps.css")
+            };
+            results->clear();
+            int passed = 0;
+            const QDir root(repositoryRoot);
+            for (const QString &relative : paths) {
+                const QFileInfo info(root.filePath(relative));
+                const bool ok = info.exists() && info.isFile() && info.size() > 0;
+                if (ok) ++passed;
+                auto *item = new QListWidgetItem((ok ? QStringLiteral("●  OK   ") : QStringLiteral("●  MISSING   "))
+                    + relative, results);
+                item->setForeground(QBrush(ok ? QColor(QStringLiteral("#55df83")) : QColor(QStringLiteral("#f1bd4b"))));
+            }
+            const QStorageInfo volume = QStorageInfo::root();
+            const bool storageOk = volume.isValid() && volume.isReady();
+            if (storageOk) ++passed;
+            results->addItem((storageOk ? QStringLiteral("●  OK   ") : QStringLiteral("●  UNKNOWN   "))
+                + QStringLiteral("Host storage availability"));
+            status->setText(QStringLiteral("%1 из %2 проверок пройдены. Проверка только читает метаданные; автоматическое исправление системных файлов не выполняется.")
+                .arg(passed).arg(paths.size() + 1));
+        });
+        status->setText(QStringLiteral("Нажмите «Запустить». Проверка не удаляет и не изменяет файлы."));
+    } else if (appId == QStringLiteral("emergency")) {
+        description->setText(QStringLiteral("Аварийные действия ограничены локальными настройками Mora."));
+        addSectionTitle(QStringLiteral("ВОССТАНОВЛЕНИЕ ПРОФИЛЯ"));
+        auto *safeMode = new QPushButton(QStringLiteral("Включить безопасное оформление"), content);
+        auto *backup = new QPushButton(QStringLiteral("Экспортировать резервную копию"), content);
+        contentLayout->addWidget(safeMode);
+        contentLayout->addWidget(backup);
+        QObject::connect(safeMode, &QPushButton::clicked, dialog, [status] {
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+            settings.setValue(QStringLiteral("appearance/reduced-motion"), true);
+            settings.setValue(QStringLiteral("appearance/high-contrast"), true);
+            settings.setValue(QStringLiteral("appearance/theme"), QStringLiteral("dark"));
+            settings.setValue(QStringLiteral("appearance/wallpaper"), QStringLiteral("mora-expedition"));
+            status->setText(QStringLiteral("Безопасные предпочтения Mora сохранены. Перезапуск или изменение загрузчика не выполнялись."));
+        });
+        QObject::connect(backup, &QPushButton::clicked, dialog, [status, dialog] {
+            const QString path = QFileDialog::getSaveFileName(dialog,
+                QStringLiteral("Экспорт параметров Duck Mora"), QStringLiteral("duck-mora-recovery.json"),
+                QStringLiteral("JSON (*.json)"));
+            if (path.isEmpty()) return;
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+            QJsonObject appearance;
+            for (const QString &key : settings.allKeys()) {
+                if (!key.startsWith(QStringLiteral("appearance/"))) continue;
+                appearance.insert(key, settings.value(key).toString());
+            }
+            QJsonObject document;
+            document.insert(QStringLiteral("contract"), QStringLiteral("duckos.native.mora-recovery.v1"));
+            document.insert(QStringLiteral("version"), 1);
+            document.insert(QStringLiteral("appearance"), appearance);
+            const QByteArray payload = QJsonDocument(document).toJson(QJsonDocument::Indented);
+            QSaveFile output(path);
+            if (!output.open(QIODevice::WriteOnly) || output.write(payload) != payload.size() || !output.commit()) {
+                status->setText(QStringLiteral("Не удалось записать резервную копию: %1").arg(output.errorString()));
+                return;
+            }
+            status->setText(QStringLiteral("Резервная копия параметров оформления сохранена."));
+        });
+        status->setText(QStringLiteral("Резервная копия содержит только настройки оформления. Разделы и загрузчик не затрагиваются."));
+    } else if (appId == QStringLiteral("live-wallpapers")) {
+        description->setText(QStringLiteral("Каталог локальных оригинальных SVG-обоев Duck."));
+        addSectionTitle(QStringLiteral("DUCK SIGNATURE WALLPAPERS"));
+        auto *list = new QListWidget(content);
+        const QList<QPair<QString, QString>> wallpapers{
+            {QStringLiteral("mora-expedition"), QStringLiteral("00-mora-expedition.svg · Экспедиция за горизонтом")},
+            {QStringLiteral("quiet-orbit"), QStringLiteral("01-quiet-orbit.svg · Тихая орбита")},
+            {QStringLiteral("soft-eclipse"), QStringLiteral("02-soft-eclipse.svg · Мягкое затмение")},
+            {QStringLiteral("asteroid-survey"), QStringLiteral("03-asteroid-survey.svg · Карта астероидов")},
+            {QStringLiteral("deep-field"), QStringLiteral("04-deep-field.svg · Глубокое поле")},
+            {QStringLiteral("monolith-geometry"), QStringLiteral("05-monolith-geometry.svg · Геометрия монолита")},
+            {QStringLiteral("lunar-contours"), QStringLiteral("06-lunar-contours.svg · Лунные контуры")},
+            {QStringLiteral("binary-horizon"), QStringLiteral("07-binary-horizon.svg · Двойной горизонт")},
+            {QStringLiteral("navigation-mesh"), QStringLiteral("08-navigation-mesh.svg · Навигационная сетка")},
+            {QStringLiteral("signal-circuit"), QStringLiteral("09-signal-circuit.svg · Тихая схема")},
+            {QStringLiteral("nebula-drift"), QStringLiteral("10-nebula-drift.svg · Туманность")},
+            {QStringLiteral("solar-compass"), QStringLiteral("11-solar-compass.svg · Солнечный компас")},
+            {QStringLiteral("dark-matter"), QStringLiteral("12-dark-matter.svg · Тёмная материя")}
+        };
+        const QDir root(QDir(repositoryRoot).filePath(QStringLiteral("desktop/wallpapers")));
+        for (const auto &wallpaper : wallpapers) {
+            auto *item = new QListWidgetItem(wallpaper.second, list);
+            item->setData(Qt::UserRole, wallpaper.first);
+            item->setData(Qt::UserRole + 1, root.filePath(wallpaper.second.left(2) + QLatin1Char('-') + wallpaper.second.mid(6, wallpaper.second.indexOf(QStringLiteral(" · ")) - 6)));
+        }
+        contentLayout->addWidget(list, 1);
+        auto *apply = new QPushButton(QStringLiteral("Сохранить выбор обоев"), content);
+        contentLayout->addWidget(apply);
+        QObject::connect(apply, &QPushButton::clicked, dialog, [list, status] {
+            const auto *item = list->currentItem();
+            if (!item) {
+                status->setText(QStringLiteral("Сначала выберите сцену."));
+                return;
+            }
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+            settings.setValue(QStringLiteral("appearance/wallpaper"), item->data(Qt::UserRole).toString());
+            status->setText(QStringLiteral("Выбор сохранён в настройках host-профиля. Для отображения в Qt-композиторе нужен wallpaper provider."));
+        });
+        if (list->count() > 0) list->setCurrentRow(0);
+        status->setText(QStringLiteral("13 оригинальных вариантов. Выбор сохраняется; этот диалог не подменяет compositor wallpaper engine."));
+    } else if (appId == QStringLiteral("personalization")) {
+        description->setText(QStringLiteral("Оформление host-профиля Duck с фиксированным фирменным жёлтым акцентом."));
+        addSectionTitle(QStringLiteral("ТЕМА И ДОСТУПНОСТЬ"));
+        QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+        auto *form = new QFormLayout;
+        auto *theme = new QComboBox(content);
+        theme->addItem(QStringLiteral("Тёмная"), QStringLiteral("dark"));
+        theme->addItem(QStringLiteral("Светлая"), QStringLiteral("light"));
+        const int themeIndex = theme->findData(settings.value(QStringLiteral("appearance/theme"), QStringLiteral("dark")));
+        theme->setCurrentIndex(themeIndex >= 0 ? themeIndex : 0);
+        auto *scale = new QSpinBox(content);
+        scale->setRange(90, 120);
+        scale->setSingleStep(5);
+        scale->setSuffix(QStringLiteral("%"));
+        scale->setValue(settings.value(QStringLiteral("appearance/scale"), 100).toInt());
+        auto *reducedMotion = new QCheckBox(QStringLiteral("Уменьшить анимацию"), content);
+        reducedMotion->setChecked(settings.value(QStringLiteral("appearance/reduced-motion"), false).toBool());
+        auto *highContrast = new QCheckBox(QStringLiteral("Высокая контрастность"), content);
+        highContrast->setChecked(settings.value(QStringLiteral("appearance/high-contrast"), false).toBool());
+        form->addRow(QStringLiteral("Тема"), theme);
+        form->addRow(QStringLiteral("Масштаб"), scale);
+        form->addRow(QStringLiteral("Доступность"), reducedMotion);
+        form->addRow(QString(), highContrast);
+        contentLayout->addLayout(form);
+        auto *apply = new QPushButton(QStringLiteral("Применить оформление"), content);
+        contentLayout->addWidget(apply);
+        QObject::connect(apply, &QPushButton::clicked, dialog,
+            [theme, scale, reducedMotion, highContrast, status] {
+                QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+                output.setValue(QStringLiteral("appearance/theme"), theme->currentData().toString());
+                output.setValue(QStringLiteral("appearance/scale"), scale->value());
+                output.setValue(QStringLiteral("appearance/reduced-motion"), reducedMotion->isChecked());
+                output.setValue(QStringLiteral("appearance/high-contrast"), highContrast->isChecked());
+                output.setValue(QStringLiteral("appearance/accent"), QStringLiteral("#FFD400"));
+                status->setText(QStringLiteral("Параметры сохранены в native host-профиле. Применение к композитору зависит от его theme provider."));
+            });
+        status->setText(QStringLiteral("Фирменная палитра Duck: чёрный, белый и жёлтый. Изменение темы сохраняется локально."));
+    } else {
+        description->setText(QStringLiteral("Системная панель Duck."));
+        status->setText(QStringLiteral("Для этого приложения ещё не выбран доступный native provider."));
+    }
+
+    dialog->show();
+}
+
 
 
 void NativeApps::showLocalCollection(const QString &appId, const QString &title, QWidget *parent)
