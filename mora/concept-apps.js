@@ -17,6 +17,10 @@ export const CONCEPT_APP_IDS = new Set([
   "oplague-workbench", "ventusample-workbench"
 ]);
 
+export const LEGACY_SUITE_MODULE_IDS = new Set([
+  "mora-ai", "security", "updates", "workspace"
+]);
+
 const $ = (selector, root) => root.querySelector(selector);
 
 function escapeHTML(value) {
@@ -1015,6 +1019,13 @@ const SUITE_GROUPS = [
     ]
   },
   {
+    title: "СИСТЕМА И ДОСТУП",
+    items: [
+      ["mora-ai", "Duck AI", "✦"], ["security", "Sentinel", "◇"],
+      ["updates", "Restore", "↶"], ["workspace", "Control", "⌘"]
+    ]
+  },
+  {
     title: "WORKBENCHES",
     items: [
       ["reaper-workbench", "Reaper", "R"], ["pytyliki-workbench", "Pytyliki", "P"],
@@ -1066,6 +1077,8 @@ export function mountConceptSuite(target, options = {}) {
   if (!target) return null;
   const openApp = typeof options.openApp === "function" ? options.openApp : () => {};
   const notify = typeof options.notify === "function" ? options.notify : () => {};
+  const renderLegacyPanel = typeof options.renderLegacyPanel === "function"
+    ? options.renderLegacyPanel : null;
   let activeModule = "overview";
   let disposeModule = null;
   let disposed = false;
@@ -1121,6 +1134,8 @@ export function mountConceptSuite(target, options = {}) {
     content.replaceChildren();
     if (moduleId === "overview") {
       content.innerHTML = suiteOverviewMarkup();
+    } else if (LEGACY_SUITE_MODULE_IDS.has(moduleId) && renderLegacyPanel) {
+      renderLegacyPanel(moduleId, content);
     } else {
       disposeModule = mountConceptAppPanel(moduleId, content, { openApp, notify });
     }
