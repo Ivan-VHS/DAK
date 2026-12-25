@@ -94,6 +94,7 @@ find_one() {
 LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
+LIMINE_UEFI_CD="$(find_one limine-uefi-cd.bin)"
 
 KERNEL_C_FLAGS=(
     -std=c11 -O2 -Wall -Wextra -Werror
@@ -186,6 +187,7 @@ if ((${#LOADER_MENU_ARGS[@]} > 0)); then
 fi
 cp "$LIMINE_BIOS_SYS" "$iso_root/boot/limine-bios.sys"
 cp "$LIMINE_BIOS_CD" "$iso_root/boot/limine-bios-cd.bin"
+cp "$LIMINE_UEFI_CD" "$iso_root/boot/limine-uefi-cd.bin"
 curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
@@ -200,7 +202,7 @@ xorriso -as mkisofs \
     -R -r -J -V "$VOLUME_ID" \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
-    --efi-boot boot/duckboot-esp.img \
+    --efi-boot boot/limine-uefi-cd.bin \
     -efi-boot-part --efi-boot-image --protective-msdos-label \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
