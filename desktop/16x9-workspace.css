@@ -1,6 +1,6 @@
-/* Mora 16:9 desktop viewport.
- * The outer shell stays inside the available landscape canvas; long panels scroll
- * internally so navigation and application actions remain reachable.
+/* Mora 16:9 desktop viewport, 8K-ready.
+ * The window follows the available work area and never enlarges a source bitmap.
+ * Long panels scroll internally so navigation and actions remain reachable.
  */
 @media (min-width: 901px) and (min-height: 540px) {
   html,
@@ -19,12 +19,12 @@
 
   #shell.app-shell {
     --workspace-sidebar-width: 236px;
-    width: min(2560px, calc(100vw - 24px), calc((100dvh - 24px) * 16 / 9));
-    height: min(1440px, calc(100dvh - 24px), calc((100vw - 24px) * 9 / 16));
+    width: min(7680px, calc(100vw - 24px), calc((100dvh - 24px) * 16 / 9));
+    height: min(4320px, calc(100dvh - 24px), calc((100vw - 24px) * 9 / 16));
     min-height: 0;
     margin: 0;
     grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
-    grid-template-rows: clamp(56px, 5.2dvh, 76px) minmax(0, 1fr);
+    grid-template-rows: clamp(56px, 5.2dvh, 80px) minmax(0, 1fr);
   }
 
   #shell .topbar,
@@ -70,7 +70,7 @@
   }
 
   #shell dialog[open] {
-    max-width: calc(100vw - 32px);
+    max-width: min(1680px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
     overflow: auto;
   }
