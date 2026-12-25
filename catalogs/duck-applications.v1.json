@@ -1,0 +1,3470 @@
+{
+  "schema": "duck.application-catalog.v1",
+  "version": 1,
+  "operating_system": "Duck",
+  "desktop": "Mora",
+  "total_applications": 50,
+  "identity_policy": "Every product has one canonical ID. Existing catalog IDs are retained as aliases or projections; aliases do not create additional applications.",
+  "views": {
+    "runtime": {
+      "source": "applications/runtime.rpr",
+      "ids": [
+        "dak.settings",
+        "dak.files",
+        "dak.calendar",
+        "dak.clock",
+        "dak.notes",
+        "dak.tasks",
+        "dak.calculator",
+        "dak.browser",
+        "dak.mail",
+        "dak.contacts",
+        "dak.gallery",
+        "dak.media",
+        "dak.editor",
+        "dak.system-tools",
+        "dak.software-center",
+        "cockos",
+        "kavun",
+        "kabon",
+        "gloverty",
+        "po",
+        "illidia",
+        "unify",
+        "sestem",
+        "setupup",
+        "orriganize",
+        "abriganza",
+        "olaab",
+        "concrete-thump",
+        "seu-beu",
+        "love-il",
+        "poi",
+        "poi-2",
+        "po-2",
+        "gamecharager",
+        "exedotexe",
+        "red-sparrow",
+        "mora-ai",
+        "security",
+        "updates",
+        "runtime",
+        "workspace",
+        "provenance",
+        "mora-boost",
+        "desktop",
+        "mora-commons",
+        "dak.news",
+        "seamvault",
+        "beelzebub-av",
+        "jora",
+        "potreby"
+      ]
+    },
+    "mora": {
+      "source": "mora/apps.json#built_in_apps",
+      "ids": [
+        "cockos",
+        "kavun",
+        "kabon",
+        "gloverty",
+        "po",
+        "illidia",
+        "potreby",
+        "unify",
+        "sestem",
+        "setupup",
+        "orriganize",
+        "abriganza",
+        "olaab",
+        "concrete-thump",
+        "seu-beu",
+        "love-il",
+        "poi",
+        "poi-2",
+        "po-2",
+        "gamecharager",
+        "exedotexe",
+        "red-sparrow",
+        "mora-ai",
+        "security",
+        "updates",
+        "runtime",
+        "workspace",
+        "dak.settings",
+        "provenance",
+        "mora-boost",
+        "desktop",
+        "mora-commons"
+      ]
+    },
+    "dak_base": {
+      "source": "catalogs/dak-base-applications.v1.yaml",
+      "ids": [
+        "abriganza",
+        "beelzebub-av",
+        "concrete-thump",
+        "dak.browser",
+        "dak.calculator",
+        "dak.calendar",
+        "dak.clock",
+        "dak.contacts",
+        "dak.editor",
+        "dak.files",
+        "dak.gallery",
+        "dak.mail",
+        "dak.media",
+        "dak.news",
+        "dak.notes",
+        "dak.settings",
+        "dak.software-center",
+        "dak.system-tools",
+        "dak.tasks",
+        "exedotexe",
+        "gamecharager",
+        "jora",
+        "love-il",
+        "olaab",
+        "orriganize",
+        "po-2",
+        "poi",
+        "poi-2",
+        "seamvault",
+        "sestem",
+        "setupup",
+        "seu-beu"
+      ]
+    },
+    "preinstalled": {
+      "source": "catalogs/preinstalled-applications.v1.json",
+      "ids": [
+        "cockos",
+        "kavun",
+        "kabon",
+        "gloverty",
+        "po",
+        "illidia",
+        "unify",
+        "sestem",
+        "setupup",
+        "orriganize",
+        "abriganza",
+        "olaab",
+        "concrete-thump",
+        "seu-beu",
+        "love-il",
+        "poi",
+        "poi-2",
+        "po-2",
+        "gamecharager",
+        "exedotexe",
+        "jora",
+        "beelzebub-av"
+      ]
+    },
+    "system_utility_targets": [
+      "dak.settings",
+      "dak.software-center",
+      "dak.browser",
+      "dak.mail",
+      "dak.contacts",
+      "dak.files",
+      "dak.notes",
+      "dak.tasks",
+      "dak.calendar",
+      "dak.clock",
+      "dak.calculator",
+      "dak.editor",
+      "dak.gallery",
+      "dak.media",
+      "dak.system-tools"
+    ]
+  },
+  "aliases": [
+    {
+      "alias": "settings",
+      "target": "dak.settings",
+      "source": "mora/apps.json"
+    },
+    {
+      "alias": "ka-bon",
+      "target": "kabon",
+      "source": "catalogs/preinstalled-applications.v1.json"
+    },
+    {
+      "alias": "dak.sestem",
+      "target": "sestem",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.setupup",
+      "target": "setupup",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.orriganize",
+      "target": "orriganize",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.seamvault",
+      "target": "seamvault",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.abriganza",
+      "target": "abriganza",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.olaab",
+      "target": "olaab",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.concrete-thump",
+      "target": "concrete-thump",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.seu-beu",
+      "target": "seu-beu",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.love-il",
+      "target": "love-il",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.poi",
+      "target": "poi",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.poi-2",
+      "target": "poi-2",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.po-2",
+      "target": "po-2",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.gamecharager",
+      "target": "gamecharager",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.beelzebub-av",
+      "target": "beelzebub-av",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.jora",
+      "target": "jora",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "dak.exedotexe",
+      "target": "exedotexe",
+      "source": "catalogs/dak-base-applications.v1.yaml"
+    },
+    {
+      "alias": "sys-settings",
+      "target": "dak.settings",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "pkg-center",
+      "target": "dak.software-center",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "web-browser",
+      "target": "dak.browser",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "mail-client",
+      "target": "dak.mail",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "contacts-dir",
+      "target": "dak.contacts",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "file-manager",
+      "target": "dak.files",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "quick-notes",
+      "target": "dak.notes",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "todo-tasks",
+      "target": "dak.tasks",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "os-calendar",
+      "target": "dak.calendar",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "clocks-timers",
+      "target": "dak.clock",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "os-calc",
+      "target": "dak.calculator",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "text-doc-view",
+      "target": "dak.editor",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "media-gallery",
+      "target": "dak.gallery",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "av-player",
+      "target": "dak.media",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "term-sysmon",
+      "target": "dak.system-tools",
+      "source": "catalogs/system-applications.v1.json"
+    }
+  ],
+  "system_utility_aliases": [
+    {
+      "alias": "sys-settings",
+      "target": "dak.settings",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "pkg-center",
+      "target": "dak.software-center",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "web-browser",
+      "target": "dak.browser",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "mail-client",
+      "target": "dak.mail",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "contacts-dir",
+      "target": "dak.contacts",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "file-manager",
+      "target": "dak.files",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "quick-notes",
+      "target": "dak.notes",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "todo-tasks",
+      "target": "dak.tasks",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "os-calendar",
+      "target": "dak.calendar",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "clocks-timers",
+      "target": "dak.clock",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "os-calc",
+      "target": "dak.calculator",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "text-doc-view",
+      "target": "dak.editor",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "media-gallery",
+      "target": "dak.gallery",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "av-player",
+      "target": "dak.media",
+      "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "term-sysmon",
+      "target": "dak.system-tools",
+      "source": "catalogs/system-applications.v1.json"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "automation.weekly-budget-summary.v1",
+      "source": "gloverty",
+      "target": "kabon",
+      "trigger": "scheduled_weekly",
+      "action": "prepare_weekly_budget_summary",
+      "max_payload_bytes": 4096,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "media.event-memory-assembly.v1",
+      "source": "cockos",
+      "target": "kavun",
+      "trigger": "user_selects_recording_or_media",
+      "action": "add_to_event_slice",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "continuity.browser-tabs.v1",
+      "source": "po",
+      "target": "unify",
+      "trigger": "user_selects_tabs_for_transfer",
+      "action": "transfer_tabs_to_paired_device",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "continuity.game-clips.v1",
+      "source": "illidia",
+      "target": "unify",
+      "trigger": "user_selects_clip_for_transfer",
+      "action": "transfer_clip_to_paired_device",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "planning.poi-to-orriganize.v1",
+      "source": "poi",
+      "target": "orriganize",
+      "trigger": "user_selects_saved_capture",
+      "action": "add_capture_to_project_list",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "media.olaab-to-kavun.v1",
+      "source": "olaab",
+      "target": "kavun",
+      "trigger": "user_selects_album_reference",
+      "action": "open_selected_media_collection",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "knowledge.poi-to-poi-2.v1",
+      "source": "poi",
+      "target": "poi-2",
+      "trigger": "user_promotes_saved_note",
+      "action": "create_knowledge_card_from_selected_text",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "gaming.gamecharager-to-exedotexe.v1",
+      "source": "gamecharager",
+      "target": "exedotexe",
+      "trigger": "user_selects_executable",
+      "action": "request_read_only_executable_inspection",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "audio.concrete-thump-to-cockos.v1",
+      "source": "concrete-thump",
+      "target": "cockos",
+      "trigger": "user_exports_rhythm_profile",
+      "action": "hand_off_bpm_and_swing_metadata",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    },
+    {
+      "id": "security.executable-to-beelzebub-av.v1",
+      "source": "exedotexe",
+      "target": "beelzebub-av",
+      "trigger": "user_selects_executable_for_security_review",
+      "action": "request_user_approved_scan",
+      "max_payload_bytes": 65536,
+      "user_consent_required": true,
+      "status": "specified"
+    }
+  ],
+  "applications": [
+    {
+      "id": "dak.settings",
+      "name": "Settings",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "system-settings",
+      "category": "system",
+      "entrypoint": "mora/app.js#settings",
+      "capabilities": [
+        "system.settings.read",
+        "system.settings.write"
+      ],
+      "operations": [
+        "read",
+        "update"
+      ],
+      "data_scope": "user-settings",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.system-settings.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.identity.v1",
+        "dak.policy.v1",
+        "dak.settings.v1",
+        "dak.network.v1",
+        "dak.power.v1",
+        "dak.display.v1",
+        "dak.audio.v1",
+        "dak.packages.v1"
+      ],
+      "surfaces": [
+        "mora-launcher-entry",
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [
+        "Настройки"
+      ],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "dak.files",
+      "name": "Files",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "file-management",
+      "category": "system",
+      "entrypoint": "app://dak.files/main",
+      "capabilities": [
+        "files.read.user",
+        "files.write.user",
+        "volumes.enumerate"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "selected-files",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.file-management.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.vfs.v1",
+        "dak.search.v1",
+        "dak.notifications.v1",
+        "dak.content-provenance.v1",
+        "dak.content-integrity.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.calendar",
+      "name": "Calendar",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "calendar",
+      "category": "productivity",
+      "entrypoint": "app://dak.calendar/main",
+      "capabilities": [
+        "calendar.read",
+        "calendar.write",
+        "notifications.schedule"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-calendar",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.calendar.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.clock.v1",
+        "dak.notifications.v1",
+        "dak.sync.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.clock",
+      "name": "Clock",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "clock",
+      "category": "system",
+      "entrypoint": "app://dak.clock/main",
+      "capabilities": [
+        "clock.read",
+        "alarms.manage",
+        "notifications.schedule"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "data_scope": "local-clock",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.clock.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.clock.v1",
+        "dak.notifications.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.notes",
+      "name": "Notes",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "notes",
+      "category": "productivity",
+      "entrypoint": "app://dak.notes/main",
+      "capabilities": [
+        "notes.read",
+        "notes.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-notes",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.notes.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.vfs.v1",
+        "dak.sync.v1",
+        "dak.search.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.tasks",
+      "name": "Tasks and Reminders",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "tasks",
+      "category": "productivity",
+      "entrypoint": "app://dak.tasks/main",
+      "capabilities": [
+        "tasks.read",
+        "tasks.write",
+        "notifications.schedule"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "data_scope": "local-tasks",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.tasks.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.clock.v1",
+        "dak.notifications.v1",
+        "dak.sync.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.calculator",
+      "name": "Calculator",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "calculator",
+      "category": "utilities",
+      "entrypoint": "app://dak.calculator/main",
+      "capabilities": [
+        "calculator.use"
+      ],
+      "operations": [
+        "calculate"
+      ],
+      "data_scope": "local-compute",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.calculator.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.browser",
+      "name": "Web Browser",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "browser",
+      "category": "internet",
+      "entrypoint": "app://dak.browser/main",
+      "capabilities": [
+        "network.access",
+        "sites.permissions.request",
+        "files.download.selected"
+      ],
+      "operations": [
+        "read",
+        "navigate",
+        "download",
+        "update"
+      ],
+      "data_scope": "network-opt-in",
+      "network_policy": {
+        "default": "opt-in",
+        "requires_user_opt_in": true,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.browser.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.network.v1",
+        "dak.secrets.v1",
+        "dak.vfs.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.mail",
+      "name": "Mail",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "mail",
+      "category": "internet",
+      "entrypoint": "app://dak.mail/main",
+      "capabilities": [
+        "network.access",
+        "mail.accounts.manage",
+        "files.attach.selected",
+        "notifications.publish",
+        "secrets.use.mail"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "send"
+      ],
+      "data_scope": "mail-account",
+      "network_policy": {
+        "default": "opt-in",
+        "requires_user_opt_in": true,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.mail.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.network.v1",
+        "dak.secrets.v1",
+        "dak.notifications.v1",
+        "dak.vfs.v1",
+        "dak.sync.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.contacts",
+      "name": "Contacts",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "contacts",
+      "category": "productivity",
+      "entrypoint": "app://dak.contacts/main",
+      "capabilities": [
+        "contacts.read",
+        "contacts.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-contacts",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.contacts.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.sync.v1",
+        "dak.search.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.gallery",
+      "name": "Gallery",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "gallery",
+      "category": "multimedia",
+      "entrypoint": "app://dak.gallery/main",
+      "capabilities": [
+        "files.read.user",
+        "files.write.selected",
+        "media.decode"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "selected-media",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.gallery.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 16777216,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.vfs.v1",
+        "dak.media.v1",
+        "dak.documents.v1",
+        "dak.rights.v1",
+        "dak.publisher-trust.v1",
+        "dak.content-integrity.v1",
+        "dak.content-provenance.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.media",
+      "name": "Audio and Video Player",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "media-player",
+      "category": "multimedia",
+      "entrypoint": "app://dak.media/main",
+      "capabilities": [
+        "files.read.selected",
+        "network.stream.request",
+        "audio.output.manage"
+      ],
+      "operations": [
+        "read",
+        "play",
+        "stop"
+      ],
+      "data_scope": "selected-media",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.media-player.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 16777216,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.vfs.v1",
+        "dak.network.v1",
+        "dak.audio.v1",
+        "dak.media.v1",
+        "dak.rights.v1",
+        "dak.capture-policy.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.editor",
+      "name": "Text Editor and Document Viewer",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "documents",
+      "category": "productivity",
+      "entrypoint": "app://dak.editor/main",
+      "capabilities": [
+        "files.read.selected",
+        "files.write.selected",
+        "documents.render",
+        "documents.export"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "export"
+      ],
+      "data_scope": "selected-documents",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.documents.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.vfs.v1",
+        "dak.documents.v1",
+        "dak.search.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.system-tools",
+      "name": "Terminal and System Monitor",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "system-tools",
+      "category": "system",
+      "entrypoint": "app://dak.system-tools/main",
+      "capabilities": [
+        "terminal.execute",
+        "processes.read",
+        "processes.signal.own",
+        "system.logs.read"
+      ],
+      "operations": [
+        "read",
+        "inspect",
+        "command-preview"
+      ],
+      "data_scope": "host-userland",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.system-tools.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.processes.v1",
+        "dak.notifications.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "dak.software-center",
+      "name": "Software Center and Updates",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "packages",
+      "category": "system",
+      "entrypoint": "app://dak.software-center/main",
+      "capabilities": [
+        "packages.read",
+        "packages.install.request",
+        "packages.remove.request",
+        "system.updates.manage"
+      ],
+      "operations": [
+        "read",
+        "review"
+      ],
+      "data_scope": "package-review",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.packages.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.packages.v1",
+        "dak.policy.v1",
+        "dak.notifications.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "system-utility-alias"
+      ],
+      "distribution": "base-suite",
+      "release_state": "specified",
+      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "catalogs/system-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Implement the native frontend and domain services for the declared product scope.",
+        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Build, sign, install and verify a target package before distribution."
+      ]
+    },
+    {
+      "id": "cockos",
+      "name": "Cockos",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "audio-recording",
+      "category": "audio",
+      "entrypoint": "mora/app.js#cockos",
+      "capabilities": [
+        "audio.input.selected",
+        "audio.output.manage",
+        "recording.user-consent"
+      ],
+      "operations": [
+        "read",
+        "record",
+        "stop",
+        "mixdown",
+        "export"
+      ],
+      "data_scope": "selected-audio",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.audio-recording.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "kavun",
+      "name": "Kavun",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "photos-memories",
+      "category": "photos",
+      "entrypoint": "mora/app.js#kavun",
+      "capabilities": [
+        "media.read.selected",
+        "media.collections.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "selected-media",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.photos-memories.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "kabon",
+      "name": "Ka-bon",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "personal-finance",
+      "category": "finance",
+      "entrypoint": "mora/app.js#kabon",
+      "capabilities": [
+        "finance.ledger.read",
+        "finance.ledger.write",
+        "finance.reminders.schedule"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-finance",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.personal-finance.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "gloverty",
+      "name": "Gloverty",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "automation",
+      "category": "automation",
+      "entrypoint": "mora/app.js#gloverty",
+      "capabilities": [
+        "automation.rules.read",
+        "automation.rules.write",
+        "automation.actions.request"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "preview",
+        "run"
+      ],
+      "data_scope": "user-approved-actions",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.automation.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "po",
+      "name": "Po",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "web-browser",
+      "category": "compass",
+      "entrypoint": "mora/app.js#po",
+      "capabilities": [
+        "network.access",
+        "browser.permissions",
+        "browser.private-session"
+      ],
+      "operations": [
+        "read",
+        "navigate",
+        "bookmark",
+        "close"
+      ],
+      "data_scope": "network-opt-in",
+      "network_policy": {
+        "default": "opt-in",
+        "requires_user_opt_in": true,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.web-browser.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "illidia",
+      "name": "Illidia",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "gaming",
+      "category": "games",
+      "entrypoint": "mora/app.js#illidia",
+      "capabilities": [
+        "games.library.read",
+        "games.library.write",
+        "screen.capture.request"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "capture",
+        "launch"
+      ],
+      "data_scope": "user-selected-games",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.gaming.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "unify",
+      "name": "Unify",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "device-continuity",
+      "category": "devices",
+      "entrypoint": "mora/app.js#unify",
+      "capabilities": [
+        "device.pair.request",
+        "device.transfer.selected",
+        "device.preferences.sync"
+      ],
+      "operations": [
+        "read",
+        "pair",
+        "revoke",
+        "transfer",
+        "sync"
+      ],
+      "data_scope": "paired-device",
+      "network_policy": {
+        "default": "opt-in",
+        "requires_user_opt_in": true,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.device-continuity.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "sestem",
+      "name": "Sestem",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "system-overview",
+      "category": "system",
+      "entrypoint": "mora/app.js#sestem",
+      "capabilities": [
+        "system.status.read",
+        "system.logs.read"
+      ],
+      "operations": [
+        "read",
+        "inspect"
+      ],
+      "data_scope": "system-readonly",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.system-overview.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.system-status.v1",
+        "dak.notifications.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "setupup",
+      "name": "SetupUP",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "first-run-setup",
+      "category": "system",
+      "entrypoint": "mora/app.js#setupup",
+      "capabilities": [
+        "system.settings.read",
+        "system.settings.write"
+      ],
+      "operations": [
+        "read",
+        "update",
+        "complete"
+      ],
+      "data_scope": "user-settings",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.first-run-setup.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.setup.v1",
+        "dak.settings.v1",
+        "dak.display.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "orriganize",
+      "name": "Orriganize",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "projects-tasks",
+      "category": "productivity",
+      "entrypoint": "mora/app.js#orriganize",
+      "capabilities": [
+        "workspace.items.read",
+        "workspace.items.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-workspace",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.projects-tasks.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.workspace.v1",
+        "dak.search.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [
+        "ORGze"
+      ],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "abriganza",
+      "name": "Abriganza",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "archive-inspection",
+      "category": "utilities",
+      "entrypoint": "mora/app.js#abriganza",
+      "capabilities": [
+        "files.read.selected",
+        "archive.metadata.read"
+      ],
+      "operations": [
+        "read",
+        "inspect"
+      ],
+      "data_scope": "selected-file-readonly",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.archive-inspection.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.archive-inspection.v1",
+        "dak.content-integrity.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "olaab",
+      "name": "Olaab",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "media-collections",
+      "category": "multimedia",
+      "entrypoint": "mora/app.js#olaab",
+      "capabilities": [
+        "media.collections.read",
+        "media.collections.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "data_scope": "local-media-index",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.media-collections.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.media-library.v1",
+        "dak.media.v1",
+        "dak.vfs.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "rhythm-planning",
+      "category": "multimedia",
+      "entrypoint": "mora/app.js#concrete-thump",
+      "capabilities": [
+        "audio.profiles.read",
+        "audio.profiles.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-audio-profiles",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.rhythm-planning.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.rhythm-profiles.v1",
+        "dak.audio.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "seu-beu",
+      "name": "Seu-Beu",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "sharing-review",
+      "category": "security",
+      "entrypoint": "mora/app.js#seu-beu",
+      "capabilities": [
+        "sharing.review.read",
+        "sharing.review.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "approve"
+      ],
+      "data_scope": "local-review-only",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.sharing-review.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.sharing-review.v1",
+        "dak.policy.v1",
+        "dak.rights-transfer.v1",
+        "dak.rights-audit.v1",
+        "dak.rights.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "love-il",
+      "name": "Love-IL",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "private-journal",
+      "category": "productivity",
+      "entrypoint": "mora/app.js#love-il",
+      "capabilities": [
+        "journal.entries.read",
+        "journal.entries.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-private-journal",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.private-journal.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.journal.v1",
+        "dak.vfs.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "poi",
+      "name": "Poi",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "quick-capture",
+      "category": "productivity",
+      "entrypoint": "mora/app.js#poi",
+      "capabilities": [
+        "capture.entries.read",
+        "capture.entries.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "promote"
+      ],
+      "data_scope": "local-capture",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.quick-capture.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.quick-capture.v1",
+        "dak.search.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "poi-2",
+      "name": "Poi-2",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "knowledge-cards",
+      "category": "productivity",
+      "entrypoint": "mora/app.js#poi-2",
+      "capabilities": [
+        "knowledge.cards.read",
+        "knowledge.cards.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-knowledge",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.knowledge-cards.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.knowledge-cards.v1",
+        "dak.search.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "po-2",
+      "name": "Po-2",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "route-planning",
+      "category": "utilities",
+      "entrypoint": "mora/app.js#po-2",
+      "capabilities": [
+        "routes.read",
+        "routes.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "manual-route-only",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.route-planning.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.route-planner.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "gamecharager",
+      "name": "GameCharager",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "game-library",
+      "category": "gaming",
+      "entrypoint": "mora/app.js#gamecharager",
+      "capabilities": [
+        "games.library.read",
+        "games.library.write",
+        "files.read.selected"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "inspect"
+      ],
+      "data_scope": "local-game-library",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.game-library.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.game-library.v1",
+        "dak.executable-inspection.v1",
+        "dak.rights.v1",
+        "dak.publisher-trust.v1",
+        "dak.content-integrity.v1",
+        "dak.content-provenance.v1",
+        "dak.rights-audit.v1",
+        "dak.capture-policy.v1",
+        "dak.user-content.v1",
+        "dak.controller-input.v1",
+        "dak.console-navigation.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "exedotexe",
+      "name": "EXEdotEXE",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "executable-inspection",
+      "category": "development",
+      "entrypoint": "mora/app.js#exedotexe",
+      "capabilities": [
+        "files.read.selected",
+        "executable.inspect"
+      ],
+      "operations": [
+        "read",
+        "inspect",
+        "hash"
+      ],
+      "data_scope": "selected-file-readonly",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.executable-inspection.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.executable-inspection.v1"
+      ],
+      "surfaces": [
+        "mora-browser-panel",
+        "dak-base-suite",
+        "preinstalled-product"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "mora/apps.json",
+        "mora/app.js",
+        "catalogs/preinstalled-applications.v1.json"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "red-sparrow",
+      "name": "Red Sparrow / 赤雀",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "creative-workbench",
+      "category": "creative",
+      "entrypoint": "mora/app.js#red-sparrow",
+      "capabilities": [
+        "creative.projects.read",
+        "creative.projects.write",
+        "files.read.selected"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "export"
+      ],
+      "data_scope": "local-creative-projects",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.creative-workbench.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "mora-ai",
+      "name": "Mora AI",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "local-assistant",
+      "category": "system",
+      "entrypoint": "mora/app.js#mora-ai",
+      "capabilities": [
+        "assistant.local.use",
+        "assistant.data.read",
+        "assistant.data.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "data_scope": "local-assistant-data",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.local-assistant.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Sentinel",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "security-center",
+      "category": "security",
+      "entrypoint": "mora/app.js#security",
+      "capabilities": [
+        "security.findings.read",
+        "security.actions.request"
+      ],
+      "operations": [
+        "read",
+        "inspect",
+        "quarantine-request"
+      ],
+      "data_scope": "system-readonly",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.security-center.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "updates",
+      "name": "Restore",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "recovery",
+      "category": "recovery",
+      "entrypoint": "mora/app.js#updates",
+      "capabilities": [
+        "recovery.snapshots.read",
+        "recovery.restore.request"
+      ],
+      "operations": [
+        "read",
+        "verify",
+        "restore"
+      ],
+      "data_scope": "user-approved-recovery",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.recovery.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "runtime",
+      "name": "Bridge",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "compatibility-runtime",
+      "category": "compatibility",
+      "entrypoint": "mora/app.js#runtime",
+      "capabilities": [
+        "compat.inspect",
+        "compat.prefix.create.request"
+      ],
+      "operations": [
+        "read",
+        "inspect",
+        "prepare"
+      ],
+      "data_scope": "isolated-userland",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.compatibility-runtime.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "workspace",
+      "name": "Control",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "workspace-control",
+      "category": "workspace",
+      "entrypoint": "mora/app.js#workspace",
+      "capabilities": [
+        "workspace.read",
+        "workspace.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "data_scope": "local-workspace",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.workspace-control.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "provenance",
+      "name": "Proof",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "provenance",
+      "category": "provenance",
+      "entrypoint": "mora/app.js#provenance",
+      "capabilities": [
+        "provenance.hash.read",
+        "provenance.hash.compute"
+      ],
+      "operations": [
+        "read",
+        "inspect",
+        "hash",
+        "verify"
+      ],
+      "data_scope": "selected-file-readonly",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.provenance.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "mora-boost",
+      "name": "Mora Boost",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "performance-profiles",
+      "category": "gaming",
+      "entrypoint": "mora/app.js#mora-boost",
+      "capabilities": [
+        "performance.profiles.read",
+        "performance.profiles.write"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "delete",
+        "preview"
+      ],
+      "data_scope": "user-profile-only",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.performance-profiles.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "Duck Desktop",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "desktop-maintenance",
+      "category": "workspace",
+      "entrypoint": "mora/app.js#desktop",
+      "capabilities": [
+        "desktop.audit.read",
+        "desktop.items.move.request",
+        "startup.entries.manage.request"
+      ],
+      "operations": [
+        "read",
+        "inspect",
+        "move-selected",
+        "startup-change"
+      ],
+      "data_scope": "host-userland",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.desktop-maintenance.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "mora-commons",
+      "name": "Mora Commons",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "application-catalogue",
+      "category": "application_catalogue",
+      "entrypoint": "mora/app.js#mora-commons",
+      "capabilities": [
+        "catalog.read",
+        "packages.install.request"
+      ],
+      "operations": [
+        "read",
+        "search",
+        "review-install"
+      ],
+      "data_scope": "catalogue-only",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.application-catalogue.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [],
+      "surfaces": [
+        "mora-browser-panel"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-browser-prototype",
+      "implementation_summary": "A Mora/browser panel or launcher entry exists; it is not a native, kernel-integrated application package.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js"
+      ],
+      "release_blockers": [
+        "Replace browser-local prototype state with a durable user-scoped native provider.",
+        "Integrate the native application host, process broker and per-app capability enforcement.",
+        "Add packaged target builds and application-specific end-to-end acceptance tests."
+      ]
+    },
+    {
+      "id": "dak.news",
+      "name": "Newspaper and News Feed",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "news-feed",
+      "category": "internet",
+      "entrypoint": "app://dak.news/main",
+      "capabilities": [
+        "network.access",
+        "news.sources.read",
+        "news.bookmarks.write"
+      ],
+      "operations": [
+        "read",
+        "refresh",
+        "bookmark"
+      ],
+      "data_scope": "network-opt-in",
+      "network_policy": {
+        "default": "opt-in",
+        "requires_user_opt_in": true,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.news-feed.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 134217728,
+        "cpu_budget_percent": 40,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.news-feed.v1",
+        "dak.network.v1",
+        "dak.vfs.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "host-user-space"
+      ],
+      "distribution": "base-suite",
+      "release_state": "partial-user-space",
+      "implementation_summary": "A bounded user-space implementation or source foundation exists; native Duck service and provider integration remains incomplete.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "native/services/dak_services/news.py",
+        "native/services/tests/test_news.py",
+        "docs/NEWS_FEED.md"
+      ],
+      "release_blockers": [
+        "Integrate the native Mora/desktop reader with the authenticated news provider and offline cache.",
+        "Ship signed source configuration and provider-backed bookmarking."
+      ]
+    },
+    {
+      "id": "seamvault",
+      "name": "Seamvault",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "sealed-pacts",
+      "category": "productivity",
+      "entrypoint": "app://seamvault/main",
+      "capabilities": [
+        "seamvault.pacts.read",
+        "seamvault.pacts.write",
+        "files.read.selected",
+        "files.write.selected"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "seal",
+        "verify",
+        "export",
+        "import"
+      ],
+      "data_scope": "local-sealed-pacts",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.sealed-pacts.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 25,
+        "max_queue_depth": 128,
+        "max_request_bytes": 16777216,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.seamvault.v1",
+        "dak.vfs.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "host-user-space"
+      ],
+      "distribution": "base-suite",
+      "release_state": "partial-user-space",
+      "implementation_summary": "A bounded user-space implementation or source foundation exists; native Duck service and provider integration remains incomplete.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "apps/seamvault/README.md",
+        "apps/seamvault/application.contract.json",
+        "apps/seamvault/app/seamvault.rpr",
+        "apps/seamvault/tests/conformance.rpr",
+        "ecosystem/mora/seamvault.js",
+        "ecosystem/mora/tests/seamvault.test.mjs"
+      ],
+      "release_blockers": [
+        "Connect the Reaper ledger to the native VFS and durable transaction provider.",
+        "Add provider-backed sync, scheduler and native process/desktop launch integration."
+      ]
+    },
+    {
+      "id": "beelzebub-av",
+      "name": "Beelzebub AV",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Java 21 + Go + C11",
+      "domain": "security",
+      "category": "security",
+      "entrypoint": "app://beelzebub-av/main",
+      "capabilities": [
+        "files.read.selected",
+        "security.scan.request",
+        "security.quarantine.request"
+      ],
+      "operations": [
+        "read",
+        "scan",
+        "inspect",
+        "quarantine-request",
+        "restore-request"
+      ],
+      "data_scope": "user-approved-file-quarantine",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.security.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 40,
+        "max_queue_depth": 128,
+        "max_request_bytes": 16777216,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.archive-inspection.v1",
+        "dak.content-integrity.v1",
+        "dak.rights-audit.v1",
+        "dak.policy.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "host-user-space"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-user-space",
+      "implementation_summary": "A bounded user-space implementation or source foundation exists; native Duck service and provider integration remains incomplete.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "apps/beelzebub-av/README.md",
+        "apps/beelzebub-av/build.sh",
+        "apps/beelzebub-av/test.sh",
+        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Main.java"
+      ],
+      "release_blockers": [
+        "Integrate the DAK capability-authorized scan/quarantine broker.",
+        "Kernel file interception and process execution blocking are not implemented; retain user-space scope."
+      ]
+    },
+    {
+      "id": "jora",
+      "name": "Jora",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "Reaper policy + user-space adapters",
+      "domain": "application-factory",
+      "category": "development",
+      "entrypoint": "app://jora/main",
+      "capabilities": [
+        "packages.read",
+        "packages.create.request",
+        "files.write.selected"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "validate",
+        "export"
+      ],
+      "data_scope": "local-package-workspace",
+      "network_policy": {
+        "default": "opt-in",
+        "requires_user_opt_in": true,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.application-factory.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 40,
+        "max_queue_depth": 128,
+        "max_request_bytes": 65536,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.app-synthesis.v1",
+        "dak.packages.v1",
+        "dak.policy.v1",
+        "dak.search.v1",
+        "dak.vfs.v1"
+      ],
+      "surfaces": [
+        "dak-base-suite",
+        "host-user-space"
+      ],
+      "distribution": "preinstalled",
+      "release_state": "partial-user-space",
+      "implementation_summary": "A bounded user-space implementation or source foundation exists; native Duck service and provider integration remains incomplete.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "catalogs/dak-base-applications.v1.yaml",
+        "docs/JORA_INTEGRATION.md",
+        "projects/reaper/reaper/jora.py",
+        "projects/reaper/tests/test_jora.py",
+        "tests/test_jora_integration.py"
+      ],
+      "release_blockers": [
+        "Complete native package-store and install-broker integration.",
+        "Package signing/trust and reproducible native installation need end-to-end release evidence."
+      ]
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "version": "1.0.0",
+      "api_version": "duck.app.v1",
+      "source_language": "C11/C++20 + Reaper",
+      "domain": "fighting-game",
+      "category": "games",
+      "entrypoint": "ecosystem/mora/app.js#potreby",
+      "capabilities": [
+        "games.library.read",
+        "games.library.write",
+        "files.read.selected",
+        "game.session.local"
+      ],
+      "operations": [
+        "read",
+        "inspect",
+        "play-local",
+        "record-replay",
+        "export"
+      ],
+      "data_scope": "user-selected-game-data",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.fighting-game.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 536870912,
+        "cpu_budget_percent": 70,
+        "max_queue_depth": 128,
+        "max_request_bytes": 16777216,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.game-runtime.v1",
+        "dak.graphics.v1",
+        "dak.input.v1",
+        "dak.audio.v1"
+      ],
+      "surfaces": [
+        "mora-ecosystem-panel",
+        "host-user-space"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-user-space",
+      "implementation_summary": "A bounded user-space implementation or source foundation exists; native Duck service and provider integration remains incomplete.",
+      "legacy_names": [],
+      "evidence": [
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "mora/apps.json",
+        "mora/app.js",
+        "apps/potreby/README.md",
+        "apps/potreby/manifest.v1.json",
+        "projects/potreby/README.md",
+        "projects/potreby/CMakeLists.txt",
+        "projects/potreby/tests/test_combat.c",
+        "projects/potreby/tests/test_round_director.c",
+        "projects/potreby/policy/combat_policy.rpr"
+      ],
+      "release_blockers": [
+        "Integrate the native renderer, input/audio/display paths and full asset pipeline.",
+        "Qualify packaged desktop builds and end-to-end gameplay on target hardware."
+      ]
+    }
+  ]
+}
