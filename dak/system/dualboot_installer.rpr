@@ -3,9 +3,9 @@
 # Target tuple:
 # [stable_id, capacity_bytes, logical_sector_bytes, firmware, table,
 #  partition_map_generation, installer_source, read_only, removable,
-#  legacy_bios_embedding_ready].
+#  legacy_bios_embedding_ready, has_efi_system_partition].
 export craft dualboot_target_valid(target) {
-    when kind(target) != "list" or size(target) != 10 {
+    when kind(target) != "list" or size(target) != 11 {
         yield false
     }
     when kind(target[0]) != "text" or target[0] == "" or
@@ -24,7 +24,7 @@ export craft dualboot_target_valid(target) {
     when kind(target[5]) != "number" or target[5] <= 0 or target[5] % 1 != 0 {
         yield false
     }
-    each index in [6, 7, 8, 9] {
+    each index in [6, 7, 8, 9, 10] {
         when kind(target[index]) != "boolean" {
             yield false
         }
@@ -32,7 +32,7 @@ export craft dualboot_target_valid(target) {
     when target[6] or target[7] or target[8] {
         yield false
     }
-    when target[3] == "uefi" and target[4] != "gpt" {
+    when target[3] == "uefi" and (target[4] != "gpt" or not target[10]) {
         yield false
     }
     when target[3] == "bios" and target[4] == "gpt" and not target[9] {
