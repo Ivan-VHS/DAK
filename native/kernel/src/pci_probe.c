@@ -23,16 +23,6 @@ static uint32_t config_read(uint8_t bus, uint8_t device,
     port_out32(PCI_CONFIG_ADDRESS, address);
     return port_in32(PCI_CONFIG_DATA);
 }
-static void text_copy(char *out, size_t capacity, const char *value)
-{
-    size_t i = 0u;
-    if (capacity == 0u) return;
-    while (i + 1u < capacity && value[i] != '\0') {
-        out[i] = value[i];
-        ++i;
-    }
-    out[i] = '\0';
-}
 static void append_hex(char *out, size_t capacity, size_t *used,
                        uint32_t value, unsigned digits)
 {
