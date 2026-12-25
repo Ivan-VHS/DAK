@@ -24,7 +24,7 @@ static DuckNativeServiceStatus test_provider(void *ctx,const DuckNativeServiceDe
 }
 static void test_catalog(void){
  size_t id;assert(duck_native_service_catalog_valid());assert(duck_native_service_count()==563u);
- assert(duck_native_service_implemented_count()==41u);
+ assert(duck_native_service_implemented_count()==42u);
  assert(strcmp(duck_native_service_lookup(1u)->name,"boot-argument-lint")==0);
  assert(strcmp(duck_native_service_lookup(563u)->name,"host-compatibility-report")==0);
  assert(duck_native_service_lookup(0u)==NULL);assert(duck_native_service_lookup(564u)==NULL);
@@ -52,7 +52,7 @@ static void test_memory_device_and_health_queries(void){
  duck_device_registry_init(&d);pci=make_device("pci0",DUCK_DEVICE_BUS_PCI,"pci","");usb=make_device("usb0",DUCK_DEVICE_BUS_USB,"usb","pci0");
  assert(duck_device_registry_add(&d,&pci,0u)==DUCK_DEVICE_OK);assert(duck_device_registry_add(&d,&usb,1u)==DUCK_DEVICE_OK);
  memset(&c,0,sizeof(c));c.boot_trace=&t;c.devices=&d;c.memory_total_bytes=UINT64_C(8589934592);
- c.memory_available_bytes=UINT64_C(2147483648);c.memory_available_valid=1u;c.cpu_online_count=1u;c.framebuffer_state_known=1u;c.framebuffer_present=1u;c.kernel_ready=1u;c.device_enumeration_complete=1u;
+ c.memory_available_bytes=UINT64_C(2147483648);c.memory_available_valid=1u;c.cpu_online_count=1u;c.framebuffer_state_known=1u;c.framebuffer_present=1u;c.kernel_ready=1u;c.device_enumeration_complete=1u;c.device_pci_scan_complete=1u;c.device_usb_scan_complete=1u;c.device_acpi_scan_complete=1u;
  q=request_for(75u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_MEMORY));
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==c.memory_total_bytes);assert(r.value1==c.memory_available_bytes);
  q=request_for(180u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));q.output=listed;q.output_capacity=sizeof(listed);
@@ -84,7 +84,7 @@ static void test_native_network_packet_inspection(void){
  assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
  assert(response.value0==UINT32_C(0xc0000201));
  assert(response.value1==UINT32_C(0xc6336402));
- assert(response.value2==((uint64_t)17u<<32u)|((uint64_t)8080u<<16u)|53u);
+ assert(response.value2==(((uint64_t)17u<<32u)|((uint64_t)8080u<<16u)|53u));
  frame[24]^=0x01u;
  assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_INVALID_ARGUMENT);
 }
