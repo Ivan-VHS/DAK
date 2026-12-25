@@ -162,3 +162,18 @@ if(MSVC)
 else()
     target_compile_options(duckos_firmware_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
+
+add_executable(duckos_firmware_runtime_tests kernel/tests/test_firmware_runtime.c)
+target_link_libraries(duckos_firmware_runtime_tests PRIVATE duckos_firmware_runtime)
+target_include_directories(duckos_firmware_runtime_tests PRIVATE
+    kernel/src ../kernel/drivers ../include/duck
+)
+set_target_properties(duckos_firmware_runtime_tests PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(duckos_firmware_runtime_tests PRIVATE /W4 /sdl)
+else()
+    target_compile_options(duckos_firmware_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+add_test(NAME duckos-acpi-firmware-discovery COMMAND duckos_firmware_runtime_tests)
