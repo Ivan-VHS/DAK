@@ -173,6 +173,10 @@ def main() -> int:
         fail("native tests must reject atomic writes without per-call approval")
     if "DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE, &request" not in adapter_tests:
         fail("native tests must cover an explicitly approved create-only write")
+    if '"sysinfo-snapshot",\n        DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE' not in adapter_tests:
+        fail("native tests must reject write-effect approval on read-only programs")
+    if 'request_approved_effects != 0U && strcmp(id, "atomic-write") != 0' not in adapter_source:
+        fail("write-effect approval must be scoped to atomic-write")
     non_posix_stub = adapter_source.rsplit("#else", 1)[-1]
     if "const char *id,uint64_t effects" not in non_posix_stub:
         fail("non-POSIX adapter stub must match the versioned approval ABI")

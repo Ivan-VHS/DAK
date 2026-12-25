@@ -324,6 +324,8 @@ DakSystemStatus dak_native_system_program_execute(DakNativeSystemAdapterV1 *a,
     if (a == NULL || !a->initialized || caller == NULL || id == NULL || size == NULL) return DAK_SYSTEM_INVALID_ARGUMENT;
     if (!principal_matches(a, caller)) return DAK_SYSTEM_ACCESS_DENIED;
     if ((request_approved_effects & ~a->approved_effects) != 0U) return DAK_SYSTEM_ACCESS_DENIED;
+    if (request_approved_effects != 0U && strcmp(id, "atomic-write") != 0)
+        return DAK_SYSTEM_ACCESS_DENIED;
     if (strcmp(id, "sysinfo-snapshot") == 0 && input_size == 0U) status = program_sysinfo(a, caller, output, cap, size, error);
     else if (strcmp(id, "clock-jitter") == 0) status = program_jitter(a, caller, input, input_size, output, cap, size, error);
     else if (strcmp(id, "file-magic-db") == 0) status = program_file_magic(a, caller, input, input_size, output, cap, size);

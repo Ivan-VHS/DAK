@@ -33,6 +33,9 @@ static void test_process_and_clock(const char *root) {
         &snap, sizeof(snap), &out, &error) == DAK_SYSTEM_OK);
     assert(snap.process_id == (uint64_t)(unsigned long)getpid());
     assert(snap.monotonic_ns > 0U && snap.realtime_ns > 0U);
+    assert(dak_native_system_program_execute(&adapter, &owner, "sysinfo-snapshot",
+        DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE, NULL, 0U,
+        &snap, sizeof(snap), &out, &error) == DAK_SYSTEM_ACCESS_DENIED);
     DakNativeClockJitterRequestV1 req = {32U, 0U};
     DakNativeClockJitterResultV1 result = {0};
     assert(dak_native_system_program_execute(&adapter, &owner, "clock-jitter", 0U, &req, sizeof(req),
