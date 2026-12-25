@@ -1,0 +1,66 @@
+{
+  "schema": "ivan-vhs.neuro-link-integration.v1",
+  "version": 1,
+  "owner": "DAK",
+  "policy_language": "Reaper",
+  "execution_boundary": "user_space_only",
+  "repositories": {
+    "Ivan-VHS/Reaper": {
+      "role": "canonical neural semantics, model contracts, RVoid and reference model families",
+      "components": [
+        {
+          "id": "rvoid.transformer.v1",
+          "status": "source_runtime_present",
+          "weights": "pretrained_general_weights_not_shipped"
+        },
+        {
+          "id": "reaper.neural-network.v1",
+          "status": "cpu_reference_present"
+        },
+        {
+          "id": "reaper.neural-contract.v1",
+          "status": "policy_contract_present"
+        },
+        {
+          "id": "reaper.compute-fabric.v1",
+          "status": "bounded_native_reference"
+        }
+      ]
+    },
+    "Ivan-VHS/DIND": {
+      "role": "creative application and neural work-order orchestration",
+      "request_schema": "dind.reaper-neural-request.v1",
+      "result_schema": "dind.reaper-neural-result.v1",
+      "adapter_status": "feature_branch_contract_and_routing_added",
+      "media_models": "separate_provider_artifacts_required"
+    },
+    "Ivan-VHS/DAK": {
+      "role": "capability admission, user-space native tensor primitives and service boundary",
+      "cpu_primitives": "dak.neuro-runtime.v1",
+      "admission_abi": "dak.neuro-job.v1",
+      "gpu_npu_execution": "not_implemented",
+      "kernel_model_runtime": false,
+      "remote_inference": "denied_in_v1"
+    }
+  },
+  "invariants": [
+    "Reaper owns neural policy and model semantics.",
+    "DAK kernel does not load or execute models.",
+    "DIND uses approved host actions and provenance-bearing results.",
+    "Model and tokenizer artifact digests are rechecked by trusted loaders.",
+    "Training is local/offline and requires explicit approval and data governance.",
+    "GPU/NPU requires verified hardware profile, device accelerator and DMA capabilities."
+  ],
+  "system_service_neurolink_operations": {
+    "source": "dak-system-services.v1.json",
+    "ids": [
+      121,
+      122,
+      123,
+      124,
+      125
+    ],
+    "status": "planned",
+    "promotion_policy": "require native providers, syscall/compiler integration and end-to-end conformance"
+  }
+}
