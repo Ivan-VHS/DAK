@@ -108,7 +108,9 @@ static int publish_one(
 
     record.bus = DUCK_DEVICE_BUS_PCI;
     record.state = function->device.state == DAK_DEVICE_BOUND
-        ? DUCK_DEVICE_BOUND : DUCK_DEVICE_ENUMERATED;
+        ? DUCK_DEVICE_BOUND :
+        function->device.state == DAK_DEVICE_FAILED
+            ? DUCK_DEVICE_DEGRADED : DUCK_DEVICE_ENUMERATED;
     record.removable = 0u;
     record.critical = function->device.id.class_code == 0x06u ? 1u : 0u;
     record.pci_vendor_id = function->device.id.vendor;
