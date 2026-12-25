@@ -69,9 +69,6 @@ change train["epochs"] := 10
 make train_report := neuro["validate_request"](train)
 assert(train_report[0] == "OK", "Training can pass only with explicit governance evidence.")
 
-emit "DAK_NEUROLINK_POLICY:PASS"
-
-
 make tensor_request := {
     "schema": "dak.neurolink-tensor-request.v1",
     "request_id": "neurolink-tensor-001",
@@ -103,3 +100,5 @@ make no_tensor_capabilities := {
 }
 make denied_tensor_action := neuro["prepare_tensor_host_action"](tensor_request, no_tensor_capabilities)
 assert(denied_tensor_action[0] == "ERR", "Tensor operation without compute capability must be denied.")
+
+emit "DAK_NEUROLINK_POLICY:PASS"
