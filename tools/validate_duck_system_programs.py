@@ -7,11 +7,13 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
+
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "catalogs" / "duck-system-programs.v1.json"
 SCHEMA = ROOT / "schemas" / "duck-system-programs.v1.schema.json"
 EXPECTED = 563
-ID_RE = re.compile(r"^duck\\.tool\\.[a-z0-9][a-z0-9-]{1,63}$")
+ID_RE = re.compile(r"^duck\.tool\.[a-z0-9][a-z0-9-]{1,63}$")
 COMMAND_RE = re.compile(r"^[a-z][a-z0-9-]{1,63}$")
 
 
@@ -25,6 +27,10 @@ def main() -> int:
 
     if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
         fail("schema must declare JSON Schema Draft 2020-12")
+    Draft202012Validator.check_schema(schema)
+    errors = list(Draft202012Validator(schema).iter_errors(catalog))
+    if errors:
+        fail(f"schema validation failed: {errors[0].message}")
     if catalog.get("schema") != "duckos.system-programs.v1":
         fail("unexpected catalogue schema identifier")
     if catalog.get("operating_system") != "Duck":
