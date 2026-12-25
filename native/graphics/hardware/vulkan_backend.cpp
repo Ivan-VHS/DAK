@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -245,8 +246,12 @@ uint32_t find_memory_type(
         if ((type_bits & (1U << i)) == 0U) continue;
         const VkMemoryPropertyFlags flags = memory.memoryTypes[i].propertyFlags;
         if ((flags & required) != required) continue;
-        const uint32_t score = static_cast<uint32_t>(__builtin_popcount(
-            static_cast<unsigned int>(flags & preferred)));
+        uint32_t score = 0U;
+        VkMemoryPropertyFlags preferred_bits = flags & preferred;
+        while (preferred_bits != 0U) {
+            preferred_bits &= preferred_bits - 1U;
+            ++score;
+        }
         if (best == UINT32_MAX || score > best_score) {
             best = i;
             best_score = score;
@@ -649,6 +654,17 @@ DakHwStatus dak_hw_vulkan_matmul(
         return DAK_HW_DRIVER_ERROR;
     }
 
+    DakHwStatus pipeline_status = prepare_pipeline(&context);
+    if (pipeline_status != DAK_HW_OK) {
+        destroy_buffer(&context, &device_left);
+        destroy_buffer(&context, &device_right);
+        destroy_buffer(&context, &device_output);
+        destroy_buffer(&context, &upload_left);
+        destroy_buffer(&context, &upload_right);
+        destroy_buffer(&context, &readback_output);
+        return pipeline_status;
+    }
+
     VkDescriptorBufferInfo buffer_infos[3]{};
     buffer_infos[0] = { device_left.handle, 0U, left_bytes };
     buffer_infos[1] = { device_right.handle, 0U, right_bytes };
@@ -663,17 +679,6 @@ DakHwStatus dak_hw_vulkan_matmul(
         writes[i].pBufferInfo = &buffer_infos[i];
     }
     vkUpdateDescriptorSets(context.device, 3U, writes, 0U, nullptr);
-
-    DakHwStatus pipeline_status = prepare_pipeline(&context);
-    if (pipeline_status != DAK_HW_OK) {
-        destroy_buffer(&context, &device_left);
-        destroy_buffer(&context, &device_right);
-        destroy_buffer(&context, &device_output);
-        destroy_buffer(&context, &upload_left);
-        destroy_buffer(&context, &upload_right);
-        destroy_buffer(&context, &readback_output);
-        return pipeline_status;
-    }
 
     const uint32_t total_dispatches =
         request->warmup_iterations + request->measured_iterations;
@@ -742,12 +747,12 @@ DakHwStatus dak_hw_vulkan_matmul(
     for (uint32_t iteration = 0U; iteration < total_dispatches; ++iteration) {
         const bool measured = iteration >= request->warmup_iterations;
         if (measured && timestamps_available) {
-            vkCmdWriteTimestamp(context.command_buffer, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+            vkCmdWriteTimestamp(context.command_buffer, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
                                 context.query_pool, measured_index * 2U);
         }
         vkCmdDispatch(context.command_buffer, groups_x, groups_y, 1U);
         if (measured && timestamps_available) {
-            vkCmdWriteTimestamp(context.command_buffer, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+            vkCmdWriteTimestamp(context.command_buffer, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
                                 context.query_pool, measured_index * 2U + 1U);
             ++measured_index;
         }
