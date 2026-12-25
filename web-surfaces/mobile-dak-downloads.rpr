@@ -1,0 +1,31 @@
+# Duck mobile downloads — Reaper-owned semantic scene.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1", "web.dak.mobile-downloads",
+        "Duck Mobile · Downloads", "web", 360, 560,
+        "dak-blackline", "tabs",
+        [
+            ui["ui_node"]("mobile.downloads.root", "", "window", "root", "Duck Mobile downloads", "", "visible", 0, "mobile.downloads.session"),
+            ui["ui_node"]("mobile.downloads.header", "mobile.downloads.root", "header", "topbar", "Duck Mobile · Downloads", "", "visible", 0, ""),
+            ui["ui_node"]("mobile.downloads.main", "mobile.downloads.root", "workspace_grid", "content", "Available Duck Mobile packages and source", "", "visible", 0, ""),
+            ui["ui_node"]("mobile.downloads.intro", "mobile.downloads.main", "article", "primary", "Choose a package compatible with this device", "", "visible", 0, ""),
+            ui["ui_node"]("mobile.downloads.catalog", "mobile.downloads.main", "file_browser", "content", "Download catalogue", "", "visible", 0, "mobile.downloads.catalog"),
+            ui["ui_node"]("mobile.downloads.release", "mobile.downloads.catalog", "file_row", "primary", "Published releases and package checksums", "mobile.downloads.open.releases", "visible", 1, "mobile.downloads.releases"),
+            ui["ui_node"]("mobile.downloads.source", "mobile.downloads.catalog", "file_row", "primary", "Source archive and build instructions", "mobile.downloads.open.source", "visible", 2, "mobile.downloads.source"),
+            ui["ui_node"]("mobile.downloads.compatibility", "mobile.downloads.main", "quality_report", "secondary", "Platform compatibility and release verification", "", "visible", 0, "mobile.downloads.compatibility"),
+            ui["ui_node"]("mobile.downloads.release.link", "mobile.downloads.main", "button", "toolbar", "Open verified releases", "mobile.downloads.open.releases", "visible", 3, ""),
+            ui["ui_node"]("mobile.downloads.source.link", "mobile.downloads.main", "button", "toolbar", "Open source and build guide", "mobile.downloads.open.source", "visible", 4, ""),
+            ui["ui_node"]("mobile.downloads.notice", "mobile.downloads.root", "status_bar", "status", "Install only packages verified for this device and release channel", "", "visible", 0, "")
+        ],
+        [
+            ui["ui_action"]("mobile.downloads.open.releases", "open", "network.read", false, "", "github.releases"),
+            ui["ui_action"]("mobile.downloads.open.source", "open", "network.read", false, "", "source.build-guide")
+        ]
+    ]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield ui["ui_scene_node_count"](scene()) }
+export craft action_count() { yield ui["ui_scene_action_count"](scene()) }
