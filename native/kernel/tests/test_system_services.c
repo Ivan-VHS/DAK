@@ -61,6 +61,33 @@ static void test_memory_device_and_health_queries(void){
  q=request_for(184u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DEVICE));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value1==2u);
  q=request_for(283u,DUCK_NATIVE_ACTION_QUERY,DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DIAGNOSTICS));assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(r.value0==0u&&r.value1==2u&&r.value2==1u);
 }
+static void test_native_network_packet_inspection(void){
+ uint8_t frame[42]={0};
+ DuckNativeServiceContext context;
+ DuckNativeServiceRequest request;
+ DuckNativeServiceResponse response;
+ frame[12]=0x08u;frame[13]=0x00u;
+ frame[14]=0x45u;
+ frame[16]=0x00u;frame[17]=28u;
+ frame[22]=64u;frame[23]=17u;
+ frame[26]=192u;frame[27]=0u;frame[28]=2u;frame[29]=1u;
+ frame[30]=198u;frame[31]=51u;frame[32]=100u;frame[33]=2u;
+ const uint16_t checksum=dak_net_checksum(frame+14u,20u);
+ frame[24]=(uint8_t)(checksum>>8u);frame[25]=(uint8_t)checksum;
+ frame[34]=0x1fu;frame[35]=0x90u;
+ frame[36]=0x00u;frame[37]=0x35u;
+ frame[38]=0x00u;frame[39]=0x08u;
+ memset(&context,0,sizeof(context));
+ request=request_for(162u,DUCK_NATIVE_ACTION_QUERY,
+     DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_NETWORK));
+ request.input=frame;request.input_size=sizeof(frame);
+ assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_OK);
+ assert(response.value0==UINT32_C(0xc0000201));
+ assert(response.value1==UINT32_C(0xc6336402));
+ assert(response.value2==((uint64_t)17u<<32u)|((uint64_t)8080u<<16u)|53u);
+ frame[24]^=0x01u;
+ assert(duck_native_service_call(&context,&request,&response)==DUCK_NATIVE_STATUS_INVALID_ARGUMENT);
+}
 static void test_initramfs_archive_queries(void){
  static uint8_t archive[512];
  static const char payload[]="abc";
@@ -132,4 +159,4 @@ static void test_permissions_and_provider_boundary(void){
  c.provider_dispatch=test_provider;c.provider_context=&calls;q.action=DUCK_NATIVE_ACTION_QUERY;
  assert(duck_native_service_call(&c,&q,&r)==DUCK_NATIVE_STATUS_OK);assert(calls==1u&&r.value0==1u);
 }
-int main(void){test_catalog();test_boot_queries();test_memory_device_and_health_queries();test_permissions_and_provider_boundary();test_initramfs_archive_queries();test_service_registry_queries();puts("Duck native system service tests passed.");return 0;}
+int main(void){test_catalog();test_boot_queries();test_memory_device_and_health_queries();test_permissions_and_provider_boundary();test_native_network_packet_inspection();test_initramfs_archive_queries();test_service_registry_queries();puts("Duck native system service tests passed.");return 0;}
