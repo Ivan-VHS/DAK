@@ -1,0 +1,25 @@
+name: Duck system-program catalogue
+on:
+  push:
+    branches: [main]
+    paths:
+      - "catalogs/duck-system-programs.v1.json"
+      - "schemas/duck-system-programs.v1.schema.json"
+      - "tools/validate_duck_system_programs.py"
+  pull_request:
+    paths:
+      - "catalogs/duck-system-programs.v1.json"
+      - "schemas/duck-system-programs.v1.schema.json"
+      - "tools/validate_duck_system_programs.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate 563 system-program records
+        run: python3 tools/validate_duck_system_programs.py
