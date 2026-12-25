@@ -3,8 +3,8 @@ set -eu
 
 SOURCE=/usr/share/dak/source
 if [ ! -d "$SOURCE" ]; then
-    # Read-only compatibility fallback for older source overlays.
-    SOURCE=/usr/share/duckos/source
+    echo "DAK source overlay is missing: $SOURCE" >&2
+    exit 1
 fi
 BUILD=/tmp/dak-native-build
 
@@ -18,20 +18,63 @@ cmake --build "$BUILD" --parallel
 cmake --install "$BUILD"
 
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
-install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
+
+getent group dak >/dev/null 2>&1 || groupadd --system dak
+install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs \
+    /usr/share/duck /etc/dak /usr/local/bin
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
 cp -a "$SOURCE/docs/." /usr/share/dak/docs/
 
-# Preserve existing local service policy/credentials when upgrading an old image.
+# Preserve local service policy/credentials when upgrading an older image.
 if [ -d /etc/duckos ] && [ ! -e /etc/dak/host-policy.json ]; then
     cp -an /etc/duckos/. /etc/dak/
 fi
+
+install -D -m 0644 "$SOURCE/catalogs/system-programs.v1.json" \
+    /usr/share/duck/system-programs.v1.json
+install -D -m 0644 "$SOURCE/DAK/userland/system_programs.rpr" \
+    /usr/share/duck/system_programs.rpr
+install -D -o root -g dak -m 0640 "$SOURCE/distribution/system-programs-policy.v1.json" \
+    /etc/dak/system-programs-policy.json
+
+# Expose every catalogue entry as a multicall executable. The Python entry
+# point sees the invoked symlink name and dispatches that applet by identity.
+if [ ! -x /usr/local/bin/duck-system ]; then
+    echo "duck-system console entry point was not installed" >&2
+    exit 1
+fi
+python3 - "$SOURCE/catalogs/system-programs.v1.json" <<'PY'
+import json
+import os
+import sys
+from pathlib import Path
+
+catalog_path = Path(sys.argv[1])
+payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+programs = payload.get("programs")
+if payload.get("count") != 563 or not isinstance(programs, list) or len(programs) != 563:
+    raise SystemExit("invalid Duck system-program catalogue during image installation")
+
+entrypoint = Path("/usr/local/bin/duck-system")
+for program in programs:
+    name = program["name"]
+    target = Path("/usr/local/bin") / name
+    if name == "duck-system":
+        continue
+    if target.is_symlink() and target.resolve() == entrypoint.resolve():
+        continue
+    if target.exists() or target.is_symlink():
+        # Do not replace a separately installed tool owned by another package.
+        continue
+    target.symlink_to(entrypoint)
+PY
+
+python3 -m dak.system_programs.cli --list >/dev/null
 
 install -D -m 0755 "$SOURCE/packaging/live-build/dak-session" /usr/bin/dak-session
 install -D -m 0644 "$SOURCE/packaging/live-build/dak.desktop" /usr/share/xsessions/dak.desktop
 install -D -m 0644 "$SOURCE/systemd/dak-hostd.service" /lib/systemd/system/dak-hostd.service
 
-getent group dak >/dev/null 2>&1 || groupadd --system dak
 install -d -m 0755 /etc/lightdm/lightdm.conf.d
 cat > /etc/lightdm/lightdm.conf.d/50-dak.conf <<'EOF'
 [Seat:*]
