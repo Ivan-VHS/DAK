@@ -510,6 +510,15 @@ if(BUILD_TESTING)
     target_link_libraries(dak_system_program_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-system-programs-owner-routing COMMAND dak_system_program_tests)
 
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(
+            NAME dak-three-system-catalogue-contract
+            COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_duck_three_system_programs.py
+        )
+    endif()
+
     add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
     target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-reaper-dabi64-desktop-abi COMMAND dak_reaper_dabi64_desktop_tests)
