@@ -546,7 +546,7 @@ void DesktopWindow::rebuildPinnedApps()
 
     QStringList preferred;
     if (activeWorkspace_ == QStringLiteral("studio")) {
-        preferred = {QStringLiteral("reaper-workbench"), QStringLiteral("ventusample-workbench"),
+        preferred = {QStringLiteral("reaper-workbench"), QStringLiteral("duckcut-workbench"), QStringLiteral("ventusample-workbench"),
                      QStringLiteral("pytyliki-workbench"), QStringLiteral("poi"),
                      QStringLiteral("setupup"), QStringLiteral("kavun")};
     } else if (activeWorkspace_ == QStringLiteral("play")) {
@@ -884,6 +884,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
 
     const bool guiProcess = application.installedPackage
         || application.id == QStringLiteral("ventusample-workbench")
+        || application.id == QStringLiteral("duckcut-workbench")
         || application.id == QStringLiteral("oplague-workbench")
 #ifdef Q_OS_WIN
         || application.id == QStringLiteral("pytyliki-workbench")
