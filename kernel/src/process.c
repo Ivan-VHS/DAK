@@ -160,10 +160,10 @@ int duckos_process_info_at(size_t index, DuckOsProcessInfo *info) {
     info->id = process->id;
     info->state = process->state;
     info->exit_code = process->exit_code;
-    while (i + 1u < DUCKOS_PROCESS_NAME_CAP && process->name[i] != '\\0') {
+    while (i + 1u < DUCKOS_PROCESS_NAME_CAP && process->name[i] != '\0') {
         info->name[i] = process->name[i];
         ++i;
     }
-    info->name[i] = '\\0';
+    info->name[i] = '\0';
     return 1;
 }
