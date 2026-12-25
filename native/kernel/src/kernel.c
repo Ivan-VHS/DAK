@@ -331,7 +331,7 @@ _Noreturn void kmain(void)
     duck_service_registry_init(&kernel_service_registry);
     native_services_context.boot_trace = &boot_trace;
     native_services_context.devices = &device_registry;
-    native_services_context.cpu_online_count = 0u;
+    native_services_context.cpu_online_count = 1u;
     native_services_context.cpu_topology_complete = 0u;
     native_services_context.uptime_ticks_valid = 0u;
     if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
@@ -426,7 +426,7 @@ _Noreturn void kmain(void)
     native_services_context.memory_available_bytes =
         physical_stats.free_pages * DUCKOS_PAGE_SIZE;
     native_services_context.memory_available_valid = 1u;
-    initialize_resource_governor(usable_memory_bytes);
+    initialize_resource_governor(physical_stats.total_pages * DUCKOS_PAGE_SIZE);
     if (memmap_request.response != NULL &&
         memmap_request.response->entries != NULL) {
         record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
@@ -547,12 +547,31 @@ _Noreturn void kmain(void)
         DUCK_SERVICE_DEGRADED, trace_time);
     (void)duck_service_register(&kernel_service_registry, 9u, "power",
         DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 10u, "recovery",
+    (void)duck_service_register(&kernel_service_registry, 10u, "recovery-inspection",
         native_services_context.initramfs_validated != 0u
             ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
     native_services_context.service_registry = &kernel_service_registry;
     serial_write("[process] starting cooperative native scheduler\\n");
     duckos_scheduler_run();
+    DuckOsMemoryStats post_memory_stats = duckos_memory_stats();
+    DuckOsHeapStats post_heap_stats = duckos_heap_stats();
+    DuckOsVfsStats post_vfs_stats;
+    duckos_vfs_get_stats(&post_vfs_stats);
+    native_services_context.memory_total_pages = post_memory_stats.total_pages;
+    native_services_context.memory_free_pages = post_memory_stats.free_pages;
+    native_services_context.memory_used_pages = post_memory_stats.used_pages;
+    native_services_context.memory_total_bytes =
+        post_memory_stats.total_pages * DUCKOS_PAGE_SIZE;
+    native_services_context.memory_available_bytes =
+        post_memory_stats.free_pages * DUCKOS_PAGE_SIZE;
+    native_services_context.heap_allocations = post_heap_stats.allocations;
+    native_services_context.heap_allocated_bytes = post_heap_stats.allocated_bytes;
+    native_services_context.heap_peak_allocated_bytes = post_heap_stats.peak_allocated_bytes;
+    native_services_context.vfs_node_count = post_vfs_stats.node_count;
+    native_services_context.vfs_descriptor_count = post_vfs_stats.descriptor_count;
+    native_services_context.vfs_used_bytes = post_vfs_stats.used_bytes;
+    native_services_context.vfs_capacity_bytes = post_vfs_stats.capacity_bytes;
+    native_services_context.vfs_empty_files = post_vfs_stats.empty_files;
     native_services_context.process_count = duckos_process_count();
     native_services_context.process_current_id = duckos_process_current_id();
     native_services_context.security_event_count = duckos_kernel_security_event_count();
