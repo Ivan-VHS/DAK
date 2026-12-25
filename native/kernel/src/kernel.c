@@ -455,6 +455,8 @@ _Noreturn void kmain(void)
                 serial_write("\n");
                 native_services_context.initramfs_validated = 1u;
                 native_services_context.initramfs_entries = entry_count;
+                native_services_context.initramfs_archive = archive->address;
+                native_services_context.initramfs_archive_size = archive->size;
                 record_boot("initramfs", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
                             trace_time++, "newc archive validated");
             } else {
@@ -541,6 +543,13 @@ _Noreturn void kmain(void)
         pci_status == DUCK_PCI_PROBE_OK ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
     (void)duck_service_register(&kernel_service_registry, 7u, "network",
         DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 8u, "driver-binding",
+        DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 9u, "power",
+        DUCK_SERVICE_DEGRADED, trace_time);
+    (void)duck_service_register(&kernel_service_registry, 10u, "recovery",
+        native_services_context.initramfs_validated != 0u
+            ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
     native_services_context.service_registry = &kernel_service_registry;
     serial_write("[process] starting cooperative native scheduler\\n");
     duckos_scheduler_run();
