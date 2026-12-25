@@ -34,6 +34,7 @@ typedef struct DuckOsProcess DuckOsProcess;
 #define DUCKOS_PROCESS_NAME_CAP 32u
 typedef struct {
     uint64_t id;
+    uint64_t parent_id;
     DuckOsProcessState state;
     int64_t exit_code;
     char name[DUCKOS_PROCESS_NAME_CAP];
