@@ -276,6 +276,7 @@ def main() -> int:
         invalid_readiness["backend_families"][0]["status"] = "release-verified"
         invalid_readiness["backend_families"][0]["entrypoint"] = "kernel/imaginary_entry"
         invalid_readiness["backend_families"][0]["binary_target"] = "imaginary-tool"
+        invalid_readiness["ready_program_ids"] = ["DKSYS-0028"]
         readiness_errors = validate(catalog, invalid_readiness)
         if not any("no native evidence record" in error for error in readiness_errors):
             print("SELF-TEST FAILED: backend declaration bypassed per-utility evidence", file=sys.stderr)
