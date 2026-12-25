@@ -62,15 +62,15 @@
 namespace {
 
 QColor kPage("#050505");
-QColor kSurface("#101010");
-QColor kRaised("#171717");
+QColor kSurface("#141414");
+QColor kRaised("#1F1F1F");
 QColor kText("#FFFFFF");
-QColor kSecondary("#E5E5E5");
-QColor kMuted("#A6A6A6");
-QColor kBrand("#FFD700");
-QColor kBrandHover("#FFE6A3");
-QColor kBorder("#343434");
-QColor kSelection("#2B2200");
+QColor kSecondary("#E4E4E4");
+QColor kMuted("#B8B8B8");
+QColor kBrand("#FFD600");
+QColor kBrandHover("#FFE66E");
+QColor kBorder("#3A3A3A");
+QColor kSelection("#514400");
 
 void loadThemeTokens()
 {
