@@ -390,6 +390,9 @@ include(CTest)
 # DAK Compute Fabric: local provider broker and offline CPU fallback.
 add_subdirectory(native/compute-fabric)
 
+# Native Vulkan and Direct3D 12 providers; each is enabled only when its SDK exists.
+add_subdirectory(native/graphics/hardware)
+
 # Consume the exact Pytyliki-owned source from the pinned submodule without
 # importing its complete workstation build into the OS build graph.
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Pytyliki/src/offline_tensor.c")
