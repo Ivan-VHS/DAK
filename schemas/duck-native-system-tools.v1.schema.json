@@ -345,7 +345,7 @@
           "const": "result_usize"
         },
         "maturity": {
-          "const": "source_type_effect_checked"
+          "const": "source_type_effect_check_pending"
         },
         "native_execution": {
           "const": "not_implemented"
