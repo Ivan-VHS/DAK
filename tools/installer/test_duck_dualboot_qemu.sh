@@ -201,11 +201,11 @@ run_live_case() {
     "$QEMU" "${QEMU_ARGS[@]}" &
     local pid=$!
     wait_for_marker "$log" "DUCK_QEMU_LIVE_GUI_SESSION_READY" "$pid" "$TIMEOUT"
-    if [[ "$mode" == "rollback" ]]; then
-        wait_for_marker "$log" "DUCK_QEMU_ROLLBACK_OK firmware=$firmware" "$pid" "$TIMEOUT"
-    else
-        wait_for_marker "$log" "DUCK_QEMU_INSTALL_STAGED firmware=$firmware" "$pid" "$TIMEOUT"
-    fi
+    case "$mode" in
+        rollback) wait_for_marker "$log" "DUCK_QEMU_ROLLBACK_OK firmware=$firmware" "$pid" "$TIMEOUT" ;;
+        recover) wait_for_marker "$log" "DUCK_QEMU_MANUAL_RECOVERY_OK firmware=$firmware" "$pid" "$TIMEOUT" ;;
+        install) wait_for_marker "$log" "DUCK_QEMU_INSTALL_STAGED firmware=$firmware" "$pid" "$TIMEOUT" ;;
+    esac
     wait "$pid" || true
     printf '%s\n' "$vars"
 }
@@ -285,12 +285,26 @@ verify_install() {
 }
 
 verify_rollback() {
-    local firmware="$1" current="$WORK_DIR/${firmware}-rollback-partitions.txt"
+    local firmware="$1" mode="$2"
+    local current="$WORK_DIR/${firmware}-${mode}-after-partitions.txt"
     partition_rows "$TARGET" > "$current"
-    if ! cmp -s "$WORK_DIR/${firmware}-rollback-before-partitions.txt" "$current"; then
-        echo "$firmware rollback changed the partition table" >&2
-        diff -u "$WORK_DIR/${firmware}-rollback-before-partitions.txt" "$current" >&2 || true
+    if ! cmp -s "$WORK_DIR/${firmware}-${mode}-before-partitions.txt" "$current"; then
+        echo "$firmware $mode recovery changed the partition table" >&2
+        diff -u "$WORK_DIR/${firmware}-${mode}-before-partitions.txt" "$current" >&2 || true
         return 1
+    fi
+    local mbr_now="$WORK_DIR/${firmware}-${mode}-mbr-after.bin"
+    dd if="$TARGET" of="$mbr_now" bs=446 count=1 status=none
+    cmp "$WORK_DIR/${firmware}-${mode}-mbr-before.bin" "$mbr_now"
+    if [[ "$firmware" == "bios" ]]; then
+        local bios_part_start bios_part_end bios_part_sectors bios_now
+        read -r bios_part_start bios_part_end < <(
+            sgdisk --print "$TARGET" | awk '$1 == 1 {print $2, $3; exit}'
+        )
+        bios_part_sectors=$((bios_part_end - bios_part_start + 1))
+        bios_now="$WORK_DIR/${firmware}-${mode}-bios-boot-after.bin"
+        dd if="$TARGET" of="$bios_now" bs=512 skip="$bios_part_start" count="$bios_part_sectors" status=none
+        cmp "$WORK_DIR/${firmware}-${mode}-bios-boot-before.bin" "$bios_now"
     fi
     if [[ "$firmware" == "uefi" ]]; then
         TARGET_LOOP="$(losetup --find --show --partscan "$TARGET")"
@@ -325,6 +339,15 @@ run_one() {
     make_target_disk "$firmware" "$mode"
     local before="$WORK_DIR/${firmware}-${mode}-before-partitions.txt"
     partition_rows "$TARGET" > "$before"
+    dd if="$TARGET" of="$WORK_DIR/${firmware}-${mode}-mbr-before.bin" bs=446 count=1 status=none
+    if [[ "$firmware" == "bios" ]]; then
+        local bios_start bios_end bios_sectors
+        read -r bios_start bios_end < <(
+            sgdisk --print "$TARGET" | awk '$1 == 1 {print $2, $3; exit}'
+        )
+        bios_sectors=$((bios_end - bios_start + 1))
+        dd if="$TARGET" of="$WORK_DIR/${firmware}-${mode}-bios-boot-before.bin" bs=512 skip="$bios_start" count="$bios_sectors" status=none
+    fi
     make_backup_disk "$firmware" "$mode"
     local vars
     vars="$(run_live_case "$firmware" "$mode")"
@@ -332,13 +355,15 @@ run_one() {
         verify_install "$firmware"
         run_first_boot "$firmware" "$vars"
     else
-        verify_rollback "$firmware"
+        verify_rollback "$firmware" "$mode"
     fi
 }
 
 run_one uefi install
 run_one uefi rollback
+run_one uefi recover
 run_one bios install
 run_one bios rollback
+run_one bios recover
 
 echo "DUCK_DUALBOOT_QEMU_MATRIX_OK"
