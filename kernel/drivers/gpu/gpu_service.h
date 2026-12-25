@@ -136,7 +136,9 @@ typedef struct {
 
 typedef struct {
     uint32_t active;
+    uint32_t state;
     uint32_t usage;
+    uint32_t reserved;
     uint64_t generation;
     dak_capability_principal owner;
     uint32_t device_slot;
