@@ -282,6 +282,8 @@ add_library(dak_kavun_photo_search STATIC
 )
 target_include_directories(dak_kavun_photo_search PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
 )
 set_target_properties(dak_kavun_photo_search PROPERTIES
     C_STANDARD 11
@@ -408,6 +410,10 @@ add_library(dak_input_stack STATIC
     include/dak/input/hid.h
     src/input/bluetooth.c
     include/dak/input/bluetooth.h
+    src/input/ps2.c
+    include/dak/input/ps2.h
+    kernel/arch/x86_64/pic8259.c
+    include/dak/arch/x86_64/pic8259.h
 )
 target_include_directories(dak_input_stack PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
