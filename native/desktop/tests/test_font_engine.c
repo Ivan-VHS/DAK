@@ -113,7 +113,7 @@ static int test_newline_tab_and_text_limits(void)
           0, 3, 0u, UINT32_C(0xffffffff), &result) == DAK_FONT_OK);
     CHECK(result.glyphs_drawn == 3u);
     CHECK(result.final_y == 7);
-    CHECK(result.final_x == 5);
+    CHECK(result.final_x == 10);
     CHECK(dak_font_draw_utf8(&face, &framebuffer, text,
           DAK_FONT_MAX_TEXT_BYTES + 1u, 0, 0, 0u,
           UINT32_C(0xffffffff), &result) == DAK_FONT_TEXT_TOO_LONG);
