@@ -86,7 +86,7 @@ def verify_and_stage(archive_path: Path, target: Path, dry_run: bool) -> int:
         with tempfile.TemporaryDirectory(prefix=".duck-foundry-stage-", dir=target.parent) as temp:
             stage = Path(temp)
             selected = set(expected_fonts) | set(ALLOWED_ROOT_FILES)
-            selected.update(name for name in names if name.startswith("licenses/"))
+            selected.update(name for name in names if name.startswith(("licenses/", "tools/")) )
             for name in sorted(selected):
                 if name not in names:
                     continue
