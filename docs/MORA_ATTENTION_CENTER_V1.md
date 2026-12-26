@@ -13,7 +13,7 @@ Mora Attention Center turns the native desktop's append-only notification list i
 
 ## Data and migration
 
-The canonical QSettings key is notifications/records_v1 and its payload schema is dak.notification-center.v1. Invalid snapshots are preserved to notifications/invalid_backup before the inbox is reset. The previous notifications/history QStringList is imported once; historical entries are marked read, then the legacy key is removed.
+The canonical QSettings key is notifications/records_v1 and its payload schema is dak.notification-center.v1. Invalid snapshots are preserved (up to 32 KiB) to notifications/invalid_backup before the inbox is reset; JSON payloads above 64 KiB are rejected. The previous notifications/history QStringList is imported once; historical entries are marked read, then the legacy key is removed.
 
 The model rejects malformed ids, empty or oversized text, unknown severities, invalid timestamps and snapshots over the 100-entry limit. Parsing is transactional: a failed load does not partially replace the in-memory model.
 
