@@ -2,9 +2,9 @@
 # Hardware access remains behind qualified driver callbacks.
 add_library(dak_gpu_runtime STATIC
     gpu_runtime.c
-    \${PROJECT_SOURCE_DIR}/include/dak/graphics/gpu_runtime.h
+    ${PROJECT_SOURCE_DIR}/include/dak/graphics/gpu_runtime.h
 )
-target_include_directories(dak_gpu_runtime PUBLIC \${PROJECT_SOURCE_DIR}/include)
+target_include_directories(dak_gpu_runtime PUBLIC ${PROJECT_SOURCE_DIR}/include)
 set_target_properties(dak_gpu_runtime PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -13,9 +13,9 @@ set_target_properties(dak_gpu_runtime PROPERTIES
 
 add_library(dak_gpu_fault_guard STATIC
     gpu_fault_guard.c
-    \${PROJECT_SOURCE_DIR}/include/dak/graphics/gpu_fault_guard.h
+    ${PROJECT_SOURCE_DIR}/include/dak/graphics/gpu_fault_guard.h
 )
-target_include_directories(dak_gpu_fault_guard PUBLIC \${PROJECT_SOURCE_DIR}/include)
+target_include_directories(dak_gpu_fault_guard PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(dak_gpu_fault_guard PUBLIC dak_gpu_runtime)
 set_target_properties(dak_gpu_fault_guard PROPERTIES
     C_STANDARD 11
@@ -25,17 +25,17 @@ set_target_properties(dak_gpu_fault_guard PROPERTIES
 
 foreach(target dak_gpu_runtime dak_gpu_fault_guard)
     if(MSVC)
-        target_compile_options(\${target} PRIVATE /W4 /sdl)
+        target_compile_options(${target} PRIVATE /W4 /sdl)
     else()
-        target_compile_options(\${target} PRIVATE
+        target_compile_options(${target} PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
         )
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(\${target} PRIVATE
+        target_compile_options(${target} PRIVATE
             -fsanitize=address,undefined -fno-omit-frame-pointer
         )
-        target_link_options(\${target} PUBLIC -fsanitize=address,undefined)
+        target_link_options(${target} PUBLIC -fsanitize=address,undefined)
     endif()
 endforeach()
 
@@ -50,17 +50,17 @@ if(BUILD_TESTING)
 
     foreach(target dak_gpu_runtime_tests dak_gpu_fault_guard_tests)
         if(MSVC)
-            target_compile_options(\${target} PRIVATE /W4 /sdl)
+            target_compile_options(${target} PRIVATE /W4 /sdl)
         else()
-            target_compile_options(\${target} PRIVATE
+            target_compile_options(${target} PRIVATE
                 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
             )
         endif()
         if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-            target_compile_options(\${target} PRIVATE
+            target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
             )
-            target_link_options(\${target} PRIVATE -fsanitize=address,undefined)
+            target_link_options(${target} PRIVATE -fsanitize=address,undefined)
         endif()
     endforeach()
 endif()
