@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/moontreach-control-center.v1.schema.json",
+  "title": "DAK MoonTreach System Intelligence Center overview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "observed_at", "source", "components", "risks", "improvements", "updates"],
+  "properties": {
+    "schema": { "const": "dak.moontreach.control-center.v1" },
+    "version": { "const": 1 },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "required": ["connected", "runtime", "capabilities"],
+      "properties": {
+        "connected": { "const": true },
+        "runtime": { "const": "native-host" },
+        "provider": { "type": "string" },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "components.read", "risks.read", "improvements.read", "updates.read",
+              "updates.select_channel", "updates.stage", "updates.activate", "updates.rollback"
+            ]
+          }
+        }
+      }
+    },
+    "system": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "overall_state": { "enum": ["healthy", "degraded", "critical", "unknown"] },
+        "health_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "active_slot": { "type": ["string", "null"] },
+        "last_known_good_slot": { "type": ["string", "null"] },
+        "uptime_seconds": { "type": "number", "minimum": 0 }
+      }
+    },
+    "components": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": ["id", "state"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": ["boot", "abi", "memory", "kernel", "security", "drivers", "storage", "network", "runtime", "desktop", "toolchain", "delivery", "ci"]
+          },
+          "state": { "enum": ["healthy", "degraded", "critical", "offline", "planned", "unknown"] },
+          "readiness_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "risk_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "last_check": { "type": ["string", "null"], "format": "date-time" },
+          "details": { "type": "string" },
+          "evidence": { "type": "array", "maxItems": 32, "items": { "type": ["string", "object"] } }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "title"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "severity": { "enum": ["critical", "high", "medium", "low", "unknown"] },
+          "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "probability_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "confidence_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "horizon": { "type": "string" },
+          "observed_at": { "type": "string", "format": "date-time" },
+          "component_id": { "type": "string" },
+          "summary": { "type": "string" },
+          "signals": { "type": "array", "maxItems": 32, "items": { "type": "string" } }
+        }
+      }
+    },
+    "improvements": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "priority", "state"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "priority": { "enum": ["critical", "high", "normal", "low"] },
+          "state": { "type": "string" },
+          "component_id": { "type": "string" },
+          "summary": { "type": "string" },
+          "source": { "type": "string" },
+          "selected_tests": { "type": "array", "items": { "type": "string" } },
+          "blocked_by": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "updates": {
+      "type": "object",
+      "required": ["channel", "channels", "staged", "rollback_ready"],
+      "properties": {
+        "channel": { "type": "string" },
+        "channels": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "paused": { "type": "boolean" },
+        "staged": { "type": "boolean" },
+        "staged_slot": { "type": ["string", "null"] },
+        "staged_source_sha": { "type": ["string", "null"], "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" },
+        "rollback_ready": { "type": "boolean" },
+        "available": {
+          "type": ["object", "null"],
+          "required": ["source_sha", "artifact_sha256", "signature_verified", "provenance_verified", "target_profile_verified"],
+          "properties": {
+            "version": { "type": "string" },
+            "source_sha": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" },
+            "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "target_profile": { "type": "string" },
+            "release_notes": { "type": "string" },
+            "signature_verified": { "type": "boolean" },
+            "provenance_verified": { "type": "boolean" },
+            "target_profile_verified": { "type": "boolean" },
+            "qemu_boot_passed": { "type": "boolean" },
+            "rollback_test_passed": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

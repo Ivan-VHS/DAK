@@ -1,0 +1,160 @@
+/* MoonTreach System Intelligence Center — DAK / Mora */
+.mt-center{--mt-gold:#ffe600;--mt-white:#f5f5f5;--mt-muted:#a4a4a4;display:grid;gap:20px;color:var(--mt-white)}
+.mt-center *{box-sizing:border-box}
+.mt-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.11)}
+.mt-brand-lockup{display:flex;align-items:center;gap:12px}
+.mt-brand-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,230,0,.55);border-radius:13px;color:var(--mt-gold);font-size:22px;font-weight:900;background:linear-gradient(145deg,#29250b,#101010)}
+.mt-brand-lockup b,.mt-brand-lockup small{display:block}
+.mt-brand-lockup b{font-size:17px;letter-spacing:-.03em}
+.mt-brand-lockup small{margin-top:4px;color:var(--mt-muted);font-size:8px;font-weight:800;letter-spacing:.17em}
+.mt-header-actions{display:flex;align-items:center;gap:10px}
+.mt-connection{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(255,255,255,.12);border-radius:999px;color:#aaa;font-size:9px;font-weight:800;letter-spacing:.08em}
+.mt-connection:before{width:7px;height:7px;border-radius:50%;background:#b88e4a;content:""}
+.mt-connection.connected:before{background:#9bd27e;box-shadow:0 0 10px rgba(155,210,126,.5)}
+.mt-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid var(--mt-gold);border-radius:9px;color:#090909;background:var(--mt-gold);font-size:10px;font-weight:850;cursor:pointer}
+.mt-button.secondary{color:#f5f5f5;border-color:rgba(255,255,255,.15);background:#202020}
+.mt-button.danger{color:#ffe4e4;border-color:rgba(218,90,90,.42);background:#321818}
+.mt-button:disabled{opacity:.4;cursor:not-allowed}
+.mt-tabs{display:flex;gap:7px;padding:5px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#101010;overflow-x:auto}
+.mt-tabs button{flex:1 0 auto;min-height:37px;padding:0 12px;border:1px solid transparent;border-radius:8px;color:#aaa;background:transparent;font-size:10px;font-weight:750;cursor:pointer}
+.mt-tabs button.active{color:#090909;border-color:var(--mt-gold);background:var(--mt-gold)}
+.mt-eyebrow{display:block;color:var(--mt-gold);font-size:9px;font-weight:850;letter-spacing:.17em;text-transform:uppercase}
+.mt-error,.mt-not-connected{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid rgba(217,169,68,.35);border-left:3px solid #d9a944;border-radius:11px;background:rgba(217,169,68,.055)}
+.mt-error span,.mt-not-connected p,.mt-not-connected span{color:#b8b8b8;font-size:11px;line-height:1.55}
+.mt-not-connected strong{color:#f5e0a6;font-size:12px}
+.mt-hero{display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:20px;padding:24px;border:1px solid rgba(255,230,0,.23);border-radius:17px;background:radial-gradient(circle at 85% 30%,rgba(255,230,0,.11),transparent 31%),linear-gradient(135deg,#1a1a1a,#0b0b0b 72%)}
+.mt-hero h2{margin:9px 0;font-size:clamp(23px,3vw,36px);line-height:1.05;letter-spacing:-.055em}
+.mt-hero h2 em{color:var(--mt-gold);font-style:normal}
+.mt-hero p{max-width:650px;color:#b8b8b8;font-size:12px;line-height:1.6}
+.mt-source-line{display:flex;align-items:center;gap:8px;margin-top:17px;color:#aaa;font-size:10px}
+.mt-live-dot{width:7px;height:7px;border-radius:50%;background:#b88e4a}
+.mt-live-dot.connected{background:#9bd27e;box-shadow:0 0 10px rgba(155,210,126,.6)}
+.mt-health-orbit{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:158px;height:158px;margin:auto;border:1px solid rgba(255,230,0,.24);border-radius:50%;background:radial-gradient(circle,#26220e 0%,#121212 65%)}
+.mt-health-orbit:before{position:absolute;inset:9px;border:1px dashed rgba(255,230,0,.34);border-radius:50%;content:""}
+.mt-health-orbit.offline{border-color:rgba(255,255,255,.14);background:radial-gradient(circle,#222 0%,#111 70%)}
+.mt-health-orbit.offline:before{border-color:rgba(255,255,255,.17)}
+.mt-health-orbit span{font-size:34px;font-weight:900;letter-spacing:-.06em}
+.mt-health-orbit small{max-width:100px;margin-top:6px;color:#c3b86a;font-size:8px;font-weight:800;letter-spacing:.12em;text-align:center}
+.mt-health-orbit.offline small{color:#aaa}
+.mt-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mt-stat-grid article{min-width:0;padding:15px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:linear-gradient(145deg,#181818,#101010)}
+.mt-stat-grid span,.mt-stat-grid small{display:block;color:#aaa;font-size:9px}
+.mt-stat-grid strong{display:block;margin:8px 0 5px;font-size:23px;letter-spacing:-.04em;overflow-wrap:anywhere}
+.mt-section-heading{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:7px 0 -7px}
+.mt-section-heading h3{margin:5px 0 0;font-size:19px;letter-spacing:-.035em}
+.mt-section-heading p{margin:6px 0 0;color:var(--mt-muted);font-size:11px;line-height:1.5}
+.mt-section-note{color:#888;font-size:9px}
+.mt-map-scroll{overflow:auto;border:1px solid rgba(255,255,255,.11);border-radius:15px;background:radial-gradient(circle at 50% 40%,rgba(255,230,0,.04),transparent 50%),#0d0d0d}
+.mt-system-map{display:block;width:100%;min-width:830px;height:auto}
+.mt-map-edges path{fill:none;stroke:rgba(255,230,0,.30);stroke-width:1.6;stroke-dasharray:4 5}
+.mt-map-edges marker path{fill:var(--mt-gold)}
+.mt-node{cursor:pointer}
+.mt-node rect{fill:#1a1a1a;stroke:rgba(255,255,255,.16);stroke-width:1}
+.mt-node circle{fill:#777}
+.mt-node-name{fill:#f6f6f6;font-size:14px;font-weight:850}
+.mt-node-layer{fill:#a6a6a6;font-size:10px}
+.mt-node-state{fill:#aaa;font-size:9px}
+.mt-node-score{fill:#aaa;font-size:10px;font-weight:800}
+.mt-node.healthy circle{fill:#9bd27e}
+.mt-node.degraded circle{fill:#ddb35c}
+.mt-node.critical circle{fill:#e47777}
+.mt-node.offline circle{fill:#8b8b8b}
+.mt-node.planned circle{fill:#9d9bd3}
+.mt-node.healthy rect{stroke:rgba(155,210,126,.5)}
+.mt-node.degraded rect{stroke:rgba(221,179,92,.6)}
+.mt-node.critical rect{stroke:rgba(228,119,119,.72)}
+.mt-node.selected rect,.mt-node:focus rect{stroke:var(--mt-gold);stroke-width:2.2;fill:#24210f}
+.mt-detail{display:grid;gap:10px;margin-top:12px;padding:18px;border:1px solid rgba(255,230,0,.22);border-radius:14px;background:#141414}
+.mt-detail-top,.mt-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mt-detail h3,.mt-risk-card h3,.mt-improvement-card h3,.mt-update-card h3{margin:0;font-size:15px}
+.mt-detail p,.mt-risk-card p,.mt-improvement-card p,.mt-update-card p{margin:0;color:#b0b0b0;font-size:11px;line-height:1.6}
+.mt-state,.mt-severity,.mt-priority{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid rgba(255,255,255,.12);border-radius:999px;color:#aaa;font-size:8px;font-weight:850;letter-spacing:.07em}
+.mt-state.healthy,.mt-severity.low{color:#bfe3ae;border-color:rgba(155,210,126,.35)}
+.mt-state.degraded,.mt-severity.medium,.mt-priority.high{color:#f2d28b;border-color:rgba(221,179,92,.35)}
+.mt-state.critical,.mt-severity.critical,.mt-severity.high{color:#f0a2a2;border-color:rgba(228,119,119,.42)}
+.mt-state.offline,.mt-state.unknown{color:#aaa}
+.mt-state.planned{color:#bebaf1}
+.mt-detail dl,.mt-update-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.mt-detail dl div,.mt-update-facts div{padding:9px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:#101010}
+.mt-detail dt,.mt-update-facts dt{color:#8d8d8d;font-size:8px;text-transform:uppercase;letter-spacing:.08em}
+.mt-detail dd,.mt-update-facts dd{margin:5px 0 0;color:#e6e6e6;font-size:10px;overflow-wrap:anywhere}
+.mt-evidence,.mt-signal-list,.mt-test-chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.mt-evidence strong{width:100%;font-size:10px}
+.mt-evidence span,.mt-signal-list span,.mt-test-chips code{padding:5px 7px;border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#bbb;background:#0c0c0c;font-size:9px}
+.mt-data-note{padding:10px 12px;border-radius:9px;color:#a4a4a4;background:rgba(255,255,255,.035);font-size:10px;line-height:1.5}
+.mt-risk-list,.mt-improvement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mt-risk-card,.mt-improvement-card,.mt-update-card{display:grid;gap:11px;min-width:0;padding:17px;border:1px solid rgba(255,255,255,.11);border-radius:14px;background:linear-gradient(145deg,#191919,#101010)}
+.mt-risk-card.critical{border-color:rgba(228,119,119,.45)}
+.mt-risk-card.high{border-color:rgba(228,119,119,.28)}
+.mt-risk-horizon,.mt-risk-meta,.mt-improvement-footer{display:flex;flex-wrap:wrap;gap:9px;color:#999;font-size:9px}
+.mt-risk-meta{padding-top:9px;border-top:1px solid rgba(255,255,255,.1)}
+.mt-risk-card>small{color:#777;font-size:9px}
+.mt-severity-dot{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#888}
+.mt-severity-dot.critical,.mt-severity-dot.high{background:#e47777}
+.mt-severity-dot.medium{background:#ddb35c}
+.mt-severity-dot.low{background:#9bd27e}
+.mt-priority.critical{color:#ffaaaa;border-color:rgba(228,119,119,.45)}
+.mt-priority.normal{color:#ddd}
+.mt-priority.low{color:#aaa}
+.mt-improvement-footer{justify-content:space-between}
+.mt-blocker{padding:8px 10px;border-left:2px solid #d9a944;color:#d4b46f;background:rgba(217,169,68,.06);font-size:9px}
+.mt-empty{padding:28px;border:1px dashed rgba(255,255,255,.18);border-radius:13px;color:#b0b0b0;font-size:11px;line-height:1.6;text-align:center}
+.mt-empty strong{color:#f2e4b2}
+.mt-empty p{max-width:560px;margin:7px auto 0;color:#aaa}
+.mt-update-layout{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr);gap:12px}
+.mt-channel-row{display:flex;gap:8px;margin-top:8px}
+.mt-channel-row select{flex:1;min-width:0;min-height:38px;padding:0 10px;border:1px solid rgba(255,255,255,.13);border-radius:9px;color:#eee;background:#0c0c0c}
+.mt-field-label{color:#aaa;font-size:9px}
+.mt-update-facts{grid-template-columns:1fr 1fr}
+.mt-evidence-checks{display:grid;gap:6px}
+.mt-evidence-row{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#aaa;font-size:9px}
+.mt-evidence-row strong.passed{color:#bfe3ae}
+.mt-evidence-row strong.failed{color:#f0a2a2}
+.mt-evidence-row strong.unknown{color:#999}
+.mt-update-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mt-update-footnote{padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:9px!important}
+.mt-overview-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mt-mini-panel{padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:#121212}
+.mt-mini-panel h3{margin:6px 0 12px;font-size:13px}
+.mt-mini-panel p{margin:7px 0;color:#bbb;font-size:10px;line-height:1.55}
+.mt-mini-panel p small{float:right;color:#888}
+.mt-muted{color:#888!important}
+.mt-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);color:#777;font-size:8px;letter-spacing:.08em}
+@media(max-width:900px){.mt-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-update-layout{grid-template-columns:1fr}.mt-risk-list,.mt-improvement-list{grid-template-columns:1fr}}
+@media(max-width:620px){.mt-header{align-items:flex-start;flex-direction:column}.mt-header-actions{width:100%;justify-content:space-between}.mt-hero{grid-template-columns:1fr;padding:17px}.mt-health-orbit{width:124px;height:124px}.mt-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-section-heading{align-items:flex-start;flex-direction:column}.mt-detail dl{grid-template-columns:1fr}.mt-overview-bottom{grid-template-columns:1fr}.mt-channel-row{flex-direction:column}.mt-tabs button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.mt-center *,.mt-center *:before,.mt-center *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Embed the intelligence workspace in Mora's existing application dialog. */
+#appDialog.moontreach-open {
+  width: min(1510px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,230,0,.28);
+  border-radius: 20px;
+  background: #080808;
+}
+#appDialog.moontreach-open .dialog-body {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 88px);
+  overflow: auto;
+  padding: clamp(18px,2.3vw,34px);
+}
+#appDialog.moontreach-open .dialog-body > :not(#moontreachMount) {
+  display: none !important;
+}
+#moontreachMount { width: 100%; min-width: 0; }
+@media (max-width: 620px) {
+  #appDialog.moontreach-open {
+    width: calc(100vw - 12px);
+    max-height: calc(100vh - 12px);
+    border-radius: 14px;
+  }
+  #appDialog.moontreach-open .dialog-body {
+    max-height: calc(100vh - 78px);
+    padding: 12px;
+  }
+}
