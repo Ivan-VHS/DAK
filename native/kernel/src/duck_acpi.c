@@ -61,6 +61,8 @@ static duck_acpi_status checksum_physical(
     uint8_t scratch[128];
     uint8_t sum = 0u;
     size_t offset = 0u;
+    if (reader == NULL || reader->read == NULL || address > UINT64_MAX - (uint64_t)length)
+        return DUCK_ACPI_INVALID_ARGUMENT;
     while (offset < length) {
         const size_t chunk = length - offset < sizeof(scratch)
             ? length - offset : sizeof(scratch);
@@ -200,7 +202,7 @@ duck_acpi_status duck_acpi_read_mcfg(
         if (!reader->read(reader->context, rsdp_physical_address, rsdp, DUCK_ACPI_RSDP_V2_MIN_BYTES))
             return DUCK_ACPI_IO_ERROR;
         parsed.length = read_le32(rsdp + 20u);
-        if (parsed.length < DUCK_ACPI_RSDP_V2_MIN_BYTES || parsed.length > sizeof(root_buffer))
+        if (parsed.length < DUCK_ACPI_RSDP_V2_MIN_BYTES || parsed.length > 4096u)
             return DUCK_ACPI_INVALID_RSDP;
         {
             uint8_t scratch[128];
