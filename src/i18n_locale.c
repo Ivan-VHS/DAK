@@ -157,7 +157,7 @@ dak_i18n_status dak_i18n_locale_normalize(
     if (strcmp(canonical, "uk-UA") == 0) return copy_string(output, output_capacity, "uk")
         ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
     if (strcmp(canonical, "zh-CN") == 0 || strcmp(canonical, "zh-SG") == 0 ||
-        strcmp(canonical, "zh-Chs") == 0) {
+        strcmp(canonical, "zh-chs") == 0) {
         return copy_string(output, output_capacity, "zh-Hans")
             ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
     }
@@ -238,6 +238,7 @@ dak_i18n_status dak_i18n_locale_fallback_chain(
     for (;;) {
         if (!append_unique(output, &count, output_capacity, candidate)) return DAK_I18N_BUFFER_TOO_SMALL;
         length = strlen(candidate);
+        if (length >= 2U && candidate[0] == 'x' && candidate[1] == '-') break;
         {
             size_t cursor;
             size_t extension_start = length;
