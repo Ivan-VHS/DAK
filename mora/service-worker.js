@@ -1,10 +1,11 @@
-const CACHE = "mora-shell-v10-i18n-350";
+const CACHE = "mora-shell-v11-reviewed-packs";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "../i18n/locale-runtime.v1.js",
+  "../i18n/language-pack-runtime.v1.js",
   "../i18n/languages.v1.json",
   "../i18n/catalogs.v1.json",
   "../i18n/mora.v1.json",
