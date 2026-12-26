@@ -113,6 +113,7 @@ test("capability catalogue keeps host-only features separate from implemented br
   const catalogue = JSON.parse(await readFile(new URL("../catalogs/media-capabilities.v1.json", import.meta.url), "utf8"));
   const byId = new Map(catalogue.capabilities.map((item) => [item.id, item.status]));
   assert.equal(byId.get("timeline"), "browser_implemented");
+  assert.equal(byId.get("native_project_contract"), "native_contract_implemented");
   assert.equal(byId.get("render_export"), "contract_only");
   assert.equal(byId.get("ffmpeg_encoding"), "not_implemented");
   assert.equal(byId.get("audio_workstation"), "owner_workbench");
