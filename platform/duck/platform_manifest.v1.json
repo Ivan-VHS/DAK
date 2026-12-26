@@ -1,18 +1,30 @@
 {
   "schema_version": 1,
   "product": "Duck",
-  "target_architectures": ["x86_64"],
+  "target_architectures": [
+    "x86_64"
+  ],
   "support_guarantee": false,
   "support_policy": "Source presence is not hardware qualification. Every target requires build, boot, runtime, and device-specific evidence.",
-  "maturity_values": ["implemented", "partial", "specified", "not_started"],
+  "maturity_values": [
+    "implemented",
+    "partial",
+    "specified",
+    "not_started"
+  ],
   "layers": [
     {
       "id": "bootloader",
       "label": "Bootloader",
       "primary_language": "Assembly (external Limine boot protocol)",
-      "additional_languages": ["C11"],
+      "additional_languages": [
+        "C11"
+      ],
       "maturity": "partial",
-      "source_paths": ["include/duck/limine_abi.h", "native/kernel/src/kernel.c"],
+      "source_paths": [
+        "include/duck/limine_abi.h",
+        "native/kernel/src/kernel.c"
+      ],
       "implemented": "Limine handoff is consumed and the base protocol revision is checked by the kernel.",
       "not_claimed": "Duck does not yet own a complete BIOS/UEFI bootloader or a universal firmware matrix.",
       "acceptance_gate": "Verified BIOS and UEFI boots in QEMU and on named physical targets."
@@ -21,31 +33,54 @@
       "id": "cpu_modes_context_switch",
       "label": "CPU modes and context switching",
       "primary_language": "Assembly",
-      "additional_languages": ["Reaper"],
+      "additional_languages": [
+        "Reaper"
+      ],
       "maturity": "partial",
-      "source_paths": ["foundation/gdt_descriptor.c", "foundation/idt.c", "native/kernel/src/duck_cpu_x86_64.c"],
-      "implemented": "Descriptor contracts and CPUID capability discovery are present.",
-      "not_claimed": "Complete privilege transitions, SMP startup, APIC routing, and a production context-switch path are not certified by this slice.",
-      "acceptance_gate": "Assembly entry/exit, register preservation, interrupt nesting, and SMP stress tests."
+      "source_paths": [
+        "foundation/gdt_descriptor.c",
+        "foundation/idt.c",
+        "native/kernel/src/duck_cpu_x86_64.c",
+        "native/kernel/arch/x86_64/context_switch.S",
+        "native/kernel/arch/x86_64/syscall_entry.S"
+      ],
+      "implemented": "Descriptor contracts, CPUID discovery, x86_64 callee-saved context-switch assembly and a SYSCALL/SYSRET entry stub are present.",
+      "not_claimed": "AP startup, per-CPU GDT/TSS/GS initialization, interrupt return paths and user-mode entry are not yet wired into boot or qualified on hardware.",
+      "acceptance_gate": "QEMU and physical tests for AP startup, TSS/IST, register preservation, syscall return, interrupts, and SMP concurrency."
     },
     {
       "id": "hal",
       "label": "HAL",
       "primary_language": "C11",
-      "additional_languages": ["Reaper"],
+      "additional_languages": [
+        "Reaper"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/kernel/src/serial.c", "native/kernel/src/duck_cpu_x86_64.c", "native/kernel/include/duck_port_io.h"],
-      "implemented": "Serial, framebuffer boot output, CPUID, and x86 port-I/O primitives exist.",
-      "not_claimed": "A complete cross-platform HAL, ACPI power model, interrupt controller, and DMA abstraction are not complete.",
-      "acceptance_gate": "Platform-provider tests for timers, interrupts, MMIO, DMA, reset, and power."
+      "source_paths": [
+        "native/kernel/src/serial.c",
+        "native/kernel/src/duck_cpu_x86_64.c",
+        "native/kernel/include/duck_port_io.h",
+        "native/kernel/src/duck_acpi.c",
+        "native/kernel/src/duck_apic.c",
+        "native/kernel/src/duck_dma.c"
+      ],
+      "implemented": "Serial, framebuffer boot output, CPUID, x86 port I/O, ACPI table reading, callback-backed APIC operations and a DMA provider contract exist.",
+      "not_claimed": "MMIO mapping/cache policy, ACPI power management, interrupt-controller discovery and a production IOMMU provider are not configured in the live boot path.",
+      "acceptance_gate": "Per-platform provider tests for timers, interrupt routing, MMIO attributes, DMA coherency, reset and power."
     },
     {
       "id": "monolithic_kernel",
       "label": "Monolithic kernel",
       "primary_language": "Reaper",
-      "additional_languages": ["C11"],
+      "additional_languages": [
+        "C11"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/kernel/src/kernel.c", "kernel/duck_core.rpr", "CMakeLists.txt"],
+      "source_paths": [
+        "native/kernel/src/kernel.c",
+        "kernel/duck_core.rpr",
+        "CMakeLists.txt"
+      ],
       "implemented": "A native freestanding kernel and Reaper-owned system policy are composed by the existing build graph.",
       "not_claimed": "The system is under development and does not expose every requested subsystem as a release-qualified service.",
       "acceptance_gate": "Reproducible image, boot-to-service path, ABI conformance, fault containment, and release matrix."
@@ -54,86 +89,154 @@
       "id": "microkernel_components",
       "label": "Microkernel-style components",
       "primary_language": "Reaper",
-      "additional_languages": ["Rust"],
-      "maturity": "specified",
-      "source_paths": ["ARCHITECTURE.md", "kernel/core/capability_ledger.h"],
-      "implemented": "Capability and service boundaries are specified within the modular-monolith architecture.",
-      "not_claimed": "Duck is not represented as a separate microkernel implementation; no unverified Rust microkernel is added.",
-      "acceptance_gate": "Versioned IPC and capability conformance across isolated user-space services."
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "partial",
+      "source_paths": [
+        "kernel/core/capability_ledger.h",
+        "native/component_runtime/include/duck_component_runtime.h",
+        "native/component_runtime/src/duck_component_runtime.c",
+        "native/component_runtime/rust/src/lib.rs",
+        "native/component_runtime/cpp/component_host.cpp"
+      ],
+      "implemented": "A bounded signed-manifest component registry, capability gate, lifecycle state machine, C ABI, Rust no_std manifest validator and C++ host adapter are present.",
+      "not_claimed": "This is an in-process component host, not isolated microkernel services. It does not yet load arbitrary signed binaries or enforce separate address spaces.",
+      "acceptance_gate": "Cross-language ABI layout tests, real cryptographic verification, memory isolation, fault containment and service IPC tests."
     },
     {
       "id": "scheduler",
       "label": "Scheduler",
       "primary_language": "Reaper",
-      "additional_languages": ["C11"],
+      "additional_languages": [
+        "C11"
+      ],
       "maturity": "partial",
-      "source_paths": ["kernel/scheduler.rpr", "kernel/process.rpr"],
-      "implemented": "Deterministic process validation and priority-based ready-queue policy exist in Reaper.",
-      "not_claimed": "This is not proof of a preemptive native scheduler, timer-driven context switching, or SMP load balancing.",
-      "acceptance_gate": "Timer preemption, fairness, priority inversion, blocking, wakeup, and multicore stress tests."
+      "source_paths": [
+        "kernel/scheduler.rpr",
+        "kernel/process.rpr",
+        "native/kernel/include/duck_scheduler.h",
+        "native/kernel/src/duck_scheduler.c",
+        "native/kernel/arch/x86_64/context_switch.S",
+        "native/kernel/src/duck_apic.c"
+      ],
+      "implemented": "Native bounded per-CPU priority scheduling policy, affinity masks, time-slice expiry, high-priority reschedule requests, initial stack construction and x86_64 context-switch assembly are present; Reaper policy remains available.",
+      "not_claimed": "The timer/APIC path is not connected to the scheduler in boot, AP startup is not implemented, and SMP lock/interrupt ordering, TLB coordination, work stealing and stress qualification remain incomplete.",
+      "acceptance_gate": "QEMU multi-vCPU tests, timer-driven preemption, fairness, idle wakeups, IPI reschedule, race testing and physical SMP stress."
     },
     {
       "id": "memory_manager",
       "label": "Memory manager",
       "primary_language": "Reaper",
-      "additional_languages": ["C11", "Assembly"],
+      "additional_languages": [
+        "C11",
+        "Assembly"
+      ],
       "maturity": "partial",
-      "source_paths": ["foundation/frame_allocator.c", "foundation/boot_info.c", "native/kernel/src/memory.c"],
-      "implemented": "Validated boot memory maps, a bounded physical frame allocator, and freestanding memory routines exist.",
-      "not_claimed": "A complete virtual-memory manager, page-fault recovery, swap, NUMA, and per-process address spaces are not qualified here.",
-      "acceptance_gate": "Mapping permissions, TLB shootdown, allocator stress, corruption checks, and fault-injection tests."
+      "source_paths": [
+        "foundation/frame_allocator.c",
+        "foundation/boot_info.c",
+        "native/kernel/src/memory.c",
+        "native/kernel/include/duck_dma.h",
+        "native/kernel/src/duck_dma.c"
+      ],
+      "implemented": "Validated boot memory maps, bounded physical frame allocation, freestanding memory routines and a provider-backed DMA mapping/synchronization contract exist.",
+      "not_claimed": "Page-table construction, TLB shootdown, per-process address spaces, huge pages, reclamation and a hardware IOMMU provider are not fully integrated.",
+      "acceptance_gate": "Mapping permissions, allocator stress, DMA cache coherency, IOMMU isolation, TLB shootdown and memory fault-injection."
     },
     {
       "id": "system_calls",
       "label": "System calls",
       "primary_language": "Reaper",
-      "additional_languages": ["Assembly"],
+      "additional_languages": [
+        "Assembly"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/reaper/src/dabi64.c", "native/reaper/src/dabi64_process.c", "kernel/duck_core.rpr"],
-      "implemented": "DABI64 ABI/runtime adapters and process policy are present.",
-      "not_claimed": "A complete user/kernel syscall entry, isolation, and syscall compatibility matrix are not inferred from the ABI adapter.",
-      "acceptance_gate": "Ring-3 transition, argument validation, pointer probing, errno contract, and adversarial syscall tests."
+      "source_paths": [
+        "native/reaper/src/dabi64.c",
+        "native/reaper/src/dabi64_process.c",
+        "kernel/duck_core.rpr",
+        "native/kernel/include/duck_syscall.h",
+        "native/kernel/src/duck_syscall.c",
+        "native/kernel/arch/x86_64/syscall_entry.S"
+      ],
+      "implemented": "A capability-checked syscall table/dispatcher, user RIP/RSP/RFLAGS validation, MSR setup contract and x86_64 SYSCALL/SYSRET assembly entry stub are present.",
+      "not_claimed": "Per-CPU GS state and kernel stacks are not provisioned at boot; Ring 3 process creation, page-table isolation, signal/interrupt return and the syscall path are not yet active in a booted user session.",
+      "acceptance_gate": "Ring-3 entry/return tests, invalid pointer fuzzing, capability denial, syscall ABI conformance, interrupt/preemption and privilege-boundary tests."
     },
     {
       "id": "usb_pcie_nvme",
       "label": "USB, PCIe, NVMe",
       "primary_language": "C11 / Rust",
-      "additional_languages": ["Reaper"],
+      "additional_languages": [
+        "Reaper"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/kernel/src/duck_pci.c", "native/kernel/src/duck_pci_legacy.c", "native/kernel/src/duck_pci_ecam.c", "native/kernel/src/device_registry.c"],
-      "implemented": "Bounded PCI configuration parsing, ACPI MCFG validation, caller-mapped PCIe ECAM reads, and device inventory contracts are present.",
-      "not_claimed": "ACPI root-table discovery and MMIO mapping orchestration, xHCI, USB storage, NVMe queues, and vendor-specific controller drivers are not complete.",
-      "acceptance_gate": "Per-controller reset, BAR, DMA/IOMMU, queue, interrupt, hotplug, and hardware tests."
+      "source_paths": [
+        "native/kernel/src/duck_pci.c",
+        "native/kernel/src/duck_pci_legacy.c",
+        "native/kernel/src/duck_pci_ecam.c",
+        "native/kernel/src/duck_acpi.c",
+        "native/kernel/src/duck_pci_resources.c",
+        "native/kernel/src/duck_dma.c",
+        "native/kernel/src/duck_xhci.c",
+        "native/kernel/src/duck_nvme.c",
+        "native/kernel/src/device_registry.c"
+      ],
+      "implemented": "ACPI RSDP/root-table/MCFG discovery, validated ECAM windows, bounded PCI resource leases, IOMMU fail-closed DMA provider contract, xHCI TRB rings and NVMe submission/completion/PRP primitives are present.",
+      "not_claimed": "ACPI discovery is not wired into boot; xHCI controller reset/run-state, USB enumeration/classes, NVMe controller admin/I/O bring-up, DMA mapping to real queues and actual device drivers are not complete.",
+      "acceptance_gate": "QEMU xHCI/NVMe devices, controller reset and queue bring-up, USB enumeration, PRP/DMA/IOMMU validation, timeouts, interrupts and physical storage tests."
     },
     {
       "id": "gpu_drivers",
       "label": "GPU drivers",
       "primary_language": "C / Rust",
-      "additional_languages": ["Assembly"],
+      "additional_languages": [
+        "Assembly"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/graphics/CMakeLists.txt", "native/kernel/src/kernel.c"],
-      "implemented": "Native graphics abstractions and bounded GPU fault-recovery policy are part of the build.",
-      "not_claimed": "A complete AMD, Intel, or NVIDIA kernel driver and hardware-accelerated desktop are not guaranteed.",
-      "acceptance_gate": "Per-GPU firmware, memory, command submission, interrupts, reset, rendering, and game stress tests."
+      "source_paths": [
+        "native/graphics/CMakeLists.txt",
+        "native/graphics/gpu_runtime.c",
+        "native/graphics/gpu_fault_guard.c",
+        "native/kernel/src/kernel.c",
+        "native/mora-x11.c"
+      ],
+      "implemented": "A generic GPU HAL/RHI command/resource contract, staged fault recovery policy and native X11 compositor target exist.",
+      "not_claimed": "No production AMDGPU, Intel Xe/i915 or NVIDIA driver, firmware loader, DRM/KMS kernel mode-setting backend, GPU command submission path or hardware inference backend is included.",
+      "acceptance_gate": "Per-vendor firmware, memory manager, command queues, interrupts, reset, rendering, security and game/AI workload qualification."
     },
     {
       "id": "filesystems",
       "label": "Filesystems",
       "primary_language": "Reaper",
-      "additional_languages": ["C11"],
+      "additional_languages": [
+        "C11"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/kernel/src/initramfs.c", "native/kernel/Makefile"],
-      "implemented": "The boot initramfs newc archive is validated before use.",
-      "not_claimed": "A complete persistent VFS, journaling, permissions, recovery, and filesystem driver matrix are not established by initramfs parsing.",
-      "acceptance_gate": "Read/write, crash consistency, corruption, permissions, mount/unmount, and recovery tests."
+      "source_paths": [
+        "native/kernel/src/initramfs.c",
+        "native/kernel/src/duck_vfs.c",
+        "native/kernel/include/duck_vfs.h",
+        "native/vfs/CMakeLists.txt"
+      ],
+      "implemented": "The boot initramfs newc archive validator and a bounded in-memory VFS namespace with directories, regular files, handles, capabilities, read/write/seek/stat/readdir/unlink are present.",
+      "not_claimed": "The VFS is volatile and fixed-capacity; persistent block-device mounts, FAT/ext4, journaling, crash consistency, permissions beyond capability masks and recovery are not implemented.",
+      "acceptance_gate": "Block-backed mount interface, persistent filesystem drivers, crash consistency, corruption, permissions, mount/unmount and power-loss tests."
     },
     {
       "id": "network_stack",
       "label": "Network stack",
       "primary_language": "Reaper / Rust",
-      "additional_languages": ["C11"],
+      "additional_languages": [
+        "C11"
+      ],
       "maturity": "partial",
-      "source_paths": ["kernel/net/netstack.c", "kernel/net/udp_sockets.c", "kernel/net/firewall.c"],
+      "source_paths": [
+        "kernel/net/netstack.c",
+        "kernel/net/udp_sockets.c",
+        "kernel/net/firewall.c"
+      ],
       "implemented": "IPv4 and UDP policy/socket components with firewall enforcement are built as a kernel library.",
       "not_claimed": "No complete NIC driver, Wi-Fi stack, TCP production profile, or interoperable networking matrix is claimed.",
       "acceptance_gate": "Loopback, packet fuzzing, NIC hardware, DHCP/DNS/TCP, MTU, and firewall regression tests."
@@ -142,42 +245,74 @@
       "id": "processes_services",
       "label": "Processes and services",
       "primary_language": "Reaper / Rust",
-      "additional_languages": ["C++"],
+      "additional_languages": [
+        "C++"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/reaper/src/system_runtime.c", "native/reaper/src/dabi64_process.c", "kernel/process.rpr"],
-      "implemented": "Process records, service policy, and DABI64 runtime adapters are present.",
-      "not_claimed": "A production service supervisor, sandboxed process lifecycle, and complete process isolation are not implied.",
-      "acceptance_gate": "Exec/exit/wait, IPC, credentials, limits, sandbox escape, and service restart tests."
+      "source_paths": [
+        "native/reaper/src/system_runtime.c",
+        "native/reaper/src/dabi64_process.c",
+        "kernel/process.rpr",
+        "native/component_runtime/src/duck_component_runtime.c",
+        "native/component_runtime/rust/src/lib.rs",
+        "native/component_runtime/cpp/component_host.cpp"
+      ],
+      "implemented": "Reaper process/service policies, DABI64 process adapters and a capability-gated C/Rust/C++ component lifecycle registry are present.",
+      "not_claimed": "The component registry runs callbacks in the host address space; fork/exec, separate process address spaces, production service supervision and sandbox escape resistance remain unqualified.",
+      "acceptance_gate": "Exec/exit/wait, credentials, IPC, process memory isolation, sandbox escape, lifecycle recovery and service restart tests."
     },
     {
       "id": "compositor_window_manager",
       "label": "Compositor and Window Manager",
       "primary_language": "C++",
-      "additional_languages": ["Rust"],
+      "additional_languages": [
+        "Rust"
+      ],
       "maturity": "partial",
-      "source_paths": ["native/Makefile", "native/kernel/src/desktop_bootstrap.c"],
-      "implemented": "A host X11 compositor target and bounded desktop/window/session state contracts exist.",
-      "not_claimed": "The Wayland/wlroots path is not the qualified native kernel display stack; DRM/KMS and input providers remain gates.",
-      "acceptance_gate": "DRM/KMS, seats, input, focus, compositing, multi-monitor, suspend/resume, and session stress tests."
+      "source_paths": [
+        "native/Makefile",
+        "native/mora-x11.c",
+        "native/mora_native/src/session.cpp",
+        "native/mora_native/CMakeLists.txt",
+        "native/kernel/src/desktop_bootstrap.c"
+      ],
+      "implemented": "A native X11 compositor/window-management target and a C++ Mora session/window/workspace model are present.",
+      "not_claimed": "The C++ model is not a display renderer. Wayland/wlroots, DRM/KMS, seat/input integration, GPU acceleration and the native session lifecycle are not qualified as a single system.",
+      "acceptance_gate": "Native renderer backend, DRM/KMS, seats/input, focus, multi-monitor, suspend/resume, accessibility and session stress."
     },
     {
       "id": "mora_desktop",
       "label": "Mora Desktop",
       "primary_language": "C++",
-      "additional_languages": ["Reaper"],
+      "additional_languages": [
+        "Reaper"
+      ],
       "maturity": "partial",
-      "source_paths": ["README.md", "ARCHITECTURE.md", "native/kernel/src/desktop_bootstrap.c"],
-      "implemented": "Mora is the declared single desktop/session centre with shared state contracts and application surfaces.",
-      "not_claimed": "A browser preview or bootstrap state is not evidence of a complete native graphical session.",
-      "acceptance_gate": "Native session startup, real input/display providers, shell lifecycle, application launch, and accessibility tests."
+      "source_paths": [
+        "README.md",
+        "ARCHITECTURE.md",
+        "native/kernel/src/desktop_bootstrap.c",
+        "native/mora_native/include/mora/session.hpp",
+        "native/mora_native/src/session.cpp",
+        "native/mora_native/src/main.cpp",
+        "native/mora-x11.c"
+      ],
+      "implemented": "Mora has a native C++ session/workspace/window-state executable and an existing separate X11 compositor target.",
+      "not_claimed": "The session model and X11 compositor are not yet an integrated, boot-launched, GPU-accelerated desktop with real input/session services.",
+      "acceptance_gate": "End-to-end boot-to-Mora launch, renderer/input integration, window lifecycle, accessibility and recovery."
     },
     {
       "id": "system_utilities",
       "label": "System utilities",
       "primary_language": "Pytyliki",
-      "additional_languages": ["Reaper"],
+      "additional_languages": [
+        "Reaper"
+      ],
       "maturity": "partial",
-      "source_paths": ["pyproject.toml", "python/dak/cli.py"],
+      "source_paths": [
+        "pyproject.toml",
+        "python/dak/cli.py"
+      ],
       "implemented": "The Pytyliki/Duck command-line and diagnostic package has registered entry points.",
       "not_claimed": "Every listed utility is not necessarily native, privileged, or present in the live image.",
       "acceptance_gate": "Per-command contract tests, privilege review, package inclusion, and live-image smoke tests."
@@ -186,20 +321,40 @@
       "id": "build_testing",
       "label": "Build and testing",
       "primary_language": "Pytyliki",
-      "additional_languages": ["Python"],
+      "additional_languages": [
+        "Python"
+      ],
       "maturity": "implemented",
-      "source_paths": ["CMakeLists.txt", "Makefile", "native/kernel/Makefile", "pyproject.toml"],
-      "implemented": "The repository defines native, kernel, Python, browser, and installer validation entry points.",
-      "not_claimed": "A successful host build is not a release or hardware qualification for every target.",
-      "acceptance_gate": "Reproducible CI on pinned toolchains plus QEMU and physical target evidence."
+      "source_paths": [
+        "CMakeLists.txt",
+        "Makefile",
+        "native/kernel/Makefile",
+        "pyproject.toml",
+        "native/platform_hardware/CMakeLists.txt",
+        "native/kernel_runtime/CMakeLists.txt",
+        "native/io_runtime/CMakeLists.txt",
+        "native/vfs/CMakeLists.txt",
+        "native/component_runtime/CMakeLists.txt",
+        "native/ai_runtime/CMakeLists.txt",
+        "native/mora_native/CMakeLists.txt",
+        "tools/validate_duck_platform.py"
+      ],
+      "implemented": "The repository now registers separate native hardware, kernel-runtime, I/O-runtime, VFS, C/Rust/C++ component, CPU AI and native Mora targets with contract-test entry points.",
+      "not_claimed": "The full root build, Rust toolchain path, image build, QEMU matrix and physical hardware qualification have not been proven by this manifest.",
+      "acceptance_gate": "Clean pinned-toolchain CI, complete root build/test matrix, Rust/C++ toolchain tests, QEMU boot and release evidence."
     },
     {
       "id": "gaming_runtime",
       "label": "Gaming runtime",
       "primary_language": "C++",
-      "additional_languages": ["Rust"],
+      "additional_languages": [
+        "Rust"
+      ],
       "maturity": "partial",
-      "source_paths": ["src/game_engine.c", "include/dak/game/engine.h"],
+      "source_paths": [
+        "src/game_engine.c",
+        "include/dak/game/engine.h"
+      ],
       "implemented": "A bounded deterministic game-engine core exists as a host/user-space library.",
       "not_claimed": "It is not a complete GPU-backed gaming runtime or compatibility layer for all Windows games.",
       "acceptance_gate": "Renderer integration, input/audio, filesystem, ABI compatibility, frame pacing, and game-specific tests."
@@ -208,12 +363,19 @@
       "id": "ai_infrastructure",
       "label": "AI infrastructure",
       "primary_language": "C++ / Rust",
-      "additional_languages": ["Python"],
-      "maturity": "specified",
-      "source_paths": ["ARCHITECTURE.md", "README.md"],
-      "implemented": "Security, service, and application boundaries provide integration points for future local AI services.",
-      "not_claimed": "No universal model runtime, GPU inference backend, or model compatibility matrix is guaranteed.",
-      "acceptance_gate": "Model runtime, accelerator backend, sandbox, signed model artifacts, memory limits, and reproducible inference tests."
+      "additional_languages": [
+        "Python"
+      ],
+      "maturity": "partial",
+      "source_paths": [
+        "include/dak/ai/runtime.h",
+        "native/ai_runtime/ai_runtime.c",
+        "native/ai_runtime/CMakeLists.txt",
+        "tests/test_duck_ai_runtime.c"
+      ],
+      "implemented": "A deterministic CPU float32 dense-layer runtime supports linear, ReLU and stable softmax activation with bounded tensor/model dimensions.",
+      "not_claimed": "No model file parser, tokenizer, transformer/attention runtime, quantized kernels, GPU backend, model signing pipeline or universal model compatibility is implemented.",
+      "acceptance_gate": "Model loading, numerical accuracy, quantized inference, memory limits, sandbox, CPU vectorization, GPU backend and reproducible inference benchmarks."
     }
   ]
 }
