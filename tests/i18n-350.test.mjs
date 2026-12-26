@@ -69,7 +69,7 @@ test("direction metadata handles RTL and defaults to LTR", () => {
 test("native Mora has a reviewed-key surface catalog without false completeness", () => {
   assert.equal(nativeCatalog.schema, "duck.native-mora-catalog/v1");
   const sourceKeys = Object.keys(nativeCatalog.locales.en.messages).sort();
-  assert.ok(sourceKeys.length >= 15);
+  assert.equal(sourceKeys.length, 118);
   for (const [tag, bundle] of Object.entries(nativeCatalog.locales)) {
     assert.equal(registry.languages.includes(tag), true);
     assert.equal(bundle.status, "partial");
@@ -117,7 +117,13 @@ test("native Mora application windows use stable translated message IDs", () => 
     "app.workbench.pytyliki",
     "app.workbench.oplague",
     "app.workbench.ventusample",
-    "app.catalog.notConnected"
+    "app.catalog.notConnected",
+    "home.tile.files",
+    "home.tile.notes",
+    "home.tile.language",
+    "home.tile.audio",
+    "workspace.technicalBoundary",
+    "workspace.localeInvalid"
   ];
   for (const [locale, bundle] of Object.entries(nativeCatalog.locales)) {
     for (const key of requiredIds) {
