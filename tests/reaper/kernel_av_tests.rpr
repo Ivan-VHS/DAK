@@ -45,13 +45,13 @@ assert(kernel_av["event_decision"](
     profile, bundle, 1, 3, 150
 ) == "deny-executable-operation-incomplete-scan", "unknown scan cannot authorize execution")
 
-assert(kernel_av["quarantine_admission"](malicious_event, profile,
+assert(kernel_av["quarantine_admission"](malicious_event, profile, bundle, 1, 150,
     true, true, true, true, true) == "eligible-for-native-quarantine-provider",
     "quarantine requires current evidence, explicit consent and native storage")
-assert(kernel_av["quarantine_admission"](malicious_event, profile,
+assert(kernel_av["quarantine_admission"](malicious_event, profile, bundle, 1, 150,
     true, false, true, true, true) == "require-operator-approval",
     "quarantine requires operator approval")
-assert(kernel_av["quarantine_admission"](malicious_event, profile,
+assert(kernel_av["quarantine_admission"](malicious_event, profile, bundle, 1, 150,
     true, true, false, true, true) == "deny-missing-quarantine-capability",
     "quarantine requires explicit capability")
 assert(kernel_av["self_protection_admission"](true, true, true, true, true) ==
