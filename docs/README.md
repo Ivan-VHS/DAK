@@ -214,3 +214,7 @@ This index is a documentation entry point. It does not itself assert that any pa
 ## Reaper system utilities
 
 - [Duck: three Reaper system programs](SYSTEM_PROGRAMS_3.md) — initramfs verification, physical-frame accounting and firewall-rule validation, with bounded native snapshots and capability admission.
+
+## Compatibility and desktop personalization
+
+- [Duck application compatibility and Mora personalization v1](COMPATIBILITY_AND_PERSONALIZATION_V1.md) — Reaper admission for PE/ELF and compatibility adapters, safe installer policy, theme/typography/wallpaper profiles and native integration maturity.

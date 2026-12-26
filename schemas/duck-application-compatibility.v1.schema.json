@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/duck-application-compatibility.v1.schema.json",
+  "title": "Duck application compatibility manifest v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "app_id",
+    "generation",
+    "package_kind",
+    "binary_format",
+    "source_arch",
+    "abi",
+    "compatibility_mode",
+    "adapter_id",
+    "install_root",
+    "executable_parts",
+    "working_directory_parts",
+    "argv",
+    "sha256",
+    "signer_id",
+    "required_capabilities",
+    "privilege",
+    "install_state",
+    "auto_execute"
+  ],
+  "properties": {
+    "schema": { "const": "duck.application-compatibility.v1" },
+    "app_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "generation": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "package_kind": {
+      "enum": ["native", "exe", "msi", "msix", "appx", "deb", "rpm", "flatpak", "snap", "appimage", "dmg", "pkg", "archive", "script"]
+    },
+    "binary_format": {
+      "enum": ["elf64-static", "elf32", "pe32", "pe32+", "macho64", "installer", "archive", "script"]
+    },
+    "source_arch": { "enum": ["x86", "x86_64", "aarch64", "arm64ec", "riscv64", "portable"] },
+    "abi": { "enum": ["DABI64-v1", "Win32", "Win64", "ARM64EC", "MachO64", "Linux32", "Linux64", "Portable"] },
+    "compatibility_mode": {
+      "enum": ["native", "inspect-only", "wow64", "wine", "proton", "rosetta2", "arm64ec", "x86-to-arm64", "script-sandbox"]
+    },
+    "adapter_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "install_root": { "enum": ["apps", "system/apps", "packages/staging"] },
+    "executable_parts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "^(?!\\.{1,2}$)[^/\\\\:]+$" }
+    },
+    "working_directory_parts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "^(?:\\.|(?!\\.{1,2}$)[^/\\\\:]+)$" }
+    },
+    "argv": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "type": "string", "maxLength": 4096 }
+    },
+    "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+    "signer_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "required_capabilities": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+    },
+    "privilege": { "enum": ["user", "elevated", "administrator"] },
+    "install_state": { "enum": ["staged", "installed", "revoked", "quarantined"] },
+    "auto_execute": { "const": false }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "attestation": {
+      "type": "object",
+      "required": ["schema", "app_id", "generation", "sha256", "signer_id", "signature_verified", "digest_verified", "malware_state", "provenance_state"],
+      "properties": {
+        "schema": { "const": "duck.application-attestation.v1" },
+        "app_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "generation": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+        "signer_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "signature_verified": { "type": "boolean" },
+        "digest_verified": { "type": "boolean" },
+        "malware_state": { "enum": ["clear", "review", "malicious", "unknown"] },
+        "provenance_state": { "enum": ["trusted", "untrusted", "unknown", "revoked"] }
+      },
+      "additionalProperties": false
+    },
+    "adapter": {
+      "type": "object",
+      "required": ["adapter_id", "maturity", "binary_format", "source_arch", "host_arch", "abi", "compatibility_mode", "required_capabilities"],
+      "properties": {
+        "adapter_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "maturity": { "enum": ["policy-only", "inspect-only", "unavailable", "planned", "integrated"] },
+        "binary_format": { "enum": ["elf64-static", "elf32", "pe32", "pe32+", "macho64", "script"] },
+        "source_arch": { "enum": ["x86", "x86_64", "aarch64", "arm64ec", "riscv64", "portable"] },
+        "host_arch": { "enum": ["x86", "x86_64", "aarch64", "riscv64"] },
+        "abi": { "enum": ["DABI64-v1", "Win32", "Win64", "ARM64EC", "MachO64", "Linux32", "Portable"] },
+        "compatibility_mode": { "enum": ["native", "inspect-only", "wine", "proton", "wow64", "rosetta2", "arm64ec", "x86-to-arm64", "script-sandbox"] },
+        "required_capabilities": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 96 }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
