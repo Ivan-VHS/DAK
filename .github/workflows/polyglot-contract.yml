@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   contract:
-    name: C / C++ / Rust / C# on \${{ matrix.os }}
-    runs-on: \${{ matrix.os }}
+    name: C / C++ / Rust / C# on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -41,5 +41,5 @@ jobs:
 
       - name: C# host ABI v1 smoke
         env:
-          VHS_POLYGLOT_NATIVE_DIR: \${{ github.workspace }}/build/polyglot/managed-native
+          VHS_POLYGLOT_NATIVE_DIR: ${{ github.workspace }}/build/polyglot/managed-native
         run: dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release
