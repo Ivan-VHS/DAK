@@ -1,4 +1,5 @@
 #include "blackline_shell.hpp"
+#include "system_atlas_widget.hpp"
 #include "blackline_shell_helpers.hpp"
 
 #include "native_apps.hpp"
@@ -245,7 +246,9 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
         && catalog_.find(QStringLiteral("files")) != nullptr
-        && catalog_.find(QStringLiteral("security")) != nullptr;
+        && catalog_.find(QStringLiteral("security")) != nullptr
+        && systemAtlas_ != nullptr
+        && systemAtlas_->isValid();
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
