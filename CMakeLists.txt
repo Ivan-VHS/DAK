@@ -449,6 +449,9 @@ endif()
 
 include(CTest)
 
+# Bounded USB descriptor parsing and host-side contract tests.
+add_subdirectory(kernel/drivers/usb)
+
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
