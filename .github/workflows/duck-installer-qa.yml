@@ -22,6 +22,13 @@ on:
       - "native/storage/**"
       - "native/vfs/**"
       - "native/initramfs/**"
+      - "boot/**"
+      - "kernel/boot/**"
+      - "kernel/arch/x86_64/**"
+      - "kernel/core/**"
+      - "foundation/**"
+      - "tests/qemu/**"
+      - "third_party/limine-protocol/**"
       - ".github/workflows/duck-installer-qa.yml"
   workflow_dispatch:
 
@@ -38,7 +45,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build xorriso dosfstools mtools ovmf qemu-system-x86 curl
-      - name: Build reproducible-input Stage 1 hybrid ISO
+      - name: Build Stage 1 hybrid ISO
         run: bash boot/build-iso.sh --work-dir build/boot --output build/DAK-Stage1-x86_64.iso
       - name: Boot ISO in QEMU BIOS and UEFI
         run: bash tests/qemu/run-stage1-smoke.sh build/DAK-Stage1-x86_64.iso build/qemu-stage1
