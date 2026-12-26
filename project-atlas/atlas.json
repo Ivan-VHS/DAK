@@ -1,0 +1,191 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "DAK",
+    "full_name": "Ivan-VHS/DAK",
+    "kind": "Operating-system and repository integration host",
+    "subtitle": "Boot · Kernel · DABI64 · Services · Mora · Workbenches"
+  },
+  "summary": "DAK is the operating-system integration host. Its atlas separates native runtime layers from the source-portfolio federation that brings related repositories into one auditable, materialized workspace.",
+  "flow": [
+    {
+      "label": "Boot and platform",
+      "detail": "Validate platform handoff and establish early execution state."
+    },
+    {
+      "label": "Kernel",
+      "detail": "Own privileged mechanisms, memory, interrupts, scheduling and system calls."
+    },
+    {
+      "label": "Native contracts",
+      "detail": "Define DABI64, capability and device/service interfaces."
+    },
+    {
+      "label": "User-space services",
+      "detail": "Compose IPC, files, settings, packages and system lifecycle."
+    },
+    {
+      "label": "Mora",
+      "detail": "Present real system capabilities through one desktop and session centre."
+    },
+    {
+      "label": "Apps and workbenches",
+      "detail": "Expose first-party applications and externally owned workbenches through versioned manifests."
+    },
+    {
+      "label": "Source federation",
+      "detail": "Track pinned upstream snapshots as ordinary files, without implying runtime integration."
+    }
+  ],
+  "modules": [
+    {
+      "id": "boot",
+      "title": "Boot and platform",
+      "layer": "Early system",
+      "description": "Boot handoff, architecture setup and early memory ownership.",
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "id": "kernel",
+      "title": "Kernel substrate",
+      "layer": "Privileged core",
+      "description": "Memory, interrupts, processes, scheduler, VFS and syscall dispatch.",
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "id": "abi",
+      "title": "DABI64 and native contracts",
+      "layer": "Stable interfaces",
+      "description": "Application, syscall, device, service and capability boundaries.",
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "id": "services",
+      "title": "User-space services",
+      "layer": "System composition",
+      "description": "IPC, files, settings, packages, notifications and lifecycle.",
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "id": "mora",
+      "title": "Mora desktop shell",
+      "layer": "User experience",
+      "description": "The single desktop/session centre; presents only implemented capabilities.",
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "id": "federation",
+      "title": "Source portfolio federation",
+      "layer": "Repository integration",
+      "description": "Pinned upstream source trees materialized as tracked files and verified by a dedicated tool.",
+      "path": "docs/REPOSITORY_FEDERATION.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Product overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Project scope and source portfolio inventory."
+    },
+    {
+      "label": "System architecture",
+      "path": "ARCHITECTURE.md",
+      "kind": "architecture",
+      "note": "Boot-to-desktop graph, ownership boundaries and maturity doctrine."
+    },
+    {
+      "label": "Repository federation",
+      "path": "docs/REPOSITORY_FEDERATION.md",
+      "kind": "integration",
+      "note": "Materialization, synchronization and runtime-boundary rules."
+    },
+    {
+      "label": "Repository map",
+      "path": "docs/REPO_MAP.md",
+      "kind": "map",
+      "note": "Human-readable project map."
+    },
+    {
+      "label": "Federation manifest",
+      "path": "federation/repositories.v4.json",
+      "kind": "contract",
+      "note": "Pinned upstream source repositories, commits and paths."
+    },
+    {
+      "label": "Federation tool",
+      "path": "tools/federate_repositories.py",
+      "kind": "tool",
+      "note": "Read-only status and controlled source synchronization commands."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Check federation status",
+      "command": "python tools/federate_repositories.py status --json",
+      "scope": "Read-only inspection of the materialized source portfolio."
+    },
+    {
+      "label": "Run federation tests",
+      "command": "python -m unittest tests.test_repository_federation -v",
+      "scope": "Checks the repository-federation contract and tool behavior."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Source presence is not runtime integration",
+      "detail": "A materialized upstream source tree does not by itself make that project an OS feature or prove a native runtime connection."
+    },
+    {
+      "title": "Host preview is not a kernel session",
+      "detail": "A browser or host desktop preview is not evidence of a successful native boot/session."
+    },
+    {
+      "title": "Privilege remains explicit",
+      "detail": "Kernel and services enforce caller, capability, parameter and resource-bound checks; apps do not inherit ambient authority."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "Reaper",
+      "full_name": "Ivan-VHS/Reaper",
+      "role": "Owns language/compiler semantics and the DAK target contract."
+    },
+    {
+      "name": "Pytyliki",
+      "full_name": "Ivan-VHS/Pytyliki",
+      "role": "Supplies optional host characterization evidence."
+    },
+    {
+      "name": "OPlague",
+      "full_name": "Ivan-VHS/OPlague",
+      "role": "Owns supported host device/driver lifecycle tooling."
+    },
+    {
+      "name": "VentuSample",
+      "full_name": "Ivan-VHS/VentuSample",
+      "role": "Owns audio and DSP."
+    },
+    {
+      "name": "Kaskad",
+      "full_name": "Ivan-VHS/Kaskad",
+      "role": "Included in the source portfolio; mathematical research semantics remain project-owned."
+    },
+    {
+      "name": "SAM",
+      "full_name": "Ivan-VHS/SAM",
+      "role": "Owns merge-policy and repository delivery automation."
+    },
+    {
+      "name": "Potreby",
+      "full_name": "Ivan-VHS/Potreby",
+      "role": "Included as a separately owned native game source tree."
+    },
+    {
+      "name": "DIND",
+      "full_name": "Ivan-VHS/DIND",
+      "role": "Included as a Reaper-native creative production application."
+    }
+  ]
+}
