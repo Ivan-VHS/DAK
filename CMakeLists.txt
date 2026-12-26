@@ -459,6 +459,9 @@ add_subdirectory(native/platform_hardware)
 add_subdirectory(native/kernel_runtime)
 add_subdirectory(native/io_runtime)
 add_subdirectory(native/vfs)
+add_subdirectory(native/component_runtime)
+add_subdirectory(native/ai_runtime)
+add_subdirectory(native/mora_native)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
