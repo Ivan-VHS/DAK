@@ -11,6 +11,7 @@ const isRecord = (value) => value !== null && typeof value === "object" && !Arra
 try {
   const manifest = await readJson("i18n/manifest.v1.json");
   const set = await readJson("i18n/catalogs.v1.json");
+  const registry = await readJson("i18n/languages.v1.json");
 
   if (manifest.schema !== "duck.i18n-manifest/v1") fail("unsupported manifest schema");
   if (set.schema !== "duck.i18n-catalog-set/v1") fail("unsupported catalog-set schema");
@@ -18,6 +19,34 @@ try {
   if (!manifest.languageTags?.acceptAnyWellFormedTag) fail("manifest must accept any well-formed BCP-47 tag");
   if (!Array.isArray(manifest.fallback) || manifest.fallback.at(-1) !== manifest.sourceLocale) {
     fail("fallback chain must end at the source locale");
+  }
+
+  if (registry.schema !== "duck.language-registry/v1") fail("unsupported language registry schema");
+  if (registry.product !== "Duck" || registry.standard !== "BCP-47") fail("language registry product or tag standard is invalid");
+  if (!Array.isArray(registry.languages) || registry.languages.length !== 350) fail("language registry must contain exactly 350 tags");
+  if (new Set(registry.languages ?? []).size !== 350) fail("language registry contains duplicate tags");
+  if (registry.count !== 350) fail("language registry count metadata must be 350");
+  for (const tag of registry.languages ?? []) {
+    try {
+      if (canonical(tag) !== tag) fail(`language registry tag is not canonical: ${tag}`);
+    } catch {
+      fail(`invalid language registry tag: ${tag}`);
+    }
+  }
+  const registryCatalogs = [...(registry.translationLocales ?? [])].sort();
+  const manifestCatalogs = Object.keys(manifest.catalogs ?? {}).sort();
+  if (JSON.stringify(registryCatalogs) !== JSON.stringify(manifestCatalogs)) {
+    fail("registry translationLocales must match the actual manifest catalog set");
+  }
+  if (manifest.languageRegistry?.file !== "languages.v1.json" || manifest.languageRegistry?.count !== 350) {
+    fail("manifest languageRegistry metadata is missing or inconsistent");
+  }
+  for (const tag of registry.rtlLanguages ?? []) {
+    if (!registry.languages.includes(tag)) fail(`RTL language is not registered: ${tag}`);
+  }
+  if (registry.coverage?.completeTranslation !== false ||
+      registry.coverage?.translatedLocaleCount !== manifestCatalogs.length) {
+    fail("registry must distinguish available catalogs from complete OS translation");
   }
 
   const canonical = (tag) => {
@@ -75,7 +104,7 @@ try {
   }
 
   if (process.exitCode) process.exit(process.exitCode);
-  console.log(`i18n: ${manifest.project} passed; ${Object.keys(manifest.catalogs).length} catalogs, ${sourceKeys.length} stable message ids; open BCP-47 tag policy enabled.`);
+  console.log(`i18n: ${manifest.project} passed; ${registry.languages.length} registered BCP-47 tags, ${Object.keys(manifest.catalogs).length} core catalogs, ${sourceKeys.length} stable message ids; full OS translation remains separately tracked.`);
 } catch (error) {
   fail(error.stack ?? String(error));
 }
