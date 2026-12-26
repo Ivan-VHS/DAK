@@ -1308,11 +1308,17 @@ document.addEventListener("click", async (event) => {
       refreshLocaleMessages();
       applyChromeLocale();
       updateClock();
-      updateWorkspacePanel();
-      const panel = windowLayer.querySelector('[data-window="workspace"]');
-      refreshLocalePicker(panel);
-      if (status) status.textContent = pack.name + " (" + pack.locale + ") installed locally using " +
-        result.backend + ". The selected translations were explicitly confirmed as human-reviewed.";
+      const workspaceWindow = windowLayer.querySelector('[data-window="workspace"]');
+      if (workspaceWindow) {
+        const body = workspaceWindow.querySelector(".window-body");
+        if (body) body.innerHTML = panelMarkup("workspace");
+        updateWorkspacePanel();
+        refreshLocalePicker(workspaceWindow);
+      }
+      const installedStatus = workspaceWindow?.querySelector("[data-locale-pack-status]");
+      if (installedStatus) installedStatus.textContent = pack.name + " (" + pack.locale +
+        ") installed locally using " + result.backend +
+        ". The selected translations were explicitly confirmed as human-reviewed.";
       showToast("Language pack installed: " + pack.locale);
     } catch (error) {
       try {
