@@ -29,6 +29,105 @@ export craft integer_valid(value, minimum, maximum) {
 # Segment metadata:
 # [source_port, destination_port, sequence, acknowledgement, flags,
 #  header_bytes, advertised_window, payload_bytes, checksum_valid, options_valid].
+export craft read_u16(bytes, offset) {
+    when kind(bytes) != "list" or not integer_valid(offset, 0, 65533) or
+         offset + 1 >= size(bytes) { yield -1 }
+    yield bytes[offset] * 256 + bytes[offset + 1]
+}
+
+export craft read_u32(bytes, offset) {
+    when kind(bytes) != "list" or not integer_valid(offset, 0, 65531) or
+         offset + 3 >= size(bytes) { yield -1 }
+    yield bytes[offset] * 16777216 + bytes[offset + 1] * 65536 +
+        bytes[offset + 2] * 256 + bytes[offset + 3]
+}
+
+# Parse bounded TCP option TLVs from the actual header bytes. EOL padding must
+# be zero-filled; option lengths cannot escape the data-offset boundary.
+export craft raw_options_decode(bytes, header_bytes, syn_segment) {
+    when not ipv6["byte_array_valid"](bytes, 20, 65535) or
+         not integer_valid(header_bytes, 20, 60) or
+         header_bytes > size(bytes) { yield ["ERR", "invalid-option-buffer"] }
+    vary cursor := 20
+    vary options := []
+    loop while cursor < header_bytes {
+        make option_kind := bytes[cursor]
+        when option_kind == 0 {
+            change options := push(options, [0, 1])
+            vary padding := cursor + 1
+            loop while padding < header_bytes {
+                when bytes[padding] != 0 { yield ["ERR", "nonzero-eol-padding"] }
+                change padding := padding + 1
+            }
+            change cursor := header_bytes
+        } otherwise {
+            when option_kind == 1 {
+                change options := push(options, [1, 1])
+                change cursor := cursor + 1
+            } otherwise {
+                when cursor + 1 >= header_bytes {
+                    yield ["ERR", "truncated-option-length"]
+                }
+                make option_length := bytes[cursor + 1]
+                when option_length < 2 or cursor + option_length > header_bytes {
+                    yield ["ERR", "option-length-out-of-bounds"]
+                }
+                change options := push(options, [option_kind, option_length])
+                change cursor := cursor + option_length
+            }
+        }
+    }
+    when not options_valid(options, syn_segment) {
+        yield ["ERR", "invalid-or-unsupported-option-set"]
+    }
+    yield ["OK", options]
+}
+
+# Decode the wire TCP header, verify the mandatory IPv6 TCP checksum, and return
+# the metadata record consumed by the state/window policy below.
+export craft raw_segment_decode(segment_bytes, source_ipv6, destination_ipv6) {
+    when not ipv6["byte_array_valid"](segment_bytes, 20, 65535) {
+        yield ["ERR", "invalid-tcp-segment-bytes"]
+    }
+    when not ipv6["address_valid"](source_ipv6) or
+         not ipv6["address_valid"](destination_ipv6) {
+        yield ["ERR", "invalid-ipv6-pseudo-header-address"]
+    }
+    make header_bytes := (segment_bytes[12] // 16) * 4
+    when header_bytes < 20 or header_bytes > 60 or header_bytes > size(segment_bytes) {
+        yield ["ERR", "invalid-tcp-data-offset"]
+    }
+    when (segment_bytes[12] % 16) // 2 != 0 {
+        yield ["ERR", "nonzero-tcp-reserved-bits"]
+    }
+    make flags := segment_bytes[13]
+    when not flags_valid(flags) {
+        yield ["ERR", "invalid-tcp-flag-combination"]
+    }
+    make checksum_ok := ipv6["tcp_checksum_valid"](
+        source_ipv6, destination_ipv6, segment_bytes
+    )
+    when not checksum_ok { yield ["ERR", "invalid-ipv6-tcp-checksum"] }
+    make options_result := raw_options_decode(
+        segment_bytes, header_bytes, flag_set(flags, 2)
+    )
+    when options_result[0] != "OK" { yield options_result }
+    make decoded := [
+        read_u16(segment_bytes, 0),
+        read_u16(segment_bytes, 2),
+        read_u32(segment_bytes, 4),
+        read_u32(segment_bytes, 8),
+        flags,
+        header_bytes,
+        read_u16(segment_bytes, 14),
+        size(segment_bytes) - header_bytes,
+        checksum_ok,
+        true
+    ]
+    when not segment_valid(decoded) { yield ["ERR", "invalid-decoded-tcp-fields"] }
+    yield ["OK", decoded]
+}
+
 export craft segment_valid(segment) {
     when kind(segment) != "list" or size(segment) != 10 { yield false }
     when not integer_valid(segment[0], 1, 65535) or
