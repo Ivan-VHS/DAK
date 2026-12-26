@@ -125,7 +125,7 @@ static uint32_t count_allocated_frames(void)
     return count;
 }
 
-static void test_private_user_windows_over_shared_kernel_map(void)
+static void test_private_user_windows_over_shared_kernel_map(uint8_t paging_levels)
 {
     static dakos_frame_allocator frames;
     duckos_page_table_space kernel = {0};
@@ -148,8 +148,10 @@ static void test_private_user_windows_over_shared_kernel_map(void)
 
     for (uint32_t i = 0u; i < TEST_PHYSICAL_PAGES; ++i) physical_used[i] = 0u;
     physical_used[TEST_KERNEL_DATA_FRAME / DAK_FRAME_PAGE_SIZE] = 1u;
-    assert(duckos_page_table_create(&kernel, 48u, 1, &kernel_ops) ==
-        DUCKOS_PAGE_TABLE_OK);
+    assert(duckos_page_table_create_with_levels(
+        &kernel, 48u, paging_levels, 1, &kernel_ops
+    ) == DUCKOS_PAGE_TABLE_OK);
+    assert(kernel.paging_levels == paging_levels);
     assert(duckos_page_table_map(
         &kernel, 0xffff800000001000ULL, TEST_KERNEL_DATA_FRAME,
         DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX
@@ -259,15 +261,18 @@ static void test_private_user_windows_over_shared_kernel_map(void)
     assert(dak_x86_address_space_destroy(&process_a) == DAK_X86_ADDRESS_SPACE_OK);
     assert(dak_x86_address_space_destroy(&process_b) == DAK_X86_ADDRESS_SPACE_OK);
     assert(count_allocated_frames() == baseline_frames);
+    kernel.active = 0u; /* The host harness has no live CR3 to protect. */
     duckos_page_table_destroy(&kernel);
     assert(count_allocated_frames() == 1u);
+    active_space = NULL;
     physical_used[TEST_KERNEL_DATA_FRAME / DAK_FRAME_PAGE_SIZE] = 0u;
     assert(count_allocated_frames() == 0u);
 }
 
 int main(void)
 {
-    test_private_user_windows_over_shared_kernel_map();
+    test_private_user_windows_over_shared_kernel_map(4u);
+    test_private_user_windows_over_shared_kernel_map(5u);
     puts("DAK x86_64 128-level address-space integration tests passed");
     return 0;
 }
