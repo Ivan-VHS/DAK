@@ -96,14 +96,25 @@ static duck_vfs_status create_node(
     parent_node = find_node(vfs, parent, NULL);
     if (parent_node == NULL) return DUCK_VFS_NOT_FOUND;
     if (parent_node->type != DUCK_VFS_DIRECTORY) return DUCK_VFS_NOT_DIRECTORY;
-    if (vfs->node_count >= DUCK_VFS_MAX_NODES) return DUCK_VFS_CAPACITY;
+    {
+        uint32_t slot_index;
+        for (slot_index = 0u; slot_index < vfs->node_count; ++slot_index) {
+            if (vfs->nodes[slot_index].active == 0u) break;
+        }
+        if (slot_index == vfs->node_count) {
+            if (vfs->node_count >= DUCK_VFS_MAX_NODES) return DUCK_VFS_CAPACITY;
+            node = &vfs->nodes[vfs->node_count++];
+        } else {
+            node = &vfs->nodes[slot_index];
+        }
+    }
     if (type == DUCK_VFS_REGULAR) {
         if (capacity == 0u || capacity > DUCK_VFS_STORAGE_BYTES - vfs->storage_used)
             return DUCK_VFS_NO_SPACE;
     }
-    node = &vfs->nodes[vfs->node_count];
     node->inode = vfs->next_inode++;
     copy_text(node->path, path, sizeof(node->path));
+    node->storage_offset = 0u;
     node->capacity = capacity;
     node->length = 0u;
     node->read_capabilities = read_caps;
@@ -114,7 +125,6 @@ static duck_vfs_status create_node(
         node->storage_offset = vfs->storage_used;
         vfs->storage_used += capacity;
     }
-    ++vfs->node_count;
     return DUCK_VFS_OK;
 }
 
@@ -181,8 +191,19 @@ duck_vfs_status duck_vfs_open(
     if ((flags & DUCK_VFS_OPEN_WRITE) != 0u &&
         (caller_capabilities & node->write_capabilities) != node->write_capabilities)
         return DUCK_VFS_PERMISSION_DENIED;
-    if (vfs->handle_count >= DUCK_VFS_MAX_HANDLES) return DUCK_VFS_CAPACITY;
-    handle = &vfs->handles[vfs->handle_count++];
+    {
+        uint32_t slot_index;
+        for (slot_index = 0u; slot_index < vfs->handle_count; ++slot_index) {
+            if (vfs->handles[slot_index].active == 0u) break;
+        }
+        if (slot_index == vfs->handle_count) {
+            if (vfs->handle_count >= DUCK_VFS_MAX_HANDLES) return DUCK_VFS_CAPACITY;
+            handle = &vfs->handles[vfs->handle_count++];
+        } else {
+            handle = &vfs->handles[slot_index];
+        }
+    }
+    if (vfs->next_handle == 0u) return DUCK_VFS_CAPACITY;
     handle->handle_id = vfs->next_handle++;
     handle->owner_id = owner_id;
     handle->node_index = node_index;
@@ -277,6 +298,11 @@ duck_vfs_status duck_vfs_unlink(duck_vfs *vfs, const char *path)
     if (vfs == NULL || path == NULL || !path_valid(path)) return DUCK_VFS_INVALID_ARGUMENT;
     node = find_node(vfs, path, &index);
     if (node == NULL || index == 0u) return DUCK_VFS_NOT_FOUND;
+    for (child = 0u; child < vfs->handle_count; ++child) {
+        const duck_vfs_handle *handle = &vfs->handles[child];
+        if (handle->active != 0u && handle->node_index == index)
+            return DUCK_VFS_BUSY;
+    }
     if (node->type == DUCK_VFS_DIRECTORY) {
         length = text_length(path, DUCK_VFS_PATH_MAX);
         for (child = 0u; child < vfs->node_count; ++child) {
