@@ -12,6 +12,9 @@ import json
 import re
 import sys
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -496,6 +499,268 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
             temporary.unlink()
 
 
+def _github_request_json(
+    method: str,
+    path: str,
+    *,
+    token: str | None,
+    body: dict[str, Any] | None = None,
+) -> Any:
+    if not path.startswith("/") or path.startswith("//"):
+        raise MoonTreachError("GitHub API paths must be absolute API paths.")
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "DAK-MoonTreach/1.0",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(
+        "https://api.github.com" + path,
+        data=data,
+        headers=headers,
+        method=method,
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(4096).decode("utf-8", errors="replace")
+        raise MoonTreachError(f"GitHub API returned HTTP {exc.code} for {path}: {detail}") from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise MoonTreachError(f"GitHub API request failed for {path}: {exc}") from exc
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise MoonTreachError(f"GitHub API returned invalid JSON for {path}.") from exc
+
+
+def _github_list(
+    path: str,
+    *,
+    token: str | None,
+    response_key: str | None = None,
+    maximum_pages: int = 30,
+) -> list[dict[str, Any]]:
+    values: list[dict[str, Any]] = []
+    for page in range(1, maximum_pages + 1):
+        separator = "&" if "?" in path else "?"
+        query = urllib.parse.urlencode({"per_page": 100, "page": page})
+        payload = _github_request_json("GET", f"{path}{separator}{query}", token=token)
+        if response_key is None:
+            page_values = payload
+        else:
+            page_values = payload.get(response_key) if _is_object(payload) else None
+        if not isinstance(page_values, list):
+            raise MoonTreachError(f"GitHub list endpoint returned an invalid array: {path}")
+        if not all(_is_object(item) for item in page_values):
+            raise MoonTreachError(f"GitHub list endpoint contains malformed rows: {path}")
+        values.extend(page_values)
+        if len(values) > 5000:
+            raise MoonTreachError(f"GitHub list exceeded the 5000-row safety limit: {path}")
+        if len(page_values) < 100:
+            return values
+    raise MoonTreachError(f"GitHub pagination exceeded {maximum_pages} pages: {path}")
+
+
+_REVIEW_THREADS_QUERY = """query($owner:String!,$name:String!,$number:Int!,$cursor:String) {
+  repository(owner:$owner,name:$name) {
+    pullRequest(number:$number) {
+      reviewThreads(first:100,after:$cursor) {
+        nodes { isResolved }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}"""
+
+
+def _collect_unresolved_threads(
+    owner: str,
+    name: str,
+    number: int,
+    token: str,
+) -> int:
+    cursor: str | None = None
+    unresolved = 0
+    pages = 0
+    while True:
+        pages += 1
+        if pages > 100:
+            raise MoonTreachError(f"PR #{number} review thread pagination exceeded its limit.")
+        payload = _github_request_json(
+            "POST",
+            "/graphql",
+            token=token,
+            body={
+                "query": _REVIEW_THREADS_QUERY,
+                "variables": {
+                    "owner": owner,
+                    "name": name,
+                    "number": number,
+                    "cursor": cursor,
+                },
+            },
+        )
+        if not _is_object(payload) or payload.get("errors"):
+            raise MoonTreachError(f"Cannot verify review threads for PR #{number}.")
+        try:
+            connection = payload["data"]["repository"]["pullRequest"]["reviewThreads"]
+            nodes = connection["nodes"]
+            page_info = connection["pageInfo"]
+        except (KeyError, TypeError) as exc:
+            raise MoonTreachError(f"GitHub returned incomplete review-thread data for PR #{number}.") from exc
+        if not isinstance(nodes, list) or not _is_object(page_info):
+            raise MoonTreachError(f"GitHub returned malformed review-thread data for PR #{number}.")
+        unresolved += sum(
+            1 for node in nodes
+            if not _is_object(node) or node.get("isResolved") is not True
+        )
+        if page_info.get("hasNextPage") is not True:
+            return unresolved
+        next_cursor = page_info.get("endCursor")
+        if not isinstance(next_cursor, str) or not next_cursor or next_cursor == cursor:
+            raise MoonTreachError(f"GitHub returned an invalid review-thread cursor for PR #{number}.")
+        cursor = next_cursor
+
+
+def collect_live_snapshot(
+    policy: dict[str, Any],
+    *,
+    token: str | None = None,
+) -> dict[str, Any]:
+    """Collect a read-only, exact-head snapshot from GitHub's REST/GraphQL APIs."""
+    policy = _load_policy(policy)
+    token = token or __import__("os").environ.get("GITHUB_TOKEN") or __import__("os").environ.get("GH_TOKEN")
+    owner, name = policy["repository"].split("/", 1)
+    repository_path = f"/repos/{owner}/{name}"
+    branch = urllib.parse.quote(policy["base_branch"], safe="")
+    branch_data = _github_request_json(
+        "GET",
+        f"{repository_path}/branches/{branch}",
+        token=token,
+    )
+    if not _is_object(branch_data) or not _is_object(branch_data.get("commit")):
+        raise MoonTreachError("GitHub did not return the protected base branch commit.")
+    main_sha = _valid_sha(branch_data["commit"].get("sha"), "GitHub main branch SHA")
+
+    pull_rows = _github_list(
+        f"{repository_path}/pulls?state=open&base={urllib.parse.quote(policy['base_branch'], safe='')}",
+        token=token,
+    )
+    if len(pull_rows) > 500:
+        raise MoonTreachError("Open pull-request count exceeds the 500-item safety limit.")
+
+    pull_requests: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    for raw_pr in pull_rows:
+        number = raw_pr.get("number")
+        head = raw_pr.get("head")
+        base = raw_pr.get("base")
+        if not isinstance(number, int) or isinstance(number, bool) or not _is_object(head) or not _is_object(base):
+            raise MoonTreachError("GitHub returned a malformed pull-request record.")
+        head_sha = _valid_sha(head.get("sha"), f"PR #{number} head SHA")
+        head_repo = head.get("repo")
+        head_repository = head_repo.get("full_name") if _is_object(head_repo) else None
+
+        files = _github_list(f"{repository_path}/pulls/{number}/files", token=token)
+        changed_files = [
+            {"filename": _safe_repo_path(item.get("filename")), "status": item.get("status")}
+            for item in files
+        ]
+        checks = _github_list(
+            f"{repository_path}/commits/{head_sha}/check-runs",
+            token=token,
+            response_key="check_runs",
+        )
+        statuses = _github_list(
+            f"{repository_path}/commits/{head_sha}/statuses",
+            token=token,
+        )
+        normalized_checks = [
+            {
+                "name": str(item.get("name") or ""),
+                "head_sha": head_sha,
+                "status": item.get("status"),
+                "conclusion": item.get("conclusion"),
+            }
+            for item in checks
+        ]
+        normalized_checks.extend(
+            {
+                "name": str(item.get("context") or ""),
+                "head_sha": head_sha,
+                "status": "completed",
+                "conclusion": item.get("state"),
+            }
+            for item in statuses
+        )
+
+        reviews = _github_list(
+            f"{repository_path}/pulls/{number}/reviews",
+            token=token,
+        )
+        normalized_reviews = [
+            {
+                "login": item.get("user", {}).get("login") if _is_object(item.get("user")) else None,
+                "state": item.get("state"),
+                "commit_id": item.get("commit_id"),
+                "submitted_at": item.get("submitted_at"),
+            }
+            for item in reviews
+        ]
+        try:
+            unresolved_threads = (
+                _collect_unresolved_threads(owner, name, number, token)
+                if token else None
+            )
+            if unresolved_threads is None:
+                warnings.append(
+                    f"PR #{number}: GITHUB_TOKEN/GH_TOKEN missing; review threads were not verified."
+                )
+        except MoonTreachError as exc:
+            unresolved_threads = None
+            warnings.append(str(exc))
+
+        pull_requests.append(
+            {
+                "number": number,
+                "title": str(raw_pr.get("title") or f"PR #{number}"),
+                "url": raw_pr.get("html_url"),
+                "state": raw_pr.get("state"),
+                "draft": raw_pr.get("draft"),
+                "head_repository": head_repository,
+                "base_branch": base.get("ref"),
+                "head_sha": head_sha,
+                "verified_head_sha": head_sha,
+                "mergeable": raw_pr.get("mergeable"),
+                "mergeable_state": raw_pr.get("mergeable_state"),
+                "changed_files": changed_files,
+                "checks": normalized_checks,
+                "reviews": normalized_reviews,
+                "unresolved_review_threads": unresolved_threads,
+                "depends_on_prs": [],
+            }
+        )
+
+    snapshot = {
+        "schema": SNAPSHOT_SCHEMA,
+        "version": 1,
+        "repository": policy["repository"],
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "main_sha": main_sha,
+        "pull_requests": pull_requests,
+        "release_evidence": None,
+        "collection": {
+            "source": "GitHub REST and GraphQL read-only APIs",
+            "warnings": warnings,
+            "review_threads_verified": not warnings,
+        },
+    }
+    return validate_snapshot(snapshot, policy)
+
+
 def _render_summary(report: dict[str, Any]) -> str:
     seller = report["system_seller"]
     lines = [
@@ -532,17 +797,25 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Plan risk-aware DAK delivery, tests, merge waves and release admission."
     )
-    parser.add_argument("--snapshot", required=True, type=Path, help="normalized GitHub snapshot JSON")
+    source_group = parser.add_mutually_exclusive_group(required=True)
+    source_group.add_argument("--snapshot", type=Path, help="normalized GitHub snapshot JSON")
+    source_group.add_argument("--collect-live", action="store_true", help="collect current open PRs from GitHub read-only APIs")
     parser.add_argument(
         "--policy",
         type=Path,
         default=Path("distribution/moontreach-system-seller-policy.v1.json"),
         help="MoonTreach component graph and gate policy",
     )
+    parser.add_argument("--token", help="optional read-only GitHub token; otherwise GITHUB_TOKEN or GH_TOKEN is used")
     parser.add_argument("--output", type=Path, help="atomically write full JSON report")
     args = parser.parse_args(argv)
     try:
-        report = analyze_snapshot(_load_json(args.snapshot), _load_json(args.policy))
+        selected_policy = _load_json(args.policy)
+        if args.collect_live:
+            snapshot = collect_live_snapshot(selected_policy, token=args.token)
+        else:
+            snapshot = _load_json(args.snapshot)
+        report = analyze_snapshot(snapshot, selected_policy)
         if args.output:
             write_report(args.output, report)
         print(_render_summary(report))
