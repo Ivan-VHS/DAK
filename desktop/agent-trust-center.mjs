@@ -461,7 +461,7 @@ export function mount(root, options = {}) {
     const heroCopy = element(doc, "div", "atc-hero-copy");
     heroCopy.append(
       element(doc, "span", "atc-eyebrow", "MORA / AGENT TRUST"),
-      element(doc, "h2", "", "Агенты работают. Контроль остаётся у человека."),
+      element(doc, "h2", "", "Запросы агентов — под контролем человека."),
       element(doc, "p", "", "Проверяйте запрашиваемые возможности, ограничивайте область доступа и сохраняйте понятную историю решений.")
     );
     heroCopy.append(makeButton(doc, "＋ Новый запрос", "atc-button atc-button-primary", { "data-open-composer": "true" }));
