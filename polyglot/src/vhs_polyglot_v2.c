@@ -235,14 +235,14 @@ static int registry_is_ready(const vhs_polyglot_registry_v2 *registry)
         if (record->struct_size == 0u) continue;
         if (record->struct_size < (uint32_t)sizeof(*record) ||
             record->abi_major != VHS_POLYGLOT_V2_ABI_MAJOR ||
-            record->module_id[0] == '\\0' ||
-            record->module_version[0] == '\\0' ||
-            record->language_id[0] == '\\0' ||
-            record->language_version[0] == '\\0' ||
-            memchr(record->module_id, '\\0', sizeof(record->module_id)) == NULL ||
-            memchr(record->module_version, '\\0', sizeof(record->module_version)) == NULL ||
-            memchr(record->language_id, '\\0', sizeof(record->language_id)) == NULL ||
-            memchr(record->language_version, '\\0', sizeof(record->language_version)) == NULL) {
+            record->module_id[0] == '\0' ||
+            record->module_version[0] == '\0' ||
+            record->language_id[0] == '\0' ||
+            record->language_version[0] == '\0' ||
+            memchr(record->module_id, '\0', sizeof(record->module_id)) == NULL ||
+            memchr(record->module_version, '\0', sizeof(record->module_version)) == NULL ||
+            memchr(record->language_id, '\0', sizeof(record->language_id)) == NULL ||
+            memchr(record->language_version, '\0', sizeof(record->language_version)) == NULL) {
             return 0;
         }
         ++active;
