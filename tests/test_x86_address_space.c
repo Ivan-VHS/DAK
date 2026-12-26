@@ -170,6 +170,10 @@ static void test_private_user_windows_over_shared_kernel_map(uint8_t paging_leve
     assert(process_a.hardware.root_physical != process_b.hardware.root_physical);
     assert(process_a.hardware.root_physical != kernel.root_physical);
     assert(process_b.hardware.root_physical != kernel.root_physical);
+    assert(process_a.hardware.paging_levels == paging_levels);
+    assert(process_b.hardware.paging_levels == paging_levels);
+    assert(process_a.mmu_target.paging_levels == paging_levels);
+    assert(process_b.mmu_target.paging_levels == paging_levels);
 
     assert(dak_x86_address_space_map(
         &process_a, &key_a,
