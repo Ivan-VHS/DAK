@@ -25,6 +25,7 @@ typedef struct duck_pci_resource_window {
 } duck_pci_resource_window;
 
 typedef struct duck_pci_resource_lease {
+    uint64_t lease_id;
     uint64_t base;
     uint64_t length;
     uint32_t owner_id;
