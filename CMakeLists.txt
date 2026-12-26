@@ -761,6 +761,7 @@ if(BUILD_TESTING)
     target_link_libraries(dak_language_matrix_consistency_tests PRIVATE
         dak_layer_matrix
         duck_language_stack
+        dak_language_contract
     )
     set_target_properties(dak_language_matrix_consistency_tests PROPERTIES
         C_STANDARD 11
