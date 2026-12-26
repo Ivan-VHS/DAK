@@ -168,6 +168,7 @@ int duckos_x86_paging_takeover(
         ) != DUCKOS_PAGE_TABLE_OK) {
         return 0;
     }
+    active_paging_levels = paging_levels;
 
     uint64_t cr0 = 0u;
     __asm__ volatile ("mov %%cr0, %0" : "=r"(cr0));
@@ -186,7 +187,12 @@ int duckos_x86_paging_activate_space(duckos_page_table_space *space) {
         return 0;
     }
     __asm__ volatile ("mov %%cr4, %0" : "=r"(cr4));
-    if ((cr4 & (UINT64_C(1) << 12u)) != 0u) return 0;
+    {
+        const uint8_t cpu_paging_levels =
+            (cr4 & (UINT64_C(1) << 12u)) != 0u ? 5u : 4u;
+        if (space->paging_levels != cpu_paging_levels ||
+            space->paging_levels != active_paging_levels) return 0;
+    }
     if (space->active != 0u && active_page_tables != space) return 0;
 
     current_cr3 = duckos_x86_paging_read_cr3() &
