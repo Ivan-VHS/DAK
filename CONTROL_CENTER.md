@@ -94,6 +94,11 @@ python -m http.server 8080
 
 ## System Atlas — карта зависимостей
 
+### Native Mora desktop
+
+The same roadmap contract is also rendered in the native Qt Blackline shell. Open **ЦЕНТР УПРАВЛЕНИЯ → SYSTEM ATLAS**. The native widget is part of the desktop smoke-test contract: the shell is not considered ready when its roadmap cannot be loaded or its dependency graph is invalid. The browser preview and native widget read the same roadmap file; neither maintains a second graph.
+
+
 В browser preview Control Center появился раздел **Карта системы**. Он читает единственный источник архитектурной структуры — `.architecture/full-system-roadmap.v1.json` — и строит направленный граф из фактических связей `depends_on`.
 
 При выборе узла инспектор показывает текущую границу реализации, следующий технический gate, upstream-зависимости, downstream-потребителей, source evidence, verification и критерии продвижения. Исходники и проверки открываются по прямым ссылкам GitHub.
