@@ -53,7 +53,6 @@ Run:
 
 ```sh
 node --check desktop/moontreach-center.mjs
-node --check desktop/app.js
 node --test tests/moontreach-center.test.mjs
 ```
 
