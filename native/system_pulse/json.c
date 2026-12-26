@@ -16,7 +16,9 @@ static dak_system_pulse_status validate_snapshot(
         return DAK_SYSTEM_PULSE_INVALID_VERSION;
     }
     if (snapshot->health > (uint32_t)DAK_SYSTEM_PULSE_HEALTH_BLOCKED ||
-        (snapshot->flags & ~DAK_SYSTEM_PULSE_FLAGS_KNOWN_MASK) != 0u) {
+        (snapshot->flags & ~DAK_SYSTEM_PULSE_FLAGS_KNOWN_MASK) != 0u ||
+        snapshot->services_seen > DAK_SYSTEM_PULSE_MAX_SERVICES ||
+        snapshot->layers_seen > DAK_SYSTEM_PULSE_MAX_LAYERS) {
         return DAK_SYSTEM_PULSE_INVALID_SNAPSHOT;
     }
 
