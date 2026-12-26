@@ -455,6 +455,13 @@
       "category": "System",
       "description": "Host-side full-system QEMU virtual machines and Android Emulator AVD management. Requires locally installed QEMU or Android SDK tools; guest images are user supplied.",
       "maturity": "host_side_vm_manager_v1"
+    },
+    {
+      "id": "frameforge-studio",
+      "name": "FrameForge Studio",
+      "category": "Creative",
+      "description": "Native frame-by-frame animation editor with layered cels, onion skin, transform keyframes and local PNG/MP4 export.",
+      "maturity": "optional_native_user_space_app_v1"
     }
   ],
   "native_host_services": [
