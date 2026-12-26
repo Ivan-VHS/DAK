@@ -118,7 +118,8 @@ function(duck_add_platform_component target source test_source)
                 -fsanitize=address,undefined
             )
         endif()
-        add_test(NAME ${target}-contracts COMMAND ${test_target})
+        string(REPLACE "_" "-" component_test_name "${target}")
+        add_test(NAME "${component_test_name}-contracts" COMMAND "${test_target}")
     endif()
 endfunction()
 
