@@ -61,7 +61,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
 - [DAK Component Fabric v1](DAK_COMPONENT_FABRIC_V1.md) — unified catalogue for frameworks, subsystems, services, applications and external integrations, with dependency validation and composition planning.
-- [Duck Native Desktop Core v1](DUCK_NATIVE_DESKTOP_CORE_V1.md) — executable C11 rendering, compositor, window, display, theme, animation, notification, accessibility, settings, app-launcher, system-monitor, focused input, UTF-8 font layout and app-event services with explicit host/device limits.
+- [Duck Native Desktop Core v1](DUCK_NATIVE_DESKTOP_CORE_V1.md) — executable C11 rendering, compositor, window, display, theme, animation, notification, accessibility, settings, app-launcher, system-monitor, focused input, touchscreen gestures, UTF-8 font layout and app-event services with explicit host/device limits.
 - [Duck Bounded VFS v1](DUCK_BOUNDED_VFS_V1.md) — executable memory-backed filesystem core, file handles, permissions, rename/unlink and traversal checks; persistent block storage remains gated.
 - [Duck PCI Inventory v1](DUCK_PCI_INVENTORY_V1.md) — bounded bridge-aware PCI/PCIe identity and capability enumeration; BAR mapping, DMA and device drivers remain separate qualification gates.
 - [Duck ACPI MADT Parser v1](DUCK_ACPI_MADT_V1.md) — checksum-verified Local APIC/x2APIC, IOAPIC, interrupt override and NMI topology parser; hardware initialization remains separate.
