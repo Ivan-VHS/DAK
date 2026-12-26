@@ -419,7 +419,7 @@ export function initMediaStudioPanel(appWindow) {
     ruler.style.width = width + "px";
     const ticks = [];
     for (let seconds = 0; seconds <= duration / 1_000_000; seconds += 10) {
-      ticks.push('<span style="left:' + (seconds * pixelsPerSecond) + 'px">' + formatTime(seconds * 1_000_000) + '</span>');
+      ticks.push('<span class="media-studio-ruler-tick" style="left:' + (seconds * pixelsPerSecond) + 'px">' + formatTime(seconds * 1_000_000) + '</span>');
     }
     ruler.innerHTML = '<span>00:00</span><span class="media-studio-ruler-help">Нажмите на шкалу, чтобы переместить курсор</span>' + ticks.join("");
   };
