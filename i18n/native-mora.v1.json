@@ -122,7 +122,12 @@
         "category.provenance": "Provenance",
         "category.application_catalogue": "Catalogue",
         "category.ecosystem": "Tools",
-        "category.mora-shell": "Mora shell"
+        "category.mora-shell": "Mora shell",
+        "home.tile.files": "Files and archives",
+        "home.tile.notes": "Quick notes",
+        "home.tile.language": "Language and toolchain",
+        "home.tile.audio": "Audio and DSP",
+        "workspace.technicalBoundary": "Each window is a separate top-level host OS window with its own frame, focus and native window-manager movement."
       }
     },
     "ru": {
@@ -241,7 +246,12 @@
         "category.provenance": "Достоверность",
         "category.application_catalogue": "Каталог",
         "category.ecosystem": "Инструменты",
-        "category.mora-shell": "Оболочка Mora"
+        "category.mora-shell": "Оболочка Mora",
+        "home.tile.files": "Файлы и архивы",
+        "home.tile.notes": "Быстрые заметки",
+        "home.tile.language": "Язык и toolchain",
+        "home.tile.audio": "Аудио и DSP",
+        "workspace.technicalBoundary": "Каждое окно — отдельное верхнеуровневое окно хостовой ОС со своей рамкой, фокусом и перемещением через нативный оконный менеджер."
       }
     },
     "uk": {
@@ -360,7 +370,12 @@
         "category.provenance": "Походження",
         "category.application_catalogue": "Каталог",
         "category.ecosystem": "Інструменти",
-        "category.mora-shell": "Оболонка Mora"
+        "category.mora-shell": "Оболонка Mora",
+        "home.tile.files": "Файли й архіви",
+        "home.tile.notes": "Швидкі нотатки",
+        "home.tile.language": "Мова й toolchain",
+        "home.tile.audio": "Аудіо та DSP",
+        "workspace.technicalBoundary": "Кожне вікно є окремим вікном хостової ОС із власною рамкою, фокусом і переміщенням нативним менеджером вікон."
       }
     },
     "zh-Hans": {
@@ -479,7 +494,12 @@
         "category.provenance": "来源",
         "category.application_catalogue": "目录",
         "category.ecosystem": "工具",
-        "category.mora-shell": "Mora 桌面外壳"
+        "category.mora-shell": "Mora 桌面外壳",
+        "home.tile.files": "文件与归档",
+        "home.tile.notes": "快速笔记",
+        "home.tile.language": "语言与工具链",
+        "home.tile.audio": "音频与 DSP",
+        "workspace.technicalBoundary": "每个窗口都是由主机操作系统管理的独立顶层窗口，拥有自己的边框、焦点和原生窗口管理器移动行为。"
       }
     },
     "ar": {
@@ -598,7 +618,12 @@
         "category.provenance": "المصدر",
         "category.application_catalogue": "الكتالوج",
         "category.ecosystem": "الأدوات",
-        "category.mora-shell": "واجهة Mora"
+        "category.mora-shell": "واجهة Mora",
+        "home.tile.files": "الملفات والأرشيفات",
+        "home.tile.notes": "ملاحظات سريعة",
+        "home.tile.language": "اللغة وسلسلة الأدوات",
+        "home.tile.audio": "الصوت ومعالجة DSP",
+        "workspace.technicalBoundary": "كل نافذة هي نافذة مستقلة يديرها نظام التشغيل المضيف، بإطارها وتركيزها وتحريكها عبر مدير النوافذ الأصلي."
       }
     }
   }
