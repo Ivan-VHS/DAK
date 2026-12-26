@@ -1,8 +1,10 @@
 add_library(dak_platform_hardware STATIC
     ../kernel/src/duck_cpu_x86_64.c
     ../kernel/src/duck_pci.c
+    ../kernel/src/duck_pci_ecam.c
     ../kernel/include/duck_cpu.h
     ../kernel/include/duck_pci.h
+    ../kernel/include/duck_pci_ecam.h
 )
 target_include_directories(dak_platform_hardware PUBLIC
     \${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
