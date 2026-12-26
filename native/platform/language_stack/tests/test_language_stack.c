@@ -203,8 +203,8 @@ static int test_graphics_desktop_catalogue(void)
         CHECK(item->struct_size == (uint32_t)sizeof(*item));
         CHECK(item->maturity >= DUCK_LAYER_SPECIFIED);
         CHECK(item->maturity < DUCK_LAYER_HARDWARE_QUALIFIED);
-        CHECK(item->evidence != NULL && item->evidence[0] != '\\0');
-        CHECK(item->qualification_gate != NULL && item->qualification_gate[0] != '\\0');
+        CHECK(item->evidence != NULL && item->evidence[0] != '\0');
+        CHECK(item->qualification_gate != NULL && item->qualification_gate[0] != '\0');
         CHECK(duck_desktop_stack_find(item->layer_id) == item);
     }
     CHECK(duck_desktop_stack_at(duck_desktop_stack_count()) == NULL);
