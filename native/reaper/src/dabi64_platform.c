@@ -180,8 +180,8 @@ int dak_dabi64_platform_system_dispatch(
 ) {
     DakDabi64PlatformSystemContextV1 *bridge =
         (DakDabi64PlatformSystemContextV1 *)context;
-    const DakDabi64PlatformRequestV1 *request =
-        (const DakDabi64PlatformRequestV1 *)input;
+    DakDabi64PlatformRequestV1 request_copy;
+    const DakDabi64PlatformRequestV1 *request = &request_copy;
     DakDabi64HostV1 host;
     DakDabi64Value arguments[3];
     DakDabi64Value result = {0};
@@ -202,6 +202,7 @@ int dak_dabi64_platform_system_dispatch(
         bridge->allocate == NULL || bridge->release == NULL) {
         return -1;
     }
+    memcpy(&request_copy, input, sizeof(request_copy));
     if (request->abi_version != DAK_DABI64_PLATFORM_MODULE_ABI ||
         request->struct_size != (uint32_t)sizeof(*request) ||
         request->reserved != 0u ||
