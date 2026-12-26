@@ -30,6 +30,12 @@ pub const EFFECT_AUDIO_CAPTURE: u64 = 1 << 7;
 pub const EFFECT_SETTINGS_WRITE: u64 = 1 << 8;
 
 pub const OK: i32 = 0;
+pub const E_CAPABILITY_DENIED: i32 = 9;
+pub const E_EFFECT_DENIED: i32 = 10;
+pub const E_MEMORY_LIMIT: i32 = 11;
+pub const E_EXECUTION_LIMIT: i32 = 12;
+pub const E_INVALID_TEXT: i32 = 5;
+pub const E_EFFECT_CAPABILITY_MISMATCH: i32 = 17;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -82,6 +88,7 @@ pub struct Negotiated {
     pub execution_budget_us: u64,
 }
 
+#[link(name = "vhs_polyglot")]
 extern "C" {
     fn vhs_polyglot_v2_validate_and_negotiate(
         module: *const RawModule,
@@ -150,7 +157,7 @@ pub fn validate_module(
         || module.language_id.len() > 32
         || module.language_version.len() > 48
     {
-        return Err(5); // VHS_POLYGLOT_V2_E_INVALID_TEXT
+        return Err(E_INVALID_TEXT);
     }
 
     let mut flags = 1u32; // VHS_POLYGLOT_V2_FLAG_USER_MODE_ONLY
