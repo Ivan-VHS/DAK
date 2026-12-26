@@ -904,7 +904,132 @@ public:
 
 private:
     QVector<AppInfo> apps_;
+    QJsonObject nativeLocaleCatalogs_;
+    QStringList registeredLocaleTags_;
+    QString currentLocaleTag_ = "ru";
+    QComboBox* localeSelector_ = nullptr;
+    QLabel* localeStatus_ = nullptr;
+    QLabel* chromeWorkspaceLabel_ = nullptr;
+    QLabel* workspaceKicker_ = nullptr;
+    QLabel* workspaceHeading_ = nullptr;
+    QLabel* workspaceDescription_ = nullptr;
+    QPushButton* navHomeButton_ = nullptr;
+    QPushButton* navAppsButton_ = nullptr;
+    QPushButton* navWorkspaceButton_ = nullptr;
     QHash<QString, QPointer<AppWindow>> windows_;
+
+    static bool normalizeLocale(const QString& input, QString* output)
+    {
+        if (output == nullptr) return false;
+        const QByteArray requested = input.trimmed().toUtf8();
+        char canonical[DAK_I18N_LOCALE_TAG_MAX] = {};
+        if (dak_i18n_locale_normalize(requested.constData(), canonical, sizeof(canonical)) != DAK_I18N_OK) {
+            return false;
+        }
+        *output = QString::fromLatin1(canonical);
+        return true;
+    }
+
+    void loadNativeLocaleCatalog()
+    {
+        QFile file(QString::fromUtf8(DAK_MORA_NATIVE_CATALOG_PATH));
+        if (!file.open(QIODevice::ReadOnly)) return;
+        QJsonParseError error{};
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
+        if (error.error != QJsonParseError::NoError || !document.isObject()) return;
+        nativeLocaleCatalogs_ = document.object().value(QStringLiteral("locales")).toObject();
+    }
+
+    void loadLocaleRegistry()
+    {
+        QFile file(QString::fromUtf8(DAK_MORA_I18N_LANGUAGES_PATH));
+        if (!file.open(QIODevice::ReadOnly)) return;
+        QJsonParseError error{};
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
+        if (error.error != QJsonParseError::NoError || !document.isObject()) return;
+        const QJsonArray tags = document.object().value(QStringLiteral("languages")).toArray();
+        for (const QJsonValue& value : tags) {
+            const QString tag = value.toString();
+            QString normalized;
+            if (!normalizeLocale(tag, &normalized) || normalized != tag) continue;
+            if (!registeredLocaleTags_.contains(tag)) registeredLocaleTags_.append(tag);
+        }
+    }
+
+    QString nativeText(const char* messageId, const QString& fallback) const
+    {
+        const QByteArray requested = currentLocaleTag_.toUtf8();
+        const QByteArray key(messageId);
+        char translated[1024] = {};
+        char resolved[DAK_I18N_LOCALE_TAG_MAX] = {};
+        NativeLocaleLookupContext context{nativeLocaleCatalogs_, {}};
+        const dak_i18n_status status = dak_i18n_translate(
+            requested.constData(), "en", key.constData(),
+            nativeLocaleLookup, &context,
+            translated, sizeof(translated), resolved, sizeof(resolved));
+        return status == DAK_I18N_OK ? QString::fromUtf8(translated) : fallback;
+    }
+
+    void applyLocaleEnvironment()
+    {
+        const QLocale locale(currentLocaleTag_);
+        QLocale::setDefault(locale);
+        const Qt::LayoutDirection direction =
+            dak_i18n_locale_direction(currentLocaleTag_.toUtf8().constData()) == DAK_I18N_DIRECTION_RTL
+                ? Qt::RightToLeft : Qt::LeftToRight;
+        setLayoutDirection(direction);
+        updateClock();
+    }
+
+    void updateLocaleStatus()
+    {
+        if (localeStatus_ == nullptr) return;
+        const bool hasCatalog = nativeLocaleCatalogs_.contains(currentLocaleTag_);
+        localeStatus_->setText(hasCatalog
+            ? nativeText("workspace.translationPartial",
+                "Core navigation is localized; remaining native panels still need translation and review.")
+            : nativeText("workspace.localeMissing",
+                "No reviewed language pack is installed. Integrated strings use English fallback; legacy native panels may retain source text."));
+    }
+
+    void applyLocaleToVisibleChrome()
+    {
+        if (chromeWorkspaceLabel_) chromeWorkspaceLabel_->setText(nativeText("chrome.workspace", "Workspace"));
+        if (globalSearch_) globalSearch_->setPlaceholderText(nativeText("chrome.search", "Search Duck · Ctrl+K"));
+        if (navHomeButton_) {
+            navHomeButton_->setAccessibleName(nativeText("nav.home", "Home"));
+            navHomeButton_->setToolTip(navHomeButton_->accessibleName());
+        }
+        if (navAppsButton_) {
+            navAppsButton_->setAccessibleName(nativeText("nav.apps", "Applications"));
+            navAppsButton_->setToolTip(navAppsButton_->accessibleName());
+        }
+        if (navWorkspaceButton_) {
+            navWorkspaceButton_->setAccessibleName(nativeText("nav.workspace", "Workspace"));
+            navWorkspaceButton_->setToolTip(navWorkspaceButton_->accessibleName());
+        }
+        if (workspaceKicker_) workspaceKicker_->setText(nativeText("workspace.kicker", "WORKSPACE MODE"));
+        if (workspaceHeading_) workspaceHeading_->setText(nativeText("workspace.title", "Three windows. One flow."));
+        if (workspaceDescription_) workspaceDescription_->setText(nativeText(
+            "workspace.description", "Applications open in independent top-level host windows."));
+        updateLocaleStatus();
+        updateClock();
+    }
+
+    void selectLocale(const QString& requested)
+    {
+        QString normalized;
+        if (!normalizeLocale(requested, &normalized)) {
+            if (localeStatus_) localeStatus_->setText("Invalid BCP-47 locale tag.");
+            return;
+        }
+        currentLocaleTag_ = normalized;
+        QSettings settings("Ivan-VHS", "DAK Desktop");
+        settings.setValue("locale/tag", currentLocaleTag_);
+        settings.sync();
+        applyLocaleEnvironment();
+        applyLocaleToVisibleChrome();
+    }
     QStackedWidget* pageStack_ = nullptr;
     QWidget* homePage_ = nullptr;
     QWidget* appsPage_ = nullptr;
