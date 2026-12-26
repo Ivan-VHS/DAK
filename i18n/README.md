@@ -14,7 +14,7 @@ The locale runtime also normalizes legacy settings such as `ru-RU`, `uk-UA`, and
 
 The language registry and the catalog set are deliberately separate. **Registration does not mean that a translation exists.** At this revision, the repository contains five core message catalogs: English, Russian, Ukrainian, Simplified Chinese and Arabic. These cover the shared common strings and the small Mora home-shell message set; they do not translate every application screen, settings surface, installer, recovery view, diagnostic, native service, kernel message or documentation page.
 
-When a locale has no translated string, Mora displays the English source message. It does not silently claim that a missing or machine-generated translation is complete. The settings panel reports this limitation.
+When a catalog-backed message has no locale-specific entry, Mora displays the English source message. Text outside the catalogs may still remain in its existing source language until that application or native surface receives its own translation work. The settings panel reports this limitation.
 
 ## Adding a language pack
 
