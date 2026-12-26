@@ -116,7 +116,7 @@ void BlacklineShellWindow::buildUi()
 
     const QStringList names = {
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
-        QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМА"), QStringLiteral("НАСТРОЙКИ"),
+        QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМНЫЙ ИНТЕЛЛЕКТ"), QStringLiteral("НАСТРОЙКИ"),
         QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
         QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ")
     };
@@ -195,7 +195,7 @@ void BlacklineShellWindow::buildUi()
     dockLayout->setSpacing(8);
     const QList<QPair<QString, int>> dockEntries = {
         {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
-        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9}
+        {QStringLiteral("SHELL"), 3}, {QStringLiteral("INTEL"), 4}, {QStringLiteral("CONTROL"), 9}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
@@ -245,7 +245,10 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
         && catalog_.find(QStringLiteral("files")) != nullptr
-        && catalog_.find(QStringLiteral("security")) != nullptr;
+        && catalog_.find(QStringLiteral("security")) != nullptr
+        && pages_->widget(4) != nullptr
+        && pages_->widget(4)->objectName() == QStringLiteral("systemIntelligencePage")
+        && findChild<QPushButton *>(QStringLiteral("systemIntelligenceShortcut")) != nullptr;
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
@@ -268,7 +271,7 @@ void BlacklineShellWindow::navigateTo(int index)
     }
     static const QStringList titles = {
         QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
-        QStringLiteral("TERMINAL"), QStringLiteral("SYSTEM"), QStringLiteral("SETTINGS"),
+        QStringLiteral("TERMINAL"), QStringLiteral("INTELLIGENCE"), QStringLiteral("SETTINGS"),
         QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
         QStringLiteral("CONTROL")
     };
