@@ -253,6 +253,7 @@ dak_i18n_status dak_i18n_locale_fallback_chain(
                 }
             }
             if (extension_start < length) {
+                if (extension_start == 1U && candidate[0] == 'x') break;
                 candidate[extension_start] = '\0';
                 continue;
             }
