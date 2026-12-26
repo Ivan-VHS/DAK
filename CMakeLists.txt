@@ -449,6 +449,9 @@ endif()
 
 include(CTest)
 
+# Native GPU HAL/RHI and bounded fault-recovery policy.
+add_subdirectory(native/graphics)
+
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)
 
