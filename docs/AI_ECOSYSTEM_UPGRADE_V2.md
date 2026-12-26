@@ -31,6 +31,9 @@ The v2 work must preserve this distinction between contracts, implemented algori
 
 ## 3. Shared inference contract
 
+The first normative JSON Schemas are `schemas/ai-inference-request.v1.schema.json` and `schemas/ai-inference-result.v1.schema.json`. They define a bounded, provenance-bearing request/result envelope. Remote requests require an explicit approval flag and remote-inference capability; restricted data is local-only. Completed results require a passing validation outcome, while partial results remain explicitly partial.
+
+
 Every model invocation must carry a versioned envelope with:
 
 - stable `request_id`, `contract_id` and `contract_version`;
