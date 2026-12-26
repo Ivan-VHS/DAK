@@ -1,6 +1,7 @@
 #include "system_pulse.hpp"
 
 #include <QApplication>
+#include <QDateTime>
 #include <QLabel>
 #include <QWidget>
 #include <QPushButton>
@@ -12,6 +13,7 @@ int main(int argc, char **argv)
     const SystemPulseSnapshot snapshot = collectSystemPulse();
     if (snapshot.platform.trimmed().isEmpty()) return 1;
     if (snapshot.processor.trimmed().isEmpty()) return 2;
+    if (!QDateTime::fromString(snapshot.observedAt, Qt::ISODateWithMs).isValid()) return 10;
     if (snapshot.state != QStringLiteral("STABLE") &&
         snapshot.state != QStringLiteral("ATTENTION") &&
         snapshot.state != QStringLiteral("CRITICAL") &&
