@@ -133,6 +133,35 @@ else()
     )
 endif()
 
+# Bounded buddy allocator: host-tested independently from the active Stage 1 frame allocator.
+add_library(dak_buddy_allocator STATIC
+    foundation/buddy_allocator.c
+    foundation/buddy_allocator.h
+)
+target_include_directories(dak_buddy_allocator PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_buddy_allocator PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_buddy_allocator PRIVATE /W4 /sdl /experimental:c11atomics)
+else()
+    target_compile_options(dak_buddy_allocator PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_buddy_allocator PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_buddy_allocator INTERFACE
+        -fsanitize=address,undefined
+    )
+endif()
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -753,6 +782,30 @@ if(BUILD_TESTING)
         target_link_options(dak_layer_matrix_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-layer-matrix-contracts COMMAND dak_layer_matrix_tests)
+
+    add_executable(dak_buddy_allocator_tests tests/test_buddy_allocator.c)
+    target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)
+    set_target_properties(dak_buddy_allocator_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_buddy_allocator_tests PRIVATE /W4 /sdl /experimental:c11atomics)
+    else()
+        target_compile_options(dak_buddy_allocator_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_buddy_allocator_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_buddy_allocator_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-buddy-allocator-host COMMAND dak_buddy_allocator_tests)
 
     # Keep the evidence matrix and the versioned public catalogue in sync.
     add_executable(dak_language_matrix_consistency_tests
