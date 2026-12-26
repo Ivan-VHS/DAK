@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 
+#include <QBrush>
 #include <QColor>
 #include <QDesktopServices>
 #include <QDir>
