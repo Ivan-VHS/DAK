@@ -115,7 +115,7 @@ duck_syscall_status duck_syscall_dispatch(
 );
 int duck_syscall_user_range_valid(uint64_t address, uint64_t length);
 uint64_t duck_syscall_arch_dispatch(
-    const duck_syscall_arch_frame *frame,
+    duck_syscall_arch_frame *frame,
     duck_syscall_context *context,
     uint64_t user_stack_pointer
 );
