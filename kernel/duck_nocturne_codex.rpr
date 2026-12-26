@@ -522,6 +522,7 @@ export craft records() {
         [509, "grief_transformation", "пульс"],
         [510, "grief_transformation", "ритм"],
         [511, "grief_transformation", "дыхание"],
+        [512, "grief_transformation", "жизнь"],
         [513, "infernal_lore", "изгнание из рая"],
         [514, "infernal_lore", "падение"],
         [515, "dark_atmosphere", "закат"],
