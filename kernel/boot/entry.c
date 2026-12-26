@@ -16,6 +16,7 @@
 #include "../net/firewall_system.h"
 #include "../../foundation/rule_epoch.h"
 #include "../../foundation/predictive_guard.h"
+#include "../../foundation/fault_guard.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
@@ -115,6 +116,8 @@ static const dak_capability_principal boot_kernel_authority = {
 };
 static uint64_t boot_audit_tick;
 static int boot_audit_ready;
+static dak_fault_guard_v1 boot_fault_guard;
+static int boot_fault_guard_ready;
 
 #define BOOT_SURFACE_MAX_WIDTH 1280u
 #define BOOT_SURFACE_MAX_HEIGHT 720u
@@ -600,6 +603,61 @@ static int append_boot_event(uint16_t code, uint8_t severity, const char *messag
     return 1;
 }
 
+static void record_fault_observation(
+    uint32_t source,
+    uint32_t domain,
+    uint64_t raw_code
+) {
+    dak_fault_observation_v1 observation = {0};
+    dak_fault_decision_v1 decision = {0};
+    uint64_t logical_ticks = boot_audit_tick;
+
+    if (boot_audit_ready != 0) {
+        (void)append_boot_event(
+            DAK_BOOT_EVENT_FAILURE,
+            DAK_EVENT_CRITICAL,
+            "fault policy captured a critical boot event");
+        logical_ticks = boot_audit_tick;
+    }
+    if (logical_ticks == 0u) logical_ticks = 1u;
+    if (boot_fault_guard_ready != 0 &&
+        logical_ticks < boot_fault_guard.last_observed_ticks) {
+        logical_ticks = boot_fault_guard.last_observed_ticks;
+    }
+
+    observation.struct_size = (uint32_t)sizeof(observation);
+    observation.version = DAK_FAULT_GUARD_VERSION;
+    observation.observed_at_ticks = logical_ticks;
+    observation.subject_id = UINT64_C(1);
+    observation.raw_code = raw_code;
+    observation.code_namespace = DAK_FAULT_NS_DUCK_NATIVE;
+    observation.source = source;
+    observation.domain = domain;
+    observation.severity = DAK_FAULT_SEVERITY_FATAL;
+    observation.flags = DAK_FAULT_OBSERVATION_HAS_FAULT;
+
+    if (boot_fault_guard_ready != 0 &&
+        dak_fault_guard_evaluate(
+            &boot_fault_guard,
+            &observation,
+            &decision
+        ) == DAK_FAULT_GUARD_OK) {
+        serial_write("DAK_FAULT_GUARD sequence=");
+        serial_decimal(decision.sequence);
+        serial_write(" source=");
+        serial_decimal(decision.source);
+        serial_write(" domain=");
+        serial_decimal(decision.domain);
+        serial_write(" raw=");
+        serial_hex(decision.raw_code);
+        serial_write(" actions=");
+        serial_hex(decision.actions);
+        serial_write("\n");
+    } else {
+        serial_write("DAK_FAULT_GUARD unavailable; preserving fatal halt path\n");
+    }
+}
+
 static int initialize_boot_security(void) {
     if (dak_event_journal_init(
             &boot_audit_journal,
@@ -642,12 +700,11 @@ static void initialize_kernel_integrity_core(void) {
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
 static void boot_failure(const char *reason) {
-    if (boot_audit_ready != 0) {
-        (void)append_boot_event(
-            DAK_BOOT_EVENT_FAILURE,
-            DAK_EVENT_CRITICAL,
-            "boot halted; see serial diagnostic");
-    }
+    record_fault_observation(
+        DAK_FAULT_SOURCE_BOOT,
+        DAK_FAULT_DOMAIN_BOOT,
+        UINT64_C(0xd0010001)
+    );
     serial_write("DAK_BOOT_ERROR ");
     serial_write(reason);
     serial_write("\n");
@@ -679,8 +736,14 @@ static const char *exception_name(uint64_t vector) {
     return vector < DAK_X86_EXCEPTION_COUNT ? names[vector] : "UNKNOWN";
 }
 
-void dakos_x86_exception_dispatch(const dakos_x86_exception_frame *frame) {
+void DAK_x86_exception_dispatch(const DAK_x86_exception_frame *frame) {
     __asm__ volatile ("cli");
+    record_fault_observation(
+        DAK_FAULT_SOURCE_KERNEL,
+        frame != NULL && frame->vector == 14u
+            ? DAK_FAULT_DOMAIN_MEMORY : DAK_FAULT_DOMAIN_PROCESSOR,
+        frame != NULL ? frame->vector : UINT64_MAX
+    );
     serial_write("\nDAK_EXCEPTION ");
     if (frame == NULL) {
         serial_write("frame=null\n");
@@ -719,6 +782,12 @@ void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
+    if (dak_fault_guard_init(
+            &boot_fault_guard, 3u, 1024u, 1u, 64u
+        ) != DAK_FAULT_GUARD_OK) {
+        boot_failure("could not initialize bounded fault pre-emption guard");
+    }
+    boot_fault_guard_ready = 1;
     const dak_product_identity_v1 *product = dak_product_identity_current();
     if (!dak_product_identity_validate(product, sizeof(*product))) {
         boot_failure("invalid DAK product identity");
