@@ -9,10 +9,10 @@ const LEGACY_ALIASES = new Map([
 export function normalizeLocaleTag(input, supportedTags = []) {
   if (typeof input !== "string" || !input.trim()) return null;
   const requested = input.trim();
-  const aliased = LEGACY_ALIASES.get(requested) || requested;
   let canonical;
   try {
-    canonical = Intl.getCanonicalLocales(aliased)[0];
+    const normalized = Intl.getCanonicalLocales(requested)[0];
+    canonical = Intl.getCanonicalLocales(LEGACY_ALIASES.get(normalized) || normalized)[0];
   } catch {
     return null;
   }
