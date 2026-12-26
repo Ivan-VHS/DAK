@@ -21,6 +21,7 @@ static DakDabi64Status platform_invoke(
 ) {
     const DakDabi64PlatformCallV1 *call;
     DakPlatformDomainV1 domain;
+    uint64_t raw_domain;
     uint64_t request_id;
     uint64_t sequence;
     DakPlatformTicketV1 ticket;
@@ -35,10 +36,9 @@ static DakDabi64Status platform_invoke(
     }
     memset(result, 0, sizeof(*result));
 
-    if (!value_as_u64(&arguments[0], (uint64_t *)&request_id)) {
+    if (!value_as_u64(&arguments[0], &raw_domain)) {
         return DAK_DABI64_INVALID_VALUE;
     }
-    uint64_t raw_domain = request_id;
     if (!value_as_u64(&arguments[1], &request_id) ||
         !value_as_u64(&arguments[2], &sequence) ||
         raw_domain == 0u || raw_domain > DAK_PLATFORM_MAX_DOMAINS ||
