@@ -2,6 +2,8 @@
 
 #include <QString>
 
+class QPushButton;
+
 class QWidget;
 
 struct SystemPulseSnapshot {
@@ -21,3 +23,4 @@ struct SystemPulseSnapshot {
 
 SystemPulseSnapshot collectSystemPulse();
 QWidget *createSystemPulsePanel(QWidget *parent = nullptr);
+QPushButton *createSystemPulseIndicator(QWidget *parent = nullptr);
