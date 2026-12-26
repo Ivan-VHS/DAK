@@ -27,6 +27,8 @@ DuckBoot validates handoff data and establishes early boot state. DuckKernel own
 
 Mora is the only desktop centre; domain logic stays in each application. System apps cover files, settings, devices, network, packages, monitoring, security and recovery. Small utilities cover logs, processes, storage, terminal and diagnostics. Use the canonical black / white / yellow design tokens. Shared window chrome, navigation, dialogs, menus, focus, localization and lifecycle presentation belong to Mora. Every surface defines loading, empty, error, denied, unavailable, offline and recovery states.
 
+Mora Pulse is the bounded C11 health and trend contract for the System Monitor: resource providers publish normalized samples, Service Yard adapters publish service heartbeats, and Mora consumes freshness-aware snapshots with an optional in-memory history ring. The aggregation core does not collect host/kernel metrics itself; providers and capability-checked IPC remain explicit integration work.
+
 ## Authority and repository boundaries
 
 Kernel code enforces privilege; services orchestrate; applications request capabilities. Every privileged request validates caller, capability, parameters and resource bounds. Cross-repository exchange uses versioned schemas and IPC, never private source imports. **Reaper** owns language/compiler semantics; **Pytyliki** supplies optional hardware evidence; **OPlague** owns supported host device/driver lifecycle; **VentuSample** owns audio/DSP. Duck owns the OS, kernel policy and integration boundary.
