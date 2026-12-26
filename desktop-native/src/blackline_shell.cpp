@@ -12,6 +12,7 @@
 #include <QButtonGroup>
 #include <QBoxLayout>
 #include <QCheckBox>
+#include <QClipboard>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -67,6 +68,7 @@ BlacklineShellWindow::BlacklineShellWindow(
     setMinimumSize(960, 640);
     setWindowFlag(Qt::Window, true);
     buildUi();
+    commandEntries_ = buildCommandPaletteEntries();
 
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
@@ -203,6 +205,11 @@ void BlacklineShellWindow::buildUi()
         connect(button, &QPushButton::clicked, this, [this, page = entry.second] { navigateTo(page); });
         dockLayout->addWidget(button);
     }
+    auto *commandButton = makeAction(QStringLiteral("⌘  COMMAND"), dock, true);
+    commandButton->setMinimumWidth(112);
+    commandButton->setToolTip(QStringLiteral("Открыть командную палитру · Ctrl+K"));
+    connect(commandButton, &QPushButton::clicked, this, [this] { openCommandPalette(); });
+    dockLayout->addWidget(commandButton);
     dockLayout->addStretch(1);
     status_ = new QLabel(QStringLiteral("LOCAL SHELL · SAFE HOST MODE"), dock);
     status_->setObjectName(QStringLiteral("statusLabel"));
@@ -223,17 +230,318 @@ void BlacklineShellWindow::buildUi()
         isFullScreen() ? showMaximized() : showFullScreen();
     });
     auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(palette, &QShortcut::activated, this, [this] {
-        navigateTo(1);
-        if (applicationSearch_ != nullptr) {
-            applicationSearch_->setFocus(Qt::ShortcutFocusReason);
-            applicationSearch_->selectAll();
-        }
-    });
+    connect(palette, &QShortcut::activated, this, [this] { openCommandPalette(); });
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
     }
+}
+
+
+QVector<CommandPaletteEntry> BlacklineShellWindow::buildCommandPaletteEntries()
+{
+    QVector<CommandPaletteEntry> entries;
+    entries.reserve(80);
+
+    const auto add = [&entries](
+        const QString &id,
+        const QString &title,
+        const QString &description,
+        const QString &group,
+        const QString &keywords,
+        std::function<void()> invoke) {
+        entries.append({id, title, description, group, keywords, std::move(invoke)});
+    };
+
+    struct PageCommand {
+        QString id;
+        QString title;
+        QString description;
+        QString keywords;
+        int page;
+    };
+    const PageCommand pages[] = {
+        {QStringLiteral("page.command"), QStringLiteral("Командный центр"), QStringLiteral("Главная страница Mora."),
+            QStringLiteral("home dashboard главный экран"), 0},
+        {QStringLiteral("page.applications"), QStringLiteral("Каталог приложений"), QStringLiteral("Поиск по нативным и доступным приложениям."),
+            QStringLiteral("apps launcher запуск каталог"), 1},
+        {QStringLiteral("page.files"), QStringLiteral("Файлы"), QStringLiteral("Локальный файловый workbench и безопасный предпросмотр."),
+            QStringLiteral("files explorer archive browse"), 2},
+        {QStringLiteral("page.terminal"), QStringLiteral("Диагностический терминал"), QStringLiteral("Фиксированный allowlist команд только для чтения."),
+            QStringLiteral("terminal shell diagnostics cli"), 3},
+        {QStringLiteral("page.system"), QStringLiteral("Сведения о системе"), QStringLiteral("Факты о host-ОС, ядре, архитектуре и накопителе."),
+            QStringLiteral("system hardware cpu storage"), 4},
+        {QStringLiteral("page.settings"), QStringLiteral("Настройки Mora"), QStringLiteral("Локальные параметры оболочки и доступности."),
+            QStringLiteral("settings preferences appearance accessibility"), 5},
+        {QStringLiteral("page.store"), QStringLiteral("Каталог ПО"), QStringLiteral("Состояния приложений и доступных пакетов."),
+            QStringLiteral("store software packages catalog"), 6},
+        {QStringLiteral("page.workspaces"), QStringLiteral("Рабочие пространства"), QStringLiteral("Текущий локальный контекст рабочего стола."),
+            QStringLiteral("workspace projects context"), 7},
+        {QStringLiteral("page.notifications"), QStringLiteral("Центр уведомлений"), QStringLiteral("История локальных событий оболочки."),
+            QStringLiteral("notifications alerts activity history"), 8},
+        {QStringLiteral("page.control"), QStringLiteral("Центр управления"), QStringLiteral("Общий каталог системных компонентов и статусов."),
+            QStringLiteral("control center components services"), 9}
+    };
+
+    for (const PageCommand &page : pages) {
+        add(page.id, page.title, page.description, QStringLiteral("Навигация"), page.keywords,
+            [this, index = page.page] { navigateTo(index); });
+    }
+
+    add(QStringLiteral("shell.toggle-fullscreen"), QStringLiteral("Переключить полноэкранный режим"),
+        QStringLiteral("Включить или вернуть обычное окно Mora."), QStringLiteral("Оболочка"),
+        QStringLiteral("fullscreen full screen window F11 display"),
+        [this] { isFullScreen() ? showMaximized() : showFullScreen(); });
+
+    add(QStringLiteral("shell.refresh-system"), QStringLiteral("Обновить системные сведения"),
+        QStringLiteral("Повторно запросить доступные факты host-системы."), QStringLiteral("Система"),
+        QStringLiteral("refresh reload system facts hardware"),
+        [this] { refreshSystemFacts(); navigateTo(4); });
+
+    add(QStringLiteral("shell.refresh-notifications"), QStringLiteral("Обновить уведомления"),
+        QStringLiteral("Перечитать локальную историю уведомлений."), QStringLiteral("Оболочка"),
+        QStringLiteral("refresh notifications history activity"),
+        [this] { refreshNotifications(); navigateTo(8); });
+
+    add(QStringLiteral("shell.clear-notifications"), QStringLiteral("Очистить историю уведомлений"),
+        QStringLiteral("Удалить сохранённую историю локальных событий."), QStringLiteral("Оболочка"),
+        QStringLiteral("clear delete notifications history reset"),
+        [this] {
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+            settings.remove(QStringLiteral("notifications/history"));
+            settings.sync();
+            if (settings.status() != QSettings::NoError) {
+                QMessageBox::warning(this, QStringLiteral("Mora"), QStringLiteral("Не удалось очистить локальную историю."));
+                return;
+            }
+            refreshNotifications();
+            postNotification(QStringLiteral("История уведомлений очищена."));
+            navigateTo(8);
+        });
+
+    add(QStringLiteral("shell.clear-terminal"), QStringLiteral("Очистить терминал"),
+        QStringLiteral("Сбросить только видимый буфер диагностического терминала."), QStringLiteral("Диагностика"),
+        QStringLiteral("terminal clear console buffer"),
+        [this] {
+            navigateTo(3);
+            if (terminalOutput_ != nullptr) {
+                terminalOutput_->clear();
+                terminalOutput_->appendPlainText(QStringLiteral(
+                    "MORA LOCAL DIAGNOSTICS\n"
+                    "Команды ограничены встроенным allowlist. Внешний shell не запускается.\n"));
+            }
+            if (terminalInput_ != nullptr) terminalInput_->clear();
+        });
+
+    add(QStringLiteral("shell.focus-app-search"), QStringLiteral("Найти приложение"),
+        QStringLiteral("Перейти в каталог и поставить курсор в поле поиска."), QStringLiteral("Приложения"),
+        QStringLiteral("search find app launcher focus"),
+        [this] {
+            navigateTo(1);
+            if (applicationSearch_ != nullptr) {
+                applicationSearch_->setFocus(Qt::ShortcutFocusReason);
+                applicationSearch_->selectAll();
+            }
+        });
+
+    add(QStringLiteral("shell.open-profile-selector"), QStringLiteral("Открыть выбор профиля"),
+        QStringLiteral("Показать доступные проверенные профили оформления."), QStringLiteral("Персонализация"),
+        QStringLiteral("profile design appearance theme selector"),
+        [this] {
+            if (profileSelector_ == nullptr) return;
+            profileSelector_->setFocus(Qt::ShortcutFocusReason);
+            profileSelector_->showPopup();
+        });
+
+    add(QStringLiteral("shell.reapply-profile"), QStringLiteral("Повторно применить профиль"),
+        QStringLiteral("Пересобрать оформление из текущего проверенного профиля."), QStringLiteral("Персонализация"),
+        QStringLiteral("profile apply restore design palette"),
+        [this] { applyProfile(activeProfileId_); });
+
+    add(QStringLiteral("shell.toggle-reduced-motion"), QStringLiteral("Переключить уменьшение анимации"),
+        QStringLiteral("Сохранить локальную настройку reduced motion."), QStringLiteral("Доступность"),
+        QStringLiteral("accessibility motion animation reduce performance"),
+        [this] {
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+            const bool next = !settings.value(QStringLiteral("appearance/reduced-motion"), true).toBool();
+            settings.setValue(QStringLiteral("appearance/reduced-motion"), next);
+            settings.sync();
+            if (settings.status() != QSettings::NoError) {
+                QMessageBox::warning(this, QStringLiteral("Mora"), QStringLiteral("Не удалось сохранить настройку анимации."));
+                return;
+            }
+            applyProfile(activeProfileId_, false);
+            postNotification(next ? QStringLiteral("Уменьшение анимации включено.")
+                                  : QStringLiteral("Уменьшение анимации выключено."));
+        });
+
+    add(QStringLiteral("shell.toggle-high-contrast"), QStringLiteral("Переключить повышенный контраст"),
+        QStringLiteral("Сохранить контрастный режим локальной оболочки."), QStringLiteral("Доступность"),
+        QStringLiteral("accessibility contrast text visibility"),
+        [this] {
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+            const bool next = !settings.value(QStringLiteral("appearance/high-contrast"), false).toBool();
+            settings.setValue(QStringLiteral("appearance/high-contrast"), next);
+            settings.sync();
+            if (settings.status() != QSettings::NoError) {
+                QMessageBox::warning(this, QStringLiteral("Mora"), QStringLiteral("Не удалось сохранить настройку контрастности."));
+                return;
+            }
+            applyProfile(activeProfileId_, false);
+            postNotification(next ? QStringLiteral("Повышенный контраст включён.")
+                                  : QStringLiteral("Повышенный контраст выключен."));
+        });
+
+    add(QStringLiteral("shell.toggle-dynamic-wallpaper"), QStringLiteral("Переключить динамические обои"),
+        QStringLiteral("Менять локальную сцену по времени суток или оставить профильную."), QStringLiteral("Персонализация"),
+        QStringLiteral("wallpaper background dynamic day night"),
+        [this] {
+            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+            const QString current = settings.value(QStringLiteral("appearance/wallpaper"), QStringLiteral("profile")).toString();
+            const QString next = current == QStringLiteral("dynamic") ? QStringLiteral("profile") : QStringLiteral("dynamic");
+            settings.setValue(QStringLiteral("appearance/wallpaper"), next);
+            settings.sync();
+            if (settings.status() != QSettings::NoError) {
+                QMessageBox::warning(this, QStringLiteral("Mora"), QStringLiteral("Не удалось сохранить режим обоев."));
+                return;
+            }
+            refreshDynamicWallpaper();
+            postNotification(next == QStringLiteral("dynamic")
+                ? QStringLiteral("Динамические обои включены.")
+                : QStringLiteral("Используется фон активного профиля."));
+        });
+
+    add(QStringLiteral("shell.refresh-wallpaper"), QStringLiteral("Обновить фон рабочего стола"),
+        QStringLiteral("Применить текущий локальный режим фона."), QStringLiteral("Персонализация"),
+        QStringLiteral("wallpaper refresh background profile"),
+        [this] { refreshDynamicWallpaper(); });
+
+    add(QStringLiteral("shell.copy-workspace"), QStringLiteral("Скопировать имя рабочего пространства"),
+        QStringLiteral("Поместить текущее имя workspace в буфер обмена."), QStringLiteral("Рабочие пространства"),
+        QStringLiteral("copy clipboard workspace project"),
+        [this] { QApplication::clipboard()->setText(activeWorkspace_); });
+
+    add(QStringLiteral("shell.copy-profile"), QStringLiteral("Скопировать ID профиля"),
+        QStringLiteral("Поместить ID активного профиля в буфер обмена."), QStringLiteral("Персонализация"),
+        QStringLiteral("copy clipboard profile identifier"),
+        [this] { QApplication::clipboard()->setText(activeProfileId_); });
+
+    add(QStringLiteral("shell.show-profile"), QStringLiteral("Показать активный профиль"),
+        QStringLiteral("Показать ID и текущее состояние оформления."), QStringLiteral("Персонализация"),
+        QStringLiteral("profile details inspect current design"),
+        [this] {
+            QMessageBox::information(this, QStringLiteral("Активный профиль Mora"),
+                QStringLiteral("Профиль: %1\nРабочее пространство: %2")
+                    .arg(activeProfileId_, activeWorkspace_));
+        });
+
+    add(QStringLiteral("shell.show-workspace"), QStringLiteral("Показать текущее рабочее пространство"),
+        QStringLiteral("Открыть сведения о локальном workspace."), QStringLiteral("Рабочие пространства"),
+        QStringLiteral("workspace details current project context"),
+        [this] {
+            QMessageBox::information(this, QStringLiteral("Рабочее пространство"),
+                QStringLiteral("Активное пространство: %1").arg(activeWorkspace_));
+        });
+
+    add(QStringLiteral("shell.shortcuts-help"), QStringLiteral("Показать горячие клавиши"),
+        QStringLiteral("Открыть краткую справку по управлению оболочкой."), QStringLiteral("Справка"),
+        QStringLiteral("keyboard shortcuts hotkeys help"),
+        [this] {
+            QMessageBox::information(this, QStringLiteral("Горячие клавиши Mora"),
+                QStringLiteral("Ctrl+K  — командная палитра\n"
+                               "Ctrl+1…Ctrl+9  — разделы оболочки\n"
+                               "F11  — полноэкранный режим\n"
+                               "Enter  — выполнить выбранную команду\n"
+                               "Esc  — закрыть палитру"));
+        });
+
+    const auto addTerminalCommand = [&add, this](
+        const QString &id,
+        const QString &title,
+        const QString &description,
+        const QString &keywords,
+        const QString &command) {
+        add(id, title, description, QStringLiteral("Диагностика"), keywords,
+            [this, command] {
+                navigateTo(3);
+                if (terminalInput_ == nullptr) return;
+                terminalInput_->setText(command);
+                runTerminalCommand();
+            });
+    };
+
+    addTerminalCommand(QStringLiteral("terminal.help"), QStringLiteral("Справка терминала"),
+        QStringLiteral("Показать фиксированный список доступных диагностических команд."),
+        QStringLiteral("terminal help commands"), QStringLiteral("help"));
+    addTerminalCommand(QStringLiteral("terminal.version"), QStringLiteral("Версия оболочки"),
+        QStringLiteral("Показать версию нативной оболочки."),
+        QStringLiteral("version build release"), QStringLiteral("dak --version"));
+    addTerminalCommand(QStringLiteral("terminal.system-status"), QStringLiteral("Состояние host-системы"),
+        QStringLiteral("Прочитать сведения об ОС, ядре и архитектуре."),
+        QStringLiteral("system os kernel architecture status"), QStringLiteral("system --status"));
+    addTerminalCommand(QStringLiteral("terminal.storage-status"), QStringLiteral("Состояние накопителя"),
+        QStringLiteral("Показать доступное и общее пространство корневого тома."),
+        QStringLiteral("storage disk drive capacity free space"), QStringLiteral("storage --status"));
+    addTerminalCommand(QStringLiteral("terminal.apps-list"), QStringLiteral("Список приложений"),
+        QStringLiteral("Вывести записи реестра приложений и их статусы."),
+        QStringLiteral("apps list registry catalogue"), QStringLiteral("apps --list"));
+    addTerminalCommand(QStringLiteral("terminal.network-status"), QStringLiteral("Состояние сети"),
+        QStringLiteral("Проверить наличие доверенного сетевого провайдера."),
+        QStringLiteral("network connection provider status"), QStringLiteral("network --status"));
+
+    add(QStringLiteral("apps.refresh-index"), QStringLiteral("Обновить список приложений"),
+        QStringLiteral("Повторно построить карточки из текущего проверенного каталога."),
+        QStringLiteral("Приложения"), QStringLiteral("apps refresh catalog index"),
+        [this] { rebuildApplicationCards(); navigateTo(1); });
+
+    int validProfiles = 0;
+    for (size_t index = 0U; index < dak_blackline_profile_count(); ++index) {
+        const dak_blackline_profile *profile = dak_blackline_profile_at(index);
+        if (profile == nullptr || dak_blackline_profile_validate(profile) != DAK_BLACKLINE_PROFILE_ISSUE_NONE) continue;
+        ++validProfiles;
+        const QString profileId = QString::fromUtf8(profile->id);
+        const QString profileName = QString::fromUtf8(profile->name);
+        add(QStringLiteral("profile.") + profileId,
+            QStringLiteral("Применить профиль: %1").arg(profileName),
+            QStringLiteral("Переключить оформление на проверенный профиль %1.").arg(profileName),
+            QStringLiteral("Профили"),
+            QStringLiteral("profile theme design layout appearance %1 %2").arg(profileId, profileName),
+            [this, profileId] {
+                if (profileSelector_ != nullptr) {
+                    const QSignalBlocker blocker(profileSelector_);
+                    const int selected = profileSelector_->findData(profileId);
+                    if (selected >= 0) profileSelector_->setCurrentIndex(selected);
+                }
+                applyProfile(profileId);
+            });
+    }
+
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        const QString category = application.category.toCaseFolded();
+        if (category == QStringLiteral("audio") || category == QStringLiteral("multimedia")) continue;
+        if (!application.launchable && application.nativeAction.isEmpty()) continue;
+
+        const QString id = application.id;
+        const QString name = application.name;
+        const QString description = application.description;
+        const QString keywords = QStringLiteral("application app launch run %1 %2 %3")
+            .arg(id, name, application.category);
+        add(QStringLiteral("app.") + id,
+            QStringLiteral("Открыть приложение: %1").arg(name),
+            appDisplayState(application) + QStringLiteral(" · ") + description,
+            QStringLiteral("Приложения"),
+            keywords,
+            [this, id] { openApplication(id); });
+    }
+
+    return entries;
+}
+
+void BlacklineShellWindow::openCommandPalette()
+{
+    if (commandEntries_.isEmpty()) return;
+    CommandPaletteDialog palette(commandEntries_, this);
+    palette.exec();
 }
 
 bool BlacklineShellWindow::shellContractSatisfied() const
@@ -245,7 +553,8 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
         && catalog_.find(QStringLiteral("files")) != nullptr
-        && catalog_.find(QStringLiteral("security")) != nullptr;
+        && catalog_.find(QStringLiteral("security")) != nullptr
+        && commandEntries_.size() >= 50;
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
