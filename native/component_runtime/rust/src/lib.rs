@@ -1,6 +1,9 @@
 #![no_std]
 
+use core::ffi::c_void;
 use core::panic::PanicInfo;
+
+pub type DuckComponentCallback = Option<unsafe extern "C" fn(*mut c_void) -> i32>;
 
 pub const DUCK_COMPONENT_ABI_VERSION: u32 = 1;
 pub const DUCK_COMPONENT_NAME_BYTES: usize = 48;
@@ -21,6 +24,9 @@ pub struct DuckComponentManifest {
     pub signature: [u8; DUCK_COMPONENT_SIGNATURE_BYTES],
     pub signature_length: u32,
     pub reserved: u32,
+    pub start: DuckComponentCallback,
+    pub stop: DuckComponentCallback,
+    pub context: *mut c_void,
 }
 
 fn terminated_ascii(bytes: &[u8]) -> bool {
