@@ -13,13 +13,13 @@ Control Center теперь доступен в нативном Qt 6 Widgets-п
 ```sh
 cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
-ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
+ctest --test-dir build/dak-native-desktop --output-on-failure -R "native-control-center-maturity-filter|native-desktop-smoke"
 ```
 
-Запусти `build/dak-desktop-native/duckos-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем нажми **SYSTEM CONTROL**. Offscreen smoke запускается командой:
+Запусти `build/dak-desktop-native/duckos-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем открой страницу **CONTROL** и выбери **OPEN MORA SYSTEM MAP**. Offscreen smoke запускается командой:
 
 ```sh
-build/dak-desktop-native/duckos-desktop --control-center-smoke-test --root .
+build/dak-native-desktop/dak-desktop --smoke-test --root .
 ```
 
 ## Необязательный HTML preview
