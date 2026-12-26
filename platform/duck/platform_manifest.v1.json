@@ -255,11 +255,13 @@
         "kernel/process.rpr",
         "native/component_runtime/src/duck_component_runtime.c",
         "native/component_runtime/rust/src/lib.rs",
-        "native/component_runtime/cpp/component_host.cpp"
+        "native/component_runtime/cpp/component_host.cpp",
+        "native/service_yard/include/duck_service_yard.h",
+        "native/service_yard/src/duck_service_yard.c"
       ],
-      "implemented": "Reaper process/service policies, DABI64 process adapters and a capability-gated C/Rust/C++ component lifecycle registry are present.",
-      "not_claimed": "The component registry runs callbacks in the host address space; fork/exec, separate process address spaces, production service supervision and sandbox escape resistance remain unqualified.",
-      "acceptance_gate": "Exec/exit/wait, credentials, IPC, process memory isolation, sandbox escape, lifecycle recovery and service restart tests."
+      "implemented": "Reaper process/service policies, DABI64 process adapters, capability-gated C/Rust/C++ component lifecycle and a bounded dependency-aware Service Yard supervisor with health checks, restart limits and reverse-order shutdown are present.",
+      "not_claimed": "The component registry runs callbacks in the host address space; Service Yard is a lifecycle host, not process creation or memory isolation. Fork/exec, separate process address spaces, production IPC and sandbox escape resistance remain unqualified.",
+      "acceptance_gate": "Exec/exit/wait, credentials, IPC, process memory isolation, health-failure dependency handling, supervisor race tests, sandbox escape and restart tests."
     },
     {
       "id": "compositor_window_manager",
@@ -334,14 +336,16 @@
         "native/kernel_runtime/CMakeLists.txt",
         "native/io_runtime/CMakeLists.txt",
         "native/vfs/CMakeLists.txt",
+        "native/service_yard/CMakeLists.txt",
         "native/component_runtime/CMakeLists.txt",
         "native/ai_runtime/CMakeLists.txt",
         "native/mora_native/CMakeLists.txt",
+        ".github/workflows/duck-runtime-contracts.yml",
         "tools/validate_duck_platform.py"
       ],
-      "implemented": "The repository now registers separate native hardware, kernel-runtime, I/O-runtime, VFS, C/Rust/C++ component, CPU AI and native Mora targets with contract-test entry points.",
-      "not_claimed": "The full root build, Rust toolchain path, image build, QEMU matrix and physical hardware qualification have not been proven by this manifest.",
-      "acceptance_gate": "Clean pinned-toolchain CI, complete root build/test matrix, Rust/C++ toolchain tests, QEMU boot and release evidence."
+      "implemented": "The repository defines separate CMake/CTest targets for hardware, kernel runtime, I/O controller primitives, VFS, Service Yard, C/Rust/C++ component runtime, CPU inference and native Mora, plus a GitHub Actions workflow for host contracts and freestanding kernel build.",
+      "not_claimed": "The added GitHub Actions workflow has not yet returned a result for the latest branch revision; full root build, boot image, QEMU matrix, Rust cross-language execution and physical hardware remain qualification gates.",
+      "acceptance_gate": "Green clean CI on pinned toolchains, complete root build/test matrix, Rust/C++ ABI tests, freestanding image link, QEMU boot and release hardware evidence."
     },
     {
       "id": "gaming_runtime",
