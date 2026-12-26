@@ -167,7 +167,7 @@ void BlacklineShellWindow::buildUi()
     }
     topbarLayout->addWidget(profileSelector_);
     quickPanelButton_ = makeAction(QStringLiteral("QUICK PANEL"), topbar);
-    quickPanelButton_->setObjectName(QStringLiteral("quickPanelButton"));
+    quickPanelButton_->setProperty("quickPanelRole", true);
     quickPanelButton_->setMinimumHeight(40);
     quickPanelButton_->setMaximumWidth(132);
     quickPanelButton_->setAccessibleName(QStringLiteral("Mora Quick Panel"));
@@ -255,7 +255,7 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
         && quickPanelButton_ != nullptr
-        && quickPanelButton_->objectName() == QStringLiteral("quickPanelButton")
+        && quickPanelButton_->property("quickPanelRole").toBool()
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr;
 }
