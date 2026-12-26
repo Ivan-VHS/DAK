@@ -10,8 +10,8 @@ mount -t devpts devpts /dev/pts 2>/dev/null || true
 
 echo "[DuckOS initramfs] early userspace started"
 
-if [ -x /sbin/init ]; then
-    exec /sbin/init
+if [ -f /sbin/init ] && [ -x /bin/sh ]; then
+    exec /bin/sh /sbin/init
 fi
 
 if [ -x /bin/sh ]; then
