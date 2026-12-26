@@ -76,6 +76,12 @@ export craft deadline_expired(now_tick, deadline_tick) {
     yield clock["deadline_reached"](now_tick, deadline_tick)
 }
 
+export craft runtime_extension_admission(origin_layer, risk, requires_reboot, requested_permissions) {
+    yield runtime_capability["activation_policy"](
+        origin_layer, risk, requires_reboot, requested_permissions
+    )
+}
+
 export craft native_effect_boundary() {
     yield "reaper-system-host-v1; requires explicit capability and platform adapter"
 }
