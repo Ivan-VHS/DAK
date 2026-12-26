@@ -133,8 +133,6 @@ dak_input_service_status dak_input_service_publish(
 {
     if (service == NULL || service->initialized != 1U || event == NULL)
         return DAK_INPUT_SERVICE_INVALID_ARGUMENT;
-    if (find_device(service, event->device_id, UINT32_MAX) != NULL)
-        return DAK_INPUT_SERVICE_BAD_DEVICE;
     {
         int found = 0;
         for (size_t i = 0U; i < DAK_INPUT_SERVICE_MAX_DEVICES; ++i) {
@@ -160,6 +158,7 @@ dak_input_service_status dak_input_service_read(
         event_out == NULL || !principal_valid(principal))
         return DAK_INPUT_SERVICE_INVALID_ARGUMENT;
     if ((principal->capabilities & DAK_INPUT_CAP_DEVICE_READ) == 0U ||
+        (principal->flags & DAK_DESKTOP_PRINCIPAL_SESSION_ACTIVE) == 0U ||
         principal->process_id != service->focused_task_id ||
         principal->process_generation != service->focused_generation)
         return DAK_INPUT_SERVICE_ACCESS_DENIED;
