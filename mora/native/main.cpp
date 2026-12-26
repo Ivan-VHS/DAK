@@ -52,7 +52,11 @@
 #include <QTextBrowser>
 #include <QWidget>
 #include <QPushButton>
+#include <QMenu>
+#include <QAction>
+#include <QSystemTrayIcon>
 #include "settings_center.h"
+#include "reaper_policy.h"
 
 #include <algorithm>
 #include <cmath>
@@ -65,6 +69,22 @@
 #endif
 
 namespace {
+
+QString resolveMoraAsset(const QString& fileName, const QString& configuredPath)
+{
+    const QString appDirectory = QCoreApplication::applicationDirPath();
+    const QStringList candidates{
+        QDir(appDirectory).filePath(QStringLiteral("../share/duck/mora/") + fileName),
+        QDir(appDirectory).filePath(QStringLiteral("mora/") + fileName),
+        QDir(QDir::currentPath()).filePath(QStringLiteral("mora/") + fileName),
+        configuredPath
+    };
+    for (const QString& candidate : candidates) {
+        const QFileInfo info(candidate);
+        if (info.isFile()) return info.canonicalFilePath();
+    }
+    return configuredPath;
+}
 
 int loadDuckFoundryFonts()
 {
@@ -115,7 +135,7 @@ QColor kSelection("#514400");
 
 void loadThemeTokens()
 {
-    QFile file(QString::fromUtf8(DAK_DESKTOP_THEME_PATH));
+    QFile file(resolveMoraAsset(QStringLiteral("theme.json"), QString::fromUtf8(DAK_DESKTOP_THEME_PATH)));
     if (!file.open(QIODevice::ReadOnly)) return;
 
     QJsonParseError error{};
@@ -568,8 +588,8 @@ protected:
 
 class AppWindow final : public QMainWindow {
 public:
-    explicit AppWindow(const AppInfo& app, QWidget* owner = nullptr)
-        : QMainWindow(owner), app_(app)
+    explicit AppWindow(const AppInfo& app, ReaperPolicyBridge* policy, QWidget* owner = nullptr)
+        : QMainWindow(owner), app_(app), policy_(policy)
     {
         setWindowFlag(Qt::Window, true);
         setAttribute(Qt::WA_DeleteOnClose, true);
@@ -594,6 +614,7 @@ public:
 
 private:
     AppInfo app_;
+    ReaperPolicyBridge* policy_ = nullptr;
 
     void buildContent()
     {
@@ -685,6 +706,16 @@ private:
         layout->addLayout(footer);
 
         QObject::connect(choose, &QPushButton::clicked, this, [this, tree, pathLabel]() {
+            const ReaperPolicyDecision authorization = policy_
+                ? policy_->authorizeSessionAction(QStringLiteral("files"), QStringLiteral("browse-local"), false)
+                : ReaperPolicyDecision{};
+            if (!authorization.available || !authorization.allowed) {
+                QMessageBox::warning(this, "Reaper policy",
+                    authorization.message.isEmpty()
+                        ? QStringLiteral("Reaper policy is unavailable; folder browsing is disabled.")
+                        : authorization.message);
+                return;
+            }
             const QString path = QFileDialog::getExistingDirectory(
                 this, "Выберите папку для просмотра", QDir::homePath());
             if (path.isEmpty()) return;
@@ -769,11 +800,15 @@ private:
         layout->addLayout(controls);
 
         const QString id = app_.id;
-        auto refreshStatus = [id, status, launch]() {
+        auto refreshStatus = [this, id, status, launch]() {
             const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
-            status->setText(plan.explanation);
-            launch->setEnabled(plan.ready);
-            launch->setToolTip(plan.ready ? plan.program : plan.explanation);
+            QString policyDetail;
+            const bool policyReady = policy_ && policy_->runtimeAvailable(&policyDetail);
+            status->setText(policyReady
+                ? plan.explanation
+                : plan.explanation + "\nЗапуск заблокирован: " + policyDetail);
+            launch->setEnabled(plan.ready && policyReady);
+            launch->setToolTip(plan.ready && policyReady ? plan.program : status->text());
         };
         refreshStatus();
         QObject::connect(refresh, &QPushButton::clicked, this, refreshStatus);
@@ -793,6 +828,15 @@ private:
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No);
             if (answer != QMessageBox::Yes) return;
+
+            const ReaperPolicyDecision authorization =
+                policy_ ? policy_->authorizeWorkbenchLaunch(id, true) : ReaperPolicyDecision{};
+            if (!authorization.available || !authorization.allowed) {
+                status->setText(authorization.message.isEmpty()
+                    ? QStringLiteral("Reaper did not authorize this host process launch.")
+                    : authorization.message);
+                return;
+            }
 
             qint64 processId = 0;
             QString error;
@@ -836,11 +880,14 @@ public:
     explicit DAKDesktopWindow(QWidget* parent = nullptr)
         : QMainWindow(parent)
     {
-        setWindowTitle("DAK Desktop");
+        setWindowTitle("Mora — Duck");
+        setWindowIcon(style()->standardIcon(QStyle::SP_ComputerIcon));
         setMinimumSize(1120, 720);
         resize(1440, 900);
         loadCatalogue();
         buildInterface();
+        setupSystemTray();
+        statusBar()->showMessage("Нативное окно Qt · управление окнами выполняет Windows/Linux", 6000);
 
         QSettings settings("Ivan-VHS", "DAK Desktop");
         const QByteArray geometry = settings.value("shell/geometry").toByteArray();
@@ -923,10 +970,44 @@ private:
     QLabel* dateLabel_ = nullptr;
     QLabel* timeLabel_ = nullptr;
     QButtonGroup* navigationGroup_ = nullptr;
+    ReaperPolicyBridge policy_;
+    QSystemTrayIcon* trayIcon_ = nullptr;
+
+    void setupSystemTray()
+    {
+        if (!QSystemTrayIcon::isSystemTrayAvailable()) return;
+
+        trayIcon_ = new QSystemTrayIcon(
+            style()->standardIcon(QStyle::SP_ComputerIcon), this);
+        trayIcon_->setToolTip(QStringLiteral("Mora — Duck desktop"));
+
+        auto* menu = new QMenu(this);
+        QAction* restoreAction = menu->addAction(QStringLiteral("Открыть Mora"));
+        menu->addSeparator();
+        QAction* quitAction = menu->addAction(QStringLiteral("Завершить Mora"));
+        trayIcon_->setContextMenu(menu);
+
+        QObject::connect(restoreAction, &QAction::triggered, this, [this]() {
+            showNormal();
+            raise();
+            activateWindow();
+        });
+        QObject::connect(quitAction, &QAction::triggered, this, &QWidget::close);
+        QObject::connect(trayIcon_, &QSystemTrayIcon::activated, this,
+            [this](QSystemTrayIcon::ActivationReason reason) {
+                if (reason == QSystemTrayIcon::Trigger
+                    || reason == QSystemTrayIcon::DoubleClick) {
+                    showNormal();
+                    raise();
+                    activateWindow();
+                }
+            });
+        trayIcon_->show();
+    }
 
     void loadCatalogue()
     {
-        QFile file(QString::fromUtf8(DAK_DESKTOP_CATALOG_PATH));
+        QFile file(resolveMoraAsset(QStringLiteral("apps.json"), QString::fromUtf8(DAK_DESKTOP_CATALOG_PATH)));
         if (!file.open(QIODevice::ReadOnly)) return;
         QJsonParseError error{};
         const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
@@ -1382,6 +1463,18 @@ private:
     void openAppWindow(const QString& id)
     {
         const AppInfo app = findApp(id);
+        const bool workbench = id.endsWith(QStringLiteral("-workbench"));
+        const ReaperPolicyDecision authorization = workbench
+            ? policy_.authorizeWorkbenchPanel(id)
+            : policy_.authorizeAppPanel(id);
+        if (authorization.available && !authorization.allowed) {
+            statusBar()->showMessage(authorization.message, 8000);
+            return;
+        }
+        if (!authorization.available) {
+            statusBar()->showMessage(
+                "Reaper policy runtime unavailable: local panels only; external launches are disabled.", 8000);
+        }
         if (windows_.contains(id) && !windows_.value(id).isNull()) {
             windows_.value(id)->showNormal();
             windows_.value(id)->raise();
@@ -1389,7 +1482,7 @@ private:
             return;
         }
 
-        auto* window = new AppWindow(app, this);
+        auto* window = new AppWindow(app, &policy_, this);
         windows_.insert(id, window);
         // QPointer tracks window lifetime without a callback into DAKDesktopWindow during base-class teardown.
 
@@ -1405,6 +1498,18 @@ private:
     void showPage(int index)
     {
         if (!pageStack_ || index < 0 || index >= pageStack_->count()) return;
+        static const QStringList pageIds{
+            QStringLiteral("desktop"), QStringLiteral("applications"), QStringLiteral("workspaces")
+        };
+        const ReaperPolicyDecision authorization = policy_.authorizePage(pageIds.at(index));
+        if (authorization.available && !authorization.allowed) {
+            statusBar()->showMessage(authorization.message, 8000);
+            return;
+        }
+        if (!authorization.available) {
+            statusBar()->showMessage(
+                "Reaper policy runtime unavailable: presentation-only navigation mode.", 6000);
+        }
         pageStack_->setCurrentIndex(index);
         if (navigationGroup_) {
             if (auto* button = navigationGroup_->button(index)) button->setChecked(true);
