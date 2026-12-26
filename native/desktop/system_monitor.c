@@ -105,24 +105,34 @@ static void sample_counters(
         sample->valid_derived_mask |= DAK_METRIC_GPU;
     }
 
-#define DAK_COMPUTE_COUNTER_DELTA(metric_bit, field, output_field) \
-    do { \
-        if ((current->valid_mask & (metric_bit)) != 0u && \
-            (previous->valid_mask & (metric_bit)) != 0u) { \
-            if (current->field < previous->field) { \
-                sample->counter_reset_mask |= (metric_bit); \
-            } else { \
-                sample->output_field = current->field - previous->field; \
-                sample->valid_derived_mask |= (metric_bit); \
-            } \
-        } \
-    } while (0)
+    if ((current->valid_mask & DAK_METRIC_NETWORK) != 0u &&
+        (previous->valid_mask & DAK_METRIC_NETWORK) != 0u) {
+        if (current->network_rx_bytes < previous->network_rx_bytes ||
+            current->network_tx_bytes < previous->network_tx_bytes) {
+            sample->counter_reset_mask |= DAK_METRIC_NETWORK;
+        } else {
+            sample->network_rx_delta_bytes =
+                current->network_rx_bytes - previous->network_rx_bytes;
+            sample->network_tx_delta_bytes =
+                current->network_tx_bytes - previous->network_tx_bytes;
+            sample->valid_derived_mask |= DAK_METRIC_NETWORK;
+        }
+    }
 
-    DAK_COMPUTE_COUNTER_DELTA(DAK_METRIC_NETWORK, network_rx_bytes, network_rx_delta_bytes);
-    DAK_COMPUTE_COUNTER_DELTA(DAK_METRIC_NETWORK, network_tx_bytes, network_tx_delta_bytes);
-    DAK_COMPUTE_COUNTER_DELTA(DAK_METRIC_STORAGE, storage_read_bytes, storage_read_delta_bytes);
-    DAK_COMPUTE_COUNTER_DELTA(DAK_METRIC_STORAGE, storage_write_bytes, storage_write_delta_bytes);
-#undef DAK_COMPUTE_COUNTER_DELTA
+    if ((current->valid_mask & DAK_METRIC_STORAGE) != 0u &&
+        (previous->valid_mask & DAK_METRIC_STORAGE) != 0u) {
+        if (current->storage_read_bytes < previous->storage_read_bytes ||
+            current->storage_write_bytes < previous->storage_write_bytes) {
+            sample->counter_reset_mask |= DAK_METRIC_STORAGE;
+        } else {
+            sample->storage_read_delta_bytes =
+                current->storage_read_bytes - previous->storage_read_bytes;
+            sample->storage_write_delta_bytes =
+                current->storage_write_bytes - previous->storage_write_bytes;
+            sample->valid_derived_mask |= DAK_METRIC_STORAGE;
+        }
+    }
+
 }
 
 dak_monitor_status dak_system_monitor_init(
@@ -235,6 +245,7 @@ const char *dak_monitor_status_name(dak_monitor_status status)
         case DAK_MONITOR_CAPACITY: return "capacity";
         case DAK_MONITOR_NOT_FOUND: return "not-found";
         case DAK_MONITOR_PROVIDER_ERROR: return "provider-error";
+        case DAK_MONITOR_OVERFLOW: return "overflow";
         default: return "unknown";
     }
 }
