@@ -1,6 +1,8 @@
 #include "rcc_usage_journal.h"
 
 #include <QDateTime>
+#include <QMap>
+#include <QStringList>
 #include <QMutexLocker>
 #include <QSettings>
 #include <QVariant>
@@ -8,6 +10,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 constexpr int kMaximumEvents = 512;
@@ -61,7 +64,7 @@ void RccUsageJournal::load()
 
     const QVariantList rows = settings.value(QStringLiteral("events")).toList();
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
-    events_.reserve(std::min(rows.size(), kMaximumEvents));
+    events_.reserve(static_cast<qsizetype>(std::min<qsizetype>(rows.size(), kMaximumEvents)));
     for (const QVariant &row : rows) {
         const QVariantMap item = row.toMap();
         Event event;
