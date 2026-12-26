@@ -95,6 +95,29 @@ DakPlatformStatusV1 dak_platform_snapshot_validate(
         }
         return DAK_PLATFORM_OK;
 
+    case DAK_PLATFORM_DOMAIN_SERVICES:
+        if (snapshot->metric_count != 6u ||
+            snapshot->metrics[1] > snapshot->metrics[0] ||
+            snapshot->metrics[2] > snapshot->metrics[0] ||
+            snapshot->metrics[1] + snapshot->metrics[2] > snapshot->metrics[0] ||
+            snapshot->metrics[3] > snapshot->metrics[0] ||
+            snapshot->metrics[4] > snapshot->metrics[0] ||
+            snapshot->metrics[5] > snapshot->metrics[0]) {
+            return DAK_PLATFORM_INVALID_SNAPSHOT;
+        }
+        return DAK_PLATFORM_OK;
+
+    case DAK_PLATFORM_DOMAIN_CONFIGURATION:
+        if (snapshot->metric_count != 6u ||
+            snapshot->metrics[0] != DAK_CONFIG_STORE_ABI_VERSION ||
+            snapshot->metrics[1] == 0u ||
+            snapshot->metrics[3] > snapshot->metrics[2] ||
+            snapshot->metrics[4] > DAK_PLATFORM_MAX_SAFE_INTEGER ||
+            snapshot->metrics[5] != snapshot->metrics[2]) {
+            return DAK_PLATFORM_INVALID_SNAPSHOT;
+        }
+        return DAK_PLATFORM_OK;
+
     default:
         return DAK_PLATFORM_UNSUPPORTED_DOMAIN;
     }
@@ -176,6 +199,35 @@ static DakPlatformStatusV1 read_network_snapshot(
     return DAK_PLATFORM_OK;
 }
 
+static DakPlatformStatusV1 read_services_snapshot(
+    const DakPlatformProvidersV1 *providers,
+    DakPlatformSnapshotV1 *snapshot
+) {
+    uint64_t metrics[6] = {0};
+    if (providers->services == NULL) return DAK_PLATFORM_PROVIDER_UNAVAILABLE;
+    if (dak_service_registry_snapshot(providers->services, metrics) != DAK_SERVICE_OK) {
+        return DAK_PLATFORM_INVALID_PROVIDER_STATE;
+    }
+    snapshot_reset(snapshot, DAK_PLATFORM_DOMAIN_SERVICES, providers->generation, 6u);
+    memcpy(snapshot->metrics, metrics, sizeof(metrics));
+    return DAK_PLATFORM_OK;
+}
+
+static DakPlatformStatusV1 read_configuration_snapshot(
+    const DakPlatformProvidersV1 *providers,
+    DakPlatformSnapshotV1 *snapshot
+) {
+    uint64_t metrics[6] = {0};
+    if (providers->configuration == NULL) return DAK_PLATFORM_PROVIDER_UNAVAILABLE;
+    if (dak_config_store_snapshot(providers->configuration, metrics) != DAK_CONFIG_OK) {
+        return DAK_PLATFORM_INVALID_PROVIDER_STATE;
+    }
+    snapshot_reset(
+        snapshot, DAK_PLATFORM_DOMAIN_CONFIGURATION, providers->generation, 6u);
+    memcpy(snapshot->metrics, metrics, sizeof(metrics));
+    return DAK_PLATFORM_OK;
+}
+
 DakPlatformStatusV1 dak_platform_provider_read_snapshot(
     const DakPlatformProvidersV1 *providers,
     DakPlatformDomainV1 domain,
@@ -198,6 +250,12 @@ DakPlatformStatusV1 dak_platform_provider_read_snapshot(
         break;
     case DAK_PLATFORM_DOMAIN_NETWORK:
         status = read_network_snapshot(providers, snapshot);
+        break;
+    case DAK_PLATFORM_DOMAIN_SERVICES:
+        status = read_services_snapshot(providers, snapshot);
+        break;
+    case DAK_PLATFORM_DOMAIN_CONFIGURATION:
+        status = read_configuration_snapshot(providers, snapshot);
         break;
     default:
         status = DAK_PLATFORM_UNSUPPORTED_DOMAIN;
