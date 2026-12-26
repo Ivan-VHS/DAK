@@ -25,7 +25,7 @@ assert_ring3_evidence() {
         "DAK_USER_PROCESS_EXIT status=0"
     )
 
-    for marker in "\${required_markers[@]}"; do
+    for marker in "${required_markers[@]}"; do
         if ! grep -Fq -- "$marker" "$serial_log"; then
             echo "FAIL: Ring 3 smoke did not produce required evidence: $marker" >&2
             cat "$serial_log" >&2 || true
