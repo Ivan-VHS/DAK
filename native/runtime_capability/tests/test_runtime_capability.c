@@ -54,6 +54,32 @@ int main(void)
         extension.abi_major = DUCK_RCC_ABI_MAJOR;
         extension.setting_count = DUCK_RCC_MAX_SETTINGS + 1u;
         assert(!duck_rcc_validate_extension(&extension, error, sizeof(error)));
+        extension.setting_count = 2u;
+        {
+            static const duck_rcc_setting_v1 duplicates[] = {
+                { "audio.headphones.equalizer", "Equalizer", "EQ profile", "Flat",
+                  "Flat|Warm|Vocal", "audio.equalizer.apply",
+                  DUCK_RCC_SETTING_CHOICE, 0, 0, 1 },
+                { "audio.headphones.equalizer", "Equalizer copy", "Duplicate", "Flat",
+                  "Flat|Warm|Vocal", "audio.equalizer.apply",
+                  DUCK_RCC_SETTING_CHOICE, 0, 0, 1 }
+            };
+            extension.settings = duplicates;
+            assert(!duck_rcc_validate_extension(&extension, error, sizeof(error)));
+            assert(strstr(error, "duplicate") != NULL);
+        }
+        extension.settings = settings;
+        extension.setting_count = 1u;
+        {
+            static const duck_rcc_setting_v1 invalid_choice[] = {
+                { "audio.headphones.equalizer", "Equalizer", "EQ profile", "Unavailable",
+                  "Flat|Warm|Vocal", "audio.equalizer.apply",
+                  DUCK_RCC_SETTING_CHOICE, 0, 0, 1 }
+            };
+            extension.settings = invalid_choice;
+            assert(!duck_rcc_validate_extension(&extension, error, sizeof(error)));
+            assert(strstr(error, "default") != NULL);
+        }
     }
 
     puts("Duck RCC runtime-capability tests passed.");
