@@ -266,7 +266,10 @@
               "remote_transfer_approved": {
                 "const": true
               }
-            }
+            },
+            "required": [
+              "approval_reference"
+            ]
           },
           "capabilities": {
             "contains": {
@@ -296,6 +299,36 @@
             "properties": {
               "locality": {
                 "const": "local"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "locality": {
+                "const": "local"
+              }
+            },
+            "required": [
+              "locality"
+            ]
+          }
+        },
+        "required": [
+          "execution"
+        ]
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "remote_transfer_approved": {
+                "const": false
               }
             }
           }
