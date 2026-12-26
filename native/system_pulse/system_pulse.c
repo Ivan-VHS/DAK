@@ -102,8 +102,7 @@ dak_system_pulse_result dak_system_pulse_publish(
         if (sample->generation < current->generation) {
             return DAK_SYSTEM_PULSE_STALE_GENERATION;
         }
-        if (sample->generation == current->generation &&
-            sample->observed_at_ms < current->observed_at_ms) {
+        if (sample->observed_at_ms < current->observed_at_ms) {
             return DAK_SYSTEM_PULSE_OUT_OF_ORDER;
         }
     } else {
