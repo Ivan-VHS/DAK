@@ -12,7 +12,10 @@ assert(ipv6["address_valid"](source), "IPv6 address is exactly 16 bytes")
 assert(ipv6["header_valid"](packet), "valid fixed IPv6 header")
 assert(ipv6["transport_admission"](packet, [], 59) == "no-next-header",
     "IPv6 no-next-header packet")
-assert(not ipv6["header_valid"]([80, 0, 0, 0, 0, 0, 59, 64] ++ source ++ destination),
+make bad_packet := [80, 0, 0, 0, 0, 0, 59, 64]
+each octet in source { change bad_packet := push(bad_packet, octet) }
+each octet in destination { change bad_packet := push(bad_packet, octet) }
+assert(not ipv6["header_valid"](bad_packet),
     "IPv4 version nibble is rejected on the IPv6 path")
 assert(ipv6["address_prefix_match"](
     [254, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
