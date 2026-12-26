@@ -110,7 +110,7 @@ static int test_rename_unlink_and_path_traversal(void)
     CHECK(dak_vfs_unlink(&vfs, 42u, "/home/b.txt") == DAK_VFS_BUSY);
     CHECK(dak_vfs_close(&vfs, 42u, handle) == DAK_VFS_OK);
     CHECK(dak_vfs_unlink(&vfs, 42u, "/home/b.txt") == DAK_VFS_OK);
-    CHECK(dak_vfs_unlink(&vfs, 42u, "/home") == DAK_VFS_OK);
+    CHECK(dak_vfs_unlink(&vfs, 1u, "/home") == DAK_VFS_OK);
     CHECK(dak_vfs_stat_path(&vfs, 1u, "/home", &info) == DAK_VFS_NOT_FOUND);
     CHECK(dak_vfs_stat_path(&vfs, 1u, "/home/../etc/passwd", &info) ==
           DAK_VFS_PERMISSION_DENIED);
