@@ -100,9 +100,9 @@
       "primary_language": "C11 / Rust",
       "additional_languages": ["Reaper"],
       "maturity": "partial",
-      "source_paths": ["native/kernel/src/duck_pci.c", "native/kernel/src/duck_pci_legacy.c", "native/kernel/src/device_registry.c"],
-      "implemented": "Bounded read-only PCI configuration parsing and device inventory contracts are present.",
-      "not_claimed": "PCIe ECAM, xHCI, USB storage, NVMe queues, and vendor-specific controller drivers are not complete.",
+      "source_paths": ["native/kernel/src/duck_pci.c", "native/kernel/src/duck_pci_legacy.c", "native/kernel/src/duck_pci_ecam.c", "native/kernel/src/device_registry.c"],
+      "implemented": "Bounded PCI configuration parsing, ACPI MCFG validation, caller-mapped PCIe ECAM reads, and device inventory contracts are present.",
+      "not_claimed": "ACPI root-table discovery and MMIO mapping orchestration, xHCI, USB storage, NVMe queues, and vendor-specific controller drivers are not complete.",
       "acceptance_gate": "Per-controller reset, BAR, DMA/IOMMU, queue, interrupt, hotplug, and hardware tests."
     },
     {
