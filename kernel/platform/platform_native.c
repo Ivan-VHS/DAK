@@ -270,5 +270,9 @@ DakPlatformStatusV1 dak_platform_provider_read_snapshot(
         memset(snapshot, 0, sizeof(*snapshot));
         return status;
     }
-    return dak_platform_snapshot_validate(snapshot);
+    status = dak_platform_snapshot_validate(snapshot);
+    if (status != DAK_PLATFORM_OK) {
+        memset(snapshot, 0, sizeof(*snapshot));
+    }
+    return status;
 }
