@@ -84,6 +84,17 @@ jobs:
         run: |
           & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --compiler-runtime "staging\bin\dak_mora_native.exe"
 
+      - name: Bundle Qt runtime on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p staging/lib staging/plugins/platforms
+          cp -a "$QT_ROOT_DIR"/lib/libQt6*.so* staging/lib/
+          cp -a "$QT_ROOT_DIR"/plugins/platforms/libqxcb.so staging/plugins/platforms/
+          if [[ -f "$QT_ROOT_DIR/plugins/platforms/libqoffscreen.so" ]]; then
+            cp -a "$QT_ROOT_DIR/plugins/platforms/libqoffscreen.so" staging/plugins/platforms/
+          fi
+
       - name: Upload native Mora bundle
         uses: actions/upload-artifact@v4
         with:
