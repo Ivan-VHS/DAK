@@ -189,6 +189,8 @@ static duck_sched_status end_current(duck_scheduler *scheduler, uint32_t cpu_id,
         return DUCK_SCHED_INVALID_STATE;
     }
     task->state = (uint8_t)state;
+    if (state == DUCK_SCHED_READY)
+        task->quantum_left = (uint32_t)scheduler->quantum_ticks;
     scheduler->current_task[cpu_id] = 0u;
     (void)reschedule_locked(scheduler, cpu_id);
     unlock_scheduler(scheduler);
