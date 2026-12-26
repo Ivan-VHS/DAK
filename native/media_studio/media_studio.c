@@ -142,6 +142,7 @@ dak_ms_validation dak_ms_project_validate(const dak_ms_project *project)
             clip->rotation_millidegrees < -360000 ||
             clip->rotation_millidegrees > 360000 ||
             clip->opacity_milli > 1000u ||
+            clip->transition_in < DAK_MS_TRANSITION_CUT ||
             clip->transition_in > DAK_MS_TRANSITION_WIPE) {
             return validation_error(DAK_MS_ERR_INVALID_CLIP, clip->id);
         }
@@ -154,10 +155,10 @@ dak_ms_validation dak_ms_project_validate(const dak_ms_project *project)
         if (track == NULL) {
             return validation_error(DAK_MS_ERR_UNKNOWN_TRACK, clip->id);
         }
-        if (track->locked != 0u) {
-            return validation_error(DAK_MS_ERR_INVALID_CLIP, clip->id);
-        }
         if (!multiply_u64(clip->duration_us, (uint64_t)clip->speed_milli, &scaled_duration)) {
+            return validation_error(DAK_MS_ERR_TIME_OVERFLOW, clip->id);
+        }
+        if (scaled_duration > UINT64_MAX - 999u) {
             return validation_error(DAK_MS_ERR_TIME_OVERFLOW, clip->id);
         }
         scaled_duration = (scaled_duration + 999u) / 1000u;
@@ -221,6 +222,8 @@ dak_ms_status dak_ms_split_clip(
         return DAK_MS_ERR_NULL_ARGUMENT;
     }
     if (left_id == 0u || right_id == 0u || left_id == right_id ||
+        source->duration_us == 0u ||
+        source->start_us > UINT64_MAX - source->duration_us ||
         split_at_us <= source->start_us ||
         split_at_us >= source->start_us + source->duration_us ||
         source->speed_milli < 50u || source->speed_milli > 16000u) {
@@ -228,6 +231,9 @@ dak_ms_status dak_ms_split_clip(
     }
     offset = split_at_us - source->start_us;
     if (!multiply_u64(offset, (uint64_t)source->speed_milli, &scaled_offset)) {
+        return DAK_MS_ERR_TIME_OVERFLOW;
+    }
+    if (scaled_offset > UINT64_MAX - 500u) {
         return DAK_MS_ERR_TIME_OVERFLOW;
     }
     source_offset = (scaled_offset + 500u) / 1000u;
