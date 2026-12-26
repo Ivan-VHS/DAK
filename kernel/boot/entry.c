@@ -284,13 +284,13 @@ static void draw_boot_screen(void) {
     struct limine_framebuffer *fb = active_framebuffer;
     draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
     draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
-    draw_text(28u, 29u, "DAK OS", 4u, 7u, 7u, 7u);
+    draw_text(28u, 29u, "DUCK OS", 4u, 7u, 7u, 7u);
 
     const uint64_t body_y = boot_surface_height > 140u ?
         boot_surface_height / 2u - 70u : 8u;
-    draw_centered(body_y, "NATIVE MEMORY READY", 3u, 255u, 215u, 0u);
-    draw_centered(body_y + 70u, "MEMORY MAP VALIDATED", 2u, 90u, 220u, 120u);
-    draw_centered(body_y + 112u, "FRAME ALLOCATOR READY", 2u, 255u, 215u, 0u);
+    draw_centered(body_y, "STAGE 1 BOOT VERIFIED", 3u, 255u, 215u, 0u);
+    draw_centered(body_y + 70u, "MEMORY AND PAGING CHECKS PASSED", 2u, 90u, 220u, 120u);
+    draw_centered(body_y + 112u, "SCHEDULER / USERSPACE NOT STARTED", 2u, 255u, 215u, 0u);
     if (boot_surface_width > 64u && boot_surface_height > 45u) {
         draw_rect(32u, boot_surface_height - 42u,
                   boot_surface_width - 64u, 3u, 255u, 215u, 0u);
@@ -933,6 +933,7 @@ void _start(void) {
         DAK_BOOT_EVENT_STAGE1_READY,
         "Stage 1 boot handoff ready");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
+    serial_write("DAK_BOOT_STOP stage=1 reason=userspace-not-implemented scheduler=not-started\n");
     serial_write("DAK_STAGE1_SMOKE_OK\n");
     halt_forever();
 }

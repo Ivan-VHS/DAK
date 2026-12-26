@@ -171,6 +171,9 @@ foreach(target
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
+        if(target STREQUAL "dak_capability_ledger")
+            target_compile_options(${target} PRIVATE /experimental:c11atomics)
+        endif()
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
@@ -179,12 +182,12 @@ endforeach()
 add_library(duckos_desktop_ipc STATIC
     foundation/desktop_ipc.c
     foundation/desktop_ipc.h
-    projects/reaper/src/system.c
-    projects/reaper/src/dabi64_desktop.c
+    native/reaper/src/system.c
+    native/reaper/src/dabi64_desktop.c
 )
 target_include_directories(duckos_desktop_ipc PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
 )
 set_target_properties(duckos_desktop_ipc PROPERTIES
     C_STANDARD 17
@@ -232,6 +235,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/dabi64_process.c
     native/reaper/src/system_programs.c
 )
+target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC=1)
 
 # Install the three Reaper system-program entrypoints and their ownership map.
 install(FILES
@@ -256,7 +260,7 @@ add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
 target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
-    target_compile_options(dak_system_runtime PRIVATE /W4 /sdl)
+    target_compile_options(dak_system_runtime PRIVATE /W4 /sdl /experimental:c11atomics)
 else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()

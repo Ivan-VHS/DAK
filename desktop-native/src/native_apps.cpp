@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
 #include "file_workbench.hpp"
@@ -74,7 +75,7 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
     if (action == QStringLiteral("virtualization-lab")) {
         showVirtualizationLab(parent);
     } else if (action == QStringLiteral("gaming-center")) {
-        showGamingCenter(parent);
+        showGamingCenter(repositoryRoot, appId, parent);
     } else if (action == QStringLiteral("virtual-machine-center")) {
         showVirtualMachineCenter(parent);
     } else if (action == QStringLiteral("security-status")) {
