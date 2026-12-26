@@ -6,8 +6,11 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from system_graph_contract import validate_roadmap
+
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_FILE = Path(__file__).with_name("catalog.json")
+ROADMAP_FILE = ROOT / ".architecture" / "full-system-roadmap.v1.json"
 STATUS_VALUES = {"primary", "host", "partial", "docs", "tool"}
 LINK_KEYS = {"repo", "readme", "architecture", "actions", "releases", "security"}
 
@@ -173,7 +176,29 @@ def main():
         return 2
 
     validate_catalog(data, errors)
-    for asset in ("index.html", "styles.css", "app.js"):
+
+    domain_count = 0
+    dependency_count = 0
+    try:
+        roadmap = json.loads(
+            ROADMAP_FILE.read_text(encoding="utf-8"),
+            object_pairs_hook=unique_object
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        errors.append("system roadmap error: " + str(error))
+    else:
+        roadmap_errors, domain_count, dependency_count = validate_roadmap(roadmap, ROOT)
+        errors.extend(roadmap_errors)
+
+    for asset in (
+        "index.html",
+        "styles.css",
+        "app.js",
+        "preview.js",
+        "system-graph.js",
+        "system-graph.css",
+        "system_graph_contract.py"
+    ):
         if not (CATALOG_FILE.parent / asset).is_file():
             errors.append("missing Control Center asset: " + asset)
 
@@ -186,6 +211,9 @@ def main():
     item_count = sum(len(group["items"]) for group in data["groups"])
     print("Control Center OK: {} · {} layers · {} entries.".format(
         data["repo"], group_count, item_count
+    ))
+    print("System Atlas OK: {} domains · {} dependency links.".format(
+        domain_count, dependency_count
     ))
     return 0
 
