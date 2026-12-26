@@ -36,8 +36,19 @@ jobs:
       - name: Run C and C++ ABI conformance
         run: ctest --test-dir build/polyglot -C Release --output-on-failure
 
-      - name: Check the no_std Rust facade
-        run: cargo check --manifest-path polyglot/rust/Cargo.toml --all-targets
+      - name: Test the no_std Rust facade against native ABI v2
+        shell: bash
+        env:
+          VHS_POLYGLOT_NATIVE_DIR: ${{ github.workspace }}/build/polyglot/bin
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux) export LD_LIBRARY_PATH="$VHS_POLYGLOT_NATIVE_DIR:${LD_LIBRARY_PATH:-}" ;;
+            macOS) export DYLD_LIBRARY_PATH="$VHS_POLYGLOT_NATIVE_DIR:${DYLD_LIBRARY_PATH:-}" ;;
+            Windows) export PATH="$VHS_POLYGLOT_NATIVE_DIR:$PATH" ;;
+            *) echo "Unsupported runner: $RUNNER_OS" >&2; exit 1 ;;
+          esac
+          cargo test --manifest-path polyglot/rust/Cargo.toml --all-targets
 
       - name: C# host ABI v1 smoke
         env:
