@@ -94,6 +94,7 @@ static void test_least_authority_and_host_contract(void)
 {
     DakSystemHost host = {0};
     DakSystemError error = {0};
+    uint8_t output[4] = {0};
     size_t output_size = 0U;
 
     host.abi_version = DAK_SYSTEM_ABI_VERSION;
@@ -130,7 +131,7 @@ static void test_least_authority_and_host_contract(void)
     host.granted_capabilities |= DAK_SYSTEM_CAP_DESKTOP_WINDOW_CREATE;
     host.dispatch = host_overreports;
     assert(dak_system_invoke(&host, DAK_SYSTEM_DESKTOP_WINDOW_CREATE,
-        NULL, 0U, NULL, 4U, &output_size, &error) ==
+        NULL, 0U, output, sizeof(output), &output_size, &error) ==
         DAK_SYSTEM_HOST_CONTRACT_VIOLATION);
     assert(output_size == 0U);
 }
