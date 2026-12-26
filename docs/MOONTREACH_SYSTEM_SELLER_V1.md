@@ -23,10 +23,13 @@ MoonTreach never runs repository code, never approves reviews, never writes a sy
 
 After installing the DAK package:
 
+    dak-moontreach --collect-live --report-only --output build/moontreach-report.json
     dak-moontreach --snapshot snapshot.json
     dak-moontreach --snapshot snapshot.json --output build/moontreach-report.json
 
-The input is a normalized GitHub snapshot conforming to dak.moontreach.snapshot.v1. It contains the current repository and main SHA, PR head SHAs, changed files, exact-head check runs, reviews, unresolved review-thread counts, mergeability and optional release evidence.
+The live collector uses GitHub REST and GraphQL read-only APIs to discover open PRs, changed files, exact-head check runs and commit statuses, reviews, unresolved review threads, and mergeability. It reads GITHUB_TOKEN or GH_TOKEN from the environment. The token should have only contents:read, pull-requests:read and checks:read permissions. A tokenless run may still collect public REST metadata, but cannot verify review threads and will fail closed on merge admission.
+
+Alternatively, supply a normalized GitHub snapshot conforming to dak.moontreach.snapshot.v1. It contains the current repository and main SHA, PR head SHAs, changed files, exact-head check runs, reviews, unresolved review-thread counts, mergeability and optional release evidence.
 
 The default policy is distribution/moontreach-system-seller-policy.v1.json. The output contract is dak.moontreach.report.v1.
 
@@ -63,4 +66,4 @@ This admission receipt is not itself a signed artifact or a system installation.
 
 The report distinguishes analysis from execution. A PR marked ready is ready for the existing verified merge conveyor, not automatically merged. A release marked admitted satisfies the declared input contract; the underlying verifier must supply genuine, revision-bound evidence.
 
-MoonTreach v1 provides a deterministic planning/evaluation library and CLI. It does not yet collect GitHub data itself, dispatch CI jobs, perform merges or install updates. A caller must provide the normalized snapshot. Those integrations should use read-only GitHub collection and existing DAK privileged services rather than duplicate authority.
+MoonTreach v1 provides a deterministic planning/evaluation library, a read-only GitHub collector, and a CLI. It does not dispatch CI jobs, perform merges or install updates. Stable release evidence is intentionally supplied by a trusted release verifier; MoonTreach does not infer signatures or provenance from a workflow name or green check. Those integrations use existing DAK privileged services rather than duplicate authority.
