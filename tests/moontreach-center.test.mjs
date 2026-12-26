@@ -123,6 +123,12 @@ test("System Fabric never enables implicit execution", () => {
   assert.throws(() => validateFabricCatalog(invalid, sourceRegistry), /политика исполнения/);
 });
 
+test("System Fabric v1 refuses adapter status without a verifiable evidence contract", () => {
+  const invalid = structuredClone(fabricCatalog);
+  invalid.modules[0].adapter_status = "host-connected";
+  assert.throws(() => validateFabricCatalog(invalid, sourceRegistry), /политика исполнения/);
+});
+
 test("System Fabric renders pinned source records without claiming runtime connection", () => {
   const html = renderFabricCatalog(fabricCatalog, sourceRegistry, "reaper");
   assert.match(html, /Восемь проектов/);
