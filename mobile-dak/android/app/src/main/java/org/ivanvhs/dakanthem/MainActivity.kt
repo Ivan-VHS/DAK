@@ -38,14 +38,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
-private val Graphite = Color(0xFF101114)
-private val Panel = Color(0xFF1B1B20)
-private val Signal = Color(0xFFD75B50)
-private val Amber = Color(0xFFD3A45E)
-private val Muted = Color(0xFF9A9DA5)
+private val Graphite = Color(0xFF050505)
+private val Panel = Color(0xFF171717)
+private val Signal = Color(0xFFFFD400)
+private val Amber = Color(0xFFFFE45C)
+private val Muted = Color(0xFFA4A4A0)
 
 private data class Module(val title: String, val status: String, val detail: String, val url: String? = null)
 private val modules = listOf(
+    Module("НАСТРОЙКИ", "ЛОКАЛЬНЫЕ ПАРАМЕТРЫ", "Персонализация мобильной оболочки Duck Anthem. Сетевые переключатели, аккаунты и аппаратные действия остаются закрыты до подключения нативного host-провайдера."),
+    Module("О СИСТЕМЕ", "DAK ANTHEM 0.3.0 PREVIEW", "Нативный Android companion для Duck. Это не Android ROM и не мобильная kernel session. Устройство и батарея публикуются только через Android API; архитектура Duck kernel здесь не подменяется сведениями о телефоне."),
     Module("COMMAND", "HOST DISCONNECTED", "Command routing is unavailable until the trusted DAK host is installed and grants a scoped capability. No shell is exposed by this preview."),
     Module("ARCHIVE", "LOCAL SHELL", "Archive navigation is prepared. File access will use Android's user-selected document picker and scoped URI permissions."),
     Module("SIGNAL", "NO SERVICE", "Radio, network and messaging telemetry are not exposed by this preview. No sensor or radio state is fabricated."),
@@ -313,19 +315,19 @@ private fun AnthemHome(
     val systemDensity = LocalDensity.current
     val uriHandler = LocalUriHandler.current
     CompositionLocalProvider(
-        LocalDensity provides systemDensity.copy(fontScale = systemDensity.fontScale * 2f)
+        LocalDensity provides systemDensity
     ) {
-        MaterialTheme(colorScheme = darkColorScheme(primary = Signal, background = Graphite, surface = Panel)) {
+        MaterialTheme(colorScheme = darkColorScheme(primary = Signal, secondary = Amber, background = Graphite, surface = Panel, onPrimary = Graphite, onBackground = Color.White, onSurface = Color.White)) {
         Column(
             Modifier.fillMaxSize().background(Graphite)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
-            Text("IVAN-VHS / DAK ANTHEM", color = Signal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("🦆  DUCK ANTHEM", color = Signal, fontSize = 13.sp, fontWeight = FontWeight.Black)
             Spacer(Modifier.height(18.dp))
-            Text(selected?.title ?: "MOBILE SHELL", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
+            Text(selected?.title ?: "DUCK ANTHEM", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
             Text(
-                "NATIVE ANDROID · ${snapshot.layoutLabel()} · ABI v1",
+                "MOBILE COMPANION · ${snapshot.layoutLabel()} · ABI v1",
                 color = Muted,
                 fontSize = 10.sp
             )

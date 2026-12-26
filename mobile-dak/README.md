@@ -76,3 +76,12 @@ A checked-in Gradle wrapper and dependency-verification/lockfiles are still requ
 - An Android ROM/firmware track is separate: target device, kernel/HAL/boot chain, verified boot, recovery, OTA and physical-device qualification are required.
 
 See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [native continuum](docs/DAK_ANTHEM_NATIVE_CONTINUUM_V1.md), [threat model](docs/DAK_ANTHEM_THREAT_MODEL_V1.md) and [release gates](docs/DAK_ANTHEM_RELEASE_GATES.md).
+
+
+## Duck Anthem — yellow mobile shell
+
+The ANTHEM PWA now opens into a Duck-branded welcome screen and provides the matching black/yellow home screen, app library, Settings and About pages. Its responsive UI uses the same design tokens as the concept: deep black surfaces, high-contrast white typography, diagonal yellow highlights and rounded mobile cards.
+
+The welcome screen is an **in-app PWA entry screen**, not an Android system lock screen. The PWA is not a mobile ROM, firmware, kernel session or privileged device manager. It deliberately shows device, network, storage and kernel values as unavailable until their real native providers are connected. The existing catalogue and Android companion adapters remain intact.
+
+Start locally from the repository root with `python -m http.server 8000`, then open `/mobile-dak/`. The service worker caches the yellow theme and Duck mark for offline shell startup.

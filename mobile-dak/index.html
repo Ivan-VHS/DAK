@@ -1,69 +1,161 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#08090A">
-  <meta name="description" content="DAK ANTHEM — a touch-first DAK shell companion preview.">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="DAK ANTHEM — мобильная оболочка Duck в чёрной и жёлтой теме.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./assets/dak-mark.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/anthem-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../mobile/anthem.tokens.css">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./shell-ux.css">
   <link rel="stylesheet" href="./blackline-theme.css">
-  <title>DAK ANTHEM</title>
-<link rel="stylesheet" href="../design-system/ivhs-concept-2027.css">
-  <style>.download-launcher{position:fixed;top:12px;right:12px;z-index:1000;padding:9px 12px;border:1px solid #6f603f;background:#171613;color:#e0b45c;text-decoration:none;font:10px ui-monospace,monospace;letter-spacing:.08em;border-radius:2px}@media(max-width:420px){.download-launcher{top:8px;right:8px;padding:7px 9px}}</style>
+  <link rel="stylesheet" href="../design-system/ivhs-concept-2027.css">
+  <link rel="stylesheet" href="./anthem-theme.css">
+  <title>Duck Anthem — мобильная оболочка</title>
 </head>
 <body>
-  <a class="download-launcher" href="./downloads.html">DOWNLOADS ↗</a>
-  <div class="device">
-    <header class="status" aria-label="Device status">
-      <span id="clock">09:41</span><span class="status-right"><span>LOCAL PREVIEW</span><span aria-label="Native power provider unavailable">POWER —</span></span>
-    </header>
-    <main id="home" class="screen" aria-label="DAK ANTHEM Command dashboard">
-      <section class="hero">
-        <div class="eyebrow"><span class="live-dot"></span> IVAN-VHS / BLACKLINE</div>
-        <div class="hero-row"><div><h1>COMMAND<span>/</span></h1><p class="muted">System control / monitoring</p></div><button class="avatar" id="profile" aria-label="Open local profile">IV</button></div>
-        <div class="system-card">
-          <div class="card-top"><span class="label">DAK ANTHEM · SESSION STATUS</span><span class="pill">LOCAL PREVIEW</span></div>
-          <div class="system-title">BLACKLINE</div><p>Touch-first mobile shell · local interface</p>
-          <div class="card-foot"><span><i class="signal"></i> UI READY</span><span>Native session unavailable</span></div>
-        </div>
-      </section>
-      <section class="section-head"><div><span class="eyebrow">SYSTEM MODULES</span><h2>Command surfaces</h2></div><button class="text-button" id="all-apps">All modules <span>↗</span></button></section>
-      <div class="app-grid" id="favorites">
-        <button class="app-tile" data-app="command"><span class="app-icon icon-control">⌘</span><span>Command</span><small>System</small></button>
-        <button class="app-tile" data-app="archive"><span class="app-icon icon-files">▤</span><span>Archive</span><small>Files</small></button>
-        <button class="app-tile" data-app="evidence"><span class="app-icon icon-proof">◎</span><span>Evidence</span><small>Analysis</small></button>
-        <button class="app-tile" data-app="terminal"><span class="app-icon icon-poi">&gt;_</span><span>Terminal</span><small>Developer</small></button>
+<div class="device" id="anthem-device">
+  <header class="status" aria-label="Строка состояния">
+    <time id="status-clock">--:--</time>
+    <span class="status-right"><span class="status-dot"></span><span>DUCK ANTHEM</span><span id="battery-state">BATTERY —</span></span>
+  </header>
+
+  <main id="lock" class="lock-screen" aria-label="Экран приветствия Duck Anthem">
+    <div class="lock-brand">
+      <span class="duck-mark" aria-hidden="true">
+        <svg viewBox="0 0 96 96"><path fill="currentColor" d="M17 59c7-4 10-11 13-21 2-8 7-14 16-15 8-1 14 3 17 10l13 5c5 2 7 5 6 8-1 3-5 5-10 5H61c-4 9-13 14-24 13-8 0-14-2-20-5zm38-29c-1-5 2-9 6-10 4-1 7 2 7 6 0 4-4 7-9 6z"/><circle cx="57" cy="38" r="3" fill="#FFD400"/><path fill="currentColor" d="M75 40l15 4-15 5z"/></svg>
+      </span>
+      <span>DUCK <b>ANTHEM</b></span>
+    </div>
+    <div class="lock-center">
+      <div class="lock-symbol" aria-hidden="true">
+        <svg viewBox="0 0 96 96"><path fill="#090909" d="M17 59c7-4 10-11 13-21 2-8 7-14 16-15 8-1 14 3 17 10l13 5c5 2 7 5 6 8-1 3-5 5-10 5H61c-4 9-13 14-24 13-8 0-14-2-20-5zm38-29c-1-5 2-9 6-10 4-1 7 2 7 6 0 4-4 7-9 6z"/><circle cx="57" cy="38" r="3" fill="#FFD400"/><path fill="#090909" d="M75 40l15 4-15 5z"/></svg>
       </div>
-      <section class="section-head feed-head"><div><span class="eyebrow">SYSTEM STATE</span><h2>Local workspace</h2></div><span class="subtle">Preview only</span></section>
-      <article class="list-card"><div class="list-symbol">◷</div><div class="list-copy"><strong>Recent activity</strong><span>No connected event provider</span></div><span class="chevron">›</span></article>
-      <article class="list-card"><div class="list-symbol amber">◇</div><div class="list-copy"><strong>System telemetry</strong><span>Native metrics unavailable</span></div><span class="chevron">›</span></article>
-    </main>
-    <main id="apps" class="screen hidden" aria-label="Application launcher">
-      <div class="page-title"><span class="eyebrow">DAK APPLICATIONS</span><h1>App library<span>.</span></h1><p class="muted">Your system modules and ten connected ecosystem projects.</p></div>
-      <label class="search"><span>⌕</span><input id="app-search" type="search" placeholder="Find an app" autocomplete="off"><kbd>⌘ K</kbd></label>
-      <div class="subtle" id="catalog-count" aria-live="polite">LOADING PROJECT CATALOGUE</div>
-      <div class="app-grid library-grid" id="library"></div>
-      <p class="footnote">Every entry identifies its real mobile scope. Reference-only projects open their canonical repositories; unavailable services stay unavailable.</p>
-    </main>
-    <main id="panel" class="screen hidden" aria-label="Application panel"><button class="back" id="back">← Workspace</button><div id="panel-content"></div></main>
-    <main id="settings" class="screen hidden" aria-label="Settings"><div class="page-title"><span class="eyebrow">PREFERENCES</span><h1>Control<span>.</span></h1><p class="muted">Tune the mobile shell.</p></div>
-      <div class="settings-card"><div><strong>Appearance</strong><span>BLACKLINE · graphite / red / olive</span></div><button id="theme-toggle" class="toggle" aria-pressed="false"><span></span></button></div>
-      <div class="settings-card"><div><strong>Reduce motion</strong><span>Respect system preference</span></div><span class="check">✓</span></div>
-      <div class="settings-card"><div><strong>About DAK ANTHEM</strong><span>Touch shell · PWA foundation</span></div><span class="chevron">›</span></div>
-      <p class="footnote">Interface preferences stay on this device. This preview is not a DAK kernel session.</p>
-    </main>
-    <nav class="bottom-nav" aria-label="Primary navigation">
-      <button class="nav-item active" data-screen="home"><span>⌂</span><small>Home</small></button>
-      <button class="nav-item" data-screen="apps"><span>▦</span><small>Apps</small></button>
-      <button class="nav-item" data-screen="settings"><span>⚙</span><small>Control</small></button>
-    </nav>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  </div>
-  <script src="./app.js" defer></script>
-  <script src="./shell-ux.js" defer></script>
+      <div class="lock-clock" id="lock-clock">--:--</div>
+      <div class="lock-date" id="lock-date">Загрузка даты…</div>
+      <div class="lock-title">DUCK <span>ANTHEM</span></div>
+      <div class="lock-subtitle">MOBILE SHELL / PREVIEW</div>
+    </div>
+    <div class="lock-foot">
+      <button class="unlock-button" id="unlock-button" type="button"><span class="arrow">↑</span> Смахните вверх для входа</button>
+      <span class="lock-hint">Локальный экран приветствия · не системная блокировка Android</span>
+    </div>
+  </main>
+
+  <main id="home" class="screen hidden" aria-label="Главный экран Duck Anthem">
+    <div class="masthead">
+      <div class="brand"><span class="duck-mark" aria-hidden="true">🦆</span><span>DUCK <em>ANTHEM</em></span></div>
+      <button class="profile" id="profile" type="button" aria-label="О системе">DA</button>
+    </div>
+    <section class="hero-card">
+      <div class="hero-eyebrow"><span class="live-dot"></span> DUCK OS / MOBILE SHELL</div>
+      <div class="hero-main">
+        <div>
+          <div class="hero-title">WELCOME TO<br><span>ANTHEM.</span></div>
+          <p class="hero-copy">Персональное мобильное пространство Duck.<br>Чёрный корпус. Жёлтый сигнал. Чёткая навигация.</p>
+        </div>
+        <div class="hero-duck" aria-hidden="true">
+          <svg viewBox="0 0 96 96"><path fill="currentColor" d="M17 59c7-4 10-11 13-21 2-8 7-14 16-15 8-1 14 3 17 10l13 5c5 2 7 5 6 8-1 3-5 5-10 5H61c-4 9-13 14-24 13-8 0-14-2-20-5zm38-29c-1-5 2-9 6-10 4-1 7 2 7 6 0 4-4 7-9 6z"/><circle cx="57" cy="38" r="3" fill="#FFD400"/><path fill="currentColor" d="M75 40l15 4-15 5z"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="widget-grid" aria-label="Виджеты">
+      <article class="widget">
+        <div class="widget-label">ПОГОДА / ПРОВАЙДЕР</div>
+        <div class="widget-value">Нет данных</div>
+        <div class="widget-note">Погодный сервис не подключён</div>
+      </article>
+      <article class="widget">
+        <div class="widget-label">СЕССИЯ DUCK</div>
+        <div class="widget-value widget-accent">UI READY</div>
+        <div class="widget-note">PWA preview · системный host не подключён</div>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <div><div class="eyebrow">DUCK APPLICATIONS</div><h2>Приложения</h2></div>
+      <button class="text-link" id="view-all" type="button">Все приложения ↗</button>
+    </div>
+    <div class="app-grid" id="home-apps" aria-label="Избранные приложения"></div>
+
+    <div class="section-head">
+      <div><div class="eyebrow">SYSTEM STATE</div><h2>Состояние системы</h2></div>
+      <span class="eyebrow-count">LOCAL PREVIEW</span>
+    </div>
+    <div class="info-list">
+      <div class="info-row"><span class="row-icon">◈</span><div class="row-copy"><strong>Нативный host</strong><small>Не подключён</small></div></div>
+      <div class="info-row"><span class="row-icon">⌁</span><div class="row-copy"><strong>Kernel session</strong><small>Недоступна из PWA</small></div></div>
+    </div>
+    <p class="notice-copy">Интерфейс показывает только подтверждённые данные. Аппаратные переключатели, файловый доступ и привилегированные действия требуют нативного провайдера.</p>
+  </main>
+
+  <main id="apps" class="screen hidden" aria-label="Библиотека приложений">
+    <div class="screen-title">
+      <div class="eyebrow">DUCK ANTHEM / APP LIBRARY</div>
+      <h1>Все <span>приложения.</span></h1>
+      <p>Каталог Mora и подключённых проектов. Доступность каждого мобильного модуля указана отдельно.</p>
+    </div>
+    <div class="toolbar">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="app-search" type="search" placeholder="Найти приложение…" autocomplete="off"></label>
+      <span class="eyebrow-count" id="catalog-count">—</span>
+    </div>
+    <div class="app-grid" id="library" aria-live="polite"></div>
+    <p class="notice-copy">Каталожная запись не означает, что приложение уже портировано на Android. Провайдеры и ограничения отображаются в карточке модуля.</p>
+  </main>
+
+  <main id="settings" class="screen hidden" aria-label="Настройки">
+    <div class="screen-title">
+      <div class="eyebrow">PERSONAL CONTROL</div>
+      <h1>Настройки<span>.</span></h1>
+      <p>Параметры мобильной оболочки и переходы к системным разделам.</p>
+    </div>
+    <div class="settings-list">
+      <button class="settings-row" type="button" data-setting="network"><span class="row-icon">⌁</span><span class="row-copy"><strong>Сеть и интернет</strong><small>Wi-Fi, мобильная сеть, VPN · нужен native host</small></span><span class="chevron">›</span></button>
+      <button class="settings-row" type="button" data-setting="devices"><span class="row-icon">▣</span><span class="row-copy"><strong>Подключённые устройства</strong><small>Bluetooth, NFC и периферия · провайдер не подключён</small></span><span class="chevron">›</span></button>
+      <div class="settings-row"><span class="row-icon">◐</span><span class="row-copy"><strong>Светлая тема</strong><small>Переключить оформление оболочки</small></span><button id="theme-toggle" class="settings-toggle" type="button" aria-label="Переключить тему" aria-pressed="false"></button></div>
+      <div class="settings-row"><span class="row-icon">◇</span><span class="row-copy"><strong>Уменьшить анимацию</strong><small>Параметр доступности интерфейса</small></span><button id="motion-toggle" class="settings-toggle" type="button" aria-label="Уменьшить анимацию" aria-pressed="false"></button></div>
+      <button class="settings-row" type="button" data-setting="apps"><span class="row-icon">▦</span><span class="row-copy"><strong>Приложения</strong><small>Каталог, мобильные статусы, ограничения</small></span><span class="chevron">›</span></button>
+      <button class="settings-row" type="button" data-setting="security"><span class="row-icon">⬡</span><span class="row-copy"><strong>Безопасность</strong><small>Обзор возможностей · сканер не подключён</small></span><span class="chevron">›</span></button>
+      <button class="settings-row" type="button" data-setting="accounts"><span class="row-icon">●</span><span class="row-copy"><strong>Аккаунты</strong><small>Локальная оболочка · синхронизация выключена</small></span><span class="chevron">›</span></button>
+      <button class="settings-row" type="button" data-setting="about"><span class="row-icon">ⓘ</span><span class="row-copy"><strong>О системе</strong><small>Версия, архитектура, устройство и обновления</small></span><span class="chevron">›</span></button>
+    </div>
+    <p class="notice-copy">Настройки PWA не заменяют системные настройки Android и не меняют радиомодули, яркость, драйверы или параметры загрузки.</p>
+  </main>
+
+  <main id="about" class="screen hidden" aria-label="О системе">
+    <button class="panel-back" type="button" data-back="settings">← Настройки</button>
+    <div class="info-banner">
+      <span class="duck-mark" aria-hidden="true">🦆</span>
+      <div><h2>Duck Anthem</h2><p>Мобильная оболочка Duck OS</p></div>
+    </div>
+    <div class="info-list">
+      <div class="info-row"><span class="row-icon">◈</span><div class="row-copy"><strong>Продукт</strong><small>DAK ANTHEM Mobile Shell</small></div></div>
+      <div class="info-row"><span class="row-icon">⌁</span><div class="row-copy"><strong>Версия PWA</strong><small>0.2.0 · Preview</small></div></div>
+      <div class="info-row"><span class="row-icon">▣</span><div class="row-copy"><strong>Платформа</strong><small>Browser runtime</small></div></div>
+      <div class="info-row"><span class="row-icon">⌘</span><div class="row-copy"><strong>Архитектура</strong><small>Не предоставляется браузером</small></div></div>
+      <div class="info-row"><span class="row-icon">▤</span><div class="row-copy"><strong>Устройство</strong><small>Модель не предоставляется PWA</small></div></div>
+      <div class="info-row"><span class="row-icon">⬡</span><div class="row-copy"><strong>Ядро Duck</strong><small>Мобильная kernel session не подключена</small></div></div>
+      <div class="info-row"><span class="row-icon">↻</span><div class="row-copy"><strong>Обновления</strong><small>Проверка обновлений через поставку PWA</small></div></div>
+    </div>
+    <p class="notice-copy">Экран приветствия и эта PWA не являются Android lock screen, Android ROM или загрузочным экраном Duck. Нативный Android companion — отдельная сборка.</p>
+  </main>
+
+  <main id="panel" class="screen hidden" aria-label="Карточка приложения">
+    <button class="panel-back" id="back-to-apps" type="button">← Приложения</button>
+    <div id="panel-content"></div>
+  </main>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Основная навигация" hidden>
+    <button class="nav-item active" type="button" data-screen="home"><span>⌂</span><small>Главная</small></button>
+    <button class="nav-item" type="button" data-screen="apps"><span>▦</span><small>Приложения</small></button>
+    <button class="nav-item" type="button" data-screen="settings"><span>⚙</span><small>Настройки</small></button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="./app.js" defer></script>
+<script src="./shell-ux.js" defer></script>
 </body>
 </html>
