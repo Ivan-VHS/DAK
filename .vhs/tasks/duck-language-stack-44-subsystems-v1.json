@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "duck-language-stack-44-subsystems-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": ["c", "c11"],
+  "rationale": "Extend the existing DAK-owned C11 layer catalogue in place. Keep Reaper as the policy/orchestration language and preserve the existing 19-entry API while adding 25 stable graphics/desktop subsystem descriptors, maturity evidence and qualification gates."
+}
