@@ -61,6 +61,7 @@ typedef dak_elf64_status (*dak_elf64_begin_fn)(
     uint64_t entry_point,
     uint64_t total_memory_bytes
 );
+/* map_segment receives page-rounded, non-overlapping virtual mappings. */
 typedef dak_elf64_status (*dak_elf64_map_fn)(
     void *context,
     uint64_t virtual_address,
