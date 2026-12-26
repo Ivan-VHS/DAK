@@ -166,6 +166,14 @@ void BlacklineShellWindow::buildUi()
         profileSelector_->addItem(QString::fromUtf8(profile->name), QString::fromUtf8(profile->id));
     }
     topbarLayout->addWidget(profileSelector_);
+    quickPanelButton_ = makeAction(QStringLiteral("QUICK PANEL"), topbar);
+    quickPanelButton_->setObjectName(QStringLiteral("quickPanelButton"));
+    quickPanelButton_->setMinimumHeight(40);
+    quickPanelButton_->setMaximumWidth(132);
+    quickPanelButton_->setAccessibleName(QStringLiteral("Mora Quick Panel"));
+    quickPanelButton_->setToolTip(QStringLiteral("Открыть быструю системную панель · Ctrl+Shift+Space"));
+    topbarLayout->addWidget(quickPanelButton_);
+    connect(quickPanelButton_, &QPushButton::clicked, this, [this] { showQuickPanel(); });
     clock_ = new QLabel(topbar);
     clock_->setObjectName(QStringLiteral("clockLabel"));
     clock_->setMinimumWidth(250);
@@ -222,6 +230,8 @@ void BlacklineShellWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
+    auto *quickPanelShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space), this);
+    connect(quickPanelShortcut, &QShortcut::activated, this, [this] { showQuickPanel(); });
     auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
     connect(palette, &QShortcut::activated, this, [this] {
         navigateTo(1);
@@ -244,6 +254,8 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && navigation_->buttons().size() == 10
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
+        && quickPanelButton_ != nullptr
+        && quickPanelButton_->objectName() == QStringLiteral("quickPanelButton")
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr;
 }
