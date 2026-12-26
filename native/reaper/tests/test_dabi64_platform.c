@@ -400,6 +400,27 @@ static void test_native_providers_and_dabi64_dispatch(void) {
     assert(system_output[1] == DAK_PLATFORM_DOMAIN_MEMORY);
     assert(system_output[2] == 17 && system_output[4] == 6);
 
+    /* The generic System ABI may receive an unaligned byte buffer. The adapter
+       must copy it to aligned local storage before reading its fixed-width fields. */
+    uint8_t unaligned_request[sizeof(request) + 1u];
+    memcpy(unaligned_request + 1u, &request, sizeof(request));
+    DakDabi64PlatformRequestV1 unaligned_source = request;
+    unaligned_source.request_id = 18u;
+    unaligned_source.sequence = 5u;
+    memcpy(unaligned_request + 1u, &unaligned_source, sizeof(unaligned_source));
+    assert(dak_system_invoke(
+        &system_host,
+        DAK_SYSTEM_PLATFORM_SNAPSHOT_READ,
+        unaligned_request + 1u,
+        sizeof(unaligned_source),
+        system_output,
+        sizeof(system_output),
+        &system_output_bytes,
+        &system_error) == DAK_SYSTEM_OK);
+    assert(system_output_bytes == sizeof(system_output));
+    assert(system_output[1] == DAK_PLATFORM_DOMAIN_MEMORY);
+    assert(system_output[2] == 18 && system_output[4] == 6);
+
     system_host.granted_capabilities = 0u;
     assert(dak_system_invoke(
         &system_host,
