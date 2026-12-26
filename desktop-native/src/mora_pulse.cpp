@@ -3,6 +3,7 @@
 #include <QStorageInfo>
 #include <QSysInfo>
 #include <QThread>
+#include <QStyle>
 #include <QStringList>
 
 #include <algorithm>
