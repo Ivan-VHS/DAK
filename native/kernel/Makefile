@@ -15,7 +15,7 @@ SOURCES := src/kernel.c src/serial.c src/initramfs.c src/memory.c \
 	src/duck_pci_resources.c src/duck_dma.c src/duck_scheduler.c \
 	src/duck_syscall.c src/duck_apic.c src/duck_xhci.c src/duck_nvme.c \
 	src/duck_vfs.c
-ASM_SOURCES := arch/x86_64/context_switch.S
+ASM_SOURCES := arch/x86_64/context_switch.S arch/x86_64/syscall_entry.S
 OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(patsubst %.S,$(BUILD_DIR)/%.o,$(ASM_SOURCES)) \
 	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
