@@ -53,7 +53,20 @@ class DuckInstallerTests(unittest.TestCase):
                 duck_installer.verify_gpt_image(image)
 
     def test_refuses_device_targets(self):
-        self.assertTrue(callable(duck_installer.write_gpt_image))
+        with self.assertRaises(duck_installer.InstallerError):
+            duck_installer.verify_gpt_image(Path("/dev/null"))
+
+    def test_partitioning_requires_explicit_apply(self):
+        with tempfile.TemporaryDirectory() as folder:
+            image = Path(folder) / "duck.img"
+            with image.open("wb") as stream:
+                stream.truncate(4 * 1024**3)
+            result = duck_installer.main([
+                "partition-image", "--image", str(image), "--confirm-image-write"
+            ])
+            self.assertEqual(result, 2)
+            with self.assertRaises(duck_installer.InstallerError):
+                duck_installer.verify_gpt_image(image)
 
     def test_stages_uefi_fallback_files(self):
         with tempfile.TemporaryDirectory() as folder:
