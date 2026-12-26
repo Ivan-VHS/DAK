@@ -49,7 +49,7 @@ private:
 
     mutable QMutex mutex_;
     QVector<Event> events_;
-    bool enabled_ = true;
+    bool enabled_ = false;
 };
 
 #endif
