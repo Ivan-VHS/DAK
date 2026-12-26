@@ -1,0 +1,344 @@
+#include "vhs_polyglot_v2.h"
+
+#include <string.h>
+
+#define VHS_POLYGLOT_V2_REGISTRY_MAGIC UINT32_C(0x56505232)
+
+static int bytes_are_token(const char *data, uint32_t bytes, uint32_t max_bytes,
+                           int allow_plus)
+{
+    uint32_t i;
+
+    if (data == NULL || bytes == 0u || bytes > max_bytes) return 0;
+    for (i = 0u; i < bytes; ++i) {
+        const unsigned char ch = (unsigned char)data[i];
+        const int alpha = (ch >= (unsigned char)'a' && ch <= (unsigned char)'z') ||
+                          (ch >= (unsigned char)'A' && ch <= (unsigned char)'Z');
+        const int digit = ch >= (unsigned char)'0' && ch <= (unsigned char)'9';
+        const int punctuation = ch == (unsigned char)'.' ||
+                                ch == (unsigned char)'_' ||
+                                ch == (unsigned char)'-' ||
+                                (allow_plus && ch == (unsigned char)'+');
+        if (!(alpha || digit || punctuation)) return 0;
+    }
+    return 1;
+}
+
+static int text_is_valid(vhs_polyglot_text_v2 text, uint32_t max_bytes,
+                         int allow_plus)
+{
+    if (text.reserved != 0u) return 0;
+    return bytes_are_token(text.data, text.bytes, max_bytes, allow_plus);
+}
+
+static int language_is_supported(vhs_polyglot_text_v2 language)
+{
+    static const char *const supported[] = {
+        "c11", "cpp17", "rust", "reaper", "pytyliki", "x86_64-asm"
+    };
+    size_t i;
+
+    for (i = 0u; i < sizeof supported / sizeof supported[0]; ++i) {
+        const size_t length = strlen(supported[i]);
+        if (language.bytes == (uint32_t)length &&
+            memcmp(language.data, supported[i], length) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static vhs_polyglot_v2_status validate_policy(
+    const vhs_polyglot_host_policy_v2 *policy)
+{
+    if (policy == NULL) return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+    if (policy->struct_size < (uint32_t)sizeof(*policy))
+        return VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL;
+    if (policy->abi_major != VHS_POLYGLOT_V2_ABI_MAJOR ||
+        policy->abi_minor > VHS_POLYGLOT_V2_ABI_MINOR)
+        return VHS_POLYGLOT_V2_E_ABI_MISMATCH;
+    if (policy->flags != 0u) return VHS_POLYGLOT_V2_E_UNKNOWN_FLAGS;
+    if (policy->reserved[0] != 0u || policy->reserved[1] != 0u)
+        return VHS_POLYGLOT_V2_E_RESERVED_NONZERO;
+    if ((policy->granted_capabilities & ~VHS_POLYGLOT_V2_KNOWN_CAPABILITIES) != 0u ||
+        (policy->allowed_effects & ~VHS_POLYGLOT_V2_KNOWN_EFFECTS) != 0u)
+        return VHS_POLYGLOT_V2_E_INVALID_DESCRIPTOR;
+    if (policy->max_memory_bytes == 0u ||
+        policy->max_execution_budget_us == 0u)
+        return VHS_POLYGLOT_V2_E_INVALID_DESCRIPTOR;
+    return VHS_POLYGLOT_V2_OK;
+}
+
+static vhs_polyglot_v2_status validate_module(
+    const vhs_polyglot_module_v2 *module,
+    const vhs_polyglot_host_policy_v2 *policy)
+{
+    vhs_polyglot_v2_status status;
+
+    if (module == NULL) return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+    if (module->struct_size < (uint32_t)sizeof(*module))
+        return VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL;
+    if (module->abi_major != VHS_POLYGLOT_V2_ABI_MAJOR ||
+        module->abi_minor > VHS_POLYGLOT_V2_ABI_MINOR ||
+        module->abi_minor > policy->abi_minor)
+        return VHS_POLYGLOT_V2_E_ABI_MISMATCH;
+    if ((module->flags & ~VHS_POLYGLOT_V2_KNOWN_FLAGS) != 0u ||
+        (module->flags & VHS_POLYGLOT_V2_FLAG_USER_MODE_ONLY) == 0u)
+        return VHS_POLYGLOT_V2_E_UNKNOWN_FLAGS;
+    if (module->reserved[0] != 0u || module->reserved[1] != 0u)
+        return VHS_POLYGLOT_V2_E_RESERVED_NONZERO;
+
+    if (!text_is_valid(module->module_id, VHS_POLYGLOT_V2_MAX_MODULE_ID, 0) ||
+        !text_is_valid(module->module_version, VHS_POLYGLOT_V2_MAX_VERSION, 1) ||
+        !text_is_valid(module->language_id, VHS_POLYGLOT_V2_MAX_LANGUAGE_ID, 0) ||
+        !text_is_valid(module->language_version, VHS_POLYGLOT_V2_MAX_VERSION, 1))
+        return VHS_POLYGLOT_V2_E_INVALID_TEXT;
+
+    if (!language_is_supported(module->language_id))
+        return VHS_POLYGLOT_V2_E_UNSUPPORTED_LANGUAGE;
+
+    if ((module->required_capabilities & ~VHS_POLYGLOT_V2_KNOWN_CAPABILITIES) != 0u ||
+        (module->declared_effects & ~VHS_POLYGLOT_V2_KNOWN_EFFECTS) != 0u)
+        return VHS_POLYGLOT_V2_E_INVALID_DESCRIPTOR;
+
+    if ((module->required_capabilities & ~policy->granted_capabilities) != 0u)
+        return VHS_POLYGLOT_V2_E_CAPABILITY_DENIED;
+    if ((module->declared_effects & ~policy->allowed_effects) != 0u)
+        return VHS_POLYGLOT_V2_E_EFFECT_DENIED;
+
+    if (module->memory_limit_bytes == 0u ||
+        module->memory_limit_bytes > policy->max_memory_bytes)
+        return VHS_POLYGLOT_V2_E_MEMORY_LIMIT;
+    if (module->execution_budget_us == 0u ||
+        module->execution_budget_us > policy->max_execution_budget_us)
+        return VHS_POLYGLOT_V2_E_EXECUTION_LIMIT;
+
+    status = VHS_POLYGLOT_V2_OK;
+    return status;
+}
+
+uint32_t vhs_polyglot_v2_abi_major(void)
+{
+    return VHS_POLYGLOT_V2_ABI_MAJOR;
+}
+
+uint32_t vhs_polyglot_v2_abi_minor(void)
+{
+    return VHS_POLYGLOT_V2_ABI_MINOR;
+}
+
+vhs_polyglot_v2_status vhs_polyglot_v2_validate_and_negotiate(
+    const vhs_polyglot_module_v2 *module,
+    const vhs_polyglot_host_policy_v2 *policy,
+    vhs_polyglot_negotiated_v2 *negotiated)
+{
+    vhs_polyglot_v2_status status;
+
+    if (negotiated == NULL) return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+    if (negotiated->struct_size < (uint32_t)sizeof(*negotiated))
+        return VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL;
+
+    memset((void *)negotiated, 0, sizeof(*negotiated));
+    negotiated->struct_size = (uint32_t)sizeof(*negotiated);
+    negotiated->abi_major = VHS_POLYGLOT_V2_ABI_MAJOR;
+    negotiated->abi_minor = VHS_POLYGLOT_V2_ABI_MINOR;
+
+    status = validate_policy(policy);
+    if (status == VHS_POLYGLOT_V2_OK)
+        status = validate_module(module, policy);
+
+    negotiated->status = status;
+    if (status != VHS_POLYGLOT_V2_OK) return status;
+
+    negotiated->abi_minor = module->abi_minor;
+    negotiated->admitted_capabilities = module->required_capabilities;
+    negotiated->admitted_effects = module->declared_effects;
+    negotiated->memory_limit_bytes = module->memory_limit_bytes;
+    negotiated->execution_budget_us = module->execution_budget_us;
+    return VHS_POLYGLOT_V2_OK;
+}
+
+const char *vhs_polyglot_v2_status_name(vhs_polyglot_v2_status status)
+{
+    switch (status) {
+    case VHS_POLYGLOT_V2_OK: return "ok";
+    case VHS_POLYGLOT_V2_E_NULL_ARGUMENT: return "null_argument";
+    case VHS_POLYGLOT_V2_E_ABI_MISMATCH: return "abi_mismatch";
+    case VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL: return "struct_too_small";
+    case VHS_POLYGLOT_V2_E_INVALID_DESCRIPTOR: return "invalid_descriptor";
+    case VHS_POLYGLOT_V2_E_INVALID_TEXT: return "invalid_text";
+    case VHS_POLYGLOT_V2_E_UNSUPPORTED_LANGUAGE: return "unsupported_language";
+    case VHS_POLYGLOT_V2_E_UNKNOWN_FLAGS: return "unknown_flags";
+    case VHS_POLYGLOT_V2_E_RESERVED_NONZERO: return "reserved_nonzero";
+    case VHS_POLYGLOT_V2_E_CAPABILITY_DENIED: return "capability_denied";
+    case VHS_POLYGLOT_V2_E_EFFECT_DENIED: return "effect_denied";
+    case VHS_POLYGLOT_V2_E_MEMORY_LIMIT: return "memory_limit";
+    case VHS_POLYGLOT_V2_E_EXECUTION_LIMIT: return "execution_limit";
+    case VHS_POLYGLOT_V2_E_DUPLICATE_MODULE: return "duplicate_module";
+    case VHS_POLYGLOT_V2_E_REGISTRY_FULL: return "registry_full";
+    case VHS_POLYGLOT_V2_E_NOT_FOUND: return "not_found";
+    case VHS_POLYGLOT_V2_E_NOT_INITIALIZED: return "not_initialized";
+    default: return "unknown_status";
+    }
+}
+
+static int registry_is_ready(const vhs_polyglot_registry_v2 *registry)
+{
+    return registry != NULL &&
+           registry->struct_size >= (uint32_t)sizeof(*registry) &&
+           registry->initialized == VHS_POLYGLOT_V2_REGISTRY_MAGIC &&
+           registry->abi_major == VHS_POLYGLOT_V2_ABI_MAJOR &&
+           registry->records != NULL &&
+           registry->capacity > 0u &&
+           registry->capacity <= VHS_POLYGLOT_V2_MAX_REGISTRY_ENTRIES;
+}
+
+static int record_matches(const vhs_polyglot_record_v2 *record,
+                          const char *module_id, uint32_t module_id_bytes)
+{
+    const size_t stored = strlen(record->module_id);
+    return stored == (size_t)module_id_bytes &&
+           memcmp(record->module_id, module_id, stored) == 0;
+}
+
+vhs_polyglot_v2_status vhs_polyglot_v2_registry_init(
+    vhs_polyglot_registry_v2 *registry,
+    vhs_polyglot_record_v2 *storage,
+    uint32_t capacity,
+    const vhs_polyglot_host_policy_v2 *policy)
+{
+    vhs_polyglot_v2_status status;
+
+    if (registry == NULL || storage == NULL)
+        return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+    if (registry->struct_size < (uint32_t)sizeof(*registry))
+        return VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL;
+    if (capacity == 0u || capacity > VHS_POLYGLOT_V2_MAX_REGISTRY_ENTRIES)
+        return VHS_POLYGLOT_V2_E_INVALID_DESCRIPTOR;
+
+    status = validate_policy(policy);
+    if (status != VHS_POLYGLOT_V2_OK) return status;
+
+    memset(storage, 0, sizeof(*storage) * (size_t)capacity);
+    memset(registry, 0, sizeof(*registry));
+    registry->struct_size = (uint32_t)sizeof(*registry);
+    registry->abi_major = VHS_POLYGLOT_V2_ABI_MAJOR;
+    registry->capacity = capacity;
+    registry->records = storage;
+    registry->policy = *policy;
+    registry->initialized = VHS_POLYGLOT_V2_REGISTRY_MAGIC;
+    return VHS_POLYGLOT_V2_OK;
+}
+
+vhs_polyglot_v2_status vhs_polyglot_v2_registry_register(
+    vhs_polyglot_registry_v2 *registry,
+    const vhs_polyglot_module_v2 *module)
+{
+    vhs_polyglot_negotiated_v2 negotiated;
+    vhs_polyglot_v2_status status;
+    uint32_t i;
+    uint32_t free_index = UINT32_MAX;
+    vhs_polyglot_record_v2 *record;
+
+    if (!registry_is_ready(registry)) return VHS_POLYGLOT_V2_E_NOT_INITIALIZED;
+
+    memset(&negotiated, 0, sizeof negotiated);
+    negotiated.struct_size = (uint32_t)sizeof negotiated;
+    status = vhs_polyglot_v2_validate_and_negotiate(
+        module, &registry->policy, &negotiated);
+    if (status != VHS_POLYGLOT_V2_OK) return status;
+
+    for (i = 0u; i < registry->capacity; ++i) {
+        if (registry->records[i].struct_size == 0u) {
+            if (free_index == UINT32_MAX) free_index = i;
+        } else if (record_matches(&registry->records[i],
+                                  module->module_id.data,
+                                  module->module_id.bytes)) {
+            return VHS_POLYGLOT_V2_E_DUPLICATE_MODULE;
+        }
+    }
+    if (free_index == UINT32_MAX) return VHS_POLYGLOT_V2_E_REGISTRY_FULL;
+
+    record = &registry->records[free_index];
+    memset(record, 0, sizeof(*record));
+    record->struct_size = (uint32_t)sizeof(*record);
+    record->abi_major = VHS_POLYGLOT_V2_ABI_MAJOR;
+    record->abi_minor = negotiated.abi_minor;
+    record->flags = module->flags;
+    record->admitted_capabilities = negotiated.admitted_capabilities;
+    record->admitted_effects = negotiated.admitted_effects;
+    record->memory_limit_bytes = negotiated.memory_limit_bytes;
+    record->execution_budget_us = negotiated.execution_budget_us;
+
+    memcpy(record->module_id, module->module_id.data, module->module_id.bytes);
+    memcpy(record->module_version, module->module_version.data, module->module_version.bytes);
+    memcpy(record->language_id, module->language_id.data, module->language_id.bytes);
+    memcpy(record->language_version, module->language_version.data, module->language_version.bytes);
+    ++registry->count;
+    return VHS_POLYGLOT_V2_OK;
+}
+
+vhs_polyglot_v2_status vhs_polyglot_v2_registry_find(
+    const vhs_polyglot_registry_v2 *registry,
+    const char *module_id,
+    uint32_t module_id_bytes,
+    vhs_polyglot_record_v2 *record)
+{
+    uint32_t i;
+
+    if (!registry_is_ready(registry)) return VHS_POLYGLOT_V2_E_NOT_INITIALIZED;
+    if (module_id == NULL || record == NULL)
+        return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+    if (record->struct_size < (uint32_t)sizeof(*record))
+        return VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL;
+    if (!bytes_are_token(module_id, module_id_bytes,
+                         VHS_POLYGLOT_V2_MAX_MODULE_ID, 0))
+        return VHS_POLYGLOT_V2_E_INVALID_TEXT;
+
+    for (i = 0u; i < registry->capacity; ++i) {
+        if (registry->records[i].struct_size != 0u &&
+            record_matches(&registry->records[i], module_id, module_id_bytes)) {
+            *record = registry->records[i];
+            return VHS_POLYGLOT_V2_OK;
+        }
+    }
+    return VHS_POLYGLOT_V2_E_NOT_FOUND;
+}
+
+vhs_polyglot_v2_status vhs_polyglot_v2_registry_unregister(
+    vhs_polyglot_registry_v2 *registry,
+    const char *module_id,
+    uint32_t module_id_bytes)
+{
+    uint32_t i;
+
+    if (!registry_is_ready(registry)) return VHS_POLYGLOT_V2_E_NOT_INITIALIZED;
+    if (module_id == NULL) return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+    if (!bytes_are_token(module_id, module_id_bytes,
+                         VHS_POLYGLOT_V2_MAX_MODULE_ID, 0))
+        return VHS_POLYGLOT_V2_E_INVALID_TEXT;
+
+    for (i = 0u; i < registry->capacity; ++i) {
+        if (registry->records[i].struct_size != 0u &&
+            record_matches(&registry->records[i], module_id, module_id_bytes)) {
+            memset(&registry->records[i], 0, sizeof(registry->records[i]));
+            --registry->count;
+            return VHS_POLYGLOT_V2_OK;
+        }
+    }
+    return VHS_POLYGLOT_V2_E_NOT_FOUND;
+}
+
+uint32_t vhs_polyglot_v2_registry_count(
+    const vhs_polyglot_registry_v2 *registry)
+{
+    return registry_is_ready(registry) ? registry->count : 0u;
+}
+
+void vhs_polyglot_v2_registry_clear(vhs_polyglot_registry_v2 *registry)
+{
+    if (!registry_is_ready(registry)) return;
+    memset(registry->records, 0,
+           sizeof(*registry->records) * (size_t)registry->capacity);
+    registry->count = 0u;
+}
