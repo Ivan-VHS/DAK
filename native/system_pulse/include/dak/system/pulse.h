@@ -22,7 +22,9 @@ typedef enum dak_system_pulse_status {
     DAK_SYSTEM_PULSE_INVALID_SERVICE = -4,
     DAK_SYSTEM_PULSE_DUPLICATE_SERVICE = -5,
     DAK_SYSTEM_PULSE_INVALID_LAYER = -6,
-    DAK_SYSTEM_PULSE_DUPLICATE_LAYER = -7
+    DAK_SYSTEM_PULSE_DUPLICATE_LAYER = -7,
+    DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL = -8,
+    DAK_SYSTEM_PULSE_INVALID_SNAPSHOT = -9
 } dak_system_pulse_status;
 
 typedef enum dak_system_pulse_health {
@@ -57,6 +59,8 @@ enum {
     DAK_SYSTEM_PULSE_FLAG_HARDWARE_NOT_QUALIFIED = UINT32_C(1) << 6,
     DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA = UINT32_C(1) << 7
 };
+
+#define DAK_SYSTEM_PULSE_FLAGS_KNOWN_MASK UINT32_C(0xff)
 
 typedef struct dak_system_pulse_service_v1 {
     uint32_t struct_size;
@@ -125,6 +129,20 @@ typedef struct dak_system_pulse_snapshot_v1 {
 dak_system_pulse_status dak_system_pulse_build(
     const dak_system_pulse_input_v1 *input,
     dak_system_pulse_snapshot_v1 *snapshot
+);
+
+/*
+ * Serialize a validated snapshot as deterministic JSON.
+ *
+ * Pass buffer == NULL and capacity == 0 to query the required byte count,
+ * including the trailing NUL. A short buffer returns OUTPUT_TOO_SMALL and is
+ * left untouched. No allocation, I/O or mutable global state is used.
+ */
+dak_system_pulse_status dak_system_pulse_write_json(
+    const dak_system_pulse_snapshot_v1 *snapshot,
+    char *buffer,
+    size_t buffer_capacity,
+    size_t *required_capacity
 );
 
 const char *dak_system_pulse_health_name(uint32_t health);
