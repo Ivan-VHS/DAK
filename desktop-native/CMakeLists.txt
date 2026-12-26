@@ -127,6 +127,18 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-notification-center STATIC
+    src/notification_center.cpp
+    src/notification_center.hpp
+)
+target_link_libraries(dak-notification-center PUBLIC Qt6::Core)
+target_include_directories(dak-notification-center PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-notification-center PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-notification-center PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/desktop_window.cpp
@@ -143,7 +155,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-notification-center Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -171,6 +183,10 @@ if(BUILD_TESTING)
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
+
+    add_executable(dak-notification-center-tests tests/test_notification_center.cpp)
+    target_link_libraries(dak-notification-center-tests PRIVATE dak-notification-center Qt6::Core)
+    add_test(NAME native-notification-center-model COMMAND dak-notification-center-tests)
 
     add_executable(dak-native-hardware-tests tests/test_native_hardware.cpp)
     target_link_libraries(dak-native-hardware-tests PRIVATE dak-desktop-core)
