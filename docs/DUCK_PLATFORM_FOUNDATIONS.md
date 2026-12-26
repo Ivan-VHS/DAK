@@ -38,8 +38,9 @@ The first native path is now implemented for three read-only provider domains:
 1. The syscall adapter constructs a per-call `DakPlatformAuthorityV1` from current-task identity and process-owned capability bindings. No identity or handle is accepted from the user argument array.
 2. `dak_dabi64_platform_module_v1()` accepts exactly three I64 arguments: numeric domain code, request ID and capability sequence.
 3. `dak_platform_authorize_read()` reserves `DAK_CAP_READ | DAK_CAP_OBSERVE` against `DAK_RESOURCE_PLATFORM_INFO`, including the domain object, range, byte quota, operation quota, expiry and sequence.
-4. The native provider copies a fixed-width, pointer-free snapshot. On provider failure the capability reservation is aborted; on success it is committed before the DABI64 value is returned.
-5. The module returns a 12-element `ARRAY_I64`: ABI version, domain, request ID, provider generation, metric count and seven metric slots. The Reaper contract in `duck_platform_dabi64.rpr` validates the exact response shape and domain-specific invariants.
+4. The registered System ABI operation `DAK_SYSTEM_PLATFORM_SNAPSHOT_READ` (`0x9001`) is gated by `DAK_SYSTEM_CAP_PLATFORM_READ`. The DABI64 process-frame validator recognizes the operation ID; `dak_dabi64_platform_system_dispatch()` routes it to the versioned module.
+5. The native provider copies a fixed-width, pointer-free snapshot. On provider failure the kernel capability reservation is aborted; on success it is committed before the DABI64 value is returned. This is a second, domain-specific capability check, independent of the outer System ABI permission.
+6. The module returns a 12-element `ARRAY_I64`: ABI version, domain, request ID, provider generation, metric count and seven metric slots. The Reaper contract in `duck_platform_dabi64.rpr` validates the exact response shape and domain-specific invariants.
 
 The current C11 providers read the boot-owned initramfs validation record, the existing physical frame allocator and the existing firewall policy table. The network snapshot is evidence of a validated policy table, not proof of a NIC driver or live packet path. Provider mutations must be serialized by the owning service; the provider contract accepts paired lock/unlock callbacks for that purpose.
 
