@@ -10,6 +10,7 @@ import {
 
 const registry = JSON.parse(await readFile(new URL("../i18n/languages.v1.json", import.meta.url), "utf8"));
 const catalogSet = JSON.parse(await readFile(new URL("../i18n/catalogs.v1.json", import.meta.url), "utf8"));
+const moraCatalogSet = JSON.parse(await readFile(new URL("../i18n/mora.v1.json", import.meta.url), "utf8"));
 const nativeCatalog = JSON.parse(await readFile(new URL("../i18n/native-mora.v1.json", import.meta.url), "utf8"));
 const moraSource = await readFile(new URL("../mora/native/main.cpp", import.meta.url), "utf8");
 const nativeLocaleHeader = await readFile(new URL("../include/dak/i18n/locale.h", import.meta.url), "utf8");
@@ -88,4 +89,15 @@ test("native Mora exposes the shared 350-locale service and Qt selector", () => 
 
 test("locale fallback drops a Unicode extension as a unit", () => {
   assert.deepEqual(localeFallbackChain("en-US-u-ca-gregory"), ["en-US-u-ca-gregory", "en-US", "en"]);
+});
+
+test("web Mora catalog keys are complete for the five bundled locale packs", () => {
+  assert.equal(moraCatalogSet.schema, "duck.mora-catalog/v1");
+  const keys = Object.keys(moraCatalogSet.locales.en.messages).sort();
+  assert.equal(keys.length, 23);
+  for (const [tag, bundle] of Object.entries(moraCatalogSet.locales)) {
+    assert.equal(registry.languages.includes(tag), true);
+    assert.deepEqual(Object.keys(bundle.messages).sort(), keys);
+    assert.equal(bundle.status, tag === "en" ? "source" : "complete");
+  }
 });
