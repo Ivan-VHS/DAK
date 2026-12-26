@@ -73,7 +73,7 @@ static uint64_t reschedule_locked(duck_scheduler *scheduler, uint32_t cpu_id)
         scheduler->current_task[cpu_id] = 0u;
         return 0u;
     }
-    next->state = DUCK_SCHED_RUNNING;
+    next->state = (uint8_t)DUCK_SCHED_RUNNING;
     if (next->quantum_left == 0u)
         next->quantum_left = (uint32_t)scheduler->quantum_ticks;
     scheduler->current_task[cpu_id] = next->id;
@@ -142,7 +142,7 @@ duck_sched_status duck_sched_add(
     task->affinity_mask = affinity_mask;
     task->context_stack = context_stack;
     task->quantum_left = (uint32_t)scheduler->quantum_ticks;
-    task->state = DUCK_SCHED_READY;
+    task->state = (uint8_t)DUCK_SCHED_READY;
     {
         uint32_t cpu;
         for (cpu = 0u; cpu < scheduler->cpu_count; ++cpu) {
@@ -241,7 +241,7 @@ duck_sched_status duck_sched_tick(
         current->runtime_ticks = UINT64_MAX - current->runtime_ticks < elapsed_ticks
             ? UINT64_MAX : current->runtime_ticks + elapsed_ticks;
         if (elapsed_ticks >= current->quantum_left) {
-            current->state = DUCK_SCHED_READY;
+            current->state = (uint8_t)DUCK_SCHED_READY;
             current->quantum_left = (uint32_t)scheduler->quantum_ticks;
             scheduler->current_task[cpu_id] = 0u;
         } else {
