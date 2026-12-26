@@ -16,7 +16,7 @@ jobs:
     uses: Ivan-VHS/Reaper/.github/workflows/polyglot-fabric-reusable.yml@9a88abe5d87ebef4243bf6a9961b0697ecfa3d8a
     with:
       manifest_path: polyglot.fabric.json
-      engine_ref: 9a88abe5d87ebef4243bf6a9961b0697ecfa3d8a
+      engine_ref: 884d11e8b1010c0e1470146204fb4e7a2ba42b77
       build_target: default
       workers: 8
       system_packages: "build-essential cmake ninja-build"
