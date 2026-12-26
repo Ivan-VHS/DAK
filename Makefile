@@ -39,6 +39,7 @@ test-python:
 	dak-digital-necropolis --help
 	$(PYTHON) -m unittest discover -s tests -v
 	$(PYTHON) tools/validate_app_catalog.py
+	$(PYTHON) tools/validate_duck_subsystem_matrix.py
 	$(PYTHON) tools/validate_system_apps.py
 	$(PYTHON) tools/validate_engineering_evolution.py
 

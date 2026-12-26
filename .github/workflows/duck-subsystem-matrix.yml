@@ -1,0 +1,66 @@
+name: Duck subsystem registry
+
+on:
+  pull_request:
+    paths:
+      - "catalogs/duck-subsystem-matrix.v1.json"
+      - "schemas/duck-subsystem-matrix.v1.schema.json"
+      - "tools/generate_duck_subsystem_catalog.py"
+      - "tools/validate_duck_subsystem_matrix.py"
+      - "native/platform/**"
+      - "tests/test_duck_subsystem_matrix.py"
+      - "tests/test_ui_automation.py"
+      - "tests/lua/**"
+      - "python/dak/ui_automation.py"
+      - "lua/duck/**"
+      - "docs/DUCK_SUBSYSTEM_MATRIX_V1.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-subsystem-matrix.yml"
+  push:
+    branches: [main]
+    paths:
+      - "catalogs/duck-subsystem-matrix.v1.json"
+      - "schemas/duck-subsystem-matrix.v1.schema.json"
+      - "tools/generate_duck_subsystem_catalog.py"
+      - "tools/validate_duck_subsystem_matrix.py"
+      - "native/platform/**"
+      - "tests/test_duck_subsystem_matrix.py"
+      - "docs/DUCK_SUBSYSTEM_MATRIX_V1.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-subsystem-matrix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-subsystem-matrix-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate the canonical 44-subsystem matrix and source evidence
+        run: python tools/validate_duck_subsystem_matrix.py
+      - name: Test dependency graph and C registry generation
+        run: python -m unittest discover -s tests -p "test_duck_subsystem_matrix.py" -v
+      - name: Test bounded UI automation
+        run: PYTHONPATH=python python -m unittest discover -s tests -p "test_ui_automation.py" -v
+      - name: Install the Lua 5.4 test runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4
+      - name: Test the Lua GUI sandbox
+        run: lua5.4 tests/lua/test_gui_scripting.lua
+      - name: Configure the integrated DAK build graph
+        run: cmake -S . -B build/subsystem-matrix -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
+      - name: Build the C11 registry and its tests
+        run: cmake --build build/subsystem-matrix --target dak_subsystem_registry_tests dak_nvme_queue_tests dak_font_engine_tests dak_system_monitor_tests dak_soft3d_tests --parallel 2
+      - name: Run the C11 registry contract suite
+        run: ctest --test-dir build/subsystem-matrix --output-on-failure -R "dak-(subsystem-registry|nvme_queue|font_engine|system_monitor|soft3d)-contracts"
