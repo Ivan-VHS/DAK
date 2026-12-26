@@ -1,4 +1,5 @@
 name: DAK Semantic Runtime
+# Semantic Domains v2 — 487 symbols / 35 active operation IDs.
 
 on:
   pull_request:
