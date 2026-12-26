@@ -1,0 +1,53 @@
+name: Import SHA-256 peer source snapshots
+
+on:
+  push:
+    branches:
+      - integrate/full-ecosystem-2026-12-26
+    paths:
+      - .architecture/sha256-peer-source-pins.v1.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: duck-peer-import-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact Duck integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Set up safe archive extraction
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Import all tracked peer files at pinned commits
+        run: python tools/import_sha256_peer_sources.py
+
+      - name: Validate source pins, paths and import receipts
+        run: python tools/validate_duck_ecosystem.py --require-snapshots
+
+      - name: Commit imported snapshots
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git add -f ecosystem-snapshots/SAM ecosystem-snapshots/Potreby ecosystem-snapshots/DIND
+          git add -f .architecture/source-import-receipts
+          if git diff --cached --quiet; then
+            echo "All imported snapshots are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import pinned SHA-256 peer source snapshots"
+          git push origin "HEAD:${TARGET_BRANCH}"
