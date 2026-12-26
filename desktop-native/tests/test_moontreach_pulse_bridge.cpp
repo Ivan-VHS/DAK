@@ -1,6 +1,8 @@
 #include "moontreach_pulse_bridge.hpp"
 
 #include <QApplication>
+#include <QDateTime>
+#include <QFrame>
 #include <QLabel>
 #include <QWidget>
 
@@ -8,7 +10,7 @@ namespace {
 
 int findState(const MoonTreachPulseSnapshot &snapshot, const QString &id)
 {
-    for (int index = 0; index < snapshot.components.size(); ++index) {
+    for (qsizetype index = 0; index < snapshot.components.size(); ++index) {
         if (snapshot.components.at(index).id == id) {
             if (snapshot.components.at(index).state == QStringLiteral("healthy")) return 1;
             if (snapshot.components.at(index).state == QStringLiteral("degraded")) return 2;
@@ -65,8 +67,13 @@ int main(int argc, char **argv)
         delete panel;
         return 14;
     }
-    if (panel->property("moontreachEvidenceCount").toInt() < 0 ||
-        panel->findChild<QLabel *>(QStringLiteral("moontreachPulseSummary")) == nullptr) {
+    bool evidenceCountOk = false;
+    const int evidenceCount = panel->property("moontreachEvidenceCount").toInt(&evidenceCountOk);
+    const auto nodes = panel->findChildren<QFrame *>(QStringLiteral("moontreachPulseNode"));
+    if (!evidenceCountOk || evidenceCount > 1 || nodes.size() != 13 ||
+        panel->findChild<QLabel *>(QStringLiteral("moontreachPulseSummary")) == nullptr ||
+        panel->findChild<QLabel *>(QStringLiteral("moontreachPulseRisk")) == nullptr ||
+        panel->findChild<QLabel *>(QStringLiteral("moontreachPulseImprovement")) == nullptr) {
         delete panel;
         return 15;
     }
