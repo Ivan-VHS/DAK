@@ -42,7 +42,7 @@ assert(not ipv6["extension_chain_valid"]([hop_by_hop], 4, 6),
 
 make zero_address := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 make tcp_bytes := [0, 80, 1, 187, 0, 0, 0, 0, 0, 0, 0, 0,
-                   80, 0, 255, 255, 173, 219, 0, 0]
+                   80, 0, 255, 255, 173, 218, 0, 0]
 assert(ipv6["tcp_checksum_valid"](zero_address, zero_address, tcp_bytes),
     "IPv6 TCP pseudo-header checksum is verified")
 assert(not ipv6["tcp_checksum_valid"](zero_address, zero_address,
