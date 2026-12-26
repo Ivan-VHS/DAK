@@ -43,6 +43,7 @@ const appDefinitions = {
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
   "system-tools": { name: "Duck System Tools", subtitle: "3 системные программы · зрелость", color: DAK_ACCENT, glyph: "⌘" },
+  "rcc-center": { name: "Центр автодостройки", subtitle: "Анализ поведения и недостающих функций", color: DAK_ACCENT, glyph: "✧" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
@@ -657,6 +658,99 @@ async function initializeSystemToolsPanel(appWindow){
  }catch(error){notice.textContent=error instanceof Error?error.message:"Не удалось прочитать каталог.";notice.classList.add("system-tools-warning");if(count)count.textContent="Сведения о зрелости недоступны.";}
 }
 
+const RCC_BROWSER_USAGE_KEY = "DAK.mora.rcc.usage.v1";
+const RCC_BROWSER_ALLOWED_EVENTS = new Set(["window.open", "surface.partial", "action.failed"]);
+
+function recordRccBrowserUsage(surfaceId, eventId) {
+  if (typeof surfaceId !== "string" || !/^[a-z0-9._-]{1,96}$/i.test(surfaceId)) return;
+  if (!RCC_BROWSER_ALLOWED_EVENTS.has(eventId) || surfaceId === "rcc-center") return;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RCC_BROWSER_USAGE_KEY) || "[]");
+    const events = Array.isArray(parsed) ? parsed.filter((item) =>
+      item && Number.isFinite(item.time) && typeof item.surface === "string" &&
+      typeof item.event === "string" && RCC_BROWSER_ALLOWED_EVENTS.has(item.event)
+    ) : [];
+    const now = Date.now();
+    const retained = events.filter((item) => item.time >= now - 30 * 24 * 60 * 60 * 1000);
+    retained.push({ time: now, surface: surfaceId, event: eventId });
+    localStorage.setItem(RCC_BROWSER_USAGE_KEY, JSON.stringify(retained.slice(-256)));
+  } catch {
+    // Storage can be unavailable in private browsing; Mora continues without telemetry.
+  }
+}
+
+function readRccBrowserUsage() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RCC_BROWSER_USAGE_KEY) || "[]");
+    const events = Array.isArray(parsed) ? parsed : [];
+    const grouped = new Map();
+    for (const event of events) {
+      if (!event || !Number.isFinite(event.time) || typeof event.surface !== "string" ||
+          !RCC_BROWSER_ALLOWED_EVENTS.has(event.event)) continue;
+      const row = grouped.get(event.surface) || { surface: event.surface, opens: 0, partial: 0, failed: 0, lastSeen: 0 };
+      if (event.event === "window.open") row.opens += 1;
+      else if (event.event === "surface.partial") row.partial += 1;
+      else if (event.event === "action.failed") row.failed += 1;
+      row.lastSeen = Math.max(row.lastSeen, event.time);
+      grouped.set(event.surface, row);
+    }
+    return [...grouped.values()].sort((left, right) =>
+      (right.opens * 5 + right.partial * 12 + right.failed * 16) -
+      (left.opens * 5 + left.partial * 12 + left.failed * 16)
+    );
+  } catch {
+    return [];
+  }
+}
+
+function renderRccBrowserCenter(owner) {
+  const summary = owner.querySelector("[data-rcc-browser-summary]");
+  const list = owner.querySelector("[data-rcc-browser-list]");
+  if (!summary || !list) return;
+  const rows = readRccBrowserUsage();
+  const total = rows.reduce((sum, row) => sum + row.opens + row.partial + row.failed, 0);
+  summary.textContent = total + " локальных сигналов · " + rows.length + " поверхностей · хранение до 30 дней";
+  list.replaceChildren();
+
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "window-copy";
+    empty.textContent = "Пока нет наблюдений. Открывайте приложения Mora как обычно; центр учитывает только ID окон и отметки о частичной поверхности.";
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const row of rows.slice(0, 8)) {
+    const card = document.createElement("article");
+    card.className = "setting-block";
+    const title = document.createElement("strong");
+    title.textContent = row.surface === "cockos" ? "Управление аудио · Cockos" : row.surface;
+    const evidence = document.createElement("span");
+    evidence.textContent = "Открытий: " + row.opens + " · частичных поверхностей: " + row.partial + " · ошибок: " + row.failed;
+    const recommendation = document.createElement("p");
+    recommendation.textContent = row.surface === "cockos"
+      ? "Рекомендация: проверить подключение аудиосервиса и нативного Audio Routing, затем отдельно описать безопасные headphone preferences."
+      : "Рекомендация: проверить контракт, зависимости и нативную поверхность приложения перед генерацией кода.";
+    card.append(title, evidence, recommendation);
+    list.appendChild(card);
+  }
+}
+
+function rccBrowserCenterMarkup() {
+  return '<p class="window-kicker">RCC · ЛОКАЛЬНЫЙ АНАЛИЗ</p>' +
+    '<h2 class="window-heading">Центр автодостройки</h2>' +
+    '<p class="window-copy">Веб-оболочка анализирует только историю открытых приложений и статусы частичных поверхностей в текущем профиле браузера. Никаких клавиш, текстовых полей, документов, путей или аудиоданных.</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>Для сборки и подключения модулей без перезапуска откройте отдельное приложение RCC Center в нативной Mora. Веб-оболочка не имеет доступа к компилятору ОС.</span></div>' +
+    '<div class="approval-actions"><button class="action-button" data-action="rcc-refresh">Обновить анализ</button><button class="subtle-button" data-action="rcc-clear">Очистить локальную историю</button></div>' +
+    '<div class="system-tools-count" data-rcc-browser-summary>Подготовка локальной истории…</div>' +
+    '<div data-rcc-browser-list aria-live="polite"></div>' +
+    '<p class="window-copy">Языковая матрица Duck и проверка реальных toolchain-компиляторов доступны в нативном окне RCC Center.</p>';
+}
+
+function initializeRccBrowserCenter(owner) {
+  renderRccBrowserCenter(owner);
+}
+
 function panelMarkup(appId) {
   switch (appId) {
     case "cockos":
@@ -743,6 +837,8 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
+    case "rcc-center":
+      return rccBrowserCenterMarkup();
     case "system-tools":
       return '<p class="window-kicker">DUCK KERNEL · SYSTEM TOOL CATALOG</p>' +
         '<h2 class="window-heading">3 системные программы Duck</h2>' +
@@ -900,6 +996,12 @@ function focusWindow(appWindow) {
 function openApp(appId) {
   const definition = appDefinitions[appId];
   if (!definition) return;
+  if (appId !== "rcc-center") {
+    recordRccBrowserUsage(appId, "window.open");
+    if (appId === "cockos" || appId === "ventusample-workbench") {
+      recordRccBrowserUsage(appId, "surface.partial");
+    }
+  }
   let appWindow = windowLayer.querySelector('[data-window="' + appId + '"]');
   if (appWindow) {
     focusWindow(appWindow);
@@ -921,6 +1023,7 @@ function openApp(appId) {
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "system-tools") initializeSystemToolsPanel(appWindow);
+  if (appId === "rcc-center") initializeRccBrowserCenter(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
@@ -979,6 +1082,23 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const rccRefresh = event.target.closest('[data-action="rcc-refresh"]');
+  if (rccRefresh) {
+    renderRccBrowserCenter(rccRefresh.closest(".app-window"));
+    return;
+  }
+  const rccClear = event.target.closest('[data-action="rcc-clear"]');
+  if (rccClear) {
+    try {
+      localStorage.removeItem(RCC_BROWSER_USAGE_KEY);
+      renderRccBrowserCenter(rccClear.closest(".app-window"));
+      showToast("Локальная история RCC очищена");
+    } catch {
+      showToast("Не удалось очистить локальную историю RCC");
+    }
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
