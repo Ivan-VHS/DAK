@@ -52,6 +52,11 @@ test("fallback chain prefers exact tag, then parents, then source", () => {
   assert.deepEqual(localeFallbackChain("en"), ["en"]);
 });
 
+
+test("private-use-only locale tags do not produce invalid parent candidates", () => {
+  assert.deepEqual(localeFallbackChain("x-project"), ["x-project", "en"]);
+});
+
 test("message resolution overlays the requested locale on source messages", () => {
   const messages = resolveLocaleMessages(catalogSet.locales, "uk", "en");
   assert.equal(messages["common.action.cancel"], "Скасувати");
