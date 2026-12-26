@@ -9,6 +9,31 @@ use core::ffi::c_char;
 pub const ABI_MAJOR: u32 = 2;
 pub const ABI_MINOR: u32 = 0;
 
+/// Canonical Duck language identifiers accepted for metadata admission only.
+pub mod languages {
+    pub const C11: &str = "c11";
+    pub const CPP17: &str = "cpp17";
+    pub const RUST: &str = "rust";
+    pub const REAPER: &str = "reaper";
+    pub const PYTYLIKI: &str = "pytyliki";
+    pub const X86_64_ASM: &str = "x86_64-asm";
+    pub const PYTHON: &str = "python";
+    pub const CSHARP: &str = "csharp";
+    pub const TYPESCRIPT: &str = "typescript";
+    pub const QML: &str = "qml";
+    pub const LUA: &str = "lua";
+    pub const ZIG: &str = "zig";
+    pub const ODIN: &str = "odin";
+    pub const DART: &str = "dart";
+    pub const GLSL: &str = "glsl";
+    pub const ADA: &str = "ada";
+    pub const SPARK: &str = "spark";
+    pub const ALL: [&str; 17] = [
+        C11, CPP17, RUST, REAPER, PYTYLIKI, X86_64_ASM, PYTHON, CSHARP,
+        TYPESCRIPT, QML, LUA, ZIG, ODIN, DART, GLSL, ADA, SPARK,
+    ];
+}
+
 pub const CAP_FILE_READ: u64 = 1 << 0;
 pub const CAP_FILE_WRITE: u64 = 1 << 1;
 pub const CAP_UI_RENDER: u64 = 1 << 2;
@@ -30,6 +55,12 @@ pub const EFFECT_AUDIO_CAPTURE: u64 = 1 << 7;
 pub const EFFECT_SETTINGS_WRITE: u64 = 1 << 8;
 
 pub const OK: i32 = 0;
+pub const E_CAPABILITY_DENIED: i32 = 9;
+pub const E_EFFECT_DENIED: i32 = 10;
+pub const E_MEMORY_LIMIT: i32 = 11;
+pub const E_EXECUTION_LIMIT: i32 = 12;
+pub const E_INVALID_TEXT: i32 = 5;
+pub const E_EFFECT_CAPABILITY_MISMATCH: i32 = 17;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -82,6 +113,7 @@ pub struct Negotiated {
     pub execution_budget_us: u64,
 }
 
+#[link(name = "vhs_polyglot")]
 extern "C" {
     fn vhs_polyglot_v2_validate_and_negotiate(
         module: *const RawModule,
@@ -150,7 +182,7 @@ pub fn validate_module(
         || module.language_id.len() > 32
         || module.language_version.len() > 48
     {
-        return Err(5); // VHS_POLYGLOT_V2_E_INVALID_TEXT
+        return Err(E_INVALID_TEXT);
     }
 
     let mut flags = 1u32; // VHS_POLYGLOT_V2_FLAG_USER_MODE_ONLY

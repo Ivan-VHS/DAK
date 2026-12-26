@@ -2,7 +2,7 @@ name: VHS Polyglot Contract
 on:
   push:
     branches: [main]
-    paths: ["polyglot/**", ".github/workflows/polyglot-contract.yml"]
+    paths: ["polyglot/**", "policy/specs/runtime/language_stack_v2.rpr", "policy/tests/language_stack_v2_tests.rpr", ".github/workflows/polyglot-contract.yml"]
   pull_request:
     paths: ["polyglot/**", ".github/workflows/polyglot-contract.yml"]
   workflow_dispatch:
@@ -11,6 +11,19 @@ permissions:
   contents: read
 
 jobs:
+  surface-matrix:
+    name: Duck language surface and ownership matrix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate 15 table languages and 44 subsystem surfaces
+        run: python polyglot/tools/validate_language_surfaces.py --check
+      - name: Run validator self-test
+        run: python polyglot/tools/validate_language_surfaces.py --self-test
+
   contract:
     name: C / C++ / Rust / C# on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -36,8 +49,19 @@ jobs:
       - name: Run C and C++ ABI conformance
         run: ctest --test-dir build/polyglot -C Release --output-on-failure
 
-      - name: Check the no_std Rust facade
-        run: cargo check --manifest-path polyglot/rust/Cargo.toml --all-targets
+      - name: Test the no_std Rust facade against native ABI v2
+        shell: bash
+        env:
+          VHS_POLYGLOT_NATIVE_DIR: ${{ github.workspace }}/build/polyglot/bin
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux) export LD_LIBRARY_PATH="$VHS_POLYGLOT_NATIVE_DIR:${LD_LIBRARY_PATH:-}" ;;
+            macOS) export DYLD_LIBRARY_PATH="$VHS_POLYGLOT_NATIVE_DIR:${DYLD_LIBRARY_PATH:-}" ;;
+            Windows) export PATH="$VHS_POLYGLOT_NATIVE_DIR:$PATH" ;;
+            *) echo "Unsupported runner: $RUNNER_OS" >&2; exit 1 ;;
+          esac
+          cargo test --manifest-path polyglot/rust/Cargo.toml --all-targets
 
       - name: C# host ABI v1 smoke
         env:

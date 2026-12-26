@@ -1,0 +1,693 @@
+{
+  "schema": "vhs.duck-language-surfaces.v2",
+  "version": "2.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "purpose": "Canonical language ownership and qualification matrix for the user-supplied Duck OS and Mora architecture tables.",
+  "semantics": {
+    "admission": "A registered identifier is accepted for user-mode metadata only; it does not install a compiler, runtime, driver, backend or executable.",
+    "privilege": "Language identity never grants kernel privilege. Duck's kernel Capability Ledger and native enforcement remain authoritative.",
+    "source_ownership": "Primary languages are preferred owners; additional languages are adapters, policies, tooling or presentation layers.",
+    "architecture": "x86_64-asm is architecture-specific and does not imply one assembly binary works across CPU architectures."
+  },
+  "languages": [
+    {
+      "id": "c11",
+      "name": "C11",
+      "role": "Native ABI and low-level kernel contracts",
+      "default_privilege": "none",
+      "qualification": "Target ABI, freestanding dependency and native test qualification."
+    },
+    {
+      "id": "cpp17",
+      "name": "C++17",
+      "role": "Mora host desktop, apps and graphics frontends",
+      "default_privilege": "user_mode",
+      "qualification": "Host platform and C ABI conformance."
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "role": "Memory-safe user-space and qualified driver adapters",
+      "default_privilege": "none_by_default",
+      "qualification": "C ABI, target-specific builds, unsafe review and device evidence."
+    },
+    {
+      "id": "reaper",
+      "name": "Reaper",
+      "role": "System policy, service contracts and orchestration",
+      "default_privilege": "none",
+      "qualification": "Policy engine tests and binding to native enforcement."
+    },
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki",
+      "role": "Qualified native mechanisms and system utilities",
+      "default_privilege": "none_until_kernel_capability_grant",
+      "qualification": "Explicit capability and target/device adapter qualification."
+    },
+    {
+      "id": "x86_64-asm",
+      "name": "x86-64 Assembly",
+      "role": "Architecture-specific entry, interrupts and context primitives",
+      "default_privilege": "kernel_build_only",
+      "qualification": "x86-64 calling convention, boot, interrupt and QEMU/hardware evidence."
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "role": "Build, test, automation and diagnostics",
+      "default_privilege": "host_only",
+      "qualification": "Host-side process only."
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "role": ".NET host interop and settings tooling",
+      "default_privilege": "host_only",
+      "qualification": "Versioned P/Invoke/C ABI; never boot or kernel code."
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "role": "Browser and host UI glue",
+      "default_privilege": "host_or_web_sandbox",
+      "qualification": "Transpile and conform to the host UI contract."
+    },
+    {
+      "id": "qml",
+      "name": "QML",
+      "role": "Declarative Qt Quick views and widgets",
+      "default_privilege": "user_mode",
+      "qualification": "Qualified Qt Quick host and accessibility tests."
+    },
+    {
+      "id": "lua",
+      "name": "Lua",
+      "role": "GUI and application scripting",
+      "default_privilege": "sandboxed_user_mode",
+      "qualification": "Restricted host, capabilities, memory and instruction budgets."
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "role": "Optional native user-space renderer/system adapter",
+      "default_privilege": "none_by_default",
+      "qualification": "Named compiler, target ABI and C interop tests."
+    },
+    {
+      "id": "odin",
+      "name": "Odin",
+      "role": "Optional graphics, 3D and game-runtime adapter",
+      "default_privilege": "none_by_default",
+      "qualification": "Named compiler, target ABI and renderer/game tests."
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "role": "Animation and UI tooling adapters",
+      "default_privilege": "user_mode",
+      "qualification": "Supported user-space host and performance checks."
+    },
+    {
+      "id": "glsl",
+      "name": "GLSL",
+      "role": "GPU shader source and visual-effect artifacts",
+      "default_privilege": "gpu_resource_scoped",
+      "qualification": "Named graphics API/device profile and shader interface validation."
+    }
+  ],
+  "groups": [
+    {
+      "id": "os_platform",
+      "name": "Duck operating-system platform stack",
+      "surface_count": 19,
+      "surfaces": [
+        {
+          "id": "bootloader",
+          "name": "Bootloader",
+          "primary_languages": [
+            "x86_64-asm"
+          ],
+          "additional_languages": [
+            "c11"
+          ],
+          "execution_boundary": "kernel_boot",
+          "qualification_gate": "Firmware-specific boot and target qualification."
+        },
+        {
+          "id": "cpu_modes_context_switch",
+          "name": "CPU modes and context switching",
+          "primary_languages": [
+            "x86_64-asm"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "kernel_architecture",
+          "qualification_gate": "Privilege transition, interrupt frame and context-switch tests."
+        },
+        {
+          "id": "hal",
+          "name": "Hardware abstraction layer (HAL)",
+          "primary_languages": [
+            "c11"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "kernel_native",
+          "qualification_gate": "C11 contracts backed by architecture/device adapters."
+        },
+        {
+          "id": "monolithic_kernel",
+          "name": "Monolithic kernel",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "c11"
+          ],
+          "execution_boundary": "kernel_policy_and_native",
+          "qualification_gate": "Policy and native enforcement must both be present."
+        },
+        {
+          "id": "microkernel_components",
+          "name": "Microkernel components",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "kernel_services_and_user_services",
+          "qualification_gate": "IPC and isolation must be validated on the target."
+        },
+        {
+          "id": "scheduler",
+          "name": "Scheduler",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "c11"
+          ],
+          "execution_boundary": "kernel_scheduler",
+          "qualification_gate": "Policy selection is distinct from timer IRQ, preemption, SMP and context switching."
+        },
+        {
+          "id": "memory_manager",
+          "name": "Memory manager",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "c11",
+            "x86_64-asm"
+          ],
+          "execution_boundary": "kernel_memory",
+          "qualification_gate": "Allocator, page tables, fault handling, isolation and TLB tests."
+        },
+        {
+          "id": "system_calls",
+          "name": "System calls",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "x86_64-asm"
+          ],
+          "execution_boundary": "kernel_abi",
+          "qualification_gate": "Native syscall entry/dispatch and safe user-copy validation."
+        },
+        {
+          "id": "usb_pcie_nvme",
+          "name": "USB, PCIe and NVMe",
+          "primary_languages": [
+            "c11",
+            "rust"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "capability_gated_drivers",
+          "qualification_gate": "Enumeration, queues, DMA isolation, IRQ, reset and hardware tests."
+        },
+        {
+          "id": "gpu_drivers",
+          "name": "GPU drivers",
+          "primary_languages": [
+            "c11",
+            "rust"
+          ],
+          "additional_languages": [
+            "x86_64-asm"
+          ],
+          "execution_boundary": "capability_gated_drivers",
+          "qualification_gate": "Device-specific commands, resource ownership, reset and conformance."
+        },
+        {
+          "id": "filesystems",
+          "name": "File systems",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "c11"
+          ],
+          "execution_boundary": "kernel_storage_and_services",
+          "qualification_gate": "Mounted filesystem, durable writes and crash-consistency tests."
+        },
+        {
+          "id": "network_stack",
+          "name": "Network stack",
+          "primary_languages": [
+            "reaper",
+            "rust"
+          ],
+          "additional_languages": [
+            "c11"
+          ],
+          "execution_boundary": "kernel_network_and_services",
+          "qualification_gate": "NIC binding, packet buffers, timers and protocol tests."
+        },
+        {
+          "id": "processes_services",
+          "name": "Processes and services",
+          "primary_languages": [
+            "reaper",
+            "rust"
+          ],
+          "additional_languages": [
+            "cpp17"
+          ],
+          "execution_boundary": "kernel_process_and_user_services",
+          "qualification_gate": "ELF loading, address spaces, Ring 3, DABI64 and supervision tests."
+        },
+        {
+          "id": "compositor_window_manager_os",
+          "name": "OS compositor and window manager",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Native display/input session, surfaces, focus, IPC and recovery."
+        },
+        {
+          "id": "mora_desktop",
+          "name": "Mora Desktop",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Boot-to-Mora native session qualification."
+        },
+        {
+          "id": "system_utilities",
+          "name": "System utilities",
+          "primary_languages": [
+            "pytyliki"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "host_tooling_and_capability_gated_native_tools",
+          "qualification_gate": "Per-tool privilege gates and native/host conformance."
+        },
+        {
+          "id": "build_testing",
+          "name": "Build and testing",
+          "primary_languages": [
+            "pytyliki"
+          ],
+          "additional_languages": [
+            "python"
+          ],
+          "execution_boundary": "host_tooling",
+          "qualification_gate": "Host orchestration with target-specific test evidence."
+        },
+        {
+          "id": "game_runtime",
+          "name": "Game runtime",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "user_graphics",
+          "qualification_gate": "Input, graphics/audio backend and performance evidence."
+        },
+        {
+          "id": "ai_infrastructure",
+          "name": "AI infrastructure",
+          "primary_languages": [
+            "cpp17",
+            "rust"
+          ],
+          "additional_languages": [
+            "python"
+          ],
+          "execution_boundary": "user_services_and_host_tooling",
+          "qualification_gate": "User-space inference service; accelerator backends qualified separately."
+        }
+      ]
+    },
+    {
+      "id": "mora_graphics_desktop",
+      "name": "Mora graphics and desktop stack",
+      "surface_count": 25,
+      "surfaces": [
+        {
+          "id": "gpu_abstraction",
+          "name": "GPU abstraction layer",
+          "primary_languages": [
+            "c11"
+          ],
+          "additional_languages": [
+            "cpp17",
+            "reaper"
+          ],
+          "execution_boundary": "graphics_abi",
+          "qualification_gate": "Stable device/resource contract and backend qualification."
+        },
+        {
+          "id": "display_manager",
+          "name": "Display manager",
+          "primary_languages": [
+            "rust"
+          ],
+          "additional_languages": [
+            "c11"
+          ],
+          "execution_boundary": "user_display_service",
+          "qualification_gate": "Enumeration, modesetting, hotplug and recovery."
+        },
+        {
+          "id": "graphics_renderer",
+          "name": "Graphics renderer",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust",
+            "zig"
+          ],
+          "execution_boundary": "user_graphics",
+          "qualification_gate": "Backend/compiler versions qualified per target GPU."
+        },
+        {
+          "id": "renderer_2d",
+          "name": "2D rendering engine",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "user_graphics",
+          "qualification_gate": "Raster/vector, font, scaling and performance tests."
+        },
+        {
+          "id": "renderer_3d",
+          "name": "3D rendering engine",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust",
+            "odin"
+          ],
+          "execution_boundary": "user_graphics",
+          "qualification_gate": "3D API, resource lifetime, shaders and GPU conformance."
+        },
+        {
+          "id": "compositor",
+          "name": "Compositor",
+          "primary_languages": [
+            "rust"
+          ],
+          "additional_languages": [
+            "cpp17",
+            "c11"
+          ],
+          "execution_boundary": "user_display_service",
+          "qualification_gate": "Surfaces, synchronization, damage tracking and recovery."
+        },
+        {
+          "id": "window_manager",
+          "name": "Window manager",
+          "primary_languages": [
+            "rust"
+          ],
+          "additional_languages": [
+            "reaper",
+            "cpp17"
+          ],
+          "execution_boundary": "user_display_service",
+          "qualification_gate": "Policy bound to native focus/session host."
+        },
+        {
+          "id": "mora_shell",
+          "name": "Mora desktop shell",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "cpp17",
+            "typescript"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Reaper decisions bound to native/host UI APIs."
+        },
+        {
+          "id": "desktop_widgets",
+          "name": "Desktop widgets",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "reaper",
+            "qml"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Qt version, accessibility and event-loop tests."
+        },
+        {
+          "id": "animation_engine",
+          "name": "Animation engine",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust",
+            "dart"
+          ],
+          "execution_boundary": "user_graphics",
+          "qualification_gate": "Frame pacing, reduced-motion, timing and memory tests."
+        },
+        {
+          "id": "theme_engine",
+          "name": "Theme engine",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "typescript"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Theme consistency across native and browser surfaces."
+        },
+        {
+          "id": "font_engine",
+          "name": "Font engine",
+          "primary_languages": [
+            "c11"
+          ],
+          "additional_languages": [
+            "cpp17"
+          ],
+          "execution_boundary": "user_graphics",
+          "qualification_gate": "Parsing, shaping, fallback and malformed-font hardening."
+        },
+        {
+          "id": "input_manager",
+          "name": "Input manager",
+          "primary_languages": [
+            "c11"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "kernel_input_and_user_service",
+          "qualification_gate": "Hardware transport, focus routing and hotplug qualification."
+        },
+        {
+          "id": "touchscreen_manager",
+          "name": "Touchscreen manager",
+          "primary_languages": [
+            "c11"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "kernel_input_and_user_service",
+          "qualification_gate": "Controller transport, calibration and multitouch tests."
+        },
+        {
+          "id": "accessibility_engine",
+          "name": "Accessibility engine",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Accessibility tree, keyboard and screen-reader testing."
+        },
+        {
+          "id": "notification_center",
+          "name": "Notification center",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "cpp17"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Policy bound to native notification/session service."
+        },
+        {
+          "id": "settings_center",
+          "name": "Settings center",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "csharp",
+            "cpp17"
+          ],
+          "execution_boundary": "user_desktop_and_host_interop",
+          "qualification_gate": "Supported native host; C# stays host-only."
+        },
+        {
+          "id": "file_manager",
+          "name": "File manager",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "VFS-backed operations, permissions and recovery."
+        },
+        {
+          "id": "system_monitor",
+          "name": "System monitor",
+          "primary_languages": [
+            "c11"
+          ],
+          "additional_languages": [
+            "rust"
+          ],
+          "execution_boundary": "kernel_telemetry_and_user_service",
+          "qualification_gate": "Validated kernel/service metrics, not mocked data."
+        },
+        {
+          "id": "application_launcher",
+          "name": "Application launcher",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "cpp17"
+          ],
+          "execution_boundary": "user_desktop",
+          "qualification_gate": "Package trust, ELF/DABI64 launch and process lifecycle."
+        },
+        {
+          "id": "app_sdk",
+          "name": "App SDK",
+          "primary_languages": [
+            "reaper"
+          ],
+          "additional_languages": [
+            "c11",
+            "cpp17"
+          ],
+          "execution_boundary": "user_sdk",
+          "qualification_gate": "Versioned DABI64/API headers and conformance fixtures."
+        },
+        {
+          "id": "gui_scripting",
+          "name": "GUI scripting",
+          "primary_languages": [
+            "lua"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "sandboxed_user_scripting",
+          "qualification_gate": "Sandbox and explicit capabilities/limits."
+        },
+        {
+          "id": "ui_automation",
+          "name": "UI automation",
+          "primary_languages": [
+            "python"
+          ],
+          "additional_languages": [
+            "reaper"
+          ],
+          "execution_boundary": "host_tooling_and_user_service",
+          "qualification_gate": "Host automation unless a separate isolated runtime is qualified."
+        },
+        {
+          "id": "visual_effects",
+          "name": "Visual effects",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "glsl",
+            "odin"
+          ],
+          "execution_boundary": "user_graphics_and_shader_artifacts",
+          "qualification_gate": "Shader compiled for a named GPU/API profile."
+        },
+        {
+          "id": "desktop_3d",
+          "name": "3D desktop",
+          "primary_languages": [
+            "cpp17"
+          ],
+          "additional_languages": [
+            "rust",
+            "odin"
+          ],
+          "execution_boundary": "user_graphics",
+          "qualification_gate": "3D compositor, GPU fallback, input and frame-time tests."
+        }
+      ]
+    }
+  ],
+  "experimental_identifiers": [
+    {
+      "id": "ada",
+      "name": "Ada",
+      "status": "experimental safety-contract adapter; not part of the two requested subsystem tables"
+    },
+    {
+      "id": "spark",
+      "name": "Ada SPARK",
+      "status": "experimental formal-verification identifier; proof evidence required"
+    }
+  ]
+}
