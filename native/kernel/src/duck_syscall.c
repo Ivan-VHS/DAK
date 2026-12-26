@@ -120,8 +120,8 @@ duck_syscall_status duck_syscall_cpu_enable(
     if (!ops->write(ops->context, DUCK_SYSCALL_MSR_STAR, star) ||
         !ops->write(ops->context, DUCK_SYSCALL_MSR_LSTAR, entry_point) ||
         !ops->write(ops->context, DUCK_SYSCALL_MSR_SFMASK, sfmask) ||
-        !ops->write(ops->context, DUCK_SYSCALL_MSR_GS_BASE, kernel_gs_base) ||
-        !ops->write(ops->context, DUCK_SYSCALL_MSR_KERNEL_GS_BASE, user_gs_base) ||
+        !ops->write(ops->context, DUCK_SYSCALL_MSR_GS_BASE, user_gs_base) ||
+        !ops->write(ops->context, DUCK_SYSCALL_MSR_KERNEL_GS_BASE, kernel_gs_base) ||
         !ops->write(ops->context, DUCK_SYSCALL_MSR_EFER, efer | DUCK_SYSCALL_EFER_SCE))
         return DUCK_SYSCALL_INVALID_ARGUMENT;
     return DUCK_SYSCALL_OK;
