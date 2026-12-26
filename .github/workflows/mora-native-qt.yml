@@ -1,0 +1,50 @@
+name: Mora Native Qt Desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mora/native/**"
+      - "mora/theme.json"
+      - "CMakeLists.txt"
+      - ".github/workflows/mora-native-qt.yml"
+  pull_request:
+    paths:
+      - "mora/native/**"
+      - "mora/theme.json"
+      - "CMakeLists.txt"
+      - ".github/workflows/mora-native-qt.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-qt6-linux:
+    name: Build and smoke-test native Mora (Qt 6)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK
+        uses: actions/checkout@v4
+
+      - name: Install Qt 6 Widgets
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qt6-base-dev
+
+      - name: Configure native Mora
+        run: >-
+          cmake -S . -B build/mora-native
+          -DDAK_BUILD_NATIVE_MORA=ON
+          -DBUILD_TESTING=ON
+
+      - name: Build native Mora
+        run: cmake --build build/mora-native --target dak_mora_native --parallel 2
+
+      - name: Run native Mora smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: >-
+          ctest --test-dir build/mora-native
+          --output-on-failure
+          -R "^dak-mora-native-smoke$"
