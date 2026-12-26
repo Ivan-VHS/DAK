@@ -112,6 +112,27 @@ set_target_properties(dak_capability_ledger PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Fixed C11 layer catalogue with fail-closed maturity evidence gates.
+add_library(dak_layer_matrix STATIC
+    foundation/layer_matrix.c
+    foundation/layer_matrix.h
+)
+target_include_directories(dak_layer_matrix PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_layer_matrix PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_layer_matrix PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_layer_matrix PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -663,6 +684,28 @@ if(BUILD_TESTING)
         target_link_options(dak_service_recovery_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-service-recovery-contracts COMMAND dak_service_recovery_tests)
+
+    add_executable(dak_layer_matrix_tests tests/test_layer_matrix.c)
+    target_link_libraries(dak_layer_matrix_tests PRIVATE dak_layer_matrix)
+    set_target_properties(dak_layer_matrix_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_layer_matrix_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_layer_matrix_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_layer_matrix_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_layer_matrix_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-layer-matrix-contracts COMMAND dak_layer_matrix_tests)
 
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
