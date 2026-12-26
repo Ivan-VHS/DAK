@@ -1166,7 +1166,8 @@ private:
         brandFont.setWeight(QFont::Bold);
         brand->setFont(brandFont);
         layout->addWidget(brand);
-        chromeWorkspaceLabel_ = label(nativeText("chrome.workspace", "Workspace"), "muted");\n        layout->addWidget(chromeWorkspaceLabel_);
+        chromeWorkspaceLabel_ = label(nativeText("chrome.workspace", "Workspace"), "muted");
+        layout->addWidget(chromeWorkspaceLabel_);
         layout->addStretch(1);
         layout->addWidget(label("DAK", "muted"));
 
