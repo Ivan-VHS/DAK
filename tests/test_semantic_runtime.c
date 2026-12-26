@@ -20,9 +20,9 @@ static int test_stream(void){
  CHECK(run("левиафан",10u,10u,&r)==DAK_SEMANTIC_BACKPRESSURE);return 1;
 }
 static int test_deadline_transaction(void){
- dak_semantic_result_v2 r={0};CHECK(run("полночь",1000u,250u,&r)==DAK_SEMANTIC_PLAN_READY);
- CHECK(r.output0==1250u);CHECK(run("фауст",12u,13u,&r)==DAK_SEMANTIC_REVISION_CONFLICT);
- CHECK(run("фауст",13u,13u,&r)==DAK_SEMANTIC_PLAN_READY);return 1;
+ dak_semantic_result_v2 r={0};CHECK(run("свечи",1000u,250u,&r)==DAK_SEMANTIC_PLAN_READY);
+ CHECK(r.output0==1250u);CHECK(run("чёрная месса",12u,13u,&r)==DAK_SEMANTIC_REVISION_CONFLICT);
+ CHECK(run("чёрная месса",13u,13u,&r)==DAK_SEMANTIC_PLAN_READY);return 1;
 }
 static int test_authority_boundary(void){
  dak_semantic_result_v2 r={0};CHECK(run("люцифер",0u,0u,&r)==DAK_SEMANTIC_PLAN_READY);
