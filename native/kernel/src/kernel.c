@@ -9,6 +9,11 @@
 #include "initramfs.h"
 #include "security_api.h"
 #include "cycle_sentinel.h"
+#include "boot_trace.h"
+#include "device_registry.h"
+#include "desktop_services.h"
+#include "desktop_core.h"
+#include "resource_governor.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -51,11 +56,33 @@ static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
 static dak_cycle_sentinel cycle_sentinel;
 static uint64_t cycle_sentinel_logical_tick;
+static duck_boot_trace boot_trace;
+static duck_device_registry device_registry;
+static DakDesktopRegistry desktop_services;
+static DakDesktopCore desktop_core;
 
 static noreturn void halt_forever(void)
 {
     __asm__ volatile ("cli");
     for (;;) __asm__ volatile ("hlt");
+}
+
+static void record_boot(
+    const char *stage,
+    duck_boot_state state,
+    duck_boot_level level,
+    uint64_t timestamp,
+    const char *detail
+)
+{
+    const duck_boot_code status = duck_boot_trace_record(
+        &boot_trace, stage, state, level, timestamp, detail
+    );
+    if (status != DUCK_BOOT_OK) {
+        serial_write("[boot-trace] event rejected: ");
+        serial_write(duck_boot_code_name(status));
+        serial_write("\n");
+    }
 }
 
 static void cycle_sentinel_record(uint64_t subject_id, uint32_t event_code, uint32_t impact)
@@ -150,7 +177,7 @@ static void initialize_desktop_state(void)
     serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
 }
 
-static void report_memory_map(void)
+static uint64_t report_memory_map(void)
 {
     if (memmap_request.response == NULL ||
         memmap_request.response->entries == NULL) {
@@ -269,9 +296,14 @@ static void initialize_resource_governor(uint64_t usable_memory_bytes)
 _Noreturn void kmain(void)
 {
     uint64_t trace_time = 1u;
+    uint64_t usable_memory_bytes;
     serial_init();
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
+    if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
+        serial_write("[desktop] service registry initialization failed\n");
+        halt_forever();
+    }
     record_boot("kernel", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel entry reached");
 
@@ -333,7 +365,8 @@ _Noreturn void kmain(void)
 
     record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "reading physical memory map");
-    report_memory_map();
+    usable_memory_bytes = report_memory_map();
+    initialize_resource_governor(usable_memory_bytes);
     if (memmap_request.response != NULL &&
         memmap_request.response->entries != NULL) {
         record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
