@@ -775,6 +775,16 @@ void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
         return;
     }
 
+    if (frame->rax == DAK_DABI64_SYSCALL_PLATFORM_SNAPSHOT) {
+        uint64_t result_bytes = 0u;
+        if (!invoke_platform_snapshot(frame, &result_bytes)) {
+            frame->rax = (uint64_t)(int64_t)-13;
+            return;
+        }
+        frame->rax = result_bytes;
+        return;
+    }
+
     if (frame->rax == DAK_DABI64_SYSCALL_EXIT) {
         if ((current_process.capabilities & DAK_USER_CAP_PROCESS_EXIT) == 0u)
             syscall_denied("process-exit-capability-missing");
@@ -786,7 +796,11 @@ void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
         serial_u64(current_process.generation);
         serial_write("\nDAK_USER_PROCESS_EXIT status=");
         serial_u64((uint64_t)current_process.exit_status);
-        serial_write("\nDAK_STAGE1_SMOKE_OK\n");
+        if (current_process.exit_status == 0) {
+            serial_write("\nDAK_STAGE1_SMOKE_OK\n");
+        } else {
+            serial_write("\nDAK_STAGE1_SMOKE_FAIL\n");
+        }
         halt_forever();
     }
 
@@ -798,7 +812,9 @@ dak_user_process_status dak_user_process_run_smoke(
     size_t elf_size,
     duckos_page_table_space *kernel_space,
     dakos_frame_allocator *frames,
-    uint64_t hhdm_offset
+    uint64_t hhdm_offset,
+    dak_capability_ledger *capability_ledger,
+    dak_capability_principal kernel_authority
 )
 {
     dakboot_elf_image image = {0};
@@ -809,7 +825,9 @@ dak_user_process_status dak_user_process_run_smoke(
     uint64_t user_stack_top;
 
     if (elf_image == NULL || elf_size == 0u || kernel_space == NULL ||
-        frames == NULL || process_space_ready != 0) {
+        frames == NULL || capability_ledger == NULL ||
+        kernel_authority.id == 0u || kernel_authority.generation == 0u ||
+        process_space_ready != 0) {
         return DAK_USER_PROCESS_INVALID_ARGUMENT;
     }
     if (dakboot_elf64_inspect(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
@@ -855,15 +873,22 @@ dak_user_process_status dak_user_process_run_smoke(
     current_process.generation = UINT64_C(1);
     current_process.name = "dak-init";
     current_process.capabilities =
-        DAK_USER_CAP_CONSOLE_WRITE | DAK_USER_CAP_PROCESS_EXIT;
+        DAK_USER_CAP_CONSOLE_WRITE |
+        DAK_USER_CAP_PROCESS_EXIT |
+        DAK_USER_CAP_PLATFORM_READ;
+    current_process.platform_sequence = 1u;
     current_process.exit_status = 0;
     current_process.state = DAK_SUPERVISED_PROCESS_READY;
+    if (!initialize_process_platform_authority(
+            capability_ledger, kernel_authority, frames)) {
+        return DAK_USER_PROCESS_CAPABILITY_FAILED;
+    }
 
     if (!duckos_x86_paging_activate_space(&process_space.hardware))
         return DAK_USER_PROCESS_MAPPING_FAILED;
     current_process.state = DAK_SUPERVISED_PROCESS_RUNNING;
 
-    serial_write("DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit state=running\n");
+    serial_write("DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit,system.platform.read state=running\n");
     serial_write("DAK_USER_PROCESS_START pid=1 entry=");
     serial_u64(entry);
     serial_write(" stack=");
