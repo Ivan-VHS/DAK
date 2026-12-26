@@ -109,6 +109,13 @@ static int test_resources(void)
     CHECK(base==0x80000000u && lease!=0u);
     CHECK(duck_pci_resource_release(&manager,lease,8u)==DUCK_PCI_RESOURCE_NOT_FOUND);
     CHECK(duck_pci_resource_release(&manager,lease,7u)==DUCK_PCI_RESOURCE_OK);
+    {
+        uint64_t next_lease=0u, next_base=0u;
+        CHECK(duck_pci_resource_allocate(&manager,DUCK_PCI_RESOURCE_MMIO64,
+            0x2000u,0x1000u,7u,&next_lease,&next_base)==DUCK_PCI_RESOURCE_OK);
+        CHECK(next_base==base && next_lease!=lease);
+        CHECK(duck_pci_resource_release(&manager,next_lease,7u)==DUCK_PCI_RESOURCE_OK);
+    }
     return 1;
 }
 
