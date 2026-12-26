@@ -263,7 +263,12 @@ install(FILES
     kernel/duck_core.rpr
     kernel/duck_storage.rpr
     kernel/duck_net.rpr
+    kernel/platform_policy.rpr
     DESTINATION share/duck/reaper/system
+)
+install(FILES
+    platform/duck/platform_manifest.v1.json
+    DESTINATION share/duck/platform
 )
 install(FILES
     catalogs/duck-three-system-programs.v1.json
@@ -469,6 +474,9 @@ else()
 endif()
 
 include(CTest)
+
+# Bounded CPU identification and callback-driven PCI discovery contracts.
+add_subdirectory(native/platform_hardware)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)

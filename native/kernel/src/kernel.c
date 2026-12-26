@@ -5,6 +5,7 @@
 
 #include "../../../include/duck/limine_abi.h"
 
+#include "duck_cpu.h"
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
@@ -64,6 +65,29 @@ static noreturn void halt_forever(void)
 {
     __asm__ volatile ("cli");
     for (;;) __asm__ volatile ("hlt");
+}
+
+static void report_cpu_identity(void)
+{
+    duck_cpu_info info;
+    const duck_cpu_status status = duck_cpu_probe(&info);
+    if (status != DUCK_CPU_OK) {
+        serial_write("[cpu] CPUID unavailable: ");
+        serial_write(duck_cpu_status_name(status));
+        serial_write("\n");
+        return;
+    }
+
+    serial_write("[cpu] vendor: ");
+    serial_write(info.vendor);
+    serial_write("; family/model/stepping: ");
+    serial_write_dec(info.family);
+    serial_write("/");
+    serial_write_dec(info.model);
+    serial_write("/");
+    serial_write_dec(info.stepping);
+    serial_write("\n");
+    serial_write("[cpu] CPUID capability snapshot captured; OS-managed feature enablement remains separate\n");
 }
 
 static void record_boot(
@@ -296,6 +320,7 @@ _Noreturn void kmain(void)
     uint64_t trace_time = 1u;
     uint64_t usable_memory_bytes;
     serial_init();
+    report_cpu_identity();
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
     if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {

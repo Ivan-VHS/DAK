@@ -10,7 +10,8 @@ LDFLAGS := -nostdlib -static -no-pie -z max-page-size=0x1000 -T linker.ld
 
 SOURCES := src/kernel.c src/serial.c src/initramfs.c src/memory.c \
 	src/boot_trace.c src/device_registry.c src/desktop_services.c \
-	src/desktop_bootstrap.c
+	src/desktop_bootstrap.c src/duck_cpu_x86_64.c src/duck_pci.c \
+	src/duck_pci_legacy.c
 OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
 	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/desktop-core.o \

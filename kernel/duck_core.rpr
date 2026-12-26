@@ -9,6 +9,7 @@ import "services.rpr" as services
 import "devices.rpr" as devices
 import "security.rpr" as security
 import "clock.rpr" as clock
+import "platform_policy.rpr" as platform_policy
 
 export craft program_id() { yield "DUCK-CORE" }
 export craft program_name() { yield "Duck Core" }
@@ -84,4 +85,14 @@ export craft maturity(operation_class) {
     when operation_class == "memory-accounting" { yield "policy-implemented" }
     when operation_class == "service-state" { yield "policy-implemented" }
     yield "native-host-adapter-required"
+}
+
+
+# Driver admission is policy-only; privileged effects remain in native adapters.
+export craft platform_driver_bind_permitted(device_record, granted_capabilities, required_capabilities) {
+    yield platform_policy["driver_bind_permitted"](device_record, granted_capabilities, required_capabilities)
+}
+
+export craft platform_hardware_action_permitted(granted_capabilities, required_capability) {
+    yield platform_policy["hardware_action_permitted"](granted_capabilities, required_capability)
 }
