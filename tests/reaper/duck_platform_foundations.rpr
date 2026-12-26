@@ -1,6 +1,7 @@
 # Reaper contract tests for Duck's OS and game-platform surface.
 import "../../kernel/reaper-heritage/duck_platform_registry.rpr" as platform
 import "../../kernel/reaper-heritage/duck_platform_snapshots.rpr" as snapshots
+import "../../kernel/reaper-heritage/duck_platform_dabi64.rpr" as platform_dabi64
 
 assert(platform["duck_platform_domain_count"]() == 24, "all platform domains are present")
 assert(platform["duck_platform_catalog_valid"](), "domain registry is valid")
@@ -15,6 +16,25 @@ assert(platform["duck_platform_domain_find"]("network")[0] == "OK", "network dom
 assert(platform["duck_platform_domain_find"]("gaming")[0] == "OK", "game runtime domain exists")
 assert(platform["duck_platform_domain_find"]("rendering")[0] == "OK", "rendering domain exists")
 assert(platform["duck_platform_domain_find"]("not-a-domain")[0] == "ERR", "unknown domain is rejected")
+
+assert(platform_dabi64["duck_platform_dabi64_domain_code"]("boot") == 1, "boot domain has stable DABI64 code")
+assert(platform_dabi64["duck_platform_dabi64_domain_code"]("memory") == 3, "memory domain has stable DABI64 code")
+assert(platform_dabi64["duck_platform_dabi64_domain_code"]("network") == 11, "network domain has stable DABI64 code")
+
+make native_boot_result := [1, 1, 31, 1, 7, 1, 2, 1, 1, 1, 1, 12]
+make native_memory_result := [1, 3, 32, 1, 6, 5, 4, 1, 257, 262, 4096, 0]
+make native_network_result := [1, 11, 33, 1, 6, 8, 2, 10, 4, 1, 1, 0]
+make bad_native_boot_result := [1, 1, 31, 1, 7, 1, 2, 1, 0, 1, 1, 12]
+make bad_native_memory_result := [1, 3, 32, 1, 6, 5, 4, 0, 257, 262, 4096, 0]
+make bad_native_network_result := [1, 11, 33, 1, 6, 8, 9, 10, 4, 1, 1, 0]
+assert(platform_dabi64["duck_platform_dabi64_result_valid"]("boot", 31, native_boot_result), "native boot result matches the DABI64 contract")
+assert(platform_dabi64["duck_platform_dabi64_result_valid"]("memory", 32, native_memory_result), "native frame allocator result matches the DABI64 contract")
+assert(platform_dabi64["duck_platform_dabi64_result_valid"]("network", 33, native_network_result), "native firewall result matches the DABI64 contract")
+assert(not platform_dabi64["duck_platform_dabi64_result_valid"]("boot", 31, bad_native_boot_result), "DABI64 boot result rejects failed initramfs validation")
+assert(not platform_dabi64["duck_platform_dabi64_result_valid"]("memory", 32, bad_native_memory_result), "DABI64 memory result rejects inconsistent page accounting")
+assert(not platform_dabi64["duck_platform_dabi64_result_valid"]("network", 33, bad_native_network_result), "DABI64 network result rejects over-capacity firewall rules")
+assert(not platform_dabi64["duck_platform_dabi64_result_valid"]("memory", 99, native_memory_result), "DABI64 result request id must match")
+
 
 assert(platform["duck_platform_capability_present"](["system.memory.read"], "system.memory.read"), "exact capability is accepted")
 assert(not platform["duck_platform_capability_present"]([], "system.memory.read"), "missing capability is rejected")
