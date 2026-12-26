@@ -22,6 +22,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QStringList>
 #include <QSettings>
 #include <QVBoxLayout>
 #include <QWidget>
