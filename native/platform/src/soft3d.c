@@ -169,37 +169,32 @@ duck_soft3d_status duck_soft3d_draw_triangle(
     }
     if (min_x < 0) min_x = 0;
     if (min_y < 0) min_y = 0;
-    if (max_x >= surface->width) max_x = (int64_t)surface->width - 1;
-    if (max_y >= surface->height) max_y = (int64_t)surface->height - 1;
+    if (max_x >= (int64_t)surface->width) max_x = (int64_t)surface->width - 1;
+    if (max_y >= (int64_t)surface->height) max_y = (int64_t)surface->height - 1;
 
     for (y = min_y; y <= max_y; ++y) {
         int64_t x;
         for (x = min_x; x <= max_x; ++x) {
-            const uint64_t w0 = (uint64_t)edge(
-                v1.x, v1.y, v2.x, v2.y, x, y);
-            const uint64_t w1 = (uint64_t)edge(
-                v2.x, v2.y, v0.x, v0.y, x, y);
-            const uint64_t w2 = (uint64_t)edge(
-                v0.x, v0.y, v1.x, v1.y, x, y);
-            const size_t pixel_index = (size_t)y * surface->stride_pixels +
-                (size_t)x;
-            const size_t depth_index = (size_t)y * surface->stride_depth +
-                (size_t)x;
+            const int64_t edge0 =
+                edge(v1.x, v1.y, v2.x, v2.y, x, y);
+            const int64_t edge1 =
+                edge(v2.x, v2.y, v0.x, v0.y, x, y);
+            const int64_t edge2 =
+                edge(v0.x, v0.y, v1.x, v1.y, x, y);
+            uint64_t w0;
+            uint64_t w1;
+            uint64_t w2;
+            size_t pixel_index;
+            size_t depth_index;
 
-            if (w0 + w1 + w2 != (uint64_t)area) {
-                /* This equality also rejects pixels outside the triangle. */
-                if (edge(v1.x, v1.y, v2.x, v2.y, x, y) < 0 ||
-                    edge(v2.x, v2.y, v0.x, v0.y, x, y) < 0 ||
-                    edge(v0.x, v0.y, v1.x, v1.y, x, y) < 0) {
-                    continue;
-                }
-            }
-
-            if (edge(v1.x, v1.y, v2.x, v2.y, x, y) < 0 ||
-                edge(v2.x, v2.y, v0.x, v0.y, x, y) < 0 ||
-                edge(v0.x, v0.y, v1.x, v1.y, x, y) < 0) {
+            if (edge0 < 0 || edge1 < 0 || edge2 < 0) {
                 continue;
             }
+            w0 = (uint64_t)edge0;
+            w1 = (uint64_t)edge1;
+            w2 = (uint64_t)edge2;
+            pixel_index = (size_t)y * surface->stride_pixels + (size_t)x;
+            depth_index = (size_t)y * surface->stride_depth + (size_t)x;
 
             {
                 const uint64_t weighted_depth =
