@@ -1,6 +1,7 @@
 #include "command_palette_model.hpp"
 
 #include <QRegularExpression>
+#include <QStringList>
 
 #include <algorithm>
 
