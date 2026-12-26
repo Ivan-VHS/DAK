@@ -118,7 +118,7 @@ void BlacklineShellWindow::buildUi()
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
         QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМА"), QStringLiteral("НАСТРОЙКИ"),
         QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
-        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ")
+        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), QStringLiteral("NEXUS / СВЯЗИ")
     };
     navigation_ = new QButtonGroup(this);
     navigation_->setExclusive(true);
@@ -185,6 +185,7 @@ void BlacklineShellWindow::buildUi()
     pages_->addWidget(buildWorkspacesPage());
     pages_->addWidget(buildNotificationsPage());
     pages_->addWidget(buildControlPage());
+    pages_->addWidget(buildNexusPage());
     contentLayout->addWidget(pages_, 1);
 
     auto *dock = new QFrame(content);
@@ -195,7 +196,8 @@ void BlacklineShellWindow::buildUi()
     dockLayout->setSpacing(8);
     const QList<QPair<QString, int>> dockEntries = {
         {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
-        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9}
+        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9},
+        {QStringLiteral("NEXUS"), 10}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
@@ -239,9 +241,9 @@ void BlacklineShellWindow::buildUi()
 bool BlacklineShellWindow::shellContractSatisfied() const
 {
     return pages_ != nullptr
-        && pages_->count() == 10
+        && pages_->count() == 11
         && navigation_ != nullptr
-        && navigation_->buttons().size() == 10
+        && navigation_->buttons().size() == 11
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
         && catalog_.find(QStringLiteral("files")) != nullptr
@@ -270,7 +272,7 @@ void BlacklineShellWindow::navigateTo(int index)
         QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
         QStringLiteral("TERMINAL"), QStringLiteral("SYSTEM"), QStringLiteral("SETTINGS"),
         QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
-        QStringLiteral("CONTROL")
+        QStringLiteral("CONTROL"), QStringLiteral("NEXUS")
     };
     if (pageTitle_ != nullptr) pageTitle_->setText(titles.at(index));
     if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
