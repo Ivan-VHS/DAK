@@ -574,6 +574,9 @@ add_subdirectory(native/platform/language_stack)
 # Bounded, read-only C11 system health snapshot for Mora/System Monitor.
 add_subdirectory(native/system_pulse)
 
+# Provider-fed resource telemetry policy; consumes the shared fault and event contracts.
+add_subdirectory(native/resource_pulse)
+
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)
 
