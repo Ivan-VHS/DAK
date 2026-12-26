@@ -52,7 +52,7 @@ From the DAK repository root:
 python tools/polyglot_nexus.py validate polyglot-nexus/examples/mixed-languages.pnx
 python tools/polyglot_nexus.py plan polyglot-nexus/examples/mixed-languages.pnx
 python tools/polyglot_nexus.py run polyglot-nexus/examples/mixed-languages.pnx --jobs 4 --timeout 60
-python -m unittest tests.test_polyglot_nexus -v
+python -m unittest discover -s tests -p 'test_polyglot_nexus.py' -v
 ~~~
 
 run launches independent ready cells concurrently, up to --jobs (1–32). Dependencies are started only after all their inputs have completed. Each compile and execute stage has its own timeout (1–600 seconds).
