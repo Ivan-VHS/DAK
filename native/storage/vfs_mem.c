@@ -357,7 +357,7 @@ dak_vfs_status dak_vfs_read(dak_vfs *vfs, uint32_t caller_process,
     status = resolve_handle(vfs, caller_process, handle_id, DAK_VFS_OPEN_READ,
                             &handle, &node);
     if (status != DAK_VFS_OK) return status;
-    if (handle->offset > node->size) return DAK_VFS_INVALID_HANDLE;
+    if (handle->offset >= node->size) return DAK_VFS_OK;
     available = node->size - handle->offset;
     amount = requested < available ? requested : available;
     if (amount != 0u) memcpy(buffer, node->storage + handle->offset, amount);
