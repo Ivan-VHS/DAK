@@ -88,7 +88,8 @@ void duck_sched_init(duck_scheduler *scheduler, uint32_t cpu_count, uint32_t qua
     bytes = (uint8_t *)scheduler;
     for (index = 0u; index < sizeof(*scheduler); ++index) bytes[index] = 0u;
     scheduler->cpu_count = cpu_count > DUCK_SCHED_MAX_CPUS ? DUCK_SCHED_MAX_CPUS : cpu_count;
-    scheduler->quantum_ticks = quantum_ticks == 0u ? DUCK_SCHED_DEFAULT_QUANTUM : quantum_ticks;
+    scheduler->quantum_ticks = quantum_ticks == 0u ? DUCK_SCHED_DEFAULT_QUANTUM :
+        (quantum_ticks > UINT32_MAX ? UINT32_MAX : quantum_ticks);
 }
 
 uint64_t duck_sched_context_init(
