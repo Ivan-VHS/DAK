@@ -141,7 +141,7 @@ static int test_registry(void)
     CHECK(vhs_polyglot_v2_registry_find(&registry, "missing.module", 14u, &found) == VHS_POLYGLOT_V2_E_NOT_FOUND);
     CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 24u) == VHS_POLYGLOT_V2_OK);
     CHECK(vhs_polyglot_v2_registry_count(&registry) == 1u);
-    CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 25u) == VHS_POLYGLOT_V2_E_NOT_FOUND);
+    CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 24u) == VHS_POLYGLOT_V2_E_NOT_FOUND);
     vhs_polyglot_v2_registry_clear(&registry);
     CHECK(vhs_polyglot_v2_registry_count(&registry) == 0u);
     CHECK(vhs_polyglot_v2_registry_register(&registry, &rust) == VHS_POLYGLOT_V2_OK);
