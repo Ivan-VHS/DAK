@@ -124,7 +124,15 @@
     "schema": "duck.native-mora-catalog/v1",
     "surfaces": [
       "native-mora.chrome",
-      "native-mora.workspace"
+      "native-mora.home",
+      "native-mora.application-catalogue",
+      "native-mora.workspace",
+      "native-app-window.notes",
+      "native-app-window.files",
+      "native-app-window.audio",
+      "native-app-window.workbenches",
+      "native-app-window.catalogue",
+      "native-app-window.categories"
     ],
     "locales": [
       "en",
@@ -135,6 +143,6 @@
     ],
     "status": "partial",
     "completeTranslation": false,
-    "policy": "Core native navigation strings are translated; native application panels and all remaining system surfaces must not be marked complete until reviewed."
+    "policy": "The 118-key native catalog is fully keyed for its declared five core locales and covers the listed Mora surfaces. Its overall status remains partial because many native apps, settings, installation/recovery flows, device/service UI, diagnostics and other shipped surfaces are not yet catalog-backed."
   }
 }
