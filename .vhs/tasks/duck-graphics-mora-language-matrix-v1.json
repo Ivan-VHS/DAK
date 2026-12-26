@@ -1,0 +1,38 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "duck-graphics-mora-language-matrix-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c11",
+  "selected_languages": [
+    "c11",
+    "assembly",
+    "reaper",
+    "rust",
+    "cpp",
+    "c",
+    "zig",
+    "odin",
+    "qml",
+    "dart",
+    "typescript",
+    "glsl",
+    "csharp",
+    "lua",
+    "python"
+  ],
+  "implementation_anchor": "foundation/layer_matrix.c",
+  "test_anchor": "tests/test_layer_matrix.c",
+  "rationale": "Extend the existing Duck Layer Language Matrix additively with the 25 detailed graphics and Mora subsystems from the second target table. Preserve all original layer and language IDs, ABI shape and evidence gates; a registry row records intended ownership, not shipped implementation or universal hardware support.",
+  "acceptance": [
+    "Preserve the original 19 layer identifiers, language identifiers, profile layout and maturity classifier ABI.",
+    "Append 25 detailed graphics/Mora subsystem identifiers so the registry contains 44 stable rows.",
+    "Represent every primary and additional language from the second table, including Zig, Odin, QML, Dart, TypeScript, GLSL, C#, Lua and Python.",
+    "Keep the aggregate compositor/window-manager row as a group boundary and define separate compositor and window-manager modules without duplicate session ownership.",
+    "Require actual source, contract, build, test, ABI, safety, target and physical-hardware evidence before advancing maturity.",
+    "Keep UI automation/Python as host tooling unless a separately reviewed bounded user-space runtime exists; never assume Python is part of the freestanding kernel.",
+    "Add strict C11 tests for all 44 identifiers, language assignments, unknown inputs and hardware qualification flags.",
+    "Document all target and hardware limits; no blanket claim of support for every GPU, display, input device or peripheral."
+  ]
+}
