@@ -210,6 +210,7 @@ endif()
 # DAK-owned copies of Reaper-origin operating-system ABI and service runtime.
 add_library(dak_reaper_system_abi STATIC
     native/reaper/src/system.c
+    native/reaper/src/system_catalog.c
     native/reaper/src/dabi64.c
     native/reaper/src/dabi64_desktop.c
     native/reaper/src/dabi64_process.c
@@ -640,6 +641,10 @@ if(BUILD_TESTING)
     add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
     target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_system_catalog_tests tests/test_system_catalog.c)
+    target_link_libraries(dak_system_catalog_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-system-operation-catalog COMMAND dak_system_catalog_tests)
 
     add_executable(dak_system_program_tests native/reaper/tests/test_system_programs.c)
     target_link_libraries(dak_system_program_tests PRIVATE dak_reaper_system_abi)
