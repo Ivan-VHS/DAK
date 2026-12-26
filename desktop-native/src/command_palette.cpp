@@ -9,6 +9,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QSize>
+#include <QStringList>
 
 #include <algorithm>
 #include <utility>
@@ -80,7 +81,6 @@ CommandPaletteDialog::CommandPaletteDialog(QVector<CommandPaletteEntry> entries,
     connect(searchField_, &QLineEdit::textChanged, this, [this] { rebuildResults(); });
     connect(searchField_, &QLineEdit::returnPressed, this, [this] { activateCurrent(); });
     connect(results_, &QListWidget::itemActivated, this, [this](QListWidgetItem *) { activateCurrent(); });
-    connect(results_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem *) { activateCurrent(); });
 
     auto *moveDown = new QShortcut(QKeySequence(Qt::Key_Down), searchField_);
     connect(moveDown, &QShortcut::activated, this, [this] {
