@@ -2,13 +2,15 @@
 import "../../kernel/reaper-heritage/duck_platform_registry.rpr" as platform
 import "../../kernel/reaper-heritage/duck_platform_snapshots.rpr" as snapshots
 
-assert(platform["duck_platform_domain_count"]() == 22, "all platform domains are present")
+assert(platform["duck_platform_domain_count"]() == 24, "all platform domains are present")
 assert(platform["duck_platform_catalog_valid"](), "domain registry is valid")
 assert(platform["duck_platform_domain_count_by_maturity"]("native-provider-evidence") == 3, "only three domains carry current bounded native provider evidence")
-assert(platform["duck_platform_domain_count_by_maturity"]("contract-only") == 19, "remaining domains are contract surfaces")
+assert(platform["duck_platform_domain_count_by_maturity"]("contract-only") == 21, "remaining domains are contract surfaces")
 
 assert(platform["duck_platform_domain_find"]("boot")[0] == "OK", "boot domain exists")
 assert(platform["duck_platform_domain_find"]("memory")[0] == "OK", "memory domain exists")
+assert(platform["duck_platform_domain_find"]("services")[0] == "OK", "system services and apps domain exists")
+assert(platform["duck_platform_domain_find"]("configuration")[0] == "OK", "system registry and configuration domain exists")
 assert(platform["duck_platform_domain_find"]("network")[0] == "OK", "network domain exists")
 assert(platform["duck_platform_domain_find"]("gaming")[0] == "OK", "game runtime domain exists")
 assert(platform["duck_platform_domain_find"]("rendering")[0] == "OK", "rendering domain exists")
@@ -50,6 +52,16 @@ make filesystem := [4, 1, 22, 0, 1, 3]
 make bad_filesystem := [4, 0, 22, 0, 1, 3]
 assert(snapshots["duck_platform_snapshot_valid"]("filesystem", filesystem), "VFS mount snapshot is accepted")
 assert(not snapshots["duck_platform_snapshot_valid"]("filesystem", bad_filesystem), "root mount invariant is enforced")
+
+make services := [18, 16, 1, 0, 0, 7]
+make bad_services := [18, 17, 2, 0, 0, 7]
+assert(snapshots["duck_platform_snapshot_valid"]("services", services), "service and system application snapshot is accepted")
+assert(not snapshots["duck_platform_snapshot_valid"]("services", bad_services), "running and failed services cannot exceed service count")
+
+make configuration := [1, 4, 160, 0, 0, 160]
+make bad_configuration := [1, 4, 160, 161, 0, 160]
+assert(snapshots["duck_platform_snapshot_valid"]("configuration", configuration), "system registry snapshot is accepted")
+assert(not snapshots["duck_platform_snapshot_valid"]("configuration", bad_configuration), "invalid configuration entries cannot exceed total entries")
 
 make device := [8, 6, 1, 5, 4, 1]
 make bad_device := [8, 6, 1, 7, 4, 1]
