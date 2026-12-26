@@ -6,7 +6,7 @@ const LEGACY_ALIASES = new Map([
   ["zh-CHS", "zh-Hans"]
 ]);
 
-export function normalizeLocaleTag(input, supportedTags = []) {
+export function normalizeLocaleTag(input, supportedTags = [], allowUnlistedValidTag = false) {
   if (typeof input !== "string" || !input.trim()) return null;
   const requested = input.trim();
   let canonical;
@@ -23,7 +23,7 @@ export function normalizeLocaleTag(input, supportedTags = []) {
     if (supported.has(candidate)) return candidate;
     parts.pop();
   }
-  return null;
+  return allowUnlistedValidTag ? canonical : null;
 }
 
 export function localeFallbackChain(locale, sourceLocale = "en") {
