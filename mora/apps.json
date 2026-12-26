@@ -241,6 +241,15 @@
       "maturity": "three_reaper_programs_with_native_evidence",
       "data_policy": "local_catalog_and_source_evidence",
       "native_execution": "disabled_until_DABI64_dispatch_is_registered"
+    },
+    {
+      "id": "rcc-center",
+      "name": "Центр автодостройки",
+      "category": "system",
+      "panel": "native://rcc-center",
+      "maturity": "implemented_local_behavior_analysis",
+      "execution_surface": "native-mora-window",
+      "data_policy": "local-only-surface-events; no keystrokes, content, paths or audio capture"
     }
   ],
   "widgets": [
