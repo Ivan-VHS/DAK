@@ -94,7 +94,7 @@ duck_component_status duck_component_start(duck_component_runtime *runtime, uint
 duck_component_status duck_component_stop(duck_component_runtime *runtime, uint32_t component_id);
 duck_component_status duck_component_unregister(duck_component_runtime *runtime, uint32_t component_id);
 duck_component_status duck_component_query(
-    const duck_component_runtime *runtime, uint32_t component_id,
+    duck_component_runtime *runtime, uint32_t component_id,
     duck_component_state *state, uint64_t *generation
 );
 const char *duck_component_status_name(duck_component_status status);
