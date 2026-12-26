@@ -127,7 +127,8 @@
         "home.tile.notes": "Quick notes",
         "home.tile.language": "Language and toolchain",
         "home.tile.audio": "Audio and DSP",
-        "workspace.technicalBoundary": "Each window is a separate top-level host OS window with its own frame, focus and native window-manager movement."
+        "workspace.technicalBoundary": "Each window is a separate top-level host OS window with its own frame, focus and native window-manager movement.",
+        "workspace.localeInvalid": "Invalid BCP-47 language tag."
       }
     },
     "ru": {
@@ -251,7 +252,8 @@
         "home.tile.notes": "Быстрые заметки",
         "home.tile.language": "Язык и toolchain",
         "home.tile.audio": "Аудио и DSP",
-        "workspace.technicalBoundary": "Каждое окно — отдельное верхнеуровневое окно хостовой ОС со своей рамкой, фокусом и перемещением через нативный оконный менеджер."
+        "workspace.technicalBoundary": "Каждое окно — отдельное верхнеуровневое окно хостовой ОС со своей рамкой, фокусом и перемещением через нативный оконный менеджер.",
+        "workspace.localeInvalid": "Некорректный языковой тег BCP-47."
       }
     },
     "uk": {
@@ -375,7 +377,8 @@
         "home.tile.notes": "Швидкі нотатки",
         "home.tile.language": "Мова й toolchain",
         "home.tile.audio": "Аудіо та DSP",
-        "workspace.technicalBoundary": "Кожне вікно є окремим вікном хостової ОС із власною рамкою, фокусом і переміщенням нативним менеджером вікон."
+        "workspace.technicalBoundary": "Кожне вікно є окремим вікном хостової ОС із власною рамкою, фокусом і переміщенням нативним менеджером вікон.",
+        "workspace.localeInvalid": "Некоректний мовний тег BCP-47."
       }
     },
     "zh-Hans": {
@@ -499,7 +502,8 @@
         "home.tile.notes": "快速笔记",
         "home.tile.language": "语言与工具链",
         "home.tile.audio": "音频与 DSP",
-        "workspace.technicalBoundary": "每个窗口都是由主机操作系统管理的独立顶层窗口，拥有自己的边框、焦点和原生窗口管理器移动行为。"
+        "workspace.technicalBoundary": "每个窗口都是由主机操作系统管理的独立顶层窗口，拥有自己的边框、焦点和原生窗口管理器移动行为。",
+        "workspace.localeInvalid": "无效的 BCP-47 语言标签。"
       }
     },
     "ar": {
@@ -623,7 +627,8 @@
         "home.tile.notes": "ملاحظات سريعة",
         "home.tile.language": "اللغة وسلسلة الأدوات",
         "home.tile.audio": "الصوت ومعالجة DSP",
-        "workspace.technicalBoundary": "كل نافذة هي نافذة مستقلة يديرها نظام التشغيل المضيف، بإطارها وتركيزها وتحريكها عبر مدير النوافذ الأصلي."
+        "workspace.technicalBoundary": "كل نافذة هي نافذة مستقلة يديرها نظام التشغيل المضيف، بإطارها وتركيزها وتحريكها عبر مدير النوافذ الأصلي.",
+        "workspace.localeInvalid": "علامة لغة BCP-47 غير صالحة。"
       }
     }
   }
