@@ -1255,6 +1255,7 @@ private:
         }
         updateLocaleStatus();
         updateClock();
+        rebuildAppsGrid();
     }
 
     void selectLocale(const QString& requested)
@@ -1541,10 +1542,10 @@ private:
         auto* pinned = new QGridLayout;
         pinned->setSpacing(10);
         const QList<QPair<QString, QString>> pinnedApps{
-            {"abriganza", "Файлы и архивы"},
-            {"poi", "Быстрые заметки"},
-            {"reaper-workbench", "Язык и toolchain"},
-            {"ventusample-workbench", "Аудио и DSP"}
+            {"abriganza", "home.tile.files"},
+            {"poi", "home.tile.notes"},
+            {"reaper-workbench", "home.tile.language"},
+            {"ventusample-workbench", "home.tile.audio"}
         };
         for (int i = 0; i < pinnedApps.size(); ++i) {
             const AppInfo info = findApp(pinnedApps[i].first);
@@ -1688,9 +1689,9 @@ private:
         auto* cards = new QGridLayout;
         cards->setSpacing(12);
         const QList<QPair<QString, QString>> entries{
-            {"abriganza", "Файлы и архивы"},
-            {"poi", "Заметки и идеи"},
-            {"ventusample-workbench", "Аудио и DSP"}
+            {"abriganza", "home.tile.files"},
+            {"poi", "home.tile.notes"},
+            {"ventusample-workbench", "home.tile.audio"}
         };
         for (int i = 0; i < entries.size(); ++i) {
             const AppInfo info = findApp(entries[i].first);
@@ -1729,7 +1730,31 @@ private:
         nameFont.setWeight(QFont::DemiBold);
         name->setFont(nameFont);
         textColumn->addWidget(name);
-        textColumn->addWidget(label(subtitle.isEmpty() ? categoryName(app.category) : subtitle, "muted"));
+        QString subtitleText;
+        if (subtitle.startsWith("home.tile.")) {
+            const QHash<QString, QString> fallbacks{
+                {"home.tile.files", "Files and archives"},
+                {"home.tile.notes", "Quick notes"},
+                {"home.tile.language", "Language and toolchain"},
+                {"home.tile.audio", "Audio and DSP"}
+            };
+            subtitleText = nativeText(subtitle.toUtf8().constData(), fallbacks.value(subtitle, subtitle));
+            auto* subtitleLabel = label(subtitleText, "muted");
+            localizedLabels_.insert(subtitle, subtitleLabel);
+            localizedLabelFallbacks_.insert(subtitle, fallbacks.value(subtitle, subtitle));
+            textColumn->addWidget(subtitleLabel);
+        } else {
+            const QString category = nativeText(
+                ("category." + app.category).toUtf8().constData(), categoryName(app.category));
+            const QString maturityKey = app.maturity.isEmpty() || app.maturity == "implemented_local_catalog"
+                ? "app.maturity.catalog" : app.maturity.contains("partial") ? "app.maturity.partial"
+                : app.maturity.contains("planned") ? "app.maturity.planned"
+                : app.maturity.contains("specified") ? "app.maturity.specified" : "app.maturity.local";
+            subtitleText = subtitle.isEmpty()
+                ? category + " · " + nativeText(maturityKey.toUtf8().constData(), maturityText(app.maturity))
+                : subtitle;
+            textColumn->addWidget(label(subtitleText, "muted"));
+        }
         row->addLayout(textColumn, 1);
         row->addWidget(label("↗", "muted"));
         QObject::connect(tile, &QPushButton::clicked, this, [this, id = app.id]() { openAppWindow(id); });
@@ -1762,7 +1787,7 @@ private:
         for (const AppInfo& app : apps_) {
             if (!query.isEmpty()
                 && !app.name.toCaseFolded().contains(query)
-                && !categoryName(app.category).toCaseFolded().contains(query)) {
+                && !nativeText(("category." + app.category).toUtf8().constData(), categoryName(app.category)).toCaseFolded().contains(query)) {
                 continue;
             }
             if (category == "creative" && app.category != "creative"
@@ -1774,7 +1799,7 @@ private:
                 && app.category != "security" && app.category != "recovery"
                 && app.category != "workspace") continue;
 
-            auto* tile = makeAppTile(app, categoryName(app.category) + " · " + maturityText(app.maturity));
+            auto* tile = makeAppTile(app, QString{});
             appGrid_->addWidget(tile, position / 3, position % 3);
             ++position;
         }
