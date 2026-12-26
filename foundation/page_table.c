@@ -269,18 +269,13 @@ duckos_page_table_status duckos_page_table_clone_with_levels(
     source_root = map_table(space, source_root_physical);
     if (source_root == NULL) return DUCKOS_PAGE_TABLE_CORRUPT;
 
-    status = allocate_table(space, &space->root_physical);
-    if (status != DUCKOS_PAGE_TABLE_OK) return status;
-    target_root = map_table(space, space->root_physical);
-    if (target_root == NULL) {
-        if (space->ops.release_page != NULL)
-            space->ops.release_page(space->ops.context, space->root_physical);
+    /* clone_tree owns the sole root allocation and rolls back partial subtrees. */
+    status = clone_tree(
+        space, source_root_physical, paging_levels, &space->root_physical
+    );
+    if (status != DUCKOS_PAGE_TABLE_OK)
         space->root_physical = 0u;
-        return DUCKOS_PAGE_TABLE_CORRUPT;
-    }
-
-    return clone_tree(
-        space, source_root_physical, paging_levels, &space->root_physical);
+    return status;
 }
 
 duckos_page_table_status duckos_page_table_clone(
@@ -585,7 +580,7 @@ duckos_page_table_status duckos_page_table_map(
     if (status == DUCKOS_PAGE_TABLE_OK) return DUCKOS_PAGE_TABLE_ALREADY_MAPPED;
     if (status != DUCKOS_PAGE_TABLE_NOT_MAPPED) return status;
 
-    /* A process may only mutate its private PML4 slot, never borrowed kernel trees. */
+    /* A process may only mutate its private top-level PML4/PML5 slot. */
     const uint32_t root_index =
         root_index_for_address(virtual_address, space->paging_levels);
     if ((space->borrowed_root_entries[root_index >> 6u] &
