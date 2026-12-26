@@ -120,7 +120,7 @@ else()
     )
 endif()
 install(TARGETS dak_semantic_runtime ARCHIVE DESTINATION lib)
-install(FILES include/dak/semantic/runtime.h DESTINATION include/dak/occult)
+install(FILES include/dak/semantic/runtime.h DESTINATION include/dak/semantic)
 install(FILES catalogs/semantic-runtime.v2.json DESTINATION share/dak/catalogs)
 install(FILES
     applications/semantic_runtime/semantic.rpr
