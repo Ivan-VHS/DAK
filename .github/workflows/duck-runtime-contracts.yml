@@ -29,6 +29,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Configure native targets
         run: cmake -S . -B build/duck-runtime -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 
