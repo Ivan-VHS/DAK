@@ -7,6 +7,9 @@ extern "C" {
 #endif
 #define DAK_GPU_MAX_BUFFERS 64u
 #define DAK_GPU_MAX_COMMANDS 128u
+#define DAK_GPU_DEVICE_STATE_INACTIVE 0u
+#define DAK_GPU_DEVICE_STATE_READY 1u
+#define DAK_GPU_DEVICE_STATE_SHUTTING_DOWN 2u
 #define DAK_GPU_BUFFER_READ  (1u << 0u)
 #define DAK_GPU_BUFFER_WRITE (1u << 1u)
 #define DAK_GPU_BUFFER_VERTEX (1u << 2u)
@@ -66,6 +69,7 @@ typedef struct dak_gpu_device {
     size_t buffer_capacity;
     uint32_t next_generation;
     uint64_t last_submitted_sequence;
+    /* DAK_GPU_DEVICE_STATE_*; field retained to preserve struct layout. */
     uint32_t initialized;
     dak_gpu_backend backend;
 } dak_gpu_device;
@@ -74,6 +78,11 @@ typedef struct dak_gpu_device {
 dak_gpu_status dak_gpu_device_init(
     dak_gpu_device *device, dak_gpu_buffer *storage, size_t capacity,
     const dak_gpu_backend *backend);
+/* Blocks new resource operations, verifies all in-flight work, and releases buffers.
+ * Fence polling remains available while shutdown is pending. A BUSY/error result
+ * before release leaves resources intact; a release failure may clear earlier slots,
+ * and retrying shutdown releases only remaining slots. */
+dak_gpu_status dak_gpu_device_shutdown(dak_gpu_device *device);
 dak_gpu_status dak_gpu_buffer_create(
     dak_gpu_device *device, uint64_t size_bytes, uint32_t usage,
     dak_gpu_buffer_handle *handle);
