@@ -86,32 +86,37 @@
       "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
       "checkout": "external-reference-only",
       "source_role": "policy-first GitHub governance, PR eligibility, merge queues and audited auto-merge requests",
-      "integration_boundary": "development control plane only; does not become an OS service or bypass GitHub checks; SHA-256 object IDs are not accepted as gitlinks by this SHA-1 superproject",
+      "integration_boundary": "development control plane only; does not become an OS service or bypass GitHub checks; SHA-256 object IDs are not accepted as gitlinks by this SHA-1 superproject; upstream SHA-256 commit IDs cannot be stored as gitlinks in this SHA-1 DAK superproject",
       "build_or_execute_automatically": false,
       "source_object_format": "sha256",
-      "gitlink_compatible": false
+      "gitlink_compatible": false,
+      "reimport_requirement": "Reviewed SHA-1 mirror or separate SHA-256 superproject migration"
     },
     {
       "id": "potreby",
       "repository": "Ivan-VHS/Potreby",
       "default_branch": "main",
       "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
-      "checkout": "git-submodule",
-      "path": "ecosystem/Potreby",
+      "checkout": "external-reference-only",
       "source_role": "native C++20 game, combat simulation, fighter and asset libraries, replay and release tooling",
-      "integration_boundary": "user-space game application; kernel remains game-agnostic and must not auto-launch imported code",
-      "build_or_execute_automatically": false
+      "integration_boundary": "user-space game application; kernel remains game-agnostic and must not auto-launch imported code; upstream SHA-256 commit IDs cannot be stored as gitlinks in this SHA-1 DAK superproject",
+      "build_or_execute_automatically": false,
+      "source_object_format": "sha256",
+      "gitlink_compatible": false,
+      "reimport_requirement": "Reviewed SHA-1 mirror or separate SHA-256 superproject migration"
     },
     {
       "id": "dind",
       "repository": "Ivan-VHS/DIND",
       "default_branch": "main",
       "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
-      "checkout": "git-submodule",
-      "path": "ecosystem/DIND",
+      "checkout": "external-reference-only",
       "source_role": "Reaper-native AI anime, animation, cartoon and film production studio",
-      "integration_boundary": "user-space media workbench; model-provider, GPU, render and credential access require explicit adapters",
-      "build_or_execute_automatically": false
+      "integration_boundary": "user-space media workbench; model-provider, GPU, render and credential access require explicit adapters; upstream SHA-256 commit IDs cannot be stored as gitlinks in this SHA-1 DAK superproject",
+      "build_or_execute_automatically": false,
+      "source_object_format": "sha256",
+      "gitlink_compatible": false,
+      "reimport_requirement": "Reviewed SHA-1 mirror or separate SHA-256 superproject migration"
     }
   ],
   "branch_policy": {
@@ -121,19 +126,18 @@
     "note": "All upstream branch histories remain available at their source repositories. This Duck revision pins one selected default-branch commit per checkout; feature branches are not silently merged."
   },
   "verification": {
-    "gitmodules_and_submodule_links_added_for": [
-      "Ivan-VHS/Potreby",
-      "Ivan-VHS/DIND"
-    ],
+    "gitmodules_and_submodule_links_added_for": [],
     "existing_submodule_pins_preserved": true,
     "source_registry_updated": true,
     "integration_graph_updated": true,
     "repository_builds_run": false,
     "cross_repository_tests_run": false,
     "native_runtime_integration_verified": false,
-    "status": "Potreby and DIND source-pinned; SAM and Kaskad referenced under explicit non-gitlink boundaries",
+    "status": "four existing peers remain pinned submodules; four additional peers are recorded as external/artifact references because their source boundaries or object formats do not permit a safe new gitlink",
     "source_reference_recorded_without_gitlink_for": [
       "Ivan-VHS/SAM",
+      "Ivan-VHS/Potreby",
+      "Ivan-VHS/DIND",
       "Ivan-VHS/Kaskad"
     ]
   }
