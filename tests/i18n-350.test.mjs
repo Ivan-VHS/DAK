@@ -82,7 +82,7 @@ test("native Mora exposes the shared 350-locale service and Qt selector", () => 
   assert.match(moraSource, /native-locale-selector/);
   assert.match(moraSource, /DAK_I18N_LOCALE_TAG_MAX/);
   assert.match(nativeLocaleHeader, /dak_i18n_locale_fallback_chain/);
-  assert.match(cmakeSource, /add_library\\(dak_i18n_locale STATIC/);
+  assert.match(cmakeSource, /add_library\(dak_i18n_locale STATIC/);
   assert.match(cmakeSource, /dak-i18n-locale-contract/);
 });
 
