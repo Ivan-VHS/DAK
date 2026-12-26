@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - integrate/full-ecosystem-2026-12-26
+      - main
+    paths:
+      - .architecture/sha256-peer-source-pins.v1.json
+  pull_request:
+    branches:
+      - main
     paths:
       - .architecture/sha256-peer-source-pins.v1.json
 
@@ -22,7 +28,7 @@ jobs:
       - name: Checkout exact Duck integration branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 1
 
       - name: Set up safe archive extraction
@@ -38,7 +44,7 @@ jobs:
 
       - name: Commit imported snapshots
         env:
-          TARGET_BRANCH: ${{ github.ref_name }}
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
           git add -f ecosystem-snapshots/SAM ecosystem-snapshots/Potreby ecosystem-snapshots/DIND
