@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "ivhs.mora-system-fabric.v1",
+  "version": 1,
+  "product": "DAK",
+  "surface": "Mora Blackline / CONTROL",
+  "runtime_posture": "host-workbench",
+  "runtime_statement": "This is a repository-level assembly map rendered by the host-side Mora shell. It does not claim that the kernel has launched a native desktop session or that every listed component is integrated.",
+  "spine": [
+    {
+      "id": "boot",
+      "index": "01",
+      "name": "BOOT / PLATFORM",
+      "role": "Boot handoff, platform discovery and early ownership.",
+      "path": "native/boot/limine.conf",
+      "status": "partial",
+      "route": "system"
+    },
+    {
+      "id": "kernel",
+      "index": "02",
+      "name": "KERNEL",
+      "role": "Privileged mechanisms: CPU, memory, interrupts, scheduling and VFS.",
+      "path": "native/kernel/src",
+      "status": "partial",
+      "route": "system"
+    },
+    {
+      "id": "abi",
+      "index": "03",
+      "name": "DABI64",
+      "role": "Versioned 64-bit application and syscall boundary.",
+      "path": "src/abi/dabi64.c",
+      "status": "partial",
+      "route": "system"
+    },
+    {
+      "id": "services",
+      "index": "04",
+      "name": "SERVICE YARD",
+      "role": "User-space services, IPC and lifecycle orchestration.",
+      "path": "native/services",
+      "status": "partial",
+      "route": "system"
+    },
+    {
+      "id": "mora",
+      "index": "05",
+      "name": "MORA SHELL",
+      "role": "Desktop session, navigation, windows and system presentation.",
+      "path": "desktop-native/src/blackline_shell.cpp",
+      "status": "host",
+      "route": "home"
+    },
+    {
+      "id": "apps",
+      "index": "06",
+      "name": "APPLICATIONS",
+      "role": "First-party apps and explicitly launched external workbenches.",
+      "path": "catalogs/native-launchers.v1.json",
+      "status": "host",
+      "route": "applications"
+    }
+  ],
+  "edges": [
+    {
+      "from": "boot",
+      "to": "kernel",
+      "label": "validated handoff",
+      "contract": "boot information and early memory ownership"
+    },
+    {
+      "from": "kernel",
+      "to": "abi",
+      "label": "privileged boundary",
+      "contract": "syscall dispatch and DABI64 entry"
+    },
+    {
+      "from": "abi",
+      "to": "services",
+      "label": "versioned contracts",
+      "contract": "stable calls, capabilities and IPC"
+    },
+    {
+      "from": "services",
+      "to": "mora",
+      "label": "service adapters",
+      "contract": "service discovery and session lifecycle"
+    },
+    {
+      "from": "mora",
+      "to": "apps",
+      "label": "catalogue + launch",
+      "contract": "manifests, capabilities and user-selected launch"
+    }
+  ],
+  "workbenches": [
+    {
+      "id": "reaper",
+      "name": "Reaper",
+      "role": "Language, compiler and developer toolchain.",
+      "path": "projects/reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "repository_url": "https://github.com/Ivan-VHS/Reaper",
+      "boundary": "User-space tooling and explicit local launch; no implicit kernel loading."
+    },
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki",
+      "role": "Processor inventory, bounded native diagnostics and resource evidence.",
+      "path": "projects/pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "repository_url": "https://github.com/Ivan-VHS/Pytyliki",
+      "boundary": "Read-only host evidence and explicit CLI invocation."
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague",
+      "role": "Device and driver-package inspection.",
+      "path": "projects/oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "repository_url": "https://github.com/Ivan-VHS/OPlague",
+      "boundary": "Read-only inventory and user-selected metadata inspection."
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample",
+      "role": "Audio sample generation and offline DSP workbench.",
+      "path": "projects/ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "repository_url": "https://github.com/Ivan-VHS/VentuSample",
+      "boundary": "Explicit application launch and file handoff; audio ownership stays here."
+    },
+    {
+      "id": "sam",
+      "name": "SAM",
+      "role": "Repository delivery, pull-request eligibility and merge orchestration.",
+      "path": "projects/sam",
+      "repository": "Ivan-VHS/SAM",
+      "repository_url": "https://github.com/Ivan-VHS/SAM",
+      "boundary": "Development control plane only; never part of OS runtime execution."
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "role": "Game and interactive-content workbench.",
+      "path": "projects/potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "repository_url": "https://github.com/Ivan-VHS/Potreby",
+      "boundary": "User-space game runtime and validated asset handoff."
+    },
+    {
+      "id": "dind",
+      "name": "DIND",
+      "role": "AI media-production planning and generation workbench.",
+      "path": "projects/dind",
+      "repository": "Ivan-VHS/DIND",
+      "repository_url": "https://github.com/Ivan-VHS/DIND",
+      "boundary": "User-space orchestration; provider and GPU access stay behind explicit host adapters."
+    }
+  ],
+  "guardrails": [
+    "Kernel and user-space execution remain separate.",
+    "External repositories are opened as explicit workbenches; their source is never auto-loaded.",
+    "A catalogue entry or source directory is not evidence of runtime readiness.",
+    "Only target-specific build, test and boot evidence may promote component maturity."
+  ]
+}
