@@ -449,6 +449,9 @@ endif()
 
 include(CTest)
 
+# Kernel-side GPU resource lifecycle and host conformance tests.
+add_subdirectory(kernel/gpu)
+
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
