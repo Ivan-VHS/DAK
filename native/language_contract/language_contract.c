@@ -35,7 +35,7 @@ dak_language_role dak_language_contract_role(
     switch (layer) {
     case DAK_LAYER_BOOTLOADER:
         primary = LANGUAGE_BIT(DAK_LANGUAGE_ASSEMBLY);
-        additional = LANGUAGE_BIT(DAK_LANGUAGE_C11);
+        additional = LANGUAGE_BIT(DAK_LANGUAGE_C);
         break;
     case DAK_LAYER_CPU_CONTEXT:
         primary = LANGUAGE_BIT(DAK_LANGUAGE_ASSEMBLY);
