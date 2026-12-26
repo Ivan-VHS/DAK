@@ -659,12 +659,14 @@ async function initializeSystemToolsPanel(appWindow){
 }
 
 const RCC_BROWSER_USAGE_KEY = "DAK.mora.rcc.usage.v1";
+const RCC_BROWSER_ENABLED_KEY = "DAK.mora.rcc.enabled.v1";
 const RCC_BROWSER_ALLOWED_EVENTS = new Set(["window.open", "surface.partial", "action.failed"]);
 
 function recordRccBrowserUsage(surfaceId, eventId) {
   if (typeof surfaceId !== "string" || !/^[a-z0-9._-]{1,96}$/i.test(surfaceId)) return;
   if (!RCC_BROWSER_ALLOWED_EVENTS.has(eventId) || surfaceId === "rcc-center") return;
   try {
+    if (localStorage.getItem(RCC_BROWSER_ENABLED_KEY) !== "true") return;
     const parsed = JSON.parse(localStorage.getItem(RCC_BROWSER_USAGE_KEY) || "[]");
     const events = Array.isArray(parsed) ? parsed.filter((item) =>
       item && Number.isFinite(item.time) && typeof item.surface === "string" &&
@@ -708,14 +710,21 @@ function renderRccBrowserCenter(owner) {
   const list = owner.querySelector("[data-rcc-browser-list]");
   if (!summary || !list) return;
   const rows = readRccBrowserUsage();
+  const enabled = (() => {
+    try { return localStorage.getItem(RCC_BROWSER_ENABLED_KEY) === "true"; }
+    catch { return false; }
+  })();
   const total = rows.reduce((sum, row) => sum + row.opens + row.partial + row.failed, 0);
-  summary.textContent = total + " локальных сигналов · " + rows.length + " поверхностей · хранение до 30 дней";
+  summary.textContent = (enabled ? "Сбор включён" : "Сбор выключен") +
+    " · " + total + " сохранённых сигналов · " + rows.length + " поверхностей · хранение до 30 дней";
   list.replaceChildren();
 
   if (!rows.length) {
     const empty = document.createElement("p");
     empty.className = "window-copy";
-    empty.textContent = "Пока нет наблюдений. Открывайте приложения Mora как обычно; центр учитывает только ID окон и отметки о частичной поверхности.";
+    empty.textContent = enabled
+      ? "Пока нет наблюдений. Открывайте приложения Mora как обычно; центр учитывает только ID окон и отметки о частичной поверхности."
+      : "Локальный сбор выключен. Включите его здесь, чтобы браузерная Mora начала сохранять только ID приложений и статусы поверхностей.";
     list.appendChild(empty);
     return;
   }
@@ -741,6 +750,7 @@ function rccBrowserCenterMarkup() {
     '<h2 class="window-heading">Центр автодостройки</h2>' +
     '<p class="window-copy">Веб-оболочка анализирует только историю открытых приложений и статусы частичных поверхностей в текущем профиле браузера. Никаких клавиш, текстовых полей, документов, путей или аудиоданных.</p>' +
     '<div class="system-notice"><span class="notice-dot"></span><span>Для сборки и подключения модулей без перезапуска откройте отдельное приложение RCC Center в нативной Mora. Веб-оболочка не имеет доступа к компилятору ОС.</span></div>' +
+    '<label class="window-copy"><input type="checkbox" data-rcc-browser-consent> Разрешить локальный сбор технических сигналов использования</label>' +
     '<div class="approval-actions"><button class="action-button" data-action="rcc-refresh">Обновить анализ</button><button class="subtle-button" data-action="rcc-clear">Очистить локальную историю</button></div>' +
     '<div class="system-tools-count" data-rcc-browser-summary>Подготовка локальной истории…</div>' +
     '<div data-rcc-browser-list aria-live="polite"></div>' +
@@ -748,6 +758,11 @@ function rccBrowserCenterMarkup() {
 }
 
 function initializeRccBrowserCenter(owner) {
+  const consent = owner.querySelector("[data-rcc-browser-consent]");
+  if (consent) {
+    try { consent.checked = localStorage.getItem(RCC_BROWSER_ENABLED_KEY) === "true"; }
+    catch { consent.checked = false; }
+  }
   renderRccBrowserCenter(owner);
 }
 
@@ -1406,6 +1421,19 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  const rccConsent = event.target.closest("[data-rcc-browser-consent]");
+  if (rccConsent) {
+    try {
+      localStorage.setItem(RCC_BROWSER_ENABLED_KEY, rccConsent.checked ? "true" : "false");
+      renderRccBrowserCenter(rccConsent.closest(".app-window"));
+      showToast(rccConsent.checked ? "Локальный сбор RCC включён" : "Локальный сбор RCC выключен");
+    } catch {
+      rccConsent.checked = false;
+      showToast("Не удалось изменить настройку локального сбора RCC");
+    }
+    return;
+  }
+
   const localeSelect = event.target.closest("[data-locale-select]");
   if (localeSelect) { setLocale(localeSelect.value); updateWorkspacePanel(); return; }
   const archiveInput = event.target.closest("[data-archive-file]");
