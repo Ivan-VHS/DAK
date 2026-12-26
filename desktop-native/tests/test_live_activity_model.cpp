@@ -65,6 +65,8 @@ int main()
            "pruning preserves the fixed record limit");
     expect(bounded.records().front().id != ids.front(),
            "the oldest finished record is pruned first");
+    expect(bounded.complete(replacementId, 0, false, 2000),
+           "replacement can also be completed");
     bounded.clearFinished();
     expect(bounded.records().size() == LiveActivityModel::MaxRecords - 1,
            "history clearing retains active records");
