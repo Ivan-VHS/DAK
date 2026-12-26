@@ -8,6 +8,11 @@
     "not_implemented": "Not implemented by this vertical slice."
   },
   "capabilities": [
+    {
+      "id": "native_project_contract",
+      "description": "Bounded C11 project/track/clip validation, rational frame clock and export profile gate; no codec execution",
+      "status": "browser_implemented"
+    },
     [
       "local_import",
       "video/audio/image import through explicit file picker",
