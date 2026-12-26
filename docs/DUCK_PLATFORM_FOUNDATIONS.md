@@ -52,9 +52,9 @@ The native test target is `dak_reaper_dabi64_platform_tests` / CTest name `dak-r
 
 ## Live Ring 3 integration status
 
-This PR connects the native providers to the Reaper DABI64 module and the generic trusted `DakSystemHost` dispatch interface, and tests that adapter with kernel-owned fixture context. It does **not yet** claim a working booted-user syscall. The existing low-level `kernel/process/user_process.c` INT 0x80 dispatcher still handles only `SYS_WRITE` and `SYS_EXIT`; it does not yet route `0x9001` into `dak_system_invoke()`.
+This PR connects the native providers to the Reaper DABI64 module and the generic trusted `DakSystemHost` dispatch interface, and tests that adapter with kernel-owned fixture context. It does **not yet** claim a working booted-user syscall. The repository contains a low-level `kernel/process/user_process.c` INT 0x80 smoke dispatcher for `SYS_WRITE` and `SYS_EXIT`, but that file is not part of the current root CMake targets or the `native/kernel/Makefile` source list, and it does not route `0x9001` into `dak_system_invoke()`.
 
-The remaining kernel integration work is explicit: add the `0x9001` case to the real Ring 3 trap path, copy the fixed request from validated user memory, allocate/copy the result to a validated user buffer, and construct the trusted authority from the current process's real Capability Ledger handles. Until those steps and a QEMU CPL3 round-trip test pass, the platform syscall is host-dispatch-tested, not boot-runtime-qualified.
+The remaining kernel integration work is explicit: bring the CPL3 process/trap path into the active kernel build, add the `0x9001` case, copy the fixed request from validated user memory, allocate/copy the result to a validated user buffer, and construct the trusted authority from the current process's real Capability Ledger handles. Until those steps and a QEMU CPL3 round-trip test pass, the platform syscall is host-dispatch-tested, not boot-runtime-qualified.
 
 ## Trust boundary
 
