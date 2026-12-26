@@ -1,0 +1,58 @@
+name: Duck runtime contracts
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "native/**"
+      - "kernel/**"
+      - "foundation/**"
+      - "include/dak/ai/**"
+      - "platform/duck/**"
+      - "tests/test_duck_*.c"
+      - ".github/workflows/duck-runtime-contracts.yml"
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-runtime-contracts
+  cancel-in-progress: true
+
+jobs:
+  host-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure native targets
+        run: cmake -S . -B build/duck-runtime -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
+      - name: Build native contracts and optional C++ hosts
+        run: |
+          cmake --build build/duck-runtime --parallel 2 --target \
+            dak_platform_hardware_tests \
+            dak_platform_services_tests \
+            dak_kernel_runtime_tests \
+            dak_io_controller_runtime_tests \
+            dak_vfs_tests \
+            dak_component_runtime_tests \
+            dak_component_cpp_host \
+            dak_ai_cpu_runtime_tests \
+            mora-session \
+            dak_x86_64_context_switch
+
+      - name: Run host contract tests
+        run: |
+          ctest --test-dir build/duck-runtime --output-on-failure \
+            -R "dak-platform-hardware|dak-platform-services|dak-kernel-runtime|dak-io-controller-runtime|dak-vfs-contracts|dak-component-runtime|dak-ai-cpu-runtime|mora-native-session"
+
+      - name: Build freestanding x86_64 kernel
+        run: make -C native/kernel kernel
+
+      - name: Validate Duck platform manifest
+        run: python3 tools/validate_duck_platform.py
