@@ -107,7 +107,7 @@ export function validateFabricCatalog(catalog,sourceRegistry) {
   for(const repository of sourceRegistry.repositories) {
     if(!repository || typeof repository.id!=="string" || sourceById.has(repository.id)
         || typeof repository.repository!=="string" || !/^Ivan-VHS\/[A-Za-z0-9._-]+$/.test(repository.repository)
-        || typeof repository.url!=="string" || !repository.url.startsWith("https://github.com/")
+        || typeof repository.url!=="string" || repository.url!==("https://github.com/"+repository.repository+".git")
         || typeof repository.path!=="string" || !repository.path.startsWith("source-portfolio/")
         || !sha(repository.pinned_commit) || typeof repository.license!=="string"
         || typeof repository.responsibility!=="string" || typeof repository.runtime_boundary!=="string") {
@@ -161,13 +161,13 @@ export function renderFabricCatalog(catalog,sourceRegistry,selectedId,error="") 
       +'<span class="mt-fabric-responsibility">'+esc(repository.responsibility)+'</span>'
       +'<span class="mt-fabric-targets"><span>Целевые слои</span>'+targets+'</span>'
       +'<span class="mt-fabric-statuses"><span class="mt-fabric-source">SOURCE · PRESENT</span><span class="mt-fabric-adapter">'+esc(ADAPTER_LABELS[module.adapter_status])+'</span></span>'
-      +'</button><a class="mt-fabric-repo-link" href="'+esc(repository.url.replace(/\\.git$/,"")+"/tree/"+repository.pinned_commit)+'" target="_blank" rel="noopener noreferrer">Исходный проект ↗</a></article>';
+      +'</button><a class="mt-fabric-repo-link" href="'+esc(repository.url.replace(/\.git$/,"")+"/tree/"+repository.pinned_commit)+'" target="_blank" rel="noopener noreferrer">Исходный проект ↗</a></article>';
   }).join("");
   const selectedTargets=selected.targets.map((target)=>{
     const component=COMPONENTS.find((item)=>item.id===target.component_id);
     return '<article class="mt-fabric-route"><span class="mt-fabric-route-node">'+esc(component?.name||target.component_id)+'</span><p>'+esc(target.purpose)+'</p></article>';
   }).join("");
-  const repoUrl=selected.url.replace(/\\.git$/,"");
+  const repoUrl=selected.url.replace(/\.git$/,"");
   return '<section class="mt-fabric">'
     +'<header class="mt-fabric-intro"><div><span class="mt-eyebrow">DAK / SYSTEM FABRIC</span><h2>Восемь проектов.<br><em>Одна система связей.</em></h2><p>Единый индекс исходников, владельцев, границ исполнения и целевых слоёв DAK. Проекты сохраняют собственные границы и подключаются через явные адаптеры.</p></div>'
     +'<div class="mt-fabric-total"><strong>'+modules.length+'</strong><span>PROJECTS<br>INDEXED</span><small>'+adapterCount+' / '+modules.length+' связей подтверждено</small></div></header>'
