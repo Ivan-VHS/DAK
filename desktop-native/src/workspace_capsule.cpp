@@ -35,9 +35,9 @@ bool containsOnlyKeys(const QJsonObject &object, const QSet<QString> &allowed)
     return true;
 }
 
-bool isAllowedValue(const QString &value, const char *const *values, size_t count)
+bool isAllowedValue(const QString &value, const char *const *values, std::size_t count)
 {
-    for (size_t index = 0; index < count; ++index) {
+    for (std::size_t index = 0; index < count; ++index) {
         if (value == QLatin1String(values[index])) {
             return true;
         }
