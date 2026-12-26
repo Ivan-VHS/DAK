@@ -13,7 +13,7 @@ static bool is_one_bit(uint32_t value)
 
 static bool has_language(uint32_t mask, dak_language_id language)
 {
-    if (language < DAK_LANGUAGE_ASSEMBLY || language > DAK_LANGUAGE_PYTHON) {
+    if (language < DAK_LANGUAGE_ASSEMBLY || language > DAK_LANGUAGE_C) {
         return false;
     }
     return (mask & LANGUAGE_BIT(language)) != 0u;
@@ -70,7 +70,7 @@ dak_language_role dak_language_contract_role(
         additional = LANGUAGE_BIT(DAK_LANGUAGE_REAPER);
         break;
     case DAK_LAYER_GPU:
-        primary = LANGUAGE_BIT(DAK_LANGUAGE_C11) | LANGUAGE_BIT(DAK_LANGUAGE_RUST);
+        primary = LANGUAGE_BIT(DAK_LANGUAGE_C) | LANGUAGE_BIT(DAK_LANGUAGE_RUST);
         additional = LANGUAGE_BIT(DAK_LANGUAGE_ASSEMBLY);
         break;
     case DAK_LAYER_FILESYSTEM:
@@ -140,6 +140,10 @@ dak_language_status dak_language_contract_validate(
     }
     if (module->abi_major != DAK_LANGUAGE_CONTRACT_ABI_MAJOR ||
         module->abi_minor > DAK_LANGUAGE_CONTRACT_ABI_MINOR) {
+        return DAK_LANGUAGE_ABI_MISMATCH;
+    }
+    /* Language ID 8 was appended in ABI minor 1; v1.0 descriptors cannot use it. */
+    if (module->language_id == DAK_LANGUAGE_C && module->abi_minor < 1u) {
         return DAK_LANGUAGE_ABI_MISMATCH;
     }
     if (module->language_id < DAK_LANGUAGE_ASSEMBLY ||
