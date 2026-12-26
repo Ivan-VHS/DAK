@@ -115,8 +115,9 @@ export craft event_admission(event, profile, bundle, current_version, last_seque
          not operation_hook_ready(profile, event[3]) {
         yield "deny-unattested-kernel-hook"
     }
-    when not profile[5] or not profile[6] or not profile[7] or not profile[8] {
-        yield "deny-unauthenticated-sensor-or-event-path"
+    when not profile[5] or not profile[6] or not profile[7] or
+         not profile[8] or not profile[10] {
+        yield "deny-unauthenticated-or-fail-open-event-path"
     }
     when not bundle_valid(bundle, current_version) or
          event[8] != bundle[0] { yield "deny-untrusted-threat-database-version" }
