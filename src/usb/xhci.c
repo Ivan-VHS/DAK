@@ -117,6 +117,7 @@ static dak_xhci_status allocate_block(
             controller->address_bits, block))
         return DAK_XHCI_DMA_FAILURE;
     if (block->virtual_address == NULL || block->length < length ||
+        block->device_address > UINT64_MAX - (uint64_t)length ||
         (block->device_address & (uint64_t)(alignment - 1U)) != 0U ||
         (controller->address_bits == 32U &&
          block->device_address + (uint64_t)length > UINT64_C(0x100000000))) {
@@ -476,15 +477,17 @@ static dak_xhci_status event_ring_harvest(dak_xhci_controller *c)
     dak_xhci_trb event;
     for (;;) {
         uint32_t write_index, read_index, next;
-        dak_xhci_status status = dak_xhci_event_ring_pop(&c->event_ring, &event);
-        if (status == DAK_XHCI_RING_EMPTY) break;
-        if (status != DAK_XHCI_OK) return status;
+        dak_xhci_status status;
         write_index = atomic_load_explicit(&c->software_event_write, memory_order_relaxed);
         read_index = atomic_load_explicit(&c->software_event_read, memory_order_acquire);
         next = (write_index + 1U) % DAK_XHCI_EVENT_QUEUE_CAPACITY;
-        if (next == read_index) {
-            /* Leave remaining hardware events pending; software queue applies backpressure. */
-            break;
+        if (next == read_index) break;
+        status = dak_xhci_event_ring_pop(&c->event_ring, &event);
+        if (status == DAK_XHCI_RING_EMPTY) break;
+        if (status != DAK_XHCI_OK) return status;
+        if (((event.control >> 10U) & 0x3fU) == XHCI_TRB_TYPE_COMMAND_COMPLETION &&
+            c->command_ring.used != 0U) {
+            --c->command_ring.used;
         }
         c->software_events[write_index] = event;
         atomic_store_explicit(&c->software_event_write, next, memory_order_release);
