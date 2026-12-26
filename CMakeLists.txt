@@ -754,6 +754,38 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-layer-matrix-contracts COMMAND dak_layer_matrix_tests)
 
+    # Keep the evidence matrix and the versioned public catalogue in sync.
+    add_executable(dak_language_matrix_consistency_tests
+        tests/test_language_matrix_consistency.c
+    )
+    target_link_libraries(dak_language_matrix_consistency_tests PRIVATE
+        dak_layer_matrix
+        duck_language_stack
+    )
+    set_target_properties(dak_language_matrix_consistency_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_language_matrix_consistency_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_language_matrix_consistency_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_language_matrix_consistency_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_language_matrix_consistency_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-language-catalogue-parity
+        COMMAND dak_language_matrix_consistency_tests
+    )
+
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
     if(MSVC)

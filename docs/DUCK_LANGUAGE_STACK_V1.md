@@ -6,7 +6,7 @@
 
 This contract makes the language ownership of the 19 Duck layers machine-checkable. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
 
-The C API is in `include/dak/platform/language_stack.h`, its immutable catalogue is in `native/platform/language_stack/language_stack.c`, and its tests are in `native/platform/language_stack/tests/test_language_stack.c`.
+The C API is in `include/dak/platform/language_stack.h`, its immutable catalogue is in `native/platform/language_stack/language_stack.c`, and its tests are in `native/platform/language_stack/tests/test_language_stack.c`. The root CTest target `dak-language-catalogue-parity` compares its primary/supporting language masks with `foundation/layer_matrix.c` for all 19 layer IDs, preventing the evidence matrix and public catalogue from drifting apart.
 
 ## Language ownership
 

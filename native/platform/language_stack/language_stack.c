@@ -135,7 +135,7 @@ static const DuckLayerDescriptorV1 duck_layers[DUCK_LANGUAGE_STACK_LAYER_COUNT] 
     ),
     DESCRIPTOR(
         DUCK_LAYER_GAME_RUNTIME, "Game runtime",
-        DUCK_LANG_CPP | DUCK_LANG_RUST, 0U,
+        DUCK_LANG_CPP, DUCK_LANG_RUST,
         DUCK_LAYER_HOST_TESTED,
         "The DAK host game-engine core and deterministic contract tests exist; this does not imply a kernel graphics driver or a full native game runtime.",
         "Require Mora window/input integration, graphics backend qualification, audio contracts, controller support and game lifecycle tests."
