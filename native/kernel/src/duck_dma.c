@@ -53,6 +53,7 @@ duck_dma_status duck_dma_map(
 {
     uint64_t adjusted, iova, end, aperture_end;
     duck_dma_mapping *mapping;
+    uint32_t slot_index;
     if (device_address != NULL) *device_address = 0u;
     if (domain == NULL || device_address == NULL || device_id == 0u ||
         length == 0u || !aligned(physical) || !aligned(length) ||
@@ -60,7 +61,10 @@ duck_dma_status duck_dma_map(
         return DUCK_DMA_INVALID_ARGUMENT;
     if (domain->require_iommu != 0u && domain->iommu_enabled == 0u)
         return DUCK_DMA_IOMMU_REQUIRED;
-    if (domain->mapping_count >= DUCK_DMA_MAX_MAPPINGS) return DUCK_DMA_CAPACITY;
+    for (slot_index = 0u; slot_index < domain->mapping_count; ++slot_index)
+        if (domain->mappings[slot_index].active == 0u) break;
+    if (slot_index == domain->mapping_count &&
+        domain->mapping_count >= DUCK_DMA_MAX_MAPPINGS) return DUCK_DMA_CAPACITY;
     if (!add_u64(domain->iova_base, domain->iova_length, &aperture_end))
         return DUCK_DMA_ADDRESS_EXHAUSTED;
 
@@ -81,7 +85,23 @@ duck_dma_status duck_dma_map(
         return DUCK_DMA_NO_PROVIDER;
     }
 
-    mapping = &domain->mappings[domain->mapping_count++];
+    {
+        uint32_t other;
+        for (other = 0u; other < domain->mapping_count; ++other) {
+            const duck_dma_mapping *existing = &domain->mappings[other];
+            uint64_t existing_end;
+            if (existing->active == 0u) continue;
+            if (!add_u64(existing->iova, existing->length, &existing_end) ||
+                (iova < existing_end && existing->iova < end)) {
+                if (domain->iommu_enabled != 0u)
+                    (void)domain->ops.unmap(domain->ops.context, iova, length);
+                return DUCK_DMA_NO_PROVIDER;
+            }
+        }
+    }
+
+    mapping = &domain->mappings[slot_index];
+    if (slot_index == domain->mapping_count) ++domain->mapping_count;
     mapping->physical = physical;
     mapping->iova = iova;
     mapping->length = length;
