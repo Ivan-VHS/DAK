@@ -1,0 +1,136 @@
+{
+  "schema": "dak.system-fabric.catalog.v1",
+  "version": 1,
+  "source_registry": "../federation/repositories.v4.json",
+  "mapping_semantics": "Integration targets are intended routing surfaces, not evidence of a live adapter or runtime connection.",
+  "modules": [
+    {
+      "id": "pytyliki",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "drivers",
+          "purpose": "Read-only host and device evidence."
+        },
+        {
+          "component_id": "ci",
+          "purpose": "Bounded benchmark and verification evidence."
+        }
+      ]
+    },
+    {
+      "id": "reaper",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "abi",
+          "purpose": "Versioned language and application boundary."
+        },
+        {
+          "component_id": "runtime",
+          "purpose": "User-space language runtime and system-operation policy."
+        },
+        {
+          "component_id": "toolchain",
+          "purpose": "Compiler, diagnostics and developer tooling."
+        }
+      ]
+    },
+    {
+      "id": "oplague",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "drivers",
+          "purpose": "Read-only device and driver-package inspection."
+        },
+        {
+          "component_id": "security",
+          "purpose": "SBOM, signature and provenance evidence."
+        }
+      ]
+    },
+    {
+      "id": "ventusample",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "runtime",
+          "purpose": "Unprivileged offline audio and DSP work."
+        },
+        {
+          "component_id": "desktop",
+          "purpose": "Optional user-facing creative workbench."
+        }
+      ]
+    },
+    {
+      "id": "kaskad",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "runtime",
+          "purpose": "Unprivileged mathematical computation."
+        },
+        {
+          "component_id": "toolchain",
+          "purpose": "Research and exact-computation workbench."
+        }
+      ]
+    },
+    {
+      "id": "sam",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "delivery",
+          "purpose": "Permission-bounded delivery orchestration."
+        },
+        {
+          "component_id": "ci",
+          "purpose": "PR eligibility, reconciliation and audit evidence."
+        }
+      ]
+    },
+    {
+      "id": "potreby",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "desktop",
+          "purpose": "User-facing game catalogue and approved launch surface."
+        }
+      ]
+    },
+    {
+      "id": "dind",
+      "adapter_status": "not-verified",
+      "execution_policy": "explicit-user-action",
+      "auto_execute": false,
+      "targets": [
+        {
+          "component_id": "toolchain",
+          "purpose": "Reaper-native production work orders."
+        },
+        {
+          "component_id": "desktop",
+          "purpose": "Creative production workbench and delivery review."
+        }
+      ]
+    }
+  ]
+}
