@@ -27,7 +27,8 @@ jobs:
           dak_reaper_dabi64_codegen dak_reaper_dabi64_tests
           dak_reaper_dabi64_desktop_tests dak_reaper_dabi64_process_tests
           dak_system_runtime_tests dak_reaper_dabi64_program_tests
-          dak_reaper_codegen_tests dak_processor_control_tests
+          dak_reaper_dabi64_platform_tests dak_reaper_codegen_tests
+          dak_processor_control_tests
       - name: Run migrated contract and runtime tests
         run: >
           ctest --test-dir build --output-on-failure
