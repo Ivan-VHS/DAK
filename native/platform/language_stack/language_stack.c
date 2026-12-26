@@ -146,6 +146,181 @@ static const DuckLayerDescriptorV1 duck_layers[DUCK_LANGUAGE_STACK_LAYER_COUNT] 
         DUCK_LAYER_SPECIFIED,
         "AI is scoped as a bounded user-space workload and integration boundary, not as an implicit kernel privilege or always-on service.",
         "Require model/runtime provenance, sandboxing, capability-scoped I/O, GPU/CPU budgets, cancellation, offline behavior and adversarial tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_GPU_ABSTRACTION, "GPU abstraction layer",
+        DUCK_LANG_C11, DUCK_LANG_CPP | DUCK_LANG_REAPER,
+        DUCK_LAYER_SPECIFIED,
+        "The requested language role is recorded separately from the host-testable GPU runtime; no physical vendor implementation is inferred.",
+        "Require a versioned C ABI, validated resource ownership, a software fallback, device-loss recovery and target-adapter tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_DISPLAY_MANAGER, "Display Manager",
+        DUCK_LANG_RUST, DUCK_LANG_C11,
+        DUCK_LAYER_SPECIFIED,
+        "This entry defines the desired display-service language boundary, not a kernel modesetting or physical display driver.",
+        "Require a real display backend, mode enumeration, hotplug, multi-monitor behavior and QEMU plus target-device tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_GRAPHICS_RENDERER, "Graphics Renderer",
+        DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_ZIG,
+        DUCK_LAYER_SPECIFIED,
+        "The renderer language assignment is a target contract; it does not imply that C++, Rust or Zig backends are currently integrated into the booted Duck session.",
+        "Pin each admitted toolchain, define one renderer ABI and compare output against deterministic software reference fixtures."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_RENDERER_2D, "2D Rendering Engine",
+        DUCK_LANG_CPP, DUCK_LANG_RUST,
+        DUCK_LAYER_SPECIFIED,
+        "This row separates 2D drawing primitives from the desktop shell and from GPU-driver ownership.",
+        "Require deterministic path, clipping, rasterization, text and image tests with a software fallback and bounded allocations."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_RENDERER_3D, "3D Rendering Engine",
+        DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_ODIN,
+        DUCK_LAYER_SPECIFIED,
+        "This row records the intended 3D engine languages without asserting a qualified GPU or shader pipeline.",
+        "Require validated buffers, shader and pipeline layouts, resource lifetime tests, device-loss handling and target GPU qualification."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_COMPOSITOR, "Compositor",
+        DUCK_LANG_RUST, DUCK_LANG_CPP | DUCK_LANG_C11,
+        DUCK_LAYER_SPECIFIED,
+        "Compositing is a user-space session service; a host desktop or browser preview is not the Duck kernel compositor.",
+        "Require real frame submission, surface ownership, damage tracking, synchronization, input focus, fallback rendering and booted-session tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_WINDOW_MANAGER, "Window Manager",
+        DUCK_LANG_RUST, DUCK_LANG_REAPER | DUCK_LANG_CPP,
+        DUCK_LAYER_SPECIFIED,
+        "The desired language boundary is recorded; window/session policy and the actual native window provider remain distinct integration concerns.",
+        "Require native window handles, focus and stacking invariants, capability-checked actions, hotplug behavior and lifecycle recovery tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_MORA_SHELL, "Desktop Shell Mora",
+        DUCK_LANG_REAPER, DUCK_LANG_CPP | DUCK_LANG_TYPESCRIPT,
+        DUCK_LAYER_SPECIFIED,
+        "Mora owns the Duck desktop experience; host/native previews do not prove a booted Duck session or authorize privileged operations.",
+        "Require the live session manager, compositor, input providers and versioned service APIs; expose only capabilities reported as available."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_DESKTOP_WIDGETS, "Desktop Widgets",
+        DUCK_LANG_CPP, DUCK_LANG_REAPER | DUCK_LANG_QML,
+        DUCK_LAYER_SPECIFIED,
+        "Widget language roles do not imply that every toolkit/runtime is shipped or available in the freestanding kernel.",
+        "Require a bounded widget host, accessibility semantics, theme consistency, lifecycle cleanup and native Mora integration tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_ANIMATION_ENGINE, "Animation Engine",
+        DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_DART,
+        DUCK_LAYER_SPECIFIED,
+        "The animation engine is a user-space presentation component, not a timing or scheduling mechanism in the kernel.",
+        "Require bounded timelines, cancellation, reduced-motion support, frame-budget tests and deterministic fallback behavior."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_THEME_ENGINE, "Theme Engine",
+        DUCK_LANG_REAPER, DUCK_LANG_TYPESCRIPT,
+        DUCK_LAYER_SPECIFIED,
+        "Theme policy and token composition are separate from renderer implementation; browser styling alone is not native system theming.",
+        "Require a versioned token schema, validated contrast, safe fallback themes, live change rollback and native-client conformance."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_FONT_ENGINE, "Font Engine",
+        DUCK_LANG_C, DUCK_LANG_CPP,
+        DUCK_LAYER_SPECIFIED,
+        "This entry describes the intended font parsing and rasterization boundary without claiming full shaping or font format coverage.",
+        "Require bounds-safe font parsing, glyph shaping/raster tests, hostile-font fuzzing, memory quotas and licensing/provenance checks."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_INPUT_MANAGER, "Input Manager",
+        DUCK_LANG_C11, DUCK_LANG_RUST,
+        DUCK_LAYER_SPECIFIED,
+        "Input contracts and HID protocol code do not by themselves establish a complete physical keyboard, pointer or controller path.",
+        "Require a concrete input backend, interrupt and event delivery, hotplug, queue overflow handling and device-specific tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_TOUCHSCREEN_MANAGER, "Touchscreen Manager",
+        DUCK_LANG_C11, DUCK_LANG_RUST,
+        DUCK_LAYER_SPECIFIED,
+        "The desired input language assignment does not establish support for any touchscreen controller or digitizer protocol.",
+        "Require per-device protocol drivers, calibrated coordinates, multitouch tracking, suspend/resume and physical-device tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_ACCESSIBILITY_ENGINE, "Accessibility Engine",
+        DUCK_LANG_CPP, DUCK_LANG_RUST,
+        DUCK_LAYER_SPECIFIED,
+        "Accessibility is a user-space semantic and interaction service; visual compliance alone is not an exposed accessibility tree.",
+        "Require a versioned accessibility tree, focus navigation, assistive-technology bridge tests, localization and screen-reader evaluation."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_NOTIFICATION_CENTER, "Notification Center",
+        DUCK_LANG_REAPER, DUCK_LANG_CPP,
+        DUCK_LAYER_SPECIFIED,
+        "This entry records the policy and presentation ownership boundary; it does not establish a running boot-session notification service.",
+        "Require authenticated IPC, sender identity, bounded queues, user preferences, persistence semantics and session lifecycle tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_SETTINGS_CENTER, "Settings Center",
+        DUCK_LANG_REAPER, DUCK_LANG_CSHARP | DUCK_LANG_CPP,
+        DUCK_LAYER_SPECIFIED,
+        "Reaper remains the canonical settings policy language; C# is limited to an explicitly versioned host adapter and is not a kernel language.",
+        "Require typed schemas, atomic validated writes, rollback, capability checks and tests proving that adapters do not duplicate policy."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_FILE_MANAGER, "File Manager",
+        DUCK_LANG_CPP, DUCK_LANG_REAPER,
+        DUCK_LAYER_SPECIFIED,
+        "A desktop file-manager surface does not establish a complete persistent filesystem, mount service or permission-enforced VFS.",
+        "Require integration with the canonical VFS/service API, safe path handling, atomic operations, permissions and recovery tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_SYSTEM_MONITOR, "System Monitor",
+        DUCK_LANG_C11, DUCK_LANG_RUST,
+        DUCK_LAYER_SPECIFIED,
+        "Host monitoring and kernel telemetry are separate; a dashboard does not imply privileged process-control authority.",
+        "Require stable metrics contracts, bounded sampling, counter-width handling, access controls and target-side telemetry tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_APPLICATION_LAUNCHER, "Application Launcher",
+        DUCK_LANG_REAPER, DUCK_LANG_CPP,
+        DUCK_LAYER_SPECIFIED,
+        "The launcher is a user-space policy/service boundary; catalogue presence alone does not make an application executable or trusted.",
+        "Require manifest and signature validation, capability grants, bounded process launch, crash reporting and session tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_APP_SDK, "App SDK",
+        DUCK_LANG_REAPER, DUCK_LANG_C | DUCK_LANG_CPP,
+        DUCK_LAYER_SPECIFIED,
+        "The SDK is a versioned developer boundary and must not expose raw kernel authority to untrusted applications.",
+        "Require fixed-width ABI definitions, ownership rules, compatibility fixtures, sample applications and independent SDK conformance tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_GUI_SCRIPTING, "GUI scripting",
+        DUCK_LANG_LUA, DUCK_LANG_REAPER,
+        DUCK_LAYER_SPECIFIED,
+        "Lua is scoped to an explicitly hosted user-space scripting runtime; it is not a kernel scripting or implicit shell-execution facility.",
+        "Require an embedded runtime profile, capability-limited API, instruction and memory quotas, cancellation and adversarial script tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_UI_AUTOMATION, "UI automation",
+        DUCK_LANG_PYTHON, DUCK_LANG_REAPER,
+        DUCK_LAYER_SPECIFIED,
+        "Python automation is host/test tooling by default and does not execute inside the freestanding Duck kernel.",
+        "Require explicit opt-in, a narrow authenticated automation API, action allowlists, audit records and host/session isolation tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_VISUAL_EFFECTS, "Visual Effects",
+        DUCK_LANG_CPP, DUCK_LANG_GLSL | DUCK_LANG_ODIN,
+        DUCK_LAYER_SPECIFIED,
+        "Effects and shaders are user-space graphics inputs; a GLSL source file is not a GPU driver or proof of shader execution.",
+        "Require shader compilation and reflection, validated resource bounds, CPU fallback, GPU reset tests and target-specific visual fixtures."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_DESKTOP_3D, "3D Desktop",
+        DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_ODIN,
+        DUCK_LAYER_SPECIFIED,
+        "A spatial desktop is an optional user-space presentation mode and is not enabled by cataloguing its language roles.",
+        "Require compositor and input integration, frame/memory budgets, accessibility and reduced-motion behavior, device-loss fallback and target tests."
     )
 };
 
@@ -197,7 +372,7 @@ bool duck_language_stack_validate(
         if (layer->abi_version != DUCK_LANGUAGE_STACK_ABI_VERSION ||
             layer->struct_size != (uint32_t)sizeof(DuckLayerDescriptorV1) ||
             layer->layer_id == 0U ||
-            layer->layer_id > DUCK_LAYER_AI_INFRASTRUCTURE ||
+            layer->layer_id > DUCK_LAYER_DESKTOP_3D ||
             layer->primary_languages == 0U ||
             ((layer->primary_languages | layer->additional_languages) &
              ~DUCK_LANG_ALL_MASK) != 0U ||
@@ -249,6 +424,14 @@ const char *duck_language_name(uint32_t language_mask)
         case DUCK_LANG_CPP: return "C++";
         case DUCK_LANG_PYTYLIKI: return "Pytyliki";
         case DUCK_LANG_PYTHON: return "Python";
+        case DUCK_LANG_ZIG: return "Zig";
+        case DUCK_LANG_ODIN: return "Odin";
+        case DUCK_LANG_GLSL: return "GLSL";
+        case DUCK_LANG_DART: return "Dart";
+        case DUCK_LANG_TYPESCRIPT: return "TypeScript";
+        case DUCK_LANG_QML: return "QML";
+        case DUCK_LANG_CSHARP: return "C#";
+        case DUCK_LANG_LUA: return "Lua";
         default: return "unknown";
     }
 }

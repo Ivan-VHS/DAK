@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 #define DUCK_LANGUAGE_STACK_ABI_VERSION 1U
-#define DUCK_LANGUAGE_STACK_LAYER_COUNT 19U
-#define DUCK_LANGUAGE_STACK_MAX_LAYERS 32U
+#define DUCK_LANGUAGE_STACK_LAYER_COUNT 44U
+#define DUCK_LANGUAGE_STACK_MAX_LAYERS 64U
 
 /*
  * Language identifiers are bit flags so a layer can intentionally have more
@@ -26,12 +26,22 @@ enum DuckLanguageMask {
     DUCK_LANG_RUST     = 1U << 4,
     DUCK_LANG_CPP      = 1U << 5,
     DUCK_LANG_PYTYLIKI = 1U << 6,
-    DUCK_LANG_PYTHON   = 1U << 7
+    DUCK_LANG_PYTHON     = 1U << 7,
+    DUCK_LANG_ZIG        = 1U << 8,
+    DUCK_LANG_ODIN       = 1U << 9,
+    DUCK_LANG_GLSL       = 1U << 10,
+    DUCK_LANG_DART       = 1U << 11,
+    DUCK_LANG_TYPESCRIPT = 1U << 12,
+    DUCK_LANG_QML        = 1U << 13,
+    DUCK_LANG_CSHARP     = 1U << 14,
+    DUCK_LANG_LUA        = 1U << 15
 };
 
 #define DUCK_LANG_ALL_MASK ( \
     DUCK_LANG_ASSEMBLY | DUCK_LANG_C | DUCK_LANG_C11 | DUCK_LANG_REAPER | \
-    DUCK_LANG_RUST | DUCK_LANG_CPP | DUCK_LANG_PYTYLIKI | DUCK_LANG_PYTHON)
+    DUCK_LANG_RUST | DUCK_LANG_CPP | DUCK_LANG_PYTYLIKI | DUCK_LANG_PYTHON | \
+    DUCK_LANG_ZIG | DUCK_LANG_ODIN | DUCK_LANG_GLSL | DUCK_LANG_DART | \
+    DUCK_LANG_TYPESCRIPT | DUCK_LANG_QML | DUCK_LANG_CSHARP | DUCK_LANG_LUA)
 
 typedef enum DuckLayerId {
     DUCK_LAYER_BOOTLOADER = 1,
@@ -52,7 +62,32 @@ typedef enum DuckLayerId {
     DUCK_LAYER_SYSTEM_UTILITIES,
     DUCK_LAYER_BUILD_TEST,
     DUCK_LAYER_GAME_RUNTIME,
-    DUCK_LAYER_AI_INFRASTRUCTURE
+    DUCK_LAYER_AI_INFRASTRUCTURE,
+    DUCK_LAYER_GPU_ABSTRACTION,
+    DUCK_LAYER_DISPLAY_MANAGER,
+    DUCK_LAYER_GRAPHICS_RENDERER,
+    DUCK_LAYER_RENDERER_2D,
+    DUCK_LAYER_RENDERER_3D,
+    DUCK_LAYER_COMPOSITOR,
+    DUCK_LAYER_WINDOW_MANAGER,
+    DUCK_LAYER_MORA_SHELL,
+    DUCK_LAYER_DESKTOP_WIDGETS,
+    DUCK_LAYER_ANIMATION_ENGINE,
+    DUCK_LAYER_THEME_ENGINE,
+    DUCK_LAYER_FONT_ENGINE,
+    DUCK_LAYER_INPUT_MANAGER,
+    DUCK_LAYER_TOUCHSCREEN_MANAGER,
+    DUCK_LAYER_ACCESSIBILITY_ENGINE,
+    DUCK_LAYER_NOTIFICATION_CENTER,
+    DUCK_LAYER_SETTINGS_CENTER,
+    DUCK_LAYER_FILE_MANAGER,
+    DUCK_LAYER_SYSTEM_MONITOR,
+    DUCK_LAYER_APPLICATION_LAUNCHER,
+    DUCK_LAYER_APP_SDK,
+    DUCK_LAYER_GUI_SCRIPTING,
+    DUCK_LAYER_UI_AUTOMATION,
+    DUCK_LAYER_VISUAL_EFFECTS,
+    DUCK_LAYER_DESKTOP_3D
 } DuckLayerId;
 
 typedef enum DuckLayerMaturity {
@@ -87,7 +122,7 @@ bool duck_language_stack_validate(
     size_t layer_count
 );
 
-/* Validate the canonical catalogue, including all 19 required layer IDs. */
+/* Validate the canonical catalogue, including all 44 required layer IDs. */
 bool duck_language_stack_validate_current(void);
 
 const char *duck_language_name(uint32_t language_mask);

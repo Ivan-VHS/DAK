@@ -33,7 +33,9 @@ static int test_catalogue_is_complete_and_valid(void)
 
     CHECK(duck_language_stack_at(duck_language_stack_count()) == NULL);
     CHECK(duck_language_stack_find(0U) == NULL);
-    CHECK(duck_language_stack_find(20U) == NULL);
+    CHECK(duck_language_stack_find(20U) != NULL);
+    CHECK(duck_language_stack_find(44U) != NULL);
+    CHECK(duck_language_stack_find(45U) == NULL);
     return 1;
 }
 
@@ -62,7 +64,32 @@ static int test_requested_language_matrix(void)
         { DUCK_LAYER_SYSTEM_UTILITIES, DUCK_LANG_PYTYLIKI, DUCK_LANG_REAPER },
         { DUCK_LAYER_BUILD_TEST, DUCK_LANG_PYTYLIKI, DUCK_LANG_PYTHON },
         { DUCK_LAYER_GAME_RUNTIME, DUCK_LANG_CPP | DUCK_LANG_RUST, 0U },
-        { DUCK_LAYER_AI_INFRASTRUCTURE, DUCK_LANG_CPP | DUCK_LANG_RUST, DUCK_LANG_PYTHON }
+        { DUCK_LAYER_AI_INFRASTRUCTURE, DUCK_LANG_CPP | DUCK_LANG_RUST, DUCK_LANG_PYTHON },
+        { DUCK_LAYER_GPU_ABSTRACTION, DUCK_LANG_C11, DUCK_LANG_CPP | DUCK_LANG_REAPER },
+        { DUCK_LAYER_DISPLAY_MANAGER, DUCK_LANG_RUST, DUCK_LANG_C11 },
+        { DUCK_LAYER_GRAPHICS_RENDERER, DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_ZIG },
+        { DUCK_LAYER_RENDERER_2D, DUCK_LANG_CPP, DUCK_LANG_RUST },
+        { DUCK_LAYER_RENDERER_3D, DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_ODIN },
+        { DUCK_LAYER_COMPOSITOR, DUCK_LANG_RUST, DUCK_LANG_CPP | DUCK_LANG_C11 },
+        { DUCK_LAYER_WINDOW_MANAGER, DUCK_LANG_RUST, DUCK_LANG_REAPER | DUCK_LANG_CPP },
+        { DUCK_LAYER_MORA_SHELL, DUCK_LANG_REAPER, DUCK_LANG_CPP | DUCK_LANG_TYPESCRIPT },
+        { DUCK_LAYER_DESKTOP_WIDGETS, DUCK_LANG_CPP, DUCK_LANG_REAPER | DUCK_LANG_QML },
+        { DUCK_LAYER_ANIMATION_ENGINE, DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_DART },
+        { DUCK_LAYER_THEME_ENGINE, DUCK_LANG_REAPER, DUCK_LANG_TYPESCRIPT },
+        { DUCK_LAYER_FONT_ENGINE, DUCK_LANG_C, DUCK_LANG_CPP },
+        { DUCK_LAYER_INPUT_MANAGER, DUCK_LANG_C11, DUCK_LANG_RUST },
+        { DUCK_LAYER_TOUCHSCREEN_MANAGER, DUCK_LANG_C11, DUCK_LANG_RUST },
+        { DUCK_LAYER_ACCESSIBILITY_ENGINE, DUCK_LANG_CPP, DUCK_LANG_RUST },
+        { DUCK_LAYER_NOTIFICATION_CENTER, DUCK_LANG_REAPER, DUCK_LANG_CPP },
+        { DUCK_LAYER_SETTINGS_CENTER, DUCK_LANG_REAPER, DUCK_LANG_CSHARP | DUCK_LANG_CPP },
+        { DUCK_LAYER_FILE_MANAGER, DUCK_LANG_CPP, DUCK_LANG_REAPER },
+        { DUCK_LAYER_SYSTEM_MONITOR, DUCK_LANG_C11, DUCK_LANG_RUST },
+        { DUCK_LAYER_APPLICATION_LAUNCHER, DUCK_LANG_REAPER, DUCK_LANG_CPP },
+        { DUCK_LAYER_APP_SDK, DUCK_LANG_REAPER, DUCK_LANG_C | DUCK_LANG_CPP },
+        { DUCK_LAYER_GUI_SCRIPTING, DUCK_LANG_LUA, DUCK_LANG_REAPER },
+        { DUCK_LAYER_UI_AUTOMATION, DUCK_LANG_PYTHON, DUCK_LANG_REAPER },
+        { DUCK_LAYER_VISUAL_EFFECTS, DUCK_LANG_CPP, DUCK_LANG_GLSL | DUCK_LANG_ODIN },
+        { DUCK_LAYER_DESKTOP_3D, DUCK_LANG_CPP, DUCK_LANG_RUST | DUCK_LANG_ODIN }
     };
     size_t index;
 
@@ -132,6 +159,14 @@ static int test_maturity_labels_and_hardware_gate(void)
     CHECK(strcmp(duck_language_name(DUCK_LANG_REAPER), "Reaper") == 0);
     CHECK(strcmp(duck_language_name(DUCK_LANG_C11), "C11") == 0);
     CHECK(strcmp(duck_language_name(DUCK_LANG_CPP), "C++") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_ZIG), "Zig") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_ODIN), "Odin") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_GLSL), "GLSL") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_DART), "Dart") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_TYPESCRIPT), "TypeScript") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_QML), "QML") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_CSHARP), "C#") == 0);
+    CHECK(strcmp(duck_language_name(DUCK_LANG_LUA), "Lua") == 0);
     CHECK(strcmp(duck_language_name(0U), "unknown") == 0);
     CHECK(strcmp(duck_layer_maturity_name(DUCK_LAYER_HOST_TESTED), "host-tested") == 0);
     CHECK(strcmp(duck_layer_maturity_name(0U), "unknown") == 0);

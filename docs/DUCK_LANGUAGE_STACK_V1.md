@@ -4,7 +4,7 @@
 
 ## Purpose
 
-This contract makes the language ownership of the 19 Duck layers machine-checkable. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
+This contract makes the language ownership of all 44 Duck layers machine-checkable. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
 
 The C API is in `include/dak/platform/language_stack.h`, its immutable catalogue is in `native/platform/language_stack/language_stack.c`, and its tests are in `native/platform/language_stack/tests/test_language_stack.c`.
 
@@ -31,6 +31,40 @@ The C API is in `include/dak/platform/language_stack.h`, its immutable catalogue
 | Build and testing | Pytyliki | Python |
 | Game runtime | C++, Rust | — |
 | AI infrastructure | C++, Rust | Python |
+
+
+## Graphics, compositor and Mora desktop language ownership
+
+| Subsystem | Primary language(s) | Additional language(s) |
+|---|---|---|
+| GPU abstraction layer | C11 | C++, Reaper |
+| Display Manager | Rust | C11 |
+| Graphics Renderer | C++ | Rust, Zig |
+| 2D Rendering Engine | C++ | Rust |
+| 3D Rendering Engine | C++ | Rust, Odin |
+| Compositor | Rust | C++, C11 |
+| Window Manager | Rust | Reaper, C++ |
+| Desktop Shell Mora | Reaper | C++, TypeScript |
+| Desktop Widgets | C++ | Reaper, QML |
+| Animation Engine | C++ | Rust, Dart |
+| Theme Engine | Reaper | TypeScript |
+| Font Engine | C | C++ |
+| Input Manager | C11 | Rust |
+| Touchscreen Manager | C11 | Rust |
+| Accessibility Engine | C++ | Rust |
+| Notification Center | Reaper | C++ |
+| Settings Center | Reaper | C#, C++ |
+| File Manager | C++ | Reaper |
+| System Monitor | C11 | Rust |
+| Application Launcher | Reaper | C++ |
+| App SDK | Reaper | C, C++ |
+| GUI scripting | Lua | Reaper |
+| UI automation | Python | Reaper |
+| Visual Effects | C++ | GLSL, Odin |
+| 3D Desktop | C++ | Rust, Odin |
+
+The C catalogue uses stable language-mask identifiers for Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua. These identifiers record planned implementation boundaries only; they do not install or qualify any compiler or runtime.
+
 
 The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language.
 
@@ -80,7 +114,7 @@ cmake --build build --target duck_language_stack_tests --parallel
 ctest --test-dir build -R duck-language-stack-contracts --output-on-failure
 ~~~
 
-The test suite checks the complete 19-layer catalogue, exact language masks, unique IDs, ABI/version/size fields, invalid descriptors and the hardware-qualification gate.
+The test suite checks the complete 44-layer catalogue, exact language masks, unique IDs, ABI/version/size fields, invalid descriptors and the hardware-qualification gate.
 
 ## Promotion policy
 
@@ -95,3 +129,11 @@ A layer cannot be promoted just because a source file was added. Promotion requi
 - Mora exposes the feature only when the live provider reports it as available.
 
 A missing compiler, driver, firmware capability or device must result in a typed `unavailable` state. Do not silently replace real hardware support with a mock and report success.
+
+## Catalogue extension and ABI stability
+
+The original 19 layer IDs remain unchanged. The 25 graphics/Mora IDs are appended as IDs 20–44; the `DuckLayerDescriptorV1` memory layout and ABI version remain unchanged. The language-mask enum is extended additively with eight identifiers (Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua). Consumers must continue to reject unknown mask bits.
+
+All 25 newly added graphics/Mora entries start at `specified`. Existing sources for a host-side desktop, browser preview, design token or GPU runtime are not automatically proof of a native Duck session. Promote each entry only when its own source, tests, integration and target evidence satisfy the gates recorded in the C catalogue.
+
+The catalogue is a language and ownership contract, not an implementation generator. It does not create toolchains, make foreign code executable, supply drivers, switch the kernel architecture or guarantee compatibility with arbitrary hardware.
