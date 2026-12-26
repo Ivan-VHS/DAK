@@ -45,6 +45,8 @@ python -m http.server 8080 --directory control-center
 
 ### Системные приложения
 
+- **Mora Workspace Capsule** — `desktop-native/src/workspace_capsule.cpp`: нативный переносимый профиль Mora; строгая проверка схемы, атомарный экспорт и подтверждаемый импорт локальных настроек.
+
 - **Native Desktop Shell** — `native/desktop/shell/main.c`: Native shell entrypoint. [partial]
 - **Native Compositor** — `native/desktop/compositor/main.c`: Экспериментальная compositor-поверхность. [partial]
 - **Package Manager** — `native/pkg/duckpkg.py`: Локальные пакеты и пакетные операции. [partial]
