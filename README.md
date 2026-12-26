@@ -15,6 +15,7 @@ Duck brings together boot and kernel development, native system interfaces, user
 - Boot, kernel, memory, and system-service foundations.
 - Native interfaces and versioned platform contracts.
 - Mora desktop shell and application surfaces.
+- Persistent Mora System Pulse sharing verified MoonTreach Host telemetry with System Intelligence Center.
 - Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
 ## Full source portfolio
@@ -39,4 +40,4 @@ See docs/REPOSITORY_FEDERATION.md for source paths, synchronization behavior and
 
 Duck is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
+**Explore:** [Architecture](ARCHITECTURE.md) · [Mora System Pulse](docs/MORA_SYSTEM_PULSE_V1.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
