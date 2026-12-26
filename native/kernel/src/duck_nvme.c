@@ -55,7 +55,7 @@ duck_nvme_status duck_nvme_submit(
         return DUCK_NVME_INVALID_ARGUMENT;
     if (queue->outstanding >= queue->depth - 1u) return DUCK_NVME_QUEUE_FULL;
     local = *command;
-    local.cdw[0] = (local.cdw[0] & UINT32_C(0xffff0000)) | queue->next_command_id;
+    local.cdw[0] = (local.cdw[0] & UINT32_C(0x0000ffff)) | ((uint32_t)queue->next_command_id << 16u);
     copy_bytes(&queue->submission[queue->submission_tail], &local, sizeof(local));
     *command_id = queue->next_command_id++;
     if (queue->next_command_id == 0u) queue->next_command_id = 1u;
@@ -96,7 +96,7 @@ duck_nvme_status duck_nvme_build_prp(
     uint64_t physical_start, uint64_t length,
     const uint64_t *continuation_pages, size_t continuation_count,
     uint64_t *prp_list, size_t prp_list_capacity,
-    duck_nvme_prp *out
+    uint64_t prp_list_device_address, duck_nvme_prp *out
 )
 {
     uint64_t offset, first_span, remaining;
@@ -121,14 +121,25 @@ duck_nvme_status duck_nvme_build_prp(
             (continuation_pages[index] & (DUCK_NVME_PAGE_SIZE - 1u)) != 0u)
             return DUCK_NVME_PRP_INVALID;
     }
-    if (continuation_count == 1u) {
+    if (remaining <= DUCK_NVME_PAGE_SIZE) {
+        if (continuation_count != 1u) return DUCK_NVME_PRP_INVALID;
         out->prp2 = continuation_pages[0];
-        return remaining <= DUCK_NVME_PAGE_SIZE ? DUCK_NVME_OK : DUCK_NVME_PRP_INVALID;
+        return DUCK_NVME_OK;
     }
-    if (prp_list == NULL || prp_list_capacity < continuation_count)
-        return DUCK_NVME_PRP_CAPACITY;
-    for (index = 0u; index < continuation_count; ++index) prp_list[index] = continuation_pages[index];
-    out->prp2 = (uint64_t)(uintptr_t)prp_list;
-    out->list_entries = (uint32_t)continuation_count;
+    {
+        const uint64_t required_pages =
+            (remaining + DUCK_NVME_PAGE_SIZE - 1u) / DUCK_NVME_PAGE_SIZE;
+        if (required_pages > (uint64_t)continuation_count)
+            return DUCK_NVME_PRP_INVALID;
+        if (prp_list == NULL || prp_list_device_address == 0u ||
+            (prp_list_device_address & (DUCK_NVME_PAGE_SIZE - 1u)) != 0u ||
+            prp_list_capacity < (size_t)required_pages ||
+            required_pages > DUCK_NVME_PAGE_SIZE / sizeof(uint64_t))
+            return DUCK_NVME_PRP_CAPACITY;
+        for (index = 0u; index < (size_t)required_pages; ++index)
+            prp_list[index] = continuation_pages[index];
+        out->prp2 = prp_list_device_address;
+        out->list_entries = (uint32_t)required_pages;
+    }
     return DUCK_NVME_OK;
 }
