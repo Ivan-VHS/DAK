@@ -47,7 +47,7 @@ The importer currently accepts two catalog surfaces:
 - `messages.common`: stable shared action, state, accessibility and settings IDs from `catalogs.v1.json`.
 - `messages.mora`: stable home-shell and Mora presentation IDs from `mora.v1.json`.
 
-Packs are capped at 256 KiB, reject unknown IDs, empty strings and replacement characters, and are stored in the local document store. A pack declared `complete` must provide every message ID in both of these catalog surfaces. That status does **not** mean the full operating system is translated: native application panels, installers, recovery, drivers, system services, kernel-facing UI and documentation remain independent surfaces. Imported packs do not change native Qt catalogs or other system surfaces.
+Packs are capped at 240 KiB, reject unknown IDs, empty strings and replacement characters, and are stored in the local document store. A pack declared `complete` must provide every message ID in both of these catalog surfaces. That status does **not** mean the full operating system is translated: native application panels, installers, recovery, drivers, system services, kernel-facing UI and documentation remain independent surfaces. Imported packs do not change native Qt catalogs or other system surfaces.
 
 Example partial pack shape:
 
