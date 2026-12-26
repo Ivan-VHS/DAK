@@ -22,3 +22,24 @@
 - **Inferred:** weighted virtual runtime is the lowest-risk first integration point because it improves service share while preserving hard priority/deadline ordering.
 - **Unknown:** the APIC/TSC timer calibration and active SMP runtime initialization contract. Policy code therefore accounts normalized scheduler ticks and leaves the existing quantum configuration unchanged.
 - **Not claimed:** 3x whole-system speedup, measured physical latency reduction, active Stage-1 task scheduling or hardware power changes.
+
+
+## x86-64 context contract hardening — 2026-12-26
+
+Inspection found that the C initializer described a nine-word initial stack
+frame, while the assembly saved six registers and returned through a different
+slot. The assembly symbol also did not match the C declaration. A first-run
+thread could therefore restore the wrong instruction pointer.
+
+The DAK root CMake graph now builds the scheduler together with its performance
+policy. On GNU/Clang x86-64 it also compiles and links the real context-switch
+assembly. The initial frame now matches the assembly pop order (RDI, R15, R14,
+R13, R12, RBX, RBP, RIP); R12 carries the thread entry, the bootstrap enables
+interrupts and calls it, and the following stack slot is the exit trampoline.
+Regression tests check every slot, stack alignment/bounds and invalid inputs.
+
+This closes a host-build and initial-stack-contract gap. It does **not** wire a
+PIT/APIC interrupt source, start the scheduler from the Stage-1 boot path, bring
+up APs, or establish a measured pre-emptive runtime. Those remain separate
+hardware/runtime integration gates; the Stage-1 ISO still stops after its
+validated handoff.

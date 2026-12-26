@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "perf_policy.h"
+
 /* Matches the v1 hardware-topology record bound; CPU IDs remain sparse. */
 #define DUCKOS_PROCESSOR_MAX_CPUS 1024U
 #define DUCKOS_PROCESSOR_MAX_LOGICAL_ID 65535U
