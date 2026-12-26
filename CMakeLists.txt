@@ -218,6 +218,10 @@ add_library(dak_reaper_system_abi STATIC
 
 # Install the three Reaper system-program entrypoints and their ownership map.
 install(FILES
+    include/dak/runtime_capability.h
+    DESTINATION include/dak
+)
+install(FILES
     kernel/duck_core.rpr
     kernel/duck_storage.rpr
     kernel/duck_net.rpr
