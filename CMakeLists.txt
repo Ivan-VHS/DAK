@@ -468,6 +468,36 @@ else()
     )
 endif()
 
+
+# Host-testable xHCI TRB ring mechanics; controller startup and DMA mapping
+# remain in the platform-specific backend.
+add_library(dak_xhci_ring STATIC
+    kernel/drivers/xhci_ring.c
+    kernel/drivers/xhci_ring.h
+)
+target_include_directories(dak_xhci_ring PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_xhci_ring PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_xhci_ring PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_xhci_ring PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_xhci_ring PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_xhci_ring INTERFACE -fsanitize=address,undefined)
+endif()
+
+
 include(CTest)
 
 # Evidence-backed language/layer contracts and policy preflight tests.
@@ -505,6 +535,17 @@ if(BUILD_TESTING)
     endforeach()
     add_test(NAME dak-hid-input COMMAND dak_hid_input_tests)
     add_test(NAME dak-bluetooth-input COMMAND dak_bluetooth_input_tests)
+
+    add_executable(dak_xhci_ring_tests tests/test_xhci_ring.c)
+    target_link_libraries(dak_xhci_ring_tests PRIVATE dak_xhci_ring)
+    if(MSVC)
+        target_compile_options(dak_xhci_ring_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_xhci_ring_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-xhci-ring COMMAND dak_xhci_ring_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
