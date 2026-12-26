@@ -12,7 +12,14 @@ A curated Cyrillic-ready font collection for Duck OS and Mora.
 
 The companion `Duck-Foundry-150.zip` contains the actual 150 font files, the complete machine-readable catalog with SHA-256 hashes, the searchable preview gallery, CSS adapter, installer, per-font licence notices, and verification tooling.
 
-Extract the archive into this directory before installing or running verification. It populates `fonts/`, `licenses/`, `font-catalog.v1.json`, `font-preview.html`, and `duck-foundry-150.css`.
+Import the archive into this directory from the Duck repository root. The importer validates every font SHA-256 and rejects unsafe archive paths before copying assets:
+
+```bash
+python design-system/type-foundry/duck-foundry-150/tools/import_duck_foundry.py /path/to/Duck-Foundry-150.zip --dry-run
+python design-system/type-foundry/duck-foundry-150/tools/import_duck_foundry.py /path/to/Duck-Foundry-150.zip
+```
+
+It populates `fonts/`, `licenses/`, `font-catalog.v1.json`, `font-preview.html`, and `duck-foundry-150.css` in the source tree.
 
 ## Install
 
@@ -38,6 +45,8 @@ python tools/verify_fonts.py
 The verifier checks the 150-file catalog, SHA-256 integrity, and required Cyrillic glyph coverage.
 
 ## Mora
+
+The browser shell imports the local CSS from `mora/styles.css`. The native Qt shell scans the source, per-user and system font directories at startup. CMake packages the available font files into `share/fonts/duck-foundry-150` when the asset directory is populated.
 
 Import `duck-foundry-150.css` locally after Mora's base typography rules. The archive defines semantic stacks for interface, reading, and technical text. No runtime font CDN is used.
 
