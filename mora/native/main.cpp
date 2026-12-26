@@ -648,6 +648,8 @@ protected:
         painter.setRenderHint(QPainter::Antialiasing, true);
         painter.fillRect(rect(), kPage);
 
+        const DesktopVisualProfile* activeProfile = findDesktopVisualProfile(kActiveVisualProfile);
+        const QString backdropMode = activeProfile ? activeProfile->backdrop : kActiveVisualProfile;
         const bool lightProfile = kActiveVisualProfile == QStringLiteral("light");
         QColor glowCenter = lightProfile ? QColor("#FFFFFF") : kRaised;
         QColor glowMiddle = lightProfile ? QColor("#E8E6DE") : kSurface;
@@ -660,16 +662,16 @@ protected:
         glow.setColorAt(1.0, kPage);
         painter.fillRect(rect(), glow);
 
-        if (kActiveVisualProfile == QStringLiteral("dev")) {
+        if (backdropMode == QStringLiteral("grid")) {
             QPen gridPen(QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 18), 1);
             painter.setPen(gridPen);
             for (int x = 0; x < width(); x += 36) painter.drawLine(x, 0, x, height());
             for (int y = 0; y < height(); y += 36) painter.drawLine(0, y, width(), y);
-        } else if (kActiveVisualProfile == QStringLiteral("retro")) {
+        } else if (backdropMode == QStringLiteral("scanline")) {
             QPen scanPen(QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 13), 1);
             painter.setPen(scanPen);
             for (int y = 2; y < height(); y += 5) painter.drawLine(0, y, width(), y);
-        } else if (kActiveVisualProfile == QStringLiteral("gaming")) {
+        } else if (backdropMode == QStringLiteral("slash")) {
             QPainterPath slash;
             slash.moveTo(width() * 0.72, 0);
             slash.lineTo(width() * 0.80, 0);
@@ -684,7 +686,7 @@ protected:
             secondSlash.lineTo(width() * 0.60, height());
             secondSlash.closeSubpath();
             painter.fillPath(secondSlash, QColor(kBrand.red(), kBrand.green(), kBrand.blue(), 12));
-        } else if (kActiveVisualProfile == QStringLiteral("studio")) {
+        } else if (backdropMode == QStringLiteral("wave")) {
             QPainterPath waveform;
             for (int x = 0; x < width(); x += 4) {
                 const qreal phase = static_cast<qreal>(x) / std::max(1, width());
@@ -711,10 +713,12 @@ protected:
             painter.setPen(pen);
             painter.drawPath(path);
         }
-        QLinearGradient lower(0, height() * 0.72, 0, height());
-        lower.setColorAt(0.0, QColor(0, 0, 0, 0));
-        lower.setColorAt(1.0, QColor(0, 0, 0, 105));
-        painter.fillRect(rect(), lower);
+        if (!lightProfile) {
+            QLinearGradient lower(0, height() * 0.72, 0, height());
+            lower.setColorAt(0.0, QColor(0, 0, 0, 0));
+            lower.setColorAt(1.0, QColor(0, 0, 0, 105));
+            painter.fillRect(rect(), lower);
+        }
     }
 };
 
@@ -1207,7 +1211,7 @@ private:
             QPushButton { color: #FFFFFF; background: #101010; border: 1px solid #343434; border-radius: 10px; padding: 9px 12px; text-align: left; }
             QPushButton:hover { border-color: #FFD700; background: #2B2200; }
             QPushButton:focus { border: 2px solid #FFE6A3; }
-            QPushButton:checked { color: #050505; background: #FFD700; border-color: #FFD700; }
+            QPushButton:checked { color: #080808; background: #FFD700; border-color: #FFD700; }
             QPushButton:disabled { color: #777777; background: #171717; border-color: #303030; }
             QPushButton#appTile { background: #101010; border-radius: 14px; min-height: 78px; }
             QPushButton#appTile:hover { background: #2B2200; border-color: #FFD700; }
