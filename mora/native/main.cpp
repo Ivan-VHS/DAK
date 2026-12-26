@@ -53,7 +53,8 @@
 #include <QWidget>
 #include <QPushButton>
 #include "settings_center.h"
-#include "rcc_headphones.h"
+#include "rcc_center.h"
+#include "rcc_usage_journal.h"
 
 #include <algorithm>
 #include <cmath>
@@ -616,6 +617,8 @@ private:
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
             buildFiles(layout);
+        } else if (app_.id == "rcc-center") {
+            dak_mora_build_rcc_center_panel(layout);
         } else if (app_.id == "ventusample-workbench" || app_.id == "ventusample") {
             buildAudio(layout);
         } else {
@@ -711,7 +714,25 @@ private:
 
     void buildAudio(QVBoxLayout* layout)
     {
-        dak_mora_build_rcc_headphones_panel(layout);
+        layout->addWidget(label("Soft arrival · пример рабочей сессии", "body"));
+        auto* waveform = new WaveformView;
+        auto* waveformPanel = panel();
+        auto* panelLayout = new QVBoxLayout(waveformPanel);
+        panelLayout->setContentsMargins(12, 12, 12, 12);
+        panelLayout->addWidget(waveform);
+        layout->addWidget(waveformPanel);
+
+        layout->addWidget(label(
+            "Визуализация демонстрационная. Аудиодвижок, устройства и "
+            "воспроизведение в этой сборке не подключены.", "muted"));
+
+        auto* controls = new QHBoxLayout;
+        controls->addWidget(label("48 kHz · локальная сессия", "muted"), 1);
+        auto* unavailable = actionButton("Аудиодвижок не подключён");
+        unavailable->setEnabled(false);
+        controls->addWidget(unavailable);
+        layout->addLayout(controls);
+        layout->addStretch(1);
     }
 
     void buildWorkbenchPanel(QVBoxLayout* layout)
@@ -783,7 +804,9 @@ private:
                 status->setText(processId > 0
                     ? QString("Приложение запущено в хостовой ОС. PID: %1.").arg(processId)
                     : "Приложение передано хостовой ОС для запуска.");
+                RccUsageJournal::instance().record(id, "action.completed");
             } else {
+                RccUsageJournal::instance().record(id, "action.failed");
                 status->setText(error);
                 refreshStatus();
             }
@@ -797,6 +820,7 @@ private:
             buildWorkbenchPanel(layout);
             return;
         }
+        RccUsageJournal::instance().record(app_.id, "surface.missing");
         auto* info = panel();
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
@@ -1364,6 +1388,7 @@ private:
 
     void openAppWindow(const QString& id)
     {
+        RccUsageJournal::instance().record(id, "window.open");
         const AppInfo app = findApp(id);
         if (windows_.contains(id) && !windows_.value(id).isNull()) {
             windows_.value(id)->showNormal();
