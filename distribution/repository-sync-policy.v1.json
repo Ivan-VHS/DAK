@@ -1,0 +1,54 @@
+{
+  "schema": "ivan-vhs.dak-repository-live-sync-policy.v1",
+  "version": 1,
+  "repository": {
+    "full_name": "Ivan-VHS/DAK",
+    "transport": "https",
+    "default_branch": "main",
+    "discover_all_remote_branches": true,
+    "mirror_complete_reachable_commit_history": true,
+    "discover_open_pull_requests": true,
+    "track_pull_request_head_sha": true
+  },
+  "runtime": {
+    "service": "dak-repository-sync.service",
+    "timer": "dak-repository-sync.timer",
+    "interval_minutes": 15,
+    "state_directory": "/var/lib/dak-repository-sync",
+    "catalog": "/var/lib/dak-repository-sync/catalog.json",
+    "mirror": "/var/lib/dak-repository-sync/repository.git",
+    "history_preview_per_ref": 16,
+    "max_branches": 2048,
+    "max_open_pull_requests": 1000
+  },
+  "realization": {
+    "branch_heads": "mirrored_and_indexed",
+    "commit_history": "stored_as_git_objects_and_indexed_by_ref",
+    "open_pull_requests": "fetched_as_isolated_refs_and_indexed",
+    "catalog_available_to_os": true,
+    "remote_code_execution": false
+  },
+  "execution_policy": {
+    "execute_repository_code": false,
+    "execute_build_scripts": false,
+    "execute_git_hooks": false,
+    "initialize_submodules": false,
+    "auto_merge_pull_requests": false,
+    "run_untrusted_pull_requests_in_host": false
+  },
+  "activation_policy": {
+    "active_system_slot_write": false,
+    "automatic_reboot": false,
+    "require_verified_signed_release": true,
+    "require_native_ab_slot_writer": true,
+    "require_boot_health_confirmation": true,
+    "preserve_last_known_good": true,
+    "current_status": "not_connected_pending_native_ab_slot_writer"
+  },
+  "network": {
+    "git_transport": "https",
+    "github_api": "https",
+    "read_only_token_environment_variable": "GITHUB_TOKEN",
+    "token_optional_for_public_repository": true
+  }
+}
