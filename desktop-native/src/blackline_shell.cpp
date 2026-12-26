@@ -442,7 +442,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
         QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
         settings.setValue(QStringLiteral("appearance/profile"), activeProfileId_);
         settings.sync();
-        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)));
+        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)), QStringLiteral("Appearance"), dak::notifications::Severity::Success);
     }
     if (applicationCategory_ != nullptr) {
         const QString category = profile->layout == DAK_BLACKLINE_LAYOUT_STUDIO
