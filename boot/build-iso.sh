@@ -101,8 +101,11 @@ KERNEL_C_FLAGS=(
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
     -mgeneral-regs-only
+    -I "$ROOT/include"
+    -I "$ROOT/native/reaper/include"
     -I "$ROOT/foundation"
     -I "$ROOT/kernel/core"
+    -I "$ROOT/kernel/process"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/kernel/net"
@@ -115,9 +118,13 @@ compile_kernel_c() {
     gcc "${KERNEL_C_FLAGS[@]}" -c "$ROOT/$source" -o "$WORK_DIR/objects/$object"
 }
 
-# The boot image has one explicit freestanding source graph. Keep this list
-# aligned with the CMake-owned kernel target and never substitute host libraries.
+# The boot image has one explicit freestanding source graph. The Ring 3 DABI64
+# probe and its C11 providers are part of the booted kernel, not host-only tests.
 compile_kernel_c kernel/boot/entry.c dak-entry.o
+compile_kernel_c kernel/src/string.c freestanding-string.o
+compile_kernel_c kernel/process/elf64.c process-elf64.o
+compile_kernel_c kernel/process/dabi64_frame.c process-dabi64-frame.o
+compile_kernel_c kernel/process/user_process.c user-process.o
 compile_kernel_c foundation/product_identity.c product-identity.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
@@ -131,6 +138,8 @@ compile_kernel_c kernel/net/firewall_system.c net-firewall-system.o
 compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c foundation/page_table.c page-table.o
+compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
+compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
 compile_kernel_c foundation/idt.c idt.o
 compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
 compile_kernel_c foundation/rule_epoch.c rule-epoch.o
@@ -138,20 +147,49 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c kernel/platform/platform_native.c platform-native.o
+compile_kernel_c kernel/platform/platform_authority.c platform-authority.o
+compile_kernel_c kernel/platform/service_registry.c service-registry.o
+compile_kernel_c kernel/platform/config_store.c config-store.o
+compile_kernel_c native/reaper/src/system.c reaper-system.o
+compile_kernel_c native/reaper/src/dabi64.c reaper-dabi64.o
+compile_kernel_c native/reaper/src/dabi64_platform.c reaper-dabi64-platform.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
+
+# Build a freestanding user ELF with one RX PT_LOAD. Requests and result memory
+# live on the mapped user stack, so the probe does not need a writable text page.
+gcc -m64 -fno-pic -fno-pie -c "$ROOT/boot/user/dabi64_smoke.S" \
+    -o "$WORK_DIR/objects/dabi64-smoke-user.o"
+ld -nostdlib -static -z max-page-size=0x1000 \
+    -T "$ROOT/boot/user/dabi64_smoke.ld" \
+    "$WORK_DIR/objects/dabi64-smoke-user.o" -o "$WORK_DIR/dabi64-smoke.elf"
+(
+    cd "$WORK_DIR"
+    ld -r -b binary dabi64-smoke.elf -o "$WORK_DIR/objects/dabi64-smoke-image.o"
+)
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dak-entry.o" \
+    "$WORK_DIR/objects/freestanding-string.o" \
+    "$WORK_DIR/objects/process-elf64.o" \
+    "$WORK_DIR/objects/process-dabi64-frame.o" \
+    "$WORK_DIR/objects/user-process.o" \
     "$WORK_DIR/objects/product-identity.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
+    "$WORK_DIR/objects/dak-address-fabric.o" \
+    "$WORK_DIR/objects/address-space.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/capability-ledger.o" \
     "$WORK_DIR/objects/netstack.o" \
@@ -160,6 +198,13 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/net-firewall-control.o" \
     "$WORK_DIR/objects/net-firewall-system.o" \
     "$WORK_DIR/objects/event-journal.o" \
+    "$WORK_DIR/objects/platform-native.o" \
+    "$WORK_DIR/objects/platform-authority.o" \
+    "$WORK_DIR/objects/service-registry.o" \
+    "$WORK_DIR/objects/config-store.o" \
+    "$WORK_DIR/objects/reaper-system.o" \
+    "$WORK_DIR/objects/reaper-dabi64.o" \
+    "$WORK_DIR/objects/reaper-dabi64-platform.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
     "$WORK_DIR/objects/rule-epoch.o" \
@@ -169,6 +214,9 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
+    "$WORK_DIR/objects/dabi64-syscall.o" \
+    "$WORK_DIR/objects/user-entry.o" \
+    "$WORK_DIR/objects/dabi64-smoke-image.o" \
     -o "$WORK_DIR/dak.elf"
 
 readelf -h "$WORK_DIR/dak.elf" | grep -q 'Class:.*ELF64'
