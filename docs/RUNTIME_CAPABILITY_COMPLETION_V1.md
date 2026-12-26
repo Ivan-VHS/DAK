@@ -17,7 +17,7 @@ When a user presses a control:
 1. If its implementation is complete, Duck executes the existing implementation.
 2. If it is partial, Duck composes already installed services and supported options first.
 3. If a user-space implementation is missing but the contract and dependencies are complete, Duck starts an RCC task and shows its state in Mora.
-4. If the contract is ambiguous, hardware is absent, a dependency is missing or required authority is not granted, Duck explains the exact blocker. It must not show a fake successful control.
+4. If the description is incomplete, Duck first synthesizes a typed contract from the button/action schema, existing service APIs, current settings, reference tests and the selected device's reported capabilities. It asks one focused clarification only when required evidence is still missing. Unsupported hardware or missing dependencies are reported explicitly.
 5. A verified candidate is staged as a new module generation. The existing module remains active until the candidate passes its health check; failure restores the previous generation.
 
 This is "on the fly" in the sense that the OS session does not need to reboot. It is not in-place mutation of a running instruction stream or replacement of privileged kernel code.
@@ -57,21 +57,23 @@ The canonical contracts remain DABI64 and the registered Reaper system-operation
 
 ### 1. Capture a typed intent
 
-The UI submits a stable \`feature_id\`, target object ID plus generation, contract version, required capability IDs and a bounded resource budget. It does not submit shell commands, arbitrary paths or an unstructured prompt as executable instructions.
+The UI submits a stable `feature_id`, target object ID plus generation, contract version, required capability IDs and a bounded resource budget. It does not submit shell commands, arbitrary paths or an unstructured prompt as executable instructions.
 
 Repeated clicks with the same request identity are idempotent. A request for a recycled device/window generation is rejected as stale.
 
-### 2. Resolve before generating
+### 2. Resolve and synthesize the contract
 
 The resolver checks, in order:
 
 - whether the capability is already implemented;
 - whether existing modules can be composed without new code;
-- whether the contract is complete and version-compatible;
 - whether required services and target hardware are present;
-- whether every advertised operation is supported by the current device descriptor.
+- whether every advertised operation is supported by the current device descriptor;
+- whether the feature contract is complete and version-compatible.
 
-No generator is invoked for a complete implementation, an incomplete contract, a missing dependency or unsupported hardware.
+An incomplete description is not an automatic dead end. RCC compares the evidence required by the feature contract with evidence already available from the UI action registration, versioned service API, current settings, reference tests and live device descriptor. When the required evidence is present, Reaper may synthesize the missing contract fields deterministically and bind them to the selected API/ABI version. When evidence is missing or contradictory, the task enters `awaiting-clarification`; Mora asks only for the missing decision instead of inventing behavior.
+
+The code generator is invoked only after the synthesized or existing contract passes validation. A complete implementation is reused, and a missing dependency or unsupported device is blocked before code generation.
 
 ### 3. Prepare a candidate in isolation
 
@@ -105,32 +107,32 @@ If loading, health checks or the target operation fails, Duck switches back to t
 
 | State | Meaning |
 |---|---|
-| \`requested\` | A UI or application action created a typed request. |
-| \`resolving\` | Existing implementation, contract, dependency and hardware support are checked. |
-| \`reused\` | Existing implementation satisfies the request; terminal success without generation. |
-| \`generating\` | A bounded user-space candidate is being prepared. |
-| \`building\` | Candidate compilation/build runs in isolation. |
-| \`verifying\` | ABI, provenance, sandbox, tests, permissions and rollback are checked. |
-| \`awaiting-approval\` | The user must approve a new capability or activation. |
-| \`staging\` | A new module generation is loaded beside the current one. |
-| \`active\` | Health check passed and the new generation is selected. |
-| \`blocked\` | A contract, dependency, hardware or verification gate failed. |
-| \`cancelled\` | The user cancelled before activation. |
-| \`rolled-back\` | Candidate activation failed or its authority was revoked; the previous generation is restored. |
+| `requested` | A UI or application action created a typed request. |
+| `resolving` | Existing implementation, dependencies, hardware and available contract evidence are checked. |\n| `contracting` | Missing contract details are synthesized from verified evidence and versioned interfaces. |\n| `awaiting-clarification` | Required evidence is missing or conflicting; Mora asks for the smallest unresolved decision. |
+| `reused` | Existing implementation satisfies the request; terminal success without generation. |
+| `generating` | A bounded user-space candidate is being prepared. |
+| `building` | Candidate compilation/build runs in isolation. |
+| `verifying` | ABI, provenance, sandbox, tests, permissions and rollback are checked. |
+| `awaiting-approval` | The user must approve a new capability or activation. |
+| `staging` | A new module generation is loaded beside the current one. |
+| `active` | Health check passed and the new generation is selected. |
+| `blocked` | A contract, dependency, hardware or verification gate failed. |
+| `cancelled` | The user cancelled before activation. |
+| `rolled-back` | Candidate activation failed or its authority was revoked; the previous generation is restored. |
 
-Only declared transitions are legal. A task cannot jump from \`requested\` to \`active\`.
+Only declared transitions are legal. A task cannot jump from `requested` to `active`.
 
 ## Headphone example: Advanced settings
 
 When the user presses **Advanced headphone settings**, Mora submits:
 
-\`settings.audio.headphones.advanced\` + the selected endpoint ID/generation.
+`settings.audio.headphones.advanced` + the selected endpoint ID/generation.
 
 The audio service and Device Fabric must first report the endpoint's actual capabilities. The panel may expose equalizer bands, channel balance, spatial modes, microphone monitoring, sidetone or other options only when the selected device/driver advertises and implements them. The exact list is device-specific; the example fixture is illustrative, not a hardware compatibility claim.
 
 If an advertised control has no complete user-space settings implementation, RCC may complete its panel/policy adapter using the existing audio ABI. The result remains limited to the selected endpoint generation and its granted capabilities. Unsupported controls stay unavailable; they are never simulated as working.
 
-**Current hardware boundary:** \`docs/AUDIO_SUBSYSTEM.md\` describes the initial PCM registry and buffer contract. The repository currently documents no concrete HDA, AC'97 or USB Audio driver. Therefore this change cannot make advanced physical headphone controls work on a booted machine by itself. Driver discovery, supported-control reporting and a real audio service/driver path are prerequisites for hardware-backed controls.
+**Current hardware boundary:** `docs/AUDIO_SUBSYSTEM.md` describes the initial PCM registry and buffer contract. The repository currently documents no concrete HDA, AC'97 or USB Audio driver. Therefore this change cannot make advanced physical headphone controls work on a booted machine by itself. Driver discovery, supported-control reporting and a real audio service/driver path are prerequisites for hardware-backed controls.
 
 ## Privilege boundary
 
@@ -160,13 +162,13 @@ Those changes use the normal reviewed source/build/sign/release path and, where 
 
 The machine-readable request is [runtime-capability-completion.v1.schema.json](../schemas/runtime-capability-completion.v1.schema.json). The reference instance is [runtime-capability-completion.request.v1.json](../tests/fixtures/runtime-capability-completion.request.v1.json).
 
-The request schema deliberately fixes \`target_layer\` to \`userland\`. Kernel/driver requests must go through the reviewed release process instead of this runtime path.
+The request schema deliberately fixes `target_layer` to `userland`. `contract_evidence` lists the verified source categories available to contract synthesis. Kernel/driver requests must go through the reviewed release process instead of this runtime path.
 
 ## Implementation map and maturity
 
 | Slice | Deliverable | Status |
 |---|---|---|
-| P1 | Reaper policy for gap classification, device-control support, admission and legal task transitions; fixture tests | Included in this change; reference-policy only |
+| P1 | Reaper policy for gap classification, evidence-based contract synthesis, device-control support, admission and legal task transitions; fixture tests | Included in this change; reference-policy only |
 | P2 | Native C11 bounded task store, generation-safe request IDs, audit receipt and broker-backed admission | Not implemented |
 | P3 | Isolated user-space compiler/runner, artifact verifier, module registry, health check and atomic rollback | Not implemented |
 | P4 | Mora Action Router/progress UI and service IPC integration | Not implemented |
