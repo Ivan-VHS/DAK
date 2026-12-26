@@ -41,3 +41,21 @@ Device mutations remain narrow, explicit and reversible where possible. Driver s
 ## Verification status
 
 The native C++/Qt adapter tests and Windows/Linux desktop workflows are the evidence source. The browser preview in `../desktop/` is a separate surface and may not be labelled as the native desktop or used as proof of live telemetry.
+
+## Mora global command deck
+
+The native Blackline shell exposes a searchable command palette from the top bar and with **Ctrl+K**. It indexes only registered shell destinations, launchable/native application-catalog entries, the four local workspace presets and validated visual profiles.
+
+- **Enter** opens the selected result; **Up/Down** moves through filtered results; **Esc** closes the palette.
+- Results are dispatched through existing shell methods: page navigation, `openApplication`, `applyProfile` and workspace activation. Application launch policy remains owned by `ApplicationLauncher` and the native app adapters.
+- Search text is treated only as a query. The palette does not evaluate terminal text, scripts, shell commands or arbitrary paths.
+- Non-launchable catalogue placeholders are not shown as executable results. Device and system mutations remain behind their existing provider, capability and confirmation boundaries.
+- The shell smoke contract requires the global shortcut to be installed. Verify with the native desktop build and offscreen smoke test; this does not claim a kernel-launched desktop session.
+
+Quick verification:
+
+```sh
+cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/dak-desktop-native --target dak-desktop --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-desktop"
+```
