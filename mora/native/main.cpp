@@ -118,7 +118,12 @@ QColor kSelection("#514400");
 void loadThemeTokens()
 {
     QFile file(QString::fromUtf8(DAK_DESKTOP_THEME_PATH));
-    if (!file.open(QIODevice::ReadOnly)) return;
+    if (!file.open(QIODevice::ReadOnly)) {
+        const QString installed = QDir(QCoreApplication::applicationDirPath())
+            .filePath(QStringLiteral("../share/duck/mora/theme.json"));
+        file.setFileName(installed);
+        if (!file.open(QIODevice::ReadOnly)) return;
+    }
 
     QJsonParseError error{};
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
