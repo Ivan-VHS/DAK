@@ -98,6 +98,27 @@ set_target_properties(dak_service_recovery PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Shared 19-layer Duck polyglot ownership registry and evidence maturity gate.
+add_library(dak_duck_layer_matrix STATIC
+    foundation/duck_layer_matrix.c
+    foundation/duck_layer_matrix.h
+)
+target_include_directories(dak_duck_layer_matrix PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_duck_layer_matrix PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_duck_layer_matrix PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_duck_layer_matrix PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -663,6 +684,22 @@ if(BUILD_TESTING)
         target_link_options(dak_service_recovery_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-service-recovery-contracts COMMAND dak_service_recovery_tests)
+
+    add_executable(dak_duck_layer_matrix_tests tests/test_duck_layer_matrix.c)
+    target_link_libraries(dak_duck_layer_matrix_tests PRIVATE dak_duck_layer_matrix)
+    set_target_properties(dak_duck_layer_matrix_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_duck_layer_matrix_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_duck_layer_matrix_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-duck-polyglot-layer-matrix COMMAND dak_duck_layer_matrix_tests)
 
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
