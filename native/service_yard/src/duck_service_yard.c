@@ -167,7 +167,7 @@ duck_service_status duck_service_register(
     slot = &yard->services[yard->service_count++];
     copy_bytes(&slot->descriptor, descriptor, sizeof(*descriptor));
     slot->restart_count = 0u;
-    slot->state = DUCK_SERVICE_STOPPED;
+    slot->state = (uint8_t)DUCK_SERVICE_STOPPED;
     ++yard->generation;
     unlock_yard(yard);
     return DUCK_SERVICE_OK;
@@ -199,7 +199,7 @@ duck_service_status duck_service_start(duck_service_yard *yard, uint32_t service
         unlock_yard(yard);
         return DUCK_SERVICE_RESTART_LIMIT;
     }
-    slot->state = DUCK_SERVICE_STARTING;
+    slot->state = (uint8_t)DUCK_SERVICE_STARTING;
     start = slot->descriptor.start;
     rollback = slot->descriptor.stop;
     health = slot->descriptor.health;
@@ -217,9 +217,9 @@ duck_service_status duck_service_start(duck_service_yard *yard, uint32_t service
         return DUCK_SERVICE_INVALID_STATE;
     }
     if (result == 0) {
-        slot->state = DUCK_SERVICE_RUNNING;
+        slot->state = (uint8_t)DUCK_SERVICE_RUNNING;
     } else {
-        slot->state = DUCK_SERVICE_FAILED;
+        slot->state = (uint8_t)DUCK_SERVICE_FAILED;
         if (slot->restart_count < UINT32_MAX) ++slot->restart_count;
     }
     unlock_yard(yard);
@@ -245,7 +245,7 @@ duck_service_status duck_service_stop(duck_service_yard *yard, uint32_t service_
         unlock_yard(yard);
         return DUCK_SERVICE_DEPENDENTS_ACTIVE;
     }
-    slot->state = DUCK_SERVICE_STOPPING;
+    slot->state = (uint8_t)DUCK_SERVICE_STOPPING;
     stop = slot->descriptor.stop;
     context = slot->descriptor.context;
     unlock_yard(yard);
@@ -257,7 +257,7 @@ duck_service_status duck_service_stop(duck_service_yard *yard, uint32_t service_
         unlock_yard(yard);
         return DUCK_SERVICE_INVALID_STATE;
     }
-    slot->state = result == 0 ? DUCK_SERVICE_STOPPED : DUCK_SERVICE_FAILED;
+    slot->state = (uint8_t)(result == 0 ? DUCK_SERVICE_STOPPED : DUCK_SERVICE_FAILED);
     if (result != 0 && slot->restart_count < UINT32_MAX) ++slot->restart_count;
     unlock_yard(yard);
     return result == 0 ? DUCK_SERVICE_OK : DUCK_SERVICE_CALLBACK_FAILED;
@@ -345,6 +345,7 @@ duck_service_status duck_service_shutdown_all(duck_service_yard *yard)
         service_id = yard->services[index - 1u].descriptor.service_id;
         unlock_yard(yard);
         status = duck_service_query(yard, service_id, &state, &restart_count);
+        (void)restart_count;
         if (status != DUCK_SERVICE_OK || state != DUCK_SERVICE_RUNNING) continue;
         status = duck_service_stop(yard, service_id);
         if (status != DUCK_SERVICE_OK && first_error == DUCK_SERVICE_OK)
