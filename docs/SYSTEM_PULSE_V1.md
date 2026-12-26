@@ -45,3 +45,10 @@ ctest --test-dir build -R dak-system-pulse-contracts --output-on-failure
 ## Runtime boundary
 
 A successful host test proves the deterministic aggregator contract only. It does not prove that a booted kernel, scheduler, service manager or physical device is publishing live observations. Integrations must pass authenticated, generation-pinned observations from their owning subsystem and keep kernel/user-space trust boundaries intact.
+
+
+## JSON export
+
+The additive v1 serializer exposes a stable JSON wire shape for Mora and diagnostic
+consumers. See [DAK System Pulse JSON Export v1](SYSTEM_PULSE_JSON_EXPORT_V1.md)
+and the schema at `schemas/dak-system-pulse-snapshot.v1.schema.json`.
