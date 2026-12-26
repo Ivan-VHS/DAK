@@ -13,6 +13,7 @@ const catalogSet = JSON.parse(await readFile(new URL("../i18n/catalogs.v1.json",
 const moraCatalogSet = JSON.parse(await readFile(new URL("../i18n/mora.v1.json", import.meta.url), "utf8"));
 const nativeCatalog = JSON.parse(await readFile(new URL("../i18n/native-mora.v1.json", import.meta.url), "utf8"));
 const moraSource = await readFile(new URL("../mora/native/main.cpp", import.meta.url), "utf8");
+const moraApps = JSON.parse(await readFile(new URL("../mora/apps.json", import.meta.url), "utf8"));
 const nativeLocaleHeader = await readFile(new URL("../include/dak/i18n/locale.h", import.meta.url), "utf8");
 const cmakeSource = await readFile(new URL("../CMakeLists.txt", import.meta.url), "utf8");
 
@@ -99,5 +100,23 @@ test("web Mora catalog keys are complete for the five bundled locale packs", () 
     assert.equal(registry.languages.includes(tag), true);
     assert.deepEqual(Object.keys(bundle.messages).sort(), keys);
     assert.equal(bundle.status, tag === "en" ? "source" : "complete");
+  }
+});
+
+test("native application categories have translated labels in every core locale", () => {
+  const apps = [
+    ...(moraApps.built_in_apps || []),
+    ...(moraApps.ecosystem_workbenches || [])
+  ];
+  const categories = [...new Set(apps.map((app) => app.category).filter(Boolean))];
+  assert.ok(categories.length > 0);
+  for (const [locale, bundle] of Object.entries(nativeCatalog.locales)) {
+    for (const category of categories) {
+      assert.equal(
+        typeof bundle.messages["category." + category],
+        "string",
+        locale + " is missing native category translation for " + category
+      );
+    }
   }
 });
