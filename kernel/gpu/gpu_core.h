@@ -74,6 +74,10 @@ typedef struct dak_gpu_device {
 dak_gpu_status dak_gpu_device_init(
     dak_gpu_device *device, dak_gpu_buffer *storage, size_t capacity,
     const dak_gpu_backend *backend);
+/* Stops submissions, verifies all in-flight work, and releases owned buffers.
+ * A BUSY/error result performs no release. A release callback failure may leave
+ * already released slots cleared; retrying shutdown releases only remaining slots. */
+dak_gpu_status dak_gpu_device_shutdown(dak_gpu_device *device);
 dak_gpu_status dak_gpu_buffer_create(
     dak_gpu_device *device, uint64_t size_bytes, uint32_t usage,
     dak_gpu_buffer_handle *handle);
