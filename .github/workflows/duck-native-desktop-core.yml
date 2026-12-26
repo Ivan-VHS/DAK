@@ -12,7 +12,9 @@ on:
   push:
     paths:
       - "include/dak/desktop/**"
+      - "include/dak/storage/**"
       - "native/desktop/**"
+      - "native/storage/**"
       - "CMakeLists.txt"
       - ".github/workflows/duck-native-desktop-core.yml"
 
