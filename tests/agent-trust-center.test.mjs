@@ -104,16 +104,19 @@ test("policy edits accept only the values declared for each capability", () => {
 });
 
 test("Mora opens the panel through the existing app shell and styles its preview boundary", async () => {
-  const [html, app, css] = await Promise.all([
+  const [html, app, css, moduleSource] = await Promise.all([
     read("desktop/index.html"),
     read("desktop/app.js"),
-    read("desktop/agent-trust-center.css")
+    read("desktop/agent-trust-center.css"),
+    read("desktop/agent-trust-center.mjs")
   ]);
   assert.match(html, /data-app="Agent Trust Center"/);
   assert.match(html, /agent-trust-center\.css/);
   assert.match(app, /AgentTrustCenter\.mount/);
   assert.match(app, /agent-trust-center-open/);
-  assert.match(css, /NO NATIVE EXECUTION/i);
+  assert.match(css, /agent-trust-center-open/);
+  assert.match(moduleSource, /NO NATIVE EXECUTION/i);
+  assert.match(moduleSource, /CAPABILITY BROKER REMAINS AUTHORITATIVE/i);
 });
 
 test("the preview module contains no network or process execution adapter", async () => {
