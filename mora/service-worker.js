@@ -1,9 +1,13 @@
-const CACHE = "mora-shell-v9-ecosystem";
+const CACHE = "mora-shell-v10-i18n-350";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "../i18n/locale-runtime.v1.js",
+  "../i18n/languages.v1.json",
+  "../i18n/catalogs.v1.json",
+  "../i18n/mora.v1.json",
   "./commons-catalog.js",
   "./core.js",
   "./local-store.js",
@@ -35,8 +39,10 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  const isMoraAsset = url.pathname.startsWith(SCOPE_PATH);
+  const isI18nAsset = url.pathname.startsWith("/i18n/");
   if (request.method !== "GET" || url.origin !== self.location.origin ||
-      !url.pathname.startsWith(SCOPE_PATH)) return;
+      (!isMoraAsset && !isI18nAsset)) return;
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
