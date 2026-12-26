@@ -4,7 +4,7 @@
 
 #define CHECK(expression) do { \
     if (!(expression)) { \
-        fprintf(stderr, "check failed at %s:%d: %s\\n", __FILE__, __LINE__, #expression); \
+        fprintf(stderr, "check failed at %s:%d: %s\n", __FILE__, __LINE__, #expression); \
         return 0; \
     } \
 } while (0)
