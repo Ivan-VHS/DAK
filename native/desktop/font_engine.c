@@ -182,6 +182,21 @@ dak_font_status dak_font_draw_utf8(
     if (status != DAK_FONT_OK) return status;
     if (utf8_bytes > DAK_FONT_MAX_TEXT_BYTES) return DAK_FONT_TEXT_TOO_LONG;
 
+    /* Validate the complete byte stream before drawing the first glyph. */
+    {
+        size_t validation_offset = 0u;
+        while (validation_offset < utf8_bytes) {
+            uint32_t validation_codepoint;
+            status = decode_utf8(utf8, utf8_bytes, &validation_offset,
+                                 &validation_codepoint);
+            if (status != DAK_FONT_OK) return status;
+            if (validation_codepoint < 0x20u &&
+                validation_codepoint != 0x09u &&
+                validation_codepoint != 0x0au) return DAK_FONT_INVALID_UTF8;
+            if (validation_codepoint == 0x7fu) return DAK_FONT_INVALID_UTF8;
+        }
+    }
+
     memset(&result, 0, sizeof(result));
     result.final_x = origin_x;
     result.final_y = origin_y;
