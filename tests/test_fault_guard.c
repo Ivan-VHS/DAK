@@ -153,7 +153,7 @@ static int test_unknown_and_invalid_inputs_are_conservative(void) {
     dak_fault_decision_v1 decision;
     dak_fault_observation_v1 observation = make_observation(
         5u, 101u, DAK_FAULT_SOURCE_UNKNOWN, DAK_FAULT_DOMAIN_UNKNOWN,
-        DAK_FAULT_NS_DUCK_NATIVE, DAK_FAULT_SEVERITY_ERROR, UINT64_C(0xfeed1234),
+        DAK_FAULT_NS_UNKNOWN, DAK_FAULT_SEVERITY_ERROR, UINT64_C(0xfeed1234),
         DAK_FAULT_OBSERVATION_HAS_FAULT, 0u);
     CHECK(dak_fault_guard_init(&guard, 3u, 100u, 10u, 50u) == DAK_FAULT_GUARD_OK);
     CHECK(dak_fault_guard_evaluate(&guard, &observation, &decision) == DAK_FAULT_GUARD_OK);
@@ -162,9 +162,31 @@ static int test_unknown_and_invalid_inputs_are_conservative(void) {
     CHECK(decision.operator_required == 1u);
     observation.observed_at_ticks = 4u;
     CHECK(dak_fault_guard_evaluate(&guard, &observation, &decision) == DAK_FAULT_GUARD_TIME_REGRESSION);
+    CHECK((decision.actions & DAK_FAULT_ACTION_DENY_OPERATION) != 0u);
     observation.observed_at_ticks = 6u;
     observation.warning_flags = UINT32_C(1) << 31;
     CHECK(dak_fault_guard_evaluate(&guard, &observation, &decision) == DAK_FAULT_GUARD_INVALID_ARGUMENT);
+    CHECK((decision.actions & DAK_FAULT_ACTION_DENY_OPERATION) != 0u);
+    return 1;
+}
+
+static int test_corrupt_guard_state_fails_closed(void) {
+    dak_fault_guard_v1 guard;
+    dak_fault_decision_v1 decision;
+    dak_fault_observation_v1 observation = make_observation(
+        10u, 2u, DAK_FAULT_SOURCE_SERVICE, DAK_FAULT_DOMAIN_SERVICE,
+        DAK_FAULT_NS_RUNTIME, DAK_FAULT_SEVERITY_ERROR, 1u,
+        DAK_FAULT_OBSERVATION_HAS_FAULT, 0u);
+    CHECK(dak_fault_guard_init(&guard, 3u, 100u, 10u, 50u) == DAK_FAULT_GUARD_OK);
+    guard.history_count = 1u;
+    guard.history_next = 1u;
+    guard.history[0].observed_at_ticks = 5u;
+    guard.history[0].subject_id = 0u;
+    guard.history[0].source = DAK_FAULT_SOURCE_SERVICE;
+    guard.history[0].domain = DAK_FAULT_DOMAIN_SERVICE;
+    CHECK(dak_fault_guard_evaluate(&guard, &observation, &decision) == DAK_FAULT_GUARD_INVALID_STATE);
+    CHECK((decision.actions & DAK_FAULT_ACTION_DENY_OPERATION) != 0u);
+    CHECK(decision.operator_required == 1u);
     return 1;
 }
 
@@ -175,7 +197,8 @@ int main(void) {
         !test_security_fault_never_retries_or_weakens_trust() ||
         !test_device_fault_falls_back_before_quarantine() ||
         !test_boot_rollback_requires_verified_alternate() ||
-        !test_unknown_and_invalid_inputs_are_conservative()) {
+        !test_unknown_and_invalid_inputs_are_conservative() ||
+        !test_corrupt_guard_state_fails_closed()) {
         return 1;
     }
     puts("Duck fault guard tests passed");
