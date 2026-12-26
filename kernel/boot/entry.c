@@ -281,7 +281,7 @@ static void draw_boot_screen(void) {
     struct limine_framebuffer *fb = active_framebuffer;
     draw_rect(0u, 0u, fb->width, fb->height, 7u, 7u, 7u);
     draw_rect(0u, 0u, fb->width, 92u, 255u, 212u, 0u);
-    draw_text(28u, 29u, "DAK OS", 4u, 7u, 7u, 7u);
+    draw_text(28u, 29u, "DUCK OS", 4u, 7u, 7u, 7u);
 
     const uint64_t body_y = boot_surface_height > 140u ?
         boot_surface_height / 2u - 70u : 8u;
