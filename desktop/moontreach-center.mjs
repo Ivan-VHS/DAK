@@ -27,7 +27,9 @@ const CAPABILITIES = new Set([
   "updates.select_channel","updates.stage","updates.activate","updates.rollback"
 ]);
 const ACTIVE = new WeakMap();
+const PULSE_ACTIVE = new WeakMap();
 const POLL_MS = 30000;
+const OVERVIEW_FEED = { listeners: new Set(), snapshot: null, error: "", pending: null, timer: null };
 const $ = (s,r) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sha = (v) => typeof v==="string" && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(v);
@@ -74,8 +76,123 @@ export function validateOverview(value) {
 function apiUrl(path) {
   const base = new URL(window.DAK_MOONTREACH_API_BASE || "/api/moontreach/v1", window.location.href);
   if(base.origin!==window.location.origin || base.username || base.password || !base.pathname.startsWith("/")) throw new Error("MoonTreach API должен использовать origin Mora.");
-  return new URL(path.replace(/^\/+/,""),base.href.endsWith("/")?base.href:base.href+"/");
+  return new URL(path.replace(/^\/+/, ""),base.href.endsWith("/")?base.href:base.href+"/");
 }
+
+function publishOverview() {
+  const view = {
+    snapshot: OVERVIEW_FEED.snapshot,
+    error: OVERVIEW_FEED.error,
+    loading: Boolean(OVERVIEW_FEED.pending)
+  };
+  for (const listener of [...OVERVIEW_FEED.listeners]) {
+    try {
+      listener(view);
+    } catch (error) {
+      console.error("MoonTreach overview subscriber failed:", error);
+    }
+  }
+}
+
+function requestOverview() {
+  if (OVERVIEW_FEED.pending) return OVERVIEW_FEED.pending;
+  const pending = (async () => {
+    try {
+      const response = await fetch(apiUrl("overview"), {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) throw new Error("DAK Host ответил HTTP " + response.status + ".");
+      const snapshot = validateOverview(await response.json());
+      OVERVIEW_FEED.snapshot = snapshot;
+      OVERVIEW_FEED.error = "";
+      return snapshot;
+    } catch (error) {
+      OVERVIEW_FEED.snapshot = null;
+      OVERVIEW_FEED.error = error?.message || "Не удалось получить состояние DAK Host.";
+      throw error;
+    } finally {
+      OVERVIEW_FEED.pending = null;
+      publishOverview();
+    }
+  })();
+  OVERVIEW_FEED.pending = pending;
+  publishOverview();
+  return pending;
+}
+
+function startOverviewFeed() {
+  if (OVERVIEW_FEED.timer !== null) return;
+  void requestOverview().catch(() => {});
+  OVERVIEW_FEED.timer = window.setInterval(() => {
+    if (OVERVIEW_FEED.listeners.size) void requestOverview().catch(() => {});
+  }, POLL_MS);
+}
+
+function subscribeOverview(listener) {
+  if (typeof listener !== "function") throw new TypeError("MoonTreach subscriber должен быть функцией.");
+  OVERVIEW_FEED.listeners.add(listener);
+  listener({
+    snapshot: OVERVIEW_FEED.snapshot,
+    error: OVERVIEW_FEED.error,
+    loading: Boolean(OVERVIEW_FEED.pending)
+  });
+  startOverviewFeed();
+  return () => {
+    if (!OVERVIEW_FEED.listeners.delete(listener)) return;
+    if (OVERVIEW_FEED.listeners.size === 0 && OVERVIEW_FEED.timer !== null) {
+      window.clearInterval(OVERVIEW_FEED.timer);
+      OVERVIEW_FEED.timer = null;
+    }
+  };
+}
+
+const PULSE_LABELS = {
+  healthy: "ВСЁ В НОРМЕ",
+  degraded: "ЕСТЬ ПРЕДУПРЕЖДЕНИЯ",
+  critical: "ТРЕБУЕТ ВНИМАНИЯ",
+  unknown: "НЕТ ОЦЕНКИ"
+};
+
+export function pulseStatus(snapshot, error = "") {
+  if (snapshot?.source?.connected !== true || snapshot?.source?.runtime !== "native-host") {
+    return {
+      state: "unknown",
+      label: "НЕТ СИГНАЛА",
+      detail: error ? "Host недоступен" : "Ожидание Host",
+      score: "—",
+      title: error ? "Нет подтверждённой телеметрии DAK Host: " + error : "Ожидание подтверждённой телеметрии нативного DAK Host."
+    };
+  }
+
+  const overall = Object.prototype.hasOwnProperty.call(PULSE_LABELS, snapshot.system?.overall_state)
+    ? snapshot.system.overall_state
+    : "unknown";
+  const components = Array.isArray(snapshot.components) ? snapshot.components : [];
+  const critical = components.filter((row) => row.state === "critical").length;
+  const degraded = components.filter((row) => row.state === "degraded").length;
+  const score = Number.isInteger(snapshot.system?.health_score)
+    && snapshot.system.health_score >= 0
+    && snapshot.system.health_score <= 100
+      ? snapshot.system.health_score + "%"
+      : "—";
+  const detail = critical
+    ? critical + " критических узлов"
+    : degraded
+      ? degraded + " предупреждений"
+      : components.length + " узлов в снимке";
+
+  return {
+    state: overall,
+    label: PULSE_LABELS[overall],
+    detail: "HOST ONLINE · " + detail,
+    score,
+    title: PULSE_LABELS[overall] + ". " + detail + ". Снимок: " + time(snapshot.observed_at) + "."
+  };
+}
+
 function has(snapshot,name) { return snapshot?.source?.capabilities?.includes(name)===true; }
 function time(value) { return dateOK(value)?new Date(value).toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"Нет данных"; }
 function stateOf(component,snapshot) { return snapshot?.components?.find((r)=>r.id===component.id)||{id:component.id,state:"unknown",details:"Ожидание подтверждённой телеметрии."}; }
@@ -169,20 +286,16 @@ export function mount(target,options={}) {
   if(!(target instanceof Element)) throw new TypeError("MoonTreach требует DOM-элемент.");
   ACTIVE.get(target)?.dispose();
   const state={tab:"overview",selectedComponent:"kernel",snapshot:null,loading:false,error:"",runningAction:false,apiLabel:window.DAK_MOONTREACH_API_BASE||"/api/moontreach/v1"};
-  let disposed=false,timer=null,abort=null,requestId=0;
+  let disposed=false;
   const render=()=>{if(!disposed&&target.isConnected)paint(target,state);};
-  const refresh=async()=>{
-    if(disposed||state.loading)return;
-    state.loading=true;state.error="";render();abort?.abort();abort=new AbortController();const current=++requestId;
-    try{
-      const response=await fetch(apiUrl("overview"),{method:"GET",cache:"no-store",credentials:"same-origin",headers:{Accept:"application/json"},signal:abort.signal});
-      if(!response.ok)throw new Error("DAK Host ответил HTTP "+response.status+".");
-      const payload=validateOverview(await response.json());
-      if(disposed||current!==requestId)return;
-      state.snapshot=payload;state.error="";
-    }catch(error){if(error?.name!=="AbortError"&&!disposed){state.snapshot=null;state.error=error.message||"Не удалось получить состояние DAK Host.";}}
-    finally{if(!disposed&&current===requestId){state.loading=false;render();}}
-  };
+  const unsubscribe=subscribeOverview((view)=>{
+    if(disposed)return;
+    state.snapshot=view.snapshot;
+    state.error=view.error;
+    state.loading=view.loading;
+    render();
+  });
+  const refresh=()=>requestOverview().catch(()=>null);
   const act=async(action)=>{
     if(state.runningAction||!state.snapshot?.source?.connected)return;
     const snapshot=state.snapshot,u=snapshot.updates||{},a=u.available||{};
@@ -221,11 +334,58 @@ export function mount(target,options={}) {
   };
   target.addEventListener("click",click);target.addEventListener("keydown",key);
   const dispose=()=>{
-    if(disposed)return;disposed=true;if(timer!==null)window.clearInterval(timer);abort?.abort();
-    target.removeEventListener("click",click);target.removeEventListener("keydown",key);ACTIVE.delete(target);target.replaceChildren();
+    if(disposed)return;
+    disposed=true;
+    unsubscribe();
+    target.removeEventListener("click",click);
+    target.removeEventListener("keydown",key);
+    ACTIVE.delete(target);
+    target.replaceChildren();
   };
-  ACTIVE.set(target,{dispose});refresh();timer=window.setInterval(refresh,POLL_MS);return dispose;
+  ACTIVE.set(target,{dispose});
+  return dispose;
 }
+
+export function mountSystemPulse(target) {
+  if (!(target instanceof Element)) throw new TypeError("Mora System Pulse требует DOM-элемент.");
+  PULSE_ACTIVE.get(target)?.();
+
+  target.innerHTML = '<button type="button" class="mora-system-pulse" data-app="System Intelligence Center" data-description="MoonTreach: состояние системы, карта компонентов, риски и обновления" data-state="checking" aria-haspopup="dialog" aria-label="Проверка состояния системы"><span class="mora-pulse-mark" aria-hidden="true"><i></i></span><span class="mora-pulse-copy"><strong data-pulse-label>ПРОВЕРКА</strong><small data-pulse-detail>Связь с DAK Host</small></span><span class="mora-pulse-score" data-pulse-score>—</span></button>';
+  const button = target.querySelector(".mora-system-pulse");
+  const label = target.querySelector("[data-pulse-label]");
+  const detail = target.querySelector("[data-pulse-detail]");
+  const score = target.querySelector("[data-pulse-score]");
+  let disposed = false;
+
+  const unsubscribe = subscribeOverview(({snapshot,error,loading}) => {
+    if (disposed) return;
+    const status = pulseStatus(snapshot,error);
+    const checking = loading && !snapshot;
+    button.dataset.state = checking ? "checking" : status.state;
+    label.textContent = checking ? "ПРОВЕРКА" : status.label;
+    detail.textContent = checking ? "Связь с DAK Host" : status.detail;
+    score.textContent = status.score;
+    button.title = status.title;
+    button.setAttribute("aria-label", status.title + " Открыть System Intelligence Center.");
+  });
+
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    unsubscribe();
+    target.replaceChildren();
+    PULSE_ACTIVE.delete(target);
+  };
+  PULSE_ACTIVE.set(target, dispose);
+  return dispose;
+}
+
 if (typeof window !== "undefined") {
-  window.DAKMoonTreach=Object.freeze({mount,validateOverview,componentIds:Object.freeze(COMPONENTS.map((x)=>x.id))});
+  window.DAKMoonTreach=Object.freeze({
+    mount,
+    mountSystemPulse,
+    pulseStatus,
+    validateOverview,
+    componentIds:Object.freeze(COMPONENTS.map((x)=>x.id))
+  });
 }
