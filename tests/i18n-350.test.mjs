@@ -37,6 +37,7 @@ test("legacy Mora locale values normalize to the catalog identifiers", () => {
 test("invalid or unregistered tags are rejected", () => {
   assert.equal(normalizeLocaleTag("not_a_locale", registry.languages), null);
   assert.equal(normalizeLocaleTag("zz-ZZ", registry.languages), null);
+  assert.equal(normalizeLocaleTag("zz-ZZ", registry.languages, true), "zz-ZZ");
   assert.equal(normalizeLocaleTag("", registry.languages), null);
 });
 
