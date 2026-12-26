@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QJsonDocument>
 #include <QJsonParseError>
@@ -251,7 +252,7 @@ void ControlCenterDialog::buildUi()
         cardLayout->addWidget(hintLabel);
         overviewLayout->addWidget(card, 1);
     };
-    addMetric(QStringLiteral("СИСТЕМНЫЕ СЛОИ"), groups_.size(), QStringLiteral("разделов карты"));
+    addMetric(QStringLiteral("СИСТЕМНЫЕ СЛОИ"), static_cast<int>(groups_.size()), QStringLiteral("разделов карты"));
     addMetric(QStringLiteral("КОМПОНЕНТЫ"), maturity.total, QStringLiteral("в каталоге"));
     addMetric(QStringLiteral("ОСНОВНЫЕ"), maturity.primary, QStringLiteral("primary"));
     addMetric(QStringLiteral("HOST-SIDE"), maturity.host, QStringLiteral("host integration"));
