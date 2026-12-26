@@ -84,11 +84,12 @@
       "repository": "Ivan-VHS/SAM",
       "default_branch": "main",
       "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
-      "checkout": "git-submodule",
-      "path": "ecosystem/SAM",
+      "checkout": "external-reference-only",
       "source_role": "policy-first GitHub governance, PR eligibility, merge queues and audited auto-merge requests",
-      "integration_boundary": "development control plane only; does not become an OS service or bypass GitHub checks",
-      "build_or_execute_automatically": false
+      "integration_boundary": "development control plane only; does not become an OS service or bypass GitHub checks; SHA-256 object IDs are not accepted as gitlinks by this SHA-1 superproject",
+      "build_or_execute_automatically": false,
+      "source_object_format": "sha256",
+      "gitlink_compatible": false
     },
     {
       "id": "potreby",
@@ -121,7 +122,6 @@
   },
   "verification": {
     "gitmodules_and_submodule_links_added_for": [
-      "Ivan-VHS/SAM",
       "Ivan-VHS/Potreby",
       "Ivan-VHS/DIND"
     ],
@@ -131,6 +131,10 @@
     "repository_builds_run": false,
     "cross_repository_tests_run": false,
     "native_runtime_integration_verified": false,
-    "status": "source-imported; runtime adapters and full acceptance evidence remain gated"
+    "status": "Potreby and DIND source-pinned; SAM and Kaskad referenced under explicit non-gitlink boundaries",
+    "source_reference_recorded_without_gitlink_for": [
+      "Ivan-VHS/SAM",
+      "Ivan-VHS/Kaskad"
+    ]
   }
 }
