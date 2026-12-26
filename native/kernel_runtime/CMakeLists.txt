@@ -7,7 +7,7 @@ add_library(dak_kernel_runtime STATIC
     ../kernel/include/duck_apic.h
 )
 target_include_directories(dak_kernel_runtime PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
 )
 set_target_properties(dak_kernel_runtime PROPERTIES
     C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
@@ -22,7 +22,7 @@ endif()
 
 if(BUILD_TESTING)
     add_executable(dak_kernel_runtime_tests
-        \${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_kernel_runtime.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_kernel_runtime.c
     )
     target_link_libraries(dak_kernel_runtime_tests PRIVATE dak_kernel_runtime)
     set_target_properties(dak_kernel_runtime_tests PROPERTIES
