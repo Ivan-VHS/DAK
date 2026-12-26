@@ -432,7 +432,8 @@ static int test_fallback_chain(void)
     ok &= expect(count == 4U, "fallback chain has exact, script parent, language parent and source");
     ok &= expect(strcmp(chain[0], "zh-Hans-CN") == 0, "exact tag has priority");
     ok &= expect(strcmp(chain[1], "zh-Hans") == 0, "script parent is next");
-    ok &= expect(strcmp(chain[2], "en") == 0, "source locale is last");
+    ok &= expect(strcmp(chain[2], "zh") == 0, "language parent follows script parent");
+    ok &= expect(strcmp(chain[3], "en") == 0, "source locale is last");
     ok &= expect(dak_i18n_locale_fallback_chain("en-US-u-ca-gregory", "en", chain,
         DAK_I18N_LOCALE_CHAIN_MAX, &count) == DAK_I18N_OK,
         "extension-bearing locale has a valid fallback chain");
