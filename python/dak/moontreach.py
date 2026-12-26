@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import os
 import re
 import sys
 import tempfile
@@ -632,7 +633,7 @@ def collect_live_snapshot(
 ) -> dict[str, Any]:
     """Collect a read-only, exact-head snapshot from GitHub's REST/GraphQL APIs."""
     policy = _load_policy(policy)
-    token = token or __import__("os").environ.get("GITHUB_TOKEN") or __import__("os").environ.get("GH_TOKEN")
+    token = token or os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     owner, name = policy["repository"].split("/", 1)
     repository_path = f"/repos/{owner}/{name}"
     branch = urllib.parse.quote(policy["base_branch"], safe="")
@@ -660,6 +661,15 @@ def collect_live_snapshot(
         base = raw_pr.get("base")
         if not isinstance(number, int) or isinstance(number, bool) or not _is_object(head) or not _is_object(base):
             raise MoonTreachError("GitHub returned a malformed pull-request record.")
+        detail = _github_request_json(
+            "GET", f"{repository_path}/pulls/{number}", token=token
+        )
+        if _is_object(detail):
+            raw_pr = detail
+            head = raw_pr.get("head")
+            base = raw_pr.get("base")
+            if not _is_object(head) or not _is_object(base):
+                raise MoonTreachError(f"GitHub returned incomplete detail for PR #{number}.")
         head_sha = _valid_sha(head.get("sha"), f"PR #{number} head SHA")
         head_repo = head.get("repo")
         head_repository = head_repo.get("full_name") if _is_object(head_repo) else None
@@ -678,23 +688,39 @@ def collect_live_snapshot(
             f"{repository_path}/commits/{head_sha}/statuses",
             token=token,
         )
+        latest_check_runs: dict[tuple[str, Any], dict[str, Any]] = {}
+        for item in checks:
+            name_value = str(item.get("name") or "")
+            app = item.get("app") if _is_object(item.get("app")) else {}
+            key = (name_value, app.get("id"))
+            stamp = str(item.get("completed_at") or item.get("started_at") or "")
+            previous = latest_check_runs.get(key)
+            if previous is None or stamp >= str(previous.get("_moontreach_stamp") or ""):
+                latest_check_runs[key] = {**item, "_moontreach_stamp": stamp}
         normalized_checks = [
             {
-                "name": str(item.get("name") or ""),
+                "name": name_value,
                 "head_sha": head_sha,
                 "status": item.get("status"),
                 "conclusion": item.get("conclusion"),
             }
-            for item in checks
+            for (name_value, _), item in latest_check_runs.items()
         ]
+        latest_statuses: dict[str, dict[str, Any]] = {}
+        for item in statuses:
+            context = str(item.get("context") or "")
+            stamp = str(item.get("updated_at") or item.get("created_at") or "")
+            previous = latest_statuses.get(context)
+            if previous is None or stamp >= str(previous.get("_moontreach_stamp") or ""):
+                latest_statuses[context] = {**item, "_moontreach_stamp": stamp}
         normalized_checks.extend(
             {
-                "name": str(item.get("context") or ""),
+                "name": context,
                 "head_sha": head_sha,
                 "status": "completed",
                 "conclusion": item.get("state"),
             }
-            for item in statuses
+            for context, item in latest_statuses.items()
         )
 
         reviews = _github_list(
@@ -807,6 +833,7 @@ def main(argv: list[str] | None = None) -> int:
         help="MoonTreach component graph and gate policy",
     )
     parser.add_argument("--token", help="optional read-only GitHub token; otherwise GITHUB_TOKEN or GH_TOKEN is used")
+    parser.add_argument("--report-only", action="store_true", help="return success after writing a report, even when evidence gates are blocked")
     parser.add_argument("--output", type=Path, help="atomically write full JSON report")
     args = parser.parse_args(argv)
     try:
@@ -819,6 +846,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.output:
             write_report(args.output, report)
         print(_render_summary(report))
+        if args.report_only:
+            return 0
         if report["system_seller"]["pull_requests_blocked"]:
             return 1
         if not report["release_admission"]["stable_update_admission"]:
