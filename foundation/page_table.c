@@ -387,7 +387,8 @@ int duckos_page_table_root_slot_available(
 void duckos_page_table_destroy(duckos_page_table_space *space) {
     uint64_t *root;
 
-    if (space == NULL || space->root_physical == 0u || space->active != 0u) return;
+    if (space == NULL || space->root_physical == 0u ||
+        space->active != 0u || !valid_paging_levels(space->paging_levels)) return;
     root = map_table(space, space->root_physical);
     if (root == NULL) return;
 
