@@ -510,9 +510,9 @@ void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
         serial_u64(current_process.pid);
         serial_write(" state=exited generation=");
         serial_u64(current_process.generation);
-        serial_write("\\nDAK_USER_PROCESS_EXIT status=");
+        serial_write("\nDAK_USER_PROCESS_EXIT status=");
         serial_u64((uint64_t)current_process.exit_status);
-        serial_write("\\nDAK_STAGE1_SMOKE_OK\\n");
+        serial_write("\nDAK_STAGE1_SMOKE_OK\n");
         halt_forever();
 
     default:
