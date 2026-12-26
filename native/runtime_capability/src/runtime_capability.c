@@ -130,7 +130,8 @@ int duck_rcc_allows_user_hot_activation(duck_rcc_layer layer,
 {
     if (requires_reboot != 0 || risk != DUCK_RCC_RISK_LOW ||
         requested_permissions != UINT64_C(0)) return 0;
-    return layer == DUCK_RCC_LAYER_SHELL ||
+    return layer == DUCK_RCC_LAYER_SERVICE ||
+           layer == DUCK_RCC_LAYER_SHELL ||
            layer == DUCK_RCC_LAYER_APPLICATION ||
            layer == DUCK_RCC_LAYER_GAME ||
            layer == DUCK_RCC_LAYER_SDK;
