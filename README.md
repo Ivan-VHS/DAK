@@ -1,5 +1,8 @@
 # Duck
 
+> **Project Atlas:** [Boot-to-desktop architecture map](PROJECT_ATLAS.md) · [Native System Control Center](control-center/index.html)
+
+
 <p align="center"><strong>A native operating-system project with a focused desktop and system-tooling ecosystem.</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
