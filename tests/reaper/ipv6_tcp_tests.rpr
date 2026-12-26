@@ -56,8 +56,7 @@ assert(decoded_tcp[1][0] == 80 and decoded_tcp[1][1] == 443,
 assert(decoded_tcp[1][5] == 20 and decoded_tcp[1][7] == 0,
     "data offset and payload boundary are decoded")
 make bad_tcp_bytes := [0, 80, 1, 187, 0, 0, 0, 0, 0, 0, 0, 0,
-                       80, 0, 255, 255, 173, 219, 0, 0]
-change bad_tcp_bytes[12] := 16
+                       16, 0, 255, 255, 173, 219, 0, 0]
 assert(tcp["raw_segment_decode"](bad_tcp_bytes, zero_address, zero_address)[0] == "ERR",
     "invalid TCP data offset is rejected")
 
