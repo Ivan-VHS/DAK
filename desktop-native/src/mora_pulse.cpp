@@ -174,7 +174,7 @@ void MoraPulseButton::setSnapshot(const MoraPulseSnapshot &snapshot)
 {
     QString label = QStringLiteral("●  MORA PULSE  ·  HOST");
     if (snapshot.rootFreePercent >= 0) {
-        label += QStringLiteral("  ·  ROOT %1% FREE").arg(snapshot.rootFreePercent);
+        label += QStringLiteral("  ·  ") + snapshot.storageLabel;
     }
 
     setText(label);
