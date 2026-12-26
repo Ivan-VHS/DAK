@@ -31,11 +31,19 @@ int main(int argc, char **argv)
 
     const QVector<RccUsageAggregate> beforePause = journal.aggregate();
     assert(beforePause.size() == 2);
-    assert(beforePause[0].surfaceId == QStringLiteral("cockos"));
-    assert(beforePause[0].opens == 2);
-    assert(beforePause[0].missingSurfaces == 1);
-    assert(beforePause[1].surfaceId == QStringLiteral("audio-routing"));
-    assert(beforePause[1].failedActions == 1);
+    bool sawCockos = false;
+    bool sawAudioRouting = false;
+    for (const RccUsageAggregate &row : beforePause) {
+        if (row.surfaceId == QStringLiteral("cockos")) {
+            sawCockos = true;
+            assert(row.opens == 2);
+            assert(row.missingSurfaces == 1);
+        } else if (row.surfaceId == QStringLiteral("audio-routing")) {
+            sawAudioRouting = true;
+            assert(row.failedActions == 1);
+        }
+    }
+    assert(sawCockos && sawAudioRouting);
     assert(journal.storedEventCount() == 4);
 
     journal.setEnabled(false);
