@@ -63,9 +63,9 @@ QWidget *BlacklineShellWindow::buildHomePage()
     heroLayout->addLayout(heroRow);
 
     auto *intelligence = makeAction(
-        QStringLiteral("SYSTEM INTELLIGENCE  /  OPEN MOONTREACH"), hero, true);
+        QStringLiteral("MORA NEXUS  /  OPEN SYSTEM HUB"), hero, true);
     intelligence->setObjectName(QStringLiteral("systemIntelligenceShortcut"));
-    connect(intelligence, &QPushButton::clicked, this, [this] { navigateTo(4); });
+    connect(intelligence, &QPushButton::clicked, this, [this] { navigateTo(9); });
     heroLayout->addWidget(intelligence);
     layout->addWidget(hero, 2);
 
