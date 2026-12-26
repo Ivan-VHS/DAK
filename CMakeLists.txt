@@ -515,6 +515,9 @@ add_subdirectory(native/storage)
 # Device discovery contracts with injected PCI configuration-space providers.
 add_subdirectory(native/drivers)
 
+# Bounded static ELF64 program validation/loading boundary.
+add_subdirectory(native/process)
+
 # Versioned Duck layer/language ownership contract and host conformance tests.
 add_subdirectory(native/platform/language_stack)
 
