@@ -22,7 +22,8 @@ static bool operations_valid(const DakGpuFaultGuardOpsV1 *operations)
     return operations != NULL &&
         operations->abi_version == DAK_GPU_FAULT_GUARD_ABI_VERSION &&
         operations->struct_size == (uint32_t)sizeof(*operations) &&
-        operations->quiesce != NULL;
+        operations->quiesce != NULL &&
+        operations->resume != NULL;
 }
 
 static bool fault_valid(const DakGpuFaultGuard *guard, const DakGpuFaultEventV1 *fault)
@@ -136,10 +137,13 @@ DakGpuFaultGuardResult dak_gpu_fault_guard_step(DakGpuFaultGuard *guard)
                 guard->user_data, guard->fault.queue_id);
             guard->last_backend_status = status;
             if (status == DAK_GPU_OK) {
-                guard->stage = guard->fault.context_id != 0U &&
-                    guard->operations.rebuild_context != NULL
-                    ? DAK_GPU_FAULT_GUARD_REBUILD_CONTEXT
-                    : DAK_GPU_FAULT_GUARD_RESUME;
+                if (guard->fault.context_id == 0U) {
+                    guard->stage = DAK_GPU_FAULT_GUARD_RESUME;
+                } else if (guard->operations.rebuild_context != NULL) {
+                    guard->stage = DAK_GPU_FAULT_GUARD_REBUILD_CONTEXT;
+                } else {
+                    fallback_to_device_reset(guard);
+                }
                 return DAK_GPU_FAULT_GUARD_IN_PROGRESS;
             }
             if (guard->queue_reset_attempts < guard->policy.max_queue_reset_attempts) {
@@ -161,6 +165,7 @@ DakGpuFaultGuardResult dak_gpu_fault_guard_step(DakGpuFaultGuard *guard)
 
         case DAK_GPU_FAULT_GUARD_RESET_DEVICE:
             if (!guard->policy.allow_device_reset ||
+                !guard->runtime->device.capabilities_verified ||
                 (guard->runtime->device.feature_bits &
                  DAK_GPU_FEATURE_DEVICE_REMOVED_RECOVERY) == 0U) {
                 return fail_guard(
@@ -205,12 +210,10 @@ DakGpuFaultGuardResult dak_gpu_fault_guard_step(DakGpuFaultGuard *guard)
             return DAK_GPU_FAULT_GUARD_IN_PROGRESS;
 
         case DAK_GPU_FAULT_GUARD_RESUME:
-            if (guard->operations.resume != NULL) {
-                status = guard->operations.resume(guard->user_data);
-                guard->last_backend_status = status;
-                if (status != DAK_GPU_OK) {
-                    return fail_guard(guard, DAK_GPU_FAULT_GUARD_BACKEND_ERROR, status);
-                }
+            status = guard->operations.resume(guard->user_data);
+            guard->last_backend_status = status;
+            if (status != DAK_GPU_OK) {
+                return fail_guard(guard, DAK_GPU_FAULT_GUARD_BACKEND_ERROR, status);
             }
             guard->runtime->device_lost = false;
             guard->stage = DAK_GPU_FAULT_GUARD_COMPLETE;
