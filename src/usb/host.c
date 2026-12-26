@@ -25,8 +25,8 @@ static int control_read(dak_usb_host *host, uint8_t slot,
 {
     if (host->ops.control_transfer == NULL) return 0;
     *actual = 0U;
-    return host->ops.read_control(host->ops.context, slot, &setup,
-                                  data, capacity, actual);
+    return host->ops.control_transfer(host->ops.context, slot, &setup,
+                                      data, capacity, actual);
 }
 
 static dak_usb_device *find_slot(dak_usb_host *host, uint8_t slot)
@@ -59,166 +59,97 @@ dak_usb_status dak_usb_host_init(dak_usb_host *host, const dak_usb_host_ops *ops
     return DAK_USB_OK;
 }
 
-static int parse_configuration(dak_usb_host *host, dak_usb_device *device,
+static int parse_configuration(dak_usb_device *device,
                                const uint8_t *bytes, size_t length)
 {
     size_t offset = 0U;
-    int current_hid = -1;
-    uint8_t current_interface = 0U;
-    uint8_t current_subclass = 0U;
-    uint8_t current_protocol = 0U;
+    size_t active_index = DAK_USB_MAX_INTERFACES;
     uint8_t expected_interfaces = 0U;
-    uint8_t interface_count = 0U;
-    uint8_t hid_length = 0U;
-    uint16_t report_length = 0U;
-    uint8_t endpoint_address = 0U;
-    uint16_t endpoint_packet = 0U;
-    uint8_t endpoint_interval = 0U;
+    uint8_t seen_interfaces = 0U;
     uint8_t saw_configuration = 0U;
 
     while (offset + 2U <= length) {
         uint8_t descriptor_length = bytes[offset];
         uint8_t descriptor_type = bytes[offset + 1U];
-        if (descriptor_length < 2U || (size_t)descriptor_length > length - offset)
+        if (descriptor_length < 2U ||
+            (size_t)descriptor_length > length - offset)
             return 0;
 
         if (descriptor_type == USB_DESCRIPTOR_CONFIGURATION) {
-            if (descriptor_length < 9U || saw_configuration != 0U) return 0;
-            if (read_le16(bytes + offset + 2U) != length) return 0;
+            if (descriptor_length < 9U || saw_configuration != 0U ||
+                read_le16(bytes + offset + 2U) != length)
+                return 0;
             expected_interfaces = bytes[offset + 4U];
             device->configuration_value = bytes[offset + 5U];
             if (device->configuration_value == 0U || expected_interfaces == 0U)
                 return 0;
             saw_configuration = 1U;
         } else if (descriptor_type == USB_DESCRIPTOR_INTERFACE) {
-            if (descriptor_length < 9U || saw_configuration == 0U) return 0;
-            current_interface = bytes[offset + 2U];
-            current_subclass = bytes[offset + 6U];
-            current_protocol = bytes[offset + 7U];
-            ++interface_count;
-            current_hid = bytes[offset + 5U] == USB_CLASS_HID ? 1 : -1;
-            hid_length = 0U;
-            report_length = 0U;
-            endpoint_address = 0U;
-            endpoint_packet = 0U;
-            endpoint_interval = 0U;
-            if (current_hid == 1) {
-                if (device->interface_count >= DAK_USB_MAX_INTERFACES) return 0;
-                dak_usb_hid_interface *interface_info =
-                    &device->interfaces[device->interface_count];
-                memset(interface_info, 0, sizeof(*interface_info));
-                interface_info->interface_number = current_interface;
-                interface_info->subclass = current_subclass;
-                interface_info->protocol = current_protocol;
-            }
-        } else if (descriptor_type == USB_DESCRIPTOR_HID && current_hid == 1) {
-            if (descriptor_length < 9U) return 0;
-            uint8_t subordinate_count = bytes[offset + 5U];
-            if (descriptor_length < (uint8_t)(6U + 3U * subordinate_count))
+            if (descriptor_length < 9U || saw_configuration == 0U)
                 return 0;
-            for (uint8_t i = 0U; i < subordinate_count; ++i) {
-                const uint8_t *entry = bytes + offset + 6U + (size_t)i * 3U;
-                if (entry[0] == USB_DESCRIPTOR_REPORT)
-                    report_length = read_le16(entry + 1U);
+            ++seen_interfaces;
+            if (bytes[offset + 5U] == USB_CLASS_HID) {
+                dak_usb_hid_interface *info;
+                if (device->interface_count >= DAK_USB_MAX_INTERFACES)
+                    return 0;
+                active_index = device->interface_count++;
+                info = &device->interfaces[active_index];
+                memset(info, 0, sizeof(*info));
+                info->interface_number = bytes[offset + 2U];
+                info->subclass = bytes[offset + 6U];
+                info->protocol = bytes[offset + 7U];
+            } else {
+                active_index = DAK_USB_MAX_INTERFACES;
             }
-            hid_length = 1U;
-        } else if (descriptor_type == USB_DESCRIPTOR_ENDPOINT && current_hid == 1) {
+        } else if (descriptor_type == USB_DESCRIPTOR_HID &&
+                   active_index < DAK_USB_MAX_INTERFACES) {
+            if (descriptor_length < 9U) return 0;
+            {
+                uint8_t subordinate_count = bytes[offset + 5U];
+                if ((size_t)descriptor_length <
+                    6U + (size_t)subordinate_count * 3U)
+                    return 0;
+                for (uint8_t i = 0U; i < subordinate_count; ++i) {
+                    const uint8_t *entry =
+                        bytes + offset + 6U + (size_t)i * 3U;
+                    if (entry[0] == USB_DESCRIPTOR_REPORT) {
+                        device->interfaces[active_index].report_descriptor_length =
+                            read_le16(entry + 1U);
+                    }
+                }
+            }
+        } else if (descriptor_type == USB_DESCRIPTOR_ENDPOINT &&
+                   active_index < DAK_USB_MAX_INTERFACES) {
+            dak_usb_hid_interface *info = &device->interfaces[active_index];
             if (descriptor_length < 7U) return 0;
-            uint8_t address = bytes[offset + 2U];
-            uint8_t attributes = bytes[offset + 3U];
-            uint16_t packet = read_le16(bytes + offset + 4U) & 0x07ffU;
-            if ((address & 0x80U) != 0U &&
-                (attributes & 0x03U) == USB_ENDPOINT_INTERRUPT &&
-                packet != 0U) {
-                endpoint_address = address;
-                endpoint_packet = packet;
-                endpoint_interval = bytes[offset + 6U];
+            {
+                uint8_t address = bytes[offset + 2U];
+                uint8_t attributes = bytes[offset + 3U] & 0x03U;
+                uint16_t packet_size = read_le16(bytes + offset + 4U) & 0x07ffU;
+                if ((address & 0x80U) != 0U &&
+                    attributes == USB_ENDPOINT_INTERRUPT &&
+                    packet_size != 0U && info->endpoint_address == 0U) {
+                    info->endpoint_address = address;
+                    info->max_packet_size = packet_size;
+                    info->interval = bytes[offset + 6U];
+                }
             }
         }
 
         offset += descriptor_length;
     }
-    if (saw_configuration == 0U || offset != length ||
-        interface_count != expected_interfaces) return 0;
 
-    /* Resolve each HID interface by rescanning its descriptors and retaining its own IN endpoint. */
-    offset = 0U;
-    int active_hid = -1;
-    size_t interface_index = 0U;
-    uint8_t current_ep = 0U;
-    uint16_t current_packet = 0U;
-    uint8_t current_interval = 0U;
-    uint8_t has_report = 0U;
-    uint16_t descriptor_report_length = 0U;
-    uint8_t active_interface = 0U;
-    while (offset < length) {
-        uint8_t descriptor_length = bytes[offset];
-        uint8_t descriptor_type = bytes[offset + 1U];
-        if (descriptor_type == USB_DESCRIPTOR_INTERFACE && descriptor_length >= 9U) {
-            if (active_hid == 1) {
-                dak_usb_hid_interface *info = &device->interfaces[interface_index];
-                if (has_report != 0U && current_ep != 0U) {
-                    info->endpoint_address = current_ep;
-                    info->max_packet_size = current_packet;
-                    info->interval = current_interval;
-                    info->report_descriptor_length = descriptor_report_length;
-                    ++device->interface_count;
-                }
-            }
-            active_hid = bytes[offset + 5U] == USB_CLASS_HID ? 1 : -1;
-            active_interface = bytes[offset + 2U];
-            if (active_hid == 1) {
-                while (interface_index < DAK_USB_MAX_INTERFACES &&
-                       device->interfaces[interface_index].interface_number != active_interface)
-                    ++interface_index;
-                if (interface_index >= DAK_USB_MAX_INTERFACES) return 0;
-            }
-            current_ep = 0U;
-            current_packet = 0U;
-            current_interval = 0U;
-            has_report = 0U;
-            descriptor_report_length = 0U;
-        } else if (descriptor_type == USB_DESCRIPTOR_HID && active_hid == 1 &&
-                   descriptor_length >= 9U) {
-            uint8_t count = bytes[offset + 5U];
-            for (uint8_t i = 0U; i < count; ++i) {
-                const uint8_t *entry = bytes + offset + 6U + (size_t)i * 3U;
-                if (entry[0] == USB_DESCRIPTOR_REPORT) {
-                    descriptor_report_length = read_le16(entry + 1U);
-                    has_report = 1U;
-                }
-            }
-        } else if (descriptor_type == USB_DESCRIPTOR_ENDPOINT && active_hid == 1 &&
-                   descriptor_length >= 7U) {
-            uint8_t address = bytes[offset + 2U];
-            uint8_t attributes = bytes[offset + 3U];
-            uint16_t packet = read_le16(bytes + offset + 4U) & 0x07ffU;
-            if ((address & 0x80U) != 0U && (attributes & 0x03U) == USB_ENDPOINT_INTERRUPT) {
-                current_ep = address;
-                current_packet = packet;
-                current_interval = bytes[offset + 6U];
-            }
-        }
-        offset += descriptor_length;
+    if (offset != length || saw_configuration == 0U ||
+        seen_interfaces != expected_interfaces)
+        return 0;
+    for (uint8_t i = 0U; i < device->interface_count; ++i) {
+        const dak_usb_hid_interface *info = &device->interfaces[i];
+        if (info->endpoint_address == 0U ||
+            info->max_packet_size == 0U ||
+            info->report_descriptor_length == 0U ||
+            info->report_descriptor_length > DAK_USB_MAX_REPORT_DESCRIPTOR)
+            return 0;
     }
-    if (active_hid == 1) {
-        if (has_report != 0U && current_ep != 0U) {
-            dak_usb_hid_interface *info = &device->interfaces[interface_index];
-            info->endpoint_address = current_ep;
-            info->max_packet_size = current_packet;
-            info->interval = current_interval;
-            info->report_descriptor_length = descriptor_report_length;
-            ++device->interface_count;
-        }
-    }
-    (void)host;
-    (void)current_subclass;
-    (void)current_protocol;
-    (void)hid_length;
-    (void)report_length;
-    (void)endpoint_address;
-    (void)endpoint_packet;
-    (void)endpoint_interval;
     return 1;
 }
 
@@ -241,8 +172,13 @@ dak_usb_status dak_usb_enumerate_port(
         return DAK_USB_PORT_FAILURE;
     device = free_device(host);
     if (device == NULL) return DAK_USB_CAPACITY;
-    if (!host->ops.assign_address(host->ops.context, port, speed, 8U, &slot, &address) ||
-        slot == 0U || address == 0U) return DAK_USB_ENDPOINT_FAILURE;
+    {
+        uint8_t initial_packet_size = speed == 3U ? 64U : (speed >= 4U ? 512U : 8U);
+        if (!host->ops.assign_address(host->ops.context, port, speed,
+                                      initial_packet_size, &slot, &address) ||
+            slot == 0U || address == 0U)
+            return DAK_USB_ENDPOINT_FAILURE;
+    }
 
     memset(&setup, 0, sizeof(setup));
     setup.request_type = 0x80U;
@@ -255,11 +191,14 @@ dak_usb_status dak_usb_enumerate_port(
         return DAK_USB_TRANSFER_FAILURE;
     }
 
-    /* Re-evaluate endpoint zero with the real wMaxPacketSize0 from the device descriptor. */
-    if (!host->ops.assign_address(host->ops.context, port, speed, descriptor[7],
-                                  &slot, &address)) {
-        host->ops.release_device(host->ops.context, slot);
-        return DAK_USB_ENDPOINT_FAILURE;
+    /* xHCI uses Evaluate Context to update EP0 after the first 8-byte descriptor read. */
+    {
+        uint8_t endpoint0_packet = descriptor[7];
+        if (speed >= 4U && endpoint0_packet == 9U) endpoint0_packet = 512U;
+        if (!host->ops.update_endpoint0(host->ops.context, slot, endpoint0_packet)) {
+            host->ops.release_device(host->ops.context, slot);
+            return DAK_USB_ENDPOINT_FAILURE;
+        }
     }
 
     setup.length = sizeof(descriptor);
@@ -310,7 +249,7 @@ dak_usb_status dak_usb_enumerate_port(
     device->device_subclass = descriptor[5];
     device->device_protocol = descriptor[6];
 
-    if (!parse_configuration(host, device, configuration, total_length)) {
+    if (!parse_configuration(device, configuration, total_length)) {
         host->ops.release_device(host->ops.context, slot);
         memset(device, 0, sizeof(*device));
         return DAK_USB_MALFORMED_DESCRIPTOR;
