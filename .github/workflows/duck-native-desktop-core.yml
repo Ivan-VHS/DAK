@@ -40,7 +40,7 @@ jobs:
           -DPOTREBY_BUILD_NATIVE=OFF
 
       - name: Build desktop core tests
-        run: cmake --build build/desktop-core --target dak_desktop_core_tests dak_application_launcher_tests dak_vfs_mem_tests --parallel 2
+        run: cmake --build build/desktop-core --target dak_desktop_core_tests dak_application_launcher_tests dak_system_monitor_tests dak_vfs_mem_tests --parallel 2
 
       - name: Run desktop core tests
-        run: ctest --test-dir build/desktop-core -R "^(dak-native-desktop-core|dak-application-launcher|dak-bounded-vfs)$" --output-on-failure
+        run: ctest --test-dir build/desktop-core -R "^(dak-native-desktop-core|dak-application-launcher|dak-system-monitor|dak-bounded-vfs)$" --output-on-failure
