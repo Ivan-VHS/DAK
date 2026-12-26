@@ -2,21 +2,34 @@
 # These tests validate decisions only; they do not generate or load executable code.
 import "../../policy/specs/services/runtime_capability_completion.rpr" as completion
 
-assert(completion["gap_decision"]("implemented", true, true, true) == "use-existing",
+make required_evidence := ["ui-action-schema", "versioned-service-api", "device-capability-report"]
+make complete_evidence := ["ui-action-schema", "versioned-service-api", "device-capability-report", "existing-settings"]
+make incomplete_evidence := ["ui-action-schema", "versioned-service-api"]
+
+assert(completion["contract_synthesis_decision"](required_evidence, complete_evidence) == "synthesize-contract",
+       "complete evidence lets the system synthesize an underspecified contract")
+assert(completion["contract_synthesis_decision"](required_evidence, incomplete_evidence) == "clarification-required",
+       "missing evidence requires clarification instead of invented behavior")
+assert(completion["contract_synthesis_decision"](required_evidence, "not-a-list") == "invalid",
+       "malformed evidence is rejected")
+
+assert(completion["gap_decision"]("implemented", true, false, true, true) == "use-existing",
        "implemented feature reuses its existing implementation")
-assert(completion["gap_decision"]("partial", true, true, true) == "complete-userland-gap",
+assert(completion["gap_decision"]("partial", true, false, true, true) == "complete-userland-gap",
        "partial feature is eligible for bounded user-space completion")
-assert(completion["gap_decision"]("missing", true, true, true) == "complete-userland-gap",
+assert(completion["gap_decision"]("missing", true, false, true, true) == "complete-userland-gap",
        "missing feature with a complete contract can enter the completion path")
-assert(completion["gap_decision"]("missing", false, true, true) == "contract-required",
-       "underspecified feature must receive a contract before generation")
-assert(completion["gap_decision"]("missing", true, false, true) == "wait-for-dependency",
+assert(completion["gap_decision"]("missing", false, true, true, true) == "synthesize-contract",
+       "underspecified feature is completed from sufficient trusted context")
+assert(completion["gap_decision"]("missing", false, false, true, true) == "clarification-required",
+       "underspecified feature with insufficient context asks for clarification")
+assert(completion["gap_decision"]("missing", true, false, false, true) == "wait-for-dependency",
        "missing dependencies block generation")
-assert(completion["gap_decision"]("missing", true, true, false) == "unsupported-hardware",
+assert(completion["gap_decision"]("missing", true, false, true, false) == "unsupported-hardware",
        "unsupported hardware is never simulated as available")
-assert(completion["gap_decision"]("unknown", true, true, true) == "reject-unknown-state",
+assert(completion["gap_decision"]("unknown", true, false, true, true) == "reject-unknown-state",
        "unknown maturity labels fail closed")
-assert(completion["gap_decision"]("missing", 1, true, true) == "invalid",
+assert(completion["gap_decision"]("missing", 1, false, true, true) == "invalid",
        "malformed policy inputs are rejected")
 
 make advertised := ["equalizer", "channel_balance", "spatial_audio"]
@@ -62,8 +75,16 @@ assert(completion["module_admission"](
 
 assert(completion["next_state"]("requested", "resolve") == "resolving",
        "request enters resolution")
+assert(completion["next_state"]("resolving", "synthesize-contract") == "contracting",
+       "incomplete contract enters evidence-based synthesis")
+assert(completion["next_state"]("contracting", "contract-ready") == "generating",
+       "synthesized contract enters candidate generation")
+assert(completion["next_state"]("contracting", "needs-clarification") == "awaiting-clarification",
+       "ambiguous requirements pause for a targeted clarification")
+assert(completion["next_state"]("awaiting-clarification", "supply-evidence") == "contracting",
+       "new evidence resumes contract synthesis")
 assert(completion["next_state"]("resolving", "generate") == "generating",
-       "unresolved capability enters generation")
+       "complete contract skips synthesis")
 assert(completion["next_state"]("generating", "build") == "building",
        "generated candidate enters isolated build")
 assert(completion["next_state"]("building", "verify") == "verifying",
