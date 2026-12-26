@@ -62,7 +62,8 @@ static dak_acpi_status append_processor(
     uint32_t uid,
     uint32_t apic_id,
     uint32_t flags,
-    bool x2apic
+    bool x2apic,
+    bool *local_apic_override_seen
 )
 {
     if ((flags & ~UINT32_C(3)) != 0u) return DAK_ACPI_UNSUPPORTED_FLAGS;
@@ -93,10 +94,14 @@ static dak_acpi_status parse_entry(
 
         case 1u: { /* I/O APIC */
             dak_acpi_io_apic *io_apic;
-            const uint8_t id = entry[2];
-            const uint32_t address = read_le32(entry + 4u);
-            const uint32_t gsi_base = read_le32(entry + 8u);
-            if (length < 12u || entry[3] != 0u || address == 0u ||
+            uint8_t id;
+            uint32_t address;
+            uint32_t gsi_base;
+            if (length < 12u) return DAK_ACPI_MALFORMED_ENTRY;
+            id = entry[2];
+            address = read_le32(entry + 4u);
+            gsi_base = read_le32(entry + 8u);
+            if (entry[3] != 0u || address == 0u ||
                 (address & UINT32_C(0xfff)) != 0u) {
                 return DAK_ACPI_MALFORMED_ENTRY;
             }
@@ -118,8 +123,10 @@ static dak_acpi_status parse_entry(
 
         case 2u: { /* Interrupt Source Override */
             dak_acpi_interrupt_override *override;
+            uint16_t flags;
             if (length < 10u) return DAK_ACPI_MALFORMED_ENTRY;
-            if (!interrupt_flags_valid(read_le16(entry + 8u))) {
+            flags = read_le16(entry + 8u);
+            if (!interrupt_flags_valid(flags)) {
                 return DAK_ACPI_UNSUPPORTED_FLAGS;
             }
             for (uint32_t i = 0u; i < madt->override_count; ++i) {
@@ -135,15 +142,17 @@ static dak_acpi_status parse_entry(
             override->bus = entry[2];
             override->source_irq = entry[3];
             override->global_system_interrupt = read_le32(entry + 4u);
-            override->flags = read_le16(entry + 8u);
+            override->flags = flags;
             return DAK_ACPI_OK;
         }
 
         case 3u: { /* NMI Source */
             dak_acpi_nmi_source *nmi;
-            const uint16_t flags = read_le16(entry + 2u);
-            const uint32_t gsi = read_le32(entry + 4u);
+            uint16_t flags;
+            uint32_t gsi;
             if (length < 8u) return DAK_ACPI_MALFORMED_ENTRY;
+            flags = read_le16(entry + 2u);
+            gsi = read_le32(entry + 4u);
             if (!interrupt_flags_valid(flags)) return DAK_ACPI_UNSUPPORTED_FLAGS;
             for (uint32_t i = 0u; i < madt->nmi_source_count; ++i) {
                 if (madt->nmi_sources[i].global_system_interrupt == gsi) {
@@ -161,10 +170,13 @@ static dak_acpi_status parse_entry(
 
         case 4u: { /* Local APIC NMI */
             dak_acpi_local_apic_nmi *nmi;
-            const uint16_t flags = read_le16(entry + 2u);
-            const uint32_t uid = entry[4];
-            const uint8_t lint = entry[5];
+            uint16_t flags;
+            uint32_t uid;
+            uint8_t lint;
             if (length < 6u) return DAK_ACPI_MALFORMED_ENTRY;
+            flags = read_le16(entry + 2u);
+            uid = entry[4];
+            lint = entry[5];
             if (!interrupt_flags_valid(flags) || lint > 1u) {
                 return DAK_ACPI_UNSUPPORTED_FLAGS;
             }
@@ -183,15 +195,17 @@ static dak_acpi_status parse_entry(
             if (length < 12u || entry[2] != 0u || entry[3] != 0u) {
                 return DAK_ACPI_MALFORMED_ENTRY;
             }
-            if (madt->local_apic_address != 0u) {
+            if (local_apic_override_seen == NULL || *local_apic_override_seen) {
                 return DAK_ACPI_INVALID_TOPOLOGY;
             }
             madt->local_apic_address = read_le64(entry + 4u);
             if (madt->local_apic_address == 0u) return DAK_ACPI_INVALID_TOPOLOGY;
+            *local_apic_override_seen = true;
             return DAK_ACPI_OK;
 
         case 9u: /* Processor Local x2APIC */
-            if (length < 16u || entry[2] != 0u || entry[3] != 0u) {
+            if (length < 16u) return DAK_ACPI_MALFORMED_ENTRY;
+            if (entry[2] != 0u || entry[3] != 0u) {
                 return DAK_ACPI_MALFORMED_ENTRY;
             }
             return append_processor(madt, read_le32(entry + 12u),
@@ -200,10 +214,14 @@ static dak_acpi_status parse_entry(
 
         case 10u: { /* Local x2APIC NMI */
             dak_acpi_local_apic_nmi *nmi;
-            const uint16_t flags = read_le16(entry + 2u);
-            const uint32_t uid = read_le32(entry + 4u);
-            const uint8_t lint = entry[8];
-            if (length < 12u || entry[9] != 0u ||
+            uint16_t flags;
+            uint32_t uid;
+            uint8_t lint;
+            if (length < 12u) return DAK_ACPI_MALFORMED_ENTRY;
+            flags = read_le16(entry + 2u);
+            uid = read_le32(entry + 4u);
+            lint = entry[8];
+            if (entry[9] != 0u ||
                 entry[10] != 0u || entry[11] != 0u) {
                 return DAK_ACPI_MALFORMED_ENTRY;
             }
@@ -235,6 +253,7 @@ dak_acpi_status dak_acpi_madt_parse(
     dak_acpi_madt_v1 candidate;
     uint32_t table_length;
     size_t offset;
+    bool local_apic_override_seen = false;
 
     if (table_bytes == NULL || out_madt == NULL) return DAK_ACPI_INVALID_ARGUMENT;
     if (available_bytes < ACPI_MADT_MINIMUM_BYTES) return DAK_ACPI_INVALID_LENGTH;
@@ -258,14 +277,18 @@ dak_acpi_status dak_acpi_madt_parse(
     offset = ACPI_MADT_ENTRY_START;
     while (offset < (size_t)table_length) {
         const uint8_t *entry;
-        const uint8_t type = table_bytes[offset];
-        const uint8_t length = table_bytes[offset + 1u];
+        uint8_t type;
+        uint8_t length;
         dak_acpi_status status;
+        if ((size_t)table_length - offset < 2u) return DAK_ACPI_MALFORMED_ENTRY;
+        type = table_bytes[offset];
+        length = table_bytes[offset + 1u];
         if (length < 2u || (size_t)length > (size_t)table_length - offset) {
             return DAK_ACPI_MALFORMED_ENTRY;
         }
         entry = table_bytes + offset;
-        status = parse_entry(&candidate, entry, type, length);
+        status = parse_entry(&candidate, entry, type, length,
+                             &local_apic_override_seen);
         if (status != DAK_ACPI_OK) return status;
         offset += length;
     }
