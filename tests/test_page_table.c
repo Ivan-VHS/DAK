@@ -30,7 +30,7 @@ static void reset_pool(void) {
 }
 
 static uint64_t test_allocate(void *context) {
-    test_page_page_pool *page_pool = (test_page_page_pool *)context;
+    test_page_pool *page_pool = (test_page_pool *)context;
     for (uint32_t index = page_pool->next_page; index < TEST_PAGE_COUNT; ++index) {
         if (page_pool->used[index] == 0u) {
             page_pool->used[index] = 1u;
@@ -45,7 +45,7 @@ static uint64_t test_allocate(void *context) {
 }
 
 static void test_release(void *context, uint64_t physical_address) {
-    test_page_page_pool *page_pool = (test_page_page_pool *)context;
+    test_page_pool *page_pool = (test_page_pool *)context;
     if (physical_address < TEST_PAGE_BASE ||
         ((physical_address - TEST_PAGE_BASE) % DUCKOS_PAGE_TABLE_PAGE_SIZE) != 0u) {
         return;
@@ -56,7 +56,7 @@ static void test_release(void *context, uint64_t physical_address) {
 }
 
 static uint64_t *test_map_page(void *context, uint64_t physical_address) {
-    test_page_page_pool *page_pool = (test_page_page_pool *)context;
+    test_page_pool *page_pool = (test_page_pool *)context;
     if (physical_address < TEST_PAGE_BASE ||
         ((physical_address - TEST_PAGE_BASE) % DUCKOS_PAGE_TABLE_PAGE_SIZE) != 0u) {
         return NULL;
@@ -68,12 +68,12 @@ static uint64_t *test_map_page(void *context, uint64_t physical_address) {
 }
 
 static void test_invalidate(void *context, uint64_t virtual_address) {
-    test_page_page_pool *page_pool = (test_page_page_pool *)context;
+    test_page_pool *page_pool = (test_page_pool *)context;
     (void)virtual_address;
     ++page_pool->invalidations;
 }
 
-static duckos_page_table_ops test_ops(test_page_page_pool *page_pool) {
+static duckos_page_table_ops test_ops(test_page_pool *page_pool) {
     duckos_page_table_ops ops = {
         .context = page_pool,
         .allocate_page = test_allocate,
@@ -84,7 +84,7 @@ static duckos_page_table_ops test_ops(test_page_page_pool *page_pool) {
     return ops;
 }
 
-static uint32_t count_used(const test_page_page_pool *page_pool) {
+static uint32_t count_used(const test_page_pool *page_pool) {
     uint32_t count = 0u;
     for (uint32_t index = 0u; index < TEST_PAGE_COUNT; ++index) {
         if (page_pool->used[index] != 0u) ++count;
@@ -145,10 +145,12 @@ static void test_five_level_map_protect_unmap_and_clone(void) {
     assert(duckos_page_table_create_with_levels(
         &source, 48u, 5u, 1, &ops) == DUCKOS_PAGE_TABLE_OK);
     assert(source.paging_levels == 5u);
+    assert(duckos_page_table_root_slot_available(&source, virtual_address));
     assert(duckos_page_table_map(
         &source, virtual_address, 0x300000u,
         DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX
     ) == DUCKOS_PAGE_TABLE_OK);
+    assert(!duckos_page_table_root_slot_available(&source, virtual_address));
     assert(duckos_page_table_translate(
         &source, virtual_address + 0x234u, &physical, &flags
     ) == DUCKOS_PAGE_TABLE_OK);
