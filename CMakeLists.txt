@@ -509,6 +509,9 @@ add_subdirectory(native/graphics)
 # Native, host-testable desktop services and software rendering fallback.
 add_subdirectory(native/desktop)
 
+# Bounded VFS core backed by caller-owned memory until persistent drivers are qualified.
+add_subdirectory(native/storage)
+
 # Versioned Duck layer/language ownership contract and host conformance tests.
 add_subdirectory(native/platform/language_stack)
 
