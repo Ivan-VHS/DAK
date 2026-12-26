@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 #define DAK_I18N_LOCALE_TAG_MAX 64U
-#define DAK_I18N_LOCALE_CHAIN_MAX 16U
+#define DAK_I18N_LOCALE_CHAIN_MAX 32U
 
 typedef enum dak_i18n_status {
     DAK_I18N_OK = 0,
