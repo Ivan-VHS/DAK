@@ -1,0 +1,153 @@
+{
+  "schema": "vhs.polyglot-fabric.v1",
+  "id": "DAK",
+  "name": "DAK · OS and Application Polyglot Fabric",
+  "lanes": [
+    {
+      "id": "python-tests",
+      "language": "Python",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "optional": false,
+      "timeout_seconds": 2400
+    },
+    {
+      "id": "node-tests",
+      "language": "JavaScript / Node.js",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "requires": [
+        "npm"
+      ],
+      "optional": true,
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "os-native-configure",
+      "language": "C/C++",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "{build_dir}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=ON",
+        "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
+      ],
+      "build_key": "os-native",
+      "requires": [
+        "cmake"
+      ],
+      "optional": true,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "os-native-build",
+      "language": "C/C++",
+      "argv": [
+        "cmake",
+        "--build",
+        "{build_dir}",
+        "--config",
+        "Release",
+        "--parallel",
+        "2"
+      ],
+      "build_key": "os-native",
+      "depends_on": [
+        "os-native-configure"
+      ],
+      "requires": [
+        "cmake"
+      ],
+      "optional": true,
+      "timeout_seconds": 1800
+    },
+    {
+      "id": "os-native-tests",
+      "language": "C/C++",
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "{build_dir}",
+        "-C",
+        "Release",
+        "--output-on-failure"
+      ],
+      "build_key": "os-native",
+      "depends_on": [
+        "os-native-build"
+      ],
+      "requires": [
+        "ctest"
+      ],
+      "optional": true,
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "go-bridge-tests",
+      "language": "Go",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "cwd": "apps/beelzebub-av/bridge",
+      "requires": [
+        "go"
+      ],
+      "optional": true,
+      "env": {
+        "GOPROXY": "off",
+        "GOSUMDB": "off"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "id": "csharp-approval-conformance",
+      "language": "C#",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "bindings/csharp/Dak.Approval.Conformance/Dak.Approval.Conformance.csproj",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "requires": [
+        "dotnet",
+        "bindings/csharp/Dak.Approval.Conformance/obj/project.assets.json"
+      ],
+      "optional": true,
+      "timeout_seconds": 900
+    },
+    {
+      "id": "android-kotlin-tests",
+      "language": "Kotlin / Android",
+      "argv": [
+        "gradle",
+        "--offline",
+        "--no-daemon",
+        "-p",
+        "mobile-dak/android",
+        ":app:testDebugUnitTest"
+      ],
+      "requires": [
+        "gradle"
+      ],
+      "optional": true,
+      "timeout_seconds": 1800
+    }
+  ]
+}
