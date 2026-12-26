@@ -4,6 +4,7 @@
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
+#include <QAbstractItemView>
 #include <QApplication>
 #include <QFont>
 #include <QCheckBox>
