@@ -1,6 +1,6 @@
 # Read-only example: validate native provider evidence at the Reaper boundary.
-import "kernel/reaper-heritage/duck_platform_registry.rpr" as platform
-import "kernel/reaper-heritage/duck_platform_snapshots.rpr" as snapshots
+import "../../kernel/reaper-heritage/duck_platform_registry.rpr" as platform
+import "../../kernel/reaper-heritage/duck_platform_snapshots.rpr" as snapshots
 
 make boot_snapshot := [1, "x86_64", "UEFI", "kernel", true, true, true]
 make memory_snapshot := [4096, 2048, 2048, 128, 4224, 4096]
