@@ -45,6 +45,8 @@ QDateTime parseTimestamp(const QString &value)
 
 bool Model::load(const QByteArray &payload)
 {
+    if (payload.size() > 65536) return false;
+
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(payload, &parseError);
     if (parseError.error != QJsonParseError::NoError || !document.isObject()) return false;
