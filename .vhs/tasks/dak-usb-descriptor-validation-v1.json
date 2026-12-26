@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-usb-descriptor-validation-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-usb-descriptor-validation-v1",
+  "goal": "Harden the existing DAK USB configuration descriptor parser and make its regression coverage part of the root CMake/CTest graph without adding a duplicate USB parser.",
+  "implementation_languages": [
+    {
+      "language": "C",
+      "standard": "C11",
+      "role": "Validate USB configuration, interface, alternate-setting and endpoint descriptor metadata.",
+      "rationale": "The existing DAK device-class parser is a C11 hardware-facing mechanism and its API is preserved."
+    },
+    {
+      "language": "CMake",
+      "role": "Build the existing PCI/USB/HID/xHCI descriptor parser and register its regression executable with CTest.",
+      "rationale": "The root CMake graph is the repository's canonical host contract build."
+    },
+    {
+      "language": "JSON",
+      "role": "Task-local implementation and verification manifest.",
+      "rationale": "Required DAK task traceability metadata."
+    }
+  ],
+  "changed_artifacts": [
+    "CMakeLists.txt",
+    "kernel/drivers/device_classes.c",
+    "tests/test_device_classes.c",
+    "kernel/drivers/README.md",
+    ".vhs/tasks/dak-usb-descriptor-validation-v1.json"
+  ],
+  "acceptance": [
+    "Preserve the existing dak_usb_parse_configuration API and class inventory structure.",
+    "Reject duplicate interface/alternate-setting pairs and require a default alternate setting for every interface.",
+    "Count logical interfaces once regardless of alternate-setting count.",
+    "Validate endpoint descriptor length before reading endpoint fields.",
+    "Reconcile endpoint counts per alternate setting and reject duplicate endpoint addresses within an alternate setting.",
+    "Reject endpoint zero, reserved address/packet bits, invalid transfer types, invalid high-bandwidth transaction values and zero interval for isochronous/interrupt endpoints.",
+    "Build the existing descriptor parser as a C11 library and run its regression executable through root CTest.",
+    "Do not claim USB controller startup, device enumeration, HID transfer delivery, mass-storage operation or physical hardware support."
+  ],
+  "safety": "Metadata validation only. No controller MMIO, bus mastering, DMA, interrupts, transfer rings, firmware writes or device mutation are introduced.",
+  "verification": {
+    "command": "cmake -S . -B build -DBUILD_TESTING=ON && cmake --build build --target dak_kernel_device_classes_tests && ctest --test-dir build -R dak-kernel-device-classes --output-on-failure",
+    "parser_regression_harness": "passed with -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror",
+    "full_repository_build": "pending exact-branch GitHub Actions"
+  }
+}

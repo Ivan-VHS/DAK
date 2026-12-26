@@ -45,8 +45,14 @@ parsers and driver-package transaction policy.
 
 - PCI class recognition for xHCI/EHCI, NVMe, AHCI/SATA, network, display,
   HDA/other audio and PCI bridges.
-- USB configuration/interface descriptor validation and Audio, HID, network,
-  mass-storage and hub class inventory.
+- Bounded USB configuration/interface descriptor validation with unique
+  interface/alternate-setting tracking, endpoint-count reconciliation,
+  per-alternate endpoint-address uniqueness, and endpoint address/type/packet
+  field checks. Audio, HID, network, mass-storage and hub class inventory is
+  counted from each interface's default alternate setting.
+- Root CMake target `dak_kernel_device_classes` and CTest regression
+  `dak-kernel-device-classes` exercise the PCI class catalogue, USB descriptor
+  parser, HID report parser and xHCI capability snapshot validator.
 - xHCI capability-register snapshot validation: interface version, slot,
   interrupter and port counts, context size, doorbell and runtime offsets.
 - HID report descriptor parser for bounded collections, usage metadata,
