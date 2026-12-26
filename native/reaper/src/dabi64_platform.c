@@ -93,7 +93,7 @@ static DakDabi64Status platform_invoke(
     encoded[3] = (int64_t)snapshot.generation;
     encoded[4] = (int64_t)snapshot.metric_count;
     for (uint32_t index = 0u; index < snapshot.metric_count; ++index) {
-        if (snapshot.metrics[index] > (uint64_t)INT64_MAX) {
+        if (snapshot.metrics[index] > DAK_PLATFORM_MAX_SAFE_INTEGER) {
             host->release(host->context, encoded);
             (void)dak_platform_abort_read(call->authority, ticket);
             return DAK_DABI64_INVALID_VALUE;
