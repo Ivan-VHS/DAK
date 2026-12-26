@@ -37,7 +37,8 @@ The six controls are equalizer preset, spatial audio preference, ANC preference,
 - mora/native/main.cpp — existing audio panel now calls the RCC host.
 - Root CMakeLists.txt — library, tests, native host wiring and Reaper policy installation.
 - kernel/runtime_capability.rpr and kernel/duck_core.rpr — Reaper-owned policy surface.
-- docs/runtime/DUCK_RUNTIME_CAPABILITY_COMPLETION_V1.md — architecture and acceptance criteria.
+- docs/RUNTIME_CAPABILITY_COMPLETION_V1.md — canonical RCC architecture and maturity ledger.
+- docs/runtime/DUCK_RUNTIME_CAPABILITY_COMPLETION_V1.md — focused headphone-slice implementation addendum.
 - native/runtime_capability/README.md — component guide.
 - docs/threads/2026-12-26-rcc-headphones.md — this record.
 
