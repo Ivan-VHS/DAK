@@ -1,0 +1,40 @@
+{
+  "schema": "ivhs.mora-nexus.v1",
+  "version": "1.0.0",
+  "system": {
+    "name": "DAK",
+    "repository": "Ivan-VHS/DAK",
+    "desktop": "Mora / Blackline",
+    "purpose": "One visible map of the independently owned repositories, their responsibilities and the contracts that connect them."
+  },
+  "projects": [
+    {"id":"dak","name":"DAK","repository":"Ivan-VHS/DAK","role":"Operating system and desktop platform","maturity":"core","summary":"Owns boot, kernel, DABI64, capabilities, native services, system policy and the Mora desktop shell.","domains":["boot","kernel","dabi64","system-services","mora-desktop"],"layout":{"x":1,"y":1}},
+    {"id":"reaper","name":"Reaper","repository":"Ivan-VHS/Reaper","role":"Programming language and toolchain","maturity":"active","summary":"Owns language semantics, compiler, runtime, standard library and developer tooling. DAK-specific OS integration remains in DAK.","domains":["language","compiler","runtime","developer-tools"],"layout":{"x":1,"y":0}},
+    {"id":"pytyliki","name":"Pytyliki","repository":"Ivan-VHS/Pytyliki","role":"Native host inspection and bounded measurements","maturity":"active","summary":"Provides processor inventory, bounded measurements and native C11 tooling; it does not own the DAK scheduler or hardware tuning policy.","domains":["processor-inventory","host-inspection","bounded-measurements"],"layout":{"x":0,"y":1}},
+    {"id":"oplague","name":"OPlague","repository":"Ivan-VHS/OPlague","role":"Device and driver evidence workbench","maturity":"active","summary":"Owns device and driver-package inspection. Inventory and metadata are evidence, not a driver compatibility guarantee.","domains":["device-inventory","driver-evidence","package-inspection"],"layout":{"x":2,"y":1}},
+    {"id":"ventusample","name":"VentuSample","repository":"Ivan-VHS/VentuSample","role":"Audio production and offline DSP","maturity":"active","summary":"Owns sample generation, multitrack audio workflows and offline processing. Audio and DSP implementation stay in this repository.","domains":["audio","sample-generation","offline-dsp"],"layout":{"x":1,"y":2}},
+    {"id":"sam","name":"SAM","repository":"Ivan-VHS/SAM","role":"Safe auto-merge and delivery policy","maturity":"active","summary":"Plans and reconciles guarded GitHub auto-merge. Reaper remains the canonical owner of readable merge policy.","domains":["repository-delivery","merge-queues","audit-receipts"],"layout":{"x":0,"y":2}},
+    {"id":"dind","name":"DIND","repository":"Ivan-VHS/DIND","role":"AI media production workbench","maturity":"active","summary":"Builds deterministic production work orders. Rendering and provider execution require a separately installed and approved host adapter.","domains":["story-planning","media-orchestration","production-work-orders"],"layout":{"x":2,"y":2}},
+    {"id":"potreby","name":"Potreby","repository":"Ivan-VHS/Potreby","role":"Native fighting-game workbench","maturity":"standalone","summary":"Owns its native game, fighter catalogue and combat data. DAK game-catalogue references are a documented boundary, not a claim of bundled runtime integration.","domains":["game","combat-simulation","fighter-catalogue"],"layout":{"x":3,"y":1}},
+    {"id":"kaskad","name":"Kaskad","repository":"Ivan-VHS/Kaskad","role":"Mathematical research corpus","maturity":"standalone","summary":"Owns structured mathematical research, exact-arithmetic tools and K3 positional-system material.","domains":["research","mathematics","exact-arithmetic"],"layout":{"x":0,"y":0}},
+    {"id":"kungen","name":"Kungen","repository":"Ivan-VHS/Kungen","role":"Karate learning and reference library","maturity":"standalone","summary":"Owns its curriculum, authored learning method, training references and offline handbook.","domains":["learning","curriculum","reference-library"],"layout":{"x":3,"y":2}}
+  ],
+  "connections": [
+    {"id":"dak-reaper","from":"dak","to":"reaper","label":"Language and policy","contract":"Reaper language/toolchain boundary","state":"documented","summary":"Reaper owns language and compiler semantics; DAK owns OS-specific source, integration and enforcement."},
+    {"id":"dak-pytyliki","from":"dak","to":"pytyliki","label":"Processor evidence","contract":"pytyliki.c-abi.v1","state":"optional","summary":"Bounded processor evidence may be consumed through an explicit trusted native-library path."},
+    {"id":"dak-oplague","from":"dak","to":"oplague","label":"Device snapshots","contract":"oplage.device-snapshot.v1","state":"read_only","summary":"DAK may consume versioned device and driver evidence; this does not authorize driver installation or loading."},
+    {"id":"dak-ventusample","from":"dak","to":"ventusample","label":"Audio adapter","contract":"dak_ventusample_adapter","state":"integrated_adapter","summary":"The DAK native desktop build links the VentuSample adapter; audio production and DSP ownership remain in VentuSample."},
+    {"id":"dak-potreby","from":"dak","to":"potreby","label":"Game catalogue profile","contract":"DAK / Potreby integration profile","state":"documented","summary":"The integration is represented as a documented catalogue boundary; it is not presented as an installed game runtime."},
+    {"id":"sam-reaper","from":"sam","to":"reaper","label":"Merge policy","contract":"Reaper-owned merge policy","state":"documented","summary":"SAM orchestrates guarded GitHub delivery while Reaper owns the canonical readable policy."},
+    {"id":"dind-reaper","from":"dind","to":"reaper","label":"Production work orders","contract":"dind.job.v1","state":"host_adapter","summary":"DIND builds Reaper-native work orders; actual rendering requires an explicitly configured host adapter."},
+    {"id":"dind-ventusample","from":"dind","to":"ventusample","label":"Mastered audio handoff","contract":"Approved WAV asset handoff","state":"optional","summary":"VentuSample can supply approved audio assets to a DIND workflow; this is an optional asset handoff, not a system audio service."}
+  ],
+  "policies": [
+    "Each repository remains independently owned and keeps its own build, tests, release lifecycle and source of truth.",
+    "Only versioned contracts and explicit adapters cross repository boundaries; private source is not implicitly imported or executed.",
+    "A listed project is not automatically a DAK subsystem, installed application, running service or kernel capability.",
+    "A connection state describes the declared integration boundary, not live health or release readiness.",
+    "Missing providers and hardware evidence remain unavailable or unknown; the UI must never invent telemetry.",
+    "Privileged operations, driver changes and host mutations require their owning policy, explicit user authorization and verification."
+  ]
+}
