@@ -87,7 +87,23 @@ static int test_negotiation(void)
     CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_CAPABILITY_DENIED);
     module = make_module("ivan-vhs.dak.mora.widget", "pytyliki");
     module.declared_effects |= VHS_POLYGLOT_V2_EFFECT_NETWORK;
-    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_EFFECT_DENIED);
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_E_EFFECT_CAPABILITY_MISMATCH);
+    module.required_capabilities |= VHS_POLYGLOT_V2_CAP_NETWORK_CLIENT;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_E_CAPABILITY_DENIED);
+
+    module = make_module("ivan-vhs.dak.mora.widget", "reaper");
+    module.declared_effects |= VHS_POLYGLOT_V2_EFFECT_WRITE_STORAGE;
+    policy.allowed_effects |= VHS_POLYGLOT_V2_EFFECT_WRITE_STORAGE;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_E_EFFECT_CAPABILITY_MISMATCH);
+    module.required_capabilities |= VHS_POLYGLOT_V2_CAP_FILE_WRITE;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_E_CAPABILITY_DENIED);
+    policy.granted_capabilities |= VHS_POLYGLOT_V2_CAP_FILE_WRITE;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_OK);
 
     module = make_module("ivan-vhs.dak.mora.widget", "c11");
     module.memory_limit_bytes = policy.max_memory_bytes + 1u;
@@ -109,6 +125,7 @@ static int test_negotiation(void)
     CHECK(vhs_polyglot_v2_validate_and_negotiate(NULL, &policy, &result) == VHS_POLYGLOT_V2_E_NULL_ARGUMENT);
     CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, NULL) == VHS_POLYGLOT_V2_E_NULL_ARGUMENT);
     CHECK(strcmp(vhs_polyglot_v2_status_name(VHS_POLYGLOT_V2_E_CAPABILITY_DENIED), "capability_denied") == 0);
+    CHECK(strcmp(vhs_polyglot_v2_status_name(VHS_POLYGLOT_V2_E_EFFECT_CAPABILITY_MISMATCH), "effect_capability_mismatch") == 0);
     CHECK(strcmp(vhs_polyglot_v2_status_name((vhs_polyglot_v2_status)999), "unknown_status") == 0);
     return 0;
 }
