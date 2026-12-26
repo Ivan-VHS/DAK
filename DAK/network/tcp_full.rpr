@@ -21,6 +21,11 @@ export craft flags_valid(flags) {
     yield true
 }
 
+export craft integer_valid(value, minimum, maximum) {
+    yield kind(value) == "number" and value % 1 == 0 and
+        value >= minimum and value <= maximum
+}
+
 # Segment metadata:
 # [source_port, destination_port, sequence, acknowledgement, flags,
 #  header_bytes, advertised_window, payload_bytes, checksum_valid, options_valid].
@@ -41,11 +46,6 @@ export craft segment_valid(segment) {
     }
     when not segment[8] or not segment[9] { yield false }
     yield true
-}
-
-export craft integer_valid(value, minimum, maximum) {
-    yield kind(value) == "number" and value % 1 == 0 and
-        value >= minimum and value <= maximum
 }
 
 # RFC 1982-style TCP serial distance. The receive/send windows must remain
@@ -203,7 +203,10 @@ export craft receive_decision(segment, state, receive_next, receive_window,
 
 export craft send_admission(sequence, send_una, send_nxt, send_window,
     payload_bytes) {
-    when not integer_valid(payload_bytes, 0, 65535) or
+    when not integer_valid(sequence, 0, TCP_MODULUS - 1) or
+         not integer_valid(send_una, 0, TCP_MODULUS - 1) or
+         not integer_valid(send_nxt, 0, TCP_MODULUS - 1) or
+         not integer_valid(payload_bytes, 0, 65535) or
          not integer_valid(send_window, 0, TCP_HALF_RANGE - 1) {
         yield "deny-invalid-send-window"
     }
