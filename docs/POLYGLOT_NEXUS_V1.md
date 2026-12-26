@@ -155,7 +155,7 @@ No Nexus execution path may be used for kernel, bootloader, interrupt, driver, f
 ~~~sh
 python tools/polyglot_nexus.py validate polyglot-nexus/examples/mixed-languages.pnx
 python tools/polyglot_nexus.py plan polyglot-nexus/examples/mixed-languages.pnx
-python -m unittest tests.test_polyglot_nexus -v
+python -m unittest discover -s tests -p 'test_polyglot_nexus.py' -v
 ~~~
 
 Run the mixed-language example only on a trusted host with the required C compiler and Node.js installed.
