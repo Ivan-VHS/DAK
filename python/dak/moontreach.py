@@ -456,6 +456,7 @@ def analyze_snapshot(snapshot: dict[str, Any], policy: dict[str, Any]) -> dict[s
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "repository": policy["repository"],
         "main_sha": snapshot["main_sha"],
+        "collection": snapshot.get("collection", {"source": "normalized_snapshot", "warnings": []}),
         "system_seller": {
             "name": "MoonTreach Delivery Intelligence",
             "outcome": "Turn repository changes into explainable, test-selected, verified DAK system releases.",
@@ -473,6 +474,7 @@ def analyze_snapshot(snapshot: dict[str, Any], policy: dict[str, Any]) -> dict[s
             "moon_treach_does_not_merge": True,
             "moon_treach_does_not_execute_repository_code": True,
             "moon_treach_does_not_install_or_reboot": True,
+            "live_collection_uses_read_only_github_apis": True,
             "all_ci_evidence_is_bound_to_exact_head_sha": True,
             "unmapped_changes_require_full_suite": True,
             "overlapping_component_changes_are_not_parallelized": True,
@@ -799,6 +801,7 @@ def _render_summary(report: dict[str, Any]) -> str:
         f"Blocked on evidence: {seller['pull_requests_blocked']}",
         f"Critical-risk PRs: {len(seller['critical_risk_pull_requests'])}",
         f"Stable release admission: {seller['release_admission']}",
+        f"Collection warnings: {len(report.get('collection', {}).get('warnings', []))}",
         "",
         "Planned non-conflicting waves:",
     ]
