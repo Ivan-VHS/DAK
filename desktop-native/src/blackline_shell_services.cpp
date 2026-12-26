@@ -23,16 +23,8 @@ using namespace blackline_ui;
 
 void BlacklineShellWindow::refreshSystemFacts()
 {
-    if (status_ == nullptr) return;
-    const QStorageInfo storage = QStorageInfo::root();
-    QString storageText = QStringLiteral("STORAGE · UNKNOWN");
-    if (storage.isValid() && storage.isReady() && storage.bytesTotal() > 0) {
-        const quint64 total = static_cast<quint64>(storage.bytesTotal());
-        const quint64 available = static_cast<quint64>(qMax<qint64>(0, storage.bytesAvailable()));
-        storageText = QStringLiteral("ROOT · %1 FREE / %2 TOTAL")
-            .arg(humanBytes(available), humanBytes(total));
-    }
-    status_->setToolTip(storageText);
+    if (pulseButton_ == nullptr) return;
+    pulseButton_->refreshFromHost();
 }
 
 QString BlacklineShellWindow::systemStatusText() const
