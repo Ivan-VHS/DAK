@@ -4,6 +4,7 @@
 #undef NDEBUG
 #endif
 #include <cassert>
+#include <utility>
 
 using dak::notifications::Entry;
 using dak::notifications::Filter;
@@ -48,7 +49,10 @@ int main()
     assert(!restored.load(invalid));
     assert(restored.entries().size() == 2);
 
-    assert(!model.post(event(QStringLiteral(""), Severity::Info)));
+    assert(!model.post(event(QStringLiteral("info-1"), Severity::Info)));
+    Entry generatedId = event(QString(), Severity::Success);
+    assert(model.post(generatedId));
+    assert(!model.entries().front().id.isEmpty());
     Entry oversized = event(QStringLiteral("too-long"), Severity::Info);
     oversized.body = QString(241, QLatin1Char('x'));
     assert(!model.post(oversized));
