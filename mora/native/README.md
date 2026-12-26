@@ -12,6 +12,21 @@ Mora is Duck's native user-session desktop companion. The host is C++17/Qt 6 Wid
 
 This is not a compositor, display manager, replacement for Explorer/GNOME/KDE, or a Duck kernel session.
 
+## Visual profiles
+
+The native top bar exposes six data-driven visual profiles from `mora/theme.json`:
+
+- **Noir** — default graphite, white and signal-yellow workspace.
+- **Light** — warm light surfaces with dark, high-contrast labels.
+- **Studio** — creative workspace treatment with a low-contrast waveform backdrop.
+- **Dev** — compact monospaced controls and an alignment grid.
+- **Gaming** — larger controls and diagonal signal-yellow accents.
+- **Retro** — terminal typography and subtle scanlines.
+
+Changing a profile updates the native shell, backdrop and open Mora app windows. The choice is persisted under `shell/visual-profile` in QSettings. The `--self-test` path validates that all six profiles load from the shared theme registry and can be selected. Full profile details are in [Mora native visual profiles](../../docs/MORA_NATIVE_VISUAL_PROFILES.md).
+
+These are six presentation profiles on the shared shell—not six separate application layouts. The Qt host remains distinct from the C11 desktop core and does not itself implement the DAK kernel compositor or boot/session manager.
+
 ## Reaper policy boundary
 
 `mora_host_policy.rpr` imports the canonical `shell_contract.rpr` and `experience_shell.rpr` policies. The C++ bridge invokes only this fixed entry module using a bounded `program_args()` array. It validates the JSON report shape and fails closed for process launches and policy-controlled host operations when Reaper is missing, times out, or returns malformed output.
