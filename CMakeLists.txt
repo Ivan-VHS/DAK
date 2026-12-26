@@ -449,6 +449,9 @@ endif()
 
 include(CTest)
 
+# Build and test the bounded SMP scheduler and its x86-64 context backend.
+add_subdirectory(kernel/processor)
+
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 

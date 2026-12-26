@@ -6,15 +6,19 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/*
+ * Initial stack image consumed by context_switch.S:
+ * RDI, R15, R14, R13, R12, RBX, RBP, then RET into RIP.
+ * R12 carries the thread entry; RIP points at the interrupt-enabling bootstrap.
+ */
 typedef struct {
     uintptr_t rdi;
     uintptr_t r15;
     uintptr_t r14;
     uintptr_t r13;
     uintptr_t r12;
-    uintptr_t rbp;
     uintptr_t rbx;
-    uintptr_t rflags;
+    uintptr_t rbp;
     uintptr_t rip;
 } duckos_x86_64_context_frame;
 
@@ -28,6 +32,7 @@ int duckos_x86_64_context_frame_init(
 void duckos_x86_64_context_switch(
     uintptr_t *old_stack_pointer, uintptr_t new_stack_pointer
 );
+void duckos_x86_64_thread_bootstrap(void);
 void duckos_x86_64_scheduler_context_switch(
     void *context, uintptr_t *old_stack_pointer, uintptr_t new_stack_pointer
 );
