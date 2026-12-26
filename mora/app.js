@@ -1,5 +1,5 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { readLocalDocument, writeLocalDocument } from "./local-store.js";
+import { readLocalDocument, writeLocalDocument, deleteLocalDocument } from "./local-store.js";
 import {filterDuckSystemTools,summarizeDuckSystemTools,duckSystemToolEvidence,duckSystemToolMaturityLabel} from "./system-tools.js";
 
 import {
@@ -1326,13 +1326,19 @@ document.addEventListener("click", (event) => {
     const pack = pendingLanguagePack;
     const previous = installedLanguagePacks.get(pack.locale);
     const storedIndex = await readLocalDocument(PACK_INDEX_ID);
+    const previousPack = await readLocalDocument(PACK_STORAGE_PREFIX + pack.locale);
     const index = new Set([
       ...(Array.isArray(storedIndex?.locales) ? storedIndex.locales : []),
       pack.locale
     ]);
+    if (index.size > 350) {
+      if (status) status.textContent = "The local pack index is limited to 350 languages.";
+      return;
+    }
+    installLocalePack.disabled = true;
     try {
       const result = await writeLocalDocument(PACK_STORAGE_PREFIX + pack.locale, pack);
-      await writeLocalDocument(PACK_INDEX_ID, { locales: [...index].slice(0, 350) });
+      await writeLocalDocument(PACK_INDEX_ID, { locales: [...index] });
       applyLanguagePack(pack);
       currentLocale = pack.locale;
       try { localStorage.setItem(LOCALE_KEY, currentLocale); } catch {}
@@ -1344,11 +1350,19 @@ document.addEventListener("click", (event) => {
       const panel = windowLayer.querySelector('[data-window="workspace"]');
       refreshLocalePicker(panel);
       if (status) status.textContent = pack.name + " (" + pack.locale + ") installed locally using " +
-        result.backend + ". Translation content was explicitly marked as human-reviewed.";
+        result.backend + ". The selected translations were explicitly confirmed as human-reviewed.";
       showToast("Language pack installed: " + pack.locale);
     } catch (error) {
+      try {
+        if (previousPack) await writeLocalDocument(PACK_STORAGE_PREFIX + pack.locale, previousPack);
+        else await deleteLocalDocument(PACK_STORAGE_PREFIX + pack.locale);
+        if (storedIndex) await writeLocalDocument(PACK_INDEX_ID, storedIndex);
+        else await deleteLocalDocument(PACK_INDEX_ID);
+      } catch {
+        // Leave the original failure visible; stale pack entries are ignored on next load.
+      }
       if (status) status.textContent = error instanceof Error ? error.message : "Could not save the language pack.";
-      if (previous) applyLanguagePack({ ...pack, coverage: previous });
+      installLocalePack.disabled = false;
     }
     return;
   }
