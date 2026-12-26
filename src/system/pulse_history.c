@@ -15,6 +15,7 @@ static bool snapshot_valid(const dak_pulse_snapshot_v1 *snapshot)
     uint32_t other;
     uint64_t metric_status_total;
     uint64_t service_status_total;
+    bool max_metric_seen;
 
     if (snapshot == NULL ||
         snapshot->abi_version != DAK_PULSE_ABI_VERSION ||
@@ -39,10 +40,12 @@ static bool snapshot_valid(const dak_pulse_snapshot_v1 *snapshot)
 
     if (metric_status_total != (uint64_t)snapshot->metric_count ||
         service_status_total != (uint64_t)snapshot->service_count ||
-        ((snapshot->max_metric_id == 0U) !=
-            (snapshot->max_metric_permille == 0U))) {
+        (snapshot->max_metric_id == 0U &&
+            snapshot->max_metric_permille != 0U)) {
         return false;
     }
+
+    max_metric_seen = snapshot->max_metric_id == 0U;
 
     for (index = 0U; index < snapshot->metric_count; ++index) {
         const dak_pulse_metric_view_v1 *metric = &snapshot->metrics[index];
@@ -54,11 +57,23 @@ static bool snapshot_valid(const dak_pulse_snapshot_v1 *snapshot)
             return false;
         }
 
+        if (metric->metric_id == snapshot->max_metric_id &&
+            metric->status != (uint32_t)DAK_PULSE_STATUS_UNKNOWN) {
+            if (metric->value_permille != snapshot->max_metric_permille) {
+                return false;
+            }
+            max_metric_seen = true;
+        }
+
         for (other = index + 1U; other < snapshot->metric_count; ++other) {
             if (metric->metric_id == snapshot->metrics[other].metric_id) {
                 return false;
             }
         }
+    }
+
+    if (!max_metric_seen) {
+        return false;
     }
 
     for (index = 0U; index < snapshot->service_count; ++index) {
