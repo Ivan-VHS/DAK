@@ -64,3 +64,12 @@ Runtime Capability Completion (RCC) is the on-demand path for a Mora action whos
 RCC does not turn a button click into permission to run arbitrary code. A candidate must pass schema, ABI, provenance, sandbox, tests, resource limits and rollback checks. Any additional authority requires an explicit grant and user approval. Activation uses a new module generation and an atomic registry switch; a failed health check restores the previous generation.
 
 RCC v1 is user-space only. It cannot generate or hot-load kernel code, drivers, firmware, boot code, syscall handlers or ABI changes. Those changes remain on the reviewed source/build/sign/release path. See [Runtime Capability Completion v1](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) for the state machine, request schema, headphone example and implementation gates. The current patch adds a tested Reaper reference policy; it does not yet provide a live code generator, module loader or hardware-backed headphone controls.
+
+
+## Runtime Capability Completion (RCC)
+
+RCC is the on-demand completion plane shared by Duck's kernel, driver, service, shell, application, game and SDK layers. A user action may request a capability that is absent or only partially described. Duck captures the request, inspects installed providers, selects a layer-appropriate plan, stages generated code/configuration, verifies the artifact and ABI, rechecks authority, activates only the permitted extension type, resumes the original action and records the result.
+
+The first executable vertical slice is in the native Mora audio panel. On click, the DAK C11 generator emits a reviewed headphone-settings extension. Mora invokes the configured C compiler as a child process without a shell, validates the module's ABI and descriptors, and attaches the settings to the current process. User preferences are persisted. A reboot is not needed for this user-space UI attachment.
+
+RCC does not grant hardware capabilities by creating a control. Equalizer, ANC, spatial audio, sidetone and format settings remain preferences until an audio service and device driver advertise and enforce their matching provider capabilities. Kernel and driver completion follow their own signed, versioned, recoverable update paths; generated application code is never loaded into kernel space. See [RCC v1 architecture and acceptance criteria](docs/runtime/DUCK_RUNTIME_CAPABILITY_COMPLETION_V1.md).
