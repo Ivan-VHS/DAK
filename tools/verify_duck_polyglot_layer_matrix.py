@@ -134,6 +134,10 @@ def self_test(document: dict[str, Any]) -> list[str]:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if not path.exists():
                     path.write_text("fixture\n", encoding="utf-8")
+        schema_path = root / document["schema_definition"]
+        schema_path.parent.mkdir(parents=True, exist_ok=True)
+        schema_path.write_text("{}\\n", encoding="utf-8")
+
         registry = root / "foundation" / "duck_layer_matrix.c"
         registry.parent.mkdir(parents=True, exist_ok=True)
         registry.write_text("\n".join(
