@@ -21,6 +21,10 @@ try {
     fail("fallback chain must end at the source locale");
   }
 
+  const canonical = (tag) => {
+    if (typeof tag !== "string" || !tag.trim()) throw new Error("empty locale tag");
+    return Intl.getCanonicalLocales(tag)[0];
+  };
   if (registry.schema !== "duck.language-registry/v1") fail("unsupported language registry schema");
   if (registry.product !== "Duck" || registry.standard !== "BCP-47") fail("language registry product or tag standard is invalid");
   if (!Array.isArray(registry.languages) || registry.languages.length !== 350) fail("language registry must contain exactly 350 tags");
@@ -49,10 +53,6 @@ try {
     fail("registry must distinguish available catalogs from complete OS translation");
   }
 
-  const canonical = (tag) => {
-    if (typeof tag !== "string" || !tag.trim()) throw new Error("empty locale tag");
-    return Intl.getCanonicalLocales(tag)[0];
-  };
   const source = set.locales?.[manifest.sourceLocale];
   if (!isRecord(source?.messages)) fail("source catalog has no messages object");
   const sourceKeys = Object.keys(source?.messages ?? {}).sort();
