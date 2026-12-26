@@ -18,8 +18,13 @@ on:
     paths:
       - "include/dak/desktop/**"
       - "include/dak/storage/**"
+      - "include/dak/drivers/**"
+      - "include/dak/platform/**"
+      - "include/dak/process/**"
       - "native/desktop/**"
       - "native/storage/**"
+      - "native/drivers/**"
+      - "native/process/**"
       - "CMakeLists.txt"
       - ".github/workflows/duck-native-desktop-core.yml"
 
