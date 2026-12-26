@@ -1,7 +1,7 @@
 {
   "schema": "mora.theme.v1",
-  "name": "DAK Noir / Chalk / Signal Yellow 2027",
-  "version": 4,
+  "name": "DAK Mora — six native visual profiles",
+  "version": 5,
   "palettes": {
     "DAK": {
       "page": "#050505",
@@ -57,5 +57,145 @@
     "code": "PT Mono",
     "cyrillicFallback": "DejaVu Sans"
   },
-  "defaultPalette": "DAK"
+  "defaultPalette": "DAK",
+  "visualProfiles": [
+    {
+      "id": "noir",
+      "label": "NOIR · По умолчанию",
+      "description": "Графит, белый и сигнальный жёлтый.",
+      "fontFamily": "Segoe UI",
+      "fontSize": 10,
+      "backdrop": "noir",
+      "windowRadius": 16,
+      "controlRadius": 10,
+      "controlPadding": 9,
+      "palette": {
+        "page": "#050505",
+        "surface": "#141414",
+        "raised": "#1F1F1F",
+        "text": "#FFFFFF",
+        "secondary": "#E4E4E4",
+        "muted": "#B8B8B8",
+        "brand": "#FFD600",
+        "brandHover": "#FFE66E",
+        "border": "#626262",
+        "selection": "#514400"
+      }
+    },
+    {
+      "id": "light",
+      "label": "LIGHT · Светлый",
+      "description": "Чистая светлая рабочая среда с жёлтым акцентом.",
+      "fontFamily": "Lato",
+      "fontSize": 10,
+      "backdrop": "light",
+      "windowRadius": 18,
+      "controlRadius": 12,
+      "controlPadding": 10,
+      "palette": {
+        "page": "#F3F2ED",
+        "surface": "#FFFFFF",
+        "raised": "#E8E6DE",
+        "text": "#171717",
+        "secondary": "#3B3B3B",
+        "muted": "#626262",
+        "brand": "#D6B500",
+        "brandHover": "#F0D347",
+        "border": "#8D8A80",
+        "selection": "#FFF1A8"
+      }
+    },
+    {
+      "id": "studio",
+      "label": "STUDIO · Творчество",
+      "description": "Глубокие поверхности для медиа и визуальных задач.",
+      "fontFamily": "Lato",
+      "fontSize": 10,
+      "backdrop": "wave",
+      "windowRadius": 14,
+      "controlRadius": 8,
+      "controlPadding": 8,
+      "palette": {
+        "page": "#080808",
+        "surface": "#151515",
+        "raised": "#242424",
+        "text": "#FFFFFF",
+        "secondary": "#E8E8E8",
+        "muted": "#B0B0B0",
+        "brand": "#FFD600",
+        "brandHover": "#FFE66E",
+        "border": "#646464",
+        "selection": "#4A3D00"
+      }
+    },
+    {
+      "id": "dev",
+      "label": "DEV · Разработка",
+      "description": "Плотная сетка, моноширинная типографика и точные панели.",
+      "fontFamily": "DejaVu Sans Mono",
+      "fontSize": 9,
+      "backdrop": "grid",
+      "windowRadius": 8,
+      "controlRadius": 4,
+      "controlPadding": 6,
+      "palette": {
+        "page": "#090B0A",
+        "surface": "#111513",
+        "raised": "#202722",
+        "text": "#F0F4F1",
+        "secondary": "#D1DAD3",
+        "muted": "#A0AAA3",
+        "brand": "#E8CB4A",
+        "brandHover": "#F4DE7B",
+        "border": "#687369",
+        "selection": "#2E3C1B"
+      }
+    },
+    {
+      "id": "gaming",
+      "label": "GAMING · Игры",
+      "description": "Крупные контролы и выразительные игровые поверхности.",
+      "fontFamily": "Segoe UI",
+      "fontSize": 10,
+      "backdrop": "slash",
+      "windowRadius": 19,
+      "controlRadius": 14,
+      "controlPadding": 11,
+      "palette": {
+        "page": "#070707",
+        "surface": "#111111",
+        "raised": "#201C0A",
+        "text": "#FFFFFF",
+        "secondary": "#EFEFEF",
+        "muted": "#BDBDBD",
+        "brand": "#FFD600",
+        "brandHover": "#FFEA66",
+        "border": "#626262",
+        "selection": "#453600"
+      }
+    },
+    {
+      "id": "retro",
+      "label": "RETRO · Классика",
+      "description": "Монохромная терминальная эстетика и мягкие scanlines.",
+      "fontFamily": "Courier New",
+      "fontSize": 9,
+      "backdrop": "scanline",
+      "windowRadius": 3,
+      "controlRadius": 2,
+      "controlPadding": 5,
+      "palette": {
+        "page": "#090905",
+        "surface": "#151305",
+        "raised": "#28210B",
+        "text": "#F5EAB8",
+        "secondary": "#E0D293",
+        "muted": "#BBAE76",
+        "brand": "#FFD84D",
+        "brandHover": "#FFE98A",
+        "border": "#786A37",
+        "selection": "#43370E"
+      }
+    }
+  ]
 }
