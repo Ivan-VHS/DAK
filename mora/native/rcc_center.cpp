@@ -3,6 +3,7 @@
 #include "rcc_headphones.h"
 #include "rcc_usage_journal.h"
 
+#include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -68,6 +69,8 @@ struct LanguageProfile {
     QStringList additional;
     QString activation;
 };
+
+QStringList candidateLanguages(const LanguageProfile &profile);
 
 QStringList jsonStrings(const QJsonValue &value)
 {
@@ -584,7 +587,7 @@ void dak_mora_build_rcc_center_panel(QVBoxLayout *layout)
         planButton->setEnabled(true);
     };
 
-    const auto refreshCandidates = [summary, candidateTable, candidates, &journal, apps, updateDetails]() {
+    const auto refreshCandidates = [summary, candidateTable, candidates, &journal, apps, matrix, updateDetails]() {
         candidates->clear();
         const QVector<RccUsageAggregate> usage = journal.aggregate();
         *candidates = analyzeBehavior(usage, apps);
@@ -596,7 +599,7 @@ void dak_mora_build_rcc_center_panel(QVBoxLayout *layout)
         candidateTable->setRowCount(candidates->size());
         for (int index = 0; index < candidates->size(); ++index) {
             const RccCandidate &candidate = candidates->at(index);
-            const LanguageProfile profile = findLayerProfile(loadLanguageMatrix(), candidate.layerId);
+            const LanguageProfile profile = findLayerProfile(matrix, candidate.layerId);
             const int signals = candidate.evidence.missingSurfaces +
                                 candidate.evidence.partialSurfaces +
                                 candidate.evidence.failedActions;
