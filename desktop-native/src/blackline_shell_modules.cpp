@@ -185,7 +185,7 @@ void BlacklineShellWindow::showQuickPanel()
     close->setMinimumHeight(38);
     header->addWidget(title, 1);
     header->addWidget(close);
-    connect(close, &QPushButton::clicked, panel, &QDialog::close);
+    connect(close, &QPushButton::clicked, panel, [panel] { panel->close(); });
     layout->addLayout(header);
     layout->addWidget(makeEyebrow(QStringLiteral("LIVE LOCAL SNAPSHOT · HOST MODE"), panel));
 
@@ -195,7 +195,7 @@ void BlacklineShellWindow::showQuickPanel()
     }
     const int totalApplications = static_cast<int>(catalog_.applications().size());
     QSettings localSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-    const int localEvents = localSettings.value(QStringLiteral("notifications/history")).toStringList().size();
+    const int localEvents = static_cast<int>(localSettings.value(QStringLiteral("notifications/history")).toStringList().size());
 
     auto *factsHost = new QWidget(panel);
     auto *facts = new QGridLayout(factsHost);
