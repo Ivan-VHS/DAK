@@ -46,7 +46,8 @@ jobs:
           node --check mora/app.js
           node --check mora/service-worker.js
           node --check i18n/locale-runtime.v1.js
+          node --check i18n/language-pack-runtime.v1.js
       - name: Validate locale contract and catalogs
         run: node tools/check_i18n.mjs
       - name: Test 350-language registry and fallback
-        run: node --test tests/i18n-350.test.mjs
+        run: node --test tests/i18n-350.test.mjs tests/language-pack-runtime.test.mjs
