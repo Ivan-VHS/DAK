@@ -54,11 +54,22 @@ jobs:
             "$GITHUB_WORKSPACE/Dak/DAK/system/boot_media.rpr"
             "$GITHUB_WORKSPACE/Dak/DAK/kernel/hardware_profile.rpr"
             "$GITHUB_WORKSPACE/Dak/DAK/network/security_profile.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/security/secure_boot.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/system/disk_writer.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/system/usb_installer.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/network/ipv6.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/network/tcp_full.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/security/kernel_av.rpr"
           )
           tests=(
             "$GITHUB_WORKSPACE/Dak/tests/reaper/boot_media_tests.rpr"
             "$GITHUB_WORKSPACE/Dak/tests/reaper/hardware_profile_tests.rpr"
             "$GITHUB_WORKSPACE/Dak/tests/reaper/network_security_tests.rpr"
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/secure_boot_tests.rpr"
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/disk_writer_tests.rpr"
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/usb_installer_tests.rpr"
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/ipv6_tcp_tests.rpr"
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/kernel_av_tests.rpr"
           )
           for source in "${sources[@]}"; do
             python -m reaper --check "$source"
