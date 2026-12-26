@@ -29,7 +29,8 @@
         "localeChanged": "Interface language changed.",
         "localeSaveError": "Could not save the language preference.",
         "localeInvalid": "The language tag is invalid."
-      }
+      },
+      "status": "source"
     },
     "ru": {
       "name": "Русский",
@@ -58,7 +59,8 @@
         "localeChanged": "Язык интерфейса изменён.",
         "localeSaveError": "Не удалось сохранить язык интерфейса.",
         "localeInvalid": "Некорректный языковой тег."
-      }
+      },
+      "status": "complete"
     },
     "uk": {
       "name": "Українська",
@@ -87,7 +89,8 @@
         "localeChanged": "Мову інтерфейсу змінено.",
         "localeSaveError": "Не вдалося зберегти мову інтерфейсу.",
         "localeInvalid": "Некоректний мовний тег."
-      }
+      },
+      "status": "complete"
     },
     "zh-Hans": {
       "name": "简体中文",
@@ -116,7 +119,8 @@
         "localeChanged": "界面语言已更改。",
         "localeSaveError": "无法保存语言设置。",
         "localeInvalid": "语言标签无效。"
-      }
+      },
+      "status": "complete"
     },
     "ar": {
       "name": "العربية",
@@ -145,7 +149,8 @@
         "localeChanged": "تم تغيير لغة الواجهة.",
         "localeSaveError": "تعذر حفظ تفضيل اللغة.",
         "localeInvalid": "علامة اللغة غير صالحة."
-      }
+      },
+      "status": "complete"
     }
   }
 }
