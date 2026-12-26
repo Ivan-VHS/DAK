@@ -3,6 +3,8 @@
 #include <QEvent>
 #include <QGuiApplication>
 #include <QKeyEvent>
+#include <QKeySequence>
+#include <QRect>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
