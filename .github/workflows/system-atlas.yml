@@ -1,0 +1,31 @@
+name: DAK System Atlas contract
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "control-center/system-atlas.*"
+      - "tests/system-atlas.test.mjs"
+      - ".github/workflows/system-atlas.yml"
+  pull_request:
+    paths:
+      - "control-center/system-atlas.*"
+      - "tests/system-atlas.test.mjs"
+      - ".github/workflows/system-atlas.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  atlas-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify System Atlas registry composition
+        run: node --test tests/system-atlas.test.mjs
