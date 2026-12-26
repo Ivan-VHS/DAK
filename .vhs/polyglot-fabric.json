@@ -148,6 +148,20 @@
       ],
       "optional": true,
       "timeout_seconds": 1800
+    },
+    {
+      "id": "reaper-dsl-check",
+      "language": "Reaper",
+      "argv": [
+        "reaper",
+        "--check",
+        "mobile-dak/os/tests/service_manifest_tests.rpr"
+      ],
+      "requires": [
+        "reaper"
+      ],
+      "optional": true,
+      "timeout_seconds": 180
     }
   ]
 }
