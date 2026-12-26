@@ -11,10 +11,10 @@
 } while (0)
 
 static int test_catalogue_is_complete_and_stable(void) {
-    CHECK(dak_layer_matrix_count() == 19u);
+    CHECK(dak_layer_matrix_count() == 44u);
 
     for (uint32_t raw_id = (uint32_t)DAK_LAYER_BOOTLOADER;
-         raw_id <= (uint32_t)DAK_LAYER_AI_INFRASTRUCTURE; ++raw_id) {
+         raw_id <= (uint32_t)DAK_LAYER_3D_DESKTOP; ++raw_id) {
         const dak_layer_profile_v1 *profile = dak_layer_matrix_get((dak_layer_id)raw_id);
         CHECK(profile != NULL);
         CHECK(profile->struct_size == sizeof(*profile));
@@ -38,7 +38,7 @@ static int test_catalogue_is_complete_and_stable(void) {
     }
 
     CHECK(dak_layer_matrix_get((dak_layer_id)0) == NULL);
-    CHECK(dak_layer_matrix_get((dak_layer_id)20) == NULL);
+    CHECK(dak_layer_matrix_get((dak_layer_id)45) == NULL);
     return 1;
 }
 
@@ -81,6 +81,157 @@ static int test_requested_language_assignments(void) {
 
     CHECK(dak_layer_language_name(DAK_LAYER_LANG_REAPER)[0] == 'R');
     CHECK(dak_layer_language_name(DAK_LAYER_LANG_PYTYLIKI)[0] == 'P');
+    return 1;
+}
+
+
+static int test_detailed_mora_and_graphics_assignments(void) {
+    const dak_layer_profile_v1 *profile;
+
+    profile = dak_layer_matrix_get(DAK_LAYER_GPU_ABSTRACTION);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_C11);
+    CHECK(profile->additional_count == 2u);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_REAPER);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_DISPLAY_MANAGER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_RUST);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_C11);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_GRAPHICS_RENDERER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional_count == 2u);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_ZIG);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_RENDERER_2D);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_RENDERER_3D);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_ODIN);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_COMPOSITOR);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_RUST);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_C11);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_WINDOW_MANAGER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_RUST);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_CPP);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_MORA_SHELL);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_TYPESCRIPT);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_DESKTOP_WIDGETS);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_QML);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_ANIMATION_ENGINE);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_DART);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_THEME_ENGINE);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_TYPESCRIPT);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_FONT_ENGINE);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_C);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_CPP);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_INPUT_MANAGER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_C11);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_TOUCHSCREEN_MANAGER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_C11);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_ACCESSIBILITY_ENGINE);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_NOTIFICATION_CENTER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_CPP);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_SETTINGS_CENTER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_CSHARP);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_CPP);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_FILE_MANAGER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_REAPER);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_SYSTEM_MONITOR);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_C11);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_APPLICATION_LAUNCHER);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_CPP);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_APP_SDK);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_REAPER);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_C);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_CPP);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_GUI_SCRIPTING);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_LUA);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_REAPER);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_UI_AUTOMATION);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_PYTHON);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_REAPER);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_VISUAL_EFFECTS);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_GLSL);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_ODIN);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_3D_DESKTOP);
+    CHECK(profile->primary[0] == DAK_LAYER_LANG_CPP);
+    CHECK(profile->additional[0] == DAK_LAYER_LANG_RUST);
+    CHECK(profile->additional[1] == DAK_LAYER_LANG_ODIN);
+
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_ZIG), "Zig") == 0);
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_ODIN), "Odin") == 0);
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_QML), "QML") == 0);
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_DART), "Dart") == 0);
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_TYPESCRIPT), "TypeScript") == 0);
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_GLSL), "GLSL") == 0);
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_CSHARP), "C#") == 0);
+    CHECK(strcmp(dak_layer_language_name(DAK_LAYER_LANG_LUA), "Lua") == 0);
+    return 1;
+}
+
+static int test_hardware_required_for_device_backends(void) {
+    const dak_layer_profile_v1 *profile;
+
+    profile = dak_layer_matrix_get(DAK_LAYER_GPU_ABSTRACTION);
+    CHECK(profile != NULL && profile->physical_hardware_required == 1u);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_DISPLAY_MANAGER);
+    CHECK(profile != NULL && profile->physical_hardware_required == 1u);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_INPUT_MANAGER);
+    CHECK(profile != NULL && profile->physical_hardware_required == 1u);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_TOUCHSCREEN_MANAGER);
+    CHECK(profile != NULL && profile->physical_hardware_required == 1u);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_VISUAL_EFFECTS);
+    CHECK(profile != NULL && profile->physical_hardware_required == 1u);
+
+    profile = dak_layer_matrix_get(DAK_LAYER_FILE_MANAGER);
+    CHECK(profile != NULL && profile->physical_hardware_required == 0u);
     return 1;
 }
 
@@ -157,12 +308,14 @@ static int test_invalid_evidence_and_arguments_fail_closed(void) {
 int main(void) {
     if (!test_catalogue_is_complete_and_stable() ||
         !test_requested_language_assignments() ||
+        !test_detailed_mora_and_graphics_assignments() ||
+        !test_hardware_required_for_device_backends() ||
         !test_evidence_gates_do_not_promote_on_source_alone() ||
         !test_hardware_qualification_is_layer_specific() ||
         !test_invalid_evidence_and_arguments_fail_closed()) {
         return 1;
     }
 
-    (void)puts("Duck layer matrix tests passed (19 layers)");
+    (void)puts("Duck layer matrix tests passed (44 layers)");
     return 0;
 }
