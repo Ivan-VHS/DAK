@@ -356,8 +356,8 @@ void SystemObservatoryPanel::refresh()
         storage_available);
 
     const int active_sources =
-        static_cast<int>(snapshot.cpu.provider_available) +
-        static_cast<int>(snapshot.memory.provider_available) +
+        static_cast<int>(snapshot.cpu.sample_available) +
+        static_cast<int>(snapshot.memory.sample_available) +
         static_cast<int>(storage_available);
     overallState_->setText(active_sources == 3
         ? QStringLiteral("● LIVE · 3 SOURCES")
