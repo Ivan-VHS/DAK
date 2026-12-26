@@ -942,7 +942,12 @@ private:
     void loadCatalogue()
     {
         QFile file(QString::fromUtf8(DAK_DESKTOP_CATALOG_PATH));
-        if (!file.open(QIODevice::ReadOnly)) return;
+        if (!file.open(QIODevice::ReadOnly)) {
+            const QString installed = QDir(QCoreApplication::applicationDirPath())
+                .filePath(QStringLiteral("../share/duck/mora/apps.json"));
+            file.setFileName(installed);
+            if (!file.open(QIODevice::ReadOnly)) return;
+        }
         QJsonParseError error{};
         const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
         if (error.error != QJsonParseError::NoError || !document.isObject()) return;
