@@ -32,8 +32,14 @@ export function localeFallbackChain(locale, sourceLocale = "en") {
   let candidate = locale;
   while (candidate) {
     if (!chain.includes(candidate)) chain.push(candidate);
-    const separator = candidate.lastIndexOf("-");
-    candidate = separator > 0 ? candidate.slice(0, separator) : "";
+    const parts = candidate.split("-");
+    const extensionIndex = parts.findIndex((part, index) => index > 0 && part.length === 1);
+    if (extensionIndex > 0) {
+      candidate = parts.slice(0, extensionIndex).join("-");
+    } else {
+      const separator = candidate.lastIndexOf("-");
+      candidate = separator > 0 ? candidate.slice(0, separator) : "";
+    }
   }
   if (!chain.includes(sourceLocale)) chain.push(sourceLocale);
   return chain;
