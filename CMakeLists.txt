@@ -757,6 +757,7 @@ if(DAK_BUILD_NATIVE_MORA)
         if(Qt6_FOUND)
             add_executable(dak_mora_native
                 mora/native/main.cpp
+                mora/native/settings_center.cpp
                 mora/native/rcc_headphones.cpp
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_runtime_capability)
