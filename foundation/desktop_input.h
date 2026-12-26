@@ -17,7 +17,9 @@ typedef enum {
     DAK_INPUT_TOUCH = 5,
     DAK_INPUT_DISPLAY_CHANGED = 6,
     DAK_INPUT_GAMEPAD_BUTTON = 7,
-    DAK_INPUT_GAMEPAD_AXIS = 8
+    DAK_INPUT_GAMEPAD_AXIS = 8,
+    DAK_INPUT_DEVICE_ADDED = 9,
+    DAK_INPUT_DEVICE_REMOVED = 10
 } dak_input_event_type;
 
 typedef struct {
