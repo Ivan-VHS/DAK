@@ -117,7 +117,7 @@ static dak_elf64_status fake_map(void *context,
     }
     ++loader->maps;
     if (loader->fail_map_at > 0 && loader->maps == (uint32_t)loader->fail_map_at) {
-        return DAK_ELF64_PROVIDER_ERROR;
+        return DAK_ELF64_INVALID_ARGUMENT;
     }
     return DAK_ELF64_OK;
 }
