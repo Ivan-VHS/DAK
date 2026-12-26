@@ -95,7 +95,9 @@ void appendExtensionSettings(QVBoxLayout *layout,
                              QLabel *status,
                              QPushButton *buildButton)
 {
+    status->setText(QStringLiteral("RCC 5/5: подключение проверенной возможности к сессии Mora…"));
     auto *group = new QGroupBox(QString::fromUtf8(extension->display_name));
+    group->setObjectName(QString::fromUtf8(extension->extension_id));
     auto *form = new QFormLayout(group);
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("Duck Mora"));
 
@@ -157,7 +159,11 @@ void appendExtensionSettings(QVBoxLayout *layout,
             description->setWordWrap(true);
             description->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:11px;"));
             rowLayout->addWidget(description);
-            form->addRow(title, row);
+            auto *capability = new QLabel(QStringLiteral("Provider: ") +
+            QString::fromUtf8(spec.required_capability), row);
+        capability->setStyleSheet(QStringLiteral("color:#FFD600; font-size:10px;"));
+        rowLayout->addWidget(capability);
+        form->addRow(title, row);
         }
     }
 
@@ -242,6 +248,13 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
 
     QObject::connect(button, &QPushButton::clicked, button,
         [layout, status, button]() {
+            status->setText(QStringLiteral("RCC 1/5: проверка политики и инструментария…"));
+            if (!duck_rcc_allows_user_hot_activation(
+                    DUCK_RCC_LAYER_SHELL, DUCK_RCC_RISK_LOW, 0, UINT64_C(0))) {
+                failBuild(status, button, QStringLiteral("Reaper/C11 policy запрещает live activation"));
+                return;
+            }
+
             const QString compiler = QString::fromUtf8(DAK_RCC_COMPILER_PATH);
             const QString includeDir = QString::fromUtf8(DAK_RCC_INCLUDE_DIR);
             if (compiler.isEmpty() || includeDir.isEmpty()) {
@@ -255,11 +268,18 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
                 failBuild(status, button, QStringLiteral("не удалось создать пользовательский каталог RCC"));
                 return;
             }
+            const QFileDevice::Permissions privateDirectory =
+                QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner;
+            if (!QFile::setPermissions(base, privateDirectory)) {
+                failBuild(status, button, QStringLiteral("не удалось ограничить права каталога RCC текущим пользователем"));
+                return;
+            }
 
             const QString token = QString::number(QDateTime::currentMSecsSinceEpoch());
             const QString sourcePath = QDir(base).filePath(QStringLiteral("headphones-") + token + QStringLiteral(".c"));
             const QString modulePath = QDir(base).filePath(QStringLiteral("headphones-") + token + moduleSuffix());
 
+            status->setText(QStringLiteral("RCC 2/5: генерация недостающего C11-модуля…"));
             char generated[8192];
             size_t written = 0u;
             if (duck_rcc_generate_headphones_source(generated, sizeof(generated), &written) != 0 ||
@@ -275,9 +295,15 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
                 failBuild(status, button, QStringLiteral("не удалось атомарно записать C11-исходник"));
                 return;
             }
+            if (!QFile::setPermissions(sourcePath,
+                    QFileDevice::ReadOwner | QFileDevice::WriteOwner)) {
+                QFile::remove(sourcePath);
+                failBuild(status, button, QStringLiteral("не удалось ограничить доступ к C11-исходнику"));
+                return;
+            }
 
             button->setEnabled(false);
-            status->setText(QStringLiteral("RCC: исходник создан. Компиляция и ABI-проверка…"));
+            status->setText(QStringLiteral("RCC 3/5: сборка staged shared library…"));
 
             auto *process = new QProcess(button);
             process->setProcessChannelMode(QProcess::MergedChannels);
@@ -285,14 +311,28 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
             QObject::connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
                 button, [layout, status, button, process, modulePath](int exitCode, QProcess::ExitStatus exitStatus) {
                     const QString output = QString::fromLocal8Bit(process->readAll());
+                    const bool timedOut = process->property("rccTimedOut").toBool();
                     process->deleteLater();
+                    if (timedOut) {
+                        QFile::remove(modulePath);
+                        failBuild(status, button, QStringLiteral("превышено ограничение времени сборки (60 с)"));
+                        return;
+                    }
                     if (exitStatus != QProcess::NormalExit || exitCode != 0 || !QFile::exists(modulePath)) {
+                        QFile::remove(modulePath);
                         const QString details = output.trimmed().isEmpty()
                             ? QStringLiteral("компилятор завершился с ошибкой")
                             : output.trimmed().right(1200);
                         failBuild(status, button, details);
                         return;
                     }
+                    if (!QFile::setPermissions(modulePath,
+                            QFileDevice::ReadOwner | QFileDevice::ExeOwner)) {
+                        QFile::remove(modulePath);
+                        failBuild(status, button, QStringLiteral("не удалось ограничить права собранного модуля"));
+                        return;
+                    }
+                    status->setText(QStringLiteral("RCC 4/5: проверка ABI, схемы и диапазонов…"));
                     activateModule(modulePath, layout, status, button);
                 });
             QObject::connect(process, &QProcess::errorOccurred, button,
@@ -303,10 +343,10 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
                         failBuild(status, button, reason);
                     }
                 });
-            QTimer::singleShot(60000, process, [process, status, button]() {
+            QTimer::singleShot(60000, process, [process]() {
                 if (process->state() != QProcess::NotRunning) {
+                    process->setProperty("rccTimedOut", true);
                     process->kill();
-                    failBuild(status, button, QStringLiteral("превышено ограничение времени сборки (60 с)"));
                 }
             });
             process->start(compiler, arguments);
