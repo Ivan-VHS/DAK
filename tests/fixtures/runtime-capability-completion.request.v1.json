@@ -23,5 +23,11 @@
     "max_memory_bytes": 8388608,
     "max_cpu_ms": 1500,
     "deadline_ms": 15000
-  }
+  },
+  "contract_evidence": [
+    "ui-action-schema",
+    "versioned-service-api",
+    "device-capability-report",
+    "existing-settings"
+  ]
 }
