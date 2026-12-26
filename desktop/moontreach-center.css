@@ -36,7 +36,7 @@
 .mt-health-orbit span{font-size:34px;font-weight:900;letter-spacing:-.06em}
 .mt-health-orbit small{max-width:100px;margin-top:6px;color:#c3b86a;font-size:8px;font-weight:800;letter-spacing:.12em;text-align:center}
 .mt-health-orbit.offline small{color:#aaa}
-.mt-stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.mt-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mt-stat-grid article{min-width:0;padding:15px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:linear-gradient(145deg,#181818,#101010)}
 .mt-stat-grid span,.mt-stat-grid small{display:block;color:#aaa;font-size:9px}
 .mt-stat-grid strong{display:block;margin:8px 0 5px;font-size:23px;letter-spacing:-.04em;overflow-wrap:anywhere}
