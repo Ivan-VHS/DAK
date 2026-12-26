@@ -1,5 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
+#include "desktop_palette.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -37,78 +38,91 @@ constexpr int kMaximumGridColumns = 12;
 
 QString desktopStyle()
 {
-    return QStringLiteral(R"(
+    QString style = QStringLiteral(R"(
         QWidget#desktopRoot, QDialog {
-            background: #050505;
-            color: #FFFFFF;
+            background: @DAK_PAGE@;
+            color: @DAK_TEXT@;
             font-family: "Segoe UI", "Noto Sans", sans-serif;
             font-size: 10pt;
         }
         QFrame#topSystemBar, QFrame#leftAppRail, QFrame#rightOrbitRail,
         QFrame#heroPanel, QFrame#infoPanel, QFrame#dockBar,
         QFrame#appCard, QFrame#orbitCard {
-            background: #141414;
-            border: 1px solid #3A3A3A;
+            background: @DAK_SURFACE@;
+            border: 1px solid @DAK_BORDER@;
             border-radius: 15px;
         }
-        QFrame#heroPanel { background: #1F1F1F; border-color: #4A4A4A; }
-        QFrame#dockBar { background: #141414; border-color: #4A4A4A; }
-        QFrame#appCard:hover { background: #1F1F1F; border-color: #FFD600; }
+        QFrame#heroPanel { background: @DAK_RAISED@; border-color: @DAK_BORDER@; }
+        QFrame#dockBar { background: @DAK_SURFACE@; border-color: @DAK_BORDER@; }
+        QFrame#appCard:hover { background: @DAK_RAISED@; border-color: @DAK_ACCENT@; }
         QLabel#brandMark {
-            background: #FFD600; color: #050505; border-radius: 9px;
+            background: @DAK_ACCENT@; color: @DAK_PAGE@; border-radius: 9px;
             font-size: 15pt; font-weight: 900; min-width: 36px; min-height: 36px;
         }
-        QLabel#brandName { color: #FFFFFF; font-size: 11pt; font-weight: 900; letter-spacing: 2px; }
-        QLabel#eyebrow { color: #FFD600; font-size: 8pt; font-weight: 800; letter-spacing: 1.3px; }
-        QLabel#heroTitle { color: #FFFFFF; font-size: 23pt; font-weight: 800; }
-        QLabel#sectionTitle { color: #FFFFFF; font-size: 12pt; font-weight: 800; }
-        QLabel#appName { color: #FFFFFF; font-size: 11pt; font-weight: 750; }
-        QLabel#mutedText { color: #B8B8B8; }
-        QLabel#softText { color: #D8D8D8; }
-        QLabel#statusText { color: #FFD600; font-size: 9pt; font-weight: 700; }
-        QLabel#clockLabel { color: #FFFFFF; font-size: 10pt; font-weight: 800; }
-        QLabel#hostContext { color: #B8B8B8; font-size: 8pt; }
+        QLabel#brandName { color: @DAK_TEXT@; font-size: 11pt; font-weight: 900; letter-spacing: 2px; }
+        QLabel#eyebrow { color: @DAK_ACCENT@; font-size: 8pt; font-weight: 800; letter-spacing: 1.3px; }
+        QLabel#heroTitle { color: @DAK_TEXT@; font-size: 23pt; font-weight: 800; }
+        QLabel#sectionTitle { color: @DAK_TEXT@; font-size: 12pt; font-weight: 800; }
+        QLabel#appName { color: @DAK_TEXT@; font-size: 11pt; font-weight: 750; }
+        QLabel#mutedText { color: @DAK_MUTED@; }
+        QLabel#softText { color: @DAK_SECONDARY@; }
+        QLabel#statusText { color: @DAK_ACCENT@; font-size: 9pt; font-weight: 700; }
+        QLabel#clockLabel { color: @DAK_TEXT@; font-size: 10pt; font-weight: 800; }
+        QLabel#hostContext { color: @DAK_MUTED@; font-size: 8pt; }
         QLineEdit, QComboBox {
-            background: #1F1F1F; color: #FFFFFF; border: 1px solid #3A3A3A;
+            background: @DAK_RAISED@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@;
             border-radius: 10px; padding: 10px 12px; min-height: 22px;
-            selection-background-color: #FFD600; selection-color: #050505;
+            selection-background-color: @DAK_ACCENT@; selection-color: @DAK_PAGE@;
         }
-        QLineEdit:focus, QComboBox:focus { border: 1px solid #FFD600; }
+        QLineEdit:focus, QComboBox:focus { border: 1px solid @DAK_ACCENT@; }
         QComboBox QAbstractItemView {
-            background: #141414; color: #FFFFFF; selection-background-color: #2E2E2E;
-            border: 1px solid #4A4A4A; outline: 0; padding: 4px;
+            background: @DAK_SURFACE@; color: @DAK_TEXT@; selection-background-color: @DAK_SELECTION@;
+            border: 1px solid @DAK_BORDER@; outline: 0; padding: 4px;
         }
         QPushButton {
-            background: #1F1F1F; color: #FFFFFF; border: 1px solid #3A3A3A;
+            background: @DAK_RAISED@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@;
             border-radius: 10px; padding: 9px 13px; min-height: 34px; font-weight: 700;
         }
-        QPushButton:hover { background: #2E2E2E; border-color: #FFD600; }
-        QPushButton:pressed { background: #3A3A3A; }
-        QPushButton:focus { border: 2px solid #FFD600; }
+        QPushButton:hover { background: @DAK_SELECTION@; border-color: @DAK_ACCENT@; }
+        QPushButton:pressed { background: @DAK_BORDER@; }
+        QPushButton:focus { border: 2px solid @DAK_ACCENT@; }
         QPushButton#primaryButton, QPushButton#startButton {
-            background: #FFD600; color: #050505; border: 1px solid #FFD600; font-weight: 850;
+            background: @DAK_ACCENT@; color: @DAK_PAGE@; border: 1px solid @DAK_ACCENT@; font-weight: 850;
         }
         QPushButton#primaryButton:hover, QPushButton#startButton:hover {
-            background: #FFE66E; border-color: #FFE66E;
+            background: @DAK_ACCENT_HOVER@; border-color: @DAK_ACCENT_HOVER@;
         }
-        QPushButton#quietButton { background: transparent; border-color: transparent; color: #D8D8D8; }
-        QPushButton#quietButton:hover { background: #1F1F1F; border-color: #4A4A4A; }
+        QPushButton#quietButton { background: transparent; border-color: transparent; color: @DAK_SECONDARY@; }
+        QPushButton#quietButton:hover { background: @DAK_RAISED@; border-color: @DAK_BORDER@; }
         QPushButton#shortcutTile {
-            background: #1F1F1F; border: 1px solid #3A3A3A; border-radius: 12px;
+            background: @DAK_RAISED@; border: 1px solid @DAK_BORDER@; border-radius: 12px;
             min-height: 62px; padding: 8px 5px; font-size: 9pt; font-weight: 750;
         }
         QPushButton#dockApp { background: transparent; border-color: transparent; padding: 7px 12px; }
-        QPushButton#dockApp:hover { background: #2E2E2E; border-color: #4A4A4A; }
+        QPushButton#dockApp:hover { background: @DAK_SELECTION@; border-color: @DAK_BORDER@; }
         QPushButton#launchButton {
-            background: #FFD600; color: #050505; border: 0; border-radius: 8px;
+            background: @DAK_ACCENT@; color: @DAK_PAGE@; border: 0; border-radius: 8px;
             min-height: 34px; padding: 7px 13px; font-weight: 850;
         }
-        QPushButton#launchButton:hover { background: #FFE66E; }
+        QPushButton#launchButton:hover { background: @DAK_ACCENT_HOVER@; }
         QScrollArea { border: 0; background: transparent; }
         QScrollArea QWidget { background: transparent; }
-        QPlainTextEdit { background: #141414; color: #FFFFFF; border: 1px solid #3A3A3A; border-radius: 10px; }
-        QToolTip { background: #141414; color: #FFFFFF; border: 1px solid #FFD600; padding: 6px 8px; }
+        QPlainTextEdit { background: @DAK_SURFACE@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@; border-radius: 10px; }
+        QToolTip { background: @DAK_SURFACE@; color: @DAK_TEXT@; border: 1px solid @DAK_ACCENT@; padding: 6px 8px; }
     )");
+    const dak_desktop_palette *palette = dak_desktop_default_palette();
+    if (palette == nullptr) return style;
+    style.replace("@DAK_PAGE@", palette->window_background);
+    style.replace("@DAK_TEXT@", palette->foreground);
+    style.replace("@DAK_SURFACE@", palette->panel_background);
+    style.replace("@DAK_RAISED@", palette->raised_background);
+    style.replace("@DAK_BORDER@", palette->border);
+    style.replace("@DAK_ACCENT@", palette->accent);
+    style.replace("@DAK_ACCENT_HOVER@", palette->accent_hover);
+    style.replace("@DAK_MUTED@", palette->muted_foreground);
+    style.replace("@DAK_SECONDARY@", palette->secondary_foreground);
+    style.replace("@DAK_SELECTION@", palette->selection);
+    return style;
 }
 
 QFrame *makeCard(QWidget *parent, const QString &objectName)

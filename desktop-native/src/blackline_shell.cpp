@@ -1,4 +1,5 @@
 #include "blackline_shell.hpp"
+#include "desktop_palette.h"
 #include "blackline_shell_helpers.hpp"
 
 #include "native_apps.hpp"
@@ -312,21 +313,24 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     if (profile == nullptr) return;
 
     activeProfileId_ = QString::fromUtf8(profile->id);
-    const QString profileBackground = colorHex(profile->background);
-    const QString surface = colorHex(profile->surface);
-    const QString raised = colorHex(profile->raised);
-    const QString text = colorHex(profile->text);
-    const QString secondary = colorHex(profile->secondary);
-    const QString accent = colorHex(profile->accent);
-    const QString onAccent = colorHex(profile->on_accent);
-    const QString border = colorHex(profile->border);
-    const QString focus = colorHex(profile->focus);
+    const dak_desktop_palette *nativePalette = dak_desktop_default_palette();
+    if (nativePalette == nullptr) return;
+    const QString profileBackground = QString::fromLatin1(nativePalette->window_background);
+    const QString surface = QString::fromLatin1(nativePalette->panel_background);
+    const QString raised = QString::fromLatin1(nativePalette->raised_background);
+    const QString text = QString::fromLatin1(nativePalette->foreground);
+    const QString secondary = QString::fromLatin1(nativePalette->secondary_foreground);
+    const QString accent = QString::fromLatin1(nativePalette->accent);
+    const QString onAccent = QString::fromLatin1(nativePalette->accent_foreground);
+    const QString border = QString::fromLatin1(nativePalette->border);
+    const QString focus = QString::fromLatin1(nativePalette->accent_hover);
     QSettings appearance(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     const QString wallpaperMode = appearance.value(QStringLiteral("appearance/wallpaper"), QStringLiteral("profile")).toString();
     QString background = profileBackground;
-    if (wallpaperMode == QStringLiteral("carbon")) background = QStringLiteral("#090A0B");
-    else if (wallpaperMode == QStringLiteral("midnight")) background = QStringLiteral("#070A12");
-    else if (wallpaperMode == QStringLiteral("amber")) background = QStringLiteral("#120E08");
+    if (wallpaperMode == QStringLiteral("carbon") || wallpaperMode == QStringLiteral("midnight")
+        || wallpaperMode == QStringLiteral("amber") || wallpaperMode == QStringLiteral("dawn")
+        || wallpaperMode == QStringLiteral("day") || wallpaperMode == QStringLiteral("dusk")
+        || wallpaperMode == QStringLiteral("night")) background = profileBackground;
     const bool highContrast = appearance.value(QStringLiteral("appearance/high-contrast"), false).toBool();
     const QString resolvedText = highContrast ? QStringLiteral("#FFFFFF") : text;
     const QString resolvedBorder = highContrast ? focus : border;
@@ -399,17 +403,17 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
         "QWidget#blacklineRoot[profileLayout=\"7\"] QFrame#blacklinePanel { border-radius:3px; }"
         "QWidget#blacklineRoot[profileLayout=\"8\"] QPlainTextEdit#terminalOutput { border:2px solid %5; }"
         "QWidget#blacklineRoot[profileLayout=\"10\"] QFrame#blacklinePanel { border-left:3px solid %5; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"carbon\"] { background:#090A0B; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"midnight\"] { background:#070A12; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"amber\"] { background:#120E08; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"dawn\"] { background:#0F1116; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"day\"] { background:#0A1113; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"dusk\"] { background:#130E12; }"
-        "QWidget#blacklineRoot[wallpaperTone=\"night\"] { background:#05070C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"carbon\"] { background:#080A0C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"midnight\"] { background:#080A0C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"amber\"] { background:#080A0C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"dawn\"] { background:#080A0C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"day\"] { background:#080A0C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"dusk\"] { background:#080A0C; }"
+        "QWidget#blacklineRoot[wallpaperTone=\"night\"] { background:#080A0C; }"
     );
     stylesheet = stylesheet.arg(background).arg(resolvedText).arg(surface).arg(resolvedBorder)
         .arg(accent).arg(secondary).arg(raised).arg(onAccent).arg(focus)
-        .arg(QStringLiteral("#050607")).arg(QStringLiteral("#E7EDF0")).arg(fontSizePx);
+        .arg(surface).arg(secondary).arg(fontSizePx);
     setStyleSheet(stylesheet);
     refreshDynamicWallpaper();
 

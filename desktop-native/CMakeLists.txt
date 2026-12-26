@@ -129,6 +129,8 @@ endif()
 
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
+    src/desktop_palette.c
+    src/desktop_palette.h
     src/desktop_window.cpp
     src/desktop_window.hpp
     src/native_apps.cpp

@@ -7,6 +7,7 @@ static const dak_desktop_palette kDefaultPalette = {
     "#11161A", /* panel_background */
     "#1B2226", /* raised_background */
     "#F4F6F3", /* foreground */
+    "#D8DFDA", /* secondary_foreground */
     "#A2ABA4", /* muted_foreground */
     "#414B4D", /* border */
     "#FFD84D", /* accent */
