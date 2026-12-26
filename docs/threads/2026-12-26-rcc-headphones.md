@@ -20,13 +20,25 @@ A common Runtime Capability Completion (RCC) lifecycle is used across the system
 
 The activation mechanism is layer-specific. Mora/app/game/SDK extensions can be attached to a running user-space process if low-risk, permission-free and ABI-compatible. Kernel and driver changes must never use the Mora plugin path; they require their own signed/versioned package, owner admission, recovery path and reboot when needed.
 
-## First vertical slice
+## First vertical slice — headphone template
 
-The existing Mora audio panel was a disabled demonstration. It is replaced with a real RCC button. The user action produces a reviewed C11 shared module containing six headphone preference controls, invokes the configured compiler as a child process (no shell), validates the module ABI and descriptors, then adds the settings to the running window. Preferences are saved in the user profile.
+The first template produces six preference controls: equalizer preset, spatial audio preference, ANC preference, microphone sidetone preference, safe-volume ceiling and sample-rate preference. The reviewed C11 module is compiled as a shared library, validated against RCC ABI v1 and attached to the current Mora process. It is now hosted inside the separate RCC Center, not in the audio application panel.
 
-The six controls are equalizer preset, spatial audio preference, ANC preference, microphone sidetone preference, safe-volume ceiling and sample-rate preference.
+**Important hardware boundary:** the preference editor does not connect an audio server or device driver to physical headphones. Values are saved locally; physical ANC/EQ/spatial/sidetone, output limiting and format negotiation remain unavailable until matching providers are implemented and advertise their capabilities.
 
-**Important hardware boundary:** this slice connects settings to Mora without restarting the process. It does not yet connect an audio server or device driver that can apply those settings to physical hardware. Every control displays its required provider capability. No physical ANC/EQ/spatial/sidetone effect is claimed.
+## Follow-up implementation — standalone RCC Center
+
+The user requested that the normal audio GUI and button labels be restored, while automatic completion becomes a separate window that determines what else could be completed from user behavior and the language ownership matrix.
+
+The original native Mora `buildAudio()` implementation was restored from the repository's main-branch baseline. The normal Cockos browser panel markup was left unchanged. A separate built-in Mora application named **Центр автодостройки** was registered and given its own window. The audio application no longer invokes RCC.
+
+RCC Center includes three tabs: behavior/recommendations, language layers/toolchains and the headphone preference template. It stores only bounded fixed-schema surface events locally, has a visible opt-out and clear-history action, and excludes its own window from behavior collection. The web preview has a separate localStorage summary and does not claim compiler access.
+
+The machine-readable matrix at `mora/rcc/language_matrix.v1.json` contains 18 system layers and 25 graphics/GUI subsystems. Connector-side structural checks on the current JSON confirmed all 43 records, 16 unique languages, no duplicate IDs and a toolchain-discovery mapping for every referenced language. CMake registers a Python matrix validator and unit tests when Python is available.
+
+The center ranks candidates from repeated window opens and recorded missing/partial/failed surfaces. Selecting a candidate shows its evidence, target layer, primary/additional languages and actual toolchain discovery state. **Сформировать план достройки** writes a local, atomic, versioned JSON plan marked `proposal-only`; it does not silently compile arbitrary code. Kernel and driver work remains signed, reviewed and recoverable release work.
+
+See [Duck RCC Center v1](../runtime/DUCK_RCC_CENTER_V1.md) for the full data model, scoring, language matrix and activation boundaries.
 
 ## Files added or integrated
 
@@ -39,7 +51,11 @@ The six controls are equalizer preset, spatial audio preference, ANC preference,
 - mora/rcc/language_matrix.v1.json — 18 system layers and 25 graphics/GUI subsystems with primary/additional languages and toolchain names.
 - tools/validate_rcc_language_matrix.py and tools/tests/test_rcc_language_matrix.py — matrix contract and unit tests.
 - mora/native/main.cpp — original audio panel restored; RCC Center is dispatched as its own AppWindow.
-- Root CMakeLists.txt — library, tests, native host wiring and Reaper policy installation.
+- Root CMakeLists.txt — library, tests, standalone center/journal host wiring, language-matrix installation and Reaper policy installation.
+- mora/apps.json and mora/index.html — separate RCC Center app registration and tile.
+- mora/app.js — browser-local RCC behavior summary (no compiler or OS access claim).
+- docs/runtime/DUCK_RCC_CENTER_V1.md — standalone center architecture and acceptance criteria.
+- tools/validate_rcc_language_matrix.py and tools/tests/test_rcc_language_matrix.py — language matrix checks.
 - kernel/runtime_capability.rpr and kernel/duck_core.rpr — Reaper-owned policy surface.
 - docs/RUNTIME_CAPABILITY_COMPLETION_V1.md — canonical RCC architecture and maturity ledger.
 - docs/runtime/DUCK_RUNTIME_CAPABILITY_COMPLETION_V1.md — focused headphone-slice implementation addendum.
@@ -51,9 +67,12 @@ The six controls are equalizer preset, spatial audio preference, ANC preference,
 - The C11 generator/validator and tests were compiled locally with `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`; the test executable passed.
 - The generated headphone module was separately compiled as a shared library; `duck_rcc_extension_entry_v1` was confirmed in the exported symbol table.
 - The DAK pull request is open as a draft so repository CI can qualify the full tree before merge.
-- Qt6Widgets is not installed in the local execution environment. Native Mora compile/runtime therefore remains a CI/host evidence gate.
-- No concrete audio service/driver provider was attached. The controls currently save preferences only; physical EQ, ANC, spatial audio, sidetone and device format changes are not claimed.
-- The first generator is a fixed, reviewed in-tree C template, not free-form model-written code. Hardened build sandboxing, provenance/digest admission, a general module registry with health-check rollback and broker-enforced device operations remain future slices.
+- The C11 generator/validator and tests were compiled locally earlier with `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`; the test executable passed. The generated headphone module was separately built as a shared library and its ABI entry symbol was confirmed.
+- The current language-matrix JSON was structurally checked from the connected repository: 18 system rows, 25 graphics/GUI rows, 16 unique languages, no duplicate IDs, and no missing toolchain-name mappings.
+- Python matrix validator and unit tests are registered in CTest when Python is available. Their CI result is still pending.
+- Qt6Widgets is not installed in the local execution environment. Native Mora and RCC Center compilation/runtime, the Qt usage-journal test and interactive window verification remain CI/host evidence gates.
+- No real audio service/driver provider was attached. The restored audio surface remains at its existing maturity; headphone preferences do not physically change EQ, ANC, spatial audio, sidetone or device format.
+- The first generator remains a fixed, reviewed in-tree C template, not free-form model-written code. The native center produces proposal-only plans for other layers. Hardened arbitrary-code build sandboxing, provenance/digest admission, a general module registry with health-check rollback and broker-enforced device operations remain future slices.
 - The follow-up RCC Center source, language matrix and usage journal are committed in the same draft PR. Qt6Widgets is still unavailable in the local environment, so the native center UI and its Qt journal test have not been executed locally; CI remains the evidence gate.
 
 
