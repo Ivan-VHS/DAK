@@ -44,4 +44,9 @@ The six controls are equalizer preset, spatial audio preference, ANC preference,
 
 ## Verification state
 
-The C11 tests cover generation, bounded output, activation policy and malformed extension metadata. The Qt host integration and physical audio provider still require a Qt-enabled host build/runtime test and a real device provider. Those evidence gates are not represented as passed merely because source files were committed.
+- The C11 generator/validator and tests were compiled locally with `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`; the test executable passed.
+- The generated headphone module was separately compiled as a shared library; `duck_rcc_extension_entry_v1` was confirmed in the exported symbol table.
+- The DAK pull request is open as a draft so repository CI can qualify the full tree before merge.
+- Qt6Widgets is not installed in the local execution environment. Native Mora compile/runtime therefore remains a CI/host evidence gate.
+- No concrete audio service/driver provider was attached. The controls currently save preferences only; physical EQ, ANC, spatial audio, sidetone and device format changes are not claimed.
+- The first generator is a fixed, reviewed in-tree C template, not free-form model-written code. Hardened build sandboxing, provenance/digest admission, a general module registry with health-check rollback and broker-enforced device operations remain future slices.
