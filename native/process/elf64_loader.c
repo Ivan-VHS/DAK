@@ -16,6 +16,7 @@
 #define ELF64_PF_W UINT32_C(2)
 #define ELF64_PF_R UINT32_C(4)
 #define ELF64_PF_MASK UINT32_C(7)
+#define ELF64_PAGE_SIZE UINT64_C(4096)
 
 static uint16_t read_le16(const uint8_t *p)
 {
@@ -50,6 +51,33 @@ static bool segment_overlaps(const dak_elf64_segment_v1 *a,
     const uint64_t a_end = a->virtual_address + a->memory_size;
     const uint64_t b_end = b->virtual_address + b->memory_size;
     return a->virtual_address < b_end && b->virtual_address < a_end;
+}
+
+static bool segment_pages_overlap(const dak_elf64_segment_v1 *a,
+                                   const dak_elf64_segment_v1 *b)
+{
+    const uint64_t a_start = a->virtual_address & ~(ELF64_PAGE_SIZE - 1u);
+    const uint64_t b_start = b->virtual_address & ~(ELF64_PAGE_SIZE - 1u);
+    const uint64_t a_end_raw = a->virtual_address + a->memory_size;
+    const uint64_t b_end_raw = b->virtual_address + b->memory_size;
+    const uint64_t a_end = (a_end_raw + ELF64_PAGE_SIZE - 1u) &
+        ~(ELF64_PAGE_SIZE - 1u);
+    const uint64_t b_end = (b_end_raw + ELF64_PAGE_SIZE - 1u) &
+        ~(ELF64_PAGE_SIZE - 1u);
+    return a_start < b_end && b_start < a_end;
+}
+
+static uint64_t page_start(uint64_t address)
+{
+    return address & ~(ELF64_PAGE_SIZE - 1u);
+}
+
+static uint64_t page_length(uint64_t address, uint64_t length)
+{
+    const uint64_t end = address + length;
+    const uint64_t aligned_end = (end + ELF64_PAGE_SIZE - 1u) &
+        ~(ELF64_PAGE_SIZE - 1u);
+    return aligned_end - page_start(address);
 }
 
 dak_elf64_status dak_elf64_validate_static_x86_64(
@@ -156,7 +184,8 @@ dak_elf64_status dak_elf64_validate_static_x86_64(
         segment.reserved = 0u;
 
         for (uint32_t previous = 0u; previous < plan.segment_count; ++previous) {
-            if (segment_overlaps(&segment, &plan.segments[previous])) {
+            if (segment_overlaps(&segment, &plan.segments[previous]) ||
+                segment_pages_overlap(&segment, &plan.segments[previous])) {
                 return DAK_ELF64_SEGMENT_OVERLAP;
             }
         }
@@ -208,8 +237,10 @@ dak_elf64_status dak_elf64_load_static_x86_64(
 
     for (uint32_t i = 0u; i < plan.segment_count; ++i) {
         const dak_elf64_segment_v1 *segment = &plan.segments[i];
-        status = ops->map_segment(context, segment->virtual_address,
-                                  segment->memory_size, segment->flags);
+        status = ops->map_segment(context,
+            page_start(segment->virtual_address),
+            page_length(segment->virtual_address, segment->memory_size),
+            segment->flags);
         if (status != DAK_ELF64_OK) {
             ops->rollback(context);
             return DAK_ELF64_LOAD_CALLBACK_FAILED;
