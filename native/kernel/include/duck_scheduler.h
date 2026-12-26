@@ -53,6 +53,7 @@ typedef enum duck_sched_status {
 } duck_sched_status;
 
 typedef void (*duck_sched_entry_fn)(void *argument);
+/* Kernel callers must mask local interrupts before entering any locking API. */
 void duck_sched_init(duck_scheduler *scheduler, uint32_t cpu_count, uint32_t quantum_ticks);
 uint64_t duck_sched_context_init(
     void *stack_memory, size_t stack_bytes,
@@ -70,8 +71,8 @@ duck_sched_status duck_sched_tick(
     duck_scheduler *scheduler, uint32_t cpu_id, uint32_t elapsed_ticks,
     uint64_t *previous_task, uint64_t *next_task
 );
-uint64_t duck_sched_current(const duck_scheduler *scheduler, uint32_t cpu_id);
-int duck_sched_invariants_valid(const duck_scheduler *scheduler);
+uint64_t duck_sched_current(duck_scheduler *scheduler, uint32_t cpu_id);
+int duck_sched_invariants_valid(duck_scheduler *scheduler);
 
 /* SysV x86_64 callee-saved-register context switch. Called with interrupts masked. */
 void duck_x86_64_context_switch(uint64_t *old_stack_pointer, uint64_t new_stack_pointer, uint64_t initial_argument);
