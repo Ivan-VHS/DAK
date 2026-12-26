@@ -216,6 +216,60 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/system_programs.c
 )
 
+# Pytyliki-owned portable x86-64 address and MMU admission contract.
+add_library(dak_pytyliki_x86_64_mmu STATIC
+    native/pytyliki/src/x86_64_mmu_contract.c
+    native/pytyliki/include/pytyliki/x86_64_mmu_contract.h
+)
+target_include_directories(dak_pytyliki_x86_64_mmu PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/pytyliki/include
+)
+set_target_properties(dak_pytyliki_x86_64_mmu PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_pytyliki_x86_64_mmu PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_pytyliki_x86_64_mmu PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        -ffreestanding -fno-builtin
+    )
+endif()
+
+# Host-testable build of the same page-table/address-space sources used by the
+# freestanding boot image. Only the invalidation callback is stubbed for host tests.
+add_library(dak_kernel_address_space STATIC
+    foundation/page_table.c
+    foundation/dak_address_fabric.c
+    kernel/arch/x86_64/address_space.c
+)
+target_include_directories(dak_kernel_address_space PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/pytyliki/include
+)
+target_link_libraries(dak_kernel_address_space PUBLIC
+    dak_pytyliki_x86_64_mmu
+)
+target_compile_definitions(dak_kernel_address_space PRIVATE
+    DAK_X86_ADDRESS_SPACE_HOST_TEST
+)
+set_target_properties(dak_kernel_address_space PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_address_space PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_address_space PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 add_library(dak_kernel_dabi64_frame STATIC
     kernel/process/dabi64_frame.c
     kernel/process/dabi64_frame.h
@@ -611,6 +665,28 @@ if(BUILD_TESTING)
     add_executable(dak_kernel_dabi64_frame_tests tests/test_dabi64_frame.c)
     target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
     add_test(NAME dak-kernel-dabi64-frame-admission COMMAND dak_kernel_dabi64_frame_tests)
+
+    add_executable(dak_pytyliki_x86_64_mmu_tests
+        tests/test_pytyliki_x86_64_mmu_contract.c
+    )
+    target_link_libraries(dak_pytyliki_x86_64_mmu_tests
+        PRIVATE dak_pytyliki_x86_64_mmu
+    )
+    add_test(NAME dak-pytyliki-x86-64-mmu-contract
+        COMMAND dak_pytyliki_x86_64_mmu_tests
+    )
+
+    add_executable(dak_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dak_page_table_tests PRIVATE dak_kernel_address_space)
+    add_test(NAME dak-page-table-pml4-pml5 COMMAND dak_page_table_tests)
+
+    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
+    target_link_libraries(dak_x86_address_space_tests
+        PRIVATE dak_kernel_address_space
+    )
+    add_test(NAME dak-x86-address-space-pml4-pml5
+        COMMAND dak_x86_address_space_tests
+    )
 
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
