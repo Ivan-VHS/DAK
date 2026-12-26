@@ -1,4 +1,5 @@
 import * as ExperienceShell from "./experience-shell.js";
+import * as AgentTrustCenter from "./agent-trust-center.mjs";
 
 (() => {
   const shell = document.getElementById('shell');
@@ -20,6 +21,7 @@ import * as ExperienceShell from "./experience-shell.js";
   const ownerStorageKey = "dak.local-owner.v1";
   let stateRevision = 0;
   let activeApp = "Обзор";
+  let agentTrustCenterDispose = null;
   let activeIntentPlan = null;
   let brightnessStart = null;
 
@@ -411,10 +413,39 @@ import * as ExperienceShell from "./experience-shell.js";
     window.DAKMoonTreachDispose = window.DAKMoonTreach.mount(mount, { notify: showToast });
   }
 
+  function unmountAgentTrustCenter() {
+    try {
+      if (typeof agentTrustCenterDispose === "function") agentTrustCenterDispose();
+    } catch (error) {
+      console.warn("Agent Trust Center cleanup failed:", error);
+    }
+    agentTrustCenterDispose = null;
+    document.getElementById("agentTrustCenterMount")?.remove();
+    appDialog.classList.remove("agent-trust-center-open");
+  }
+
+  function mountAgentTrustCenter() {
+    const body = document.querySelector("#appDialog .dialog-body");
+    if (!body) return;
+    let mount = document.getElementById("agentTrustCenterMount");
+    if (!mount) {
+      mount = document.createElement("div");
+      mount.id = "agentTrustCenterMount";
+      mount.className = "agent-trust-center-mount";
+      body.appendChild(mount);
+    }
+    if (typeof AgentTrustCenter.mount !== "function") {
+      mount.textContent = "Agent Trust Center не загрузился. Проверьте локальный модуль Mora.";
+      return;
+    }
+    agentTrustCenterDispose = AgentTrustCenter.mount(mount, { notify: showToast });
+  }
+
   function openApp(name, description) {
     activeApp = name === "Обзор" ? "Обзор" : name;
     stateRevision += 1;
     unmountSystemIntelligence();
+    unmountAgentTrustCenter();
     if (name === 'Обзор') {
       showToast('Вы уже на главном экране DAK.');
       return;
@@ -427,6 +458,7 @@ import * as ExperienceShell from "./experience-shell.js";
     const isFileManager = name === 'Файлы';
     const isDuckEveryday = name === 'DAK Everyday';
     const isSystemIntelligence = name === "System Intelligence Center" || name === "Control Center";
+    const isAgentTrustCenter = name === "Agent Trust Center";
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
     genericBody.hidden = isNewsroom || isFileManager || isWardrobe;
@@ -439,6 +471,7 @@ import * as ExperienceShell from "./experience-shell.js";
     appDialog.classList.toggle('file-workbench-open', isFileManager);
     appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
     appDialog.classList.toggle('moontreach-open', isSystemIntelligence);
+    appDialog.classList.toggle('agent-trust-center-open', isAgentTrustCenter);
     if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
       duckEverydayFrame.src = duckEverydayFrame.dataset.src;
       duckEverydayFrame.dataset.loaded = 'true';
@@ -450,7 +483,8 @@ import * as ExperienceShell from "./experience-shell.js";
       ? 'Вечерний курьер'
       : isWardrobe ? 'Moi'
       : isFileManager ? 'DAK Files'
-      : isSystemIntelligence ? 'System Intelligence Center' : name;
+      : isSystemIntelligence ? 'System Intelligence Center'
+      : isAgentTrustCenter ? 'Mora Agent Trust Center' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
       : isWardrobe
@@ -461,7 +495,9 @@ import * as ExperienceShell from "./experience-shell.js";
           ? '10 локальных приложений · пользовательский PWA'
           : isSystemIntelligence
             ? 'MoonTreach · System Intelligence Center'
-            : (coreServiceApps.has(name)
+            : isAgentTrustCenter
+              ? 'Mora · локальная политика и подтверждения'
+              : (coreServiceApps.has(name)
               ? 'DAK Core Services · пользовательский прототип'
               : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
@@ -477,6 +513,7 @@ import * as ExperienceShell from "./experience-shell.js";
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
     renderEphemeralActions(name);
     if (isSystemIntelligence) mountSystemIntelligence();
+    if (isAgentTrustCenter) mountAgentTrustCenter();
 
     document.querySelectorAll('.nav-item').forEach((item) => {
       item.classList.toggle('active', item.dataset.app === name);
@@ -897,6 +934,7 @@ import * as ExperienceShell from "./experience-shell.js";
 
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
   appDialog.addEventListener('close', unmountSystemIntelligence);
+  appDialog.addEventListener('close', unmountAgentTrustCenter);
   appDialog.addEventListener('close', () => {
     const frame = document.getElementById('duckEverydayFrame');
     if (frame.dataset.loaded === 'true') {
