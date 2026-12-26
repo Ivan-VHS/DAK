@@ -58,6 +58,43 @@
             "depends_on": [
               "federation-status"
             ]
+          },
+          {
+            "id": "python-source-compile",
+            "command": [
+              "python",
+              "-m",
+              "compileall",
+              "-q",
+              "dak",
+              "dakos",
+              "tools",
+              "tests"
+            ]
+          },
+          {
+            "id": "node-mobile-check",
+            "command": [
+              "node",
+              "--check",
+              "mobile-dak/downloads.js"
+            ]
+          },
+          {
+            "id": "node-moontreach-check",
+            "command": [
+              "node",
+              "--check",
+              "desktop/moontreach-center.mjs"
+            ]
+          },
+          {
+            "id": "node-moontreach-tests",
+            "command": [
+              "node",
+              "--test",
+              "tests/moontreach-center.test.mjs"
+            ]
           }
         ]
       }
