@@ -7,12 +7,12 @@
 
 ## Purpose
 
-This contract records the requested language allocation for the 19 Duck system
-layers and provides a small, allocation-free C11 evidence classifier. It does
+This contract records the requested language allocation for 44 Duck system and desktop
+layers (19 system layers and 25 graphics/desktop layers) and provides a small, allocation-free C11 evidence classifier. It does
 not claim that all listed languages already compile every subsystem, that all
 listed source files exist, or that every device is supported.
 
-The matrix has two separate questions:
+The matrix covers two related allocations and keeps two separate questions:
 
 1. **Which languages are assigned to a layer?** The table below is the intended
    allocation.
@@ -49,7 +49,7 @@ working OS subsystem.
 | AI infrastructure | C++, Rust | Python |
 
 The catalogue in `foundation/layer_matrix.c` is the compiled, fixed-width
-representation of this table. The API returns immutable records and performs
+representation of both tables. The API returns immutable records and performs
 no allocation, host I/O, device access or code loading.
 
 ## Repository ownership and execution boundaries
@@ -123,7 +123,7 @@ cmake --build build/layer-matrix --target dak_layer_matrix_tests --parallel
 ctest --test-dir build/layer-matrix -R dak-layer-matrix-contracts --output-on-failure
 ```
 
-The focused test checks all 19 stable IDs, their language assignments,
+The focused test checks all 44 stable IDs, their language assignments,
 unknown-input rejection, evidence promotion order and hardware qualification
 rules. It is a host contract test; it does not emulate or qualify the kernel.
 
@@ -152,3 +152,51 @@ all 19 subsystems. Full support still requires, at minimum:
 Until those gates pass, the corresponding layer must remain at its evidence-
 backed maturity. The goal is to make unsupported states visible and prevent
 claims of universal hardware support that the repository cannot yet prove.
+
+
+## Desktop, graphics and UI language allocation
+
+The same append-only catalogue also records the requested desktop/graphics
+allocation. These entries have stable IDs 20–44 and use the same versioned
+profile and evidence API as the original 19 system layers.
+
+| Desktop / graphics subsystem | Primary language(s) | Supporting language(s) |
+|---|---|---|
+| GPU abstraction layer | C11 | C++, Reaper |
+| Display Manager | Rust | C11 |
+| Graphics Renderer | C++ | Rust, Zig |
+| 2D Rendering Engine | C++ | Rust |
+| 3D Rendering Engine | C++ | Rust, Odin |
+| Compositor | Rust | C++, C11 |
+| Window Manager | Rust | Reaper, C++ |
+| Desktop Shell Mora | Reaper | C++, TypeScript |
+| Desktop Widgets | C++ | Reaper, QML |
+| Animation Engine | C++ | Rust, Dart |
+| Theme Engine | Reaper | TypeScript |
+| Font Engine | C | C++ |
+| Input Manager | C11 | Rust |
+| Touchscreen Manager | C11 | Rust |
+| Accessibility Engine | C++ | Rust |
+| Notification Center | Reaper | C++ |
+| Settings Center | Reaper | C#, C++ |
+| File Manager | C++ | Reaper |
+| System Monitor | C11 | Rust |
+| Application Launcher | Reaper | C++ |
+| App SDK | Reaper | C, C++ |
+| GUI scripting | Lua | Reaper |
+| UI automation | Python | Reaper |
+| Visual Effects | C++ | GLSL, Odin |
+| 3D Desktop | C++ | Rust, Odin |
+
+The added language identifiers are descriptive source-allocation metadata. They
+do not install a Zig, Odin, TypeScript, QML, Dart, GLSL, Lua or .NET toolchain,
+nor do they assert that a source adapter or native runtime is present. Each
+language crossing still requires the appropriate ABI, compiler/toolchain
+pinning, source mapping, diagnostics, dependency checks and conformance tests.
+The `physical_hardware_required` flag identifies layers whose final
+`hardware-qualified` maturity also needs physical-device evidence; it does
+not mark those layers as currently qualified.
+
+The extension is append-only: existing IDs 1–19, language identifiers 1–8,
+structure layouts and evidence bits remain unchanged. New layer and language
+identifiers are appended without changing the v1 record layout.
