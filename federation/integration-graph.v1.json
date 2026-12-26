@@ -56,6 +56,50 @@
       "purpose": "C++20 procedural audio, offline DSP and versioned sample-pack metadata",
       "auto_build": false,
       "auto_execute": false
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "license": "Apache-2.0",
+      "license_file": "ecosystem/SAM/LICENSE",
+      "runtime_boundary": "development-control-plane-only",
+      "purpose": "Repository PR eligibility, queue orchestration and auditable GitHub auto-merge requests. Does not participate in Duck runtime execution.",
+      "auto_build": false,
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "A SHA-1 compatibility mirror or reviewed SHA-256 superproject migration is required for a Git submodule checkout."
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "license": "Apache-2.0",
+      "license_file": "ecosystem/Potreby/LICENSE",
+      "runtime_boundary": "user-space-game-only",
+      "purpose": "Native game and interactive content; integration through validated manifests, assets and a user-space game runtime. Kernel remains game-agnostic.",
+      "auto_build": false,
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "A SHA-1 compatibility mirror or reviewed SHA-256 superproject migration is required for a Git submodule checkout.",
+      "source_url": "https://github.com/Ivan-VHS/Potreby"
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "license": "Apache-2.0",
+      "license_file": "ecosystem/DIND/LICENSE.rpr",
+      "runtime_boundary": "user-space-media-workbench",
+      "purpose": "Reaper-native AI media production planning, generation orchestration and finishing; provider and GPU access remain explicit host adapters.",
+      "auto_build": false,
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "A SHA-1 compatibility mirror or reviewed SHA-256 superproject migration is required for a Git submodule checkout.",
+      "source_url": "https://github.com/Ivan-VHS/DIND"
     }
   ],
   "interfaces": [
@@ -138,6 +182,50 @@
         "projects/ventusample/docs/REAPER_PACK_AUDIT.md"
       ],
       "boundary": "The VentuSample pack-v1 producer schema and audit document exist in the pinned VentuSample source. The pinned Reaper checkout has no pack consumer or the newer NEXUS federation profile document; treat the edge as metadata-only and specified-only."
+    },
+    {
+      "id": "sam.duck.repository-governance.v1",
+      "producer": "sam",
+      "consumer": "DAK",
+      "contract": "PR eligibility, merge queue decisions, required-check evidence and auto-merge requests",
+      "version": 1,
+      "status": "external_reference_only",
+      "transport": "permissioned GitHub API control-plane adapter",
+      "artifacts": [
+        "ecosystem/SAM/contracts/merge_gate.v1.json"
+      ],
+      "boundary": "SAM owns repository governance. It cannot bypass GitHub reviews, required checks or rulesets and has no Duck runtime authority. The upstream repository uses SHA-256 object IDs, which cannot be represented as a gitlink in this SHA-1 DAK superproject; no submodule checkout was created."
+    },
+    {
+      "id": "potreby.duck.game-application.v1",
+      "producer": "potreby",
+      "consumer": "DAK",
+      "contract": "validated user-space game manifest, versioned game-runtime ABI and asset package",
+      "version": 1,
+      "status": "external_reference_only",
+      "transport": "manifest and bounded application/runtime adapter",
+      "artifacts": [
+        "ecosystem/Potreby/duckos.app.v1.json",
+        "ecosystem/Potreby/contracts/hyr/potreby-engine.v1.json",
+        "ecosystem/Potreby/docs/INTEGRATION_STATUS_2026-12-25.md"
+      ],
+      "boundary": "No kernel game logic, privileged device access or launchability claim without ABI conformance, package validation and runtime evidence."
+    },
+    {
+      "id": "dind.duck.media-workorder.v1",
+      "producer": "dind",
+      "consumer": "DAK",
+      "contract": "DIND project and motion-clip schemas, Mora application manifest and explicit media-host work orders",
+      "version": 1,
+      "status": "external_reference_only",
+      "transport": "versioned JSON and Reaper user-space adapter",
+      "artifacts": [
+        "ecosystem/DIND/contracts/dind.project.v1.schema.json",
+        "ecosystem/DIND/contracts/dind.motion-clip.v1.schema.json",
+        "ecosystem/DIND/integrations/mora-app.json",
+        "ecosystem/DIND/integrations/reaper/dind_pipeline.rpr"
+      ],
+      "boundary": "Provider inference, GPU access, rendering workers and secrets are not kernel features; require explicit host-side capability and security adapters."
     }
   ],
   "release_pipeline": {
@@ -163,6 +251,10 @@
     "Do not automatically load native libraries, run imported tools, install drivers or mutate devices.",
     "OPlague and Pytyliki hardware evidence remains read-only; unknown telemetry values remain unknown.",
     "VentuSample is offline-first; real-time audio requires a separately reviewed native audio service.",
-    "A policy adapter or schema is not an active production service; maturity labels require source and test evidence."
+    "A policy adapter or schema is not an active production service; maturity labels require source and test evidence.",
+    "SAM remains a development control plane and never runs as a Duck OS service.",
+    "Potreby and DIND are user-space applications; the kernel remains independent of game and media product logic.",
+    "Pinned peer source is not built, loaded or executed automatically; each adapter must pass contract and failure-path tests.",
+    "SHA-256 peer sources are referenced by immutable object ID and are not represented as Git submodules in the SHA-1 DAK repository."
   ]
 }

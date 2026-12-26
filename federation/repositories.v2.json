@@ -3,7 +3,7 @@
   "version": 2,
   "owner": "Ivan-VHS",
   "integration_host": "Ivan-VHS/DAK",
-  "checkout_strategy": "git-submodules",
+  "checkout_strategy": "git-submodules-plus-explicit-external-references",
   "repositories": [
     {
       "id": "pytyliki",
@@ -114,10 +114,96 @@
       "auto_build": false,
       "auto_execute": false,
       "overlay_path": "projects/ventusample"
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "url": "https://github.com/Ivan-VHS/SAM.git",
+      "default_branch": "main",
+      "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "repository-governance-and-delivery-control-plane",
+      "responsibility": "Fail-closed pull-request eligibility, merge queue planning, decision receipts, GitHub auto-merge requests and fleet-level repository governance.",
+      "integration_mode": [
+        "versioned merge-gate contracts",
+        "explicitly permissioned GitHub API control-plane adapter",
+        "auditable queue and release evidence"
+      ],
+      "runtime_boundary": "development-control-plane-only; never part of the Duck kernel or user-session runtime",
+      "build_system": "Make-based policy, audit and test suite",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "external-reference-only-sha256-object-format",
+      "auto_build": false,
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "Create a reviewed SHA-1 compatibility mirror or complete a separate DAK object-format migration before creating a gitlink."
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "url": "https://github.com/Ivan-VHS/Potreby.git",
+      "default_branch": "main",
+      "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "native-game-and-interactive-content",
+      "responsibility": "Native C++20 fighting-game runtime, combat simulation, fighter and asset manifests, atlas validation, replay and release-quality tooling.",
+      "integration_mode": [
+        "versioned user-space game manifest",
+        "explicit game-runtime and asset-package adapter",
+        "Reaper gameplay and content tooling through bounded interfaces"
+      ],
+      "runtime_boundary": "user-space-game-only; Duck kernel remains game-agnostic",
+      "build_system": "CMake / C++20 with Python and Reaper validation tools",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "external-reference-only-sha256-object-format",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/potreby",
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "Create a reviewed SHA-1 compatibility mirror or complete a separate DAK object-format migration before creating a gitlink."
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "url": "https://github.com/Ivan-VHS/DIND.git",
+      "default_branch": "main",
+      "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.rpr",
+      "domain": "ai-media-and-cinematic-production",
+      "responsibility": "Reaper-native production planning for anime, animation, cartoons and films; story and shot direction, character/world bibles, generation orchestration, temporal QC, VFX/compositing, finishing and studio surfaces.",
+      "integration_mode": [
+        "versioned project and motion-clip schemas",
+        "Reaper production-plan adapter",
+        "Mora user-space application manifest",
+        "explicit model-provider and render-host adapters"
+      ],
+      "runtime_boundary": "user-space-media-workbench; model inference, GPU access and provider credentials require separate host adapters and policy",
+      "build_system": "Reaper source modules with Python host-side validation and tooling",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "external-reference-only-sha256-object-format",
+      "auto_build": false,
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "Create a reviewed SHA-1 compatibility mirror or complete a separate DAK object-format migration before creating a gitlink."
     }
   ],
   "shared_rules": [
-    "The four authoritative upstream Git checkouts exist only under ecosystem/ and remain independent repositories pinned by exact commits.",
+    "The authoritative upstream Git checkouts exist only under ecosystem/ and remain independent repositories pinned by exact commits.",
     "federation/ contains contracts, manifests, schemas and integration evidence; it never contains duplicate source checkouts.",
     "projects/ contains DAK-owned integration and compatibility snapshots. These files are not upstream mirrors and must not be overwritten by submodule synchronization.",
     "Refresh upstream pins only through a reviewed change that checks source provenance, interfaces, licenses and compatibility overlays.",
@@ -126,7 +212,12 @@
     "Reaper policy and extensions remain user-space scoped; they do not gain kernel or administrator authority.",
     "Pytyliki and OPlague hardware inspection remains read-only; VentuSample processing remains offline by default.",
     "Kaskad remains an independent mathematics-first repository and is integrated through mathematical artifacts and its research shell, not as a DAK source submodule.",
-    "A pinned checkout or policy adapter is not proof of a running service, native backend parity, bootability or release readiness."
+    "A pinned checkout or policy adapter is not proof of a running service, native backend parity, bootability or release readiness.",
+    "SAM is a development and repository-governance control plane; it is not an OS service and does not receive Duck runtime authority.",
+    "Potreby and DIND remain user-space products; their source checkout does not create kernel capabilities or automatic launch permission.",
+    "New peer repositories are pinned by exact commit SHA; source presence never implies automatic build, load, launch or execution.",
+    "SHA-256 peer repositories remain explicit external references until a reviewed compatibility mirror or superproject object-format migration exists."
   ],
-  "source_root": "ecosystem"
+  "source_root": "ecosystem",
+  "external_reference_registry": "federation/source-import.v1.json"
 }
