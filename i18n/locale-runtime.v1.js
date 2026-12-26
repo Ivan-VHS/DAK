@@ -17,9 +17,13 @@ export function normalizeLocaleTag(input, supportedTags = []) {
     return null;
   }
   const supported = new Set(supportedTags);
-  if (supported.has(canonical)) return canonical;
-  const language = canonical.split("-")[0];
-  return supported.has(language) ? language : null;
+  const parts = canonical.split("-");
+  while (parts.length) {
+    const candidate = parts.join("-");
+    if (supported.has(candidate)) return candidate;
+    parts.pop();
+  }
+  return null;
 }
 
 export function localeFallbackChain(locale, sourceLocale = "en") {
