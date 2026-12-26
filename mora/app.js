@@ -305,16 +305,8 @@ function languageOptionsMarkup() {
 
 function localeStatusText() {
   const installed = describeInstalledPack(currentLocale);
-  if (installed) {
-    const messages = {
-      ru: "Проверенный пользовательский пакет установлен. " + (installedLanguagePacks.get(currentLocale) === "complete" ? "Он покрывает все ключи каталогов Common и Mora." : "Непереведённые ключи используют английский fallback."),
-      uk: "Перевірений користувацький пакет встановлено. " + (installedLanguagePacks.get(currentLocale) === "complete" ? "Він охоплює всі ключі каталогів Common і Mora." : "Неперекладені ключі використовують англійський fallback."),
-      "zh-Hans": "已安装经过用户确认的语言包。" + (installedLanguagePacks.get(currentLocale) === "complete" ? "它覆盖 Common 和 Mora 目录中的所有键。" : "未翻译的键将回退到英语。"),
-      ar: "تم تثبيت حزمة راجعها المستخدم. " + (installedLanguagePacks.get(currentLocale) === "complete" ? "تغطي جميع مفاتيح Common وMora." : "تعود المفاتيح غير المترجمة إلى الإنجليزية。"),
-      en: installed
-    };
-    return messages[currentLocale] || installed;
-  }
+  if (installed) return installed;
+
   if (translatedLocaleTags.includes(currentLocale)) {
     const messages = {
       en: "A core catalog exists for this language; system apps and native OS surfaces still need complete translation and review.",
