@@ -18,6 +18,13 @@ _Static_assert(sizeof(DakDabi64ProcessFrameV1) == 160u,
 #define DAK_USER_MAPPING_LIMIT 8u
 #define DAK_DABI64_MAX_WRITE 512u
 
+_Static_assert(DAK_SYSTEM_PROCESS_EXIT == 0x1004,
+               "DABI64 process.exit must retain the Reaper System v1 ID");
+_Static_assert(DAK_SYSTEM_CONSOLE_WRITE == 0xB001,
+               "DABI64 console.write must retain the Reaper System v1 ID");
+_Static_assert(DAK_SYSTEM_CAP_CONSOLE_WRITE == (UINT64_C(1) << 21),
+               "DABI64 console capability bit must match Reaper System v1");
+
 typedef enum dak_supervised_process_state {
     DAK_SUPERVISED_PROCESS_EMPTY = 0,
     DAK_SUPERVISED_PROCESS_CREATED,
