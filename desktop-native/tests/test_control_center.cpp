@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
+#include <QStringList>
 #include <QDir>
 
 #include <cstdio>
@@ -49,21 +50,21 @@ int main(int argc, char *argv[])
 {
     QApplication application(argc, argv);
     if (argc != 2) {
-        std::fprintf(stderr, "usage: dak-control-center-tests <repository-root>\\n");
+        std::fprintf(stderr, "usage: dak-control-center-tests <repository-root>\n");
         return 2;
     }
 
     const QString root = QString::fromLocal8Bit(argv[1]);
     QFile catalogFile(QDir(root).filePath(QStringLiteral("control-center/catalog.json")));
     if (!catalogFile.open(QIODevice::ReadOnly)) {
-        std::fprintf(stderr, "cannot read control-center/catalog.json\\n");
+        std::fprintf(stderr, "cannot read control-center/catalog.json\n");
         return 3;
     }
 
     QJsonParseError parseError;
     const QJsonDocument catalogDocument = QJsonDocument::fromJson(catalogFile.readAll(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !catalogDocument.isObject()) {
-        std::fprintf(stderr, "invalid control-center catalog JSON\\n");
+        std::fprintf(stderr, "invalid control-center catalog JSON\n");
         return 4;
     }
     const QJsonArray groups = catalogDocument.object().value(QStringLiteral("groups")).toArray();
@@ -71,7 +72,7 @@ int main(int argc, char *argv[])
     ControlCenterDialog dialog(root);
     if (!dialog.isValid()) {
         const QByteArray error = dialog.errorString().toUtf8();
-        std::fprintf(stderr, "Control Center rejected catalog: %s\\n", error.constData());
+        std::fprintf(stderr, "Control Center rejected catalog: %s\n", error.constData());
         return 5;
     }
 
@@ -79,7 +80,7 @@ int main(int argc, char *argv[])
     auto *statusFilter = dialog.findChild<QComboBox *>(QStringLiteral("controlCenterStatusFilter"));
     const auto metricCards = dialog.findChildren<QFrame *>(QStringLiteral("maturityMetric"));
     if (tree == nullptr || statusFilter == nullptr || metricCards.size() != 5) {
-        std::fprintf(stderr, "Control Center overview or filters are missing\\n");
+        std::fprintf(stderr, "Control Center overview or filters are missing\n");
         return 6;
     }
 
@@ -90,7 +91,7 @@ int main(int argc, char *argv[])
     for (const QString &status : statuses) {
         const int filterIndex = statusFilter->findData(status);
         if (filterIndex < 0) {
-            std::fprintf(stderr, "missing maturity filter option\\n");
+            std::fprintf(stderr, "missing maturity filter option\n");
             return 7;
         }
         statusFilter->setCurrentIndex(filterIndex);
@@ -98,7 +99,7 @@ int main(int argc, char *argv[])
         const int expected = expectedCount(groups, status);
         const int actual = visibleComponentCount(tree);
         if (actual != expected) {
-            std::fprintf(stderr, "filter %s expected %d entries, got %d\\n",
+            std::fprintf(stderr, "filter %s expected %d entries, got %d\n",
                 status.toUtf8().constData(), expected, actual);
             return 8;
         }
