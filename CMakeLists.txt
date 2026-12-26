@@ -222,6 +222,10 @@ install(FILES
     DESTINATION include/dak
 )
 install(FILES
+    mora/rcc/language_matrix.v1.json
+    DESTINATION share/duck/rcc
+)
+install(FILES
     kernel/duck_core.rpr
     kernel/duck_storage.rpr
     kernel/duck_net.rpr
@@ -762,6 +766,8 @@ if(DAK_BUILD_NATIVE_MORA)
             add_executable(dak_mora_native
                 mora/native/main.cpp
                 mora/native/settings_center.cpp
+                mora/native/rcc_usage_journal.cpp
+                mora/native/rcc_center.cpp
                 mora/native/rcc_headphones.cpp
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_runtime_capability)
@@ -792,7 +798,10 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
                 DAK_RCC_COMPILER_PATH=\"${CMAKE_C_COMPILER}\"
+                DAK_RCC_C_COMPILER_PATH=\"${CMAKE_C_COMPILER}\"
+                DAK_RCC_CXX_COMPILER_PATH=\"${CMAKE_CXX_COMPILER}\"
                 DAK_RCC_INCLUDE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/include\"
+                DAK_RCC_LANGUAGE_MATRIX_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/rcc/language_matrix.v1.json\"
             )
             if(MSVC)
                 target_compile_definitions(dak_mora_native PRIVATE DAK_RCC_COMPILER_MSVC=1)
@@ -804,6 +813,18 @@ if(DAK_BUILD_NATIVE_MORA)
             endif()
 
             if(BUILD_TESTING)
+                add_executable(dak_rcc_usage_journal_tests
+                    mora/native/rcc_usage_journal.cpp
+                    mora/native/tests/test_rcc_usage_journal.cpp
+                )
+                target_link_libraries(dak_rcc_usage_journal_tests PRIVATE Qt6::Core)
+                set_target_properties(dak_rcc_usage_journal_tests PROPERTIES
+                    CXX_STANDARD 17
+                    CXX_STANDARD_REQUIRED ON
+                    CXX_EXTENSIONS OFF
+                )
+                add_test(NAME dak-rcc-usage-journal COMMAND dak_rcc_usage_journal_tests)
+
                 add_test(
                     NAME dak-mora-native-smoke
                     COMMAND dak_mora_native --self-test
