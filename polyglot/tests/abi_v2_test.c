@@ -135,11 +135,11 @@ static int test_registry(void)
 
     memset(&found, 0, sizeof found);
     found.struct_size = (uint32_t)sizeof found;
-    CHECK(vhs_polyglot_v2_registry_find(&registry, "ivan-vhs.dak.safe.adapter", 26u, &found) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_find(&registry, "ivan-vhs.dak.safe.adapter", 25u, &found) == VHS_POLYGLOT_V2_OK);
     CHECK(strcmp(found.language_id, "rust") == 0);
     CHECK(strcmp(found.module_version, "1.2.0") == 0);
     CHECK(vhs_polyglot_v2_registry_find(&registry, "missing.module", 14u, &found) == VHS_POLYGLOT_V2_E_NOT_FOUND);
-    CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 25u) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 24u) == VHS_POLYGLOT_V2_OK);
     CHECK(vhs_polyglot_v2_registry_count(&registry) == 1u);
     CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 25u) == VHS_POLYGLOT_V2_E_NOT_FOUND);
     vhs_polyglot_v2_registry_clear(&registry);
