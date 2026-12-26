@@ -142,7 +142,7 @@
       }
     },
     "schema_definition": {
-      "type": "string"
+      "const": "schemas/duck-polyglot-layer-matrix.v1.schema.json"
     },
     "layers": {
       "type": "array",
