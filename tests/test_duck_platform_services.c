@@ -63,8 +63,6 @@ static int test_acpi(void)
     uint8_t *mcfg = memory.bytes + 0x2000u;
     uint8_t mcfg_copy[60];
     size_t mcfg_length = 0u;
-    uint32_t root_checksum;
-    (void)root_checksum;
 
     rsdp_bytes[0]='R'; rsdp_bytes[1]='S'; rsdp_bytes[2]='D'; rsdp_bytes[3]=' ';
     rsdp_bytes[4]='P'; rsdp_bytes[5]='T'; rsdp_bytes[6]='R'; rsdp_bytes[7]=' ';
