@@ -98,6 +98,31 @@ set_target_properties(dak_service_recovery PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# DAK Occult Semantic Runtime: bounded UTF-8 symbol resolution and safety policy.
+add_library(dak_occult_runtime STATIC
+    src/occult_runtime.c
+    include/dak/occult/runtime.h
+    catalogs/occult-runtime.v1.json
+)
+target_include_directories(dak_occult_runtime PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_occult_runtime PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_occult_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_occult_runtime PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+install(TARGETS dak_occult_runtime ARCHIVE DESTINATION lib)
+install(FILES include/dak/occult/runtime.h DESTINATION include/dak/occult)
+install(FILES catalogs/occult-runtime.v1.json DESTINATION share/dak/catalogs)
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -813,6 +838,28 @@ if(BUILD_TESTING)
         target_link_options(dak_service_recovery_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-service-recovery-contracts COMMAND dak_service_recovery_tests)
+
+    add_executable(dak_occult_runtime_tests tests/test_occult_runtime.c)
+    target_link_libraries(dak_occult_runtime_tests PRIVATE dak_occult_runtime)
+    set_target_properties(dak_occult_runtime_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_occult_runtime_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_occult_runtime_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_occult_runtime_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_occult_runtime_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-occult-runtime COMMAND dak_occult_runtime_tests)
 
     add_executable(dak_layer_matrix_tests tests/test_layer_matrix.c)
     target_link_libraries(dak_layer_matrix_tests PRIVATE dak_layer_matrix)
