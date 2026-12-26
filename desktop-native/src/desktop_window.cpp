@@ -172,7 +172,7 @@ DesktopWindow::DesktopWindow(
       continuumStore_(continuumStore)
 {
     Q_UNUSED(continuumStore_);
-    setWindowTitle(QStringLiteral("Duck · Mora Desktop"));
+    setWindowTitle(QStringLiteral("DAK · Mora Desktop"));
     setObjectName(QStringLiteral("moraDesktopWindow"));
     setMinimumSize(1200, 675);
     resize(1600, 900);
