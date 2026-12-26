@@ -88,7 +88,8 @@
         "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
         "version": 1,
         "runtime_status": "not_verified"
-      }
+      },
+      "source_revision": "23a28b9b9a739188b4399d3dcbd16d16964d710b"
     },
     {
       "id": "ynifed",
@@ -124,17 +125,8 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated"
-    },
-    {
-      "id": "kungen",
-      "name": "Kungen Digital Handbook",
-      "project": "Ivan-VHS/Kungen",
-      "repository": "https://github.com/Ivan-VHS/Kungen",
-      "contract_path": "integrations/mora/workbench.v1.json",
-      "documentation_path": "integrations/mora/README.md",
-      "integration_mode": "panel_only",
-      "maturity": "specified_not_activated"
+      "maturity": "specified_not_activated",
+      "source_revision": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1"
     },
     {
       "id": "dind",

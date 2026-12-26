@@ -4,6 +4,12 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - ".gitmodules"
+      - "federation/portfolio-sources.v1.json"
+      - "federation/mora-external-workbenches.v1.json"
+      - "federation/integration-graph.v1.json"
+      - ".architecture/duck-ecosystem.v1.json"
+      - "docs/PORTFOLIO_SOURCE_INGESTION_V1.md"
       - "tools/portfolio_monolith_audit.py"
       - "tests/test_portfolio_monolith_audit.py"
       - ".architecture/monolith-binding.v1.json"
@@ -34,7 +40,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
-          ref: main
+          ref: 94e2f1882380c4946e8a329f5e3cd2b6a87b605c
           path: workspace/Reaper
           persist-credentials: false
 
@@ -42,7 +48,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/VentuSample
-          ref: main
+          ref: 3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de
           path: workspace/VentuSample
           persist-credentials: false
 
@@ -50,7 +56,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Pytyliki
-          ref: main
+          ref: 68b3787b0a2afc3823b38df853d7d137f20a0f6d
           path: workspace/Pytyliki
           persist-credentials: false
 
@@ -58,7 +64,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/OPlague
-          ref: main
+          ref: b7b541043422561f28795ad549c52fce116c73c8
           path: workspace/OPlague
           persist-credentials: false
 
@@ -66,7 +72,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/SAM
-          ref: main
+          ref: a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1
           path: workspace/SAM
           persist-credentials: false
 
@@ -82,7 +88,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Kaskad
-          ref: main
+          ref: 23a28b9b9a739188b4399d3dcbd16d16964d710b
           path: workspace/Kaskad
           persist-credentials: false
 
@@ -94,12 +100,20 @@ jobs:
           path: workspace/Ynifed
           persist-credentials: false
 
-      - name: Check out Kungen
+      - name: Check out Potreby
         uses: actions/checkout@v7
         with:
-          repository: Ivan-VHS/Kungen
-          ref: main
-          path: workspace/Kungen
+          repository: Ivan-VHS/Potreby
+          ref: bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8
+          path: workspace/Potreby
+          persist-credentials: false
+
+      - name: Check out DIND
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/DIND
+          ref: f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f
+          path: workspace/DIND
           persist-credentials: false
 
       - name: Set up Python
