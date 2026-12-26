@@ -557,6 +557,9 @@ add_subdirectory(native/language_contract)
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
+# Bounded C11 media-project, timeline and delivery-profile contract.
+add_subdirectory(native/media_studio)
+
 # Native, host-testable desktop services and software rendering fallback.
 add_subdirectory(native/desktop)
 
