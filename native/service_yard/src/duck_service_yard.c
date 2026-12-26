@@ -120,7 +120,9 @@ static int has_running_dependents(const duck_service_yard *yard, uint32_t servic
     for (index = 0u; index < yard->service_count; ++index) {
         const duck_service_slot *slot = &yard->services[index];
         uint32_t dependency;
-        if (slot->state != DUCK_SERVICE_RUNNING) continue;
+        if (slot->state != DUCK_SERVICE_RUNNING &&
+            slot->state != DUCK_SERVICE_STARTING &&
+            slot->state != DUCK_SERVICE_STOPPING) continue;
         for (dependency = 0u; dependency < slot->descriptor.dependency_count; ++dependency)
             if (slot->descriptor.dependencies[dependency] == service_id) return 1;
     }
@@ -198,6 +200,11 @@ duck_service_status duck_service_start(duck_service_yard *yard, uint32_t service
         slot->restart_count >= slot->descriptor.restart_limit) {
         unlock_yard(yard);
         return DUCK_SERVICE_RESTART_LIMIT;
+    }
+    if (slot->state == DUCK_SERVICE_FAILED &&
+        has_running_dependents(yard, service_id)) {
+        unlock_yard(yard);
+        return DUCK_SERVICE_DEPENDENTS_ACTIVE;
     }
     slot->state = (uint8_t)DUCK_SERVICE_STARTING;
     start = slot->descriptor.start;
