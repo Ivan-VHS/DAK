@@ -878,10 +878,20 @@ public:
             return fail("The native locale selector does not expose all 350 registered language tags.");
         }
         const QString originalLocale = currentLocaleTag_;
-        selectLocale("ar");
-        if (layoutDirection() != Qt::RightToLeft) {
+        selectLocale("en");
+        if (localizedLabels_.value("home.title").isNull() ||
+            localizedLabels_.value("apps.title").isNull() ||
+            localizedLabels_.value("home.title")->text() != "Welcome." ||
+            localizedLabels_.value("apps.title")->text() != "Applications" ||
+            !appsSearch_ || appsSearch_->placeholderText() != "Search by name or task") {
             selectLocale(originalLocale);
-            return fail("The native locale runtime did not apply RTL layout direction.");
+            return fail("The native locale runtime did not translate home and application catalogue surfaces.");
+        }
+        selectLocale("ar");
+        if (layoutDirection() != Qt::RightToLeft ||
+            localizedLabels_.value("home.title")->text() != "مرحبًا.") {
+            selectLocale(originalLocale);
+            return fail("The native locale runtime did not apply Arabic translation and RTL layout direction.");
         }
         selectLocale(originalLocale);
 
