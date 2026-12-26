@@ -1,5 +1,7 @@
 # System Control Center
 
+The native desktop **CONTROL** page now opens the same catalog as the **Mora System Map**. Its overview counts layers and catalogued components, while status filters separate primary, host-side, partial, documentation and tooling entries. These counts describe catalogue maturity only; they are not a live kernel-readiness score.
+
 **Основное приложение-навигатор:** Mora Native Desktop → кнопка **SYSTEM CONTROL**.
 
 Control Center теперь доступен в нативном Qt 6 Widgets-приложении. Он загружает существующий `control-center/catalog.json`, показывает слои и статусы компонентов, поддерживает поиск и открывает локальные элементы только после C11-проверки пути и canonical-path containment. WebView и локальный HTTP-сервер для desktop-сценария не используются.
