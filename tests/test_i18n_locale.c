@@ -80,6 +80,12 @@ static int test_fallback_chain(void)
     ok &= expect(strcmp(chain[0], "zh-Hans-CN") == 0, "exact tag has priority");
     ok &= expect(strcmp(chain[1], "zh-Hans") == 0, "script parent is next");
     ok &= expect(strcmp(chain[2], "en") == 0, "source locale is last");
+    ok &= expect(dak_i18n_locale_fallback_chain("en-US-u-ca-gregory", "en", chain,
+        DAK_I18N_LOCALE_CHAIN_MAX, &count) == DAK_I18N_OK,
+        "extension-bearing locale has a valid fallback chain");
+    ok &= expect(count == 2U && strcmp(chain[0], "en-US-u-ca-gregory") == 0 &&
+        strcmp(chain[1], "en-US") == 0,
+        "Unicode extension is removed as one unit");
     return ok;
 }
 
