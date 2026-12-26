@@ -427,6 +427,9 @@ static void test_snapshot_integer_precision_boundary(void) {
     snapshot.struct_size = (uint32_t)sizeof(snapshot);
     snapshot.domain = DAK_PLATFORM_DOMAIN_BOOT;
     snapshot.metric_count = 1u;
+    snapshot.generation = DAK_PLATFORM_MAX_SAFE_INTEGER + 1u;
+    snapshot.metrics[0] = 1u;
+    assert(dak_platform_snapshot_validate(&snapshot) == DAK_PLATFORM_OVERFLOW);
     snapshot.generation = 1u;
     snapshot.metrics[0] = DAK_PLATFORM_MAX_SAFE_INTEGER + 1u;
     assert(dak_platform_snapshot_validate(&snapshot) == DAK_PLATFORM_OVERFLOW);
