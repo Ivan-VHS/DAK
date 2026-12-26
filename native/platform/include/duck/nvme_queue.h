@@ -55,6 +55,7 @@ typedef struct duck_nvme_pending {
     uint64_t sequence;
     uint16_t command_id;
     uint8_t active;
+    uint8_t submitted;
     uint8_t completed;
 } duck_nvme_pending;
 
