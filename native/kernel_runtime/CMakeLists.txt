@@ -40,10 +40,12 @@ endif()
 
 include(CheckLanguage)
 check_language(ASM)
-if(CMAKE_ASM_COMPILER AND CMAKE_ASM_COMPILER_ID MATCHES "GNU|Clang")
+if(CMAKE_ASM_COMPILER)
     enable_language(ASM)
-    add_library(dak_x86_64_context_switch STATIC
-        ../kernel/arch/x86_64/context_switch.S
-        ../kernel/arch/x86_64/syscall_entry.S
-    )
+    if(CMAKE_ASM_COMPILER_ID MATCHES "GNU|Clang")
+        add_library(dak_x86_64_context_switch STATIC
+            ../kernel/arch/x86_64/context_switch.S
+            ../kernel/arch/x86_64/syscall_entry.S
+        )
+    endif()
 endif()
