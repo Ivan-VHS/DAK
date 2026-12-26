@@ -45,7 +45,11 @@ static duck_acpi_status read_sdt_header(
     uint32_t *length
 )
 {
-    if (address == 0u || header == NULL || length == NULL) return DUCK_ACPI_INVALID_ARGUMENT;
+    uint64_t header_end;
+    if (address == 0u || header == NULL || length == NULL ||
+        !add_u64(address, DUCK_ACPI_HEADER_BYTES, &header_end))
+        return DUCK_ACPI_INVALID_ARGUMENT;
+    (void)header_end;
     if (!reader->read(reader->context, address, header, DUCK_ACPI_HEADER_BYTES))
         return DUCK_ACPI_IO_ERROR;
     *length = read_le32(header + 4u);
@@ -188,6 +192,8 @@ duck_acpi_status duck_acpi_read_mcfg(
     if (reader == NULL || reader->read == NULL || rsdp_physical_address == 0u ||
         table_buffer == NULL || table_length == NULL || table_capacity < ACPI_MCFG_FIXED_BYTES)
         return DUCK_ACPI_INVALID_ARGUMENT;
+    if (rsdp_physical_address > UINT64_MAX - DUCK_ACPI_RSDP_V1_BYTES)
+        return DUCK_ACPI_INVALID_ARGUMENT;
     if (!reader->read(reader->context, rsdp_physical_address, rsdp, DUCK_ACPI_RSDP_V1_BYTES))
         return DUCK_ACPI_IO_ERROR;
     if (!signature_is(rsdp, "RSD PTR ") ||
@@ -199,10 +205,13 @@ duck_acpi_status duck_acpi_read_mcfg(
     root_address = parsed.rsdt_address;
     is_xsdt = 0;
     if (parsed.revision >= 2u) {
+        if (rsdp_physical_address > UINT64_MAX - DUCK_ACPI_RSDP_V2_MIN_BYTES)
+            return DUCK_ACPI_INVALID_ARGUMENT;
         if (!reader->read(reader->context, rsdp_physical_address, rsdp, DUCK_ACPI_RSDP_V2_MIN_BYTES))
             return DUCK_ACPI_IO_ERROR;
         parsed.length = read_le32(rsdp + 20u);
-        if (parsed.length < DUCK_ACPI_RSDP_V2_MIN_BYTES || parsed.length > 4096u)
+        if (parsed.length < DUCK_ACPI_RSDP_V2_MIN_BYTES || parsed.length > 4096u ||
+            rsdp_physical_address > UINT64_MAX - (uint64_t)parsed.length)
             return DUCK_ACPI_INVALID_RSDP;
         {
             uint8_t scratch[128];
@@ -234,9 +243,13 @@ duck_acpi_status duck_acpi_read_mcfg(
     for (index = 0u; index < count; ++index) {
         uint8_t entry[8];
         uint64_t address;
-        if (!reader->read(reader->context,
-                root_address + (uint64_t)DUCK_ACPI_HEADER_BYTES + (uint64_t)(index * width),
-                entry, width)) return DUCK_ACPI_IO_ERROR;
+        uint64_t entry_address;
+        const uint64_t entry_offset = (uint64_t)DUCK_ACPI_HEADER_BYTES +
+            (uint64_t)(index * width);
+        if (!add_u64(root_address, entry_offset, &entry_address))
+            return DUCK_ACPI_INVALID_TABLE;
+        if (!reader->read(reader->context, entry_address, entry, width))
+            return DUCK_ACPI_IO_ERROR;
         address = is_xsdt ? read_le64(entry) : (uint64_t)read_le32(entry);
         uint8_t header[DUCK_ACPI_HEADER_BYTES];
         uint32_t length;
@@ -245,6 +258,7 @@ duck_acpi_status duck_acpi_read_mcfg(
         if (status != DUCK_ACPI_OK) return status;
         if (!signature_is(header, "MCFG")) continue;
         if ((size_t)length > table_capacity) return DUCK_ACPI_CAPACITY_EXHAUSTED;
+        if (address > UINT64_MAX - (uint64_t)length) return DUCK_ACPI_INVALID_TABLE;
         if (!reader->read(reader->context, address, table_buffer, (size_t)length))
             return DUCK_ACPI_IO_ERROR;
         if (checksum8((const uint8_t *)table_buffer, (size_t)length) != 0u)
