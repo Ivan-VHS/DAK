@@ -68,7 +68,7 @@ duck_nvme_status duck_nvme_build_prp(
     uint64_t physical_start, uint64_t length,
     const uint64_t *continuation_pages, size_t continuation_count,
     uint64_t *prp_list, size_t prp_list_capacity,
-    duck_nvme_prp *out
+    uint64_t prp_list_device_address, duck_nvme_prp *out
 );
 
 #ifdef __cplusplus
