@@ -215,13 +215,40 @@ const char *vhs_polyglot_v2_status_name(vhs_polyglot_v2_status status)
 
 static int registry_is_ready(const vhs_polyglot_registry_v2 *registry)
 {
-    return registry != NULL &&
-           registry->struct_size >= (uint32_t)sizeof(*registry) &&
-           registry->initialized == VHS_POLYGLOT_V2_REGISTRY_MAGIC &&
-           registry->abi_major == VHS_POLYGLOT_V2_ABI_MAJOR &&
-           registry->records != NULL &&
-           registry->capacity > 0u &&
-           registry->capacity <= VHS_POLYGLOT_V2_MAX_REGISTRY_ENTRIES;
+    uint32_t i;
+    uint32_t active = 0u;
+
+    if (registry == NULL ||
+        registry->struct_size < (uint32_t)sizeof(*registry) ||
+        registry->initialized != VHS_POLYGLOT_V2_REGISTRY_MAGIC ||
+        registry->abi_major != VHS_POLYGLOT_V2_ABI_MAJOR ||
+        registry->records == NULL ||
+        registry->capacity == 0u ||
+        registry->capacity > VHS_POLYGLOT_V2_MAX_REGISTRY_ENTRIES ||
+        registry->count > registry->capacity ||
+        registry->reserved != 0u) {
+        return 0;
+    }
+
+    for (i = 0u; i < registry->capacity; ++i) {
+        const vhs_polyglot_record_v2 *record = &registry->records[i];
+        if (record->struct_size == 0u) continue;
+        if (record->struct_size < (uint32_t)sizeof(*record) ||
+            record->abi_major != VHS_POLYGLOT_V2_ABI_MAJOR ||
+            record->module_id[0] == '\\0' ||
+            record->module_version[0] == '\\0' ||
+            record->language_id[0] == '\\0' ||
+            record->language_version[0] == '\\0' ||
+            memchr(record->module_id, '\\0', sizeof(record->module_id)) == NULL ||
+            memchr(record->module_version, '\\0', sizeof(record->module_version)) == NULL ||
+            memchr(record->language_id, '\\0', sizeof(record->language_id)) == NULL ||
+            memchr(record->language_version, '\\0', sizeof(record->language_version)) == NULL) {
+            return 0;
+        }
+        ++active;
+    }
+
+    return active == registry->count;
 }
 
 static int record_matches(const vhs_polyglot_record_v2 *record,
