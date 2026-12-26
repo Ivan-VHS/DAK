@@ -88,6 +88,15 @@ def validate(document: Any, root: Path = ROOT) -> list[str]:
     if len(ids) != len(set(ids)):
         errors.append("layer IDs must be unique")
 
+    schema_definition = document.get("schema_definition")
+    if not isinstance(schema_definition, str) or not schema_definition:
+        errors.append("schema_definition is missing")
+    elif not (root / schema_definition).is_file():
+        errors.append(f"JSON schema definition does not exist: {schema_definition}")
+
+    if ids and len(ids) != EXPECTED:
+        errors.append(f"expected {EXPECTED} unique layer IDs")
+
     registry = root / "foundation" / "duck_layer_matrix.c"
     if registry.exists():
         source = registry.read_text(encoding="utf-8")
@@ -127,7 +136,7 @@ def self_test(document: dict[str, Any]) -> list[str]:
                     path.write_text("fixture\n", encoding="utf-8")
         registry = root / "foundation" / "duck_layer_matrix.c"
         registry.parent.mkdir(parents=True, exist_ok=True)
-        registry.write_text("\\n".join(
+        registry.write_text("\n".join(
             '{{DUCK_LAYER_FIXTURE, "{}", "{}", "{}", "{}"}}'.format(
                 item["id"],
                 item["name"],
@@ -163,6 +172,12 @@ def self_test(document: dict[str, Any]) -> list[str]:
         language_mismatch["layers"][0]["primary_languages"] = ["C"]
         if not any("language ownership" in error for error in validate(language_mismatch, root)):
             failures.append("language ownership mismatch was accepted")
+
+        missing_schema = json.loads(json.dumps(document))
+        missing_schema["schema_definition"] = "schemas/absent.schema.json"
+        if not any("JSON schema definition does not exist" in error
+                   for error in validate(missing_schema, root)):
+            failures.append("missing JSON schema definition was accepted")
 
         escaping = json.loads(json.dumps(document))
         escaping["layers"][0]["evidence_paths"] = ["../outside.c"]
