@@ -19,10 +19,14 @@ Duck keeps one stable native boundary and allows several implementation language
 | Reaper | System policy, service contracts and orchestration | Typed policy contracts; no implicit kernel authority |
 | Pytyliki | Qualified hardware-facing mechanisms and bounded native operations | Explicit DAK capability and device adapters |
 | x86-64 Assembly | Entry, interrupt, context-switch and CPU primitives | Architecture-specific objects only |
+| Zig | Experimental freestanding backend candidate | Blocked until backend and ABI qualification |
+| Ada/SPARK | Safety contracts and formal-verification candidate | Blocked until toolchain and proof evidence |
 | Python | Build, test, diagnostics and host tooling | Host process only |
 | C# | Existing explicit host interop | Versioned P/Invoke; never kernel code |
 
 The final authority for privileged operations remains Duck's kernel Capability Ledger. A language name, module descriptor or successful compile does not grant a capability.
+
+Zig, Ada and SPARK identifiers are recognized for metadata and policy planning only. They are not compiler-conformance claims: Reaper blocks their adapters until their freestanding/target ABI or formal-proof evidence is independently qualified.
 
 ## ABI v2 contract
 
