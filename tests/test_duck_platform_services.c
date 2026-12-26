@@ -167,6 +167,17 @@ static int test_dma(void)
     CHECK(duck_dma_sync_for_cpu(&domain,address)==DUCK_DMA_OK);
     CHECK(duck_dma_unmap(&domain,address)==DUCK_DMA_OK && fake.unmaps==1u);
     CHECK(duck_dma_unmap(&domain,address)==DUCK_DMA_NOT_FOUND);
+    CHECK(duck_dma_domain_init(&domain,&ops,0x10000000u,0x100000u,1)==DUCK_DMA_OK);
+    CHECK(duck_dma_map(&domain,2u,0x300000u,4096u,DUCK_DMA_FROM_DEVICE,&address)==DUCK_DMA_OK);
+    CHECK(duck_dma_sync_for_device(&domain,address)==DUCK_DMA_INVALID_ARGUMENT);
+    CHECK(duck_dma_sync_for_cpu(&domain,address)==DUCK_DMA_OK);
+    CHECK(duck_dma_unmap(&domain,address)==DUCK_DMA_OK);
+    CHECK(duck_dma_domain_init(&no_iommu,NULL,0x100000u,0x100000u,0)==DUCK_DMA_OK);
+    CHECK(duck_dma_map(&no_iommu,1u,0x100000u,4096u,DUCK_DMA_TO_DEVICE,&address)==DUCK_DMA_OK);
+    CHECK(address==0x100000u);
+    CHECK(duck_dma_map(&no_iommu,1u,0x100000u,4096u,DUCK_DMA_TO_DEVICE,&address)==DUCK_DMA_NO_PROVIDER);
+    CHECK(duck_dma_unmap(&no_iommu,0x100000u)==DUCK_DMA_OK);
+    CHECK(duck_dma_map(&no_iommu,1u,0x200000u,4096u,DUCK_DMA_TO_DEVICE,&address)==DUCK_DMA_NO_PROVIDER);
     CHECK(duck_dma_domain_init(&no_iommu,NULL,0x10000000u,0x100000u,1)==DUCK_DMA_OK);
     CHECK(duck_dma_map(&no_iommu,1u,0x200000u,4096u,DUCK_DMA_TO_DEVICE,&address)==DUCK_DMA_IOMMU_REQUIRED);
     return 1;
