@@ -55,3 +55,12 @@ Duck OS is one operating-system product composed through one canonical system gr
 - Migrate in verified slices: boot/memory, syscall and ABI, services, compositor/session, then applications. Require boot, ABI, memory-safety, IPC and end-to-end session tests before retiring a legacy path.
 
 A monolithization change is complete only when one Duck OS image and session use the same canonical kernel, service and desktop contracts, while kernel/user-space isolation remains intact.
+
+
+## Runtime Capability Completion
+
+Runtime Capability Completion (RCC) is the on-demand path for a Mora action whose user-space implementation is missing or incomplete. It resolves existing capabilities first, checks the versioned contract, dependencies, target generation and actual device support, then prepares a bounded candidate in an isolated user-space workspace. Capability Broker and Capability Ledger remain the authority source; Reaper provides deterministic decisions; Service Yard and the Module Registry own lifecycle, health checks and rollback.
+
+RCC does not turn a button click into permission to run arbitrary code. A candidate must pass schema, ABI, provenance, sandbox, tests, resource limits and rollback checks. Any additional authority requires an explicit grant and user approval. Activation uses a new module generation and an atomic registry switch; a failed health check restores the previous generation.
+
+RCC v1 is user-space only. It cannot generate or hot-load kernel code, drivers, firmware, boot code, syscall handlers or ABI changes. Those changes remain on the reviewed source/build/sign/release path. See [Runtime Capability Completion v1](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) for the state machine, request schema, headphone example and implementation gates. The current patch adds a tested Reaper reference policy; it does not yet provide a live code generator, module loader or hardware-backed headphone controls.
