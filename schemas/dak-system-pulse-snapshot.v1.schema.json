@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DAK System Pulse Snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "health", "flags", "observed_ticks", "services", "layers"],
+  "properties": {
+    "schema": {"const": "dak.system-pulse.snapshot.v1"},
+    "health": {"enum": ["healthy", "degraded", "blocked"]},
+    "flags": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "observed_ticks": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Unsigned 64-bit monotonic tick value encoded as decimal text to avoid IEEE-754 precision loss."
+    },
+    "services": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seen", "online", "transitioning", "stopped", "failed", "quarantined", "stale", "required_unavailable"],
+      "properties": {
+        "seen": {"$ref": "#/$defs/count"},
+        "online": {"$ref": "#/$defs/count"},
+        "transitioning": {"$ref": "#/$defs/count"},
+        "stopped": {"$ref": "#/$defs/count"},
+        "failed": {"$ref": "#/$defs/count"},
+        "quarantined": {"$ref": "#/$defs/count"},
+        "stale": {"$ref": "#/$defs/count"},
+        "required_unavailable": {"$ref": "#/$defs/count"}
+      }
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seen", "integrated", "target_tested", "hardware_qualified", "required_unintegrated"],
+      "properties": {
+        "seen": {"$ref": "#/$defs/count"},
+        "integrated": {"$ref": "#/$defs/count"},
+        "target_tested": {"$ref": "#/$defs/count"},
+        "hardware_qualified": {"$ref": "#/$defs/count"},
+        "required_unintegrated": {"$ref": "#/$defs/count"}
+      }
+    }
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0, "maximum": 64}
+  }
+}
