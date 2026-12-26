@@ -112,14 +112,18 @@ class RepositorySyncTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), catalog)
             self.assertFalse(list(directory.glob(".catalog-*.tmp")))
 
-    def test_concurrent_sync_lock_fails_closed(self) -> None:
+    def test_concurrent_sync_lock_fails_closed_and_releases_after_exit(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             with sync.sync_lock(directory):
                 with self.assertRaises(sync.SyncError):
                     with sync.sync_lock(directory):
                         pass
-            self.assertFalse((directory / "sync.lock").exists())
+            # The persistent lock file is safe: the kernel releases flock on
+            # process exit, and later sync runs can acquire it again.
+            with sync.sync_lock(directory):
+                pass
+            self.assertTrue((directory / "sync.lock").exists())
 
 
 if __name__ == "__main__":
