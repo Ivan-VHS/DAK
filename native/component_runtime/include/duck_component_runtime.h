@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdatomic.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -57,7 +56,7 @@ typedef struct duck_component_slot {
 } duck_component_slot;
 
 typedef struct duck_component_runtime {
-    atomic_flag lock;
+    uint32_t lock_word;
     duck_component_verify_fn verifier;
     void *verifier_context;
     uint32_t component_count;
