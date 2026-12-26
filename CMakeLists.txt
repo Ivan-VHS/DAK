@@ -122,6 +122,13 @@ endif()
 install(TARGETS dak_occult_runtime ARCHIVE DESTINATION lib)
 install(FILES include/dak/occult/runtime.h DESTINATION include/dak/occult)
 install(FILES catalogs/occult-runtime.v1.json DESTINATION share/dak/catalogs)
+install(FILES
+    applications/occult_runtime/occult.rpr
+    applications/occult_runtime/main.rpr
+    applications/occult_runtime/smoke.rpr
+    applications/occult_runtime/manifest.v1.json
+    DESTINATION share/dak/reaper/occult_runtime
+)
 
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
