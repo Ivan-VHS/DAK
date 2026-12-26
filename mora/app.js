@@ -310,14 +310,6 @@ function localCollectionPanel(appId, kicker, title, description, placeholder, la
 
 function extensionPanelMarkup(appId) {
   switch (appId) {
-    case "sestem":
-      return '<p class="window-kicker">SESTEM · ОБЗОР СИСТЕМЫ</p><h2 class="window-heading">Состояние DAK</h2>' +
-        '<div class="extension-status-grid"><div class="extension-status-card"><strong>DAK Desktop</strong><span>Браузерная оболочка · активна</span></div>' +
-        '<div class="extension-status-card"><strong>Контракты ядра</strong><span>Reaper reference runtime · проверяемая политика</span></div>' +
-        '<div class="extension-status-card"><strong>DAKBridge</strong><span>Инспекция и планы запуска · без выполнения</span></div>' +
-        '<div class="extension-status-card"><strong>Native boot</strong><span>Нативный загрузочный образ ещё не готов</span></div></div>' +
-        '<div class="approval-actions"><button class="action-button" data-app="workspace">Открыть Control</button><button class="subtle-button" data-app="security">Открыть Sentinel</button></div>' +
-        '<p class="window-copy">Панель показывает подтверждённую зрелость компонентов. Она не читает аппаратные датчики и не выдаёт статус оболочки за состояние ядра.</p>';
     case "setupup": {
       let complete = false;
       try { complete = Boolean(localStorage.getItem("DAK.mora.setupup.v1")); } catch {}
