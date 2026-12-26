@@ -505,6 +505,7 @@ add_subdirectory(native/language_contract)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
+add_subdirectory(native/platform)
 
 # Versioned Duck layer/language ownership contract and host conformance tests.
 add_subdirectory(native/platform/language_stack)
