@@ -274,6 +274,34 @@ static void test_device_reset_is_opt_in_and_capability_gated(void)
     assert(dak_gpu_fault_guard_begin(&guard, &fault) == DAK_GPU_FAULT_GUARD_IN_PROGRESS);
     assert(run_to_terminal(&guard) == DAK_GPU_FAULT_GUARD_CAPABILITY_DENIED);
     assert(runtime.device_lost && backend.device_reset_calls == 0U);
+
+    runtime.device.feature_bits = DAK_GPU_FEATURE_DEVICE_REMOVED_RECOVERY;
+    runtime.device.capabilities_verified = false;
+    assert(dak_gpu_fault_guard_init(&guard, &runtime, &ops, &policy, &backend) ==
+           DAK_GPU_FAULT_GUARD_OK);
+    assert(dak_gpu_fault_guard_begin(&guard, &fault) == DAK_GPU_FAULT_GUARD_IN_PROGRESS);
+    assert(run_to_terminal(&guard) == DAK_GPU_FAULT_GUARD_CAPABILITY_DENIED);
+    assert(runtime.device_lost && backend.device_reset_calls == 0U);
+}
+
+static void test_missing_context_rebuild_never_resumes_stale_context(void)
+{
+    MockBackend backend = { 0 };
+    DakGpuRuntime runtime;
+    DakGpuFaultGuard guard;
+    DakGpuFaultGuardOpsV1 ops = make_guard_ops();
+    DakGpuFaultGuardPolicyV1 policy = make_policy(false);
+    DakGpuFaultEventV1 fault = make_fault(DAK_GPU_FAULT_QUEUE_TIMEOUT);
+
+    ops.rebuild_context = NULL;
+    assert(make_runtime(&runtime, &backend));
+    assert(dak_gpu_fault_guard_init(&guard, &runtime, &ops, &policy, &backend) ==
+           DAK_GPU_FAULT_GUARD_OK);
+    assert(dak_gpu_fault_guard_begin(&guard, &fault) == DAK_GPU_FAULT_GUARD_IN_PROGRESS);
+    assert(run_to_terminal(&guard) == DAK_GPU_FAULT_GUARD_CAPABILITY_DENIED);
+    assert(backend.queue_reset_calls == 1U);
+    assert(backend.resume_calls == 0U);
+    assert(runtime.device_lost);
 }
 
 static void test_context_rebuild_falls_back_to_device_reset(void)
@@ -348,6 +376,7 @@ int main(void)
     test_queue_recovery_keeps_resources();
     test_queue_retry_is_bounded_and_resets_device();
     test_device_reset_is_opt_in_and_capability_gated();
+    test_missing_context_rebuild_never_resumes_stale_context();
     test_context_rebuild_falls_back_to_device_reset();
     test_legacy_recovery_callback_and_failed_resume();
     test_invalid_event_and_policy_are_rejected();
