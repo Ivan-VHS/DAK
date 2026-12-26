@@ -146,3 +146,7 @@ jobs:
           grep -F 'import "./moontreach-center.mjs";' desktop/preview-entry.js
           grep -F 'data-app="System Intelligence Center"' desktop/index.html
           grep -F 'mount.id = "moontreachMount"' desktop/app.js
+          grep -F 'id="moraSystemPulse"' desktop/index.html
+          grep -F 'mountSystemPulse(pulseMount)' desktop/app.js
+          grep -F 'system-pulse.css' desktop/index.html
+          test -f desktop/system-pulse.css
