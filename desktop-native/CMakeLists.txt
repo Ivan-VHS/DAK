@@ -140,6 +140,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_pages.cpp
     src/blackline_shell_modules.cpp
     src/blackline_shell_services.cpp
+    src/system_readiness.cpp
+    src/system_readiness.hpp
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
@@ -167,6 +169,13 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-system-readiness-tests
+        tests/test_system_readiness.cpp
+        src/system_readiness.cpp
+    )
+    target_include_directories(dak-system-readiness-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    add_test(NAME native-system-readiness-contract COMMAND dak-system-readiness-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
