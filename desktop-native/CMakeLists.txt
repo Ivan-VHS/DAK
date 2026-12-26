@@ -39,6 +39,8 @@ add_library(dak-desktop-core STATIC
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
+    src/host_telemetry.cpp
+    src/host_telemetry.hpp
     src/device_change_policy.c
     ../foundation/desktop_preferences.c
 )
@@ -140,6 +142,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_pages.cpp
     src/blackline_shell_modules.cpp
     src/blackline_shell_services.cpp
+    src/system_observatory.cpp
+    src/system_observatory.hpp
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
@@ -167,6 +171,10 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-host-telemetry-tests tests/test_host_telemetry.cpp)
+    target_link_libraries(dak-host-telemetry-tests PRIVATE dak-desktop-core)
+    add_test(NAME native-host-telemetry-contract COMMAND dak-host-telemetry-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
