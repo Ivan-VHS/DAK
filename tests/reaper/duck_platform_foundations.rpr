@@ -1,6 +1,6 @@
 # Reaper contract tests for Duck's OS and game-platform surface.
-import "kernel/reaper-heritage/duck_platform_registry.rpr" as platform
-import "kernel/reaper-heritage/duck_platform_snapshots.rpr" as snapshots
+import "../../kernel/reaper-heritage/duck_platform_registry.rpr" as platform
+import "../../kernel/reaper-heritage/duck_platform_snapshots.rpr" as snapshots
 
 assert(platform["duck_platform_domain_count"]() == 22, "all platform domains are present")
 assert(platform["duck_platform_catalog_valid"](), "domain registry is valid")
