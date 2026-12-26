@@ -64,12 +64,14 @@ typedef struct dak_usb_device {
 typedef struct dak_usb_host_ops {
     void *context;
     int (*reset_port)(void *context, uint8_t port, uint8_t *speed_id);
-    int (*read_control)(void *context, uint8_t slot_id,
+    int (*control_transfer)(void *context, uint8_t slot_id,
                         const dak_usb_setup_packet *setup,
                         void *data, size_t data_capacity, size_t *actual_length);
     int (*assign_address)(void *context, uint8_t port, uint8_t speed_id,
-                          uint8_t max_packet0, uint8_t *slot_id,
+                          uint8_t initial_max_packet0, uint8_t *slot_id,
                           uint8_t *usb_address);
+    int (*update_endpoint0)(void *context, uint8_t slot_id,
+                            uint8_t max_packet0);
     int (*set_configuration)(void *context, uint8_t slot_id, uint8_t configuration);
     int (*configure_interrupt_in)(void *context, uint8_t slot_id,
                                   uint8_t endpoint_address,
