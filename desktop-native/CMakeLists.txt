@@ -130,8 +130,18 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
+    src/blackline_shell.cpp
+    src/blackline_shell.hpp
+    src/blackline_shell_pages.cpp
+    src/blackline_shell_modules.cpp
+    src/blackline_shell_services.cpp
+    src/blackline_shell_helpers.hpp
+    ../foundation/blackline_desktop_profiles.c
 )
 target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+if(UNIX AND NOT APPLE)
+    target_link_libraries(dak-desktop PRIVATE m)
+endif()
 target_include_directories(dak-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(dak-desktop PRIVATE
     DAK_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -164,6 +174,16 @@ if(BUILD_TESTING)
     add_executable(dak-dabi64-hardware-tests tests/test_dabi64_hardware_ops.c)
     target_link_libraries(dak-dabi64-hardware-tests PRIVATE reaper-dabi64-host-abi)
     add_test(NAME native-dabi64-hardware-contract COMMAND dak-dabi64-hardware-tests)
+
+    add_executable(dak-blackline-profile-tests
+        tests/test_blackline_desktop_profiles.c
+        ../foundation/blackline_desktop_profiles.c
+    )
+    target_include_directories(dak-blackline-profile-tests PRIVATE ../foundation)
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(dak-blackline-profile-tests PRIVATE m)
+    endif()
+    add_test(NAME native-blackline-design-profiles COMMAND dak-blackline-profile-tests)
 
     if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
         if(ONNXRUNTIME_DLL)

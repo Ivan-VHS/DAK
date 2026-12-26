@@ -40,7 +40,7 @@ QWidget *BlacklineShellWindow::buildHomePage()
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
     layout->setSpacing(12);
-    layout->addWidget(makeEyebrow(QStringLiteral("01 // DAK OS · MORA DESKTOP"), page));
+    layout->addWidget(makeEyebrow(QStringLiteral("01 // DUCK · MORA DESKTOP"), page));
     auto *hero = makePanel(QStringLiteral("BLACKLINE COMMAND"), page);
     auto *heroLayout = qobject_cast<QVBoxLayout *>(hero->layout());
     auto *clock = makeHeading(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")), hero);
@@ -212,7 +212,7 @@ QWidget *BlacklineShellWindow::buildFilesPage()
         postNotification(QStringLiteral("Файл выбран для просмотра: %1").arg(info.fileName()));
     });
     connect(workbench, &QPushButton::clicked, this, [this] {
-        NativeApps::open(QStringLiteral("file-manager"), QStringLiteral("files"), QStringLiteral("DAK Files"), this);
+        NativeApps::open(QStringLiteral("file-manager"), QStringLiteral("files"), QStringLiteral("Duck Files"), catalog_.rootPath(), this);
     });
     split->addWidget(details, 2);
     layout->addLayout(split, 1);
@@ -231,7 +231,7 @@ QWidget *BlacklineShellWindow::buildTerminalPage()
     terminalOutput_->setReadOnly(true);
     terminalOutput_->setMaximumBlockCount(1200);
     terminalOutput_->setPlainText(QStringLiteral(
-        "DAK BLACKLINE LOCAL DIAGNOSTICS\n"
+        "DUCK BLACKLINE LOCAL DIAGNOSTICS\n"
         "No shell interpreter is attached. Commands are handled by a fixed read-only allowlist.\n"
         "Type help to list supported commands.\n\n"));
     terminalInput_ = new QLineEdit(page);
@@ -266,7 +266,7 @@ void BlacklineShellWindow::runTerminalCommand()
             "clear                 Clear this terminal view\n"
             "\nArbitrary commands, pipes, shell expansion and privileged actions are not accepted."));
     } else if (command == QStringLiteral("dak --version")) {
-        terminalOutput_->appendPlainText(QStringLiteral("DAK BLACKLINE NATIVE DESKTOP · v1.0 · HOST SHELL"));
+        terminalOutput_->appendPlainText(QStringLiteral("DUCK BLACKLINE NATIVE DESKTOP · v1.0 · HOST SHELL"));
     } else if (command == QStringLiteral("system --status")) {
         terminalOutput_->appendPlainText(systemStatusText());
     } else if (command == QStringLiteral("storage --status")) {
@@ -312,6 +312,20 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     addFact(1, 2, QStringLiteral("GPU / NPU"), QStringLiteral("Unknown · use native hardware panel"));
     layout->addWidget(gridHost, 1);
 
+    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), page);
+    auto *securityLayout = qobject_cast<QVBoxLayout *>(security->layout());
+    auto *securityNote = new QLabel(
+        QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: "
+                       "системное перехватывание файлов и блокировка запуска пока не подключены."),
+        security);
+    securityNote->setWordWrap(true);
+    securityNote->setObjectName(QStringLiteral("mutedText"));
+    auto *openDefender = makeAction(QStringLiteral("OPEN BEELZEBUB SECURITY CENTER"), security, true);
+    connect(openDefender, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("security")); });
+    securityLayout->addWidget(securityNote);
+    securityLayout->addWidget(openDefender);
+    layout->addWidget(security);
+
     auto *actions = new QHBoxLayout;
     const QList<QPair<QString, QString>> panels = {
         {QStringLiteral("GPU / NPU MONITOR"), QStringLiteral("hardware-monitor")},
@@ -323,7 +337,7 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     for (const auto &entry : panels) {
         auto *button = makeAction(entry.first, page);
         connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
-            NativeApps::open(id, id, title, this);
+            NativeApps::open(id, id, title, catalog_.rootPath(), this);
         });
         actions->addWidget(button);
     }
