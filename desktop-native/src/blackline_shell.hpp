@@ -50,6 +50,7 @@ private:
     void refreshNotifications();
     void postNotification(const QString &message);
     void runTerminalCommand();
+    void openCommandPalette();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
     QString systemStatusText() const;
