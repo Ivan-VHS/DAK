@@ -468,7 +468,4 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     }
     rebuildApplicationCards();
 
-    if (status_ != nullptr) {
-        status_->setText(QStringLiteral("PROFILE · %1 · LOCAL SHELL").arg(QString::fromUtf8(profile->name)));
-    }
 }
