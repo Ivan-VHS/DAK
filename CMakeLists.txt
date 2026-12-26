@@ -626,6 +626,17 @@ if(BUILD_TESTING)
             COMMAND ${Python3_EXECUTABLE}
                 ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_duck_three_system_programs.py
         )
+        add_test(
+            NAME dak-rcc-language-matrix-contract
+            COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_rcc_language_matrix.py
+        )
+        add_test(
+            NAME dak-rcc-language-matrix-unit
+            COMMAND ${Python3_EXECUTABLE} -m unittest discover
+                -s ${CMAKE_CURRENT_SOURCE_DIR}/tools/tests
+                -p test_rcc_language_matrix.py
+        )
     endif()
 
     add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
