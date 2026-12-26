@@ -60,7 +60,7 @@ void RccUsageJournal::load()
 {
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("Duck Mora"));
     settings.beginGroup(kSettingsGroup);
-    enabled_ = settings.value(QStringLiteral("enabled"), true).toBool();
+    enabled_ = settings.value(QStringLiteral("enabled"), false).toBool();
 
     const QVariantList rows = settings.value(QStringLiteral("events")).toList();
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
