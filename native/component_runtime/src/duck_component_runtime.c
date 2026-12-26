@@ -1,6 +1,9 @@
 #include "duck_component_runtime.h"
 
 #include <stddef.h>
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
 
 static void lock_runtime(duck_component_runtime *runtime)
 {
@@ -110,12 +113,23 @@ duck_component_status duck_component_register(
         unlock_runtime(runtime);
         return DUCK_COMPONENT_DUPLICATE_ID;
     }
-    if (runtime->component_count >= DUCK_COMPONENT_MAX_COMPONENTS ||
-        runtime->next_generation == UINT64_MAX) {
+    slot = NULL;
+    {
+        uint32_t index;
+        for (index = 0u; index < runtime->component_count; ++index) {
+            if (runtime->components[index].state == DUCK_COMPONENT_EMPTY) {
+                slot = &runtime->components[index];
+                break;
+            }
+        }
+        if (slot == NULL && runtime->component_count < DUCK_COMPONENT_MAX_COMPONENTS) {
+            slot = &runtime->components[runtime->component_count++];
+        }
+    }
+    if (slot == NULL || runtime->next_generation == UINT64_MAX) {
         unlock_runtime(runtime);
         return DUCK_COMPONENT_CAPACITY_EXHAUSTED;
     }
-    slot = &runtime->components[runtime->component_count++];
     copy_manifest(&slot->manifest, manifest);
     slot->generation = runtime->next_generation++;
     slot->state = DUCK_COMPONENT_VERIFIED;
