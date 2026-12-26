@@ -17,6 +17,7 @@ pub const CAP_DEVICE_DISCOVERY: u64 = 1 << 4;
 pub const CAP_DEVICE_CONTROL: u64 = 1 << 5;
 pub const CAP_PROCESS_SPAWN: u64 = 1 << 6;
 pub const CAP_AUDIO: u64 = 1 << 7;
+pub const CAP_SETTINGS_WRITE: u64 = 1 << 8;
 
 pub const EFFECT_READ_STORAGE: u64 = 1 << 0;
 pub const EFFECT_WRITE_STORAGE: u64 = 1 << 1;
