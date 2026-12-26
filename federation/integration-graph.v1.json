@@ -56,6 +56,56 @@
       "purpose": "C++20 procedural audio, offline DSP and versioned sample-pack metadata",
       "auto_build": false,
       "auto_execute": false
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "path": "projects/kaskad",
+      "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
+      "license": "Apache-2.0",
+      "runtime_boundary": "read-only research reference",
+      "purpose": "K3 definitions, claim/proof records and reproducible mathematical evidence; Kaskad remains canonical owner.",
+      "auto_build": false,
+      "auto_execute": false,
+      "materialization": "domain-reference"
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "path": "projects/sam",
+      "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "object_format": "sha256",
+      "license": "Apache-2.0",
+      "runtime_boundary": "developer control plane; panel-only, no credentials or mutation authority in Mora",
+      "purpose": "PR eligibility, merge-queue evidence and explicitly authorized GitHub merge requests.",
+      "auto_build": false,
+      "auto_execute": false,
+      "materialization": "immutable-source-reference"
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "path": "projects/potreby",
+      "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "object_format": "sha256",
+      "license": "Apache-2.0",
+      "runtime_boundary": "unprivileged user-space game; asset provenance required before redistribution",
+      "purpose": "Game source and combat/asset integration through Illidia; existing DAK integration snapshot remains separate from upstream source.",
+      "auto_build": false,
+      "auto_execute": false,
+      "materialization": "integration-snapshot-plus-immutable-source-reference"
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "object_format": "sha256",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Mora panel-only; user-space production orchestration; host adapter required for rendering",
+      "purpose": "Reaper-native work orders and production/QC manifests; real inference/rendering remains external and approval-gated.",
+      "auto_build": false,
+      "auto_execute": false,
+      "materialization": "immutable-source-reference-and-panel-descriptor"
     }
   ],
   "interfaces": [
@@ -163,6 +213,9 @@
     "Do not automatically load native libraries, run imported tools, install drivers or mutate devices.",
     "OPlague and Pytyliki hardware evidence remains read-only; unknown telemetry values remain unknown.",
     "VentuSample is offline-first; real-time audio requires a separately reviewed native audio service.",
-    "A policy adapter or schema is not an active production service; maturity labels require source and test evidence."
+    "A policy adapter or schema is not an active production service; maturity labels require source and test evidence.",
+    "External SHA-256 projects (SAM, Potreby and DIND) are source references and independent audit checkouts, not gitlinks inside the SHA-1 DAK superproject.",
+    "Kaskad remains a domain reference; mathematical source authority stays in upstream Kaskad.",
+    "Kungen is excluded from active workbench and audit integrations."
   ]
 }
