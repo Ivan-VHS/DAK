@@ -6,6 +6,11 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
+#include <QPaintEvent>
+#include <QLinearGradient>
+#include <QPen>
+#include <QRectF>
+#include <QStyle>
 #include <QPainterPath>
 #include <QProgressBar>
 #include <QStorageInfo>
@@ -14,7 +19,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
-#include <cmath>
+#include <cstddef>
 #include <vector>
 
 namespace dak::desktop {
@@ -29,13 +34,15 @@ QString human_bytes(std::uint64_t bytes)
     if (value >= gib) return QStringLiteral("%1 GB").arg(value / gib, 0, 'f', 1);
     if (value >= mib) return QStringLiteral("%1 MB").arg(value / mib, 0, 'f', 1);
     if (value >= kib) return QStringLiteral("%1 KB").arg(value / kib, 0, 'f', 1);
-    return QStringLiteral("%1 B").arg(bytes);
+    return QStringLiteral("%1 B").arg(static_cast<qulonglong>(bytes));
 }
 
 int progress_value(double percent)
 {
     return qBound(0, qRound(percent), 100);
 }
+
+} // namespace
 
 class SparklineWidget final : public QWidget {
 public:
@@ -99,6 +106,8 @@ protected:
 private:
     std::vector<double> samples_;
 };
+
+namespace {
 
 QFrame *make_metric_card(
     const QString &title,
