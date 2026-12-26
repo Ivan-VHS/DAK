@@ -201,8 +201,8 @@ int duckos_x86_paging_activate_space(duckos_page_table_space *space) {
         return 1;
 
     /*
-     * All cloned address spaces share only supervisor-only kernel PML4
-     * subtrees; user PML4 slots and all user mappings are private. Writing
+     * All cloned address spaces share only supervisor-only kernel PML4/PML5
+     * subtrees; user root slots and all user mappings are private. Writing
      * CR3 flushes non-global translations. Shared global kernel mappings are
      * identical in every address space, so they remain valid.
      */
