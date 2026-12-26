@@ -12,6 +12,12 @@
 | **Center — Context Workbench** | Inspect a selected device/provider or prepare a bounded action | Device identity, provider availability, selected endpoint, sample format, request scope, consent and action preview |
 | **Right — Live State, Schema & Execution Log** | Show actual host evidence and authorization result | Source/provider, timestamp, stale/unknown state, capability decision, operator confirmation, native result/error and audit summary |
 
+## Global command palette
+
+The native Blackline shell opens **Mora Command Palette** with `Ctrl+K`. One search covers the shell's navigation sections, application catalogue and validated desktop appearance profiles. Keyboard navigation uses ↑/↓ and Enter; Escape closes the palette.
+
+Application entries are dispatched only through the existing `ApplicationCatalog`, `NativeApps` and `ApplicationLauncher` paths. The palette does not execute typed shell commands, manifest command strings or arbitrary paths. An application without a native action or qualified launcher remains visibly unavailable through the existing launch flow.
+
 ## Capability Index
 
 - **Compute/device telemetry:** query the existing GPU/NPU counters and per-adapter local/shared memory usage where providers report them. Unsupported counters remain unavailable; demo values in the browser preview are not telemetry.
