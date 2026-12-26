@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from dak.moontreach import (
@@ -177,6 +178,69 @@ class MoonTreachTests(unittest.TestCase):
             write_report(path, payload)
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), payload)
             self.assertEqual(list(path.parent.glob("*.tmp")), [])
+
+    @patch("dak.moontreach._collect_unresolved_threads", return_value=0)
+    @patch("dak.moontreach._github_list")
+    @patch("dak.moontreach._github_request_json")
+    def test_live_collector_binds_reviews_and_checks_to_exact_head(
+        self, request_json, list_json, unresolved_threads
+    ) -> None:
+        head = sha("7")
+        request_json.side_effect = [
+            {"commit": {"sha": sha("a")}},
+            {
+                "number": 5,
+                "title": "Mora window improvement",
+                "html_url": "https://github.com/Ivan-VHS/DAK/pull/5",
+                "state": "open",
+                "draft": False,
+                "head": {"sha": head, "repo": {"full_name": "Ivan-VHS/DAK"}},
+                "base": {"ref": "main"},
+                "mergeable": True,
+                "mergeable_state": "clean",
+            },
+        ]
+
+        def list_side_effect(path, **kwargs):
+            if "/pulls?state=open" in path:
+                return [{"number": 5}]
+            if path.endswith("/pulls/5/files"):
+                return [{"filename": "mora/window.py", "status": "modified"}]
+            if path.endswith("/check-runs"):
+                return [
+                    {"name": "DAK CI", "app": {"id": 1}, "completed_at": "2026-12-26T10:00:00Z",
+                     "status": "completed", "conclusion": "failure"},
+                    {"name": "DAK CI", "app": {"id": 1}, "completed_at": "2026-12-26T11:00:00Z",
+                     "status": "completed", "conclusion": "success"},
+                    {"name": "DAK Verify", "app": {"id": 2}, "completed_at": "2026-12-26T11:00:00Z",
+                     "status": "completed", "conclusion": "success"},
+                ]
+            if path.endswith("/statuses"):
+                return [
+                    {"context": "legacy", "updated_at": "2026-12-26T10:00:00Z", "state": "failure"},
+                    {"context": "legacy", "updated_at": "2026-12-26T11:00:00Z", "state": "success"},
+                ]
+            if path.endswith("/reviews"):
+                return [{
+                    "user": {"login": "copilot-pull-request-reviewer[bot]"},
+                    "state": "APPROVED", "commit_id": head,
+                    "submitted_at": "2026-12-26T11:00:00Z",
+                }]
+            raise AssertionError(f"Unexpected GitHub list endpoint: {path}")
+
+        list_json.side_effect = list_side_effect
+        collected = __import__("dak.moontreach", fromlist=["collect_live_snapshot"]).collect_live_snapshot(
+            policy(), token="read-only-test-token"
+        )
+        self.assertEqual(collected["main_sha"], sha("a"))
+        self.assertEqual(len(collected["pull_requests"]), 1)
+        pr = collected["pull_requests"][0]
+        self.assertEqual(pr["head_sha"], head)
+        self.assertEqual(pr["verified_head_sha"], head)
+        self.assertEqual(pr["unresolved_review_threads"], 0)
+        evaluated = evaluate_pull_request(pr, policy())
+        self.assertTrue(evaluated["ready_for_verified_merge_conveyor"])
+        unresolved_threads.assert_called_once()
 
     def test_snapshot_repository_must_match_policy(self) -> None:
         value = snapshot()
