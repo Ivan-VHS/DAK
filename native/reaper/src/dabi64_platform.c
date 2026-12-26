@@ -71,7 +71,7 @@ static DakDabi64Status platform_invoke(
         return DAK_DABI64_EXECUTION_ERROR;
     }
     if (snapshot.metric_count > DAK_PLATFORM_METRIC_CAPACITY ||
-        snapshot.generation > (uint64_t)INT64_MAX) {
+        snapshot.generation > DAK_PLATFORM_MAX_SAFE_INTEGER) {
         (void)dak_platform_abort_read(call->authority, ticket);
         return DAK_DABI64_INVALID_VALUE;
     }
