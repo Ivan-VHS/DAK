@@ -1,0 +1,21 @@
+{
+  "schema": "dak.pytyliki-system-suite-integration.v1",
+  "version": 1,
+  "product": "Duck",
+  "provider": "Ivan-VHS/Pytyliki",
+  "source_catalogue": "duck-system-suite/catalog.v1.json",
+  "dak_catalogue": "catalogs/pytyliki-system-suite.v1.json",
+  "executable": "usr/bin/pytyliki-duck-system",
+  "installed_catalogue": "usr/share/duck/system-suite/catalog.v1.json",
+  "default_policy": "deny",
+  "maturity": {
+    "programs": 563,
+    "native_implemented": 17,
+    "delegated_to_dak_tools": 17,
+    "specified_only": 529
+  },
+  "integration_contract": "DAK caller-side capability broker authorizes every operation before native CLI invocation",
+  "delegated_commands": "DAK-owned dak-tools commands remain executed only by the existing DAK broker",
+  "source_revision": "7b799b10d5e5728aafd741cd6905df0ea06cfc82",
+  "source_ref": "Ivan-VHS/Pytyliki@7b799b10d5e5728aafd741cd6905df0ea06cfc82"
+}

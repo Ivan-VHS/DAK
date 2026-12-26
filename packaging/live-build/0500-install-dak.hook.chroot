@@ -18,6 +18,30 @@ cmake --build "$BUILD" --parallel 2
 cmake --install "$BUILD"
 
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
+
+PYTYLIKI_SOURCE=/usr/share/duckos/Pytyliki
+if [ -d "$PYTYLIKI_SOURCE" ]; then
+    if [ ! -f "$PYTYLIKI_SOURCE/CMakeLists.txt" ] ||
+       [ ! -f "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" ]; then
+        echo "Staged Pytyliki source is incomplete" >&2
+        exit 1
+    fi
+    PYTYLIKI_BUILD=/tmp/pytyliki-duck-system-build
+    cmake -S "$PYTYLIKI_SOURCE" -B "$PYTYLIKI_BUILD" \
+        -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build "$PYTYLIKI_BUILD" --target \
+        pytyliki-duck-system pytyliki-duck-system-catalog-tests --parallel
+    ctest --test-dir "$PYTYLIKI_BUILD" -R duck-system-suite --output-on-failure
+    cmake --install "$PYTYLIKI_BUILD"
+    install -D -m 0644 "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" \
+        /usr/share/duck/system-suite/catalog.v1.json
+    install -D -m 0644 "$PYTYLIKI_SOURCE/duck-system-suite/README.md" \
+        /usr/share/duck/system-suite/README.md
+    /usr/bin/pytyliki-duck-system version
+else
+    echo "Pytyliki source not staged; Duck System Suite installation skipped."
+fi
+
 install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
 cp -a "$SOURCE/docs/." /usr/share/dak/docs/

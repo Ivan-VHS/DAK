@@ -21,6 +21,7 @@ on:
       - ".github/workflows/release-iso.yml"
   push:
     branches: [main]
+    tags: ["v*"]
     paths:
       - "boot/**"
       - "kernel/**"
@@ -169,8 +170,8 @@ jobs:
           path: |
             build/DAK-Release-x86_64.iso
             build/DAK-Release-x86_64.iso.sha256
-            build/release/payload/DAK/SHA256SUMS
-            build/release/payload/DAK/release/BUILD-INFO.txt
+            build/release/payload/dak/SHA256SUMS
+            build/release/payload/dak/release/BUILD-INFO.txt
             build/release/qemu/*.log
             build/release/qemu/build-manifest.json
             build/release/qemu/SHA256SUMS.txt
