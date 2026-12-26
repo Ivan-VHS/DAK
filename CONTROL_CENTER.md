@@ -91,3 +91,25 @@ python -m http.server 8080 --directory control-center
 ## Definition of done
 
 Наличие пути в каталоге не означает полной реализации. Готовность подтверждается согласованными кодом, тестами, документацией, совместимостью и CI evidence. Host-приложения, прототипы и документационные контракты маркируются отдельно.
+
+## System Constellation — единая карта композиции
+
+На странице **ЦЕНТР УПРАВЛЕНИЯ** нативной Mora-оболочки теперь отображается **DAK System Constellation** — граф системных слоёв и связанный каталог рабочих репозиториев.
+
+- Каноническая карта: `federation/system-constellation.v1.json`.
+- Нативная поверхность: `desktop-native/src/system_constellation_panel.cpp`, подключена к `BlacklineShellWindow::buildControlPage()`.
+- Системная цепочка: Boot / Platform → Kernel → DABI64 → User Services → Mora / Desktop → Apps / Manifests.
+- Между слоями показаны контракты перехода: validated handoff, syscall boundary, versioned contracts, service lifecycle / IPC и manifest-driven surfaces.
+- Внешний портфель берётся из `federation/repositories.v4.json`: восемь закреплённых upstream-репозиториев показываются отдельно от ядра и нативной цепочки.
+
+Статусы — репозиторные оценки зрелости, а не телеметрия и не автоматическое доказательство готовности. Текущий Mora Native Desktop обозначен как host-side приложение. Включённый в портфель проект не становится частью ядра, автоматически собираемым пакетом или запущенным системным сервисом.
+
+Кнопка **OPEN LOCAL SOURCE** открывает только существующий путь внутри канонического корня DAK после проверки containment. Кнопка **OPEN REPOSITORY** открывает закреплённый HTTPS-репозиторий GitHub. Код соседних проектов не загружается, не собирается и не исполняется из этого экрана.
+
+Проверка карты, последовательности рёбер, путей, восьми upstream-записей, форматов commit ID и запрета автоматической сборки/запуска выполняется командой:
+
+```sh
+python control-center/validate.py
+```
+
+Нативная поверхность входит в стандартную сборку `desktop-native` и не требует WebView или локального HTTP-сервера.
