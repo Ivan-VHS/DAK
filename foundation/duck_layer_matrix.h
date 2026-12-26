@@ -62,7 +62,7 @@ const char *duck_layer_maturity_name(duck_layer_maturity maturity);
 int duck_layer_assess(duck_layer_id id, uint32_t evidence,
                       duck_layer_assessment *assessment);
 
-/* Requires exactly one correctly ordered release-verified record per layer. */
+/* Recomputes evidence; rejects forged fields and requires all 19 release-verified layers. */
 int duck_layer_matrix_release_ready(const duck_layer_assessment *assessments,
                                     size_t assessment_count);
 
