@@ -270,7 +270,7 @@ export craft records() {
         [257, "mythic_creatures", "архангел"],
         [258, "mythic_creatures", "серафим"],
         [259, "mythic_creatures", "херувим"],
-        [260, "mythic_creatures", "испoлин"],
+        [260, "mythic_creatures", "исполин"],
         [261, "mythic_creatures", "титан"],
         [262, "mythic_creatures", "колосс"],
         [263, "mythic_creatures", "страж"],
@@ -522,7 +522,14 @@ export craft records() {
         [509, "grief_transformation", "пульс"],
         [510, "grief_transformation", "ритм"],
         [511, "grief_transformation", "дыхание"],
-        [512, "grief_transformation", "жизнь"]]
+        [513, "infernal_lore", "изгнание из рая"],
+        [514, "infernal_lore", "падение"],
+        [515, "dark_atmosphere", "закат"],
+        [516, "cosmology_fate", "судья"],
+        [517, "cosmology_fate", "свидетель"],
+        [518, "cosmology_fate", "обвинитель"],
+        [519, "cosmology_fate", "адвокат"],
+        [520, "grief_transformation", "скитание"]]
 }
 
 craft valid_category(category) {
