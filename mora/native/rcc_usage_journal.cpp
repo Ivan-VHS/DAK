@@ -64,9 +64,11 @@ void RccUsageJournal::load()
 
     const QVariantList rows = settings.value(QStringLiteral("events")).toList();
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
-    events_.reserve(static_cast<qsizetype>(std::min<qsizetype>(rows.size(), kMaximumEvents)));
-    for (const QVariant &row : rows) {
-        const QVariantMap item = row.toMap();
+    const qsizetype firstRow = std::max<qsizetype>(
+        0, rows.size() - static_cast<qsizetype>(kMaximumEvents));
+    events_.reserve(rows.size() - firstRow);
+    for (qsizetype index = firstRow; index < rows.size(); ++index) {
+        const QVariantMap item = rows.at(index).toMap();
         Event event;
         event.timestampMs = item.value(QStringLiteral("time")).toLongLong();
         event.surfaceId = item.value(QStringLiteral("surface")).toString();
