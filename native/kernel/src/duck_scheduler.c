@@ -2,10 +2,19 @@
 
 #include <limits.h>
 
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
+
+
 static void lock_scheduler(duck_scheduler *scheduler)
 {
     while (atomic_flag_test_and_set_explicit(&scheduler->lock, memory_order_acquire)) {
+#if defined(_MSC_VER)
+        _mm_pause();
+#else
         __asm__ volatile ("pause");
+#endif
     }
 }
 
@@ -57,7 +66,8 @@ static uint64_t reschedule_locked(duck_scheduler *scheduler, uint32_t cpu_id)
         return 0u;
     }
     next->state = DUCK_SCHED_RUNNING;
-    next->quantum_left = (uint32_t)scheduler->quantum_ticks;
+    if (next->quantum_left == 0u)
+        next->quantum_left = (uint32_t)scheduler->quantum_ticks;
     scheduler->current_task[cpu_id] = next->id;
     return next->id;
 }
@@ -72,6 +82,32 @@ void duck_sched_init(duck_scheduler *scheduler, uint32_t cpu_count, uint32_t qua
     atomic_flag_clear(&scheduler->lock);
     scheduler->cpu_count = cpu_count > DUCK_SCHED_MAX_CPUS ? DUCK_SCHED_MAX_CPUS : cpu_count;
     scheduler->quantum_ticks = quantum_ticks == 0u ? DUCK_SCHED_DEFAULT_QUANTUM : quantum_ticks;
+}
+
+uint64_t duck_sched_context_init(
+    void *stack_memory, size_t stack_bytes,
+    duck_sched_entry_fn entry, duck_sched_entry_fn exit_trampoline
+)
+{
+    uintptr_t top;
+    uintptr_t frame_address;
+    uint64_t *frame;
+    if (stack_memory == NULL || entry == NULL || exit_trampoline == NULL ||
+        stack_bytes < 8u * sizeof(uint64_t)) return 0u;
+    if ((uintptr_t)stack_memory > UINTPTR_MAX - stack_bytes) return 0u;
+    top = ((uintptr_t)stack_memory + stack_bytes) & ~(uintptr_t)15u;
+    if (top < (uintptr_t)stack_memory + 8u * sizeof(uint64_t)) return 0u;
+    frame_address = top - 8u * sizeof(uint64_t);
+    frame = (uint64_t *)frame_address;
+    frame[0] = 0u;
+    frame[1] = 0u;
+    frame[2] = 0u;
+    frame[3] = 0u;
+    frame[4] = 0u;
+    frame[5] = 0u;
+    frame[6] = (uint64_t)(uintptr_t)entry;
+    frame[7] = (uint64_t)(uintptr_t)exit_trampoline;
+    return (uint64_t)frame_address;
 }
 
 duck_sched_status duck_sched_add(
@@ -99,6 +135,15 @@ duck_sched_status duck_sched_add(
     task->context_stack = context_stack;
     task->quantum_left = (uint32_t)scheduler->quantum_ticks;
     task->state = DUCK_SCHED_READY;
+    {
+        uint32_t cpu;
+        for (cpu = 0u; cpu < scheduler->cpu_count; ++cpu) {
+            duck_sched_task *running = find_current(scheduler, cpu);
+            if (running != NULL && (affinity_mask & (UINT64_C(1) << cpu)) != 0u &&
+                priority > running->priority)
+                scheduler->reschedule_pending_mask |= UINT64_C(1) << cpu;
+        }
+    }
     unlock_scheduler(scheduler);
     return DUCK_SCHED_OK;
 }
@@ -119,6 +164,15 @@ duck_sched_status duck_sched_wake(duck_scheduler *scheduler, uint64_t id)
     }
     task->state = DUCK_SCHED_READY;
     task->quantum_left = (uint32_t)scheduler->quantum_ticks;
+    {
+        uint32_t cpu;
+        for (cpu = 0u; cpu < scheduler->cpu_count; ++cpu) {
+            duck_sched_task *running = find_current(scheduler, cpu);
+            if (running != NULL && (task->affinity_mask & (UINT64_C(1) << cpu)) != 0u &&
+                task->priority > running->priority)
+                scheduler->reschedule_pending_mask |= UINT64_C(1) << cpu;
+        }
+    }
     unlock_scheduler(scheduler);
     return DUCK_SCHED_OK;
 }
@@ -170,7 +224,8 @@ duck_sched_status duck_sched_tick(
     lock_scheduler(scheduler);
     old_id = scheduler->current_task[cpu_id];
     current = find_current(scheduler, cpu_id);
-    scheduler->tick_count += elapsed_ticks;
+    scheduler->tick_count = UINT64_MAX - scheduler->tick_count < elapsed_ticks
+        ? UINT64_MAX : scheduler->tick_count + elapsed_ticks;
     if (current != NULL) {
         current->runtime_ticks = UINT64_MAX - current->runtime_ticks < elapsed_ticks
             ? UINT64_MAX : current->runtime_ticks + elapsed_ticks;
@@ -180,8 +235,13 @@ duck_sched_status duck_sched_tick(
             scheduler->current_task[cpu_id] = 0u;
         } else {
             current->quantum_left -= elapsed_ticks;
+            if ((scheduler->reschedule_pending_mask & (UINT64_C(1) << cpu_id)) != 0u) {
+                current->state = DUCK_SCHED_READY;
+                scheduler->current_task[cpu_id] = 0u;
+            }
         }
     }
+    scheduler->reschedule_pending_mask &= ~(UINT64_C(1) << cpu_id);
     if (scheduler->current_task[cpu_id] == 0u)
         (void)reschedule_locked(scheduler, cpu_id);
     *previous_task = old_id;
