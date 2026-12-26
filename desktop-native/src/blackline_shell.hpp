@@ -86,6 +86,7 @@ private:
     QLabel *applicationState_ = nullptr;
     QLabel *applicationInventory_ = nullptr;
     QLabel *continuumState_ = nullptr;
+    QLabel *continuumValue_ = nullptr;
     QLabel *storageState_ = nullptr;
     QLabel *storageValue_ = nullptr;
     QLabel *networkState_ = nullptr;
