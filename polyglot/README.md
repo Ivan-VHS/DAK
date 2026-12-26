@@ -1,16 +1,73 @@
-# VHS Polyglot ABI v1
+# VHS Polyglot ABI — v1 compatibility + v2 admission
 
-A shared, language-neutral module boundary for **C11, C++17/20 and C# (.NET 8+)**. Modules keep their natural implementation language; hosts interact through a versioned C ABI and explicit ownership/capability contracts.
+Duck keeps one stable native boundary and allows several implementation languages without allowing language identity to become privilege.
 
-This kit is additive: it does not rewrite existing code or replace repository-specific language ownership. Toolchains are required only for this optional contract target.
+## ABI layers
 
-- C11 provides the stable ABI and reference implementation.
-- C++ uses a thin wrapper behind `extern "C"`; no C++ class, STL type or exception crosses the ABI.
-- C# consumes the same native library through P/Invoke with blittable structs and Cdecl. NativeAOT exports require separate platform-specific verification.
-- ABI structures use fixed-width fields, version and size checks; UTF-8 strings are borrowed for a call.
-- Allocators own their deallocators. No managed references, GC handles or language exceptions cross the boundary.
-- Unknown modules/capabilities are denied. This smoke kit is not a plugin loader or sandbox.
+- **ABI v1** remains available for existing C11, C++17 and C# (.NET 8+) host integrations. Its structures and entry points are unchanged.
+- **ABI v2** adds bounded module metadata, strict language identifiers, version negotiation, capability/effect admission, memory and execution budgets, and a caller-owned fixed-capacity registry.
+- **DABI64 is separate.** It is the Duck process/syscall ABI. Polyglot metadata admission does not create a process, enter kernel mode, load a driver or issue a syscall.
+- Neither v1 nor v2 is a dynamic loader, sandbox or module execution engine. Passing admission is only one prerequisite for a separately designed, capability-brokered user-space lifecycle.
 
-Build: `cmake -S polyglot -B build/polyglot`, `cmake --build build/polyglot --config Release`, `ctest --test-dir build/polyglot -C Release --output-on-failure`. For C#: set `VHS_POLYGLOT_NATIVE_DIR` to `build/polyglot/managed-native`, then run `dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release`.
+## Language ownership
 
-Real modules must document lifecycle, threading, cancellation, resource limits, errors, capability requirements and ownership. A successful compile is not proof of adapter conformance.
+| Language | Duck responsibility | Boundary |
+|---|---|---|
+| C11 | Stable ABI implementation and low-level compatibility anchor | Fixed-width C ABI |
+| C++17 | Mora host UI and host-side applications | Thin extern-C adapter |
+| Rust | Optional memory-safe user-space or driver adapter | no_std facade over the C ABI; target qualification required |
+| Reaper | System policy, service contracts and orchestration | Typed policy contracts; no implicit kernel authority |
+| Pytyliki | Qualified hardware-facing mechanisms and bounded native operations | Explicit DAK capability and device adapters |
+| x86-64 Assembly | Entry, interrupt, context-switch and CPU primitives | Architecture-specific objects only |
+| Python | Build, test, diagnostics and host tooling | Host process only |
+| C# | Existing explicit host interop | Versioned P/Invoke; never kernel code |
+
+The final authority for privileged operations remains Duck's kernel Capability Ledger. A language name, module descriptor or successful compile does not grant a capability.
+
+## ABI v2 contract
+
+The v2 descriptor includes:
+- major/minor ABI version and struct_size;
+- bounded module ID, module version, language ID and language version;
+- required capability bits and declared effect bits;
+- explicit memory and execution budgets;
+- flags and reserved fields that must be known and zero respectively.
+
+The host policy independently supplies the granted capabilities, allowed effects and maximum budgets. Admission succeeds only when every requested bit is known and granted and both resource budgets fit the host policy. Unknown language IDs fail closed.
+
+The static registry:
+- uses caller-provided storage, a hard limit of 64 entries and no malloc;
+- copies validated strings into bounded records;
+- rejects duplicate IDs and full capacity;
+- supports find, unregister, count and clear;
+- retains no caller-owned descriptor or string pointers.
+
+Registry operations must be serialized by the host. The registry is metadata only; a production loader still needs a separate, audited lifecycle, signature/trust policy, isolation, cancellation, health checks and rollback.
+
+## Rust facade
+
+polyglot/rust provides a dependency-free no_std wrapper for synchronous metadata validation. It borrows UTF-8 strings only for the duration of the call and delegates admission to the canonical C implementation. It does not load or execute Rust modules.
+
+## Build and test
+
+C11 and C++17 ABI tests plus the v2 admission/registry suite:
+
+~~~sh
+cmake -S polyglot -B build/polyglot -DCMAKE_BUILD_TYPE=Release
+cmake --build build/polyglot --config Release --parallel
+ctest --test-dir build/polyglot -C Release --output-on-failure
+~~~
+
+Check the Rust facade:
+
+~~~sh
+cargo check --manifest-path polyglot/rust/Cargo.toml --all-targets
+~~~
+
+For the existing .NET 8 ABI v1 smoke test, set VHS_POLYGLOT_NATIVE_DIR to build/polyglot/managed-native, then run:
+
+~~~sh
+dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release
+~~~
+
+CI runs the C/C++ ABI tests, Rust compile check and C# v1 smoke test on Windows, Linux and macOS. CI evidence qualifies only the tested toolchain and platform. It does not establish a native Duck kernel or driver runtime.
