@@ -53,6 +53,11 @@ void BlacklineShellWindow::refreshSystemFacts()
         applicationInventory_->setText(QStringLiteral("%1 total · %2 native · %3 process · %4 catalogue-only")
             .arg(totalApps).arg(nativeApps).arg(processApps).arg(catalogueOnlyApps));
     }
+    if (continuumValue_ != nullptr) {
+        continuumValue_->setText(continuumStore_ != nullptr
+            ? QStringLiteral("HOST STORE ATTACHED · KERNEL PROVIDER NOT ATTACHED")
+            : QStringLiteral("HOST STORE UNAVAILABLE"));
+    }
 
     if (storageValue_ != nullptr && storageProgress_ != nullptr) {
         if (usedPercent.has_value()) {
