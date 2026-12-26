@@ -38,5 +38,6 @@ jobs:
           python3 native/installer/duck_installer.py plan --image /tmp/duck-test.img --size-mib 4096
       - name: Check shell entry scripts
         run: |
-          bash -n native/installer/README.md 2>/dev/null || true
           sh -n native/initramfs/root/init
+          sh -n native/initramfs/root/sbin/init
+          sh -n native/initramfs/root/etc/duck/services.d/recovery-console.sh
