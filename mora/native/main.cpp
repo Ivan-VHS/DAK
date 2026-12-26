@@ -836,14 +836,12 @@ private:
         } else {
             description = nativeText("app.workbench.ventusample", "Offline sample generation and DSP. This surface does not provide real-time audio or hardware access.");
         }
-        Q_UNUSED(descriptionKey);
-
         auto* summary = panel();
         auto* summaryLayout = new QVBoxLayout(summary);
         summaryLayout->setContentsMargins(18, 16, 18, 16);
         summaryLayout->setSpacing(9);
         summaryLayout->addWidget(localizedLabel("app.workbench.kicker", "ECOSYSTEM WORKBENCH", "eyebrow"));
-        summaryLayout->addWidget(label(description));
+        summaryLayout->addWidget(localizedLabel(descriptionKey, description));
         summaryLayout->addWidget(localizedLabel("app.workbench.boundary",
             "Launches a separate host OS application from the trusted Duck directory. It is not a kernel process and grants no extra privileges.",
             "muted"));
@@ -863,11 +861,14 @@ private:
         layout->addLayout(controls);
 
         const QString id = app_.id;
-        auto refreshStatus = [id, status, launch]() {
+        auto refreshStatus = [this, id, status, launch]() {
             const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
-            status->setText(plan.ready
-                ? nativeText("app.workbench.ready", "Ready to launch as a separate host process.")
-                : nativeText("app.workbench.notReady", "This workbench is not ready in the current installation. Check its project files and required runtime."));
+            if (plan.ready) {
+                setDynamicStatus(status, "app.workbench.ready", "Ready to launch as a separate host process.");
+            } else {
+                setDynamicStatus(status, "app.workbench.notReady",
+                    "This workbench is not ready in the current installation. Check its project files and required runtime.");
+            }
             status->setToolTip(plan.explanation);
             launch->setEnabled(plan.ready);
             launch->setToolTip(plan.ready ? plan.program : plan.explanation);
@@ -877,7 +878,8 @@ private:
         QObject::connect(launch, &QPushButton::clicked, this, [this, id, status, refreshStatus]() {
             const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
             if (!plan.ready) {
-                status->setText(nativeText("app.workbench.notReady", "This workbench is not ready in the current installation. Check its project files and required runtime."));
+                setDynamicStatus(status, "app.workbench.notReady",
+                    "This workbench is not ready in the current installation. Check its project files and required runtime.");
                 status->setToolTip(plan.explanation);
                 refreshStatus();
                 return;
@@ -893,10 +895,18 @@ private:
             qint64 processId = 0;
             QString error;
             if (EcosystemWorkbenchLauncher::start(plan, &processId, &error)) {
-                status->setText(processId > 0
-                    ? nativeText("app.workbench.started", "Application started in the host OS. PID: %1.").arg(processId)
-                    : nativeText("app.workbench.dispatched", "Application launch was requested from the host OS."));
+                if (processId > 0) {
+                    setDynamicStatus(status, "app.workbench.started",
+                        "Application started in the host OS. PID: %1.");
+                    status->setText(nativeText("app.workbench.started",
+                        "Application started in the host OS. PID: %1.").arg(processId));
+                } else {
+                    setDynamicStatus(status, "app.workbench.dispatched",
+                        "Application launch was requested from the host OS.");
+                }
             } else {
+                dynamicStatusId_.clear();
+                dynamicStatusFallback_ = error;
                 status->setText(error);
                 refreshStatus();
             }
