@@ -304,6 +304,17 @@ static void test_native_providers_and_dabi64_dispatch(void) {
     assert(test_host.allocations == test_host.releases);
 }
 
+static void test_snapshot_integer_precision_boundary(void) {
+    DakPlatformSnapshotV1 snapshot = {0};
+    snapshot.abi_version = DAK_PLATFORM_ABI_VERSION;
+    snapshot.struct_size = (uint32_t)sizeof(snapshot);
+    snapshot.domain = DAK_PLATFORM_DOMAIN_BOOT;
+    snapshot.metric_count = 1u;
+    snapshot.generation = 1u;
+    snapshot.metrics[0] = DAK_PLATFORM_MAX_SAFE_INTEGER + 1u;
+    assert(dak_platform_snapshot_validate(&snapshot) == DAK_PLATFORM_OVERFLOW);
+}
+
 static void test_argument_validation(void) {
     TestDabiHost context = {0};
     const DakDabi64HostV1 host = {
@@ -333,6 +344,7 @@ static void test_argument_validation(void) {
 
 int main(void) {
     test_native_providers_and_dabi64_dispatch();
+    test_snapshot_integer_precision_boundary();
     test_argument_validation();
     puts("Duck platform native providers and DABI64 dispatch tests passed");
     return 0;
