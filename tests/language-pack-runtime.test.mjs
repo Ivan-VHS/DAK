@@ -62,3 +62,13 @@ test("complete only means complete coverage of both bundled catalog surfaces", (
   assert.equal(validateLanguagePack(pack, sourceCatalogs).coverage, "complete");
   assert.throws(() => validateLanguagePack(sample({ coverage: "complete" }), sourceCatalogs), /every common and Mora source message/);
 });
+
+test("rejects unknown pack properties and message surfaces", () => {
+  assert.throws(() => validateLanguagePack(sample({ unexpected: true }), sourceCatalogs), /Unknown language pack property/);
+  assert.throws(() => validateLanguagePack(sample({
+    messages: { common: { "common.action.cancel": "Annuler" } }
+  }), sourceCatalogs), /must contain only the common and mora message surfaces/);
+  assert.throws(() => validateLanguagePack(sample({
+    messages: { common: {}, mora: {}, native: { "workspace.title": "..." } }
+  }), sourceCatalogs), /must contain only the common and mora message surfaces/);
+});
