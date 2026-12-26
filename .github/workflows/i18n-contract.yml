@@ -48,6 +48,12 @@ jobs:
           node --check mora/service-worker.js
           node --check i18n/locale-runtime.v1.js
           node --check i18n/language-pack-runtime.v1.js
+      - name: Compile and run native C11 locale contract
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Iinclude src/i18n_locale.c tests/test_i18n_locale.c \
+            -o /tmp/dak_i18n_locale_tests
+          /tmp/dak_i18n_locale_tests
       - name: Validate locale contract and catalogs
         run: node tools/check_i18n.mjs
       - name: Test 350-language registry and fallback
