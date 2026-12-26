@@ -97,5 +97,18 @@
     "noCloudTranslation": true,
     "directionFromLocaleMetadata": true
   },
-  "runtimeAdapter": "Mora uses browser Intl APIs and the local catalog pack. The native Reaper system service owns locale selection for future native surfaces; boot/kernel diagnostics remain stable, locale-neutral identifiers."
+  "runtimeAdapter": "Mora uses browser Intl APIs and the local catalog pack. The native Reaper system service owns locale selection for future native surfaces; boot/kernel diagnostics remain stable, locale-neutral identifiers.",
+  "languageRegistry": {
+    "file": "languages.v1.json",
+    "count": 350,
+    "standard": "BCP-47",
+    "translationLocales": [
+      "en",
+      "ru",
+      "uk",
+      "zh-Hans",
+      "ar"
+    ],
+    "policy": "Registration enables locale selection and fallback; it does not imply a reviewed or complete translation."
+  }
 }
