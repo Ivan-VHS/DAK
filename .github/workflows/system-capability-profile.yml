@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate requested Duck system and GUI stack
+        run: python tools/validate_duck_stack.py
+      - name: Run target-stack validator negative-case tests
+        run: python tools/validate_duck_stack.py --self-test
       - name: Validate source coverage, status rules and evidence paths
         run: python tools/validate_system_capability_profile.py
       - name: Run validator negative-case tests
