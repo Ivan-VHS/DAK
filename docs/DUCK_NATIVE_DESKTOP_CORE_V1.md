@@ -23,12 +23,14 @@ This change adds a single low-level C11 library used by Mora-facing native code 
 | Accessibility | Semantic node tree, role/label/state and recursive removal |
 | Settings | Typed bounded key/value settings store; persistence is delegated |
 | App SDK event bus | Per-process event receive filtering and bounded queue |
+| Application launcher | Signed-manifest verifier callback, ABI check, safe entry-path validation, explicit user approval, exact capability set and kernel spawn callback |
 | File manager boundary | Canonical absolute-path normalization and traversal rejection |
 
 ## Contract and limits
 
 - This is native source code with a host CTest target; it is not yet the kernel-launched Mora session.
 - The compositor consumes caller-owned pixel surfaces. The caller supplies them in **bottom-to-top order** and owns their lifetime.
+- The application launcher is a user-space admission broker. Signature verification, capability authorization and process creation are injected by trusted providers; a successful manifest registration never executes code by itself. The `registrar_process == 1` convention is a reference boundary and must be bound to the actual system package service by the kernel.
 - The triangle rasterizer is a bounded software reference path, not a complete 3D engine, shader compiler, GPU backend or hardware driver.
 - The font routine consumes an already rasterized coverage bitmap. It is not a TTF/OTF parser or shaping engine.
 - Display mode changes are delegated to a platform callback. This library does not enumerate EDID, program a GPU or modeset physical hardware itself.
