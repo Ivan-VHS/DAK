@@ -168,12 +168,12 @@ static void initialize_desktop_state(void)
     }
 
     if (!duck_desktop_bootstrap_init(width, height)) {
-        serial_write("[desktop-core] state initialization failed\\n");
+        serial_write("[desktop-core] state initialization failed\n");
         return;
     }
 
-    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\\n");
-    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
+    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\n");
+    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\n");
 }
 static uint64_t report_memory_map(void)
 {
