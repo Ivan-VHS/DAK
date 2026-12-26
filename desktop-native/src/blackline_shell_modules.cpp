@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
+#include "system_constellation_panel.hpp"
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
@@ -223,15 +224,22 @@ QWidget *BlacklineShellWindow::buildControlPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(makeEyebrow(QStringLiteral("10 // LOCAL CONTROL SURFACE"), page));
-    layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / QUICK CONTROL"), page));
-    auto *gridHost = new QWidget(page);
+
+    auto *content = new QWidget(page);
+    auto *contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
+    contentLayout->setSpacing(14);
+    contentLayout->addWidget(makeEyebrow(QStringLiteral("10 // SYSTEM CONTROL & COMPOSITION"), content));
+    contentLayout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / SYSTEM CONSTELLATION"), content));
+
+    auto *gridHost = new QWidget(content);
     auto *grid = new QGridLayout(gridHost);
+    grid->setContentsMargins(0, 0, 0, 0);
     grid->setSpacing(14);
 
     auto *fullscreen = makePanel(QStringLiteral("DISPLAY MODE"), gridHost);
     auto *fullscreenLayout = qobject_cast<QVBoxLayout *>(fullscreen->layout());
-    fullscreenLayout->addWidget(new QLabel(QStringLiteral("Переключение режима окна Duck Native Desktop."), fullscreen));
+    fullscreenLayout->addWidget(new QLabel(QStringLiteral("Переключение режима окна Mora Native Desktop."), fullscreen));
     auto *fullscreenButton = makeAction(QStringLiteral("FULLSCREEN / WINDOWED"), fullscreen, true);
     connect(fullscreenButton, &QPushButton::clicked, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
@@ -241,7 +249,7 @@ QWidget *BlacklineShellWindow::buildControlPage()
 
     auto *theme = makePanel(QStringLiteral("DESIGN PROFILE"), gridHost);
     auto *themeLayout = qobject_cast<QVBoxLayout *>(theme->layout());
-    themeLayout->addWidget(new QLabel(QStringLiteral("Десять проверенных профилей с отдельной схемой компоновки и акцентной палитрой."), theme));
+    themeLayout->addWidget(new QLabel(QStringLiteral("Десять профилей оформления с отдельной схемой компоновки и акцентной палитрой."), theme));
     auto *nextTheme = makeAction(QStringLiteral("NEXT BLACKLINE PROFILE"), theme, true);
     connect(nextTheme, &QPushButton::clicked, this, [this] {
         if (profileSelector_ == nullptr || profileSelector_->count() == 0) return;
@@ -277,6 +285,8 @@ QWidget *BlacklineShellWindow::buildControlPage()
     nativeLayout->addWidget(new QLabel(QStringLiteral("Radio, brightness, sleep and driver state remain read-only until a trusted provider is connected."), native));
     grid->addWidget(native, 1, 0, 1, 3);
 
-    layout->addWidget(gridHost, 1);
+    contentLayout->addWidget(gridHost);
+    contentLayout->addWidget(new SystemConstellationPanel(catalog_.rootPath(), content));
+    layout->addWidget(wrapInScroll(content, page), 1);
     return page;
 }
