@@ -168,7 +168,7 @@ The Reaper policy modules are policy-only. The `verified` trust state must come 
 
 ## Runtime capability completion
 
-Duck uses Runtime Capability Completion (RCC) when a user activates an action whose user-space implementation is partial or absent. The UI submits a typed, generation-pinned capability request. The user-space orchestrator resolves an existing implementation first, checks the contract and dependencies, and only then may prepare an isolated candidate. Reaper supplies deterministic policy decisions; the Capability Broker/Ledger authorize operations; Device Fabric supplies the actual device capability descriptor; Service Yard and the Module Registry own staged activation and recovery.
+Duck uses Runtime Capability Completion (RCC) when a user activates an action whose user-space implementation is partial or absent. The UI submits a typed, generation-pinned capability request. The user-space orchestrator resolves an existing implementation first, synthesizes missing contract details from verified UI/API/settings/device evidence, checks dependencies, and only then may prepare an isolated candidate. Reaper supplies deterministic policy decisions; the Capability Broker/Ledger authorize operations; Device Fabric supplies the actual device capability descriptor; Service Yard and the Module Registry own staged activation and recovery.
 
 The candidate must pass contract/schema, ABI, provenance, sandbox, test, quota and rollback checks. New authority is never inferred from a click. After explicit approval, activation creates a new user-space module generation and switches to it atomically. Failure or revocation restores the previous generation.
 
