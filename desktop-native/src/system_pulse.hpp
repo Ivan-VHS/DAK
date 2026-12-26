@@ -14,6 +14,7 @@ struct SystemPulseSnapshot {
     QString state;
     QString explanation;
     QString updatedAt;
+    QString observedAt;
     bool storageAvailable = false;
     int storageUsagePercent = -1;
     qint64 storageTotalBytes = 0;
