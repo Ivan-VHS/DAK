@@ -28,6 +28,9 @@ static int event_valid(const dak_input_event *event)
     case DAK_INPUT_GAMEPAD_AXIS:
         return event->code != 0U && event->value >= -32767 &&
                event->value <= 32767;
+    case DAK_INPUT_DEVICE_ADDED:
+    case DAK_INPUT_DEVICE_REMOVED:
+        return event->code == 0U && event->value == 0;
     default:
         return 0;
     }
