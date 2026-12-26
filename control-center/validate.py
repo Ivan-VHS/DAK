@@ -161,6 +161,131 @@ def validate_catalog(data, errors):
                 errors.append(item_prefix + ".status is not recognized")
 
 
+def validate_constellation(errors):
+    graph_file = ROOT / "federation" / "system-constellation.v1.json"
+    registry_file = ROOT / "federation" / "repositories.v4.json"
+
+    try:
+        graph = json.loads(graph_file.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        errors.append("system constellation manifest: " + str(error))
+        return
+
+    if not isinstance(graph, dict):
+        errors.append("system constellation root must be an object")
+        return
+    if graph.get("schema") != "dak.system-constellation.v1" or graph.get("version") != 1:
+        errors.append("unsupported system constellation schema or version")
+
+    nodes = graph.get("core_flow")
+    if not isinstance(nodes, list) or len(nodes) != 6:
+        errors.append("system constellation must define exactly six core layers")
+        nodes = [] if not isinstance(nodes, list) else nodes
+
+    node_ids = []
+    for index, node in enumerate(nodes):
+        prefix = "system constellation core_flow[" + str(index) + "]"
+        if not isinstance(node, dict):
+            errors.append(prefix + " must be an object")
+            continue
+        node_id = node.get("id")
+        if not text_value(node_id, prefix + ".id", errors):
+            continue
+        if node_id in node_ids:
+            errors.append("duplicate system constellation node id: " + node_id)
+        node_ids.append(node_id)
+        for field in ("name", "role"):
+            text_value(node.get(field), prefix + "." + field, errors)
+        if node.get("status") not in {"partial", "host"}:
+            errors.append(prefix + ".status must be partial or host")
+        safe_repo_path(node.get("path"), prefix + ".path", errors)
+
+    edges = graph.get("edges")
+    if not isinstance(edges, list) or len(edges) != max(0, len(node_ids) - 1):
+        errors.append("system constellation edges must connect each adjacent core layer")
+        edges = [] if not isinstance(edges, list) else edges
+    for index, edge in enumerate(edges):
+        prefix = "system constellation edges[" + str(index) + "]"
+        if not isinstance(edge, dict):
+            errors.append(prefix + " must be an object")
+            continue
+        source = edge.get("from")
+        target = edge.get("to")
+        text_value(edge.get("label"), prefix + ".label", errors)
+        if source not in node_ids or target not in node_ids:
+            errors.append(prefix + " references an unknown node")
+        if index + 1 < len(node_ids):
+            if source != node_ids[index] or target != node_ids[index + 1]:
+                errors.append(prefix + " must connect adjacent nodes in core_flow order")
+
+    peer_registry = graph.get("peer_registry")
+    if peer_registry != "federation/repositories.v4.json":
+        errors.append("peer_registry must point to federation/repositories.v4.json")
+    safe_repo_path(peer_registry, "system constellation.peer_registry", errors)
+
+    policy = graph.get("peer_policy")
+    if not isinstance(policy, dict):
+        errors.append("system constellation.peer_policy must be an object")
+    else:
+        for field in ("build_automatically", "execute_automatically", "load_into_kernel"):
+            if policy.get(field) is not False:
+                errors.append("system constellation.peer_policy." + field + " must be false")
+
+    try:
+        registry = json.loads(registry_file.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        errors.append("source portfolio registry: " + str(error))
+        return
+
+    if not isinstance(registry, dict) or registry.get("schema") != "dak.source-portfolio.v4" or registry.get("version") != 4:
+        errors.append("source portfolio registry must use dak.source-portfolio.v4")
+        return
+
+    repositories = registry.get("repositories")
+    if not isinstance(repositories, list) or len(repositories) != 8:
+        errors.append("source portfolio registry must contain exactly eight pinned repositories")
+        return
+
+    seen_repositories = set()
+    for index, repository in enumerate(repositories):
+        prefix = "source portfolio repositories[" + str(index) + "]"
+        if not isinstance(repository, dict):
+            errors.append(prefix + " must be an object")
+            continue
+        repo_id = repository.get("id")
+        full_name = repository.get("repository")
+        if not text_value(repo_id, prefix + ".id", errors):
+            continue
+        if repo_id in seen_repositories:
+            errors.append("duplicate source portfolio id: " + repo_id)
+        seen_repositories.add(repo_id)
+
+        if not text_value(full_name, prefix + ".repository", errors):
+            continue
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", full_name):
+            errors.append(prefix + ".repository must use owner/name form")
+
+        commit = repository.get("pinned_commit")
+        object_format = repository.get("object_format")
+        expected_length = 40 if object_format == "sha1" else 64 if object_format == "sha256" else 0
+        if not isinstance(commit, str) or expected_length == 0 or not re.fullmatch(r"[0-9a-f]{" + str(expected_length) + r"}", commit):
+            errors.append(prefix + ".pinned_commit must match its declared SHA-1 or SHA-256 object format")
+
+        source_url = repository.get("url")
+        if text_value(source_url, prefix + ".url", errors) and isinstance(full_name, str):
+            parsed = urlsplit(source_url)
+            if (parsed.scheme != "https" or parsed.netloc != "github.com" or
+                    parsed.path != "/" + full_name + ".git" or parsed.query or parsed.fragment):
+                errors.append(prefix + ".url must be the canonical HTTPS GitHub clone URL")
+
+        for field in ("domain", "responsibility", "runtime_boundary", "license"):
+            text_value(repository.get(field), prefix + "." + field, errors)
+        if repository.get("auto_build") is not False:
+            errors.append(prefix + ".auto_build must be false")
+        if repository.get("auto_execute") is not False:
+            errors.append(prefix + ".auto_execute must be false")
+
+
 def main():
     errors = []
     try:
@@ -173,6 +298,7 @@ def main():
         return 2
 
     validate_catalog(data, errors)
+    validate_constellation(errors)
     for asset in ("index.html", "styles.css", "app.js"):
         if not (CATALOG_FILE.parent / asset).is_file():
             errors.append("missing Control Center asset: " + asset)
