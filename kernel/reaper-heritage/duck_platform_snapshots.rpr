@@ -3,7 +3,7 @@
 # A valid snapshot is data supplied by an owning native provider. This module
 # validates shape and invariants; it never reads kernel memory or performs I/O.
 
-import "kernel/reaper-heritage/duck_platform_registry.rpr" as registry
+import "duck_platform_registry.rpr" as registry
 
 export make DUCK_PLATFORM_SNAPSHOT_VERSION := 1
 
