@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 #define DAK_LANGUAGE_CONTRACT_ABI_MAJOR 1u
-#define DAK_LANGUAGE_CONTRACT_ABI_MINOR 0u
+#define DAK_LANGUAGE_CONTRACT_ABI_MINOR 1u
 #define DAK_LANGUAGE_MODULE_NAME_MAX 48u
 
 /* Language identifiers are stable contract values, not compiler guarantees. */
@@ -21,7 +21,9 @@ typedef enum dak_language_id {
     DAK_LANGUAGE_RUST = 4,
     DAK_LANGUAGE_CPP20 = 5,
     DAK_LANGUAGE_PYTYLIKI = 6,
-    DAK_LANGUAGE_PYTHON = 7
+    DAK_LANGUAGE_PYTHON = 7,
+    /* Appended in ABI minor 1; C and C11 are distinct language identities. */
+    DAK_LANGUAGE_C = 8
 } dak_language_id;
 
 typedef enum dak_system_layer {
