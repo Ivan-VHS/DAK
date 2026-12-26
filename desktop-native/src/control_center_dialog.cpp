@@ -275,7 +275,7 @@ void ControlCenterDialog::buildUi()
         overviewLayout->addWidget(card, 1);
     };
     addMetric(QStringLiteral("СИСТЕМНЫЕ СЛОИ"), static_cast<int>(groups_.size()), QStringLiteral("разделов карты"));
-    addMetric(QStringLiteral("КОМПОНЕНТЫ"), maturity.total, QStringLiteral("в каталоге"));
+    addMetric(QStringLiteral("ЭЛЕМЕНТЫ КАРТЫ"), maturity.total, QStringLiteral("модули и проекты"));
     addMetric(QStringLiteral("ОСНОВНЫЕ"), maturity.primary, QStringLiteral("primary"));
     addMetric(QStringLiteral("HOST-SIDE"), maturity.host, QStringLiteral("host integration"));
     addMetric(QStringLiteral("ЧАСТИЧНЫЕ"), maturity.partial, QStringLiteral("требуют завершения"));
