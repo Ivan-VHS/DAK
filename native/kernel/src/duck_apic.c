@@ -55,7 +55,8 @@ duck_apic_status duck_apic_send_ipi(
 {
     uint32_t status;
     uint32_t attempt;
-    if (apic == NULL || apic->initialized == 0u || vector < 0x10u || poll_limit == 0u)
+    if (apic == NULL || apic->initialized == 0u || destination_apic_id > 0xffu ||
+        vector < 0x10u || poll_limit == 0u)
         return DUCK_APIC_INVALID_ARGUMENT;
     for (attempt = 0u; attempt < poll_limit; ++attempt) {
         if (!apic->ops.read32(apic->ops.context, APIC_REG_ICR_LOW, &status))
