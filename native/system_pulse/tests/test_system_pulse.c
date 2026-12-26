@@ -250,6 +250,28 @@ static int test_json_export_is_stable_and_bounded(void) {
     return 1;
 }
 
+
+static int test_json_export_handles_full_width_counter(void) {
+    dak_system_pulse_snapshot_v1 snapshot = {0};
+    char json[512];
+    size_t required = 0u;
+
+    snapshot.struct_size = (uint32_t)sizeof(snapshot);
+    snapshot.version = DAK_SYSTEM_PULSE_ABI_VERSION;
+    snapshot.health = DAK_SYSTEM_PULSE_DEGRADED;
+    snapshot.flags = DAK_SYSTEM_PULSE_FLAG_NO_SERVICE_DATA |
+        DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA;
+    snapshot.observed_ticks = UINT64_MAX;
+
+    CHECK(dak_system_pulse_write_json(&snapshot, NULL, 0u, &required) ==
+        DAK_SYSTEM_PULSE_OK);
+    CHECK(required > 1u && required < sizeof(json));
+    CHECK(dak_system_pulse_write_json(&snapshot, json, sizeof(json), &required) ==
+        DAK_SYSTEM_PULSE_OK);
+    CHECK(strstr(json, "\"observed_ticks\":18446744073709551615") != NULL);
+    return 1;
+}
+
 static int test_json_export_rejects_invalid_snapshots(void) {
     dak_system_pulse_snapshot_v1 snapshot = {0};
     char output[512];
@@ -281,6 +303,7 @@ int main(void) {
         !test_empty_observation_set_is_not_healthy() ||
         !test_invalid_or_duplicate_records_fail_without_mutating_output() ||
         !test_json_export_is_stable_and_bounded() ||
+        !test_json_export_handles_full_width_counter() ||
         !test_json_export_rejects_invalid_snapshots()) {
         return 1;
     }
