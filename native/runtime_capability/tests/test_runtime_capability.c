@@ -26,6 +26,8 @@ int main(void)
 
     assert(duck_rcc_allows_user_hot_activation(DUCK_RCC_LAYER_APPLICATION,
         DUCK_RCC_RISK_LOW, 0, 0u));
+    assert(duck_rcc_allows_user_hot_activation(DUCK_RCC_LAYER_SERVICE,
+        DUCK_RCC_RISK_LOW, 0, 0u));
     assert(!duck_rcc_allows_user_hot_activation(DUCK_RCC_LAYER_KERNEL,
         DUCK_RCC_RISK_LOW, 0, 0u));
     assert(!duck_rcc_allows_user_hot_activation(DUCK_RCC_LAYER_APPLICATION,
