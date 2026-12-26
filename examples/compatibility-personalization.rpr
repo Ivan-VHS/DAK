@@ -44,6 +44,10 @@ make pe_attestation := [
     "duck.application-attestation.v1", "com.legacy.viewer", 3,
     digest_b, "legacy-publisher", true, true, "clear", "trusted"
 ]
+make wine_attestation := [
+    "duck.application-attestation.v1", "com.legacy.game", 1,
+    digest_b, "legacy-publisher", true, true, "clear", "trusted"
+]
 assert(compatibility["application_manifest_valid"](pe_app), "PE32+ metadata manifest is valid")
 assert(
     compatibility["compatibility_decision"](pe_app, adapters, pe_attestation, ["binary.inspect"], "x86_64", true, false)[0] == "inspect-only",
@@ -58,7 +62,7 @@ make wine_app := [
     "user", "installed", false
 ]
 assert(
-    compatibility["compatibility_decision"](wine_app, adapters, pe_attestation, ["app.launch", "process.exec", "compat.runtime"], "x86_64", true, true)[0] == "deny",
+    compatibility["compatibility_decision"](wine_app, adapters, wine_attestation, ["app.launch", "process.exec", "compat.runtime"], "x86_64", true, true)[0] == "deny",
     "Wine stays denied until its native compatibility adapter exists"
 )
 assert(
