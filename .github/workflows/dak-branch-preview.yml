@@ -14,7 +14,7 @@ on:
         default: main
         type: string
       target_sha:
-        description: Exact 40-character commit SHA (overrides target_ref)
+        description: Exact full commit SHA (overrides target_ref)
         required: false
         default: ""
         type: string
@@ -85,6 +85,7 @@ jobs:
             if (eventName === "push") {
               shas = (event.commits || []).map(commit => commit.id).filter(Boolean);
               if (shas.length === 0 && event.head_commit?.id) shas = [event.head_commit.id];
+              if (shas.length === 0 && process.env.GITHUB_SHA) shas = [process.env.GITHUB_SHA];
             } else if (eventName === "pull_request") {
               shas = await pullRequestCommits(event.pull_request.number);
             } else if (eventName === "workflow_dispatch") {
