@@ -62,6 +62,11 @@ def read_json(root: Path, relative: str) -> tuple[dict[str, Any] | None, str | N
     return value, None
 
 
+def section_items(data: dict[str, Any], section: str) -> list[Any]:
+    value = data.get(section, [])
+    return value if isinstance(value, list) else []
+
+
 def validate_atlas(data: Any, root: Path) -> list[str]:
     """Validate Atlas structure, unique module IDs and safe existing references."""
     errors: list[str] = []
@@ -113,7 +118,7 @@ def validate_atlas(data: Any, root: Path) -> list[str]:
             elif not path.exists():
                 errors.append(f"{label} references a missing path: {item.get('path')}")
 
-    for index, item in enumerate(data.get("flow", [])):
+    for index, item in enumerate(section_items(data, "flow")):
         if not isinstance(item, dict) or any(
             not isinstance(item.get(key), str) or not item[key].strip()
             for key in ("label", "detail")
@@ -124,7 +129,7 @@ def validate_atlas(data: Any, root: Path) -> list[str]:
         ("verification", ("label", "command")),
         ("boundaries", ("title", "detail")),
     ):
-        for index, item in enumerate(data.get(section, [])):
+        for index, item in enumerate(section_items(data, section)):
             if not isinstance(item, dict) or any(
                 not isinstance(item.get(key), str) or not item[key].strip()
                 for key in fields
@@ -132,7 +137,7 @@ def validate_atlas(data: Any, root: Path) -> list[str]:
                 errors.append(f"{section}[{index}] needs non-empty {', '.join(fields)}")
 
     owner_repo = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-    for index, item in enumerate(data.get("ecosystem", [])):
+    for index, item in enumerate(section_items(data, "ecosystem")):
         if not isinstance(item, dict):
             errors.append(f"ecosystem[{index}] must be an object")
             continue
@@ -197,7 +202,7 @@ def atlas_html_missing(data: dict[str, Any], html_path: Path) -> list[str]:
         "ecosystem": ("name", "full_name", "role"),
     }
     for section, keys in fields.items():
-        for item in data.get(section, []):
+        for item in section_items(data, section):
             for key in keys:
                 if key in item:
                     required.append(str(item[key]))
