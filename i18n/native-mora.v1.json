@@ -51,7 +51,9 @@
         "apps.categoryAll": "All applications",
         "apps.categoryCreative": "Creative",
         "apps.categoryWork": "Work",
-        "apps.categorySystem": "System"
+        "apps.categorySystem": "System",
+        "nav.settings": "Settings",
+        "nav.close": "Close Duck"
       }
     },
     "ru": {
@@ -99,7 +101,9 @@
         "apps.categoryAll": "Все приложения",
         "apps.categoryCreative": "Творчество",
         "apps.categoryWork": "Работа",
-        "apps.categorySystem": "Система"
+        "apps.categorySystem": "Система",
+        "nav.settings": "Настройки DAK",
+        "nav.close": "Закрыть Duck"
       }
     },
     "uk": {
@@ -147,7 +151,9 @@
         "apps.categoryAll": "Усі застосунки",
         "apps.categoryCreative": "Творчість",
         "apps.categoryWork": "Робота",
-        "apps.categorySystem": "Система"
+        "apps.categorySystem": "Система",
+        "nav.settings": "Налаштування DAK",
+        "nav.close": "Закрити Duck"
       }
     },
     "zh-Hans": {
@@ -195,7 +201,9 @@
         "apps.categoryAll": "全部应用",
         "apps.categoryCreative": "创作",
         "apps.categoryWork": "工作",
-        "apps.categorySystem": "系统"
+        "apps.categorySystem": "系统",
+        "nav.settings": "设置",
+        "nav.close": "关闭 Duck"
       }
     },
     "ar": {
@@ -243,7 +251,9 @@
         "apps.categoryAll": "كل التطبيقات",
         "apps.categoryCreative": "الإبداع",
         "apps.categoryWork": "العمل",
-        "apps.categorySystem": "النظام"
+        "apps.categorySystem": "النظام",
+        "nav.settings": "الإعدادات",
+        "nav.close": "إغلاق Duck"
       }
     }
   }
