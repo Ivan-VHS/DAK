@@ -205,6 +205,7 @@ duck_nvme_status duck_nvme_queue_take_submission(
     }
     *out_command = *command;
     *out_sequence = pending->sequence;
+    pending->submitted = 1u;
     queue->submission_head = next_index(queue->submission_head, queue->depth);
     --queue->submission_count;
     return DUCK_NVME_OK;
@@ -227,7 +228,7 @@ duck_nvme_status duck_nvme_queue_complete(
         return DUCK_NVME_NOT_INITIALIZED;
     }
     pending = find_pending(queue, command_id);
-    if (pending == NULL || pending->completed != 0u) {
+    if (pending == NULL || pending->submitted == 0u || pending->completed != 0u) {
         return DUCK_NVME_STALE_COMMAND_ID;
     }
     if (queue->completion_count >= queue->depth) {
@@ -274,6 +275,7 @@ duck_nvme_status duck_nvme_queue_take_completion(
     queue->completion_head = next_index(queue->completion_head, queue->depth);
     --queue->completion_count;
     pending->active = 0u;
+    pending->submitted = 0u;
     pending->completed = 0u;
     pending->sequence = 0u;
     pending->command_id = 0u;
