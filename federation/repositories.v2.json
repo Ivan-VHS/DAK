@@ -119,7 +119,6 @@
       "id": "sam",
       "repository": "Ivan-VHS/SAM",
       "url": "https://github.com/Ivan-VHS/SAM.git",
-      "path": "ecosystem/SAM",
       "default_branch": "main",
       "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
       "license": "Apache-2.0",
@@ -137,9 +136,11 @@
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "source-pinned-only",
+      "integration_status": "external-reference-only-sha256-object-format",
       "auto_build": false,
-      "auto_execute": false
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256"
     },
     {
       "id": "potreby",
