@@ -12,20 +12,15 @@ Mora is DAK's native user-session desktop companion. The host is C++17/Qt 6 Widg
 
 This is not a compositor, display manager, replacement for Explorer/GNOME/KDE, or a DAK kernel session.
 
-## Visual profiles
+## Unified visual system
 
-The native top bar exposes six data-driven visual profiles from `mora/theme.json`:
+The native top bar and every app window share one appearance: **Signal Modern**. It combines the graphite depth of Noir, studio-style ambience, Dev's restrained alignment grid and Gaming's comfortable control sizing. The Retro scanlines and separate Light/Studio/Dev/Gaming themes are no longer runtime modes.
 
-- **Noir** — default graphite, white and signal-yellow workspace.
-- **Light** — warm light surfaces with dark, high-contrast labels.
-- **Studio** — creative workspace treatment with a low-contrast waveform backdrop.
-- **Dev** — compact monospaced controls and an alignment grid.
-- **Gaming** — larger controls and diagonal signal-yellow accents.
-- **Retro** — terminal typography and subtle scanlines.
+The palette, typography, shapes and minimum target sizes are defined in `mora/theme.json`. The native Qt shell paints a quiet grid, subtle waveform and a single diagonal signal accent; it keeps the surface calm instead of layering multiple decorative effects. The former six-way selector has been removed. Startup clears the obsolete `shell/visual-profile` preference and records `shell/appearance=signal-modern`.
 
-Changing a profile updates the native shell, backdrop and open Mora app windows. The choice is persisted under `shell/visual-profile` in QSettings. The `--self-test` path validates that all six profiles load from the shared theme registry and can be selected. Full profile details are in [Mora native visual profiles](../../docs/MORA_NATIVE_VISUAL_PROFILES.md).
+See [Mora Signal Modern visual system](../../docs/MORA_NATIVE_VISUAL_PROFILES.md) for the design tokens and build contract.
 
-These are six presentation profiles on the shared shell—not six separate application layouts. The Qt host remains distinct from the C11 desktop core and does not itself implement the DAK kernel compositor or boot/session manager.
+This is one host-native Qt appearance. It remains distinct from the C11 desktop core and does not itself implement the DAK kernel compositor or boot/session manager.
 
 ## Reaper policy boundary
 
