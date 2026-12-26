@@ -110,7 +110,7 @@
       "evidence_paths": [
         "kernel/boot/entry.c",
         "kernel/src/kernel.c",
-        "DAK/kernel/duck_core.rpr"
+        "kernel/duck_core.rpr"
       ],
       "boundary": "The Stage 1 freestanding entry and broader prototypes exist; the full process, driver, service and desktop graph is not the active booted kernel."
     },
