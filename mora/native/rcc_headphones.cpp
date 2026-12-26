@@ -4,6 +4,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDateTime>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
