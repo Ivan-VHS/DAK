@@ -64,8 +64,15 @@ jobs:
           arch: ${{ matrix.qt_arch }}
           modules: qtbase
 
-      - name: Configure
+      - name: Configure on Linux
+        if: runner.os == 'Linux'
+        shell: bash
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DDAK_BUILD_NATIVE_MORA=ON -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Configure on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DDAK_BUILD_NATIVE_MORA=ON -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
 
       - name: Build native Mora
         run: cmake --build build --config ${{ matrix.config }} --target dak_mora_native --parallel
