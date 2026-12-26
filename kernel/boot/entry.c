@@ -864,7 +864,7 @@ void _start(void) {
         DAK_BOOT_EVENT_STAGE1_READY,
         "Stage 1 boot handoff ready");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
-    serial_write("DAK_BOOT_STOP stage=1 reason=userspace-not-implemented scheduler=not-started\\n");
+    serial_write("DAK_BOOT_STOP stage=1 reason=userspace-not-implemented scheduler=not-started\n");
     serial_write("DAK_STAGE1_SMOKE_OK\n");
     halt_forever();
 }
