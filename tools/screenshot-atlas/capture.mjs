@@ -224,7 +224,7 @@ async function main() {
       escapeHtml(shot.name) + "</strong><span>" +
       shot.viewport.width + " × " + shot.viewport.height + " CSS px · " +
       escapeHtml(shot.status.toUpperCase()) + "</span></div></article>"
-    )).join("\\n");
+    )).join("\n");
     const previewHtml = `<!doctype html>
 <html lang="ru">
 <head>
@@ -252,7 +252,7 @@ h1{margin:0;color:var(--yellow);font-size:clamp(28px,5vw,54px);letter-spacing:-.
     await writeFile(path.join(atlasDirectory, "preview.html"), previewHtml, "utf8");
     await writeFile(
       path.join(atlasDirectory, "latest.json"),
-      JSON.stringify(manifest, null, 2) + "\\n",
+      JSON.stringify(manifest, null, 2) + "\n",
       "utf8"
     );
   } finally {
