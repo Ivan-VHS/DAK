@@ -98,6 +98,15 @@ duckos_page_table_status duckos_page_table_clone(
     const duckos_page_table_ops *ops
 );
 
+duckos_page_table_status duckos_page_table_clone_with_levels(
+    duckos_page_table_space *space,
+    uint64_t source_root_physical,
+    uint8_t physical_address_bits,
+    uint8_t paging_levels,
+    int supports_nx,
+    const duckos_page_table_ops *ops
+);
+
 /* Copy the active PML4/PML5 root and borrow supervisor-only kernel subtrees.
  * Child-root map/protect/unmap calls cannot mutate borrowed branches. Reject
  * templates with user-accessible root entries: copying PTE metadata alone
@@ -111,7 +120,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
     const duckos_page_table_ops *ops
 );
 
-/* True only when the PML4 slot used by virtual_address is currently empty. */
+/* True only when the top-level PML4/PML5 slot used by virtual_address is empty. */
 int duckos_page_table_root_slot_available(
     const duckos_page_table_space *space,
     uint64_t virtual_address
