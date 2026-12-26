@@ -1453,7 +1453,8 @@ private:
         });
         updateLocaleStatus();
 
-        auto* openSet = actionButton(nativeText("workspace.openSet", "Open workspace set"));
+        workspaceOpenSetButton_ = actionButton(nativeText("workspace.openSet", "Open workspace set"));
+        auto* openSet = workspaceOpenSetButton_;
         openSet->setObjectName("open-design-workspace");
         openSet->setMinimumHeight(48);
         layout->addWidget(openSet, 0, Qt::AlignLeft);
