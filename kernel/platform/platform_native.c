@@ -51,6 +51,9 @@ DakPlatformStatusV1 dak_platform_snapshot_validate(
         return DAK_PLATFORM_ABI_MISMATCH;
     }
 
+    if (!integer_fits_dabi64(snapshot->generation)) {
+        return DAK_PLATFORM_OVERFLOW;
+    }
     for (uint32_t index = 0u; index < snapshot->metric_count; ++index) {
         if (!integer_fits_dabi64(snapshot->metrics[index])) {
             return DAK_PLATFORM_OVERFLOW;
