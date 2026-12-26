@@ -7,6 +7,11 @@
 #include <QComboBox>
 #include <QDateTime>
 #include <QFileInfo>
+#include <QFontDatabase>
+#include <QDirIterator>
+#include <QSet>
+#include <QStringList>
+#include <QCoreApplication>
 #include <QMessageBox>
 #include <QProcess>
 #include <QStandardPaths>
@@ -60,6 +65,42 @@
 #endif
 
 namespace {
+
+int loadDuckFoundryFonts()
+{
+    QStringList roots;
+#ifdef DAK_MORA_FONT_DIR
+    roots.append(QStringLiteral(DAK_MORA_FONT_DIR));
+#endif
+    roots.append(QDir(QCoreApplication::applicationDirPath())
+        .filePath(QStringLiteral("../share/fonts/duck-foundry-150")));
+    roots.append(QDir(QStandardPaths::writableLocation(QStandardPaths::FontsLocation))
+        .filePath(QStringLiteral("Duck Foundry 150")));
+    roots.append(QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+        .filePath(QStringLiteral("fonts/duck-foundry-150")));
+    roots.append(QStringLiteral("/usr/share/fonts/duck-foundry-150"));
+    roots.append(QStringLiteral("/usr/local/share/fonts/duck-foundry-150"));
+
+    QSet<QString> visited;
+    int loaded = 0;
+    for (const QString& root : roots) {
+        if (!QDir(root).exists()) continue;
+
+        QDirIterator files(
+            root,
+            QStringList{QStringLiteral("*.ttf"), QStringLiteral("*.otf")},
+            QDir::Files,
+            QDirIterator::Subdirectories
+        );
+        while (files.hasNext()) {
+            const QString path = QFileInfo(files.next()).canonicalFilePath();
+            if (path.isEmpty() || visited.contains(path)) continue;
+            visited.insert(path);
+            if (QFontDatabase::addApplicationFont(path) >= 0) ++loaded;
+        }
+    }
+    return loaded;
+}
 
 QColor kPage("#050505");
 QColor kSurface("#141414");
@@ -1383,8 +1424,22 @@ private:
 int main(int argc, char* argv[])
 {
     QApplication application(argc, argv);
-    loadThemeTokens();
     QApplication::setApplicationName("DAK Desktop");
+    QApplication::setOrganizationName("Ivan-VHS");
+
+    const int duckFontsLoaded = loadDuckFoundryFonts();
+    if (duckFontsLoaded > 0) {
+        const QStringList families = QFontDatabase().families();
+        if (families.contains(QStringLiteral("Lato"))) {
+            QFont interfaceFont(QStringLiteral("Lato"));
+            interfaceFont.setPointSizeF(10.0);
+            QApplication::setFont(interfaceFont);
+        }
+        qInfo("Duck Foundry: loaded %d local font files.", duckFontsLoaded);
+    }
+    loadThemeTokens();
+
+    QApplication::setOrganizationName("Ivan-VHS");
     QApplication::setOrganizationName("Ivan-VHS");
 
     const bool selfTest = application.arguments().contains("--self-test");
