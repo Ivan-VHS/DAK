@@ -820,7 +820,10 @@ private:
             buildWorkbenchPanel(layout);
             return;
         }
-        RccUsageJournal::instance().record(app_.id, "surface.missing");
+        RccUsageJournal::instance().record(
+            app_.id,
+            app_.maturity.contains("partial")
+                ? "surface.partial" : "surface.missing");
         auto* info = panel();
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
