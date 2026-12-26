@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QJsonDocument>
 #include <QJsonParseError>
@@ -44,6 +45,29 @@ QString searchableText(const QJsonObject &group, const QJsonObject &entry)
         entry.value(QStringLiteral("path")).toString(),
         entry.value(QStringLiteral("status")).toString()
     }.join(QLatin1Char(' ')).toCaseFolded();
+}
+
+struct MaturitySummary {
+    int total = 0;
+    int primary = 0;
+    int host = 0;
+    int partial = 0;
+};
+
+MaturitySummary summarizeMaturity(const QJsonArray &groups)
+{
+    MaturitySummary summary;
+    for (const QJsonValue &groupValue : groups) {
+        const QJsonObject group = groupValue.toObject();
+        for (const QJsonValue &entryValue : group.value(QStringLiteral("items")).toArray()) {
+            const QString status = entryValue.toObject().value(QStringLiteral("status")).toString();
+            ++summary.total;
+            if (status == QStringLiteral("primary")) ++summary.primary;
+            else if (status == QStringLiteral("host")) ++summary.host;
+            else if (status == QStringLiteral("partial")) ++summary.partial;
+        }
+    }
+    return summary;
 }
 }
 
@@ -142,6 +166,14 @@ bool ControlCenterDialog::loadCatalog()
                 error_ = QStringLiteral("Элемент каталога не содержит name или path.");
                 return false;
             }
+
+            const QString maturity = entry.value(QStringLiteral("status")).toString();
+            if (!QStringList{QStringLiteral("primary"), QStringLiteral("host"),
+                             QStringLiteral("partial"), QStringLiteral("docs"),
+                             QStringLiteral("tool")}.contains(maturity)) {
+                error_ = QStringLiteral("Элемент каталога содержит неизвестный статус зрелости.");
+                return false;
+            }
         }
     }
 
@@ -161,7 +193,12 @@ void ControlCenterDialog::buildUi()
         "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:7px; padding:8px 12px; }"
         "QPushButton:hover { border-color:#FFE600; }"
         "QPushButton#primaryAction { background:#FFE600; color:#0A0A0A; border:0; font-weight:700; }"
-        "QTreeWidget::item:selected { background:#2E2E2E; color:#FFE600; }"));
+        "QTreeWidget::item:selected { background:#2E2E2E; color:#FFE600; }"
+        "QFrame#maturityOverview { background:#101010; border:1px solid #363636; border-radius:10px; }"
+        "QFrame#maturityMetric { background:#171717; border:1px solid #303030; border-radius:8px; }"
+        "QLabel#metricTitle { color:#B8B8B8; font-size:9px; font-weight:800; }"
+        "QLabel#metricValue { color:#FFE600; font-size:22px; font-weight:800; }"
+        "QLabel#metricHint { color:#888888; font-size:9px; }"));
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(20, 18, 20, 18);
@@ -189,6 +226,39 @@ void ControlCenterDialog::buildUi()
     layout->addWidget(tagline);
     layout->addWidget(description);
 
+    const MaturitySummary maturity = summarizeMaturity(groups_);
+    auto *overview = new QFrame(this);
+    overview->setObjectName(QStringLiteral("maturityOverview"));
+    auto *overviewLayout = new QHBoxLayout(overview);
+    overviewLayout->setContentsMargins(10, 10, 10, 10);
+    overviewLayout->setSpacing(8);
+    const auto addMetric = [overview, overviewLayout](const QString &titleText,
+                                                       int value,
+                                                       const QString &hint) {
+        auto *card = new QFrame(overview);
+        card->setObjectName(QStringLiteral("maturityMetric"));
+        card->setMinimumHeight(78);
+        auto *cardLayout = new QVBoxLayout(card);
+        cardLayout->setContentsMargins(10, 7, 10, 7);
+        cardLayout->setSpacing(1);
+        auto *titleLabel = new QLabel(titleText, card);
+        titleLabel->setObjectName(QStringLiteral("metricTitle"));
+        auto *valueLabel = new QLabel(QString::number(value), card);
+        valueLabel->setObjectName(QStringLiteral("metricValue"));
+        auto *hintLabel = new QLabel(hint, card);
+        hintLabel->setObjectName(QStringLiteral("metricHint"));
+        cardLayout->addWidget(titleLabel);
+        cardLayout->addWidget(valueLabel);
+        cardLayout->addWidget(hintLabel);
+        overviewLayout->addWidget(card, 1);
+    };
+    addMetric(QStringLiteral("СИСТЕМНЫЕ СЛОИ"), static_cast<int>(groups_.size()), QStringLiteral("разделов карты"));
+    addMetric(QStringLiteral("КОМПОНЕНТЫ"), maturity.total, QStringLiteral("в каталоге"));
+    addMetric(QStringLiteral("ОСНОВНЫЕ"), maturity.primary, QStringLiteral("primary"));
+    addMetric(QStringLiteral("HOST-SIDE"), maturity.host, QStringLiteral("host integration"));
+    addMetric(QStringLiteral("ЧАСТИЧНЫЕ"), maturity.partial, QStringLiteral("требуют завершения"));
+    layout->addWidget(overview);
+
     auto *controls = new QHBoxLayout;
     search_ = new QLineEdit(this);
     search_->setPlaceholderText(QStringLiteral("Найти компонент по названию, пути или описанию…"));
@@ -199,12 +269,22 @@ void ControlCenterDialog::buildUi()
         groupFilter_->addItem(group.value(QStringLiteral("title")).toString(),
                               group.value(QStringLiteral("id")).toString());
     }
+    statusFilter_ = new QComboBox(this);
+    statusFilter_->setObjectName(QStringLiteral("controlCenterStatusFilter"));
+    statusFilter_->addItem(QStringLiteral("Все состояния"), QStringLiteral("all"));
+    statusFilter_->addItem(QStringLiteral("Основные"), QStringLiteral("primary"));
+    statusFilter_->addItem(QStringLiteral("Host-side"), QStringLiteral("host"));
+    statusFilter_->addItem(QStringLiteral("Частичные"), QStringLiteral("partial"));
+    statusFilter_->addItem(QStringLiteral("Документы"), QStringLiteral("docs"));
+    statusFilter_->addItem(QStringLiteral("Инструменты"), QStringLiteral("tool"));
     controls->addWidget(search_, 1);
     controls->addWidget(groupFilter_);
+    controls->addWidget(statusFilter_);
     layout->addLayout(controls);
 
     auto *split = new QHBoxLayout;
     tree_ = new QTreeWidget(this);
+    tree_->setObjectName(QStringLiteral("controlCenterTree"));
     tree_->setColumnCount(2);
     tree_->setHeaderLabels({QStringLiteral("КОМПОНЕНТ"), QStringLiteral("СОСТОЯНИЕ")});
     tree_->setColumnWidth(0, 330);
@@ -244,7 +324,10 @@ void ControlCenterDialog::buildUi()
     layout->addLayout(split, 1);
 
     auto *footer = new QHBoxLayout;
-    auto *status = new QLabel(QStringLiteral("Локальные открытия ограничены корнем репозитория · только просмотр каталога"), this);
+    auto *status = new QLabel(
+        QStringLiteral("Статусы показывают зрелость каталога, а не готовность загруженного kernel session."),
+        this);
+    status->setWordWrap(true);
     status->setStyleSheet(QStringLiteral("font-size:10px;color:#D4D4D4;"));
     footer->addWidget(status);
     footer->addStretch();
@@ -254,6 +337,7 @@ void ControlCenterDialog::buildUi()
 
     connect(search_, &QLineEdit::textChanged, this, [this] { rebuildTree(); });
     connect(groupFilter_, &QComboBox::currentTextChanged, this, [this] { rebuildTree(); });
+    connect(statusFilter_, &QComboBox::currentTextChanged, this, [this] { rebuildTree(); });
     connect(tree_, &QTreeWidget::currentItemChanged, this,
             [this](QTreeWidgetItem *, QTreeWidgetItem *) { updateSelection(); });
     connect(openLocal_, &QPushButton::clicked, this, [this] { openSelectedLocal(); });
@@ -266,6 +350,7 @@ void ControlCenterDialog::rebuildTree()
     tree_->clear();
     const QString query = search_->text().trimmed().toCaseFolded();
     const QString selectedGroup = groupFilter_->currentData().toString();
+    const QString selectedStatus = statusFilter_->currentData().toString();
     int visibleCount = 0;
 
     for (const QJsonValue &groupValue : groups_) {
@@ -280,7 +365,9 @@ void ControlCenterDialog::rebuildTree()
         const QJsonArray entries = group.value(QStringLiteral("items")).toArray();
         for (const QJsonValue &entryValue : entries) {
             const QJsonObject entry = entryValue.toObject();
-            if (!query.isEmpty() && !searchableText(group, entry).contains(query)) {
+            const QString maturity = entry.value(QStringLiteral("status")).toString();
+            if ((!query.isEmpty() && !searchableText(group, entry).contains(query)) ||
+                (selectedStatus != QStringLiteral("all") && selectedStatus != maturity)) {
                 continue;
             }
 
