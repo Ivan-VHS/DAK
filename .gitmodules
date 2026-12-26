@@ -34,3 +34,15 @@
 	path = projects/kaskad
 	url = https://github.com/Ivan-VHS/Kaskad.git
 	branch = main
+[submodule "ecosystem/SAM"]
+	path = ecosystem/SAM
+	url = https://github.com/Ivan-VHS/SAM.git
+	branch = main
+[submodule "ecosystem/Potreby"]
+	path = ecosystem/Potreby
+	url = https://github.com/Ivan-VHS/Potreby.git
+	branch = main
+[submodule "ecosystem/DIND"]
+	path = ecosystem/DIND
+	url = https://github.com/Ivan-VHS/DIND.git
+	branch = main
