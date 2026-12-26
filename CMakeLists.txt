@@ -675,6 +675,11 @@ if(DAK_BUILD_NATIVE_MORA)
                 mora/native/reaper_policy.h
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
+            if(UNIX AND NOT APPLE)
+                set_target_properties(dak_mora_native PROPERTIES
+                    INSTALL_RPATH "$ORIGIN/../lib"
+                )
+            endif()
             set(DAK_DUCK_FOUNDRY_FONT_DIR
                 "${CMAKE_CURRENT_SOURCE_DIR}/design-system/type-foundry/duck-foundry-150/fonts"
             )
