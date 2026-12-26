@@ -226,6 +226,7 @@ static int test_rejects_invalid_elf_headers_and_ranges(void)
           DAK_ELF64_UNSUPPORTED_ENDIAN);
 
     make_valid_image(image);
+    write_le64(image + 64u + 8u, 0x100u);
     write_le64(image + 64u + 32u, 0x201u);
     write_le64(image + 64u + 40u, 0x200u);
     CHECK(dak_elf64_validate_static_x86_64(image, sizeof(image), &plan) ==
