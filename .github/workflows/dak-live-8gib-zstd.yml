@@ -1,0 +1,391 @@
+name: DAK Live 8 GiB Zstandard release
+
+on:
+  push:
+    branches:
+      - release/dak-live-8gib-zstd-20261226
+    paths:
+      - .github/workflows/dak-live-8gib-zstd.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dak-live-8gib-zstd-20261226
+  cancel-in-progress: false
+
+jobs:
+  build-test-publish:
+    name: Build, qualify and publish DAK Live x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Checkout DAK with complete reachable history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          submodules: false
+          persist-credentials: true
+
+      - name: Install Live-build, native, installer and compression toolchains
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            live-build debootstrap xorriso squashfs-tools rsync \
+            qemu-system-x86 qemu-utils ovmf \
+            gdisk parted dosfstools e2fsprogs ntfs-3g util-linux \
+            build-essential cmake gcc g++ make pkg-config \
+            python3 python3-pip python3-tk xvfb x11-xserver-utils \
+            git curl ca-certificates zstd file
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Synchronize and validate all eight pinned source repositories
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 tools/federate_repositories.py validate --json
+          python3 tools/federate_repositories.py sync --json
+          python3 tools/federate_repositories.py status --json
+          npm test
+
+      - name: Run installer, storage and GUI host contracts
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 -m compileall -q tools/installer
+          bash -n tools/installer/build_duck_live_iso.sh
+          bash -n tools/installer/test_duck_dualboot_qemu.sh
+          python3 -m unittest discover -s tools/installer/tests -v
+          cmake -S native/installer -B build/installer \
+            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
+          cmake --build build/installer --parallel 2
+          ctest --test-dir build/installer --output-on-failure
+          sudo xvfb-run -a python3 tools/installer/duck_installer_gui.py --smoke-test
+
+      - name: Capture all DAK refs and mirror every federated repository
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          STAGE="$GITHUB_WORKSPACE/.release-history/staging"
+          MIRRORS="$STAGE/federated-mirrors"
+          REFS="$STAGE/federated-refs"
+          mkdir -p "$MIRRORS" "$REFS" "$GITHUB_WORKSPACE/.release-history"
+
+          # fetch-depth: 0 retains reachable history for all fetched DAK branches and tags.
+          git update-ref refs/dak/release-source "$GITHUB_SHA"
+          git bundle create "$STAGE/DAK-all-refs.bundle" --all
+          git bundle verify "$STAGE/DAK-all-refs.bundle"
+          git for-each-ref --format='%(refname) %(objectname)' refs/remotes/origin \
+            | LC_ALL=C sort > "$STAGE/DAK-BRANCHES.txt"
+          git for-each-ref --format='%(refname) %(objectname)' refs/tags \
+            | LC_ALL=C sort > "$STAGE/DAK-TAGS.txt"
+          git for-each-ref --format='%(refname) %(objectname)' \
+            | LC_ALL=C sort > "$STAGE/DAK-REFS.txt"
+          git rev-list --all --count > "$STAGE/DAK-REACHABLE-COMMITS.txt"
+          git bundle list-heads "$STAGE/DAK-all-refs.bundle" > "$STAGE/DAK-BUNDLE-HEADS.txt"
+
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+
+          root = pathlib.Path.cwd()
+          stage = root / ".release-history" / "staging"
+          mirrors = stage / "federated-mirrors"
+          refs_dir = stage / "federated-refs"
+          manifest = json.loads((root / "federation" / "repositories.v3.json").read_text())
+          records = []
+
+          def git(args):
+              return subprocess.run(
+                  args, check=True, text=True,
+                  stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+              ).stdout.strip()
+
+          for item in manifest["repositories"]:
+              project_id = item["id"]
+              url = item["url"]
+              pin = item["pinned_commit"]
+              expected_format = item["object_format"]
+              mirror = mirrors / f"{project_id}.git"
+              git(["git", "clone", "--mirror", "--no-hardlinks", "--quiet", url, str(mirror)])
+              actual_format = git(["git", "--git-dir", str(mirror), "rev-parse", "--show-object-format"])
+              if actual_format != expected_format:
+                  raise SystemExit(f"{project_id}: expected {expected_format}, got {actual_format}")
+
+              exists = subprocess.run(
+                  ["git", "--git-dir", str(mirror), "cat-file", "-e", f"{pin}^{{commit}}"],
+                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+              ).returncode == 0
+              if not exists:
+                  git(["git", "--git-dir", str(mirror), "fetch", "--no-tags", url, pin])
+              git(["git", "--git-dir", str(mirror), "cat-file", "-e", f"{pin}^{{commit}}"])
+              git(["git", "--git-dir", str(mirror), "update-ref", f"refs/dak-pins/{project_id}", pin])
+
+              all_refs = git([
+                  "git", "--git-dir", str(mirror), "for-each-ref",
+                  "--format=%(refname) %(objectname)",
+              ])
+              heads = git([
+                  "git", "--git-dir", str(mirror), "for-each-ref", "refs/heads",
+                  "--format=%(refname) %(objectname)",
+              ])
+              tags = git([
+                  "git", "--git-dir", str(mirror), "for-each-ref", "refs/tags",
+                  "--format=%(refname) %(objectname)",
+              ])
+              commit_count = git([
+                  "git", "--git-dir", str(mirror), "rev-list", "--all", "--count",
+              ])
+              git(["git", "--git-dir", str(mirror), "fsck", "--connectivity-only"])
+              (refs_dir / f"{project_id}.all-refs.txt").write_text(all_refs + "\n")
+              (refs_dir / f"{project_id}.branches.txt").write_text(heads + "\n")
+              (refs_dir / f"{project_id}.tags.txt").write_text(tags + "\n")
+              records.append({
+                  "id": project_id,
+                  "repository": item["repository"],
+                  "url": url,
+                  "object_format": actual_format,
+                  "pinned_commit": pin,
+                  "mirror": f"federated-mirrors/{project_id}.git",
+                  "branch_ref_count": len([line for line in heads.splitlines() if line]),
+                  "tag_ref_count": len([line for line in tags.splitlines() if line]),
+                  "reachable_commit_count": int(commit_count),
+                  "all_refs_file": f"federated-refs/{project_id}.all-refs.txt",
+                  "license": item["license"],
+              })
+
+          (stage / "REPOSITORY-HISTORY.json").write_text(
+              json.dumps({
+                  "schema": "dak.complete-source-history.v1",
+                  "generated_from_dak_commit": git(["git", "rev-parse", "HEAD"]),
+                  "dak_branch_ref_count": len((stage / "DAK-BRANCHES.txt").read_text().splitlines()),
+                  "dak_tag_ref_count": len((stage / "DAK-TAGS.txt").read_text().splitlines()),
+                  "dak_reachable_commit_count": int((stage / "DAK-REACHABLE-COMMITS.txt").read_text().strip()),
+                  "federated_repositories": records,
+                  "semantics": "All advertised branch and tag refs and their reachable Git objects are mirrored; unreachable server-side objects and uncommitted/untracked files are not Git history.",
+              }, indent=2) + "\n"
+          )
+          (stage / "HISTORY-README.txt").write_text(
+              "DAK complete source history archive\n"
+              "DAK-all-refs.bundle preserves the DAK repository's fetched branches, tags and reachable history.\n"
+              "federated-mirrors contains full bare mirrors of all eight repositories in the DAK federation registry.\n"
+              "SHA-1 and SHA-256 object formats are preserved independently; repositories are not merged together.\n"
+              "Use git clone DAK-all-refs.bundle DAK-history to inspect the DAK history.\n"
+              "Use git clone --mirror federated-mirrors/<id>.git <destination> for a peer mirror.\n"
+              "Only Git-advertised refs and commits reachable from them are included.\n"
+          )
+          print(json.dumps(records, indent=2))
+          PY
+
+          tar -C "$STAGE" -cf "$RUNNER_TEMP/DAK-complete-source-history.tar" .
+          zstd -T0 -6 -f "$RUNNER_TEMP/DAK-complete-source-history.tar" \
+            -o "$GITHUB_WORKSPACE/.release-history/DAK-complete-source-history.tar.zst"
+          zstd -t "$GITHUB_WORKSPACE/.release-history/DAK-complete-source-history.tar.zst"
+          cp "$STAGE/REPOSITORY-HISTORY.json" "$GITHUB_WORKSPACE/.release-history/REPOSITORY-HISTORY.json"
+          rm -rf "$STAGE" "$RUNNER_TEMP/DAK-complete-source-history.tar"
+
+          cat > "$GITHUB_WORKSPACE/.release-history/README.txt" <<EOF
+          Full Git history archive for DAK release $GITHUB_SHA.
+          The archive contains the DAK all-ref bundle plus separate full mirrors for all eight repositories in the DAK federation registry.
+          Git object formats, branch refs and tags are preserved; repositories are not flattened or merged.
+          Git only exposes commits reachable from advertised refs. Uncommitted/untracked files are not part of Git history.
+          EOF
+          du -h "$GITHUB_WORKSPACE/.release-history/DAK-complete-source-history.tar.zst"
+
+      - name: Add release identity and installer capability notes to the Live source payload
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cat > DAK-LIVE-RELEASE-INFO.txt <<EOF
+          DAK LIVE x86_64 — 2026-12-26
+          Source branch: $GITHUB_REF_NAME
+          Source commit: $GITHUB_SHA
+          Image: Debian Live hybrid ISO, x86_64
+          Desktop: graphical DAK installer session
+          Installer: add-only dual-boot flow for an existing GPT disk with reviewed unallocated space
+          Firmware paths: UEFI+GPT and Legacy BIOS+GPT (QEMU qualification required)
+          Required free extent: at least 8 GiB
+          Existing partitions: not resized, moved, deleted or formatted by the add-only installer
+          Backup: separate mounted backup device required
+          Not supported: MBR, Secure Boot installation, automatic filesystem shrinking
+          Native kernel: experimental Stage 1; this Live installer boots Debian kernel/userspace
+          Hardware qualification: QEMU virtio test matrix; physical hardware requires separate qualification
+          Full Git history: .release-history/DAK-complete-source-history.tar.zst
+          EOF
+
+      - name: Build QEMU integration-test Live image
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo tools/installer/build_duck_live_iso.sh \
+            --qemu-test \
+            --work-dir "$GITHUB_WORKSPACE/build/duck-live-qemu" \
+            --output "$GITHUB_WORKSPACE/build/DAK-QEMU-Test-x86_64.iso"
+
+      - name: Locate a matching OVMF firmware pair
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE.fd
+            vars=/usr/share/OVMF/OVMF_VARS.fd
+          elif [[ -f /usr/share/OVMF/OVMF_CODE_4M.fd && -f /usr/share/OVMF/OVMF_VARS_4M.fd ]]; then
+            code=/usr/share/OVMF/OVMF_CODE_4M.fd
+            vars=/usr/share/OVMF/OVMF_VARS_4M.fd
+          else
+            echo "No matching OVMF CODE/VARS firmware pair found" >&2
+            find /usr/share -iname '*OVMF*' -type f -print
+            exit 1
+          fi
+          echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
+          echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
+
+      - name: Qualify BIOS and UEFI install, first boot and rollback in QEMU
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo tools/installer/test_duck_dualboot_qemu.sh \
+            --iso "$GITHUB_WORKSPACE/build/DAK-QEMU-Test-x86_64.iso" \
+            --ovmf-code "$OVMF_CODE_PATH" \
+            --ovmf-vars "$OVMF_VARS_PATH" \
+            --work-dir "$GITHUB_WORKSPACE/build/duck-qemu"
+
+      - name: Build the production DAK Live installer ISO
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo tools/installer/build_duck_live_iso.sh \
+            --work-dir "$GITHUB_WORKSPACE/build/duck-live-release" \
+            --output "$GITHUB_WORKSPACE/dist/DAK-Live-x86_64.iso"
+
+      - name: Compress ISO with Zstandard and verify exact decompressed bytes
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ISO="$GITHUB_WORKSPACE/dist/DAK-Live-x86_64.iso"
+          ZST="$ISO.zst"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          test -s "$ISO"
+
+          ISO_BYTES="$(stat -c '%s' "$ISO")"
+          MAX_BYTES=$((8 * 1024 * 1024 * 1024))
+          if (( ISO_BYTES > MAX_BYTES )); then
+            echo "DAK Live ISO is larger than the 8 GiB release ceiling: $ISO_BYTES bytes" >&2
+            exit 1
+          fi
+
+          sha256sum "$ISO" > "$ISO.sha256"
+          zstd -T0 -6 -f "$ISO" -o "$ZST"
+          zstd -t "$ZST"
+          ZST_BYTES="$(stat -c '%s' "$ZST")"
+          DECOMPRESSED_BYTES="$(zstd -dc "$ZST" | wc -c | tr -d ' ')"
+          test "$DECOMPRESSED_BYTES" = "$ISO_BYTES"
+
+          SOURCE_SHA="$(sha256sum "$ISO" | awk '{print $1}')"
+          DECOMPRESSED_SHA="$(zstd -dc "$ZST" | sha256sum | awk '{print $1}')"
+          test "$SOURCE_SHA" = "$DECOMPRESSED_SHA"
+          sha256sum "$ZST" > "$ZST.sha256"
+
+          HISTORY="$GITHUB_WORKSPACE/.release-history/DAK-complete-source-history.tar.zst"
+          cp "$HISTORY" "$GITHUB_WORKSPACE/dist/DAK-complete-source-history.tar.zst"
+          sha256sum "$GITHUB_WORKSPACE/dist/DAK-complete-source-history.tar.zst" \
+            > "$GITHUB_WORKSPACE/dist/DAK-complete-source-history.tar.zst.sha256"
+
+          cat > "$GITHUB_WORKSPACE/dist/RELEASE-MANIFEST.txt" <<EOF
+          Product: DAK Live x86_64
+          Release date: 2026-12-26
+          Source branch: $GITHUB_REF_NAME
+          Source commit: $GITHUB_SHA
+          Image format: hybrid Debian Live ISO (BIOS/UEFI media)
+          ISO decompressed size: $ISO_BYTES bytes
+          ISO size ceiling: $MAX_BYTES bytes (8 GiB)
+          Zstandard asset size: $ZST_BYTES bytes
+          Compression: Zstandard level 6
+          ISO SHA-256: $SOURCE_SHA
+          Zstandard SHA-256: $(awk '{print $1}' "$ZST.sha256")
+          Source history: DAK plus eight separately mirrored federated Git repositories
+          Installation: add-only GPT dual-boot using reviewed unallocated space; separate backup drive required
+          Firmware scope: BIOS+GPT and UEFI+GPT; QEMU test matrix must pass before publication
+          Important: no zero-padding was added to inflate the ISO to the ceiling.
+          Important: Live installer uses Debian kernel/userspace; DAK native kernel remains experimental Stage 1.
+          Important: Secure Boot, MBR, automatic partition shrinking and universal physical hardware support are not claimed.
+          EOF
+          rm -f "$ISO"
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          cat > dist/RELEASE-NOTES.md <<'EOF'
+          # DAK Live x86_64 — 2026-12-26
+
+          This preview is a bootable Debian Live hybrid ISO with the graphical DAK dual-boot installer. It includes the DAK source tree and an offline Zstandard archive containing the DAK repository history plus separate full Git mirrors of all eight repositories in the DAK federation registry.
+
+          ## Installer safety and scope
+
+          The add-only installer requires GPT and an already-unallocated extent of at least 8 GiB, plus a separate mounted backup device. It adds one new DAK partition and preserves existing partitions; it does not resize, move, delete or format existing operating-system partitions. The QEMU workflow tests BIOS and UEFI install, first boot and rollback paths.
+
+          MBR, Secure Boot installation and automatic filesystem shrinking are not supported. QEMU virtio coverage is not universal physical-hardware qualification.
+
+          ## Kernel maturity
+
+          The Live installer boots Debian kernel/userspace. DAK's own native kernel remains an experimental Stage 1 and is not represented as a complete native desktop OS in this release.
+
+          ## Image size and checksums
+
+          The decompressed ISO is capped at 8 GiB. It is not padded with empty bytes; the actual byte count is recorded in RELEASE-MANIFEST.txt. The .iso.zst asset is verified by decompressing it and comparing both the byte count and SHA-256 with the original ISO.
+
+          ## History archive
+
+          DAK-complete-source-history.tar.zst contains a DAK all-ref Git bundle and separate bare mirrors of all eight repositories in federation/repositories.v3.json. SHA-1 and SHA-256 object formats remain separate. The archive includes advertised refs and commits reachable from them; it does not claim to contain unreferenced server-side objects or uncommitted files.
+          EOF
+
+      - name: Publish prerelease assets
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dak-live-8gib-2026-12-26
+          target_commitish: ${{ github.sha }}
+          name: DAK Live x86_64 — 8 GiB ceiling — 2026-12-26
+          body_path: dist/RELEASE-NOTES.md
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: |
+            dist/DAK-Live-x86_64.iso.zst
+            dist/DAK-Live-x86_64.iso.zst.sha256
+            dist/DAK-Live-x86_64.iso.sha256
+            dist/DAK-complete-source-history.tar.zst
+            dist/DAK-complete-source-history.tar.zst.sha256
+            dist/RELEASE-MANIFEST.txt
+          fail_on_unmatched_files: true
+
+      - name: Keep compressed release and QEMU verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAK-Live-8GiB-Zstandard-Release
+          path: |
+            dist/DAK-Live-x86_64.iso.zst
+            dist/DAK-Live-x86_64.iso.zst.sha256
+            dist/DAK-Live-x86_64.iso.sha256
+            dist/DAK-complete-source-history.tar.zst
+            dist/DAK-complete-source-history.tar.zst.sha256
+            dist/RELEASE-MANIFEST.txt
+            dist/RELEASE-NOTES.md
+            build/duck-qemu/*.serial.log
+            build/duck-qemu/*.txt
+            build/duck-qemu/*.json
+          if-no-files-found: ignore
+          retention-days: 90
