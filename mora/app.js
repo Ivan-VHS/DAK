@@ -51,7 +51,8 @@ const appDefinitions = {
   "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" }
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  "duckcut-workbench": { name: "DuckCut", subtitle: "Простой монтаж видео", color: DAK_ACCENT, glyph: "D" }
 };
 
 const windowLayer = document.getElementById("window-layer");
@@ -593,6 +594,14 @@ function federatedProjectPanel(projectId) {
       source: "../projects/ventusample/README.md", license: "../projects/ventusample/LICENSE",
       build: "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
       test: "ctest --test-dir build/ventusample --output-on-failure", command: "release/bin/VentuSample"
+    },
+    duckcut: {
+      name: "DuckCut", kind: "REAPER PROJECT CONTRACT · FFMPEG MEDIA",
+      summary: "Локальный видеоредактор: мультидорожечный монтаж, титры, базовые эффекты, звук и экспорт MP4/MKV/MOV.",
+      boundary: "Desktop Tkinter app. Проект и команды проверяет Reaper; кодеки выполняет установленный FFmpeg. Предпросмотр кадра доступен внутри приложения, воспроизведение исходника — через FFplay.",
+      source: "../apps/duckcut/README.md", license: "../LICENSE",
+      build: "python3 apps/duckcut/build.py",
+      test: "python3 apps/duckcut/build.py", command: "python3 apps/duckcut/app.py"
     }
   };
   const project = projects[projectId];
@@ -814,6 +823,8 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
+    case "duckcut-workbench":
+      return federatedProjectPanel("duckcut");
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }

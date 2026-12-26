@@ -411,6 +411,18 @@
       "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
       "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
+    },
+    {
+      "id": "duckcut-workbench",
+      "name": "DuckCut",
+      "project": "duckcut",
+      "path": "apps/duckcut",
+      "panel": "mora/app.js#duckcut-workbench",
+      "documentation": "apps/duckcut/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Reaper-checked local video editing; FFmpeg user-space render backend",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
     }
   ],
   "native_host_apps": [

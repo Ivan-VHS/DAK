@@ -8,13 +8,13 @@ JOBS ?= 2
 .PHONY: help check test configure build-native test-native test-kernel test-python test-browser build-image clean
 
 help:
-	@printf '%s\n' \
-	  'DAK unified build and test entry points:' \
-	  '  make check         Build and test native contracts, kernel, Python and browser shell' \
-	  '  make build-native  Configure and build the root CMake native contracts' \
-	  '  make test-kernel   Build the freestanding kernel/initramfs and run native kernel tests' \
-	  '  make test-python   Run Python tests and repository contract validators' \
-	  '  make test-browser  Run the Mora browser-shell tests' \
+	@printf '%s\\n' \\
+	  'DAK unified build and test entry points:' \\
+	  '  make check         Build and test native contracts, kernel, Python and browser shell' \\
+	  '  make build-native  Configure and build the root CMake native contracts' \\
+	  '  make test-kernel   Build the freestanding kernel/initramfs and run native kernel tests' \\
+	  '  make test-python   Run Python tests and repository contract validators' \\
+	  '  make test-browser  Run the Mora browser-shell tests' \\
 	  '  make build-image   Build the native kernel and initramfs without running every test'
 
 check: test-native test-kernel test-python test-browser
@@ -41,6 +41,7 @@ test-python:
 	$(PYTHON) tools/validate_app_catalog.py
 	$(PYTHON) tools/validate_system_apps.py
 	$(PYTHON) tools/validate_engineering_evolution.py
+	$(PYTHON) apps/duckcut/build.py
 
 test-browser:
 	$(NPM) test
