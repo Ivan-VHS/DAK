@@ -366,6 +366,68 @@ uint32_t vhs_polyglot_v2_registry_count(
     return registry_is_ready(registry) ? registry->count : 0u;
 }
 
+vhs_polyglot_v2_status vhs_polyglot_v2_registry_get_at(
+    const vhs_polyglot_registry_v2 *registry,
+    uint32_t ordinal,
+    vhs_polyglot_record_v2 *record)
+{
+    uint32_t i;
+    uint32_t seen = 0u;
+
+    if (!registry_is_ready(registry)) return VHS_POLYGLOT_V2_E_NOT_INITIALIZED;
+    if (record == NULL) return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+    if (record->struct_size < (uint32_t)sizeof(*record))
+        return VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL;
+
+    for (i = 0u; i < registry->capacity; ++i) {
+        if (registry->records[i].struct_size == 0u) continue;
+        if (seen == ordinal) {
+            *record = registry->records[i];
+            return VHS_POLYGLOT_V2_OK;
+        }
+        ++seen;
+    }
+    return VHS_POLYGLOT_V2_E_NOT_FOUND;
+}
+
+vhs_polyglot_v2_status vhs_polyglot_v2_registry_apply_policy(
+    vhs_polyglot_registry_v2 *registry,
+    const vhs_polyglot_host_policy_v2 *policy,
+    uint32_t *removed_count)
+{
+    vhs_polyglot_v2_status status;
+    uint32_t removed = 0u;
+    uint32_t i;
+
+    if (!registry_is_ready(registry)) return VHS_POLYGLOT_V2_E_NOT_INITIALIZED;
+    if (removed_count == NULL) return VHS_POLYGLOT_V2_E_NULL_ARGUMENT;
+
+    status = validate_policy(policy);
+    if (status != VHS_POLYGLOT_V2_OK) return status;
+
+    for (i = 0u; i < registry->capacity; ++i) {
+        const vhs_polyglot_record_v2 *record = &registry->records[i];
+        const int denied_capability =
+            (record->admitted_capabilities & ~policy->granted_capabilities) != 0u;
+        const int denied_effect =
+            (record->admitted_effects & ~policy->allowed_effects) != 0u;
+        const int over_memory = record->memory_limit_bytes > policy->max_memory_bytes;
+        const int over_budget =
+            record->execution_budget_us > policy->max_execution_budget_us;
+
+        if (record->struct_size == 0u) continue;
+        if (denied_capability || denied_effect || over_memory || over_budget) {
+            memset(&registry->records[i], 0, sizeof(registry->records[i]));
+            --registry->count;
+            ++removed;
+        }
+    }
+
+    registry->policy = *policy;
+    *removed_count = removed;
+    return VHS_POLYGLOT_V2_OK;
+}
+
 void vhs_polyglot_v2_registry_clear(vhs_polyglot_registry_v2 *registry)
 {
     if (!registry_is_ready(registry)) return;
