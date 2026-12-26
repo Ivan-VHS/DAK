@@ -25,10 +25,10 @@ build/dak-desktop-native/duckos-desktop --control-center-smoke-test --root .
 `control-center/index.html` оставлен как независимая browser-страница и визуальная справка. Он больше не является обязательной desktop-средой:
 
 ```sh
-python -m http.server 8080 --directory control-center
+python -m http.server 8080
 ```
 
-Открой `http://localhost:8080`.
+Открой `http://localhost:8080/control-center/`.
 
 ## Главное приложение
 
@@ -91,3 +91,18 @@ python -m http.server 8080 --directory control-center
 ## Definition of done
 
 Наличие пути в каталоге не означает полной реализации. Готовность подтверждается согласованными кодом, тестами, документацией, совместимостью и CI evidence. Host-приложения, прототипы и документационные контракты маркируются отдельно.
+
+## System Atlas — карта зависимостей
+
+В browser preview Control Center появился раздел **Карта системы**. Он читает единственный источник архитектурной структуры — `.architecture/full-system-roadmap.v1.json` — и строит направленный граф из фактических связей `depends_on`.
+
+При выборе узла инспектор показывает текущую границу реализации, следующий технический gate, upstream-зависимости, downstream-потребителей, source evidence, verification и критерии продвижения. Исходники и проверки открываются по прямым ссылкам GitHub.
+
+Карта сохраняет исходные уровни зрелости `native_partially_verified`, `policy_only`, `host_only` и `planned`. Она не вычисляет фиктивный процент готовности и не выдаёт архитектурный снимок за live-телеметрию, работающую kernel session или hardware evidence.
+
+Проверка Control Center также проверяет граф: неизвестные зависимости, повторяющиеся идентификаторы, небезопасные пути и циклы приводят к ошибке. Unit-тесты запускаются в том же CI workflow:
+
+```sh
+python control-center/validate.py
+python -m unittest discover -s control-center -p 'test_*.py' -v
+```
