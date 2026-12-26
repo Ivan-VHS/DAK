@@ -24,7 +24,7 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: dak-preview-${{ github.event.pull_request.number || github.ref }}
+  group: dak-preview-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
