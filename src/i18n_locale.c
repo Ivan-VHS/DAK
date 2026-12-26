@@ -238,6 +238,25 @@ dak_i18n_status dak_i18n_locale_fallback_chain(
     for (;;) {
         if (!append_unique(output, &count, output_capacity, candidate)) return DAK_I18N_BUFFER_TOO_SMALL;
         length = strlen(candidate);
+        {
+            size_t cursor;
+            size_t extension_start = length;
+            for (cursor = 0U; cursor < length; ++cursor) {
+                if (candidate[cursor] == '-' && cursor + 2U < length &&
+                    candidate[cursor + 2U] == '-') {
+                    extension_start = cursor;
+                    break;
+                }
+                if (candidate[cursor] == '-' && cursor + 2U == length) {
+                    extension_start = cursor;
+                    break;
+                }
+            }
+            if (extension_start < length) {
+                candidate[extension_start] = '\0';
+                continue;
+            }
+        }
         while (length > 0U && candidate[length - 1U] != '-') --length;
         if (length == 0U) break;
         candidate[length - 1U] = '\0';
@@ -268,9 +287,10 @@ dak_i18n_status dak_i18n_translate(
         message_id[0] == '\0' || lookup == NULL || output == NULL ||
         output_capacity == 0U) return DAK_I18N_INVALID_ARGUMENT;
 
-    if (dak_i18n_locale_fallback_chain(
-            requested_tag, source_tag, chain, DAK_I18N_LOCALE_CHAIN_MAX, &chain_count) != DAK_I18N_OK) {
-        return DAK_I18N_INVALID_TAG;
+    {
+        const dak_i18n_status chain_status = dak_i18n_locale_fallback_chain(
+            requested_tag, source_tag, chain, DAK_I18N_LOCALE_CHAIN_MAX, &chain_count);
+        if (chain_status != DAK_I18N_OK) return chain_status;
     }
 
     for (index = 0U; index < chain_count; ++index) {
