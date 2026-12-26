@@ -14,3 +14,7 @@ The Mora **Advanced headphone settings** action is an example consumer of [Runti
 The current PCM registry is not a full headphone control API. No concrete HDA, AC'97 or USB Audio driver is included in this repository's documented audio baseline, and the PCM callbacks do not report equalizer, spatial-audio, sidetone, microphone-monitoring or noise-cancellation controls. RCC does not invent those features or create a hardware driver. Device discovery, per-device control reporting, the audio service and real driver support are prerequisites.
 
 The current RCC change adds only a Reaper policy contract, schema, reference tests and architecture documentation. It does not add a live generator, module loader or working hardware controls.
+
+## RCC headphone request status
+
+Mora routes Advanced Headphone Settings through the native RCC task manager. The current host audio inventory advertises endpoint inspection and PCM output only; it does not report `audio.endpoint.configure` or an equalizer, spatial-audio, sidetone, microphone-monitoring or noise-cancellation API. RCC records and blocks that request rather than fabricating controls. A future adapter needs a real driver capability descriptor, live broker grant and trusted module receipt before a settings module may be generated and activated. See [Runtime Capability Completion v1](RUNTIME_CAPABILITY_COMPLETION_V1.md).

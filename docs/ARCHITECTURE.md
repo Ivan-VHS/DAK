@@ -175,3 +175,11 @@ The candidate must pass contract/schema, ABI, provenance, sandbox, test, quota a
 RCC v1 refuses generated kernel, driver, firmware, boot, syscall and ABI changes. Such changes require the ordinary reviewed build and release process. It also refuses to advertise a hardware control not reported by the selected device and driver.
 
 **Maturity:** the repository now contains the Reaper reference decision policy, its two-engine test fixture, a versioned request schema and the architecture contract. It does not yet contain a runtime generator, native job store, isolated compiler/loader, Mora integration or booted-kernel enforcement. The existing PCM contract has no concrete HDA/AC'97/USB Audio driver, so advanced headphone controls remain a future hardware-backed integration, not a currently working device feature. See [Runtime Capability Completion v1](RUNTIME_CAPABILITY_COMPLETION_V1.md).
+
+## Native Runtime Capability Completion
+
+The native RCC implementation adds a C11 user-space task/inventory core, deterministic descriptor-only code generation, a Linux bubblewrap C11 compiler and worker process, generation switching with lease-aware rollback, and a Mora System-page panel. The device inventory combines existing host providers and, on Linux, bounded read-only sysfs metadata for PCI, USB, input, DRM, audio, Bluetooth, block storage, power and hwmon classes.
+
+This is host/user-space orchestration, not yet a booted-kernel service or native Duck Device Fabric enumerator. The generator can describe only operations already reported by trusted inventory; it cannot generate kernel, driver, firmware, boot or ABI behavior. Module activation requires a trusted receipt verifier and capability grant. The current headphone provider reports inspection/PCM only, so advanced controls remain blocked until an actual device/driver control API and live broker enforcement exist.
+
+See [Runtime Capability Completion v1](RUNTIME_CAPABILITY_COMPLETION_V1.md) for the build pipeline, module ABI, sandbox limits, tests and remaining production gates.

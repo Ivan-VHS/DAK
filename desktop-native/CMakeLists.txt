@@ -9,12 +9,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Concurrent)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Concurrent Network)
 
 set(DAK_CONTINUUM_BUILD_TESTS OFF CACHE BOOL "Desktop consumes the shared continuum core" FORCE)
 add_subdirectory(
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native"
     "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
+)
+
+# Native C11 RCC task manager is shared with Mora; standalone builds own the journal fallback.
+add_subdirectory(
+    "${CMAKE_CURRENT_SOURCE_DIR}/../native/runtime_capability"
+    "${CMAKE_CURRENT_BINARY_DIR}/dak-rcc-native"
 )
 
 add_library(reaper-dabi64-host-abi STATIC
@@ -35,6 +41,10 @@ endif()
 
 add_library(dak-desktop-core STATIC
     src/application_services.cpp
+    src/rcc_desktop_service.cpp
+    src/rcc_desktop_service.hpp
+    src/linux_hardware_inventory.cpp
+    src/linux_hardware_inventory.hpp
     src/application_catalog.hpp
     src/application_launcher.hpp
     src/native_hardware.cpp
@@ -42,7 +52,7 @@ add_library(dak-desktop-core STATIC
     src/device_change_policy.c
     ../foundation/desktop_preferences.c
 )
-target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
+target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui Qt6::Network reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak_rcc_core)
 target_include_directories(dak-desktop-core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
