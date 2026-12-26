@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: duck-type-foundry-${{ github.repository }}-${{ github.ref }}
+  group: duck-type-foundry-build-${{ github.ref_name }}-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   build:
