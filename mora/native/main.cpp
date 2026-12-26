@@ -1080,7 +1080,7 @@ public:
     explicit DAKDesktopWindow(QWidget* parent = nullptr)
         : QMainWindow(parent)
     {
-        setWindowTitle("Mora — Duck");
+        setWindowTitle("Mora — DAK");
         setWindowIcon(style()->standardIcon(QStyle::SP_ComputerIcon));
         setMinimumSize(1120, 720);
         resize(1440, 900);
@@ -1230,7 +1230,7 @@ private:
 
         trayIcon_ = new QSystemTrayIcon(
             style()->standardIcon(QStyle::SP_ComputerIcon), this);
-        trayIcon_->setToolTip(QStringLiteral("Mora — Duck desktop"));
+        trayIcon_->setToolTip(QStringLiteral("Mora — DAK desktop"));
 
         auto* menu = new QMenu(this);
         QAction* restoreAction = menu->addAction(QStringLiteral("Открыть Mora"));
