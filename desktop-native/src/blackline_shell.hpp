@@ -16,6 +16,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
+class QProgressBar;
 class QWidget;
 
 class BlacklineShellWindow final : public QMainWindow {
@@ -78,4 +79,17 @@ private:
     QLabel *status_ = nullptr;
     QLabel *workspaceStatus_ = nullptr;
     QLabel *fileSelection_ = nullptr;
+    QLabel *systemPulseSummary_ = nullptr;
+    QLabel *systemPulseUpdated_ = nullptr;
+    QLabel *sessionState_ = nullptr;
+    QLabel *kernelState_ = nullptr;
+    QLabel *applicationState_ = nullptr;
+    QLabel *applicationInventory_ = nullptr;
+    QLabel *continuumState_ = nullptr;
+    QLabel *storageState_ = nullptr;
+    QLabel *storageValue_ = nullptr;
+    QLabel *networkState_ = nullptr;
+    QLabel *computeState_ = nullptr;
+    QLabel *securityState_ = nullptr;
+    QProgressBar *storageProgress_ = nullptr;
 };
