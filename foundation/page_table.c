@@ -793,19 +793,20 @@ duckos_page_table_status duckos_page_table_unmap(
     duckos_page_table_space *space,
     uint64_t virtual_address
 ) {
-    if (space == NULL || space->root_physical == 0u) {
+    if (space == NULL || space->root_physical == 0u ||
+        !valid_paging_levels(space->paging_levels)) {
         return DUCKOS_PAGE_TABLE_INVALID_ARGUMENT;
+    }
+    if (!duckos_page_table_is_canonical_for_levels(
+            virtual_address, space->paging_levels) ||
+        (virtual_address & (DUCKOS_PAGE_TABLE_PAGE_SIZE - 1u)) != 0u) {
+        return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
     }
     const uint32_t root_index =
         root_index_for_address(virtual_address, space->paging_levels);
     if ((space->borrowed_root_entries[root_index >> 6u] &
          (UINT64_C(1) << (root_index & 63u))) != 0u)
         return DUCKOS_PAGE_TABLE_UNSUPPORTED;
-    if (!duckos_page_table_is_canonical_for_levels(
-            virtual_address, space->paging_levels) ||
-        (virtual_address & (DUCKOS_PAGE_TABLE_PAGE_SIZE - 1u)) != 0u) {
-        return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
-    }
 
     uint64_t *path_tables[DUCKOS_PAGE_TABLE_MAX_LEVELS] = {0};
     uint32_t path_indices[DUCKOS_PAGE_TABLE_MAX_LEVELS - 1u] = {0};
