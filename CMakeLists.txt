@@ -222,6 +222,11 @@ install(FILES
     DESTINATION include/dak
 )
 install(FILES
+    mora/apps.json
+    mora/theme.json
+    DESTINATION share/duck/mora
+)
+install(FILES
     mora/rcc/language_matrix.v1.json
     DESTINATION share/duck/rcc
 )
