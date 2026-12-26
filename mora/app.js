@@ -95,7 +95,7 @@ const moraLocaleCatalogs = moraCatalogSet?.locales || {};
 
 const PACK_INDEX_ID = "i18n.packs.index";
 const PACK_STORAGE_PREFIX = "i18n.pack.";
-const MAX_LANGUAGE_PACK_BYTES = 256 * 1024;
+const MAX_LANGUAGE_PACK_BYTES = 240 * 1024;
 const installedLanguagePacks = new Map();
 let pendingLanguagePack = null;
 
@@ -1629,7 +1629,7 @@ document.addEventListener("change", async (event) => {
     if (review) review.checked = false;
     if (!file) return;
     if (file.size > MAX_LANGUAGE_PACK_BYTES) {
-      if (status) status.textContent = "Pack exceeds the 256 KiB local import limit.";
+      if (status) status.textContent = "Pack exceeds the 240 KiB local import limit.";
       localePackInput.value = "";
       return;
     }
