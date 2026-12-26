@@ -6,11 +6,33 @@ on:
     paths:
       - "i18n/**"
       - "tools/check_i18n.mjs"
+      - "src/i18n_locale.c"
+      - "include/dak/i18n/locale.h"
+      - "tests/test_i18n_locale.c"
+      - "mora/native/main.cpp"
+      - "CMakeLists.txt"
+      - "mora/app.js"
+      - "mora/service-worker.js"
+      - "mora/i18n/**"
+      - "tools/sync_mora_i18n.mjs"
+      - "tests/i18n-350.test.mjs"
+      - "tests/language-pack-runtime.test.mjs"
       - ".github/workflows/i18n-contract.yml"
   pull_request:
     paths:
       - "i18n/**"
       - "tools/check_i18n.mjs"
+      - "CMakeLists.txt"
+      - "mora/native/main.cpp"
+      - "tests/test_i18n_locale.c"
+      - "include/dak/i18n/locale.h"
+      - "src/i18n_locale.c"
+      - "mora/app.js"
+      - "mora/service-worker.js"
+      - "tools/sync_mora_i18n.mjs"
+      - "mora/i18n/**"
+      - "tests/i18n-350.test.mjs"
+      - "tests/language-pack-runtime.test.mjs"
       - ".github/workflows/i18n-contract.yml"
   workflow_dispatch:
 
@@ -25,5 +47,21 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Verify Mora offline i18n mirror
+        run: node tools/sync_mora_i18n.mjs
+      - name: Check Mora and locale runtime syntax
+        run: |
+          node --check mora/app.js
+          node --check mora/service-worker.js
+          node --check i18n/locale-runtime.v1.js
+          node --check i18n/language-pack-runtime.v1.js
+      - name: Compile and run native C11 locale contract
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Iinclude src/i18n_locale.c tests/test_i18n_locale.c \
+            -o /tmp/dak_i18n_locale_tests
+          /tmp/dak_i18n_locale_tests
       - name: Validate locale contract and catalogs
         run: node tools/check_i18n.mjs
+      - name: Test 350-language registry and fallback
+        run: node --test tests/i18n-350.test.mjs tests/language-pack-runtime.test.mjs

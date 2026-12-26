@@ -1,9 +1,14 @@
-const CACHE = "mora-shell-v9-ecosystem";
+const CACHE = "mora-shell-v11-reviewed-packs";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./i18n/locale-runtime.v1.js",
+  "./i18n/language-pack-runtime.v1.js",
+  "./i18n/languages.v1.json",
+  "./i18n/catalogs.v1.json",
+  "./i18n/mora.v1.json",
   "./commons-catalog.js",
   "./core.js",
   "./local-store.js",
@@ -14,6 +19,7 @@ const ASSETS = [
   "./icon.svg"
 ];
 const SCOPE_PATH = new URL("./", self.location.href).pathname;
+const I18N_PATH = new URL("./i18n/", self.location.href).pathname;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
@@ -35,8 +41,10 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  const isMoraAsset = url.pathname.startsWith(SCOPE_PATH);
+  const isI18nAsset = url.pathname.startsWith(I18N_PATH);
   if (request.method !== "GET" || url.origin !== self.location.origin ||
-      !url.pathname.startsWith(SCOPE_PATH)) return;
+      (!isMoraAsset && !isI18nAsset)) return;
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {

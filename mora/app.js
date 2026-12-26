@@ -1,5 +1,6 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { readLocalDocument, writeLocalDocument } from "./local-store.js";
+import { validateLanguagePack as validateLanguagePackDocument } from "./i18n/language-pack-runtime.v1.js";
+import { readLocalDocument, writeLocalDocument, deleteLocalDocument } from "./local-store.js";
 import {filterDuckSystemTools,summarizeDuckSystemTools,duckSystemToolEvidence,duckSystemToolMaturityLabel} from "./system-tools.js";
 
 import {
@@ -64,34 +65,315 @@ let toastTimeout = null;
 let preferences = loadPreferences();
 let pendingIntentPlan = null;
 
+import { normalizeLocaleTag, resolveLocaleMessages, resolveLocaleDirection } from "./i18n/locale-runtime.v1.js";
+
 const LOCALE_KEY = "DAK.mora.locale.v1";
-const LOCALE_TEXT = {
-  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
-  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"34 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
-};
-function readLocale() {
-  try { const value = localStorage.getItem(LOCALE_KEY); return value === "zh-CN" || value === "ru-RU" ? value : "ru-RU"; }
-  catch { return "ru-RU"; }
+async function readJsonCatalog(path) {
+  try {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  }
 }
+
+const [localeRegistry, commonCatalogSet, moraCatalogSet] = await Promise.all([
+  readJsonCatalog("./i18n/languages.v1.json"),
+  readJsonCatalog("./i18n/catalogs.v1.json"),
+  readJsonCatalog("./i18n/mora.v1.json")
+]);
+
+let localeTags = Array.isArray(localeRegistry?.languages)
+  ? localeRegistry.languages
+  : ["en", "ru", "uk", "zh-Hans", "ar"];
+let translatedLocaleTags = Array.isArray(localeRegistry?.translationLocales)
+  ? localeRegistry.translationLocales
+  : ["en", "ru", "uk", "zh-Hans", "ar"];
+const commonLocaleCatalogs = commonCatalogSet?.locales || {};
+const moraLocaleCatalogs = moraCatalogSet?.locales || {};
+
+const PACK_INDEX_ID = "i18n.packs.index";
+const PACK_STORAGE_PREFIX = "i18n.pack.";
+const MAX_LANGUAGE_PACK_BYTES = 240 * 1024;
+const installedLanguagePacks = new Map();
+let pendingLanguagePack = null;
+
+function validateLanguagePack(pack) {
+  return validateLanguagePackDocument(pack, {
+    common: commonLocaleCatalogs.en?.messages || {},
+    mora: moraLocaleCatalogs.en?.messages || {}
+  });
+}
+
+function applyLanguagePack(pack) {
+  const commonEntry = {
+    name: pack.name,
+    direction: pack.direction,
+    status: pack.coverage,
+    messages: { ...pack.messages.common }
+  };
+  const moraEntry = {
+    name: pack.name,
+    direction: pack.direction,
+    status: pack.coverage,
+    messages: { ...pack.messages.mora }
+  };
+  commonLocaleCatalogs[pack.locale] = commonEntry;
+  moraLocaleCatalogs[pack.locale] = moraEntry;
+  if (!localeTags.includes(pack.locale)) localeTags = [...localeTags, pack.locale];
+  if (!translatedLocaleTags.includes(pack.locale)) translatedLocaleTags = [...translatedLocaleTags, pack.locale];
+  installedLanguagePacks.set(pack.locale, pack.coverage);
+}
+
+async function loadInstalledLanguagePacks() {
+  try {
+    const index = await readLocalDocument(PACK_INDEX_ID);
+    const locales = Array.isArray(index?.locales) ? index.locales.slice(0, 350) : [];
+    for (const locale of locales) {
+      if (typeof locale !== "string") continue;
+      try {
+        const raw = await readLocalDocument(PACK_STORAGE_PREFIX + locale);
+        const pack = validateLanguagePack(raw);
+        if (pack.locale !== locale) continue;
+        applyLanguagePack(pack);
+      } catch {
+        // A corrupt or unsupported pack is ignored; the bundled fallback remains available.
+      }
+    }
+  } catch {
+    // Local pack storage is optional; the bundled catalogs remain available.
+  }
+}
+
+await loadInstalledLanguagePacks();
+
+function describeInstalledPack(locale) {
+  const coverage = installedLanguagePacks.get(locale);
+  if (!coverage) return "";
+  const messageId = coverage === "complete" ? "workspace.packComplete" : "workspace.packPartial";
+  const message = moraLocaleCatalogs[locale]?.messages?.[messageId];
+  return typeof message === "string" ? message
+    : coverage === "complete"
+      ? "A reviewed pack covers every common and Mora catalog key."
+      : "A reviewed partial pack is installed. Untranslated catalog keys fall back to English.";
+}
+
+function refreshLocalePicker(panel) {
+  const select = panel?.querySelector("[data-locale-select]");
+  if (!select) return;
+  const selected = currentLocale;
+  select.innerHTML = languageOptionsMarkup();
+  select.value = selected;
+}
+
+
+const WORKSPACE_TEXT = {
+  en: {
+    heading: "Duck workspace", language: "Interface language",
+    help: "Choose one of 350 registered languages. Catalog-backed strings fall back to English; some app and native surfaces still retain their existing source text.",
+    resources: "Resource profile", resourcesHelp: "Desktop preference only; it does not control the kernel scheduler.",
+    saver: "Saver", balanced: "Balanced", performance: "Performance",
+    focus: "Focus mode", focusHelp: "Reduce secondary interface elements",
+    motion: "Reduce motion", motionHelp: "Reduce decorative transitions and movement",
+    enabled: "On", disabled: "Off",
+    shellHelp: "Responsive layout and accessibility preferences apply to the desktop shell. Hardware profiles, VRR and NPU scheduling require native services.",
+    local: "Settings are stored in this browser profile."
+  },
+  ru: {
+    heading: "Рабочая среда Duck", language: "Язык интерфейса",
+    help: "Выберите один из 350 зарегистрированных языков. Строки из каталогов без перевода показываются на английском; часть экранов приложений и нативной ОС пока остаётся на исходном языке.",
+    resources: "Профиль ресурсов", resourcesHelp: "Настройка оболочки; не управляет планировщиком ядра.",
+    saver: "Экономия", balanced: "Баланс", performance: "Производительность",
+    focus: "Режим фокуса", focusHelp: "Приглушить второстепенные элементы интерфейса",
+    motion: "Снижение движения", motionHelp: "Убрать декоративные переходы и перемещения",
+    enabled: "Включено", disabled: "Выключено",
+    shellHelp: "Адаптивная сетка и доступность работают в оболочке. Аппаратные профили, VRR и NPU требуют нативных служб.",
+    local: "Настройки хранятся локально в профиле браузера."
+  },
+  uk: {
+    heading: "Робочий простір Duck", language: "Мова інтерфейсу",
+    help: "Виберіть одну з 350 зареєстрованих мов. Неперекладені рядки з каталогів показуються англійською; частина екранів застосунків і нативної ОС поки залишається мовою джерела.",
+    resources: "Профіль ресурсів", resourcesHelp: "Налаштування оболонки; не керує планувальником ядра.",
+    saver: "Економія", balanced: "Збалансований", performance: "Продуктивність",
+    focus: "Режим фокусування", focusHelp: "Приховати другорядні елементи інтерфейсу",
+    motion: "Зменшити рух", motionHelp: "Прибрати декоративні переходи й переміщення",
+    enabled: "Увімкнено", disabled: "Вимкнено",
+    shellHelp: "Адаптивна сітка й доступність працюють в оболонці. Апаратні профілі, VRR і NPU потребують нативних служб.",
+    local: "Налаштування зберігаються локально в профілі браузера."
+  },
+  "zh-Hans": {
+    heading: "Duck 工作空间", language: "界面语言",
+    help: "从 350 种已登记语言中选择。目录中的缺失字符串回退到英语；部分应用和原生系统界面仍保留现有源语言文本。",
+    resources: "资源配置", resourcesHelp: "仅影响桌面偏好，不控制内核调度。",
+    saver: "节能", balanced: "均衡", performance: "性能",
+    focus: "专注模式", focusHelp: "弱化次要界面元素",
+    motion: "减少动态效果", motionHelp: "减少装饰性过渡和移动",
+    enabled: "已开启", disabled: "已关闭",
+    shellHelp: "响应式布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。",
+    local: "设置保存在当前浏览器配置中。"
+  },
+  ar: {
+    heading: "مساحة عمل Duck", language: "لغة الواجهة",
+    help: "اختر لغة من بين 350 لغة مسجلة. تعود النصوص الموجودة في الكتالوجات إلى الإنجليزية عند غياب الترجمة؛ وقد تظل بعض شاشات التطبيقات والنظام الأصلية بلغتها الحالية.",
+    resources: "ملف الموارد", resourcesHelp: "تفضيل لسطح المكتب فقط؛ لا يتحكم بجدولة النواة.",
+    saver: "توفير الطاقة", balanced: "متوازن", performance: "الأداء",
+    focus: "وضع التركيز", focusHelp: "تقليل عناصر الواجهة الثانوية",
+    motion: "تقليل الحركة", motionHelp: "تقليل الانتقالات والحركة الزخرفية",
+    enabled: "مفعّل", disabled: "متوقف",
+    shellHelp: "تعمل تفضيلات التخطيط وإمكانية الوصول داخل الواجهة. تتطلب ملفات الأجهزة وVRR وجدولة NPU خدمات أصلية.",
+    local: "تُحفظ الإعدادات محليًا في ملف المتصفح."
+  }
+};
+
+const WORKSPACE_MESSAGE_IDS = {
+  heading: "workspace.heading",
+  language: "common.settings.language",
+  help: "common.settings.languageHelp",
+  resources: "workspace.resources",
+  resourcesHelp: "workspace.resourcesHelp",
+  saver: "workspace.saver",
+  balanced: "workspace.balanced",
+  performance: "workspace.performance",
+  focus: "workspace.focus",
+  focusHelp: "workspace.focusHelp",
+  motion: "workspace.motion",
+  motionHelp: "workspace.motionHelp",
+  enabled: "workspace.enabled",
+  disabled: "workspace.disabled",
+  shellHelp: "workspace.shellHelp",
+  local: "workspace.local"
+};
+
+function workspaceText(key) {
+  const dictionary = WORKSPACE_TEXT[currentLocale] || WORKSPACE_TEXT.en;
+  const messageId = WORKSPACE_MESSAGE_IDS[key];
+  if (messageId) {
+    const translated = moraMessages[messageId] ?? commonMessages[messageId];
+    if (typeof translated === "string") return translated;
+  }
+  return dictionary[key] || WORKSPACE_TEXT.en[key] || key;
+}
+
+function refreshLocaleMessages() {
+  commonMessages = resolveLocaleMessages(commonLocaleCatalogs, currentLocale, "en");
+  moraMessages = resolveLocaleMessages(moraLocaleCatalogs, currentLocale, "en");
+}
+
+let commonMessages = {};
+let moraMessages = {};
+
+function translateMora(key, fallback = key) {
+  const value = moraMessages[key];
+  return typeof value === "string" ? value : fallback;
+}
+
+function translateCommon(key, fallback = key) {
+  const value = commonMessages[key];
+  return typeof value === "string" ? value : fallback;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function localeDisplayName(tag) {
+  try {
+    const displayNames = new Intl.DisplayNames([currentLocale], { type: "language" });
+    return displayNames.of(tag) || tag;
+  } catch {
+    return tag;
+  }
+}
+
+function languageOptionsMarkup() {
+  const visibleTags = localeTags.includes(currentLocale) ? localeTags : [...localeTags, currentLocale];
+  const options = visibleTags.map((tag) => ({ tag, name: localeDisplayName(tag) }));
+  try {
+    const collator = new Intl.Collator(currentLocale, { usage: "sort", sensitivity: "base" });
+    options.sort((left, right) => collator.compare(left.name, right.name) || left.tag.localeCompare(right.tag));
+  } catch {
+    options.sort((left, right) => left.tag.localeCompare(right.tag));
+  }
+  return options.map(({ tag, name }) =>
+    '<option value="' + escapeHtml(tag) + '"' + (tag === currentLocale ? " selected" : "") +
+    '>' + escapeHtml(name) + ' · ' + escapeHtml(tag) + '</option>'
+  ).join("");
+}
+
+function localeStatusText() {
+  const installed = describeInstalledPack(currentLocale);
+  if (installed) return installed;
+
+  if (translatedLocaleTags.includes(currentLocale)) {
+    const messages = {
+      en: "A core catalog exists for this language; system apps and native OS surfaces still need complete translation and review.",
+      ru: "Для этого языка есть базовый каталог; системные приложения и нативные экраны ОС ещё требуют полного перевода и проверки.",
+      uk: "Для цієї мови є базовий каталог; системні застосунки й нативні екрани ОС ще потребують повного перекладу та перевірки.",
+      "zh-Hans": "此语言已有核心目录；系统应用和原生操作系统界面仍需完整翻译与审核。",
+      ar: "يتوفر كتالوج أساسي لهذه اللغة؛ لا تزال تطبيقات النظام وواجهات نظام التشغيل الأصلية بحاجة إلى ترجمة ومراجعة كاملتين。"
+    };
+    return messages[currentLocale] || messages.en;
+  }
+  const messages = {
+    ru: "Полного пакета для этого языка ещё нет. Каталожные строки используют английский fallback; другие экраны могут оставаться на исходном языке.",
+    uk: "Повного пакета для цієї мови ще немає. Рядки каталогів використовують англійський fallback; інші екрани можуть залишатися мовою джерела.",
+    "zh-Hans": "此语言尚无完整语言包。目录中的缺失字符串回退到英语；其他界面可能仍使用源语言。",
+    ar: "لا تتوفر حزمة كاملة لهذه اللغة بعد. تعود نصوص الكتالوج غير المترجمة إلى الإنجليزية؛ وقد تظل الواجهات الأخرى بلغة المصدر。"
+  };
+  return messages[currentLocale] || "No reviewed pack is installed. Catalog-backed strings fall back to English; other surfaces may retain their source language.";
+}
+
+function readLocale() {
+  try {
+    const saved = localStorage.getItem(LOCALE_KEY);
+    return normalizeLocaleTag(saved || "ru", localeTags, true) || "ru";
+  } catch {
+    return "ru";
+  }
+}
+
 let currentLocale = readLocale();
+refreshLocaleMessages();
+
 function applyChromeLocale() {
-  const dictionary = LOCALE_TEXT[currentLocale];
   document.documentElement.lang = currentLocale;
+  document.documentElement.dir = resolveLocaleDirection(localeRegistry, currentLocale, {
+    ...commonLocaleCatalogs,
+    ...moraLocaleCatalogs
+  });
   document.querySelectorAll("[data-i18n]").forEach((element) => {
-    const value = dictionary[element.dataset.i18n];
-    if (typeof value === "string") element.textContent = value;
+    if (!element.dataset.i18nSource) element.dataset.i18nSource = element.textContent;
+    const key = element.dataset.i18n;
+    const fallback = translateCommon(key, element.dataset.i18nSource);
+    element.textContent = translateMora(key, fallback);
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
-    const value = dictionary[element.dataset.i18nAria];
-    if (typeof value === "string") element.setAttribute("aria-label", value);
+    if (!element.dataset.i18nAriaSource) element.dataset.i18nAriaSource = element.getAttribute("aria-label") || "";
+    const key = element.dataset.i18nAria;
+    element.setAttribute("aria-label", translateCommon(key, element.dataset.i18nAriaSource));
   });
-  if (windowLayer.querySelectorAll(".app-window").length === 0) activeAppLabel.textContent = dictionary.desktop;
+  if (windowLayer.querySelectorAll(".app-window").length === 0) {
+    activeAppLabel.textContent = translateMora("desktop", "Desktop");
+  }
 }
-function setLocale(locale) {
-  if (locale !== "ru-RU" && locale !== "zh-CN") return false;
-  try { localStorage.setItem(LOCALE_KEY, locale); }
-  catch { showToast(locale === "zh-CN" ? "无法保存语言设置" : "Не удалось сохранить язык"); return false; }
+
+function setLocale(requestedLocale) {
+  const locale = normalizeLocaleTag(requestedLocale, localeTags);
+  if (!locale) {
+    showToast(translateMora("localeInvalid", "Invalid language tag."));
+    return false;
+  }
+  try {
+    localStorage.setItem(LOCALE_KEY, locale);
+  } catch {
+    showToast(translateMora("localeSaveError", "Could not save the language preference."));
+    return false;
+  }
   currentLocale = locale;
+  refreshLocaleMessages();
   applyChromeLocale();
   updateClock();
   const control = windowLayer.querySelector('[data-window="workspace"]');
@@ -105,7 +387,7 @@ function setLocale(locale) {
     if (input) input.value = note;
     initRedSparrowPanel(sparrow);
   }
-  showToast(locale === "zh-CN" ? "已切换到简体中文" : "Язык интерфейса: русский");
+  showToast(translateMora("localeChanged", "Interface language changed."));
   return true;
 }
 
@@ -219,6 +501,8 @@ function updateWorkspacePanel() {
   if (!panel) return;
   const localeSelect = panel.querySelector("[data-locale-select]");
   if (localeSelect) localeSelect.value = currentLocale;
+  const localeStatus = panel.querySelector("[data-locale-status]");
+  if (localeStatus) localeStatus.textContent = localeStatusText();
   panel.querySelectorAll("[data-power-profile]").forEach((button) => {
     const active = button.dataset.powerProfile === preferences.powerProfile;
     button.classList.toggle("active", active);
@@ -230,8 +514,8 @@ function updateWorkspacePanel() {
       : preferences.appearance.reducedMotion;
     button.setAttribute("aria-pressed", String(enabled));
     button.textContent = enabled
-      ? (currentLocale === "zh-CN" ? "已开启" : "Включено")
-      : (currentLocale === "zh-CN" ? "已关闭" : "Выключено");
+      ? workspaceText("enabled")
+      : workspaceText("disabled");
   });
 }
 
@@ -789,15 +1073,22 @@ function panelMarkup(appId) {
         '<div class="system-notice warning"><span class="notice-dot"></span><span>Реальный запуск EXE пока заблокирован: в DAK ещё нет NT process manager, Win32 API runtime и DirectX/Vulkan backend. Автозагрузка DLL, драйверов и обход античитов не выполняются.</span></div>' +
         '<p class="window-copy">Создание профиля пока формирует только изолированную структуру и manifest. Это фундамент совместимости, а не готовая замена Wine.</p>';
     case "workspace":
-      return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + (currentLocale === "zh-CN" ? "DAK 工作空间" : "Рабочая среда DAK") + '</h2>' +
-        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "界面语言" : "Язык интерфейса") + '</strong><span>' + (currentLocale === "zh-CN" ? "独立的简体中文（普通话）或俄语界面配置。" : "Отдельная настройка русского или упрощённого китайского интерфейса.") + '</span>' +
-        '<select class="locale-select" data-locale-select aria-label="Interface language"><option value="ru-RU"' + (currentLocale === "ru-RU" ? " selected" : "") + '>Русский</option><option value="zh-CN"' + (currentLocale === "zh-CN" ? " selected" : "") + '>简体中文（普通话）</option></select></div>' +
-        '<div class="setting-block"><strong>' + (currentLocale === "zh-CN" ? "资源配置" : "Профиль ресурсов") + '</strong><span>' + (currentLocale === "zh-CN" ? "仅调整桌面偏好，不控制内核调度。" : "Локальная настройка оболочки, не планировщик ядра") + '</span>' +
-        '<div class="profile-options">' + profileButton("saver", currentLocale === "zh-CN" ? "节能" : "Экономия") + profileButton("balanced", currentLocale === "zh-CN" ? "均衡" : "Баланс") + profileButton("performance", currentLocale === "zh-CN" ? "性能" : "Производительность") + '</div></div>' +
-        '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
-        '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (currentLocale === "zh-CN" ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
-        '<div class="system-notice"><span class="notice-dot"></span><span>' + (currentLocale === "zh-CN" ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
-        '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
+      return '<p class="window-kicker">CONTROL · WORKSPACE</p><h2 class="window-heading">' + workspaceText("heading") + '</h2>' +
+        '<div class="setting-block"><strong>' + workspaceText("language") + '</strong><span>' + workspaceText("help") + '</span>' +
+        '<select class="locale-select" data-locale-select aria-label="' + escapeHtml(workspaceText("language")) + '">' + languageOptionsMarkup() + '</select>' +
+        '<p class="extension-status" data-locale-status role="status" aria-live="polite">' + escapeHtml(localeStatusText()) + '</p></div>' +
+        '<div class="setting-block"><strong data-i18n="workspace.packTitle">' + translateMora("workspace.packTitle", "Install an offline language pack") + '</strong>' +
+        '<p class="window-copy" data-i18n="workspace.packHelp">' + translateMora("workspace.packHelp", "Import a reviewed Duck JSON pack. No network requests or automatic machine translation are used.") + '</p>' +
+        '<label class="file-picker"><span data-i18n="workspace.packChoose">' + translateMora("workspace.packChoose", "Choose language pack") + '</span><input type="file" data-locale-pack-file accept=".json,application/json"></label>' +
+        '<label class="extension-check"><input type="checkbox" data-locale-pack-review> <span data-i18n="workspace.packReview">' + translateMora("workspace.packReview", "I reviewed this translation and its terminology.") + '</span></label>' +
+        '<button class="action-button" type="button" data-action="install-locale-pack" disabled><span data-i18n="workspace.packInstall">' + translateMora("workspace.packInstall", "Install reviewed pack") + '</span></button>' +
+        '<p class="extension-status" data-locale-pack-status role="status" aria-live="polite">' + translateMora("workspace.packPick", "Choose a pack to inspect it locally.") + '</p></div>' +
+        '<div class="setting-block"><strong>' + workspaceText("resources") + '</strong><span>' + workspaceText("resourcesHelp") + '</span>' +
+        '<div class="profile-options">' + profileButton("saver", workspaceText("saver")) + profileButton("balanced", workspaceText("balanced")) + profileButton("performance", workspaceText("performance")) + '</div></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>' + workspaceText("focus") + '</strong><span>' + workspaceText("focusHelp") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? workspaceText("enabled") : workspaceText("disabled")) + '</button></div>' +
+        '<div class="permission-row"><div class="permission-copy"><strong>' + workspaceText("motion") + '</strong><span>' + workspaceText("motionHelp") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? workspaceText("enabled") : workspaceText("disabled")) + '</button></div>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>' + workspaceText("shellHelp") + '</span></div>' +
+        '<p class="window-copy">' + workspaceText("local") + '</p>';
     case "red-sparrow":
       return redSparrowPanelMarkup();
     case "provenance":
@@ -820,7 +1111,7 @@ function panelMarkup(appId) {
 }
 
 function redSparrowPanelMarkup() {
-  if (currentLocale === "zh-CN") {
+  if (currentLocale === "zh-Hans") {
     return '<div class="red-sparrow-panel"><p class="window-kicker">赤雀 · CHÌQUÈ · WUXIA WORKSHOP</p>' +
       '<h2 class="window-heading">赤雀 · 红色雀鸟</h2>' +
       '<p class="window-copy">原创银幕武侠与安全动作编排工作室：融合手工艺的精准、雀鸟般的轻盈、翡翠梦魇的视觉隐喻与 UK Grime 节奏。</p>' +
@@ -855,7 +1146,7 @@ async function initRedSparrowPanel(appWindow) {
     const saved = await readLocalDocument("red-sparrow.notes");
     if (!input.dataset.dirty && saved && typeof saved.text === "string") input.value = saved.text.slice(0, 6000);
   } catch {
-    status.textContent = currentLocale === "zh-CN"
+    status.textContent = currentLocale === "zh-Hans"
       ? "本地存储不可用，请先复制重要内容。"
       : "Локальное хранилище недоступно; скопируйте важный текст перед закрытием.";
   }
@@ -868,7 +1159,7 @@ function updateClock() {
   const date = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
   document.getElementById("hero-clock").textContent = time;
   document.getElementById("status-time").textContent = time;
-  document.getElementById("hero-date").textContent = currentLocale === "zh-CN" ? date : date.charAt(0).toLocaleUpperCase(locale) + date.slice(1);
+  document.getElementById("hero-date").textContent = currentLocale === "zh-Hans" ? date : date.charAt(0).toLocaleUpperCase(locale) + date.slice(1);
 }
 
 function showToast(message) {
@@ -881,7 +1172,7 @@ function showToast(message) {
 function updateActiveApp() {
   const windows = Array.from(windowLayer.querySelectorAll(".app-window"));
   if (windows.length === 0) {
-    activeAppLabel.textContent = LOCALE_TEXT[currentLocale].desktop;
+    activeAppLabel.textContent = translateMora("desktop", "Desktop");
   } else {
     windows.sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
     const topWindow = windows[0];
@@ -978,7 +1269,72 @@ function startWindowDrag(appWindow, header, pointerEvent) {
   header.addEventListener("pointercancel", stop);
 }
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
+  const installLocalePack = event.target.closest('[data-action="install-locale-pack"]');
+  if (installLocalePack) {
+    const owner = installLocalePack.closest(".app-window");
+    const status = owner?.querySelector("[data-locale-pack-status]");
+    const review = owner?.querySelector("[data-locale-pack-review]");
+    if (!pendingLanguagePack) {
+      if (status) status.textContent = "Choose a valid language pack first.";
+      return;
+    }
+    if (!review?.checked) {
+      if (status) status.textContent = "Confirm that you reviewed this translation before installing it.";
+      return;
+    }
+    const pack = pendingLanguagePack;
+    installLocalePack.disabled = true;
+    let storedIndex = null;
+    let previousPack = null;
+    try {
+      storedIndex = await readLocalDocument(PACK_INDEX_ID);
+      previousPack = await readLocalDocument(PACK_STORAGE_PREFIX + pack.locale);
+      const index = new Set([
+        ...(Array.isArray(storedIndex?.locales) ? storedIndex.locales : []),
+        pack.locale
+      ]);
+      if (index.size > 350) {
+        if (status) status.textContent = "The local pack index is limited to 350 languages.";
+        installLocalePack.disabled = false;
+        return;
+      }
+      const result = await writeLocalDocument(PACK_STORAGE_PREFIX + pack.locale, pack);
+      await writeLocalDocument(PACK_INDEX_ID, { locales: [...index] });
+      applyLanguagePack(pack);
+      currentLocale = pack.locale;
+      try { localStorage.setItem(LOCALE_KEY, currentLocale); } catch {}
+      pendingLanguagePack = null;
+      refreshLocaleMessages();
+      applyChromeLocale();
+      updateClock();
+      const workspaceWindow = windowLayer.querySelector('[data-window="workspace"]');
+      if (workspaceWindow) {
+        const body = workspaceWindow.querySelector(".window-body");
+        if (body) body.innerHTML = panelMarkup("workspace");
+        updateWorkspacePanel();
+        refreshLocalePicker(workspaceWindow);
+      }
+      const installedStatus = workspaceWindow?.querySelector("[data-locale-pack-status]");
+      if (installedStatus) installedStatus.textContent = pack.name + " (" + pack.locale +
+        ") installed locally using " + result.backend +
+        ". The selected translations were explicitly confirmed as human-reviewed.";
+      showToast("Language pack installed: " + pack.locale);
+    } catch (error) {
+      try {
+        if (previousPack) await writeLocalDocument(PACK_STORAGE_PREFIX + pack.locale, previousPack);
+        else await deleteLocalDocument(PACK_STORAGE_PREFIX + pack.locale);
+        if (storedIndex) await writeLocalDocument(PACK_INDEX_ID, storedIndex);
+        else await deleteLocalDocument(PACK_INDEX_ID);
+      } catch {
+        // Leave the original failure visible; stale pack entries are ignored on next load.
+      }
+      if (status) status.textContent = error instanceof Error ? error.message : "Could not save the language pack.";
+      installLocalePack.disabled = false;
+    }
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
@@ -986,12 +1342,12 @@ document.addEventListener("click", (event) => {
     const status = owner && owner.querySelector("[data-red-sparrow-status]");
     const note = input ? input.value.slice(0, 6000) : "";
     writeLocalDocument("red-sparrow.notes", { text: note }).then((result) => {
-      if (status) status.textContent = currentLocale === "zh-CN"
+      if (status) status.textContent = currentLocale === "zh-Hans"
         ? (result.backend === "indexeddb" ? "已保存到本机 IndexedDB。" : "已保存到本机浏览器备用存储。")
         : (result.backend === "indexeddb" ? "Сохранено в локальную IndexedDB." : "Сохранено в локальном резервном хранилище браузера.");
-      showToast(currentLocale === "zh-CN" ? "创作笔记已保存" : "Творческие заметки сохранены");
+      showToast(currentLocale === "zh-Hans" ? "创作笔记已保存" : "Творческие заметки сохранены");
     }).catch(() => {
-      if (status) status.textContent = currentLocale === "zh-CN" ? "保存失败；请复制文本。" : "Не удалось сохранить; скопируйте текст.";
+      if (status) status.textContent = currentLocale === "zh-Hans" ? "保存失败；请复制文本。" : "Не удалось сохранить; скопируйте текст.";
     });
     return;
   }
@@ -1286,6 +1642,38 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  const localePackInput = event.target.closest("[data-locale-pack-file]");
+  if (localePackInput) {
+    const owner = localePackInput.closest(".app-window");
+    const status = owner?.querySelector("[data-locale-pack-status]");
+    const install = owner?.querySelector('[data-action="install-locale-pack"]');
+    const review = owner?.querySelector("[data-locale-pack-review]");
+    const file = localePackInput.files?.[0];
+    pendingLanguagePack = null;
+    if (install) install.disabled = true;
+    if (review) review.checked = false;
+    if (!file) return;
+    if (file.size > MAX_LANGUAGE_PACK_BYTES) {
+      if (status) status.textContent = "Pack exceeds the 240 KiB local import limit.";
+      localePackInput.value = "";
+      return;
+    }
+    try {
+      const parsed = JSON.parse(await file.text());
+      pendingLanguagePack = validateLanguagePack(parsed);
+      if (status) status.textContent = pendingLanguagePack.name + " · " +
+        pendingLanguagePack.locale + " · " + pendingLanguagePack.coverage +
+        " · " + Object.keys(pendingLanguagePack.messages.common).length + " common + " +
+        Object.keys(pendingLanguagePack.messages.mora).length + " Mora messages. " +
+        "Check the review declaration before installation.";
+      if (install) install.disabled = false;
+    } catch (error) {
+      if (status) status.textContent = error instanceof Error ? error.message : "Invalid language pack.";
+    }
+    localePackInput.value = "";
+    return;
+  }
+
   const localeSelect = event.target.closest("[data-locale-select]");
   if (localeSelect) { setLocale(localeSelect.value); updateWorkspacePanel(); return; }
   const archiveInput = event.target.closest("[data-archive-file]");

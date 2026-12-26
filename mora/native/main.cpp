@@ -48,6 +48,7 @@
 #include <QWidget>
 #include <QPushButton>
 #include "settings_center.h"
+#include "dak/i18n/locale.h"
 
 #include <algorithm>
 #include <cmath>
@@ -58,8 +59,31 @@
 #ifndef DAK_DESKTOP_THEME_PATH
 #define DAK_DESKTOP_THEME_PATH "mora/theme.json"
 #endif
+#ifndef DAK_MORA_I18N_LANGUAGES_PATH
+#define DAK_MORA_I18N_LANGUAGES_PATH "i18n/languages.v1.json"
+#endif
+#ifndef DAK_MORA_NATIVE_CATALOG_PATH
+#define DAK_MORA_NATIVE_CATALOG_PATH "i18n/native-mora.v1.json"
+#endif
 
 namespace {
+
+struct NativeLocaleLookupContext {
+    QJsonObject locales;
+    QByteArray value;
+};
+
+const char* nativeLocaleLookup(void* opaque, const char* locale, const char* messageId)
+{
+    auto* context = static_cast<NativeLocaleLookupContext*>(opaque);
+    if (context == nullptr || locale == nullptr || messageId == nullptr) return nullptr;
+    const QJsonObject localeObject = context->locales.value(QString::fromUtf8(locale)).toObject();
+    const QJsonObject messages = localeObject.value(QStringLiteral("messages")).toObject();
+    const QString message = messages.value(QString::fromUtf8(messageId)).toString();
+    if (message.isEmpty()) return nullptr;
+    context->value = message.toUtf8();
+    return context->value.constData();
+}
 
 QColor kPage("#050505");
 QColor kSurface("#141414");
@@ -527,13 +551,14 @@ protected:
 
 class AppWindow final : public QMainWindow {
 public:
-    explicit AppWindow(const AppInfo& app, QWidget* owner = nullptr)
-        : QMainWindow(owner), app_(app)
+    explicit AppWindow(const AppInfo& app, const QJsonObject& localeCatalogs,
+                       const QString& localeTag, QWidget* owner = nullptr)
+        : QMainWindow(owner), app_(app), localeCatalogs_(localeCatalogs), localeTag_(localeTag)
     {
         setWindowFlag(Qt::Window, true);
         setAttribute(Qt::WA_DeleteOnClose, true);
         setProperty("dakAppId", app_.id);
-        setWindowTitle(app_.name + " — DAK Desktop");
+        setWindowTitle(app_.name + " — Duck Desktop");
         setMinimumSize(480, 340);
         resize(720, 470);
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
@@ -549,10 +574,120 @@ public:
             QHeaderView::section { background: #171717; color: #FFD700; border: 0; padding: 7px; }
         )")));
         buildContent();
+        applyLocale();
+    }
+
+    void setLocale(const QJsonObject& localeCatalogs, const QString& localeTag)
+    {
+        localeCatalogs_ = localeCatalogs;
+        localeTag_ = localeTag;
+        const Qt::LayoutDirection direction =
+            dak_i18n_locale_direction(localeTag_.toUtf8().constData()) == DAK_I18N_DIRECTION_RTL
+                ? Qt::RightToLeft : Qt::LeftToRight;
+        setLayoutDirection(direction);
+        applyLocale();
     }
 
 private:
     AppInfo app_;
+    QJsonObject localeCatalogs_;
+    QString localeTag_ = "ru";
+    QHash<QString, QPointer<QLabel>> localizedLabels_;
+    QHash<QString, QString> labelFallbacks_;
+    QHash<QString, QPointer<QPushButton>> localizedButtons_;
+    QHash<QString, QString> buttonFallbacks_;
+    QPointer<QPlainTextEdit> notesEditor_;
+    QPointer<QTreeWidget> filesTree_;
+    QPointer<QLabel> filePathLabel_;
+    bool filePathSelected_ = false;
+    QPointer<QLabel> dynamicStatus_;
+    QString dynamicStatusId_;
+    QString dynamicStatusFallback_;
+    QString dynamicStatusArgument_;
+
+    QString nativeText(const char* messageId, const QString& fallback) const
+    {
+        const QByteArray requested = localeTag_.toUtf8();
+        char translated[2048] = {};
+        char resolved[DAK_I18N_LOCALE_TAG_MAX] = {};
+        NativeLocaleLookupContext context{localeCatalogs_, {}};
+        const dak_i18n_status status = dak_i18n_translate(
+            requested.constData(), "en", messageId,
+            nativeLocaleLookup, &context, translated, sizeof(translated),
+            resolved, sizeof(resolved));
+        return status == DAK_I18N_OK ? QString::fromUtf8(translated) : fallback;
+    }
+
+    QLabel* localizedLabel(const QString& messageId, const QString& fallback,
+                           const QString& role = "body")
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = label(nativeText(id.constData(), fallback), role);
+        localizedLabels_.insert(messageId, widget);
+        labelFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    QPushButton* localizedButton(const QString& messageId, const QString& fallback,
+                                 const QString& objectName = {})
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = actionButton(nativeText(id.constData(), fallback), objectName);
+        localizedButtons_.insert(messageId, widget);
+        buttonFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    void applyLocale()
+    {
+        const Qt::LayoutDirection direction =
+            dak_i18n_locale_direction(localeTag_.toUtf8().constData()) == DAK_I18N_DIRECTION_RTL
+                ? Qt::RightToLeft : Qt::LeftToRight;
+        setLayoutDirection(direction);
+        setWindowTitle(app_.name + " — " + nativeText("app.windowSuffix", "Duck Desktop"));
+        for (auto it = localizedLabels_.begin(); it != localizedLabels_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), labelFallbacks_.value(it.key())));
+            }
+        }
+        for (auto it = localizedButtons_.begin(); it != localizedButtons_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), buttonFallbacks_.value(it.key())));
+            }
+        }
+        if (notesEditor_) {
+            notesEditor_->setPlaceholderText(nativeText(
+                "app.poi.placeholder", "Write a thought, idea or short note…"));
+        }
+        if (filesTree_) {
+            filesTree_->setHeaderLabels({
+                nativeText("app.files.name", "Name"),
+                nativeText("app.files.type", "Type"),
+                nativeText("app.files.size", "Size"),
+                nativeText("app.files.modified", "Modified")
+            });
+        }
+        if (filePathLabel_ && !filePathSelected_) {
+            filePathLabel_->setText(nativeText("app.files.noFolder", "No folder selected"));
+        }
+        if (dynamicStatus_) {
+            const QByteArray id = dynamicStatusId_.toUtf8();
+            QString value = nativeText(id.constData(), dynamicStatusFallback_);
+            if (!dynamicStatusArgument_.isNull()) value = value.arg(dynamicStatusArgument_);
+            dynamicStatus_->setText(value);
+        }
+    }
+
+    void setDynamicStatus(QLabel* target, const char* messageId, const QString& fallback)
+    {
+        dynamicStatus_ = target;
+        dynamicStatusId_ = QString::fromUtf8(messageId);
+        dynamicStatusFallback_ = fallback;
+        dynamicStatusArgument_.clear();
+        target->setText(nativeText(messageId, fallback));
+    }
 
     void buildContent()
     {
@@ -561,14 +696,18 @@ private:
         layout->setContentsMargins(22, 20, 22, 18);
         layout->setSpacing(14);
 
-        layout->addWidget(label(categoryName(app_.category).toUpper(), "eyebrow"));
+        layout->addWidget(localizedLabel("category." + app_.category, categoryName(app_.category).toUpper(), "eyebrow"));
         auto* heading = label(app_.name, "heading");
         QFont headingFont = heading->font();
         headingFont.setPointSize(22);
         headingFont.setWeight(QFont::DemiBold);
         heading->setFont(headingFont);
         layout->addWidget(heading);
-        layout->addWidget(label(maturityText(app_.maturity), "muted"));
+        const QString maturityKey = app_.maturity.isEmpty() || app_.maturity == "implemented_local_catalog"
+            ? "app.maturity.catalog" : app_.maturity.contains("partial") ? "app.maturity.partial"
+            : app_.maturity.contains("planned") ? "app.maturity.planned"
+            : app_.maturity.contains("specified") ? "app.maturity.specified" : "app.maturity.local";
+        layout->addWidget(localizedLabel(maturityKey, maturityText(app_.maturity), "muted"));
 
         if (app_.id == "poi") {
             buildNotes(layout);
@@ -587,65 +726,69 @@ private:
     {
         auto* editor = new QPlainTextEdit;
         editor->setObjectName("poi-note-editor");
-        editor->setPlaceholderText("Запишите мысль, идею или короткую заметку…");
+        notesEditor_ = editor;
+        editor->setPlaceholderText(nativeText("app.poi.placeholder", "Write a thought, idea or short note…"));
         QSettings settings("Ivan-VHS", "DAK Desktop");
         editor->setPlainText(settings.value("notes/poi").toString());
         layout->addWidget(editor, 1);
 
         auto* footer = new QHBoxLayout;
-        auto* state = label("Хранится локально в настройках DAK", "muted");
-        auto* save = actionButton("Сохранить заметку");
+        auto* state = label({}, "muted");
+        setDynamicStatus(state, "app.poi.savedSettings", "Stored locally in Duck settings");
+        auto* save = localizedButton("app.poi.save", "Save note");
         footer->addWidget(state, 1);
         footer->addWidget(save);
         layout->addLayout(footer);
 
         auto* timer = new QTimer(editor);
         timer->setSingleShot(true);
-        QObject::connect(editor, &QPlainTextEdit::textChanged, editor, [timer, state]() {
-            state->setText("Есть несохранённые изменения");
+        QObject::connect(editor, &QPlainTextEdit::textChanged, editor, [this, timer, state]() {
+            setDynamicStatus(state, "app.poi.unsaved", "Unsaved changes");
             timer->start(450);
         });
-        QObject::connect(timer, &QTimer::timeout, editor, [editor, state]() {
+        QObject::connect(timer, &QTimer::timeout, editor, [this, editor, state]() {
             QSettings local("Ivan-VHS", "DAK Desktop");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
-            state->setText("Сохранено локально");
+            setDynamicStatus(state, "app.poi.saved", "Saved locally");
         });
-        QObject::connect(save, &QPushButton::clicked, editor, [timer, editor, state]() {
+        QObject::connect(save, &QPushButton::clicked, editor, [this, timer, editor, state]() {
             timer->stop();
             QSettings local("Ivan-VHS", "DAK Desktop");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
-            state->setText("Сохранено локально");
+            setDynamicStatus(state, "app.poi.saved", "Saved locally");
         });
     }
 
     void buildFiles(QVBoxLayout* layout)
     {
-        auto* description = label(
-            "Выберите папку, чтобы просмотреть имена и метаданные файлов. "
-            "DAK не открывает и не запускает выбранные элементы.", "muted");
+        auto* description = localizedLabel("app.files.description",
+            "Choose a folder to inspect file names and metadata. Duck does not open or run selected items.", "muted");
         layout->addWidget(description);
 
         auto* tree = new QTreeWidget;
+        filesTree_ = tree;
         tree->setObjectName("abriganza-file-list");
         tree->setColumnCount(4);
-        tree->setHeaderLabels({"Имя", "Тип", "Размер", "Изменено"});
+        tree->setHeaderLabels({nativeText("app.files.name", "Name"), nativeText("app.files.type", "Type"),
+                               nativeText("app.files.size", "Size"), nativeText("app.files.modified", "Modified")});
         tree->setRootIsDecorated(false);
         tree->setAlternatingRowColors(false);
         layout->addWidget(tree, 1);
 
         auto* footer = new QHBoxLayout;
-        auto* pathLabel = label("Папка не выбрана", "muted");
+        auto* pathLabel = label(nativeText("app.files.noFolder", "No folder selected"), "muted");
+        filePathLabel_ = pathLabel;
         pathLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        auto* choose = actionButton("Выбрать папку");
+        auto* choose = localizedButton("app.files.chooseFolder", "Choose folder");
         footer->addWidget(pathLabel, 1);
         footer->addWidget(choose);
         layout->addLayout(footer);
 
         QObject::connect(choose, &QPushButton::clicked, this, [this, tree, pathLabel]() {
             const QString path = QFileDialog::getExistingDirectory(
-                this, "Выберите папку для просмотра", QDir::homePath());
+                this, nativeText("app.files.chooseDialog", "Choose a folder to inspect"), QDir::homePath());
             if (path.isEmpty()) return;
 
             QDir directory(path);
@@ -658,18 +801,19 @@ private:
                 if (shown++ >= 100) break;
                 auto* item = new QTreeWidgetItem(tree);
                 item->setText(0, info.fileName());
-                item->setText(1, info.suffix().isEmpty() ? "Файл" : info.suffix().toUpper());
-                item->setText(2, info.isFile() ? QString::number(info.size() / 1024.0, 'f', 1) + " КБ" : "—");
-                item->setText(3, info.lastModified().toString("dd.MM.yyyy HH:mm"));
+                item->setText(1, info.suffix().isEmpty() ? nativeText("app.files.file", "File") : info.suffix().toUpper());
+                item->setText(2, info.isFile() ? QLocale().toString(info.size() / 1024.0, 'f', 1) + " " + nativeText("app.files.kib", "KiB") : "—");
+                item->setText(3, QLocale().toString(info.lastModified(), QLocale::ShortFormat));
             }
+            filePathSelected_ = true;
             pathLabel->setText(path);
-            if (entries.isEmpty()) pathLabel->setText(path + " · пусто");
+            if (entries.isEmpty()) pathLabel->setText(path + " · " + nativeText("app.files.empty", "empty"));
         });
     }
 
     void buildAudio(QVBoxLayout* layout)
     {
-        layout->addWidget(label("Soft arrival · пример рабочей сессии", "body"));
+        layout->addWidget(localizedLabel("app.audio.sessionTitle", "Soft arrival · sample session"));
         auto* waveform = new WaveformView;
         auto* waveformPanel = panel();
         auto* panelLayout = new QVBoxLayout(waveformPanel);
@@ -677,13 +821,12 @@ private:
         panelLayout->addWidget(waveform);
         layout->addWidget(waveformPanel);
 
-        layout->addWidget(label(
-            "Визуализация демонстрационная. Аудиодвижок, устройства и "
-            "воспроизведение в этой сборке не подключены.", "muted"));
+        layout->addWidget(localizedLabel("app.audio.unavailable",
+            "This is a visual demo. The audio engine, devices and playback are not connected in this build.", "muted"));
 
         auto* controls = new QHBoxLayout;
-        controls->addWidget(label("48 kHz · локальная сессия", "muted"), 1);
-        auto* unavailable = actionButton("Аудиодвижок не подключён");
+        controls->addWidget(localizedLabel("app.audio.rate", "48 kHz · local session", "muted"), 1);
+        auto* unavailable = localizedButton("app.audio.engineUnavailable", "Audio engine not connected");
         unavailable->setEnabled(false);
         controls->addWidget(unavailable);
         layout->addLayout(controls);
@@ -693,44 +836,52 @@ private:
     void buildWorkbenchPanel(QVBoxLayout* layout)
     {
         QString description;
+        const QString descriptionKey = app_.id == "reaper-workbench" ? "app.workbench.reaper"
+            : app_.id == "pytyliki-workbench" ? "app.workbench.pytyliki"
+            : app_.id == "oplague-workbench" ? "app.workbench.oplague" : "app.workbench.ventusample";
         if (app_.id == "reaper-workbench") {
-            description = "Язык, компилятор и Reaper Studio. Инструмент запускается в пользовательском пространстве и не получает привилегии ядра, драйверов или администратора.";
+            description = nativeText("app.workbench.reaper", "Reaper language, compiler and Studio tools run in user space without kernel or driver privileges.");
         } else if (app_.id == "pytyliki-workbench") {
-            description = "Системная диагностика и профиль CPU. Аппаратная информация используется только для чтения; изменение частот, напряжения и прошивки не выполняется.";
+            description = nativeText("app.workbench.pytyliki", "System diagnostics and CPU profiles are read-only; clocks, voltage and firmware are not modified.");
         } else if (app_.id == "oplague-workbench") {
-            description = "Проверка устройств, пакетов и драйверов. Анализ read-only: эта интеграция не устанавливает, не включает и не обновляет драйверы.";
+            description = nativeText("app.workbench.oplague", "Device, package and driver inspection is read-only; drivers are never installed, enabled or updated here.");
         } else {
-            description = "Генерация семплов и offline DSP. Эта кнопка не включает real-time audio, аудиодрайверы или доступ к аппаратным устройствам.";
+            description = nativeText("app.workbench.ventusample", "Offline sample generation and DSP. This surface does not provide real-time audio or hardware access.");
         }
-
         auto* summary = panel();
         auto* summaryLayout = new QVBoxLayout(summary);
         summaryLayout->setContentsMargins(18, 16, 18, 16);
         summaryLayout->setSpacing(9);
-        summaryLayout->addWidget(label("РАБОЧАЯ СТАНЦИЯ ЭКОСИСТЕМЫ", "eyebrow"));
-        summaryLayout->addWidget(label(description));
-        summaryLayout->addWidget(label(
-            "Запускается отдельное приложение хостовой ОС из доверенного каталога DAK. "
-            "Это не запуск процесса внутри ядра DAK и не выдача системных разрешений.",
+        summaryLayout->addWidget(localizedLabel("app.workbench.kicker", "ECOSYSTEM WORKBENCH", "eyebrow"));
+        summaryLayout->addWidget(localizedLabel(descriptionKey, description));
+        summaryLayout->addWidget(localizedLabel("app.workbench.boundary",
+            "Launches a separate host OS application from the trusted Duck directory. It is not a kernel process and grants no extra privileges.",
             "muted"));
         layout->addWidget(summary);
 
-        auto* status = label({}, "muted");
+        auto* status = localizedLabel("app.workbench.notReady",
+            "This workbench is not ready in the current installation. Check its project files and required runtime.", "muted");
         status->setWordWrap(true);
         layout->addWidget(status);
 
         auto* controls = new QHBoxLayout;
-        auto* launch = actionButton("Запустить приложение");
-        auto* refresh = actionButton("Проверить доступность");
+        auto* launch = localizedButton("app.workbench.launch", "Launch application");
+        auto* refresh = localizedButton("app.workbench.refresh", "Check availability");
         controls->addWidget(launch);
         controls->addWidget(refresh);
         controls->addStretch(1);
         layout->addLayout(controls);
 
         const QString id = app_.id;
-        auto refreshStatus = [id, status, launch]() {
+        auto refreshStatus = [this, id, status, launch]() {
             const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
-            status->setText(plan.explanation);
+            if (plan.ready) {
+                setDynamicStatus(status, "app.workbench.ready", "Ready to launch as a separate host process.");
+            } else {
+                setDynamicStatus(status, "app.workbench.notReady",
+                    "This workbench is not ready in the current installation. Check its project files and required runtime.");
+            }
+            status->setToolTip(plan.explanation);
             launch->setEnabled(plan.ready);
             launch->setToolTip(plan.ready ? plan.program : plan.explanation);
         };
@@ -739,16 +890,16 @@ private:
         QObject::connect(launch, &QPushButton::clicked, this, [this, id, status, refreshStatus]() {
             const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
             if (!plan.ready) {
-                status->setText(plan.explanation);
+                setDynamicStatus(status, "app.workbench.notReady",
+                    "This workbench is not ready in the current installation. Check its project files and required runtime.");
+                status->setToolTip(plan.explanation);
                 refreshStatus();
                 return;
             }
             const auto answer = QMessageBox::question(
                 this,
-                "Запуск " + plan.displayName,
-                "Открыть " + plan.displayName + " отдельным процессом хостовой ОС?\n\n"
-                "Программа запускается из проверенного каталога DAK. "
-                "Она не становится процессом ядра DAK и не получает дополнительных привилегий.",
+                nativeText("app.workbench.confirmTitle", "Launch application"),
+                nativeText("app.workbench.confirmBody", "Open this application as a separate host OS process from the trusted Duck directory? It will not run as a kernel process or receive extra privileges."),
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No);
             if (answer != QMessageBox::Yes) return;
@@ -756,10 +907,19 @@ private:
             qint64 processId = 0;
             QString error;
             if (EcosystemWorkbenchLauncher::start(plan, &processId, &error)) {
-                status->setText(processId > 0
-                    ? QString("Приложение запущено в хостовой ОС. PID: %1.").arg(processId)
-                    : "Приложение передано хостовой ОС для запуска.");
+                if (processId > 0) {
+                    setDynamicStatus(status, "app.workbench.started",
+                        "Application started in the host OS. PID: %1.");
+                    dynamicStatusArgument_ = QString::number(processId);
+                    status->setText(nativeText("app.workbench.started",
+                        "Application started in the host OS. PID: %1.").arg(dynamicStatusArgument_));
+                } else {
+                    setDynamicStatus(status, "app.workbench.dispatched",
+                        "Application launch was requested from the host OS.");
+                }
             } else {
+                dynamicStatusId_.clear();
+                dynamicStatusFallback_ = error;
                 status->setText(error);
                 refreshStatus();
             }
@@ -777,13 +937,11 @@ private:
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
         infoLayout->setSpacing(8);
-        infoLayout->addWidget(label("Нативное окно DAK", "eyebrow"));
-        infoLayout->addWidget(label(
-            "Это отдельное окно приложения хостовой ОС. Оно не встроено "
-            "в HTML, WebView или браузерный контейнер."));
-        infoLayout->addWidget(label(
-            "Специализированный исполняемый модуль этой карточки пока не подключён. "
-            "Окно не запускает команды из каталога и не запрашивает привилегии.",
+        infoLayout->addWidget(localizedLabel("app.catalog.nativeWindow", "Native Duck window", "eyebrow"));
+        infoLayout->addWidget(localizedLabel("app.catalog.hostWindow",
+            "This is a separate host operating system application window, not embedded in HTML, WebView or a browser container."));
+        infoLayout->addWidget(localizedLabel("app.catalog.notConnected",
+            "A specialized executable module is not connected yet. This window does not run catalog commands or request privileges.",
             "muted"));
         layout->addWidget(info);
         layout->addStretch(1);
@@ -799,10 +957,20 @@ public:
         setMinimumSize(1120, 720);
         resize(1440, 900);
         loadCatalogue();
-        buildInterface();
+        loadNativeLocaleCatalog();
+        loadLocaleRegistry();
 
         QSettings settings("Ivan-VHS", "DAK Desktop");
-        const QByteArray geometry = settings.value("shell/geometry").toByteArray();
+        const QString savedLocale = settings.value("locale/tag").toString();
+        const QString systemLocale = QLocale::system().name().replace('_', '-');
+        if (!normalizeLocale(savedLocale.isEmpty() ? systemLocale : savedLocale, &currentLocaleTag_)) {
+            currentLocaleTag_ = "ru";
+        }
+        applyLocaleEnvironment();
+        buildInterface();
+
+        QSettings geometrySettings("Ivan-VHS", "DAK Desktop");
+        const QByteArray geometry = geometrySettings.value("shell/geometry").toByteArray();
         if (!geometry.isEmpty()) restoreGeometry(geometry);
 
         auto* clock = new QTimer(this);
@@ -839,6 +1007,46 @@ public:
         if (EcosystemWorkbenchLauncher::supports("untrusted-command")) {
             return fail("The ecosystem launch allowlist accepts an unknown identifier.");
         }
+        auto* localePicker = findChild<QComboBox*>("native-locale-selector");
+        if (localePicker == nullptr || localePicker->count() < 350) {
+            return fail("The native locale selector does not expose all 350 registered language tags.");
+        }
+        const QString originalLocale = currentLocaleTag_;
+        selectLocale("en");
+        if (localizedLabels_.value("home.title").isNull() ||
+            localizedLabels_.value("apps.title").isNull() ||
+            localizedLabels_.value("home.title")->text() != "Welcome." ||
+            localizedLabels_.value("apps.title")->text() != "Applications" ||
+            !appsSearch_ || appsSearch_->placeholderText() != "Search by name or task") {
+            selectLocale(originalLocale);
+            return fail("The native locale runtime did not translate home and application catalogue surfaces.");
+        }
+        selectLocale("ar");
+        if (layoutDirection() != Qt::RightToLeft ||
+            localizedLabels_.value("home.title")->text() != "مرحبًا.") {
+            selectLocale(originalLocale);
+            return fail("The native locale runtime did not apply Arabic translation and RTL layout direction.");
+        }
+        selectLocale(originalLocale);
+
+        AppWindow noteProbe(findApp("poi"), nativeLocaleCatalogs_, "en", this);
+        auto* noteEditor = noteProbe.findChild<QPlainTextEdit*>("poi-note-editor");
+        auto* saveNoteButton = noteProbe.findChild<QPushButton*>();
+        if (noteEditor == nullptr ||
+            noteEditor->placeholderText() != "Write a thought, idea or short note…") {
+            return fail("The native note window does not use the shared English locale catalog.");
+        }
+        noteProbe.setLocale(nativeLocaleCatalogs_, "ar");
+        if (noteProbe.layoutDirection() != Qt::RightToLeft) {
+            return fail("The native app window did not switch to RTL layout.");
+        }
+        if (noteEditor->placeholderText() != "دوّن فكرة أو خاطرًا أو ملاحظة قصيرة…") {
+            return fail("The native note window did not update its placeholder after a locale change.");
+        }
+        if (saveNoteButton == nullptr || saveNoteButton->text() != "حفظ الملاحظة") {
+            return fail("The native note window did not translate its save action.");
+        }
+
         auto* appsButton = findChild<QPushButton*>("nav-apps");
         if (!appsButton) return fail("The native app navigation control is missing.");
         appsButton->click();
@@ -870,7 +1078,215 @@ public:
 
 private:
     QVector<AppInfo> apps_;
+    QJsonObject nativeLocaleCatalogs_;
+    QStringList registeredLocaleTags_;
+    QString currentLocaleTag_ = "ru";
+    QComboBox* localeSelector_ = nullptr;
+    QLabel* localeStatus_ = nullptr;
+    QLabel* chromeWorkspaceLabel_ = nullptr;
+    QLabel* workspaceKicker_ = nullptr;
+    QLabel* workspaceLanguageLabel_ = nullptr;
+    QLabel* workspaceHeading_ = nullptr;
+    QLabel* workspaceDescription_ = nullptr;
+    QPushButton* navHomeButton_ = nullptr;
+    QPushButton* navAppsButton_ = nullptr;
+    QPushButton* navWorkspaceButton_ = nullptr;
+    QPushButton* workspaceOpenSetButton_ = nullptr;
+    QPushButton* settingsButton_ = nullptr;
+    QPushButton* powerButton_ = nullptr;
+    QHash<QString, QPointer<QLabel>> localizedLabels_;
+    QHash<QString, QString> localizedLabelFallbacks_;
+    QHash<QString, QPointer<QPushButton>> localizedButtons_;
+    QHash<QString, QString> localizedButtonFallbacks_;
     QHash<QString, QPointer<AppWindow>> windows_;
+
+    static bool normalizeLocale(const QString& input, QString* output)
+    {
+        if (output == nullptr) return false;
+        const QByteArray requested = input.trimmed().toUtf8();
+        char canonical[DAK_I18N_LOCALE_TAG_MAX] = {};
+        if (dak_i18n_locale_normalize(requested.constData(), canonical, sizeof(canonical)) != DAK_I18N_OK) {
+            return false;
+        }
+        *output = QString::fromLatin1(canonical);
+        return true;
+    }
+
+    void loadNativeLocaleCatalog()
+    {
+        QFile file(QString::fromUtf8(DAK_MORA_NATIVE_CATALOG_PATH));
+        if (!file.open(QIODevice::ReadOnly)) return;
+        QJsonParseError error{};
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
+        if (error.error != QJsonParseError::NoError || !document.isObject()) return;
+        nativeLocaleCatalogs_ = document.object().value(QStringLiteral("locales")).toObject();
+    }
+
+    void loadLocaleRegistry()
+    {
+        QFile file(QString::fromUtf8(DAK_MORA_I18N_LANGUAGES_PATH));
+        if (!file.open(QIODevice::ReadOnly)) return;
+        QJsonParseError error{};
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
+        if (error.error != QJsonParseError::NoError || !document.isObject()) return;
+        const QJsonArray tags = document.object().value(QStringLiteral("languages")).toArray();
+        for (const QJsonValue& value : tags) {
+            const QString tag = value.toString();
+            QString normalized;
+            if (!normalizeLocale(tag, &normalized) || normalized != tag) continue;
+            if (!registeredLocaleTags_.contains(tag)) registeredLocaleTags_.append(tag);
+        }
+    }
+
+    QString nativeText(const char* messageId, const QString& fallback) const
+    {
+        const QByteArray requested = currentLocaleTag_.toUtf8();
+        const QByteArray key(messageId);
+        char translated[1024] = {};
+        char resolved[DAK_I18N_LOCALE_TAG_MAX] = {};
+        NativeLocaleLookupContext context{nativeLocaleCatalogs_, {}};
+        const dak_i18n_status status = dak_i18n_translate(
+            requested.constData(), "en", key.constData(),
+            nativeLocaleLookup, &context,
+            translated, sizeof(translated), resolved, sizeof(resolved));
+        return status == DAK_I18N_OK ? QString::fromUtf8(translated) : fallback;
+    }
+
+    QLabel* localizedLabel(const QString& messageId, const QString& fallback,
+                           const QString& role = "body")
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = label(nativeText(id.constData(), fallback), role);
+        localizedLabels_.insert(messageId, widget);
+        localizedLabelFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    QPushButton* localizedButton(const QString& messageId, const QString& fallback,
+                                 const QString& objectName = {})
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = actionButton(nativeText(id.constData(), fallback), objectName);
+        localizedButtons_.insert(messageId, widget);
+        localizedButtonFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    void applyLocaleEnvironment()
+    {
+        const QLocale locale(currentLocaleTag_);
+        QLocale::setDefault(locale);
+        const Qt::LayoutDirection direction =
+            dak_i18n_locale_direction(currentLocaleTag_.toUtf8().constData()) == DAK_I18N_DIRECTION_RTL
+                ? Qt::RightToLeft : Qt::LeftToRight;
+        setLayoutDirection(direction);
+        updateClock();
+    }
+
+    void updateLocaleStatus()
+    {
+        if (localeStatus_ == nullptr) return;
+        char chain[DAK_I18N_LOCALE_CHAIN_MAX][DAK_I18N_LOCALE_TAG_MAX] = {};
+        size_t chainCount = 0U;
+        bool hasCatalog = false;
+        if (currentLocaleTag_ == "en") {
+            hasCatalog = true;
+        } else if (dak_i18n_locale_fallback_chain(currentLocaleTag_.toUtf8().constData(), "en",
+                       chain, DAK_I18N_LOCALE_CHAIN_MAX, &chainCount) == DAK_I18N_OK) {
+            for (size_t index = 0U; index < chainCount; ++index) {
+                if (qstrcmp(chain[index], "en") != 0 &&
+                    nativeLocaleCatalogs_.contains(QString::fromLatin1(chain[index]))) {
+                    hasCatalog = true;
+                    break;
+                }
+            }
+        }
+        localeStatus_->setText(hasCatalog
+            ? nativeText("workspace.translationPartial",
+                "Core navigation is localized; remaining native panels still need translation and review.")
+            : nativeText("workspace.localeMissing",
+                "No reviewed language pack is installed. Integrated strings use English fallback; legacy native panels may retain source text."));
+    }
+
+    void applyLocaleToVisibleChrome()
+    {
+        if (chromeWorkspaceLabel_) chromeWorkspaceLabel_->setText(nativeText("chrome.workspace", "Workspace"));
+        if (globalSearch_) globalSearch_->setPlaceholderText(nativeText("chrome.search", "Search Duck · Ctrl+K"));
+        if (navHomeButton_) {
+            navHomeButton_->setAccessibleName(nativeText("nav.home", "Home"));
+            navHomeButton_->setToolTip(navHomeButton_->accessibleName());
+        }
+        if (navAppsButton_) {
+            navAppsButton_->setAccessibleName(nativeText("nav.apps", "Applications"));
+            navAppsButton_->setToolTip(navAppsButton_->accessibleName());
+        }
+        if (navWorkspaceButton_) {
+            navWorkspaceButton_->setAccessibleName(nativeText("nav.workspace", "Workspace"));
+            navWorkspaceButton_->setToolTip(navWorkspaceButton_->accessibleName());
+        }
+        if (workspaceLanguageLabel_) workspaceLanguageLabel_->setText(nativeText("workspace.language", "Interface language"));
+        if (workspaceOpenSetButton_) workspaceOpenSetButton_->setText(nativeText("workspace.openSet", "Open workspace set"));
+        if (workspaceKicker_) workspaceKicker_->setText(nativeText("workspace.kicker", "WORKSPACE MODE"));
+        if (workspaceHeading_) workspaceHeading_->setText(nativeText("workspace.title", "Three windows. One flow."));
+        if (workspaceDescription_) workspaceDescription_->setText(nativeText(
+            "workspace.description", "Applications open in independent top-level host windows."));
+        for (auto it = localizedLabels_.begin(); it != localizedLabels_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), localizedLabelFallbacks_.value(it.key())));
+            }
+        }
+        for (auto it = localizedButtons_.begin(); it != localizedButtons_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), localizedButtonFallbacks_.value(it.key())));
+            }
+        }
+        if (appsSearch_) appsSearch_->setPlaceholderText(nativeText("apps.search", "Search by name or task"));
+        if (categoryFilter_) {
+            categoryFilter_->setItemText(0, nativeText("apps.categoryAll", "All applications"));
+            categoryFilter_->setItemText(1, nativeText("apps.categoryCreative", "Creative"));
+            categoryFilter_->setItemText(2, nativeText("apps.categoryWork", "Work"));
+            categoryFilter_->setItemText(3, nativeText("apps.categorySystem", "System"));
+        }
+        if (settingsButton_) {
+            settingsButton_->setAccessibleName(nativeText("nav.settings", "Settings"));
+            settingsButton_->setToolTip(settingsButton_->accessibleName());
+        }
+        if (powerButton_) {
+            powerButton_->setAccessibleName(nativeText("nav.close", "Close Duck"));
+            powerButton_->setToolTip(powerButton_->accessibleName());
+        }
+        updateLocaleStatus();
+        updateClock();
+        rebuildAppsGrid();
+    }
+
+    void selectLocale(const QString& requested)
+    {
+        QString normalized;
+        if (!normalizeLocale(requested, &normalized)) {
+            if (localeStatus_) localeStatus_->setText(nativeText("workspace.localeInvalid", "Invalid BCP-47 locale tag."));
+            return;
+        }
+        currentLocaleTag_ = normalized;
+        if (localeSelector_) {
+            const int index = localeSelector_->findData(currentLocaleTag_);
+            if (index >= 0 && index != localeSelector_->currentIndex()) {
+                const bool wasBlocked = localeSelector_->blockSignals(true);
+                localeSelector_->setCurrentIndex(index);
+                localeSelector_->blockSignals(wasBlocked);
+            }
+        }
+        QSettings settings("Ivan-VHS", "DAK Desktop");
+        settings.setValue("locale/tag", currentLocaleTag_);
+        settings.sync();
+        applyLocaleEnvironment();
+        applyLocaleToVisibleChrome();
+        for (auto it = windows_.begin(); it != windows_.end(); ++it) {
+            if (!it.value().isNull()) it.value()->setLocale(nativeLocaleCatalogs_, currentLocaleTag_);
+        }
+    }
     QStackedWidget* pageStack_ = nullptr;
     QWidget* homePage_ = nullptr;
     QWidget* appsPage_ = nullptr;
@@ -995,13 +1411,14 @@ private:
         brandFont.setWeight(QFont::Bold);
         brand->setFont(brandFont);
         layout->addWidget(brand);
-        layout->addWidget(label("Рабочее пространство", "muted"));
+        chromeWorkspaceLabel_ = label(nativeText("chrome.workspace", "Workspace"), "muted");
+        layout->addWidget(chromeWorkspaceLabel_);
         layout->addStretch(1);
         layout->addWidget(label("DAK", "muted"));
 
         globalSearch_ = new QLineEdit;
         globalSearch_->setObjectName("global-search");
-        globalSearch_->setPlaceholderText("Найти в DAK   Ctrl+K");
+        globalSearch_->setPlaceholderText(nativeText("chrome.search", "Search Duck · Ctrl+K"));
         globalSearch_->setMaximumWidth(270);
         globalSearch_->setClearButtonEnabled(true);
         layout->addWidget(globalSearch_);
@@ -1029,7 +1446,9 @@ private:
         navigationGroup_->setExclusive(true);
 
         const QList<QPair<QString, QString>> items{
-            {"⌂", "Домой"}, {"▦", "Приложения"}, {"▱", "Рабочее пространство"}
+            {"⌂", nativeText("nav.home", "Home")},
+            {"▦", nativeText("nav.apps", "Applications")},
+            {"▱", nativeText("nav.workspace", "Workspace")}
         };
         const QStringList ids{"nav-home", "nav-apps", "nav-workspace"};
         for (int i = 0; i < items.size(); ++i) {
@@ -1037,6 +1456,9 @@ private:
             button->setObjectName(ids[i]);
             button->setAccessibleName(items[i].second);
             button->setToolTip(items[i].second);
+            if (i == 0) navHomeButton_ = button;
+            if (i == 1) navAppsButton_ = button;
+            if (i == 2) navWorkspaceButton_ = button;
             button->setCheckable(true);
             button->setFixedSize(48, 48);
             QFont iconFont = button->font();
@@ -1049,16 +1471,18 @@ private:
         }
         layout->addStretch(1);
 
-        auto* settings = new QPushButton("⚙");
-        settings->setAccessibleName("Настройки DAK");
-        settings->setToolTip("Настройки DAK");
+        settingsButton_ = new QPushButton("⚙");
+        auto* settings = settingsButton_;
+        settings->setAccessibleName(nativeText("nav.settings", "Settings"));
+        settings->setToolTip(settings->accessibleName());
         settings->setFixedSize(48, 48);
         layout->addWidget(settings);
         QObject::connect(settings, &QPushButton::clicked, this, [this]() { openAppWindow("workspace"); });
 
-        auto* power = new QPushButton("⏻");
-        power->setAccessibleName("Закрыть DAK");
-        power->setToolTip("Закрыть DAK");
+        powerButton_ = new QPushButton("⏻");
+        auto* power = powerButton_;
+        power->setAccessibleName(nativeText("nav.close", "Close Duck"));
+        power->setToolTip(power->accessibleName());
         power->setFixedSize(48, 48);
         layout->addWidget(power);
         QObject::connect(power, &QPushButton::clicked, this, &QWidget::close);
@@ -1106,14 +1530,14 @@ private:
 
         auto* mainColumn = new QVBoxLayout;
         mainColumn->setSpacing(14);
-        mainColumn->addWidget(label("ВАШЕ ПРОСТРАНСТВО", "eyebrow"));
-        mainColumn->addWidget(label("Добро пожаловать.", "title"));
-        mainColumn->addWidget(label("Всё нужное под рукой. Окна — ваши, рабочее пространство — единое.", "subtitle"));
+        mainColumn->addWidget(localizedLabel("home.kicker", "YOUR SPACE", "eyebrow"));
+        mainColumn->addWidget(localizedLabel("home.title", "Welcome.", "title"));
+        mainColumn->addWidget(localizedLabel("home.subtitle", "Everything within reach. Your windows, one shared workspace.", "subtitle"));
 
         auto* pinnedHeading = new QHBoxLayout;
-        pinnedHeading->addWidget(label("Закреплено"));
+        pinnedHeading->addWidget(localizedLabel("home.pinned", "Pinned"));
         pinnedHeading->addStretch(1);
-        auto* allApps = actionButton("Все приложения  →");
+        auto* allApps = localizedButton("home.allApps", "All applications  →");
         allApps->setObjectName("open-all-apps");
         pinnedHeading->addWidget(allApps);
         mainColumn->addLayout(pinnedHeading);
@@ -1122,10 +1546,10 @@ private:
         auto* pinned = new QGridLayout;
         pinned->setSpacing(10);
         const QList<QPair<QString, QString>> pinnedApps{
-            {"abriganza", "Файлы и архивы"},
-            {"poi", "Быстрые заметки"},
-            {"reaper-workbench", "Язык и toolchain"},
-            {"ventusample-workbench", "Аудио и DSP"}
+            {"abriganza", "home.tile.files"},
+            {"poi", "home.tile.notes"},
+            {"reaper-workbench", "home.tile.language"},
+            {"ventusample-workbench", "home.tile.audio"}
         };
         for (int i = 0; i < pinnedApps.size(); ++i) {
             const AppInfo info = findApp(pinnedApps[i].first);
@@ -1138,13 +1562,11 @@ private:
         auto* recentLayout = new QVBoxLayout(recent);
         recentLayout->setContentsMargins(16, 14, 16, 14);
         auto* recentHeader = new QHBoxLayout;
-        recentHeader->addWidget(label("Недавняя работа"));
+        recentHeader->addWidget(localizedLabel("home.recent", "Recent work"));
         recentHeader->addStretch(1);
-        recentHeader->addWidget(label("Локально", "muted"));
+        recentHeader->addWidget(localizedLabel("home.local", "Local", "muted"));
         recentLayout->addLayout(recentHeader);
-        recentLayout->addWidget(label(
-            "Здесь появятся документы и проекты, которые вы откроете в нативных приложениях DAK.",
-            "muted"));
+        recentLayout->addWidget(localizedLabel("home.recentDescription", "Documents and projects opened in native DAK applications will appear here.", "muted"));
         recentLayout->addStretch(1);
         mainColumn->addWidget(recent, 1);
         root->addLayout(mainColumn, 3);
@@ -1154,23 +1576,23 @@ private:
         auto* session = panel();
         auto* sessionLayout = new QVBoxLayout(session);
         sessionLayout->setContentsMargins(16, 14, 16, 16);
-        sessionLayout->addWidget(label("СЕССИЯ", "eyebrow"));
-        sessionLayout->addWidget(label("Нативная DAK", "heading"));
-        sessionLayout->addWidget(label("Работает как отдельное приложение хостовой ОС.", "muted"));
-        sessionLayout->addWidget(label("Окна ОС", "muted"));
-        sessionLayout->addWidget(label("Включены", "body"));
-        sessionLayout->addWidget(label("Службы ядра DAK", "muted"));
-        sessionLayout->addWidget(label("Пока не подключены", "body"));
+        sessionLayout->addWidget(localizedLabel("home.session", "SESSION", "eyebrow"));
+        sessionLayout->addWidget(localizedLabel("home.nativeDesktop", "Native DAK", "heading"));
+        sessionLayout->addWidget(localizedLabel("home.hostSessionDescription", "Runs as a separate application on the host operating system.", "muted"));
+        sessionLayout->addWidget(localizedLabel("home.windowsLabel", "OS windows", "muted"));
+        sessionLayout->addWidget(localizedLabel("home.enabled", "Enabled"));
+        sessionLayout->addWidget(localizedLabel("home.kernelServices", "Duck kernel services", "muted"));
+        sessionLayout->addWidget(localizedLabel("home.notConnected", "Not connected yet"));
         side->addWidget(session);
 
         auto* quick = panel();
         auto* quickLayout = new QVBoxLayout(quick);
         quickLayout->setContentsMargins(16, 14, 16, 16);
-        quickLayout->addWidget(label("БЫСТРЫЕ ДЕЙСТВИЯ", "eyebrow"));
-        auto* openWorkspace = actionButton("Открыть три окна");
+        quickLayout->addWidget(localizedLabel("home.quickActions", "QUICK ACTIONS", "eyebrow"));
+        auto* openWorkspace = localizedButton("home.openWorkspace", "Open three windows");
         openWorkspace->setObjectName("open-design-workspace");
         quickLayout->addWidget(openWorkspace);
-        auto* browseApps = actionButton("Каталог приложений");
+        auto* browseApps = localizedButton("home.appCatalog", "Application catalog");
         browseApps->setObjectName("open-app-catalog");
         quickLayout->addWidget(browseApps);
         QObject::connect(openWorkspace, &QPushButton::clicked, this, [this]() { openDesignWorkspace(); });
@@ -1188,21 +1610,21 @@ private:
         layout->setContentsMargins(18, 12, 18, 14);
         layout->setSpacing(12);
 
-        layout->addWidget(label("MORA COMMONS", "eyebrow"));
-        layout->addWidget(label("Приложения", "title"));
-        layout->addWidget(label("Знакомые инструменты. Одно пространство. Отдельные нативные окна.", "subtitle"));
+        layout->addWidget(localizedLabel("apps.kicker", "MORA COMMONS", "eyebrow"));
+        layout->addWidget(localizedLabel("apps.title", "Applications", "title"));
+        layout->addWidget(localizedLabel("apps.subtitle", "Familiar tools. One space. Independent native windows.", "subtitle"));
 
         auto* filters = new QHBoxLayout;
         appsSearch_ = new QLineEdit;
         appsSearch_->setObjectName("apps-search");
-        appsSearch_->setPlaceholderText("Поиск по названию или задаче");
+        appsSearch_->setPlaceholderText(nativeText("apps.search", "Search by name or task"));
         appsSearch_->setClearButtonEnabled(true);
         filters->addWidget(appsSearch_, 2);
         categoryFilter_ = new QComboBox;
-        categoryFilter_->addItem("Все приложения", "all");
-        categoryFilter_->addItem("Творчество", "creative");
-        categoryFilter_->addItem("Работа", "work");
-        categoryFilter_->addItem("Система", "system");
+        categoryFilter_->addItem(nativeText("apps.categoryAll", "All applications"), "all");
+        categoryFilter_->addItem(nativeText("apps.categoryCreative", "Creative"), "creative");
+        categoryFilter_->addItem(nativeText("apps.categoryWork", "Work"), "work");
+        categoryFilter_->addItem(nativeText("apps.categorySystem", "System"), "system");
         filters->addWidget(categoryFilter_, 1);
         layout->addLayout(filters);
 
@@ -1228,11 +1650,41 @@ private:
         auto* layout = new QVBoxLayout(page);
         layout->setContentsMargins(18, 12, 18, 14);
         layout->setSpacing(14);
-        layout->addWidget(label("РЕЖИМ РАБОЧЕГО СТОЛА", "eyebrow"));
-        layout->addWidget(label("Три окна. Один поток.", "title"));
-        layout->addWidget(label("Приложения открываются в самостоятельных окнах, которыми управляет оконная система хоста.", "subtitle"));
+        workspaceKicker_ = label(nativeText("workspace.kicker", "WORKSPACE MODE"), "eyebrow");
+        workspaceHeading_ = label(nativeText("workspace.title", "Three windows. One flow."), "title");
+        workspaceDescription_ = label(nativeText("workspace.description",
+            "Applications open in independent top-level host windows."), "subtitle");
+        layout->addWidget(workspaceKicker_);
+        layout->addWidget(workspaceHeading_);
+        layout->addWidget(workspaceDescription_);
 
-        auto* openSet = actionButton("Открыть рабочий набор");
+        workspaceLanguageLabel_ = label(nativeText("workspace.language", "Interface language"), "eyebrow");
+        layout->addWidget(workspaceLanguageLabel_);
+        localeSelector_ = new QComboBox;
+        localeSelector_->setObjectName("native-locale-selector");
+        QStringList localeTags = registeredLocaleTags_;
+        if (!localeTags.contains(currentLocaleTag_)) localeTags.append(currentLocaleTag_);
+        for (const QString& tag : localeTags) {
+            const QLocale locale(tag);
+            const QString displayName = QLocale::languageToString(locale.language());
+            localeSelector_->addItem((displayName.isEmpty() ? tag : displayName) + " · " + tag, tag);
+        }
+        const int selectedLocaleIndex = localeSelector_->findData(currentLocaleTag_);
+        if (selectedLocaleIndex >= 0) localeSelector_->setCurrentIndex(selectedLocaleIndex);
+        layout->addWidget(localeSelector_);
+        localeStatus_ = label({}, "muted");
+        localeStatus_->setObjectName("native-locale-status");
+        layout->addWidget(localeStatus_);
+        QObject::connect(localeSelector_,
+            QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+                if (localeSelector_ && index >= 0) {
+                    selectLocale(localeSelector_->itemData(index).toString());
+                }
+            });
+        updateLocaleStatus();
+
+        workspaceOpenSetButton_ = actionButton(nativeText("workspace.openSet", "Open workspace set"));
+        auto* openSet = workspaceOpenSetButton_;
         openSet->setObjectName("open-design-workspace");
         openSet->setMinimumHeight(48);
         layout->addWidget(openSet, 0, Qt::AlignLeft);
@@ -1241,9 +1693,9 @@ private:
         auto* cards = new QGridLayout;
         cards->setSpacing(12);
         const QList<QPair<QString, QString>> entries{
-            {"abriganza", "Файлы и архивы"},
-            {"poi", "Заметки и идеи"},
-            {"ventusample-workbench", "Аудио и DSP"}
+            {"abriganza", "home.tile.files"},
+            {"poi", "home.tile.notes"},
+            {"ventusample-workbench", "home.tile.audio"}
         };
         for (int i = 0; i < entries.size(); ++i) {
             const AppInfo info = findApp(entries[i].first);
@@ -1251,9 +1703,8 @@ private:
             cards->addWidget(tile, 0, i);
         }
         layout->addLayout(cards);
-        layout->addWidget(label(
-            "Окна не являются HTML-элементами внутри рабочего стола: каждое окно создаётся как отдельный top-level QWidget с системной рамкой, фокусом и перемещением средствами оконной системы хоста.",
-            "muted"));
+        layout->addWidget(localizedLabel("workspace.technicalBoundary",
+            "Each window is a separate top-level host OS window with its own frame, focus and native window-manager movement.", "muted"));
         layout->addStretch(1);
         return page;
     }
@@ -1282,7 +1733,31 @@ private:
         nameFont.setWeight(QFont::DemiBold);
         name->setFont(nameFont);
         textColumn->addWidget(name);
-        textColumn->addWidget(label(subtitle.isEmpty() ? categoryName(app.category) : subtitle, "muted"));
+        QString subtitleText;
+        if (subtitle.startsWith("home.tile.")) {
+            const QHash<QString, QString> fallbacks{
+                {"home.tile.files", "Files and archives"},
+                {"home.tile.notes", "Quick notes"},
+                {"home.tile.language", "Language and toolchain"},
+                {"home.tile.audio", "Audio and DSP"}
+            };
+            subtitleText = nativeText(subtitle.toUtf8().constData(), fallbacks.value(subtitle, subtitle));
+            auto* subtitleLabel = label(subtitleText, "muted");
+            localizedLabels_.insert(subtitle, subtitleLabel);
+            localizedLabelFallbacks_.insert(subtitle, fallbacks.value(subtitle, subtitle));
+            textColumn->addWidget(subtitleLabel);
+        } else {
+            const QString category = nativeText(
+                ("category." + app.category).toUtf8().constData(), categoryName(app.category));
+            const QString maturityKey = app.maturity.isEmpty() || app.maturity == "implemented_local_catalog"
+                ? "app.maturity.catalog" : app.maturity.contains("partial") ? "app.maturity.partial"
+                : app.maturity.contains("planned") ? "app.maturity.planned"
+                : app.maturity.contains("specified") ? "app.maturity.specified" : "app.maturity.local";
+            subtitleText = subtitle.isEmpty()
+                ? category + " · " + nativeText(maturityKey.toUtf8().constData(), maturityText(app.maturity))
+                : subtitle;
+            textColumn->addWidget(label(subtitleText, "muted"));
+        }
         row->addLayout(textColumn, 1);
         row->addWidget(label("↗", "muted"));
         QObject::connect(tile, &QPushButton::clicked, this, [this, id = app.id]() { openAppWindow(id); });
@@ -1315,7 +1790,7 @@ private:
         for (const AppInfo& app : apps_) {
             if (!query.isEmpty()
                 && !app.name.toCaseFolded().contains(query)
-                && !categoryName(app.category).toCaseFolded().contains(query)) {
+                && !nativeText(("category." + app.category).toUtf8().constData(), categoryName(app.category)).toCaseFolded().contains(query)) {
                 continue;
             }
             if (category == "creative" && app.category != "creative"
@@ -1327,12 +1802,12 @@ private:
                 && app.category != "security" && app.category != "recovery"
                 && app.category != "workspace") continue;
 
-            auto* tile = makeAppTile(app, categoryName(app.category) + " · " + maturityText(app.maturity));
+            auto* tile = makeAppTile(app, QString{});
             appGrid_->addWidget(tile, position / 3, position % 3);
             ++position;
         }
         if (position == 0) {
-            auto* empty = label("Ничего не найдено. Измените запрос или категорию.", "muted");
+            auto* empty = label(nativeText("workspace.noResults", "No results. Change the query or category."), "muted");
             appGrid_->addWidget(empty, 0, 0, 1, 3);
         }
         appGrid_->setRowStretch((position + 2) / 3, 1);
@@ -1348,7 +1823,7 @@ private:
             return;
         }
 
-        auto* window = new AppWindow(app, this);
+        auto* window = new AppWindow(app, nativeLocaleCatalogs_, currentLocaleTag_, this);
         windows_.insert(id, window);
         // QPointer tracks window lifetime without a callback into DAKDesktopWindow during base-class teardown.
 
@@ -1373,8 +1848,8 @@ private:
     void updateClock()
     {
         const QDateTime now = QDateTime::currentDateTime();
-        if (dateLabel_) dateLabel_->setText(QLocale::system().toString(now.date(), QLocale::ShortFormat));
-        if (timeLabel_) timeLabel_->setText(now.toString("HH:mm"));
+        if (dateLabel_) dateLabel_->setText(QLocale().toString(now.date(), QLocale::LongFormat));
+        if (timeLabel_) timeLabel_->setText(QLocale().toString(now.time(), QLocale::ShortFormat));
     }
 };
 
