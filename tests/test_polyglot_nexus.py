@@ -85,5 +85,18 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(results["double"], {"value": 42})
 
 
+    def test_process_output_limit_is_enforced(self) -> None:
+        command = [
+            sys.executable,
+            "-c",
+            f"import sys; sys.stdout.write('x' * {nexus.MAX_OUTPUT_BYTES + 1024})",
+        ]
+        with self.assertRaises(nexus.NexusError) as raised:
+            asyncio.run(nexus._run_process(
+                command, ROOT, {}, 10, "large-output", "test"
+            ))
+        self.assertEqual(raised.exception.code, "PNX-E0203")
+
+
 if __name__ == "__main__":
     unittest.main()
