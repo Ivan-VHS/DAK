@@ -1,5 +1,6 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
+#include "system_pulse.hpp"
 
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
@@ -166,6 +167,9 @@ void BlacklineShellWindow::buildUi()
         profileSelector_->addItem(QString::fromUtf8(profile->name), QString::fromUtf8(profile->id));
     }
     topbarLayout->addWidget(profileSelector_);
+    auto *pulseIndicator = createSystemPulseIndicator(topbar);
+    connect(pulseIndicator, &QPushButton::clicked, this, [this] { navigateTo(9); });
+    topbarLayout->addWidget(pulseIndicator);
     clock_ = new QLabel(topbar);
     clock_->setObjectName(QStringLiteral("clockLabel"));
     clock_->setMinimumWidth(250);
