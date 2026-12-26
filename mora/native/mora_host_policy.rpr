@@ -11,7 +11,12 @@ make operation := host_arguments[0]
 when operation == "page" {
     make page := host_arguments[1]
     make allowed := experience["page_valid"](page)
-    emit json_encode({"allowed": allowed, "decision": allowed and "allow-page" or "deny-unknown-page"})
+    when allowed == true {
+        emit json_encode({"allowed": true, "decision": "allow-page"})
+    }
+    when allowed != true {
+        emit json_encode({"allowed": false, "decision": "deny-unknown-page"})
+    }
 }
 
 when operation == "session-action" {
