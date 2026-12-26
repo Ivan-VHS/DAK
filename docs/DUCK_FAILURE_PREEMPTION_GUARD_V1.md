@@ -52,7 +52,7 @@ The policy retains a fixed-size, caller-owned history of 32 observations. Repeat
 
 Recoverable service/device failures receive capped exponential cooldown recommendations. Once the repeat threshold is reached, the service is quarantined or the failing device path is disabled and a fallback is required; the policy no longer recommends an immediate restart. Storage and security faults never enter a generic restart loop.
 
-The caller must supply monotonic ticks. A regressing clock is rejected. The policy does not assume that ticks are milliseconds; the manager owns tick conversion and timer delivery.
+The caller must supply monotonic ticks. A regressing clock is rejected. The policy does not assume that ticks are milliseconds; the manager owns tick conversion and timer delivery. A guard instance is single-writer, so managers must serialize concurrent updates. The early boot panic path keeps CPU-exception reporting out of the general event-journal append path.
 
 ## Boot integration
 
