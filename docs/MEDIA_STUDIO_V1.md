@@ -55,6 +55,7 @@ The current slice previews user-selected browser-decodable images and stores tra
 
 ## Versioned contracts
 
+- `include/dak/media_studio.h` and `native/media_studio/`: host-testable C11 ABI with fixed-capacity project records, fail-closed validation, rational frame/time conversion, clip splitting and export-profile checking. This is an application contract library, not a kernel decoder or encoder.
 - `mora/media-studio-core.js`: frame/time conversion, project and clip model, validation and export plan.
 - `mora/media-studio.js`: panel UI and local-file workflow.
 - `mora/media-studio.css`: responsive Mora styling.
