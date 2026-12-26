@@ -67,6 +67,7 @@ typedef struct dak_gpu_device {
     uint32_t next_generation;
     uint64_t last_submitted_sequence;
     uint32_t initialized;
+    uint32_t shutting_down;
     dak_gpu_backend backend;
 } dak_gpu_device;
 /* Backend callbacks must belong to a trusted, statically linked driver.
@@ -74,9 +75,10 @@ typedef struct dak_gpu_device {
 dak_gpu_status dak_gpu_device_init(
     dak_gpu_device *device, dak_gpu_buffer *storage, size_t capacity,
     const dak_gpu_backend *backend);
-/* Stops submissions, verifies all in-flight work, and releases owned buffers.
- * A BUSY/error result performs no release. A release callback failure may leave
- * already released slots cleared; retrying shutdown releases only remaining slots. */
+/* Blocks new resource operations, verifies all in-flight work, and releases buffers.
+ * Fence polling remains available while shutdown is pending. A BUSY/error result
+ * before release leaves resources intact; a release failure may clear earlier slots,
+ * and retrying shutdown releases only remaining slots. */
 dak_gpu_status dak_gpu_device_shutdown(dak_gpu_device *device);
 dak_gpu_status dak_gpu_buffer_create(
     dak_gpu_device *device, uint64_t size_bytes, uint32_t usage,
