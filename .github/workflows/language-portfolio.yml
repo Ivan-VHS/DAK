@@ -22,5 +22,9 @@ jobs:
           python-version: "3.11"
       - name: Validate declared language surfaces and evidence
         run: python verify_language_portfolio.py --check
+      - name: Validate Duck polyglot layer manifest and source paths
+        run: python tools/verify_duck_polyglot_layer_matrix.py --check
+      - name: Test the Duck layer manifest validator
+        run: python tools/verify_duck_polyglot_layer_matrix.py --self-test
       - name: Test the evidence validator
         run: python verify_language_portfolio.py --self-test
