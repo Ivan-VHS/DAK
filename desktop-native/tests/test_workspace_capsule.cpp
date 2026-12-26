@@ -80,6 +80,11 @@ int main(int argc, char **argv)
           "foreign product is rejected");
 
     invalid = validRoot();
+    invalid.insert(QStringLiteral("version"), 1.5);
+    check(!mora_workspace_capsule::parseDocument(serialized(invalid), &parsed, &error),
+          "fractional schema version is rejected");
+
+    invalid = validRoot();
     invalid.insert(QStringLiteral("extra"), QStringLiteral("unexpected"));
     check(!mora_workspace_capsule::parseDocument(serialized(invalid), &parsed, &error),
           "unknown root field is rejected");
