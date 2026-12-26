@@ -7,10 +7,7 @@
 
 ## Purpose
 
-This contract records the requested language allocation for the 19 Duck system
-layers and provides a small, allocation-free C11 evidence classifier. It does
-not claim that all listed languages already compile every subsystem, that all
-listed source files exist, or that every device is supported.
+This contract records the requested language allocation for all 19 core Duck layers and 25 detailed graphics/Mora subsystems (44 stable catalogue IDs total) and provides an allocation-free C11 evidence classifier. The detailed GUI rows extend the v1 registry append-only; existing IDs and the v1 profile/evidence ABI remain unchanged. It does not claim that all listed languages already compile every subsystem, that all listed source files exist, or that every device is supported.
 
 The matrix has two separate questions:
 
@@ -51,6 +48,49 @@ working OS subsystem.
 The catalogue in `foundation/layer_matrix.c` is the compiled, fixed-width
 representation of this table. The API returns immutable records and performs
 no allocation, host I/O, device access or code loading.
+
+
+## Detailed graphics and Mora subsystem allocation
+
+The second user-provided table is represented by IDs 20–44 in the same registry. These are decomposed implementation modules under the corresponding core layers, not separate desktop/session owners. In particular, the aggregate “Compositor and window manager” entry remains a summary boundary; the detailed Compositor and Window Manager rows define their respective implementation contracts without creating a second Mora shell.
+
+| Component | Primary | Additional |
+|---|---|---|
+| GPU abstraction layer | C11 | C++, Reaper |
+| Display manager | Rust | C11 |
+| Graphics renderer | C++ | Rust, Zig |
+| 2D rendering engine | C++ | Rust |
+| 3D rendering engine | C++ | Rust, Odin |
+| Compositor | Rust | C++, C11 |
+| Window manager | Rust | Reaper, C++ |
+| Mora desktop shell | Reaper | C++, TypeScript |
+| Desktop widgets | C++ | Reaper, QML |
+| Animation engine | C++ | Rust, Dart |
+| Theme engine | Reaper | TypeScript |
+| Font engine | C | C++ |
+| Input manager | C11 | Rust |
+| Touchscreen manager | C11 | Rust |
+| Accessibility engine | C++ | Rust |
+| Notification center | Reaper | C++ |
+| Settings center | Reaper | C#, C++ |
+| File manager | C++ | Reaper |
+| System monitor | C11 | Rust |
+| Application launcher | Reaper | C++ |
+| App SDK | Reaper | C, C++ |
+| GUI scripting | Lua | Reaper |
+| UI automation | Python | Reaper |
+| Visual effects | C++ | GLSL, Odin |
+| 3D desktop | C++ | Rust, Odin |
+
+The full fixed catalogue contains 44 IDs: the original 19 core layers plus these 25 detailed modules. Existing IDs 1–19 retain their numeric values. Language enum values for Zig, Odin, QML, Dart, TypeScript, GLSL, C# and Lua are appended after the original v1 values and do not renumber any existing language identifier.
+
+### Execution domains and privilege boundaries
+
+- GPU abstraction, display, renderers, compositor, input and visual effects are user-space/device-boundary modules. Actual command submission, DMA, display modesetting and interrupts require native device implementations and per-device qualification.
+- Window management, Mora shell, themes, widgets, notifications, settings and launcher are user-space components. Reaper remains the owner of session and system policy; C++/Rust modules do not create competing desktop sessions.
+- Font, file manager, accessibility, animation and widgets are user-space libraries/services; they cannot claim kernel or hardware support merely because the module is registered.
+- GUI scripting is Lua hosted by the controlled user-space app runtime. UI automation and Python remain host-tooling/automation paths unless a separately reviewed and bounded Duck user-space runtime is introduced. Python is not part of the freestanding kernel.
+- The 3D renderer, visual effects and 3D desktop may use GPU-specific paths, but each accelerated feature must have a working software fallback or be marked unavailable when the required device feature is absent.
 
 ## Repository ownership and execution boundaries
 
@@ -123,14 +163,14 @@ cmake --build build/layer-matrix --target dak_layer_matrix_tests --parallel
 ctest --test-dir build/layer-matrix -R dak-layer-matrix-contracts --output-on-failure
 ```
 
-The focused test checks all 19 stable IDs, their language assignments,
+The focused test checks all 44 stable IDs, their language assignments,
 unknown-input rejection, evidence promotion order and hardware qualification
 rules. It is a host contract test; it does not emulate or qualify the kernel.
 
 ## Work still required for full platform support
 
 This matrix is a control and verification boundary, not an implementation of
-all 19 subsystems. Full support still requires, at minimum:
+all 44 registered components. Full support still requires, at minimum:
 
 1. A pinned freestanding Reaper backend with fixed-width types, aggregates,
    pointers/slices, effects, ownership, atomics, assembly ABI, ELF relocations,
