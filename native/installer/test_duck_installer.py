@@ -4,11 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 import importlib.util
+import sys
 
 MODULE_PATH = Path(__file__).with_name("duck_installer.py")
 SPEC = importlib.util.spec_from_file_location("duck_installer", MODULE_PATH)
 assert SPEC and SPEC.loader
 duck_installer = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = duck_installer
 SPEC.loader.exec_module(duck_installer)
 
 
