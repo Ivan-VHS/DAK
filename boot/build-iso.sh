@@ -112,6 +112,9 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/kernel/net"
+    -I "$ROOT/kernel/process"
+    -I "$ROOT/dakboot/include"
+    -I "$ROOT/native/reaper/include"
     -I "$ROOT/third_party/limine-protocol"
 )
 
@@ -144,9 +147,37 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
+compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
+compile_kernel_c dakboot/core/elf64.c dakboot-elf64.o
+compile_kernel_c kernel/process/dabi64_frame.c dabi64-frame.o
+compile_kernel_c kernel/process/user_process.c user-process.o
 
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
-    -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
+# Build a separate ELF64 Ring 3 smoke image and embed it as read-only kernel data.
+gcc -m64 -ffreestanding -fno-pic -fno-pie -mno-red-zone -c "$ROOT/boot/user/dabi64_smoke.S" -o "$WORK_DIR/objects/dabi64-smoke.o"
+ld -nostdlib -static -z max-page-size=0x1000 -T "$ROOT/boot/user/dabi64_smoke.ld" "$WORK_DIR/objects/dabi64-smoke.o" -o "$WORK_DIR/dabi64-smoke.elf"
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Type:.*EXEC'
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -l "$WORK_DIR/dabi64-smoke.elf" | grep -q 'LOAD'
+
+embed_source="$WORK_DIR/objects/dabi64-smoke-embed.S"
+cat > "$embed_source" <<EOF
+.section .rodata
+.balign 16
+.global dak_dabi64_smoke_start
+.global dak_dabi64_smoke_end
+.type dak_dabi64_smoke_start, @object
+dak_dabi64_smoke_start:
+.incbin "$WORK_DIR/dabi64-smoke.elf"
+dak_dabi64_smoke_end:
+.size dak_dabi64_smoke_start, dak_dabi64_smoke_end - dak_dabi64_smoke_start
+.section .note.GNU-stack,"",@progbits
+EOF
+gcc -m64 -c "$embed_source" -o "$WORK_DIR/objects/dabi64-smoke-embedded.o"
+
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
 
@@ -173,6 +204,14 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
+    "$WORK_DIR/objects/dak-address-fabric.o" \
+    "$WORK_DIR/objects/address-space.o" \
+    "$WORK_DIR/objects/dakboot-elf64.o" \
+    "$WORK_DIR/objects/dabi64-frame.o" \
+    "$WORK_DIR/objects/user-process.o" \
+    "$WORK_DIR/objects/dabi64-syscall.o" \
+    "$WORK_DIR/objects/user-entry.o" \
+    "$WORK_DIR/objects/dabi64-smoke-embedded.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dak.elf"

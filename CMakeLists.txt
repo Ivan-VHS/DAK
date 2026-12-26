@@ -216,6 +216,28 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/system_programs.c
 )
 
+add_library(dak_kernel_dabi64_frame STATIC
+    kernel/process/dabi64_frame.c
+    kernel/process/dabi64_frame.h
+)
+target_include_directories(dak_kernel_dabi64_frame PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+)
+set_target_properties(dak_kernel_dabi64_frame PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_dabi64_frame PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_dabi64_frame PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+
 # Install the three Reaper system-program entrypoints and their ownership map.
 install(FILES
     kernel/duck_core.rpr
@@ -585,6 +607,10 @@ if(BUILD_TESTING)
     add_executable(dak_reaper_dabi64_process_tests native/reaper/tests/test_dabi64_process.c)
     target_link_libraries(dak_reaper_dabi64_process_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-reaper-dabi64-process-abi COMMAND dak_reaper_dabi64_process_tests)
+
+    add_executable(dak_kernel_dabi64_frame_tests tests/test_dabi64_frame.c)
+    target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
+    add_test(NAME dak-kernel-dabi64-frame-admission COMMAND dak_kernel_dabi64_frame_tests)
 
     add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
