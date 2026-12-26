@@ -451,6 +451,7 @@ include(CTest)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
+add_subdirectory(native/platform)
 
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)
