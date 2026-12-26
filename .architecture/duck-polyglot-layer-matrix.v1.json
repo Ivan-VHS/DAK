@@ -1,0 +1,387 @@
+{
+  "schema": "ivan-vhs.duck-polyglot-layer-matrix.v1",
+  "version": 1,
+  "product": "Duck",
+  "repository": "Ivan-VHS/DAK",
+  "updated": "2026-12-26",
+  "language_ownership": {
+    "Reaper": "Typed OS policy, contracts and deterministic service semantics. A Reaper policy contract is not a substitute for the native mechanism that enforces it.",
+    "C11": "Freestanding kernel mechanisms, HAL boundaries, memory and hardware-facing code with stable low-level ABIs.",
+    "Assembly": "Small architecture-specific entry, context-switch, exception and syscall primitives.",
+    "Rust": "Memory-safe driver, service and runtime components after target ABI, allocator, panic strategy and toolchain qualification.",
+    "C++": "Mora, compositor/window-manager and game/runtime application layers; hosted runtime features must not leak into freestanding kernel code.",
+    "Pytyliki": "System utilities and build/test orchestration; privileged operations cross capability-checked native adapters.",
+    "Python": "Host validation, release tooling, testing and AI orchestration; not kernel execution."
+  },
+  "maturity_contract": {
+    "values": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "release-verified"
+    ],
+    "evidence_bits": {
+      "source": 1,
+      "build": 2,
+      "tests": 4,
+      "integration": 8,
+      "target_qualified": 16
+    },
+    "rules": [
+      "implemented requires source and reproducible target build evidence",
+      "tested requires implemented evidence plus passing focused tests",
+      "integrated requires tested evidence plus verified owning-system integration",
+      "release-verified requires all prior evidence plus target-specific qualification",
+      "evidence is cumulative; out-of-order flags never promote maturity",
+      "policy, manifest, catalogue, mock, host preview or host-only test is not native hardware evidence"
+    ]
+  },
+  "architecture_policy": {
+    "kernel_model": "One modular monolithic Duck kernel with isolated user-space services. Do not call it a true microkernel until its execution architecture meets that definition.",
+    "primary_boot_target": "Experimental x86_64 Limine BIOS/UEFI Stage 1",
+    "one_binary_for_all_architectures": false,
+    "hardware_support_policy": "Support is declared per CPU, firmware, device, driver, ABI and release target only after reproducible qualification.",
+    "reaper_policy_boundary": "Reaper contracts validate decisions; native C/Assembly/Rust backends must enforce privileged effects.",
+    "mora_boundary": "Mora host-native/browser previews are not proof of a kernel-launched Duck desktop session."
+  },
+  "layers": [
+    {
+      "id": "bootloader",
+      "name": "Bootloader",
+      "primary_languages": [
+        "Assembly"
+      ],
+      "secondary_languages": [
+        "C"
+      ],
+      "baseline_status": "experimental-stage1",
+      "evidence_paths": [
+        "boot/entry.S",
+        "kernel/boot/entry.c",
+        "boot/build-iso.sh"
+      ],
+      "boundary": "Pinned Limine BIOS/UEFI handoff is present; no in-house UEFI loader or production Secure Boot chain is claimed."
+    },
+    {
+      "id": "cpu-modes-context",
+      "name": "CPU modes and context switching",
+      "primary_languages": [
+        "Assembly"
+      ],
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "baseline_status": "native-primitives-not-stage1-scheduler",
+      "evidence_paths": [
+        "kernel/arch/x86_64/context_switch.S",
+        "kernel/arch/x86_64/context.c",
+        "DAK/kernel/processor.rpr"
+      ],
+      "boundary": "Context primitives and CPU admission policy exist; AP startup, interrupt preemption and SMP qualification remain separate gates."
+    },
+    {
+      "id": "hal",
+      "name": "Hardware abstraction layer",
+      "primary_languages": [
+        "C11"
+      ],
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "baseline_status": "partial-platform-abstractions",
+      "evidence_paths": [
+        "kernel/arch/common/arch_hal.c",
+        "kernel/arch/common/arch_hal.h",
+        "DAK/drivers/abi.rpr"
+      ],
+      "boundary": "Interfaces exist, but each platform adapter still needs real device and firmware validation."
+    },
+    {
+      "id": "monolithic-kernel",
+      "name": "Monolithic kernel",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "secondary_languages": [
+        "C11"
+      ],
+      "baseline_status": "experimental-freestanding-stage1",
+      "evidence_paths": [
+        "kernel/boot/entry.c",
+        "kernel/src/kernel.c",
+        "DAK/kernel/duck_core.rpr"
+      ],
+      "boundary": "The Stage 1 freestanding entry and broader prototypes exist; the full process, driver, service and desktop graph is not the active booted kernel."
+    },
+    {
+      "id": "microkernel-components",
+      "name": "Microkernel components",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "secondary_languages": [
+        "Rust"
+      ],
+      "baseline_status": "policy-and-ipc-primitives",
+      "evidence_paths": [
+        "kernel/core/ipc_ring.c",
+        "foundation/capability_broker.c",
+        "DAK/kernel/ipc.rpr"
+      ],
+      "boundary": "These are isolated IPC/capability components in a modular-monolith design, not evidence of a separate true microkernel."
+    },
+    {
+      "id": "scheduler",
+      "name": "Scheduler",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "secondary_languages": [
+        "C11"
+      ],
+      "baseline_status": "policy-plus-detached-native-prototype",
+      "evidence_paths": [
+        "kernel/processor/scheduler.c",
+        "kernel/processor/scheduler.h",
+        "DAK/kernel/scheduler.rpr"
+      ],
+      "boundary": "Native scheduler prototype and Reaper policy do not prove a preemptive scheduler in the Stage 1 boot image."
+    },
+    {
+      "id": "memory-manager",
+      "name": "Memory manager",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "secondary_languages": [
+        "C11",
+        "Assembly"
+      ],
+      "baseline_status": "native-partial",
+      "evidence_paths": [
+        "foundation/frame_allocator.c",
+        "foundation/page_table.c",
+        "kernel/arch/x86_64/paging.c",
+        "DAK/kernel/memory.rpr"
+      ],
+      "boundary": "Early frame allocation and page-table primitives exist; reclaim, demand paging, process isolation, COW and SMP TLB shootdown remain."
+    },
+    {
+      "id": "syscalls",
+      "name": "System calls",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "secondary_languages": [
+        "Assembly"
+      ],
+      "baseline_status": "abi-policy-and-entry-primitives",
+      "evidence_paths": [
+        "kernel/src/syscall.c",
+        "kernel/arch/x86_64/dabi64_syscall.S",
+        "DAK/kernel/syscall.rpr"
+      ],
+      "boundary": "ABI policy and entry sources do not prove a complete user-mode dispatcher with safe copy-in/copy-out."
+    },
+    {
+      "id": "usb-pcie-nvme",
+      "name": "USB, PCIe and NVMe",
+      "primary_languages": [
+        "C11",
+        "Rust"
+      ],
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "baseline_status": "pci-discovery-partial-usb-nvme-pending",
+      "evidence_paths": [
+        "kernel/drivers/pci.c",
+        "kernel/drivers/acpi_mcfg.c",
+        "DAK/drivers/dma.rpr"
+      ],
+      "boundary": "PCI/PCIe discovery and DMA policy primitives exist; full xHCI/USB and NVMe driver bring-up and hardware qualification are pending."
+    },
+    {
+      "id": "gpu-drivers",
+      "name": "GPU drivers",
+      "primary_languages": [
+        "C",
+        "Rust"
+      ],
+      "secondary_languages": [
+        "Assembly"
+      ],
+      "baseline_status": "gpu-core-and-recovery-primitives",
+      "evidence_paths": [
+        "kernel/gpu/gpu_core.c",
+        "DAK/graphics/compositor.rpr",
+        "native/graphics"
+      ],
+      "boundary": "GPU buffer core and bounded fault-recovery work exist; this is not universal vendor GPU support or all-device Vulkan/display qualification."
+    },
+    {
+      "id": "filesystems",
+      "name": "Filesystems",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "secondary_languages": [
+        "C11"
+      ],
+      "baseline_status": "vfs-policy-and-host-prototype",
+      "evidence_paths": [
+        "kernel/src/vfs.c",
+        "DAK/storage/vfs.rpr",
+        "DAK/storage/journal.rpr"
+      ],
+      "boundary": "VFS policies/prototypes exist; persistent on-disk mounting and crash-consistent recovery are not active in Stage 1 userspace."
+    },
+    {
+      "id": "network-stack",
+      "name": "Network stack",
+      "primary_languages": [
+        "Reaper",
+        "Rust"
+      ],
+      "secondary_languages": [
+        "C11"
+      ],
+      "baseline_status": "partial-stack-and-policy",
+      "evidence_paths": [
+        "kernel/net/netstack.c",
+        "DAK/network/stack.rpr",
+        "DAK/network/tcp.rpr"
+      ],
+      "boundary": "Network policies and native prototypes exist; production NIC drivers and end-to-end protocol qualification remain."
+    },
+    {
+      "id": "processes-services",
+      "name": "Processes and services",
+      "primary_languages": [
+        "Reaper",
+        "Rust"
+      ],
+      "secondary_languages": [
+        "C++"
+      ],
+      "baseline_status": "policy-plus-process-prototype",
+      "evidence_paths": [
+        "kernel/process/user_process.c",
+        "DAK/services/supervisor.rpr",
+        "DAK/system/composition_root.rpr"
+      ],
+      "boundary": "Process prototypes and service contracts exist; Stage 1 does not create PID 1 or start a live supervisor."
+    },
+    {
+      "id": "compositor-window-manager",
+      "name": "Compositor and Window Manager",
+      "primary_languages": [
+        "C++"
+      ],
+      "secondary_languages": [
+        "Rust"
+      ],
+      "baseline_status": "host-and-framebuffer-components",
+      "evidence_paths": [
+        "kernel/graphics/framebuffer_compositor.c",
+        "desktop-native/src/desktop_window.cpp",
+        "native/desktop/compositor/main.c"
+      ],
+      "boundary": "Host windowing and framebuffer components do not establish a kernel-launched compositor session or GPU-backed desktop."
+    },
+    {
+      "id": "mora-desktop",
+      "name": "Mora Desktop",
+      "primary_languages": [
+        "C++"
+      ],
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "baseline_status": "host-native-shell-not-kernel-session",
+      "evidence_paths": [
+        "mora/native/main.cpp",
+        "ecosystem/mora/index.html",
+        "mora/core.js"
+      ],
+      "boundary": "Mora host-native and browser surfaces exist; neither proves a desktop session launched by the Duck kernel."
+    },
+    {
+      "id": "system-utilities",
+      "name": "System utilities",
+      "primary_languages": [
+        "Pytyliki"
+      ],
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "baseline_status": "host-tools-and-policy",
+      "evidence_paths": [
+        "DAK/system/utilities.rpr",
+        "tools/src/dak_tools/cli.py",
+        "tools/pytyliki-system-suite/README.md"
+      ],
+      "boundary": "Host utility suites and Reaper policies exist; privileged operations require a live capability-checked Duck service backend."
+    },
+    {
+      "id": "build-test",
+      "name": "Build and testing",
+      "primary_languages": [
+        "Pytyliki"
+      ],
+      "secondary_languages": [
+        "Python"
+      ],
+      "baseline_status": "host-build-and-ci",
+      "evidence_paths": [
+        "CMakeLists.txt",
+        "verify_language_portfolio.py",
+        ".github/workflows/ci.yml"
+      ],
+      "boundary": "Host tooling qualifies libraries and emulator targets; host CI alone does not prove production hardware support."
+    },
+    {
+      "id": "game-runtime",
+      "name": "Game runtime",
+      "primary_languages": [
+        "C++"
+      ],
+      "secondary_languages": [
+        "Rust"
+      ],
+      "baseline_status": "host-runtime-and-catalogue-prototypes",
+      "evidence_paths": [
+        "desktop-native/src/game_catalog.cpp",
+        "desktop-native/tests/test_game_catalog.cpp",
+        "tools/compat/dak/compat/runtime.py"
+      ],
+      "boundary": "Game catalogue/compatibility prototypes are not a complete native graphics, input, audio and process runtime."
+    },
+    {
+      "id": "ai-infrastructure",
+      "name": "AI infrastructure",
+      "primary_languages": [
+        "C++",
+        "Rust"
+      ],
+      "secondary_languages": [
+        "Python"
+      ],
+      "baseline_status": "userland-policy-and-host-inference-prototypes",
+      "evidence_paths": [
+        "DAK/ai/neural_service.rpr",
+        "mora/apps/kontexa/kontexa/engine.py",
+        "desktop-native/src/chrono_synapse_desktop.cpp"
+      ],
+      "boundary": "User-space admission and inference/UI prototypes exist; no kernel AI runtime or universal GPU/NPU acceleration is implied."
+    }
+  ],
+  "release_blockers": [
+    "No universal CPU or motherboard support claim without a target-specific firmware/CPU/device matrix.",
+    "No release-verified promotion without reproducible builds, focused tests, integrated boot/session evidence and target qualification.",
+    "No device-driver claim from an ABI descriptor, resource policy or device catalogue alone.",
+    "No native desktop claim from a host process, browser preview or screenshot.",
+    "Audio subsystem ownership remains with VentuSample rather than being silently transferred to unrelated Duck components."
+  ]
+}
