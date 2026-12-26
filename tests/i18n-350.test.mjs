@@ -94,7 +94,7 @@ test("locale fallback drops a Unicode extension as a unit", () => {
 test("web Mora catalog keys are complete for the five bundled locale packs", () => {
   assert.equal(moraCatalogSet.schema, "duck.mora-catalog/v1");
   const keys = Object.keys(moraCatalogSet.locales.en.messages).sort();
-  assert.equal(keys.length, 23);
+  assert.equal(keys.length, 45);
   for (const [tag, bundle] of Object.entries(moraCatalogSet.locales)) {
     assert.equal(registry.languages.includes(tag), true);
     assert.deepEqual(Object.keys(bundle.messages).sort(), keys);
