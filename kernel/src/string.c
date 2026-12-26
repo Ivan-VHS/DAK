@@ -67,3 +67,14 @@ int strcmp(const char *left, const char *right) {
     }
     return (int)(uint8_t)*left - (int)(uint8_t)*right;
 }
+
+int strncmp(const char *left, const char *right, size_t count) {
+    if (left == NULL || right == NULL) return left == right ? 0 : (left == NULL ? -1 : 1);
+    for (size_t index = 0u; index < count; ++index) {
+        const uint8_t a = (uint8_t)left[index];
+        const uint8_t b = (uint8_t)right[index];
+        if (a != b) return (int)a - (int)b;
+        if (a == 0u) return 0;
+    }
+    return 0;
+}

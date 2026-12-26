@@ -213,6 +213,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/dabi64.c
     native/reaper/src/dabi64_desktop.c
     native/reaper/src/dabi64_process.c
+    native/reaper/src/dabi64_platform.c
 )
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
@@ -385,6 +386,45 @@ else()
     )
 endif()
 
+# Native read-only platform providers and Capability Ledger bridge.
+# This library implements boot evidence, frame accounting, firewall policy,
+# service registry and configuration snapshots; runtime boot wiring is separate.
+add_library(dak_platform_native STATIC
+    kernel/platform/platform_native.c
+    kernel/platform/platform_authority.c
+    kernel/platform/service_registry.c
+    kernel/platform/config_store.c
+    include/dak/platform/platform.h
+    include/dak/platform/service_registry.h
+    include/dak/platform/config_store.h
+)
+target_include_directories(dak_platform_native PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+)
+target_link_libraries(dak_platform_native PUBLIC
+    dak_capability_ledger
+    dak_frame_allocator
+    dak_kernel_net
+)
+set_target_properties(dak_platform_native PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_platform_native PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_platform_native PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+# DABI64 platform module consumes trusted kernel call context and native providers.
+target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
+
 include(CTest)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
@@ -500,10 +540,53 @@ if(BUILD_TESTING)
     endif()
 
 
+    # The boot-time ELF64 parser is also built and tested as a hosted C11 unit.
+    add_executable(dak_kernel_process_elf64_tests
+        tests/test_process_elf64.c
+        kernel/process/elf64.c
+    )
+    target_include_directories(dak_kernel_process_elf64_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
+    )
+    set_target_properties(dak_kernel_process_elf64_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_process_elf64_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_process_elf64_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-kernel-process-elf64 COMMAND dak_kernel_process_elf64_tests)
+
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
     add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
     target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_reaper_dabi64_platform_tests
+        native/reaper/tests/test_dabi64_platform.c
+    )
+    target_link_libraries(dak_reaper_dabi64_platform_tests PRIVATE
+        dak_reaper_system_abi
+        dak_platform_native
+    )
+    set_target_properties(dak_reaper_dabi64_platform_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_reaper_dabi64_platform_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_reaper_dabi64_platform_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-reaper-dabi64-platform COMMAND dak_reaper_dabi64_platform_tests)
 
     add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
     target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)

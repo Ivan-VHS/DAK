@@ -46,6 +46,12 @@ static void test_abi_and_frame_size_fail_closed(void) {
 
 static void test_syscall_catalogue_and_return_state(void) {
     DakDabi64ProcessFrameV1 frame = make_frame();
+    frame.rax = (uint64_t)DAK_SYSTEM_PLATFORM_SNAPSHOT_READ;
+    assert(dak_dabi64_process_frame_validate(
+        &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION) ==
+        DAK_DABI64_PROCESS_OK);
+
+    frame = make_frame();
     frame.rax = UINT64_C(0xffff);
     assert(dak_dabi64_process_frame_validate(
         &frame, sizeof(frame), DAK_DABI64_PROCESS_ABI_VERSION) ==

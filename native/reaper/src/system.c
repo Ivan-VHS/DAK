@@ -1,6 +1,5 @@
 #include "dak/reaper/system.h"
 
-#include <stdio.h>
 #include <string.h>
 
 #define OP(id, group, label, caps, effect_name) \
@@ -65,17 +64,25 @@ static const DakSystemOperationInfo OPERATIONS[] = {
     OP(DAK_SYSTEM_DESKTOP_WINDOW_FOCUS, DAK_SYSTEM_DOMAIN_DESKTOP, "desktop.window.focus", DAK_SYSTEM_CAP_DESKTOP_WINDOW_CONTROL, "desktop.window.focus"),
     OP(DAK_SYSTEM_DESKTOP_INPUT_READ, DAK_SYSTEM_DOMAIN_DESKTOP, "desktop.input.read", DAK_SYSTEM_CAP_DESKTOP_INPUT_READ, "desktop.input.read"),
     OP(DAK_SYSTEM_DESKTOP_SESSION_SWITCH, DAK_SYSTEM_DOMAIN_DESKTOP, "desktop.session.switch", DAK_SYSTEM_CAP_DESKTOP_SESSION_CONTROL, "desktop.session.switch"),
-    OP(DAK_SYSTEM_DESKTOP_NOTIFICATION_POST, DAK_SYSTEM_DOMAIN_DESKTOP, "desktop.notification.post", DAK_SYSTEM_CAP_DESKTOP_NOTIFICATION_POST, "desktop.notification.post")
+    OP(DAK_SYSTEM_DESKTOP_NOTIFICATION_POST, DAK_SYSTEM_DOMAIN_DESKTOP, "desktop.notification.post", DAK_SYSTEM_CAP_DESKTOP_NOTIFICATION_POST, "desktop.notification.post"),
+
+    OP(DAK_SYSTEM_PLATFORM_SNAPSHOT_READ, DAK_SYSTEM_DOMAIN_PLATFORM, "platform.snapshot.read", DAK_SYSTEM_CAP_PLATFORM_READ, "platform.snapshot.read")
 };
 
 #undef OP
 
 static void set_error(DakSystemError *error, DakSystemStatus status,
                       DakSystemOperation operation, const char *message) {
+    size_t index = 0u;
     if (error == NULL) return;
     error->status = status;
     error->operation = operation;
-    (void)snprintf(error->message, sizeof(error->message), "%s", message);
+    if (message == NULL) message = "";
+    while (index + 1u < sizeof(error->message) && message[index] != '\0') {
+        error->message[index] = message[index];
+        ++index;
+    }
+    error->message[index] = '\0';
 }
 
 size_t dak_system_operation_count(void) {
