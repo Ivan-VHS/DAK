@@ -129,7 +129,10 @@ duck_syscall_status duck_syscall_cpu_enable(
         kernel_code_selector == 0u || (kernel_code_selector & 7u) != 0u ||
         (user_star_base_selector & 7u) != 3u ||
         user_star_base_selector > UINT16_C(0xffe0) ||
-        entry_point == 0u || kernel_gs_base == 0u)
+        entry_point < UINT64_C(0xffff800000000000) ||
+        kernel_gs_base < UINT64_C(0xffff800000000000) ||
+        (user_gs_base != 0u && !duck_syscall_user_range_valid(user_gs_base, 1u)) ||
+        (sfmask & DUCK_SYSCALL_DEFAULT_SFMASK) != DUCK_SYSCALL_DEFAULT_SFMASK)
         return DUCK_SYSCALL_INVALID_ARGUMENT;
 
     /* STAR high selector is the SYSRET base: SS=base+8, CS=base+16. */
