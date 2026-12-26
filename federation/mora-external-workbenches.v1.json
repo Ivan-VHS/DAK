@@ -7,154 +7,128 @@
     "browser_surface": "panel_only",
     "external_process_launch": false,
     "auto_execute": false,
-    "local_checkout_required_for_future_native_adapter": true
+    "local_checkout_required_for_future_native_adapter": true,
+    "source_registry": "../.architecture/duck-ecosystem.v1.json"
   },
   "workbenches": [
+    {
+      "id": "reaper",
+      "name": "Reaper",
+      "project": "Ivan-VHS/Reaper",
+      "repository": "https://github.com/Ivan-VHS/Reaper",
+      "checkout_path": "ecosystem/Reaper",
+      "source_commit": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c",
+      "source_object_format": "sha1",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "reaper",
+      "documentation_path": "docs/REPO_MAP.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
+    },
     {
       "id": "pytyliki",
       "name": "Pytyliki",
       "project": "Ivan-VHS/Pytyliki",
       "repository": "https://github.com/Ivan-VHS/Pytyliki",
-      "contract_path": "integrations/mora/manifest.json",
-      "documentation_path": "integrations/mora/README.md",
-      "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      }
-    },
-    {
-      "id": "reaper",
-      "name": "Reaper Studio",
-      "project": "Ivan-VHS/Reaper",
-      "repository": "https://github.com/Ivan-VHS/Reaper",
-      "contract_path": "integrations/mora/manifest.json",
-      "documentation_path": "docs/MORA_DESKTOP_INTEGRATION.md",
-      "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      }
+      "checkout_path": "ecosystem/Pytyliki",
+      "source_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
+      "source_object_format": "sha1",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "pytyliki",
+      "documentation_path": "docs/REPO_MAP.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
     },
     {
       "id": "oplague",
       "name": "OPlague",
       "project": "Ivan-VHS/OPlague",
       "repository": "https://github.com/Ivan-VHS/OPlague",
-      "contract_path": "integrations/mora/manifest.json",
-      "documentation_path": "integrations/mora/README.md",
-      "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      }
+      "checkout_path": "ecosystem/OPlague",
+      "source_commit": "b7b541043422561f28795ad549c52fce116c73c8",
+      "source_object_format": "sha1",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "oplague",
+      "documentation_path": "docs/REPO_MAP.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
     },
     {
       "id": "ventusample",
       "name": "VentuSample",
       "project": "Ivan-VHS/VentuSample",
       "repository": "https://github.com/Ivan-VHS/VentuSample",
-      "contract_path": "integrations/mora/manifest.json",
-      "documentation_path": "integrations/mora/README.md",
-      "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      }
+      "checkout_path": "ecosystem/VentuSample",
+      "source_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
+      "source_object_format": "sha1",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "ventusample",
+      "documentation_path": "docs/REPO_MAP.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
     },
     {
       "id": "kaskad",
-      "name": "Kaskad Research Atlas",
+      "name": "Kaskad",
       "project": "Ivan-VHS/Kaskad",
       "repository": "https://github.com/Ivan-VHS/Kaskad",
-      "contract_path": "integrations/mora/workbench.v1.json",
-      "documentation_path": "integrations/mora/README.md",
-      "integration_mode": "panel_only",
-      "maturity": "specified_not_activated",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      }
-    },
-    {
-      "id": "ynifed",
-      "name": "Ynifed Decision Archive",
-      "project": "Ivan-VHS/Ynifed",
-      "repository": "https://github.com/Ivan-VHS/Ynifed",
-      "contract_path": "integrations/mora/workbench.v1.json",
-      "documentation_path": "integrations/mora/README.md",
-      "integration_mode": "panel_only",
-      "maturity": "specified_not_activated",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      }
-    },
-    {
-      "id": "memento",
-      "name": "MEMENTO RIFT",
-      "project": "Ivan-VHS/MEMENTO",
-      "repository": "https://github.com/Ivan-VHS/MEMENTO",
-      "contract_path": "integrations/mora/workbench.v1.json",
-      "documentation_path": "integrations/mora/README.md",
+      "checkout_path": "ecosystem/Kaskad",
+      "source_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
+      "source_object_format": "sha1",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "kaskad",
+      "documentation_path": "docs/REPO_MAP.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated"
     },
     {
       "id": "sam",
-      "name": "SAM Merge Queue Workbench",
+      "name": "SAM",
       "project": "Ivan-VHS/SAM",
       "repository": "https://github.com/Ivan-VHS/SAM",
-      "contract_path": "integrations/mora/workbench.v1.json",
-      "documentation_path": "integrations/mora/README.md",
+      "checkout_path": "ecosystem-snapshots/SAM",
+      "source_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "source_object_format": "sha256",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "sam",
+      "documentation_path": "docs/REPO_MAP.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated"
     },
     {
-      "id": "kungen",
-      "name": "Kungen Digital Handbook",
-      "project": "Ivan-VHS/Kungen",
-      "repository": "https://github.com/Ivan-VHS/Kungen",
-      "contract_path": "integrations/mora/workbench.v1.json",
-      "documentation_path": "integrations/mora/README.md",
+      "id": "potreby",
+      "name": "Potreby",
+      "project": "Ivan-VHS/Potreby",
+      "repository": "https://github.com/Ivan-VHS/Potreby",
+      "checkout_path": "ecosystem-snapshots/Potreby",
+      "source_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "source_object_format": "sha256",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "potreby",
+      "documentation_path": "docs/REPO_MAP.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated"
     },
     {
       "id": "dind",
-      "name": "DIND AI Production Studio",
+      "name": "DIND",
       "project": "Ivan-VHS/DIND",
       "repository": "https://github.com/Ivan-VHS/DIND",
-      "contract_path": "integrations/mora-app.json",
-      "documentation_path": "ARCHITECTURE.md",
+      "checkout_path": "ecosystem-snapshots/DIND",
+      "source_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "source_object_format": "sha256",
+      "contract_path": "../.architecture/duck-ecosystem.v1.json",
+      "repository_entry_id": "dind",
+      "documentation_path": "docs/REPO_MAP.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated",
-      "source_revision": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
-      "constraints": [
-        "Mora discovery only; remote content loading is disabled.",
-        "No automatic process launch or code execution.",
-        "Real media generation/rendering requires a separately installed and approved DIND Host Adapter."
-      ]
+      "maturity": "specified_not_activated"
     }
   ],
   "distinction": {
-    "kaskad_research_atlas": "The Kaskad repository integration is distinct from the Kaskad K3 bounded calculator panel currently described inside the Pytyliki workbench.",
-    "native_launch": "No new external launcher is enabled by this registry. Native launch remains a separate allowlisted, user-confirmed host capability."
+    "ownership": "Each peer repository remains the sole source of truth for its domain. Duck overlays and Mora panels do not become alternate owners of peer state or business logic.",
+    "source_checkout": "All tracked files at each exact source commit are present under the configured path. SHA-256 sources are converted into tracked-tree snapshots and original commit IDs are preserved in import receipts. Untracked/ignored files, secrets, model weights and external provider assets are not Git source and are not imported.",
+    "native_launch": "No new external process launcher is enabled. Native launch remains separately allow-listed and user-confirmed after adapter and target verification.",
+    "kernel_boundary": "Peer source is user-space or tooling source; Duck does not load peer executables, drivers or generated modules into kernel space.",
+    "excluded_repository": "Ivan-VHS/Kungen is intentionally excluded from source checkouts, workbench entries and Duck integration dependencies."
   }
 }
