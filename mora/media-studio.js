@@ -365,7 +365,7 @@ export function initMediaStudioPanel(appWindow) {
   };
   const renderAssets = () => {
     const list = $("[data-media-assets]");
-    const query = ($("[data-media-search].value || "").toLowerCase();
+    const query = ($("[data-media-search]").value || "").toLowerCase();
     const filtered = project.assets.filter((asset) => (asset.name + " " + asset.kind).toLowerCase().includes(query));
     $("[data-media-asset-count]").textContent = String(project.assets.length);
     $("[data-media-library-state]").textContent = project.assets.length + " источников";
@@ -538,7 +538,8 @@ export function initMediaStudioPanel(appWindow) {
     const selected = selectedClipId ? getClip(selectedClipId)?.clip : null;
     const asset = selected ? getAsset(selected.assetId) : getAsset(selectedAssetId);
     if (asset && selected) {
-      const media = asset.kind === "audio" ? $("[data-media-audio-preview]") : $("[data-media-video-preview]");
+      const media = asset.kind === "audio" ? $("[data-media-audio-preview]") :
+        asset.kind === "video" ? $("[data-media-video-preview]") : null;
       if (media && Number.isFinite(media.duration)) {
         media.currentTime = Math.min(media.duration, (selected.sourceInUs + Math.max(0, playheadUs - selected.startUs) * selected.speed) / 1_000_000);
       }
@@ -581,8 +582,11 @@ export function initMediaStudioPanel(appWindow) {
       selectedAssetId = selected.clip.assetId;
       selectedTrackId = selected.track.id;
       const asset = getAsset(selectedAssetId);
-      if (asset && urls.has(asset.id)) selectAsset(asset.id);
-      else renderAll();
+      if (asset && urls.has(asset.id)) {
+        selectAsset(asset.id);
+        selectedClipId = selected.clip.id;
+        renderAll();
+      } else renderAll();
       seekPreview(selected.clip.startUs);
       return;
     }
