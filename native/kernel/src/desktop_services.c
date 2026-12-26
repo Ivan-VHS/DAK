@@ -66,7 +66,8 @@ DakDesktopServiceId dak_desktop_feature_service(uint16_t feature_id) {
     if (feature_id <= 75u) return DAK_DESKTOP_SERVICE_SETTINGS;
     if (feature_id <= 90u) return DAK_DESKTOP_SERVICE_SECURITY;
     if (feature_id <= 110u) return DAK_DESKTOP_SERVICE_ADMINISTRATION;
-    if (feature_id <= 129u) return DAK_DESKTOP_SERVICE_DEVICES;
+    if (feature_id <= 129u || feature_id == 131u)
+        return DAK_DESKTOP_SERVICE_DEVICES;
     return DAK_DESKTOP_SERVICE_POWER;
 }
 
@@ -173,6 +174,8 @@ uint64_t dak_desktop_feature_capability(uint16_t feature_id) {
             return DAK_DESKTOP_CAP_PROCESS_READ;
         }
     }
+
+    if (feature_id == 131u) return DAK_DESKTOP_CAP_DEVICE_READ;
 
     if (feature_id <= 129u) {
         switch (feature_id) {
