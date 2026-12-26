@@ -337,7 +337,7 @@ dak_capability_status dak_capability_reserve(
     if (out_ticket == NULL || !principal_valid(caller) ||
         required_rights == 0u ||
         (required_rights & ~DAK_CAP_RIGHTS_KNOWN) != 0u ||
-        resource_type == 0u || resource_type > (uint32_t)DAK_RESOURCE_EVENT_STREAM ||
+        resource_type == 0u || resource_type > (uint32_t)DAK_RESOURCE_TYPE_MAX ||
         object_id == 0u || object_generation == 0u || sequence == 0u) {
         return DAK_CAPABILITY_INVALID_ARGUMENT;
     }
