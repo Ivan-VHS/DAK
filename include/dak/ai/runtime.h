@@ -50,7 +50,11 @@ typedef struct DakAiModelF32 {
     uint32_t layer_count;
 } DakAiModelF32;
 
-/* CPU-only deterministic float32 dense inference. Weights are row-major [in,out]. */
+/*
+ * CPU-only deterministic float32 dense inference. Weights are row-major [in,out].
+ * Input, scratch and weight/bias buffers must be disjoint; output may alias input
+ * because it is written only after the final layer has completed.
+ */
 DakAiStatus dak_ai_tensor_validate(const DakAiTensorF32 *tensor);
 DakAiStatus dak_ai_dense_forward(
     const DakAiTensorF32 *input,
