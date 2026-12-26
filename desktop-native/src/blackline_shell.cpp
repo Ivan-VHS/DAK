@@ -79,9 +79,12 @@ BlacklineShellWindow::BlacklineShellWindow(
         if (clock_ != nullptr) {
             clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
         }
-        refreshSystemFacts();
     });
     timer->start(1000);
+
+    auto *pulseTimer = new QTimer(this);
+    connect(pulseTimer, &QTimer::timeout, this, [this] { refreshSystemFacts(); });
+    pulseTimer->start(5000);
     auto *wallpaperTimer = new QTimer(this);
     connect(wallpaperTimer, &QTimer::timeout, this, [this] { refreshDynamicWallpaper(); });
     wallpaperTimer->start(60000);
@@ -199,14 +202,14 @@ void BlacklineShellWindow::buildUi()
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
-        button->setMinimumWidth(76);
+        button->setMinimumWidth(68);
         connect(button, &QPushButton::clicked, this, [this, page = entry.second] { navigateTo(page); });
         dockLayout->addWidget(button);
     }
     dockLayout->addStretch(1);
-    status_ = new QLabel(QStringLiteral("LOCAL SHELL · SAFE HOST MODE"), dock);
-    status_->setObjectName(QStringLiteral("statusLabel"));
-    dockLayout->addWidget(status_);
+    pulseButton_ = new MoraPulseButton(dock);
+    connect(pulseButton_, &QPushButton::clicked, this, [this] { navigateTo(4); });
+    dockLayout->addWidget(pulseButton_);
     contentLayout->addWidget(dock);
 
     rootLayout->addWidget(sidebar);
@@ -244,6 +247,7 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && navigation_->buttons().size() == 10
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
+        && pulseButton_ != nullptr
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr;
 }
