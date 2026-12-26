@@ -1,35 +1,35 @@
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 set(DUCK_SUBSYSTEM_CATALOG
-    "\${CMAKE_SOURCE_DIR}/catalogs/duck-subsystem-matrix.v1.json"
+    "${CMAKE_SOURCE_DIR}/catalogs/duck-subsystem-matrix.v1.json"
 )
 set(DUCK_SUBSYSTEM_GENERATOR
-    "\${CMAKE_SOURCE_DIR}/tools/generate_duck_subsystem_catalog.py"
+    "${CMAKE_SOURCE_DIR}/tools/generate_duck_subsystem_catalog.py"
 )
-set(DUCK_SUBSYSTEM_GENERATED_DIR "\${CMAKE_CURRENT_BINARY_DIR}/generated")
+set(DUCK_SUBSYSTEM_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 set(DUCK_SUBSYSTEM_GENERATED_SOURCE
-    "\${DUCK_SUBSYSTEM_GENERATED_DIR}/duck_subsystem_catalog.generated.c"
+    "${DUCK_SUBSYSTEM_GENERATED_DIR}/duck_subsystem_catalog.generated.c"
 )
 
 add_custom_command(
-    OUTPUT "\${DUCK_SUBSYSTEM_GENERATED_SOURCE}"
-    COMMAND "\${Python3_EXECUTABLE}"
-        "\${DUCK_SUBSYSTEM_GENERATOR}"
-        --input "\${DUCK_SUBSYSTEM_CATALOG}"
-        --output "\${DUCK_SUBSYSTEM_GENERATED_SOURCE}"
+    OUTPUT "${DUCK_SUBSYSTEM_GENERATED_SOURCE}"
+    COMMAND "${Python3_EXECUTABLE}"
+        "${DUCK_SUBSYSTEM_GENERATOR}"
+        --input "${DUCK_SUBSYSTEM_CATALOG}"
+        --output "${DUCK_SUBSYSTEM_GENERATED_SOURCE}"
     DEPENDS
-        "\${DUCK_SUBSYSTEM_CATALOG}"
-        "\${DUCK_SUBSYSTEM_GENERATOR}"
+        "${DUCK_SUBSYSTEM_CATALOG}"
+        "${DUCK_SUBSYSTEM_GENERATOR}"
     COMMENT "Generating the Duck C11 subsystem registry from the canonical matrix"
     VERBATIM
 )
 
 add_library(dak_subsystem_registry STATIC
     src/subsystem_registry.c
-    "\${DUCK_SUBSYSTEM_GENERATED_SOURCE}"
+    "${DUCK_SUBSYSTEM_GENERATED_SOURCE}"
 )
 target_include_directories(dak_subsystem_registry
-    PUBLIC "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 set_target_properties(dak_subsystem_registry PROPERTIES
     C_STANDARD 11
