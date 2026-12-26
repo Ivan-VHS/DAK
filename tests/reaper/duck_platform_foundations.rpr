@@ -5,7 +5,7 @@ import "../../kernel/reaper-heritage/duck_platform_dabi64.rpr" as platform_dabi6
 
 assert(platform["duck_platform_domain_count"]() == 24, "all platform domains are present")
 assert(platform["duck_platform_catalog_valid"](), "domain registry is valid")
-assert(platform["duck_platform_domain_count_by_maturity"]("native-provider-evidence") == 5, "only three domains carry current bounded native provider evidence")
+assert(platform["duck_platform_domain_count_by_maturity"]("native-provider-evidence") == 5, "five domains carry bounded native provider evidence")
 assert(platform["duck_platform_domain_count_by_maturity"]("contract-only") == 19, "remaining domains are contract surfaces")
 
 assert(platform["duck_platform_domain_find"]("boot")[0] == "OK", "boot domain exists")
