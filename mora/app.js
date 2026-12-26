@@ -95,7 +95,7 @@ const moraLocaleCatalogs = moraCatalogSet?.locales || {};
 const WORKSPACE_TEXT = {
   en: {
     heading: "Duck workspace", language: "Interface language",
-    help: "Choose one of 350 registered languages. Missing translations fall back to English.",
+    help: "Choose one of 350 registered languages. Catalog-backed strings fall back to English; some app and native surfaces still retain their existing source text.",
     resources: "Resource profile", resourcesHelp: "Desktop preference only; it does not control the kernel scheduler.",
     saver: "Saver", balanced: "Balanced", performance: "Performance",
     focus: "Focus mode", focusHelp: "Reduce secondary interface elements",
@@ -106,7 +106,7 @@ const WORKSPACE_TEXT = {
   },
   ru: {
     heading: "Рабочая среда Duck", language: "Язык интерфейса",
-    help: "Выберите один из 350 зарегистрированных языков. Для отсутствующих переводов используется английский.",
+    help: "Выберите один из 350 зарегистрированных языков. Строки из каталогов без перевода показываются на английском; часть экранов приложений и нативной ОС пока остаётся на исходном языке.",
     resources: "Профиль ресурсов", resourcesHelp: "Настройка оболочки; не управляет планировщиком ядра.",
     saver: "Экономия", balanced: "Баланс", performance: "Производительность",
     focus: "Режим фокуса", focusHelp: "Приглушить второстепенные элементы интерфейса",
@@ -117,7 +117,7 @@ const WORKSPACE_TEXT = {
   },
   uk: {
     heading: "Робочий простір Duck", language: "Мова інтерфейсу",
-    help: "Виберіть одну з 350 зареєстрованих мов. Для відсутніх перекладів використовується англійська.",
+    help: "Виберіть одну з 350 зареєстрованих мов. Неперекладені рядки з каталогів показуються англійською; частина екранів застосунків і нативної ОС поки залишається мовою джерела.",
     resources: "Профіль ресурсів", resourcesHelp: "Налаштування оболонки; не керує планувальником ядра.",
     saver: "Економія", balanced: "Збалансований", performance: "Продуктивність",
     focus: "Режим фокусування", focusHelp: "Приховати другорядні елементи інтерфейсу",
@@ -128,7 +128,7 @@ const WORKSPACE_TEXT = {
   },
   "zh-Hans": {
     heading: "Duck 工作空间", language: "界面语言",
-    help: "从 350 种已登记语言中选择。缺少的翻译将回退到英语。",
+    help: "从 350 种已登记语言中选择。目录中的缺失字符串回退到英语；部分应用和原生系统界面仍保留现有源语言文本。",
     resources: "资源配置", resourcesHelp: "仅影响桌面偏好，不控制内核调度。",
     saver: "节能", balanced: "均衡", performance: "性能",
     focus: "专注模式", focusHelp: "弱化次要界面元素",
@@ -139,7 +139,7 @@ const WORKSPACE_TEXT = {
   },
   ar: {
     heading: "مساحة عمل Duck", language: "لغة الواجهة",
-    help: "اختر لغة من بين 350 لغة مسجلة. النصوص غير المترجمة ستظهر بالإنجليزية.",
+    help: "اختر لغة من بين 350 لغة مسجلة. تعود النصوص الموجودة في الكتالوجات إلى الإنجليزية عند غياب الترجمة؛ وقد تظل بعض شاشات التطبيقات والنظام الأصلية بلغتها الحالية.",
     resources: "ملف الموارد", resourcesHelp: "تفضيل لسطح المكتب فقط؛ لا يتحكم بجدولة النواة.",
     saver: "توفير الطاقة", balanced: "متوازن", performance: "الأداء",
     focus: "وضع التركيز", focusHelp: "تقليل عناصر الواجهة الثانوية",
@@ -214,12 +214,12 @@ function localeStatusText() {
     return messages[currentLocale] || messages.en;
   }
   const messages = {
-    ru: "Полный пакет для этого языка ещё не создан. Непереведённые строки показываются на английском. Базовые каталоги существуют для 5 из 350 языков.",
-    uk: "Повного пакета для цієї мови ще немає. Неперекладені рядки відображаються англійською. Базові каталоги існують для 5 із 350 мов.",
-    "zh-Hans": "此语言尚无完整语言包。未翻译内容将以英语显示。目前 350 种语言中有 5 种具备基础目录。",
-    ar: "لا تتوفر حزمة كاملة لهذه اللغة بعد. ستظهر النصوص غير المترجمة بالإنجليزية. توجد كتالوجات أساسية لـ 5 لغات من أصل 350。"
+    ru: "Полного пакета для этого языка ещё нет. Строки, подключённые к каталогам, используют английский fallback; часть экранов приложений пока остаётся на исходном языке. Базовые каталоги существуют для 5 из 350 языков.",
+    uk: "Повного пакета для цієї мови ще немає. Рядки з каталогів використовують англійський fallback; частина екранів застосунків поки залишається мовою джерела. Базові каталоги існують для 5 із 350 мов.",
+    "zh-Hans": "此语言尚无完整语言包。目录中缺少的字符串回退到英语；部分应用界面仍保留原有源语言。目前 350 种语言中有 5 种具备基础目录。",
+    ar: "لا تتوفر حزمة كاملة لهذه اللغة بعد. تعود الرسائل المدارة بالكتالوج إلى الإنجليزية عند غياب الترجمة؛ وقد تظل بعض شاشات التطبيقات بلغتها المصدرية. توجد كتالوجات أساسية لـ 5 لغات من أصل 350。"
   };
-  return messages[currentLocale] || "A complete pack is not available for this language yet. Missing strings are shown in English. Core catalogs exist for 5 of 350 languages.";
+  return messages[currentLocale] || "A complete pack is not available for this language yet. Catalog-backed strings use English fallback; some app surfaces still retain their existing source text. Core catalogs exist for 5 of 350 languages.";
 }
 
 function readLocale() {
