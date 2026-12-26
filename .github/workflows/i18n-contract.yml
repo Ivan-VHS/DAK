@@ -14,6 +14,7 @@ on:
       - "mora/app.js"
       - "mora/service-worker.js"
       - "tests/i18n-350.test.mjs"
+      - "tests/language-pack-runtime.test.mjs"
       - ".github/workflows/i18n-contract.yml"
   pull_request:
     paths:
