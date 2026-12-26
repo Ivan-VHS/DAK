@@ -13,6 +13,8 @@ on:
       - "CMakeLists.txt"
       - "mora/app.js"
       - "mora/service-worker.js"
+      - "mora/i18n/**"
+      - "tools/sync_mora_i18n.mjs"
       - "tests/i18n-350.test.mjs"
       - "tests/language-pack-runtime.test.mjs"
       - ".github/workflows/i18n-contract.yml"
@@ -43,6 +45,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Verify Mora offline i18n mirror
+        run: node tools/sync_mora_i18n.mjs
       - name: Check Mora and locale runtime syntax
         run: |
           node --check mora/app.js
