@@ -85,7 +85,8 @@ def validate(data: dict[str, Any]) -> list[str]:
             errors.append(f"duplicate repository entry: {repo}")
         else:
             repositories.add(repo)
-        if project.get("maturity") not in MATURITY:
+        maturity = project.get("maturity")
+        if not isinstance(maturity, str) or maturity not in MATURITY:
             errors.append(f"{prefix}.maturity is unsupported")
         domains = project.get("domains")
         if not isinstance(domains, list) or not domains or any(
@@ -128,16 +129,17 @@ def validate(data: dict[str, Any]) -> list[str]:
         else:
             link_ids.add(lid)
         source, target = link.get("from"), link.get("to")
-        if source not in ids:
+        if not isinstance(source, str) or source not in ids:
             errors.append(f"{prefix}.from references unknown project: {source!r}")
-        if target not in ids:
+        if not isinstance(target, str) or target not in ids:
             errors.append(f"{prefix}.to references unknown project: {target!r}")
         if source == target:
             errors.append(f"{prefix} cannot connect a project to itself")
         for key in ("label", "contract", "summary"):
             if not isinstance(link.get(key), str) or not link[key].strip():
                 errors.append(f"{prefix}.{key} must be non-empty")
-        if link.get("state") not in STATES:
+        state = link.get("state")
+        if not isinstance(state, str) or state not in STATES:
             errors.append(f"{prefix}.state is unsupported")
 
     policies = data.get("policies")
