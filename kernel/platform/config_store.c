@@ -235,7 +235,7 @@ DakConfigStatusV1 dak_config_store_snapshot(
         ++checksums;
     }
     metrics[0] = DAK_CONFIG_STORE_ABI_VERSION;
-    metrics[1] = profiles;
+    metrics[1] = profiles + 1u; /* the built-in system profile always exists */
     metrics[2] = store->count;
     metrics[3] = 0u; /* invalid entries make validate() fail closed */
     metrics[4] = store->revision_conflicts;
