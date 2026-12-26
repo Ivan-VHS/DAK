@@ -259,14 +259,27 @@ def collect_sources(root: Path, base_sha: str, gate: NativeGate) -> tuple[list[d
 
 
 def validate_endpoint(endpoint: str) -> str:
+    if not isinstance(endpoint, str) or not endpoint or len(endpoint) > 2048:
+        raise RuntimeError("provider endpoint must be a non-empty URL of at most 2048 characters")
     parsed = urllib.parse.urlsplit(endpoint)
     if parsed.scheme not in {"https", "http"} or not parsed.hostname or parsed.username or parsed.password:
         raise RuntimeError("provider endpoint must be an HTTP(S) URL without embedded credentials")
-    if parsed.fragment:
-        raise RuntimeError("provider endpoint must not contain a URL fragment")
-    if parsed.scheme == "http" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
+    if parsed.fragment or parsed.query:
+        raise RuntimeError("provider endpoint must not contain a query string or URL fragment")
+    try:
+        parsed.port
+    except ValueError as exc:
+        raise RuntimeError("provider endpoint contains an invalid port") from exc
+    if parsed.scheme == "http" and parsed.hostname.lower() not in {"localhost", "127.0.0.1", "::1"}:
         raise RuntimeError("plain HTTP is allowed only for a local model endpoint")
     return endpoint
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Never forward an authenticated model request to another endpoint."""
+
+    def redirect_request(self, request, file_pointer, code, message, headers, new_url):
+        return None
 
 
 def call_model(files: list[dict[str, Any]], *, endpoint: str, model: str, api_key: str, repository: str, base_sha: str) -> dict[str, Any]:
@@ -315,7 +328,8 @@ def call_model(files: list[dict[str, Any]], *, endpoint: str, model: str, api_ke
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=90) as response:
+        opener = urllib.request.build_opener(_NoRedirectHandler())
+        with opener.open(request, timeout=90) as response:
             body = response.read(MAX_PROVIDER_RESPONSE + 1)
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         raise RuntimeError(f"neural provider request failed: {exc}") from exc
