@@ -1,0 +1,54 @@
+name: Duck NVMe controller bring-up contracts
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "kernel/drivers/nvme/**"
+      - "docs/DUCK_NVME_CONTROLLER_BRINGUP_V1.md"
+      - "kernel/drivers/README.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-nvme-controller.yml"
+  pull_request:
+    paths:
+      - "kernel/drivers/nvme/**"
+      - "docs/DUCK_NVME_CONTROLLER_BRINGUP_V1.md"
+      - "kernel/drivers/README.md"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-nvme-controller.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-nvme-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  strict-c11:
+    name: Strict C11 and sanitizer contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with strict C11 diagnostics
+        run: |
+          set -euo pipefail
+          mkdir -p build/duck-nvme
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Ikernel/drivers/nvme \
+            kernel/drivers/nvme/nvme_controller.c \
+            kernel/drivers/nvme/tests/test_nvme_controller.c \
+            -o build/duck-nvme/contracts
+          build/duck-nvme/contracts
+      - name: Compile and run AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Ikernel/drivers/nvme \
+            kernel/drivers/nvme/nvme_controller.c \
+            kernel/drivers/nvme/tests/test_nvme_controller.c \
+            -o build/duck-nvme/contracts-sanitized
+          build/duck-nvme/contracts-sanitized

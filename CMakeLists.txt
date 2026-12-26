@@ -500,6 +500,9 @@ endif()
 
 include(CTest)
 
+# Host-tested NVMe register bring-up contract (not a device data-path driver).
+add_subdirectory(kernel/drivers/nvme)
+
 # Evidence-backed language/layer contracts and policy preflight tests.
 add_subdirectory(native/language_contract)
 

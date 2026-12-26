@@ -110,6 +110,17 @@ parsers and driver-package transaction policy.
   dynamic module activation and persistence are backend callbacks, not hidden
   implementations in this policy core.
 
+
+### NVMe controller register bring-up (host-tested)
+
+- `kernel/drivers/nvme/` provides a bounded C11 register-sequencing contract with injected MMIO/time callbacks.
+- It decodes `CAP`/`VS`, validates `MQES + 1`, page-size limits, queue depth, queue DMA/IOVA address ranges, alignment and overlap, then configures `AQA`, `ASQ`, `ACQ` and the 64-byte SQ / 16-byte CQ entry sizes in `CC`.
+- Legacy `CRMS == 0` controllers use `CAP.TO`. Controllers advertising `CRMS` must support Controller Ready With Media; the contract reads `CRTO.CRWMT` and intentionally leaves `CC.CRIME` clear. It rejects a controller that advertises only Controller Ready Independent of Media.
+- Ready transitions are bounded by a monotonic timeout and a hard poll limit. Doorbell offset calculation accounts for `DSTRD` and validates the MMIO window.
+- The host tests use an injected register model. This is not yet a PCI-bound NVMe endpoint driver: there is no Admin command submission/completion, Identify, namespace enumeration, I/O queue, PRP/SGL, block I/O, interrupt backend or real DMA/MMIO adapter.
+
+The exact supported subset, build commands and test evidence are recorded in [Duck NVMe Controller Bring-up v1](../docs/DUCK_NVME_CONTROLLER_BRINGUP_V1.md).
+
 ## Explicit implementation boundary
 
 The current branch does **not** contain operational endpoint drivers for
