@@ -187,7 +187,7 @@ export function mount(target,options={}) {
   };
   const refreshFabric=async()=>{
     if(disposed||state.fabricLoading)return;
-    state.fabricLoading=true;state.fabricError="";render();
+    state.fabricLoading=true;state.fabricError="";state.fabric=null;render();
     try{
       const value=await loadSystemFabric();
       if(disposed)return;
