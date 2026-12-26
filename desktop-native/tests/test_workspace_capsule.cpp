@@ -110,6 +110,18 @@ int main(int argc, char **argv)
     check(!mora_workspace_capsule::parseDocument(serialized(invalid), &parsed, &error),
           "invalid creation timestamp is rejected");
 
+    invalid = validRoot();
+    invalid.insert(QStringLiteral("created_at"), QStringLiteral("2026-12-26T00:00:00.000+03:00"));
+    check(!mora_workspace_capsule::parseDocument(serialized(invalid), &parsed, &error),
+          "non-UTC creation timestamp is rejected");
+
+    invalid = validRoot();
+    payload = invalid.value(QStringLiteral("settings")).toObject();
+    payload.insert(QStringLiteral("profile"), QStringLiteral("../outside"));
+    invalid.insert(QStringLiteral("settings"), payload);
+    check(!mora_workspace_capsule::parseDocument(serialized(invalid), &parsed, &error),
+          "unsafe design profile identifier is rejected");
+
     check(!mora_workspace_capsule::parseDocument(QByteArray(16 * 1024 + 1, ' '), &parsed, &error),
           "oversized profile is rejected before parsing");
 
