@@ -16,6 +16,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
+class SystemAtlasWidget;
 class QWidget;
 
 class BlacklineShellWindow final : public QMainWindow {
@@ -73,6 +74,7 @@ private:
     QListWidget *notificationList_ = nullptr;
     QPlainTextEdit *terminalOutput_ = nullptr;
     QLineEdit *terminalInput_ = nullptr;
+    SystemAtlasWidget *systemAtlas_ = nullptr;
     QLabel *clock_ = nullptr;
     QLabel *pageTitle_ = nullptr;
     QLabel *status_ = nullptr;
