@@ -21,6 +21,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPair>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
