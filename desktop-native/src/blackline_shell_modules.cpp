@@ -2,6 +2,7 @@
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
 #include "system_pulse.hpp"
+#include "moontreach_pulse_bridge.hpp"
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
@@ -227,6 +228,7 @@ QWidget *BlacklineShellWindow::buildControlPage()
     layout->addWidget(makeEyebrow(QStringLiteral("10 // LOCAL CONTROL SURFACE"), page));
     layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / QUICK CONTROL"), page));
     layout->addWidget(createSystemPulsePanel(page));
+    layout->addWidget(createMoonTreachPulsePanel(page));
     auto *gridHost = new QWidget(page);
     auto *grid = new QGridLayout(gridHost);
     grid->setSpacing(14);
