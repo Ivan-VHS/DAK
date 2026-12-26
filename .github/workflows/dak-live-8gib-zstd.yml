@@ -6,6 +6,13 @@ on:
       - release/dak-live-8gib-zstd-20261226
     paths:
       - .github/workflows/dak-live-8gib-zstd.yml
+      - packaging/live-build/**
+      - tools/installer/**
+      - native/installer/**
+      - federation/**
+      - .gitmodules
+      - DAK/**
+      - mora/**
   workflow_dispatch:
 
 permissions:
