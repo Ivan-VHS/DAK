@@ -33,6 +33,20 @@ assert(ipv6["address_is_multicast"]([255, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 make hop_by_hop := [0, 6, 8, -1, -1, false, -1]
 assert(ipv6["extension_valid"](hop_by_hop), "bounded hop-by-hop extension descriptor")
 assert(ipv6["extension_chain_valid"]([hop_by_hop], 8, 6), "valid extension chain length")
+make packet_with_extension := [96, 0, 0, 0, 0, 8, 0, 64]
+each octet in source { change packet_with_extension := push(packet_with_extension, octet) }
+each octet in destination { change packet_with_extension := push(packet_with_extension, octet) }
+each octet in [0, 0, 0, 0, 0, 0, 0, 0] {
+    change packet_with_extension := push(packet_with_extension, octet)
+}
+assert(ipv6["header_chain_valid"](packet_with_extension, [hop_by_hop], 6),
+    "IPv6 next-header chain matches the decoded extension sequence")
+assert(not ipv6["header_chain_valid"](packet_with_extension,
+    [[0, 17, 8, -1, -1, false, -1]], 6),
+    "mismatched next-header chain is rejected")
+assert(ipv6["transport_admission"](packet_with_extension, [hop_by_hop], 6) ==
+    "tcp-v6-candidate-requires-checksum-and-state-validation",
+    "IPv6 TCP is routed through mandatory checksum and state gates")
 assert(not ipv6["extension_valid"]([43, 6, 8, 0, -1, false, -1]),
     "deprecated routing header type zero is rejected")
 assert(ipv6["fragment_decision"]([44, 6, 8, -1, 1, true, 7]) ==
