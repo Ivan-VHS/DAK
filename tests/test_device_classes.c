@@ -33,7 +33,8 @@ static int test_usb_descriptor_parsing(void) {
         9, 2, 34, 0, 2, 1, 0, 0x80, 50,
         9, 4, 0, 0, 1, 3, 1, 1, 0,
         7, 5, 0x81, 3, 8, 0, 10,
-        9, 4, 1, 0, 1, 8, 6, 80, 0
+        9, 4, 1, 0, 1, 8, 6, 80, 0,
+        7, 5, 0x02, 2, 64, 0, 0
     };
     dak_usb_descriptor_summary summary;
     CHECK(dak_usb_parse_configuration(
@@ -45,11 +46,75 @@ static int test_usb_descriptor_parsing(void) {
     CHECK((summary.class_mask & DAK_USB_CLASS_HID) != 0u);
     CHECK((summary.class_mask & DAK_USB_CLASS_MASS_STORAGE) != 0u);
 
-    uint8_t malformed[sizeof(descriptors)];
-    memcpy(malformed, descriptors, sizeof(descriptors));
-    malformed[9] = 1u;
+    {
+        uint8_t malformed[sizeof(descriptors)];
+        memcpy(malformed, descriptors, sizeof(descriptors));
+        malformed[9] = 1u;
+        CHECK(dak_usb_parse_configuration(
+            malformed, sizeof(malformed), &summary) == 0);
+        memcpy(malformed, descriptors, sizeof(descriptors));
+        malformed[2] = 0xffu;
+        malformed[3] = 0xffu;
+        CHECK(dak_usb_parse_configuration(
+            malformed, sizeof(malformed), &summary) == 0);
+    }
+    return 1;
+}
+
+static int test_usb_alternate_settings_and_endpoint_rejections(void) {
+    const uint8_t alternate_settings[] = {
+        9, 2, 50, 0, 2, 1, 0, 0x80, 50,
+        9, 4, 0, 0, 1, 3, 1, 1, 0,
+        7, 5, 0x81, 2, 64, 0, 0,
+        9, 4, 0, 1, 1, 3, 1, 1, 0,
+        7, 5, 0x81, 2, 64, 0, 0,
+        9, 4, 1, 0, 0, 8, 6, 80, 0
+    };
+    dak_usb_descriptor_summary summary;
+    uint8_t malformed[sizeof(alternate_settings)];
+
+    CHECK(dak_usb_parse_configuration(
+        alternate_settings, sizeof(alternate_settings), &summary) == 1);
+    CHECK(summary.interface_count == 2u);
+    /* Alternate settings do not inflate the logical interface/class inventory. */
+    CHECK(summary.hid_interfaces == 1u);
+    CHECK(summary.mass_storage_interfaces == 1u);
+
+    memcpy(malformed, alternate_settings, sizeof(malformed));
+    malformed[27U + 3U] = 0U; /* Duplicate interface 0, alternate setting 0. */
     CHECK(dak_usb_parse_configuration(
         malformed, sizeof(malformed), &summary) == 0);
+
+    {
+        static const uint8_t short_endpoint[] = {
+            9, 2, 20, 0, 1, 1, 0, 0x80, 50,
+            9, 4, 0, 0, 1, 3, 1, 1, 0,
+            2, 5
+        };
+        CHECK(dak_usb_parse_configuration(
+            short_endpoint, sizeof(short_endpoint), &summary) == 0);
+    }
+
+    {
+        static const uint8_t duplicate_endpoint[] = {
+            9, 2, 32, 0, 1, 1, 0, 0x80, 50,
+            9, 4, 0, 0, 2, 3, 1, 1, 0,
+            7, 5, 0x81, 2, 64, 0, 0,
+            7, 5, 0x81, 2, 64, 0, 0
+        };
+        CHECK(dak_usb_parse_configuration(
+            duplicate_endpoint, sizeof(duplicate_endpoint), &summary) == 0);
+    }
+
+    {
+        static const uint8_t endpoint_zero[] = {
+            9, 2, 25, 0, 1, 1, 0, 0x80, 50,
+            9, 4, 0, 0, 1, 3, 1, 1, 0,
+            7, 5, 0x80, 2, 64, 0, 0
+        };
+        CHECK(dak_usb_parse_configuration(
+            endpoint_zero, sizeof(endpoint_zero), &summary) == 0);
+    }
     return 1;
 }
 static int test_usb_audio_and_hid_reports(void) {
@@ -114,6 +179,7 @@ static int test_xhci_capability_snapshot(void) {
 }
 int main(void) {
     if (!test_pci_classification() || !test_usb_descriptor_parsing() ||
+        !test_usb_alternate_settings_and_endpoint_rejections() ||
         !test_usb_audio_and_hid_reports() ||
         !test_xhci_capability_snapshot()) return 1;
     puts("DAK device class and USB/xHCI descriptor tests passed");
