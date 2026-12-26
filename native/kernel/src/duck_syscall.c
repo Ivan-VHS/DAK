@@ -107,6 +107,8 @@ duck_syscall_status duck_syscall_cpu_enable(
     uint64_t star;
     if (ops == NULL || ops->read == NULL || ops->write == NULL ||
         kernel_code_selector == 0u || (kernel_code_selector & 7u) != 0u ||
+        (user_star_base_selector & 7u) != 3u ||
+        user_star_base_selector > UINT16_C(0xffe0) ||
         entry_point == 0u || kernel_gs_base == 0u)
         return DUCK_SYSCALL_INVALID_ARGUMENT;
 
