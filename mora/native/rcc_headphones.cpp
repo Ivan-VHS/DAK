@@ -9,12 +9,14 @@
 #include <QDir>
 #include <QFile>
 #include <QFileDevice>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QLabel>
 #include <QLibrary>
 #include <QPointer>
 #include <QProcess>
+#include <QStringList>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QSettings>
@@ -58,6 +60,7 @@ QStringList compilerArguments(const QString &sourcePath, const QString &modulePa
         QStringLiteral("/std:c11"),
         QStringLiteral("/W4"),
         QStringLiteral("/WX"),
+        QStringLiteral("/utf-8"),
         QStringLiteral("/I") + includePath,
         sourcePath,
         QStringLiteral("/link"),
@@ -257,10 +260,21 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
             }
 
             const QString compiler = QString::fromUtf8(DAK_RCC_COMPILER_PATH);
-            const QString includeDir = QString::fromUtf8(DAK_RCC_INCLUDE_DIR);
-            if (compiler.isEmpty() || includeDir.isEmpty()) {
+            QString includeDir = QString::fromUtf8(DAK_RCC_INCLUDE_DIR);
+            if (compiler.isEmpty()) {
                 failBuild(status, button, QStringLiteral("сборка Duck не передала компилятор RCC"));
                 return;
+            }
+            if (!QFileInfo::exists(QDir(includeDir).filePath(QStringLiteral("dak/runtime_capability.h")))) {
+                const QString installedInclude = QDir(QCoreApplication::applicationDirPath())
+                    .filePath(QStringLiteral("../include"));
+                if (QFileInfo::exists(QDir(installedInclude).filePath(
+                        QStringLiteral("dak/runtime_capability.h")))) {
+                    includeDir = installedInclude;
+                } else {
+                    failBuild(status, button, QStringLiteral("не найден установленный RCC ABI header"));
+                    return;
+                }
             }
 
             const QString base = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
