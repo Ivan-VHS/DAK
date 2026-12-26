@@ -612,7 +612,7 @@ static void record_fault_observation(
     dak_fault_decision_v1 decision = {0};
     uint64_t logical_ticks = boot_audit_tick;
 
-    if (boot_audit_ready != 0) {
+    if (boot_audit_ready != 0 && source != DAK_FAULT_SOURCE_KERNEL) {
         (void)append_boot_event(
             DAK_BOOT_EVENT_FAILURE,
             DAK_EVENT_CRITICAL,
