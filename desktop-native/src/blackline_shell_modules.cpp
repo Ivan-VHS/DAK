@@ -1,6 +1,11 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
+
+#include <QAbstractItemView>
+#include <QListWidget>
+#include <QListWidgetItem>
+#include <QProcess>
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
@@ -278,5 +283,63 @@ QWidget *BlacklineShellWindow::buildControlPage()
     grid->addWidget(native, 1, 0, 1, 3);
 
     layout->addWidget(gridHost, 1);
+    return page;
+}
+
+
+QWidget *BlacklineShellWindow::buildActivityPage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setSpacing(12);
+    layout->addWidget(makeEyebrow(QStringLiteral("11 // MORA LIVE PULSE"), page));
+    layout->addWidget(makeHeading(QStringLiteral("АКТИВНОСТЬ / LIVE PULSE"), page));
+
+    auto *panel = makePanel(QStringLiteral("LIVE PROCESS LEDGER"), page);
+    auto *panelLayout = qobject_cast<QVBoxLayout *>(panel->layout());
+    auto *intro = new QLabel(
+        QStringLiteral("Фактические процессы, запущенные из нативного каталога DAK. "
+                       "Показываются PID, длительность и код завершения; прогресс не выдумывается."),
+        panel);
+    intro->setObjectName(QStringLiteral("mutedText"));
+    intro->setWordWrap(true);
+    panelLayout->addWidget(intro);
+
+    auto *toolbar = new QHBoxLayout;
+    activitySummary_ = new QLabel(QStringLiteral("0 ACTIVE · 0 RECENT"), panel);
+    activitySummary_->setObjectName(QStringLiteral("eyebrow"));
+    toolbar->addWidget(activitySummary_);
+    toolbar->addStretch(1);
+    auto *clear = makeAction(QStringLiteral("ОЧИСТИТЬ ЗАВЕРШЁННЫЕ"), panel);
+    connect(clear, &QPushButton::clicked, this, [this] {
+        activityModel_.clearFinished();
+        QList<quint64> stale;
+        for (auto it = activityProcesses_.cbegin(); it != activityProcesses_.cend(); ++it) {
+            if (it.value().isNull() || it.value()->state() == QProcess::NotRunning) {
+                stale.push_back(it.key());
+            }
+        }
+        for (const quint64 id : stale) activityProcesses_.remove(id);
+        refreshActivity();
+    });
+    toolbar->addWidget(clear);
+    panelLayout->addLayout(toolbar);
+
+    activityList_ = new QListWidget(panel);
+    activityList_->setObjectName(QStringLiteral("liveActivityList"));
+    activityList_->setSelectionMode(QAbstractItemView::NoSelection);
+    activityList_->setSpacing(8);
+    panelLayout->addWidget(activityList_, 1);
+
+    auto *boundary = new QLabel(
+        QStringLiteral("Охват: только дочерние процессы штатного ApplicationLauncher. "
+                       "Это не системный диспетчер всех процессов и не источник GPU/CPU-телеметрии."),
+        page);
+    boundary->setObjectName(QStringLiteral("mutedText"));
+    boundary->setWordWrap(true);
+    layout->addWidget(panel, 1);
+    layout->addWidget(boundary);
+    refreshActivity();
     return page;
 }
