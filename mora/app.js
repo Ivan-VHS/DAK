@@ -1,6 +1,7 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
 import {filterDuckSystemTools,summarizeDuckSystemTools,duckSystemToolEvidence,duckSystemToolMaturityLabel} from "./system-tools.js";
+import { initializeSystemAtlasPanel } from "./system-atlas.js";
 
 import {
   RECOVERY_KEY,
@@ -24,7 +25,7 @@ const appDefinitions = {
   po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
   illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
   unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
-  sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
+  sestem: { name: "System Atlas", subtitle: "Компоненты, связи и зрелость", color: DAK_ACCENT, glyph: "◉" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
   orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
   abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
@@ -743,6 +744,8 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
+    case "sestem":
+      return "<p class=\"window-kicker\">MORA SYSTEM ATLAS · COMPONENT FABRIC V1</p>\n<h2 class=\"window-heading\">Система как единая карта</h2>\n<p class=\"window-copy\">Один реестр, семь архитектурных слоёв, видимые зависимости и честная зрелость каждого узла. Выберите компонент — увидите, что он использует и что от него зависит.</p>\n<section class=\"atlas-shell\" data-system-atlas>\n  <div class=\"atlas-summary\" data-atlas-summary aria-live=\"polite\">\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>компонентов</span></div>\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>слоёв системы</span></div>\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>связей-зависимостей</span></div>\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>внешних workbench</span></div>\n  </div>\n  <div class=\"atlas-toolbar\">\n    <label><span>Поиск компонентов</span><input type=\"search\" data-atlas-search maxlength=\"120\" placeholder=\"Имя, ID, контракт, capability…\"></label>\n    <label><span>Архитектурный слой</span><select data-atlas-layer><option value=\"all\">Все слои</option></select></label>\n    <label><span>Зрелость каталога</span><select data-atlas-status>\n      <option value=\"all\">Любой статус</option>\n      <option value=\"implemented\">implemented</option>\n      <option value=\"partial\">partial</option>\n      <option value=\"specified\">specified</option>\n      <option value=\"source-pinned\">source-pinned</option>\n    </select></label>\n    <button type=\"button\" data-atlas-reset>Сбросить</button>\n  </div>\n  <div class=\"atlas-notice\" data-atlas-notice role=\"status\">Проверка канонического реестра Component Fabric…</div>\n  <div class=\"atlas-workspace\">\n    <div class=\"atlas-graph\" data-atlas-graph aria-label=\"Архитектурные слои и компоненты\"></div>\n    <aside class=\"atlas-inspector\" data-atlas-inspector aria-label=\"Инспектор компонента\">\n      <p class=\"atlas-empty\">Загрузка инспектора…</p>\n    </aside>\n  </div>\n  <section class=\"atlas-plan-wrap\" aria-label=\"План зависимостей\">\n    <div class=\"atlas-plan-head\"><h3>Маршрут интеграции</h3><button type=\"button\" data-atlas-build-plan>Построить порядок зависимостей</button></div>\n    <div data-atlas-plan aria-live=\"polite\"><p class=\"atlas-plan-empty\">План ещё не построен.</p></div>\n  </section>\n  <p class=\"window-copy\">Реестр и план — только описание архитектуры. Live-телеметрия ядра и процессов не подключена; сборка, загрузка и запуск отсюда невозможны.</p>\n</section>";
     case "system-tools":
       return '<p class="window-kicker">DUCK KERNEL · SYSTEM TOOL CATALOG</p>' +
         '<h2 class="window-heading">3 системные программы Duck</h2>' +
@@ -920,6 +923,7 @@ function openApp(appId) {
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
+  if (appId === "sestem") initializeSystemAtlasPanel(appWindow);
   if (appId === "system-tools") initializeSystemToolsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
 
