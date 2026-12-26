@@ -54,6 +54,24 @@ parsers and driver-package transaction policy.
 - The class catalogue reports a candidate protocol; it does not claim that a
   corresponding endpoint controller is started or operational.
 
+
+### Input protocol core (host-tested)
+
+- The root CMake target `dak_input_stack` composes the bounded desktop event
+  queue with USB HID boot-keyboard and boot-mouse report decoders, a bounded
+  Generic Desktop gamepad/joystick descriptor parser and button/axis decoder.
+- The event contract now carries gamepad button and normalized signed Q15 axis
+  changes alongside key, pointer, scroll and touch events. Decoder updates are
+  batch-preflighted so queue pressure does not partially update device state.
+- Bluetooth protocol helpers validate HCI event and ACL/L2CAP framing, identify
+  classic HID control/interrupt PSM requests, classify fixed ATT/SMP channels,
+  and expose ATT Handle Value Notification payloads to the HID report layer.
+- These are protocol and event-delivery primitives. They do **not** start an
+  xHCI controller, enumerate USB endpoints, fetch descriptors, schedule HID
+  interrupt transfers, initialize a Bluetooth controller, pair devices or
+  discover BLE HID-over-GATT services. No physical keyboard, mouse, gamepad or
+  Bluetooth adapter qualification is claimed.
+
 ### Native network policy
 
 - `kernel/net/firewall.c` provides a fixed-capacity IPv4 policy table with explicit ingress/egress direction, remote IPv4, IP protocol and TCP/UDP destination-port matches.
