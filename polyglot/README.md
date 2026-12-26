@@ -15,6 +15,7 @@ Duck keeps one stable native boundary and allows several implementation language
 |---|---|---|
 | C11 | Stable ABI implementation and low-level compatibility anchor | Fixed-width C ABI |
 | C++17 | Mora host UI and host-side applications | Thin extern-C adapter |
+| C++17 v2 facade | Host-side module clients | Fixed-capacity Registry wrapper over the same C ABI |
 | Rust | Optional memory-safe user-space or driver adapter | no_std facade over the C ABI; target qualification required |
 | Reaper | System policy, service contracts and orchestration | Typed policy contracts; no implicit kernel authority |
 | Pytyliki | Qualified hardware-facing mechanisms and bounded native operations | Explicit DAK capability and device adapters |
