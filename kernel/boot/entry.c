@@ -882,6 +882,6 @@ void _start(void) {
     );
     serial_write("DAK_USER_PROCESS_START_FAILED status=");
     serial_decimal((uint64_t)(int64_t)user_status);
-    serial_write("\\nDAK_STAGE1_SMOKE_FAIL\\n");
+    serial_write("\nDAK_STAGE1_SMOKE_FAIL\n");
     halt_forever();
 }
