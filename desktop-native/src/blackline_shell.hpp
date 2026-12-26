@@ -2,6 +2,7 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
+#include "notification_center.hpp"
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
@@ -9,6 +10,9 @@
 #include <QString>
 
 class QComboBox;
+class QCheckBox;
+class QPushButton;
+class QSystemTrayIcon;
 class QLineEdit;
 class QLabel;
 class QListWidget;
@@ -48,7 +52,11 @@ private:
     void refreshDynamicWallpaper();
     void refreshSystemFacts();
     void refreshNotifications();
-    void postNotification(const QString &message);
+    void persistNotifications();
+    void postNotification(
+        const QString &message,
+        const QString &source = QString(),
+        dak::notifications::Severity severity = dak::notifications::Severity::Info);
     void runTerminalCommand();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
@@ -71,6 +79,12 @@ private:
     QComboBox *applicationCategory_ = nullptr;
     QStackedWidget *applicationResults_ = nullptr;
     QListWidget *notificationList_ = nullptr;
+    QCheckBox *focusMode_ = nullptr;
+    QComboBox *notificationFilter_ = nullptr;
+    QPushButton *notificationButton_ = nullptr;
+    QSystemTrayIcon *trayIcon_ = nullptr;
+    dak::notifications::Model notificationModel_;
+    bool focusModeActive_ = false;
     QPlainTextEdit *terminalOutput_ = nullptr;
     QLineEdit *terminalInput_ = nullptr;
     QLabel *clock_ = nullptr;
