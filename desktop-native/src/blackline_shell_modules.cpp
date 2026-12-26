@@ -363,7 +363,7 @@ void BlacklineShellWindow::openCommandPalette()
             QStringLiteral("app"),
             app.id,
             {},
-            QStringLiteral("%1 %2 %3 %4").arg(app.name, app.id, app.category, app.description)
+            QStringLiteral("%1 %2 %3 %4").arg(app.name).arg(app.id).arg(app.category).arg(app.description)
         });
     }
 
