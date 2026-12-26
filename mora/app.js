@@ -1,4 +1,5 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
+import { mediaStudioPanelMarkup, initMediaStudioPanel } from "./media-studio.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
 import {filterDuckSystemTools,summarizeDuckSystemTools,duckSystemToolEvidence,duckSystemToolMaturityLabel} from "./system-tools.js";
 
@@ -19,6 +20,7 @@ const DAK_ACCENT = "#FFD700";
 const appDefinitions = {
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
   kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
+  "media-studio": { name: "DAK Media Studio", subtitle: "Видео · музыка · фото", color: DAK_ACCENT, glyph: "◈" },
   kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
   gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
   po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
@@ -666,6 +668,8 @@ function panelMarkup(appId) {
         '<div class="control-row"><div class="control-copy"><strong>Микрофон</strong><span>Входной уровень</span></div><input type="range" min="0" max="100" value="58" data-range="mic"><span class="value-label" data-range-value="mic">58%</span></div>' +
         '<div class="control-row"><div class="control-copy"><strong>Запись</strong><span data-record-status>Готово к записи · 00:00</span></div><button class="action-button" data-action="record"><span class="record-dot"></span><span data-record-label>Начать запись</span></button></div>' +
         '<p class="window-copy">Показатели демонстрационные. Управление реальными аудиоустройствами появится через системный аудиосервис DAK.</p>';
+    case "media-studio":
+      return mediaStudioPanelMarkup();
     case "kavun":
       return '<p class="window-kicker">ГАЛЕРЕЯ · ДЕМОАЛЬБОМ</p><h2 class="window-heading">Сохранённые моменты</h2>' +
         '<div class="photo-grid">' +
@@ -922,6 +926,7 @@ function openApp(appId) {
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "system-tools") initializeSystemToolsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
+  if (appId === "media-studio") initMediaStudioPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
