@@ -1141,7 +1141,7 @@ private:
             it.value()->setStyleSheet(applyThemeTokens(
                 appWindowStyleSheet() + visualProfileOverrides(*profile)));
         }
-        if (auto* backdrop = findChild<Backdrop*>()) backdrop->update();
+        if (auto* backdrop = findChild<QWidget*>(QStringLiteral("mora-backdrop"))) backdrop->update();
         if (profileSelector_) {
             const int index = profileSelector_->findData(activeProfile_);
             if (index >= 0 && profileSelector_->currentIndex() != index) {
@@ -1217,6 +1217,7 @@ private:
         )");
         setStyleSheet(applyThemeTokens(baseStyleSheet_));
         auto* background = new Backdrop;
+        background->setObjectName(QStringLiteral("mora-backdrop"));
         auto* outer = new QVBoxLayout(background);
         outer->setContentsMargins(0, 0, 0, 0);
         outer->setSpacing(0);
