@@ -33,8 +33,12 @@ The six controls are equalizer preset, spatial audio preference, ANC preference,
 - include/dak/runtime_capability.h — extension ABI and RCC policy API.
 - native/runtime_capability/src/runtime_capability.c — C11 source generator, metadata validator and hot-activation gate.
 - native/runtime_capability/tests/test_runtime_capability.c — unit tests.
-- mora/native/rcc_headphones.{h,cpp} — compiler staging, module loading, ABI admission and dynamic controls.
-- mora/native/main.cpp — existing audio panel now calls the RCC host.
+- mora/native/rcc_headphones.{h,cpp} — reviewed headphone preference template, staged compilation and ABI admission; now hosted only inside the standalone RCC Center.
+- mora/native/rcc_center.{h,cpp} — separate behavior-driven recommendation window, layer/language lookup and plan generation.
+- mora/native/rcc_usage_journal.{h,cpp} — bounded local native behavior journal and tests.
+- mora/rcc/language_matrix.v1.json — 18 system layers and 25 graphics/GUI subsystems with primary/additional languages and toolchain names.
+- tools/validate_rcc_language_matrix.py and tools/tests/test_rcc_language_matrix.py — matrix contract and unit tests.
+- mora/native/main.cpp — original audio panel restored; RCC Center is dispatched as its own AppWindow.
 - Root CMakeLists.txt — library, tests, native host wiring and Reaper policy installation.
 - kernel/runtime_capability.rpr and kernel/duck_core.rpr — Reaper-owned policy surface.
 - docs/RUNTIME_CAPABILITY_COMPLETION_V1.md — canonical RCC architecture and maturity ledger.
@@ -50,3 +54,17 @@ The six controls are equalizer preset, spatial audio preference, ANC preference,
 - Qt6Widgets is not installed in the local execution environment. Native Mora compile/runtime therefore remains a CI/host evidence gate.
 - No concrete audio service/driver provider was attached. The controls currently save preferences only; physical EQ, ANC, spatial audio, sidetone and device format changes are not claimed.
 - The first generator is a fixed, reviewed in-tree C template, not free-form model-written code. Hardened build sandboxing, provenance/digest admission, a general module registry with health-check rollback and broker-enforced device operations remain future slices.
+- The follow-up RCC Center source, language matrix and usage journal are committed in the same draft PR. Qt6Widgets is still unavailable in the local environment, so the native center UI and its Qt journal test have not been executed locally; CI remains the evidence gate.
+
+
+## Follow-up user request — standalone behavior-driven RCC Center
+
+> верни гуи и название кнопок управление аудио до нормального состояния, функцию автодостройки реализуй отдельным окном которое будет автоматом определять на основе пользовательского поведения что ещё можэжно достроить с помощью языков
+
+The native Mora audio panel's pre-RCC `buildAudio()` body was restored exactly from the repository's main-branch baseline. The existing browser Cockos audio controls were left unchanged. RCC is no longer called from the audio panel: it is a separate application/window named **Центр автодостройки**.
+
+The separate center reads only fixed local surface events (window opened, generic surface missing, partial surface, workbench launch failed/completed). It has an explicit privacy toggle and clear-history action; native storage is bounded to 512 events/30 days. The web preview has a separate browser-local store capped at 256 events/30 days. The two stores are not synced. No content, text input, keys, paths, documents or audio is collected.
+
+The center includes all 18 supplied system-layer profiles and 25 graphics/GUI subsystem profiles in `mora/rcc/language_matrix.v1.json`. It reports actual compiler discovery separately from the language preference matrix. It ranks candidates from recorded opens and partial/failure events, lets the user inspect evidence, and writes a local proposal-only plan. Plan generation does not silently compile or execute arbitrary generated source. The headphone extension remains a fixed reviewed example under the third tab; it edits preferences and does not control physical devices without provider integration.
+
+See [Duck RCC Center v1](../runtime/DUCK_RCC_CENTER_V1.md) for the standalone window, data model, scoring, language matrix, layer-specific activation boundaries and remaining gates.
