@@ -17,6 +17,16 @@ cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX
 cmake --build "$BUILD" --parallel
 cmake --install "$BUILD"
 
+# Build and register Duck's Cyrillic system font families inside the image root.
+FONT_OUTPUT=/usr/share/fonts/truetype/duck
+install -d -m 0755 "$FONT_OUTPUT"
+python3 "$SOURCE/tools/typography/build_duck_type.py" --output "$FONT_OUTPUT"
+fc-cache -f "$FONT_OUTPUT"
+install -d -m 0755 /usr/share/doc/duck-typography
+install -m 0644 "$SOURCE/tools/typography/README.md" /usr/share/doc/duck-typography/README.md
+install -m 0644 "$SOURCE/tools/typography/OFL-Lato.txt" /usr/share/doc/duck-typography/OFL-Lato.txt
+install -m 0644 "$SOURCE/tools/typography/OFL-Noto.txt" /usr/share/doc/duck-typography/OFL-Noto.txt
+
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
 install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
