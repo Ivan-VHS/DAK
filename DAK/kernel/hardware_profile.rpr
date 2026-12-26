@@ -14,7 +14,8 @@ export craft memory_descriptor_valid(memory) {
     when kind(memory[0]) != "number" or memory[0] <= 0 or memory[0] % 1 != 0 {
         yield false
     }
-    when kind(memory[1]) != "number" or memory[1] < 32 or memory[1] > 64 {
+    when kind(memory[1]) != "number" or memory[1] < 32 or memory[1] > 64 or
+         memory[1] % 1 != 0 {
         yield false
     }
     when kind(memory[2]) != "number" or memory[2] < 1 or memory[2] > 256 or
@@ -48,12 +49,7 @@ export craft storage_descriptor_valid(device) {
     }
     when device[4] != 512 and device[4] != 4096 { yield false }
     when device[5] != 512 and device[5] != 4096 { yield false }
-    when device[3] <= 1048576 {
-        yield false
-    }
-    when (device[4] != 512 and device[4] != 4096) or
-         (device[5] != 512 and device[5] != 4096) or
-         device[5] < device[4] or device[5] % device[4] != 0 or
+    when device[5] < device[4] or device[5] % device[4] != 0 or
          device[3] % device[4] != 0 {
         yield false
     }
