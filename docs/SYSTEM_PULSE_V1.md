@@ -17,7 +17,7 @@ The public ABI is \`include/dak/system/pulse.h\`.
 - \`dak_system_pulse_find\` returns a read-only pointer to a published sample.
 - \`dak_system_pulse_snapshot\` derives aggregate health and per-state counts at a caller-supplied monotonic time.
 
-Each producer supplies a stable component ID, a non-zero generation, a bounded name, a state and a monotonic timestamp. A newer generation represents a restart/replacement. Older generations and out-of-order samples are rejected.
+Each producer supplies a stable component ID, a non-zero generation, a bounded name, a state and a monotonic timestamp. A newer generation represents a restart/replacement. Older generations are rejected, and observation timestamps must remain monotonic even across a restart.
 
 ## Aggregate rules
 
