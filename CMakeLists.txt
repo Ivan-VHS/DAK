@@ -70,7 +70,6 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
-# Host-testable C11 policy core for bounded service recovery and crash-loop control.
 # Bounded, freestanding-compatible fault classification and containment policy.
 add_library(dak_fault_guard STATIC
     foundation/fault_guard.c
@@ -85,6 +84,7 @@ set_target_properties(dak_fault_guard PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Host-testable C11 policy core for bounded service recovery and crash-loop control.
 add_library(dak_service_recovery STATIC
     foundation/service_recovery.c
     foundation/service_recovery.h
@@ -630,6 +630,12 @@ if(BUILD_TESTING)
         target_compile_options(dak_fault_guard_tests PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
         )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_fault_guard_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_fault_guard_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-fault-guard-contracts COMMAND dak_fault_guard_tests)
 
