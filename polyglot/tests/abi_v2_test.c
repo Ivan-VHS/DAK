@@ -167,6 +167,21 @@ static int test_effect_capability_map(void)
               VHS_POLYGLOT_V2_OK);
     }
 
+    module.declared_effects = VHS_POLYGLOT_V2_EFFECT_READ_STORAGE;
+    module.required_capabilities = VHS_POLYGLOT_V2_CAP_FILE_READ;
+    module.language_id.data = "zig";
+    module.language_id.bytes = 3u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_OK);
+    module.language_id.data = "ada";
+    module.language_id.bytes = 3u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_OK);
+    module.language_id.data = "spark";
+    module.language_id.bytes = 4u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_OK);
+
     module.declared_effects = UINT64_C(1) << 40;
     module.required_capabilities = 0u;
     CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
