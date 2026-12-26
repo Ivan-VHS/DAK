@@ -671,6 +671,8 @@ if(DAK_BUILD_NATIVE_MORA)
         if(Qt6_FOUND)
             add_executable(dak_mora_native
                 mora/native/main.cpp
+                mora/native/reaper_policy.cpp
+                mora/native/reaper_policy.h
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
             set(DAK_DUCK_FOUNDRY_FONT_DIR
@@ -699,11 +701,47 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
+                DAK_MORA_ROOT_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}\"
+                DAK_MORA_POLICY_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/native/mora_host_policy.rpr\"
             )
             if(MSVC)
                 target_compile_options(dak_mora_native PRIVATE /W4 /permissive-)
             else()
                 target_compile_options(dak_mora_native PRIVATE -Wall -Wextra -Wpedantic)
+            endif()
+
+            install(TARGETS dak_mora_native
+                RUNTIME DESTINATION bin
+                COMPONENT Runtime
+            )
+            install(FILES
+                mora/apps.json
+                mora/theme.json
+                mora/shell_contract.rpr
+                mora/experience_shell.rpr
+                mora/icon.svg
+                DESTINATION share/duck/mora
+                COMPONENT Runtime
+            )
+            install(FILES mora/native/mora_host_policy.rpr
+                DESTINATION share/duck/mora/native
+                COMPONENT Runtime
+            )
+            install(FILES
+                mora/native/install_windows.ps1
+                mora/native/uninstall_windows.ps1
+                mora/native/install_linux.sh
+                mora/native/uninstall_linux.sh
+                DESTINATION .
+                COMPONENT Runtime
+            )
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/"
+                    DESTINATION share/duck/reaper/reaper
+                    COMPONENT Runtime
+                    PATTERN "__pycache__" EXCLUDE
+                    PATTERN "*.pyc" EXCLUDE
+                )
             endif()
 
             if(BUILD_TESTING)
