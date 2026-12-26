@@ -127,6 +127,124 @@ static const DakDabi64ModuleV1 PLATFORM_MODULE = {
     NULL
 };
 
+_Static_assert(sizeof(DakDabi64PlatformRequestV1) == 32u,
+               "DABI64 platform request v1 layout changed");
+
+static void *system_bridge_allocate(
+    void *context, uint64_t size, uint64_t alignment
+) {
+    DakDabi64PlatformSystemContextV1 *bridge =
+        (DakDabi64PlatformSystemContextV1 *)context;
+    if (bridge == NULL || bridge->allocate == NULL) return NULL;
+    return bridge->allocate(bridge->allocation_context, size, alignment);
+}
+
+static void system_bridge_release(void *context, void *allocation) {
+    DakDabi64PlatformSystemContextV1 *bridge =
+        (DakDabi64PlatformSystemContextV1 *)context;
+    if (bridge != NULL && bridge->release != NULL) {
+        bridge->release(bridge->allocation_context, allocation);
+    }
+}
+
+static void system_bridge_log(
+    void *context, uint32_t level, const char *message, uint64_t length
+) {
+    DakDabi64PlatformSystemContextV1 *bridge =
+        (DakDabi64PlatformSystemContextV1 *)context;
+    if (bridge != NULL && bridge->log != NULL) {
+        bridge->log(bridge->allocation_context, level, message, length);
+    }
+}
+
+static DakDabi64Value platform_argument(uint64_t value) {
+    DakDabi64Value result = {0};
+    result.kind = DAK_DABI64_VALUE_I64;
+    memcpy(&result.payload, &value, sizeof(value));
+    return result;
+}
+
+/*
+ * Trusted DakSystemDispatch adapter. dak_system_invoke() performs the outer
+ * DAK_SYSTEM_CAP_PLATFORM_READ check; the DABI64 module then reserves the
+ * domain-specific kernel capability from the current task's Capability Ledger.
+ */
+int dak_dabi64_platform_system_dispatch(
+    void *context,
+    DakSystemOperation operation,
+    const void *input,
+    size_t input_size,
+    void *output,
+    size_t output_capacity,
+    size_t *output_size
+) {
+    DakDabi64PlatformSystemContextV1 *bridge =
+        (DakDabi64PlatformSystemContextV1 *)context;
+    const DakDabi64PlatformRequestV1 *request =
+        (const DakDabi64PlatformRequestV1 *)input;
+    DakDabi64HostV1 host;
+    DakDabi64Value arguments[3];
+    DakDabi64Value result = {0};
+    DakDabi64Status status;
+    uint64_t encoded_bytes;
+
+    if (output_size == NULL) return -1;
+    *output_size = 0u;
+    if (operation != DAK_SYSTEM_PLATFORM_SNAPSHOT_READ ||
+        bridge == NULL || input == NULL || output == NULL ||
+        input_size != sizeof(DakDabi64PlatformRequestV1) ||
+        output_capacity < DAK_DABI64_PLATFORM_RESULT_I64_COUNT * sizeof(int64_t) ||
+        bridge->platform_call.abi_version != DAK_DABI64_PLATFORM_MODULE_ABI ||
+        bridge->platform_call.struct_size !=
+            (uint32_t)sizeof(DakDabi64PlatformCallV1) ||
+        bridge->platform_call.authority == NULL ||
+        bridge->platform_call.providers == NULL ||
+        bridge->allocate == NULL || bridge->release == NULL) {
+        return -1;
+    }
+    if (request->abi_version != DAK_DABI64_PLATFORM_MODULE_ABI ||
+        request->struct_size != (uint32_t)sizeof(*request) ||
+        request->reserved != 0u ||
+        request->domain == DAK_PLATFORM_DOMAIN_INVALID ||
+        request->domain > DAK_PLATFORM_MAX_DOMAINS ||
+        request->request_id == 0u || request->request_id > UINT32_MAX ||
+        request->sequence == 0u || request->sequence > UINT32_MAX) {
+        return -1;
+    }
+
+    host.abi_version = DAK_DABI64_ABI_VERSION;
+    host.struct_size = (uint32_t)sizeof(host);
+    host.context = bridge;
+    host.allocate = system_bridge_allocate;
+    host.release = system_bridge_release;
+    host.log = system_bridge_log;
+
+    arguments[0] = platform_argument((uint64_t)request->domain);
+    arguments[1] = platform_argument(request->request_id);
+    arguments[2] = platform_argument(request->sequence);
+
+    status = dak_dabi64_invoke(
+        &host, dak_dabi64_platform_module_v1(), arguments, 3u, &result);
+    if (status != DAK_DABI64_OK ||
+        result.kind != DAK_DABI64_VALUE_ARRAY_I64 ||
+        result.flags != DAK_DABI64_VALUE_OWNED ||
+        result.length != DAK_DABI64_PLATFORM_RESULT_I64_COUNT ||
+        result.payload == 0u) {
+        dak_dabi64_value_release(&host, &result);
+        return -1;
+    }
+
+    encoded_bytes = result.length * (uint64_t)sizeof(int64_t);
+    if (encoded_bytes > (uint64_t)output_capacity || encoded_bytes > (uint64_t)SIZE_MAX) {
+        dak_dabi64_value_release(&host, &result);
+        return -1;
+    }
+    memcpy(output, (const void *)(uintptr_t)result.payload, (size_t)encoded_bytes);
+    *output_size = (size_t)encoded_bytes;
+    dak_dabi64_value_release(&host, &result);
+    return 0;
+}
+
 const DakDabi64ModuleV1 *dak_dabi64_platform_module_v1(void) {
     return &PLATFORM_MODULE;
 }
