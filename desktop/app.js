@@ -276,6 +276,8 @@ import * as ExperienceShell from "./experience-shell.js";
     'Файлы': 'Локальные пространства, документы и недавние файлы.',
     'Приложения': 'Каталог приложений федерации Ivan-VHS.',
     'Система': 'Системные метрики, диагностика и пользовательские инструменты DAK.',
+    'System Intelligence Center': 'MoonTreach — карта DAK, диагностика рисков, очередь улучшений и управление проверенными обновлениями.',
+    'Control Center': 'Совместимый маршрут к MoonTreach System Intelligence Center.',
     'Настройки': 'Внешний вид, доступность и поведение оболочки.',
     'Pytyliki': 'Процессорная рабочая станция: CPU, память и ограниченные измерения.',
     'Reaper': 'Язык программирования, reference runtime и локальная Studio.',
@@ -381,9 +383,38 @@ import * as ExperienceShell from "./experience-shell.js";
     toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2600);
   }
 
+  function unmountSystemIntelligence() {
+    try {
+      if (typeof window.DAKMoonTreachDispose === "function") window.DAKMoonTreachDispose();
+    } catch (error) {
+      console.warn("MoonTreach panel cleanup failed:", error);
+    }
+    delete window.DAKMoonTreachDispose;
+    document.getElementById("moontreachMount")?.remove();
+    appDialog.classList.remove("moontreach-open");
+  }
+
+  function mountSystemIntelligence() {
+    const body = document.querySelector("#appDialog .dialog-body");
+    if (!body) return;
+    let mount = document.getElementById("moontreachMount");
+    if (!mount) {
+      mount = document.createElement("div");
+      mount.id = "moontreachMount";
+      mount.className = "moontreach-mount";
+      body.appendChild(mount);
+    }
+    if (!window.DAKMoonTreach || typeof window.DAKMoonTreach.mount !== "function") {
+      mount.textContent = "MoonTreach System Intelligence не загрузился. Проверьте локальный модуль Mora.";
+      return;
+    }
+    window.DAKMoonTreachDispose = window.DAKMoonTreach.mount(mount, { notify: showToast });
+  }
+
   function openApp(name, description) {
     activeApp = name === "Обзор" ? "Обзор" : name;
     stateRevision += 1;
+    unmountSystemIntelligence();
     if (name === 'Обзор') {
       showToast('Вы уже на главном экране DAK.');
       return;
@@ -395,6 +426,7 @@ import * as ExperienceShell from "./experience-shell.js";
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const isDuckEveryday = name === 'DAK Everyday';
+    const isSystemIntelligence = name === "System Intelligence Center" || name === "Control Center";
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
     genericBody.hidden = isNewsroom || isFileManager || isWardrobe;
@@ -406,6 +438,7 @@ import * as ExperienceShell from "./experience-shell.js";
     appDialog.classList.toggle('newsroom-open', isNewsroom);
     appDialog.classList.toggle('file-workbench-open', isFileManager);
     appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
+    appDialog.classList.toggle('moontreach-open', isSystemIntelligence);
     if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
       duckEverydayFrame.src = duckEverydayFrame.dataset.src;
       duckEverydayFrame.dataset.loaded = 'true';
@@ -416,7 +449,8 @@ import * as ExperienceShell from "./experience-shell.js";
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
       : isWardrobe ? 'Moi'
-      : isFileManager ? 'DAK Files' : name;
+      : isFileManager ? 'DAK Files'
+      : isSystemIntelligence ? 'System Intelligence Center' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
       : isWardrobe
@@ -425,9 +459,11 @@ import * as ExperienceShell from "./experience-shell.js";
         ? 'Файловый менеджер · локальный просмотр'
         : isDuckEveryday
           ? '10 локальных приложений · пользовательский PWA'
-          : (coreServiceApps.has(name)
-            ? 'DAK Core Services · пользовательский прототип'
-            : 'Приложение DAK');
+          : isSystemIntelligence
+            ? 'MoonTreach · System Intelligence Center'
+            : (coreServiceApps.has(name)
+              ? 'DAK Core Services · пользовательский прототип'
+              : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -440,6 +476,7 @@ import * as ExperienceShell from "./experience-shell.js";
     if (isFileManager) renderLocalFiles();
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
     renderEphemeralActions(name);
+    if (isSystemIntelligence) mountSystemIntelligence();
 
     document.querySelectorAll('.nav-item').forEach((item) => {
       item.classList.toggle('active', item.dataset.app === name);
@@ -859,6 +896,7 @@ import * as ExperienceShell from "./experience-shell.js";
   });
 
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
+  appDialog.addEventListener('close', unmountSystemIntelligence);
   appDialog.addEventListener('close', () => {
     const frame = document.getElementById('duckEverydayFrame');
     if (frame.dataset.loaded === 'true') {
