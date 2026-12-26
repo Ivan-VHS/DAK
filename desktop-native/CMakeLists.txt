@@ -159,6 +159,10 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
+    src/system_pulse.cpp
+    src/system_pulse.hpp
+    src/moontreach_pulse_bridge.cpp
+    src/moontreach_pulse_bridge.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
     src/blackline_shell_pages.cpp
@@ -185,6 +189,29 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-system-pulse-tests
+        tests/test_system_pulse.cpp
+        src/system_pulse.cpp
+    )
+    target_link_libraries(dak-system-pulse-tests PRIVATE Qt6::Widgets)
+    add_test(NAME native-system-pulse COMMAND dak-system-pulse-tests)
+    set_tests_properties(native-system-pulse PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 10
+    )
+
+    add_executable(dak-moontreach-pulse-bridge-tests
+        tests/test_moontreach_pulse_bridge.cpp
+        src/moontreach_pulse_bridge.cpp
+        src/system_pulse.cpp
+    )
+    target_link_libraries(dak-moontreach-pulse-bridge-tests PRIVATE Qt6::Widgets)
+    add_test(NAME native-moontreach-pulse-bridge COMMAND dak-moontreach-pulse-bridge-tests)
+    set_tests_properties(native-moontreach-pulse-bridge PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 10
+    )
+
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
     target_compile_definitions(dak-desktop-catalog-tests PRIVATE
