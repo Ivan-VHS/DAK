@@ -54,33 +54,47 @@ static duck_acpi_status read_sdt_header(
     return DUCK_ACPI_OK;
 }
 
+static duck_acpi_status checksum_physical(
+    const duck_acpi_reader *reader, uint64_t address, size_t length
+)
+{
+    uint8_t scratch[128];
+    uint8_t sum = 0u;
+    size_t offset = 0u;
+    while (offset < length) {
+        const size_t chunk = length - offset < sizeof(scratch)
+            ? length - offset : sizeof(scratch);
+        size_t index;
+        if (!reader->read(reader->context, address + (uint64_t)offset, scratch, chunk))
+            return DUCK_ACPI_IO_ERROR;
+        for (index = 0u; index < chunk; ++index) sum = (uint8_t)(sum + scratch[index]);
+        offset += chunk;
+    }
+    return sum == 0u ? DUCK_ACPI_OK : DUCK_ACPI_CHECKSUM_ERROR;
+}
+
 static duck_acpi_status validate_root_table(
     const duck_acpi_reader *reader,
     uint64_t address,
     int is_xsdt,
-    uint8_t *buffer,
-    size_t capacity,
     uint32_t *table_length
 )
 {
     uint8_t header[DUCK_ACPI_HEADER_BYTES];
-    duck_acpi_status status = read_sdt_header(reader, address, header, table_length);
     size_t entry_width = is_xsdt ? 8u : 4u;
     size_t count;
+    duck_acpi_status status = read_sdt_header(reader, address, header, table_length);
     if (status != DUCK_ACPI_OK) return status;
     if ((is_xsdt && !signature_is(header, "XSDT")) ||
         (!is_xsdt && !signature_is(header, "RSDT"))) return DUCK_ACPI_INVALID_TABLE;
-    if ((size_t)*table_length > capacity ||
-        ((size_t)*table_length - DUCK_ACPI_HEADER_BYTES) % entry_width != 0u)
+    if (((size_t)*table_length - DUCK_ACPI_HEADER_BYTES) % entry_width != 0u)
         return DUCK_ACPI_INVALID_TABLE;
-    if (!reader->read(reader->context, address, buffer, (size_t)*table_length))
-        return DUCK_ACPI_IO_ERROR;
-    if (checksum8(buffer, (size_t)*table_length) != 0u) return DUCK_ACPI_CHECKSUM_ERROR;
+    status = checksum_physical(reader, address, (size_t)*table_length);
+    if (status != DUCK_ACPI_OK) return status;
     count = ((size_t)*table_length - DUCK_ACPI_HEADER_BYTES) / entry_width;
     if (count > DUCK_ACPI_MAX_ROOT_ENTRIES) return DUCK_ACPI_CAPACITY_EXHAUSTED;
     return DUCK_ACPI_OK;
 }
-
 duck_acpi_status duck_acpi_find_rsdp(
     const duck_acpi_reader *reader,
     uint64_t physical_start,
@@ -115,10 +129,29 @@ duck_acpi_status duck_acpi_find_rsdp(
                     rsdp_length > 4096u || (uint64_t)rsdp_length > end - address)
                     return DUCK_ACPI_INVALID_RSDP;
                 {
-                    uint8_t full[4096];
-                    if (!reader->read(reader->context, address, full, rsdp_length))
+                    uint8_t full[DUCK_ACPI_RSDP_V2_MIN_BYTES];
+                    uint8_t checksum = 0u;
+                    size_t offset;
+                    if (!reader->read(reader->context, address, full, sizeof(full)))
                         return DUCK_ACPI_IO_ERROR;
-                    if (checksum8(full, rsdp_length) != 0u) return DUCK_ACPI_CHECKSUM_ERROR;
+                    checksum = checksum8(full, sizeof(full));
+                    if (checksum != 0u) return DUCK_ACPI_CHECKSUM_ERROR;
+                    /* Version-2 extended checksum is streamed to keep early stack usage bounded. */
+                    {
+                        uint8_t scratch[128];
+                        size_t consumed = 0u;
+                        uint8_t sum = 0u;
+                        while (consumed < rsdp_length) {
+                            const size_t chunk = rsdp_length - consumed < sizeof(scratch)
+                                ? rsdp_length - consumed : sizeof(scratch);
+                            if (!reader->read(reader->context, address + (uint64_t)consumed, scratch, chunk))
+                                return DUCK_ACPI_IO_ERROR;
+                            for (offset = 0u; offset < chunk; ++offset)
+                                sum = (uint8_t)(sum + scratch[offset]);
+                            consumed += chunk;
+                        }
+                        if (sum != 0u) return DUCK_ACPI_CHECKSUM_ERROR;
+                    }
                 }
             }
             out->revision = bytes[15];
@@ -143,7 +176,6 @@ duck_acpi_status duck_acpi_read_mcfg(
 )
 {
     uint8_t rsdp[DUCK_ACPI_RSDP_V2_MIN_BYTES];
-    uint8_t root_buffer[ACPI_SDT_MAX_BYTES];
     duck_acpi_rsdp parsed;
     uint64_t root_address;
     uint32_t root_length;
@@ -170,9 +202,22 @@ duck_acpi_status duck_acpi_read_mcfg(
         parsed.length = read_le32(rsdp + 20u);
         if (parsed.length < DUCK_ACPI_RSDP_V2_MIN_BYTES || parsed.length > sizeof(root_buffer))
             return DUCK_ACPI_INVALID_RSDP;
-        if (!reader->read(reader->context, rsdp_physical_address, root_buffer, parsed.length))
-            return DUCK_ACPI_IO_ERROR;
-        if (checksum8(root_buffer, parsed.length) != 0u) return DUCK_ACPI_CHECKSUM_ERROR;
+        {
+            uint8_t scratch[128];
+            size_t consumed = 0u;
+            uint8_t sum = 0u;
+            while (consumed < parsed.length) {
+                const size_t chunk = parsed.length - consumed < sizeof(scratch)
+                    ? parsed.length - consumed : sizeof(scratch);
+                size_t byte_index;
+                if (!reader->read(reader->context, rsdp_physical_address + (uint64_t)consumed, scratch, chunk))
+                    return DUCK_ACPI_IO_ERROR;
+                for (byte_index = 0u; byte_index < chunk; ++byte_index)
+                    sum = (uint8_t)(sum + scratch[byte_index]);
+                consumed += chunk;
+            }
+            if (sum != 0u) return DUCK_ACPI_CHECKSUM_ERROR;
+        }
         parsed.xsdt_address = read_le64(rsdp + 24u);
         if (parsed.xsdt_address != 0u) {
             root_address = parsed.xsdt_address;
@@ -180,14 +225,17 @@ duck_acpi_status duck_acpi_read_mcfg(
         }
     }
     if (root_address == 0u) return DUCK_ACPI_INVALID_RSDP;
-    status = validate_root_table(reader, root_address, is_xsdt, root_buffer,
-                                 sizeof(root_buffer), &root_length);
+    status = validate_root_table(reader, root_address, is_xsdt, &root_length);
     if (status != DUCK_ACPI_OK) return status;
     width = is_xsdt ? 8u : 4u;
     count = ((size_t)root_length - DUCK_ACPI_HEADER_BYTES) / width;
     for (index = 0u; index < count; ++index) {
-        const uint8_t *entry = root_buffer + DUCK_ACPI_HEADER_BYTES + index * width;
-        const uint64_t address = is_xsdt ? read_le64(entry) : (uint64_t)read_le32(entry);
+        uint8_t entry[8];
+        uint64_t address;
+        if (!reader->read(reader->context,
+                root_address + (uint64_t)DUCK_ACPI_HEADER_BYTES + (uint64_t)(index * width),
+                entry, width)) return DUCK_ACPI_IO_ERROR;
+        address = is_xsdt ? read_le64(entry) : (uint64_t)read_le32(entry);
         uint8_t header[DUCK_ACPI_HEADER_BYTES];
         uint32_t length;
         if (address == 0u) continue;
