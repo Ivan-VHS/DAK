@@ -1309,7 +1309,7 @@ function startWindowDrag(appWindow, header, pointerEvent) {
   header.addEventListener("pointercancel", stop);
 }
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const installLocalePack = event.target.closest('[data-action="install-locale-pack"]');
   if (installLocalePack) {
     const owner = installLocalePack.closest(".app-window");
