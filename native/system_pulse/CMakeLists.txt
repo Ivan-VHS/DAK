@@ -1,5 +1,6 @@
 add_library(dak_system_pulse STATIC
     system_pulse.c
+    json.c
     include/dak/system/pulse.h
 )
 target_include_directories(dak_system_pulse PUBLIC
