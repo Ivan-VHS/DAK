@@ -175,8 +175,9 @@ static int free_range_insertion_fits(
     uint64_t merged_end = end;
 
     if (allocator == NULL || begin >= end ||
-        (begin % (uint64_t)DAK_FRAME_PAGE_SIZE) != 0u ||
-        (end % (uint64_t)DAK_FRAME_PAGE_SIZE) != 0u) {
+        !page_size_is_valid(allocator->page_size) ||
+        (begin % allocator->page_size) != 0u ||
+        (end % allocator->page_size) != 0u) {
         return 0;
     }
 
@@ -334,6 +335,11 @@ static int allocation_removal_possible(
     uint64_t begin,
     uint64_t end
 ) {
+    if (allocator == NULL || begin >= end ||
+        !page_size_is_valid(allocator->page_size)) {
+        return 0;
+    }
+
     for (uint32_t index = 0u; index < allocator->allocation_count; ++index) {
         const dakos_frame_allocation *current = &allocator->allocations[index];
         uint64_t current_end;
@@ -341,9 +347,9 @@ static int allocation_removal_possible(
         if (begin < current->base || end > current_end) continue;
 
         const uint64_t prefix_pages =
-            (begin - current->base) / (uint64_t)DAK_FRAME_PAGE_SIZE;
+            (begin - current->base) / allocator->page_size;
         const uint64_t suffix_pages =
-            (current_end - end) / (uint64_t)DAK_FRAME_PAGE_SIZE;
+            (current_end - end) / allocator->page_size;
         return !(prefix_pages != 0u && suffix_pages != 0u &&
                  allocator->allocation_count >=
                      DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS);

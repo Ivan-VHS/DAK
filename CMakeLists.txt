@@ -805,7 +805,7 @@ if(BUILD_TESTING)
     add_test(NAME dakos-boot-info-contract COMMAND dakos_boot_info_tests)
 
     add_executable(dakos_frame_allocator_tests tests/test_frame_allocator.c)
-    target_link_libraries(dakos_frame_allocator_tests PRIVATE dak_frame_allocator)
+    target_link_libraries(dakos_frame_allocator_tests PRIVATE dak_frame_allocator dak_kernel_invariants)
     if(MSVC)
         target_compile_options(dakos_frame_allocator_tests PRIVATE /W4 /sdl)
     else()
