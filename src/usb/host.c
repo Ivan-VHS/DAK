@@ -23,7 +23,7 @@ static int control_read(dak_usb_host *host, uint8_t slot,
                         dak_usb_setup_packet setup, void *data,
                         size_t capacity, size_t *actual)
 {
-    if (host->ops.read_control == NULL) return 0;
+    if (host->ops.control_transfer == NULL) return 0;
     *actual = 0U;
     return host->ops.read_control(host->ops.context, slot, &setup,
                                   data, capacity, actual);
@@ -48,7 +48,7 @@ static dak_usb_device *free_device(dak_usb_host *host)
 dak_usb_status dak_usb_host_init(dak_usb_host *host, const dak_usb_host_ops *ops)
 {
     if (host == NULL || ops == NULL || ops->reset_port == NULL ||
-        ops->read_control == NULL || ops->assign_address == NULL ||
+        ops->control_transfer == NULL || ops->assign_address == NULL || ops->update_endpoint0 == NULL ||
         ops->set_configuration == NULL || ops->configure_interrupt_in == NULL ||
         ops->release_device == NULL)
         return DAK_USB_INVALID_ARGUMENT;
