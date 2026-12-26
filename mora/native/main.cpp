@@ -640,6 +640,10 @@ private:
 
     void applyLocale()
     {
+        const Qt::LayoutDirection direction =
+            dak_i18n_locale_direction(localeTag_.toUtf8().constData()) == DAK_I18N_DIRECTION_RTL
+                ? Qt::RightToLeft : Qt::LeftToRight;
+        setLayoutDirection(direction);
         setWindowTitle(app_.name + " — " + nativeText("app.windowSuffix", "Duck Desktop"));
         for (auto it = localizedLabels_.begin(); it != localizedLabels_.end(); ++it) {
             if (!it.value().isNull()) {
