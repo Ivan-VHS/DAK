@@ -599,6 +599,7 @@ private:
     QPointer<QLabel> dynamicStatus_;
     QString dynamicStatusId_;
     QString dynamicStatusFallback_;
+    QString dynamicStatusArgument_;
 
     QString nativeText(const char* messageId, const QString& fallback) const
     {
@@ -665,7 +666,9 @@ private:
         }
         if (dynamicStatus_) {
             const QByteArray id = dynamicStatusId_.toUtf8();
-            dynamicStatus_->setText(nativeText(id.constData(), dynamicStatusFallback_));
+            QString value = nativeText(id.constData(), dynamicStatusFallback_);
+            if (!dynamicStatusArgument_.isNull()) value = value.arg(dynamicStatusArgument_);
+            dynamicStatus_->setText(value);
         }
     }
 
@@ -674,6 +677,7 @@ private:
         dynamicStatus_ = target;
         dynamicStatusId_ = QString::fromUtf8(messageId);
         dynamicStatusFallback_ = fallback;
+        dynamicStatusArgument_.clear();
         target->setText(nativeText(messageId, fallback));
     }
 
@@ -898,8 +902,9 @@ private:
                 if (processId > 0) {
                     setDynamicStatus(status, "app.workbench.started",
                         "Application started in the host OS. PID: %1.");
+                    dynamicStatusArgument_ = QString::number(processId);
                     status->setText(nativeText("app.workbench.started",
-                        "Application started in the host OS. PID: %1.").arg(processId));
+                        "Application started in the host OS. PID: %1.").arg(dynamicStatusArgument_));
                 } else {
                     setDynamicStatus(status, "app.workbench.dispatched",
                         "Application launch was requested from the host OS.");
