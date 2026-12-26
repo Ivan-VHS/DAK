@@ -2,9 +2,17 @@
   "use strict";
   const shell=document.getElementById("shell"), dialog=document.getElementById("appDialog"), toast=document.getElementById("toast");
   const KEY="dak.desktop.shell-ux.v1", contract=window.DAKExperienceContract;
-  if(!contract)throw new Error("DAK experience preference contract was not loaded");
-  const $=q=>(document.querySelector(q)), $$=q=>Array.from(document.querySelectorAll(q));
-  let state;try{const v=JSON.parse(localStorage.getItem(KEY)||"null");state=v&&v.version===1?Object.assign({},defaults,v):Object.assign({},defaults);}catch(_){state=Object.assign({},defaults);}
+  if(!contract || typeof contract.normalizePreferences!=="function" || !contract.defaults)
+    throw new Error("DAK experience preference contract was not loaded");
+  const defaults=contract.defaults;
+  const $=q=>(document.querySelector(q)), $=q=>Array.from(document.querySelectorAll(q));
+  let state;
+  try {
+    const stored=JSON.parse(localStorage.getItem(KEY)||"null");
+    state=contract.normalizePreferences(stored&&typeof stored==="object"?stored:defaults);
+  } catch(_) {
+    state=contract.normalizePreferences(defaults);
+  }
   let lastApp=null,previousApp=null,lastClosed=null,toastTimer=0,focusTimer=0,sheetRestoreFocus=null,activeSheet=null,sheetSequence=0;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}};
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
