@@ -1,0 +1,13 @@
+{
+  "schema": "duck.rcc.capability-module.v1",
+  "module_id": "headphone-descriptor-v1",
+  "feature_id": "settings.audio.headphones.advanced",
+  "device_id": "audio-headphone-endpoint",
+  "device_generation": 1,
+  "abi_version": "DABI64/v1",
+  "target_layer": "userland",
+  "operations": [
+    "audio.endpoint.inspect",
+    "audio.endpoint.pcm_output"
+  ]
+}

@@ -326,6 +326,84 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     securityLayout->addWidget(openDefender);
     layout->addWidget(security);
 
+    auto *rccPanel = makePanel(QStringLiteral("RUNTIME CAPABILITY COMPLETION / RCC"), page);
+    auto *rccLayout = qobject_cast<QVBoxLayout *>(rccPanel->layout());
+    auto *rccSummary = new QLabel(rccPanel);
+    rccSummary->setWordWrap(true);
+    rccSummary->setObjectName(QStringLiteral("mutedText"));
+    auto *rccProviders = new QLabel(rccPanel);
+    rccProviders->setWordWrap(true);
+    rccProviders->setObjectName(QStringLiteral("mutedText"));
+    auto *rccDevices = new QListWidget(rccPanel);
+    rccDevices->setObjectName(QStringLiteral("rccDeviceInventory"));
+    rccDevices->setMinimumHeight(112);
+    rccDevices->setMaximumHeight(192);
+
+    auto *rccControls = new QHBoxLayout;
+    auto *audioEndpoint = new QComboBox(rccPanel);
+    audioEndpoint->setMinimumWidth(220);
+    auto *refreshRcc = makeAction(QStringLiteral("REFRESH DEVICE INVENTORY"), rccPanel);
+    auto *advancedHeadphones = makeAction(QStringLiteral("ADVANCED HEADPHONE SETTINGS"), rccPanel, true);
+    advancedHeadphones->setEnabled(false);
+    rccControls->addWidget(audioEndpoint, 1);
+    rccControls->addWidget(refreshRcc);
+    rccControls->addWidget(advancedHeadphones);
+    auto *rccResult = new QLabel(QStringLiteral("RCC is ready. Device controls are shown only when advertised by the host adapter."), rccPanel);
+    rccResult->setWordWrap(true);
+    rccResult->setObjectName(QStringLiteral("mutedText"));
+
+    const auto refreshRccView = [this, rccSummary, rccProviders, rccDevices,
+                                 audioEndpoint, advancedHeadphones, rccResult] {
+        const RccInventorySnapshot &snapshot = rccService_.refresh();
+        rccSummary->setText(snapshot.status);
+        rccProviders->setText(snapshot.providerStatus.join(QStringLiteral("  ·  ")));
+        rccDevices->clear();
+        audioEndpoint->clear();
+
+        for (const RccDeviceView &device : snapshot.devices) {
+            const QString operations = device.operations.join(QStringLiteral(", "));
+            const QString label = QStringLiteral("%1  [%2]  ·  %3  ·  generation %4\\n%5")
+                .arg(device.name)
+                .arg(device.deviceClass)
+                .arg(device.provider)
+                .arg(static_cast<qulonglong>(device.generation))
+                .arg(operations);
+            rccDevices->addItem(label);
+            if (device.deviceClass == QStringLiteral("Audio") && device.bound) {
+                audioEndpoint->addItem(
+                    QStringLiteral("%1 (%2)").arg(device.name, device.provider),
+                    device.sourceId);
+            }
+        }
+        advancedHeadphones->setEnabled(audioEndpoint->count() > 0);
+        if (audioEndpoint->count() == 0) {
+            rccResult->setText(QStringLiteral("No active audio endpoint was reported by the available host adapter."));
+        } else {
+            rccResult->setText(QStringLiteral("Inventory refreshed. Advanced options remain unavailable unless the selected audio adapter advertises audio.endpoint.configure."));
+        }
+    };
+    connect(refreshRcc, &QPushButton::clicked, this, refreshRccView);
+    connect(advancedHeadphones, &QPushButton::clicked, this,
+        [this, audioEndpoint, rccResult] {
+            const QString endpointId = audioEndpoint->currentData().toString();
+            const RccRequestResult result =
+                rccService_.requestAdvancedHeadphoneSettings(endpointId);
+            QString task;
+            if (result.taskId != 0u) {
+                task = QStringLiteral("Task %1 · %2. ")
+                    .arg(static_cast<qulonglong>(result.taskId))
+                    .arg(result.taskState);
+            }
+            rccResult->setText(task + result.message);
+        });
+    rccLayout->addWidget(rccSummary);
+    rccLayout->addWidget(rccProviders);
+    rccLayout->addWidget(rccDevices);
+    rccLayout->addLayout(rccControls);
+    rccLayout->addWidget(rccResult);
+    layout->addWidget(rccPanel);
+    refreshRccView();
+
     auto *actions = new QHBoxLayout;
     const QList<QPair<QString, QString>> panels = {
         {QStringLiteral("GPU / NPU MONITOR"), QStringLiteral("hardware-monitor")},

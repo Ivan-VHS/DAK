@@ -189,3 +189,32 @@ The existing C11 Capability Broker is a host-tested authorization primitive, but
 9. Candidate activation is generation-based and reversible; a failed health check restores the last good generation.
 10. UI and real-time audio paths remain responsive while work runs asynchronously.
 11. A passing reference-policy test is not reported as proof of a live module loader, running generator, physical headphone support or booted-kernel enforcement.
+
+## Native RCC implementation increment
+
+The native runtime target lives in `native/runtime_capability/` and is linked into the root build and native Mora build. Its C11 core owns bounded task, device and module-generation tables with idempotent request IDs, compare-and-transition task state, inventory revision/generation checks, and fixed-capacity event-journal integration. State mutation fails closed when the audit journal is full. The journal is currently in-memory, not a durable crash-safe disk audit store.
+
+The userland module ABI passes only a feature/generation context and bounded byte buffers. A Linux worker loads the C module in a separate process. The sandbox compiler uses bubblewrap, a cleared environment, read-only system/toolchain/SDK paths, a private network namespace and CPU/memory/time/output limits. It rejects unsafe workspace paths, symlinks and non-ELF output, and returns a source/artifact digest receipt. This backend is Linux-only and fails closed if bubblewrap/user namespaces are unavailable.
+
+The deterministic generator accepts a strict capability manifest and emits a descriptor-only C11 module listing exactly the operations already provided by hardware inventory. It rejects unknown fields, wildcards, duplicate operations and privileged kernel/driver/firmware/ABI namespaces. Unknown runtime requests return blocked; no hardware side effects are generated. The build command returns `activation=not-requested`.
+
+The user-space module supervisor binds a trusted receipt to module ID, feature ID, generation and artifact digest, performs a worker health check, atomically updates the current-session manifest, retains the previous generation while leases remain, and supports rollback. The production receipt verifier must connect to real cryptographic provenance, tests and Capability Broker/Ledger grants. Modules are not automatically reloaded after reboot.
+
+Mora's System page now shows the generation-pinned inventory and an Advanced Headphone Settings action. Existing host providers contribute audio, gamepads, GPU telemetry, manageable driver devices, network interfaces, volumes, displays and CPU; Linux additionally gets read-only sysfs metadata for PCI, USB, input, DRM, sound, Bluetooth, block, power and hwmon. This is host inventory, not proof of native Duck kernel Device Fabric binding or control support.
+
+The headphone action creates a native RCC task. Current audio inventory reports inspect/PCM but not `audio.endpoint.configure`; the request is blocked, and no equalizer, spatial, sidetone or ANC control is invented. Even when a future provider advertises a control, the current Mora adapter blocks activation until a live broker grant and trusted verifier are connected.
+
+| Component | Status |
+|---|---|
+| C11 task manager, generation transitions and in-memory journal | Implemented in host/user-space source; CTest added |
+| Device inventory revision and advertised-operation check | Implemented; host providers + Linux sysfs metadata only |
+| Manifest-driven descriptor generator | Implemented; descriptor-only, not a general AI function generator |
+| Linux isolated compiler and worker | Implemented as Linux backend source; requires bubblewrap; Windows backend absent |
+| Module generation supervisor | Implemented as user-space source with receipt callback, health check, lease retention and rollback |
+| Mora RCC page | Integrated in source; host inventory and task creation, not live kernel service |
+| Live Capability Broker enforcement | Not yet wired to the kernel syscall/IPC path |
+| Native Duck Device Fabric across all buses/OSes | Not implemented |
+| Physical headphone effects (EQ/spatial/ANC) | Not implemented; needs real driver/service API |
+| Persistent crash-safe RCC journal | Not implemented; current journal is bounded memory |
+
+The root `native/runtime_capability` CMake target builds the C11 core, native tests and Linux worker. The Mora CMake project includes the same RCC core. The native heritage workflow builds/tests RCC targets. CI must still complete successfully before build integration can be claimed as verified.

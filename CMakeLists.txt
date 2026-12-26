@@ -500,6 +500,9 @@ endif()
 
 include(CTest)
 
+# Native user-space Runtime Capability Completion core and regression tests.
+add_subdirectory(native/runtime_capability)
+
 # Evidence-backed language/layer contracts and policy preflight tests.
 add_subdirectory(native/language_contract)
 
