@@ -5,6 +5,10 @@
 
 <p align="center"><img src="assets/screenshots/dak-desktop.png" alt="Duck desktop screenshot" width="100%"></p>
 
+## Project Atlas
+
+[Open the interactive project map](PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
+
 ## Overview
 
 Duck brings together boot and kernel development, native system interfaces, user-space services, and the Mora desktop experience. Browser and mobile surfaces support the wider platform work.
