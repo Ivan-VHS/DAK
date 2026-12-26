@@ -300,12 +300,14 @@ dak_desktop_status dak_compositor_compose(dak_compositor *compositor,
         surface_count > DAK_DESKTOP_MAX_SURFACES) {
         return DAK_DESKTOP_INVALID_ARGUMENT;
     }
+    if (compositor->frames_composed == UINT64_MAX) return DAK_DESKTOP_OVERFLOW;
     if (!dak_desktop_rect_intersect(&damage, &viewport, &dirty)) return DAK_DESKTOP_OK;
     for (size_t i = 0u; i < surface_count; ++i) {
         const dak_desktop_surface *surface = &surfaces[i];
         if (surface->surface_id == 0u || surface->generation == 0u ||
             !dak_desktop_rect_valid(&surface->bounds) || surface->pixels == NULL ||
-            surface->stride_pixels < (uint32_t)surface->bounds.width) {
+            surface->stride_pixels < (uint32_t)surface->bounds.width ||
+            (size_t)surface->stride_pixels > SIZE_MAX / (size_t)surface->bounds.height) {
             return DAK_DESKTOP_INVALID_ARGUMENT;
         }
         for (size_t j = 0u; j < i; ++j) {
@@ -334,7 +336,6 @@ dak_desktop_status dak_compositor_compose(dak_compositor *compositor,
         }
     }
     compositor->damage = dirty;
-    if (compositor->frames_composed == UINT64_MAX) return DAK_DESKTOP_OVERFLOW;
     ++compositor->frames_composed;
     return DAK_DESKTOP_OK;
 }
@@ -574,9 +575,9 @@ dak_desktop_status dak_display_set_mode(dak_display_manager *manager,
     }
     if (mode_index >= manager->mode_count) return DAK_DESKTOP_NOT_FOUND;
     if (mode_index == manager->active_mode) return DAK_DESKTOP_OK;
+    if (manager->generation == UINT32_MAX) return DAK_DESKTOP_OVERFLOW;
     status = manager->apply_mode(manager->user_data, &manager->modes[mode_index]);
     if (status != DAK_DESKTOP_OK) return status;
-    if (manager->generation == UINT32_MAX) return DAK_DESKTOP_OVERFLOW;
     manager->active_mode = mode_index;
     ++manager->generation;
     return DAK_DESKTOP_OK;
@@ -614,6 +615,18 @@ dak_desktop_status dak_theme_validate(const dak_desktop_theme *theme)
     if (theme->background == theme->text ||
         theme->surface == theme->text ||
         theme->accent == theme->background) return DAK_DESKTOP_INVALID_ARGUMENT;
+    return DAK_DESKTOP_OK;
+}
+
+dak_desktop_status dak_theme_init(dak_desktop_theme *active,
+                                    const dak_desktop_theme *initial)
+{
+    dak_desktop_status status;
+    if (active == NULL || initial == NULL) return DAK_DESKTOP_INVALID_ARGUMENT;
+    status = dak_theme_validate(initial);
+    if (status != DAK_DESKTOP_OK) return status;
+    *active = *initial;
+    active->generation = 1u;
     return DAK_DESKTOP_OK;
 }
 
@@ -911,7 +924,9 @@ dak_desktop_status dak_accessibility_set_state(dak_accessibility_tree *tree,
                                                 bool enabled,
                                                 bool selected)
 {
-    dak_accessible_node *node = accessibility_node_mutable(tree, node_id);
+    dak_accessible_node *node;
+    if (tree == NULL || !tree->initialized || node_id == 0u) return DAK_DESKTOP_INVALID_ARGUMENT;
+    node = accessibility_node_mutable(tree, node_id);
     if (node == NULL) return DAK_DESKTOP_NOT_FOUND;
     node->enabled = enabled;
     node->selected = selected;
