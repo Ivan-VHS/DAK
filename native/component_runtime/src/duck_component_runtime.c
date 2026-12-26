@@ -7,7 +7,11 @@
 
 static void lock_runtime(duck_component_runtime *runtime)
 {
+#if defined(_MSC_VER)
+    while (_InterlockedExchange((volatile long *)&runtime->lock_word, 1L) != 0L) {
+#else
     while (__atomic_exchange_n(&runtime->lock_word, 1u, __ATOMIC_ACQUIRE) != 0u) {
+#endif
 #if defined(_MSC_VER)
         _mm_pause();
 #else
@@ -18,7 +22,11 @@ static void lock_runtime(duck_component_runtime *runtime)
 
 static void unlock_runtime(duck_component_runtime *runtime)
 {
+#if defined(_MSC_VER)
+    (void)_InterlockedExchange((volatile long *)&runtime->lock_word, 0L);
+#else
     __atomic_store_n(&runtime->lock_word, 0u, __ATOMIC_RELEASE);
+#endif
 }
 
 static int text_field_valid(const char *text, size_t capacity)
