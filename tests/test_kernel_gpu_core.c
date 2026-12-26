@@ -183,6 +183,7 @@ static void test_submit_bounds_and_backend_failure(void)
     assert(dak_gpu_submit(&device, &command, 1u, &sequence) == DAK_GPU_OK);
     assert(sequence == 1u);
     assert(device.buffers[handle.slot].last_use_sequence == sequence);
+    state.completion_state = 1;
     assert(dak_gpu_device_shutdown(&device) == DAK_GPU_OK);
 }
 
