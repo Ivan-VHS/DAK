@@ -1,0 +1,66 @@
+{
+  "schema": "polyglot-nexus.project.v1",
+  "version": 1,
+  "project": {
+    "id": "dak",
+    "repository": "Ivan-VHS/DAK"
+  },
+  "role": "host-side orchestration, OS services, native system contracts and ecosystem integration",
+  "execution_boundary": "host-user-space; never kernel execution",
+  "supervisor": "tools/polyglot_nexus.py",
+  "languages": [
+    {
+      "id": "c11",
+      "maturity": "confirmed",
+      "adapter": "nexus.c11.v1",
+      "evidence": "root CMake C11 targets"
+    },
+    {
+      "id": "python3",
+      "maturity": "confirmed",
+      "adapter": "nexus.python3.v1",
+      "evidence": "Python 3.10+ host tooling in pyproject.toml"
+    },
+    {
+      "id": "reaper",
+      "maturity": "partial",
+      "adapter": "nexus.reaper.v1",
+      "evidence": "hosted Reaper policy/runtime integration; target parity remains separate"
+    },
+    {
+      "id": "cpp20",
+      "maturity": "specified",
+      "adapter": "nexus.cpp20.v1",
+      "evidence": "user-space desktop and application language allocation"
+    },
+    {
+      "id": "rust2021",
+      "maturity": "specified",
+      "adapter": "nexus.rust2021.v1",
+      "evidence": "language-stack allocation; freestanding target profile not implied"
+    },
+    {
+      "id": "assembly",
+      "maturity": "specified",
+      "adapter": "external-toolchain-required",
+      "evidence": "boot and CPU transition language allocation"
+    }
+  ],
+  "ecosystem_members": [
+    "Ivan-VHS/Pytyliki",
+    "Ivan-VHS/Reaper",
+    "Ivan-VHS/OPlague",
+    "Ivan-VHS/VentuSample",
+    "Ivan-VHS/Kaskad",
+    "Ivan-VHS/SAM",
+    "Ivan-VHS/Kungen",
+    "Ivan-VHS/Potreby",
+    "Ivan-VHS/DIND"
+  ],
+  "policy": {
+    "kernel_execution": false,
+    "implicit_ffi": false,
+    "network_access": "host-policy",
+    "max_parallel_cells": 4
+  }
+}
