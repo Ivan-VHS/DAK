@@ -358,7 +358,7 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     addSignal(1, 0, QStringLiteral("CONTINUUM STATE"),
         QStringLiteral("Checking shared state store…"),
         QStringLiteral("A host-side store does not imply that a kernel desktop provider is attached."),
-        &continuumState_, nullptr);
+        &continuumState_, &continuumValue_);
 
     auto *storagePanel = makePanel(QStringLiteral("ROOT STORAGE"), gridHost);
     auto *storageLayout = qobject_cast<QVBoxLayout *>(storagePanel->layout());
