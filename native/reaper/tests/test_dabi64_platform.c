@@ -213,7 +213,7 @@ static void test_native_providers_and_dabi64_dispatch(void) {
     assert(encoded[1] == (int64_t)DAK_PLATFORM_DOMAIN_MEMORY);
     assert(encoded[4] == 6);
     assert(encoded[5] > 0 && encoded[5] == encoded[6] + encoded[7]);
-    assert(encoded[10] == DAK_FRAME_PAGE_SIZE);
+    assert(encoded[10] == (int64_t)DAK_FRAME_PAGE_SIZE);
     dak_dabi64_value_release(&host, &result);
 
     assert(invoke_platform(&host, DAK_PLATFORM_DOMAIN_NETWORK, 13u, 1u, &result) ==
