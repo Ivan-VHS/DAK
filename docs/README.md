@@ -62,6 +62,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
 - [DAK Component Fabric v1](DAK_COMPONENT_FABRIC_V1.md) — unified catalogue for frameworks, subsystems, services, applications and external integrations, with dependency validation and composition planning.
 - [Duck Native Desktop Core v1](DUCK_NATIVE_DESKTOP_CORE_V1.md) — executable C11 rendering, compositor, window, display, theme, animation, notification, accessibility, settings and app-event services with explicit host/device limits.
+- [Duck Bounded VFS v1](DUCK_BOUNDED_VFS_V1.md) — executable memory-backed filesystem core, file handles, permissions, rename/unlink and traversal checks; persistent block storage remains gated.
 - [Architecture Decision Records](adr/README.md) — accepted architectural decisions.
 - [Mathematical invariant index](../math/README.md) — traceability for selected algorithms and kernel invariants.
 - [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and staged migration plan.
