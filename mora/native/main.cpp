@@ -1033,6 +1033,9 @@ public:
             return fail("The native note window does not use the shared English locale catalog.");
         }
         noteProbe.setLocale(nativeLocaleCatalogs_, "ar");
+        if (noteProbe.layoutDirection() != Qt::RightToLeft) {
+            return fail("The native app window did not switch to RTL layout.");
+        }
         if (noteEditor->placeholderText() != "دوّن فكرة أو خاطرًا أو ملاحظة قصيرة…") {
             return fail("The native note window did not update its placeholder after a locale change.");
         }
