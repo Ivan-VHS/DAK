@@ -1,0 +1,75 @@
+{
+  "schema": "vhs.polyglot-project.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "languages": [
+    {
+      "id": "c11",
+      "role": "DABI64 layouts, low-level native contracts and kernel-facing interfaces",
+      "maturity": "implemented",
+      "extensions": [
+        ".c",
+        ".h"
+      ],
+      "execution": "native-c-toolchain"
+    },
+    {
+      "id": "reaper",
+      "role": "Canonical system policy, service and application contract language",
+      "maturity": "adapter",
+      "extensions": [
+        ".rpr"
+      ],
+      "execution": "reaper-vhs-ir-pipeline"
+    },
+    {
+      "id": "cpp",
+      "role": "MORA host desktop and native user-space application surfaces",
+      "maturity": "partial",
+      "extensions": [
+        ".cpp",
+        ".hpp"
+      ],
+      "execution": "host-desktop-toolchain"
+    },
+    {
+      "id": "python",
+      "role": "Host-side services, workbench and bounded system tooling",
+      "maturity": "partial",
+      "extensions": [
+        ".py"
+      ],
+      "execution": "host-process"
+    }
+  ],
+  "interop": [
+    {
+      "id": "vhs-polyglot-abi-v1",
+      "status": "implemented",
+      "purpose": "Compatibility C ABI for existing host integrations",
+      "authority": "DAK user-space host"
+    },
+    {
+      "id": "vhs-polyglot-admission-v2",
+      "status": "implemented",
+      "purpose": "Metadata, version, capability/effect and budget admission; not a loader or sandbox",
+      "authority": "DAK host policy"
+    },
+    {
+      "id": "dabi64",
+      "status": "contracted",
+      "purpose": "Separate process/syscall ABI; not interchangeable with the polyglot plugin ABI",
+      "authority": "DAK kernel"
+    }
+  ],
+  "runtime": {
+    "execution": "on-demand",
+    "max_parallel_tasks": 8,
+    "auto_install_toolchains": false,
+    "always_on_processes": false,
+    "shell": false,
+    "unknown_toolchain": "blocked",
+    "source_container": "vhs.loom.v1"
+  },
+  "tasks": []
+}
