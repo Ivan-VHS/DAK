@@ -1,9 +1,9 @@
 # Duck Layer Language Matrix v1
 
-**Contract:** \`duck.layer-language-matrix/v1\`  
+**Contract:** `duck.layer-language-matrix/v1`  
 **Status:** language allocation and evidence-gate implementation  
 **Owner:** DAK repository  
-**Native anchor:** \`foundation/layer_matrix.c\` / \`foundation/layer_matrix.h\`
+**Native anchor:** `foundation/layer_matrix.c` / `foundation/layer_matrix.h`
 
 ## Purpose
 
@@ -48,21 +48,21 @@ working OS subsystem.
 | Game runtime | C++ | Rust |
 | AI infrastructure | C++, Rust | Python |
 
-The catalogue in \`foundation/layer_matrix.c\` is the compiled, fixed-width
+The catalogue in `foundation/layer_matrix.c` is the compiled, fixed-width
 representation of this table. The API returns immutable records and performs
 no allocation, host I/O, device access or code loading.
 
 ## Repository ownership and execution boundaries
 
 This target matrix supplements the existing DAK language profile; it does not
-override \`.vhs/language-profile.v1.json\`, the VHS Language Fabric or DAK's
+override `.vhs/language-profile.v1.json`, the VHS Language Fabric or DAK's
 repository ownership rules.
 
 - **Reaper** is the canonical language for system policy, service contracts,
   source-level decisions and orchestration. Its current hosted/reference and
   partial native compiler capabilities do not prove a freestanding kernel
-  backend. \`contracts/targets/dak-kernel.v1.json\` continues to mark the
-  freestanding Reaper kernel target as \`planned\` until its compiler, object,
+  backend. `contracts/targets/dak-kernel.v1.json` continues to mark the
+  freestanding Reaper kernel target as `planned` until its compiler, object,
   linker, ABI and emulator gates pass.
 - **Pytyliki** owns bounded native mechanisms and hardware-facing operations
   under DAK's policy and capability enforcement. DAK owns the OS-specific
@@ -83,33 +83,33 @@ and a GPU capability record is not command submission or display acceleration.
 
 ## Evidence and maturity gates
 
-\`dak_layer_matrix_assess()\` accepts a bit mask produced by the build/test
+`dak_layer_matrix_assess()` accepts a bit mask produced by the build/test
 pipeline. It is deliberately a classifier, not a privilege or capability
 broker. The caller must authenticate the evidence provenance before using the
 result in CI, packaging or release decisions.
 
 | Maturity | Required evidence |
 |---|---|
-| \`specified\` | Layer exists in the fixed matrix; no source evidence is claimed. |
-| \`source-present\` | \`SOURCE\` |
-| \`contract-tested\` | \`SOURCE\`, \`CONTRACT\`, \`BUILD\`, \`TEST\` |
-| \`integrated\` | Above plus \`ABI\` and \`SAFETY\` |
-| \`target-tested\` | Above plus target-specific \`TARGET\` evidence (emulator or native target, as applicable) |
-| \`hardware-qualified\` | \`target-tested\` plus physical-hardware evidence for layers marked hardware-dependent |
+| `specified` | Layer exists in the fixed matrix; no source evidence is claimed. |
+| `source-present` | `SOURCE` |
+| `contract-tested` | `SOURCE`, `CONTRACT`, `BUILD`, `TEST` |
+| `integrated` | Above plus `ABI` and `SAFETY` |
+| `target-tested` | Above plus target-specific `TARGET` evidence (emulator or native target, as applicable) |
+| `hardware-qualified` | `target-tested` plus physical-hardware evidence for layers marked hardware-dependent |
 
 Evidence flags are intentionally distinct:
 
-- \`SOURCE\`: the source revision and its ownership are known.
-- \`CONTRACT\`: the versioned contract and compatibility rules are checked.
-- \`BUILD\`: the relevant target artifact was built with its pinned toolchain.
-- \`TEST\`: focused positive, negative, boundary and regression tests passed.
-- \`ABI\`: the actual calling convention, object layout and cross-language boundary were checked.
-- \`TARGET\`: the feature ran on the stated emulator or intended target profile.
-- \`HARDWARE\`: the exact physical hardware profile was exercised; emulation does not set this bit.
-- \`SAFETY\`: resource bounds, privilege checks, failure handling and recovery were tested.
+- `SOURCE`: the source revision and its ownership are known.
+- `CONTRACT`: the versioned contract and compatibility rules are checked.
+- `BUILD`: the relevant target artifact was built with its pinned toolchain.
+- `TEST`: focused positive, negative, boundary and regression tests passed.
+- `ABI`: the actual calling convention, object layout and cross-language boundary were checked.
+- `TARGET`: the feature ran on the stated emulator or intended target profile.
+- `HARDWARE`: the exact physical hardware profile was exercised; emulation does not set this bit.
+- `SAFETY`: resource bounds, privilege checks, failure handling and recovery were tested.
 
 The classifier rejects unknown evidence bits and unknown layer IDs. It never
-promotes a hardware-dependent layer to \`hardware-qualified\` without both all
+promotes a hardware-dependent layer to `hardware-qualified` without both all
 target gates and the physical-hardware bit. Hardware evidence alone cannot
 skip source, contract, build, test, ABI or safety gates.
 
@@ -117,11 +117,11 @@ skip source, contract, build, test, ABI or safety gates.
 
 The layer matrix is part of the root CMake/CTest graph:
 
-\`\`\`sh
+```sh
 cmake -S . -B build/layer-matrix -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
 cmake --build build/layer-matrix --target dak_layer_matrix_tests --parallel
 ctest --test-dir build/layer-matrix -R dak-layer-matrix-contracts --output-on-failure
-\`\`\`
+```
 
 The focused test checks all 19 stable IDs, their language assignments,
 unknown-input rejection, evidence promotion order and hardware qualification
