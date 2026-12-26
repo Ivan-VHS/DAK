@@ -25,6 +25,6 @@ cmake --build build --target dak_occult_runtime_tests --parallel
 ctest --test-dir build -R dak-occult-runtime --output-on-failure
 ```
 
-The C API resolves exact lower-case UTF-8 terms. The Reaper reference runtime performs case normalization before calling its local symbol registry.
+The native library is linked by both `dak_reaper_system_abi` and `dak_system_runtime`, making the semantic dispatcher available to the OS-owned Reaper/system runtime integration boundary. The C API resolves exact lower-case UTF-8 terms. The Reaper reference runtime performs case normalization before calling its local symbol registry.
 
 No kernel or DABI64 syscall is introduced. The C11 service is a deterministic user-space policy core that returns a typed semantic dispatch result and never performs a host action.
