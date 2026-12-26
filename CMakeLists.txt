@@ -221,8 +221,8 @@ add_library(dak_kernel_dabi64_frame STATIC
     kernel/process/dabi64_frame.h
 )
 target_include_directories(dak_kernel_dabi64_frame PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
-    \${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
 )
 set_target_properties(dak_kernel_dabi64_frame PROPERTIES
     C_STANDARD 11
