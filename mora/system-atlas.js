@@ -343,7 +343,11 @@ export async function initializeSystemAtlasPanel(appWindow) {
       layer: layerSelect.value,
       status: statusSelect.value
     });
-    if (!model.components.some((item) => item.id === selectedId)) selectedId = model.components[0]?.id ?? "";
+    if (!filtered.some((item) => item.id === selectedId)) {
+      const nextSelectedId = filtered[0]?.id ?? "";
+      if (nextSelectedId !== selectedId) activePlan = [];
+      selectedId = nextSelectedId;
+    }
     renderGraph();
     renderInspector();
     renderPlan();
