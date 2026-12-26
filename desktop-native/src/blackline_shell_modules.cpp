@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
+#include "system_atlas_widget.hpp"
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
@@ -19,6 +20,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
+#include <QTabWidget>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -190,7 +192,13 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
         grid->addWidget(card, index / 2, index % 2);
         ++index;
     }
-    layout->addWidget(gridHost, 1);
+    auto *controlTabs = new QTabWidget(page);
+    controlTabs->setDocumentMode(true);
+    controlTabs->addTab(gridHost, QStringLiteral("QUICK CONTROL"));
+
+    systemAtlas_ = new SystemAtlasWidget(catalog_.rootPath(), controlTabs);
+    controlTabs->addTab(systemAtlas_, QStringLiteral("SYSTEM ATLAS"));
+    layout->addWidget(controlTabs, 1);
     return page;
 }
 
