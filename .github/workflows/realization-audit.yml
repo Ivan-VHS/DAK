@@ -26,6 +26,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Test production auto-audit
+        run: python3 -m unittest discover -s tests -p 'test_production_audit.py' -v
+      - name: Generate production audit report
+        run: |
+          python3 tools/production_audit.py --profile development --format markdown --output "$RUNNER_TEMP/production-audit.md"
+          python3 tools/production_audit.py --profile development --format json --output "$RUNNER_TEMP/production-audit.json"
+          cat "$RUNNER_TEMP/production-audit.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Compile realization gate (strict C11)
         run: cc -std=c11 -Wall -Wextra -Wpedantic -Werror tools/realization_gate.c -o "$RUNNER_TEMP/realization-gate"
       - name: Run realization-gate regression tests
@@ -34,6 +41,15 @@ jobs:
         run: $RUNNER_TEMP/realization-gate --audit .realization/features.v1.tsv
       - name: Export the active realization queue
         run: $RUNNER_TEMP/realization-gate --queue .realization/features.v1.tsv "$RUNNER_TEMP/realization-queue.tsv"
+      - name: Upload production audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-audit-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/production-audit.md
+            ${{ runner.temp }}/production-audit.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload realization queue
         uses: actions/upload-artifact@v4
         with:
@@ -41,6 +57,9 @@ jobs:
           path: ${{ runner.temp }}/realization-queue.tsv
           if-no-files-found: error
           retention-days: 30
+      - name: Enforce production evidence ledger
+        if: "${{ github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_gate) }}"
+        run: python3 tools/production_audit.py --profile release --evidence native/production_readiness/data/evidence.tsv --format markdown --strict
       - name: Check strict release readiness
         if: "${{ github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.release_gate) }}"
         run: $RUNNER_TEMP/realization-gate --release .realization/features.v1.tsv

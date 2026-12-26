@@ -5,19 +5,23 @@ BUILD_DIR ?= build/monolithic-native
 BUILD_TYPE ?= Release
 JOBS ?= 2
 
-.PHONY: help check test configure build-native test-native test-kernel test-python test-browser build-image clean
+.PHONY: help check test configure build-native audit-production test-native test-kernel test-python test-browser build-image clean
 
 help:
 	@printf '%s\n' \
 	  'DAK unified build and test entry points:' \
-	  '  make check         Build and test native contracts, kernel, Python and browser shell' \
+	  '  make check         Run the audit and test native, kernel, Python and browser layers' \
+	  '  make audit-production Run the read-only production readiness audit' \
 	  '  make build-native  Configure and build the root CMake native contracts' \
 	  '  make test-kernel   Build the freestanding kernel/initramfs and run native kernel tests' \
 	  '  make test-python   Run Python tests and repository contract validators' \
 	  '  make test-browser  Run the Mora browser-shell tests' \
 	  '  make build-image   Build the native kernel and initramfs without running every test'
 
-check: test-native test-kernel test-python test-browser
+check: audit-production test-native test-kernel test-python test-browser
+
+audit-production:
+	$(PYTHON) tools/production_audit.py --profile development --format text
 
 test: check
 
