@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
+#include "system_readiness.hpp"
 
 #include <QDateTime>
 #include <QDialog>
@@ -9,6 +10,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProcess>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QSettings>
 #include <QStorageInfo>
@@ -24,15 +26,94 @@ using namespace blackline_ui;
 void BlacklineShellWindow::refreshSystemFacts()
 {
     if (status_ == nullptr) return;
+
     const QStorageInfo storage = QStorageInfo::root();
     QString storageText = QStringLiteral("STORAGE · UNKNOWN");
+    dak::desktop::SignalState storageSignal = dak::desktop::SignalState::unknown;
+    std::optional<unsigned> usedPercent;
+    quint64 availableBytes = 0U;
+    quint64 totalBytes = 0U;
     if (storage.isValid() && storage.isReady() && storage.bytesTotal() > 0) {
-        const quint64 total = static_cast<quint64>(storage.bytesTotal());
-        const quint64 available = static_cast<quint64>(qMax<qint64>(0, storage.bytesAvailable()));
-        storageText = QStringLiteral("ROOT · %1 FREE / %2 TOTAL")
-            .arg(humanBytes(available), humanBytes(total));
+        totalBytes = static_cast<quint64>(storage.bytesTotal());
+        availableBytes = static_cast<quint64>(qMax<qint64>(0, storage.bytesAvailable()));
+        usedPercent = dak::desktop::storage_used_percent(totalBytes, availableBytes);
+        storageSignal = dak::desktop::storage_signal_state(totalBytes, availableBytes);
+        if (usedPercent.has_value()) {
+            storageText = QStringLiteral("ROOT · %1% USED / %2 FREE")
+                .arg(*usedPercent).arg(humanBytes(availableBytes));
+        }
     }
     status_->setToolTip(storageText);
+
+    const int totalApps = static_cast<int>(catalog_.applications().size());
+    const int nativeApps = catalog_.nativeCount();
+    const int processApps = catalog_.launchableCount();
+    const int catalogueOnlyApps = qMax(0, totalApps - nativeApps - processApps);
+    if (applicationInventory_ != nullptr) {
+        applicationInventory_->setText(QStringLiteral("%1 total · %2 native · %3 process · %4 catalogue-only")
+            .arg(totalApps).arg(nativeApps).arg(processApps).arg(catalogueOnlyApps));
+    }
+
+    if (storageValue_ != nullptr && storageProgress_ != nullptr) {
+        if (usedPercent.has_value()) {
+            storageValue_->setText(QStringLiteral("%1% used · %2 free · %3 total")
+                .arg(*usedPercent).arg(humanBytes(availableBytes)).arg(humanBytes(totalBytes)));
+            storageProgress_->setValue(static_cast<int>(*usedPercent));
+        } else {
+            storageValue_->setText(QStringLiteral("Storage capacity unavailable"));
+            storageProgress_->setValue(0);
+        }
+    }
+
+    const dak::desktop::SignalState sessionSignal = dak::desktop::SignalState::ready;
+    const dak::desktop::SignalState kernelSignal = dak::desktop::SignalState::limited;
+    const dak::desktop::SignalState applicationSignal = totalApps > 0
+        ? dak::desktop::SignalState::ready
+        : dak::desktop::SignalState::unavailable;
+    const dak::desktop::SignalState continuumSignal = continuumStore_ != nullptr
+        ? dak::desktop::SignalState::limited
+        : dak::desktop::SignalState::unavailable;
+    const dak::desktop::SignalState networkSignal = dak::desktop::SignalState::unknown;
+    const dak::desktop::SignalState computeSignal = dak::desktop::SignalState::unknown;
+    const dak::desktop::SignalState securitySignal = dak::desktop::SignalState::unavailable;
+
+    const auto setState = [](QLabel *label, dak::desktop::SignalState state) {
+        if (label == nullptr) return;
+        label->setText(QString::fromLatin1(dak::desktop::signal_state_name(state)));
+        const QString color = state == dak::desktop::SignalState::ready
+            ? QStringLiteral("#FFFFFF")
+            : state == dak::desktop::SignalState::limited
+                ? QStringLiteral("#FFE600")
+                : QStringLiteral("#A6A6A6");
+        label->setStyleSheet(QStringLiteral(
+            "font-size:10px;font-weight:800;letter-spacing:1px;color:%1;").arg(color));
+    };
+
+    setState(sessionState_, sessionSignal);
+    setState(kernelState_, kernelSignal);
+    setState(applicationState_, applicationSignal);
+    setState(continuumState_, continuumSignal);
+    setState(storageState_, storageSignal);
+    setState(networkState_, networkSignal);
+    setState(computeState_, computeSignal);
+    setState(securityState_, securitySignal);
+
+    const dak::desktop::SignalSummary summary = dak::desktop::summarize_signals({
+        sessionSignal, kernelSignal, applicationSignal, continuumSignal,
+        storageSignal, networkSignal, computeSignal, securitySignal
+    });
+    if (systemPulseSummary_ != nullptr) {
+        systemPulseSummary_->setText(QStringLiteral(
+            "%1 READY   /   %2 LIMITED   /   %3 UNAVAILABLE   /   %4 UNKNOWN")
+            .arg(static_cast<qulonglong>(summary.ready))
+            .arg(static_cast<qulonglong>(summary.limited))
+            .arg(static_cast<qulonglong>(summary.unavailable))
+            .arg(static_cast<qulonglong>(summary.unknown)));
+    }
+    if (systemPulseUpdated_ != nullptr) {
+        systemPulseUpdated_->setText(QStringLiteral("UPDATED · %1")
+            .arg(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"))));
+    }
 }
 
 QString BlacklineShellWindow::systemStatusText() const
