@@ -112,16 +112,16 @@ QString desktopStyle()
     )");
     const dak_desktop_palette *palette = dak_desktop_default_palette();
     if (palette == nullptr) return style;
-    style.replace("@DAK_PAGE@", palette->window_background);
-    style.replace("@DAK_TEXT@", palette->foreground);
-    style.replace("@DAK_SURFACE@", palette->panel_background);
-    style.replace("@DAK_RAISED@", palette->raised_background);
-    style.replace("@DAK_BORDER@", palette->border);
-    style.replace("@DAK_ACCENT@", palette->accent);
-    style.replace("@DAK_ACCENT_HOVER@", palette->accent_hover);
-    style.replace("@DAK_MUTED@", palette->muted_foreground);
-    style.replace("@DAK_SECONDARY@", palette->secondary_foreground);
-    style.replace("@DAK_SELECTION@", palette->selection);
+    style.replace(QStringLiteral("@DAK_PAGE@"), QString::fromLatin1(palette->window_background));
+    style.replace(QStringLiteral("@DAK_TEXT@"), QString::fromLatin1(palette->foreground));
+    style.replace(QStringLiteral("@DAK_SURFACE@"), QString::fromLatin1(palette->panel_background));
+    style.replace(QStringLiteral("@DAK_RAISED@"), QString::fromLatin1(palette->raised_background));
+    style.replace(QStringLiteral("@DAK_BORDER@"), QString::fromLatin1(palette->border));
+    style.replace(QStringLiteral("@DAK_ACCENT@"), QString::fromLatin1(palette->accent));
+    style.replace(QStringLiteral("@DAK_ACCENT_HOVER@"), QString::fromLatin1(palette->accent_hover));
+    style.replace(QStringLiteral("@DAK_MUTED@"), QString::fromLatin1(palette->muted_foreground));
+    style.replace(QStringLiteral("@DAK_SECONDARY@"), QString::fromLatin1(palette->secondary_foreground));
+    style.replace(QStringLiteral("@DAK_SELECTION@"), QString::fromLatin1(palette->selection));
     return style;
 }
 
