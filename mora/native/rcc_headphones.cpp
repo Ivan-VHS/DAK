@@ -50,9 +50,10 @@ QString moduleSuffix()
 #endif
 }
 
-QStringList compilerArguments(const QString &sourcePath, const QString &modulePath)
+QStringList compilerArguments(const QString &sourcePath, const QString &modulePath,
+                              const QString &includeDirectory)
 {
-    const QString includePath = QString::fromUtf8(DAK_RCC_INCLUDE_DIR);
+    const QString includePath = includeDirectory;
 #if defined(DAK_RCC_COMPILER_MSVC)
     return {
         QStringLiteral("/nologo"),
@@ -164,10 +165,10 @@ void appendExtensionSettings(QVBoxLayout *layout,
             description->setStyleSheet(QStringLiteral("color:#A6A6A6; font-size:11px;"));
             rowLayout->addWidget(description);
             auto *capability = new QLabel(QStringLiteral("Provider: ") +
-            QString::fromUtf8(spec.required_capability), row);
-        capability->setStyleSheet(QStringLiteral("color:#FFD600; font-size:10px;"));
-        rowLayout->addWidget(capability);
-        form->addRow(title, row);
+                QString::fromUtf8(spec.required_capability), row);
+            capability->setStyleSheet(QStringLiteral("color:#FFD600; font-size:10px;"));
+            rowLayout->addWidget(capability);
+            form->addRow(title, row);
         }
     }
 
@@ -277,8 +278,12 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
                 }
             }
 
-            const QString base = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
-                + QStringLiteral("/rcc/headphones");
+            const QString appData = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+            if (appData.isEmpty()) {
+                failBuild(status, button, QStringLiteral("не определён пользовательский каталог данных Duck"));
+                return;
+            }
+            const QString base = QDir(appData).filePath(QStringLiteral("rcc/headphones"));
             if (!QDir().mkpath(base)) {
                 failBuild(status, button, QStringLiteral("не удалось создать пользовательский каталог RCC"));
                 return;
@@ -322,7 +327,7 @@ void dak_mora_build_rcc_headphones_panel(QVBoxLayout *layout)
 
             auto *process = new QProcess(button);
             process->setProcessChannelMode(QProcess::MergedChannels);
-            const QStringList arguments = compilerArguments(sourcePath, modulePath);
+            const QStringList arguments = compilerArguments(sourcePath, modulePath, includeDir);
             QObject::connect(process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
                 button, [layout, status, button, process, modulePath](int exitCode, QProcess::ExitStatus exitStatus) {
                     const QString output = QString::fromLocal8Bit(process->readAll());
