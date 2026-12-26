@@ -28,6 +28,8 @@ test("translation coverage is reported separately from registered languages", ()
 test("legacy Mora locale values normalize to the catalog identifiers", () => {
   assert.equal(normalizeLocaleTag("ru-RU", registry.languages), "ru");
   assert.equal(normalizeLocaleTag("zh-CN", registry.languages), "zh-Hans");
+  assert.equal(normalizeLocaleTag("zh-cn", registry.languages), "zh-Hans");
+  assert.equal(normalizeLocaleTag("zh-Hans-CN", registry.languages), "zh-Hans");
   assert.equal(normalizeLocaleTag("uk-UA", registry.languages), "uk");
   assert.equal(normalizeLocaleTag("fr-CA", registry.languages), "fr");
 });
