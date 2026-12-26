@@ -42,7 +42,8 @@ DakAiStatus dak_ai_dense_forward(
 )
 {
     uint64_t weight_count, output_elements;
-    uint32_t row, column, inner;
+    uint32_t row, column;
+    uint64_t weight_index;
     DakAiStatus status;
     if (input == NULL || layer == NULL || output == NULL ||
         layer->weights == NULL || layer->bias == NULL ||
@@ -52,6 +53,7 @@ DakAiStatus dak_ai_dense_forward(
     if (input->columns != layer->input_columns ||
         layer->input_columns == 0u || layer->output_columns == 0u ||
         !multiply_u64(layer->input_columns, layer->output_columns, &weight_count) ||
+        weight_count > DAK_AI_MAX_TENSOR_ELEMENTS ||
         layer->weight_count != weight_count ||
         !multiply_u64(input->rows, layer->output_columns, &output_elements) ||
         output_elements > DAK_AI_MAX_TENSOR_ELEMENTS)
@@ -60,8 +62,8 @@ DakAiStatus dak_ai_dense_forward(
         return DAK_AI_INSUFFICIENT_CAPACITY;
     for (column = 0u; column < layer->output_columns; ++column)
         if (!finite_float(layer->bias[column])) return DAK_AI_NUMERIC_ERROR;
-    for (inner = 0u; inner < weight_count; ++inner)
-        if (!finite_float(layer->weights[inner])) return DAK_AI_NUMERIC_ERROR;
+    for (weight_index = 0u; weight_index < weight_count; ++weight_index)
+        if (!finite_float(layer->weights[weight_index])) return DAK_AI_NUMERIC_ERROR;
 
     output->rows = input->rows;
     output->columns = layer->output_columns;
@@ -114,7 +116,7 @@ DakAiStatus dak_ai_model_validate(const DakAiModelF32 *model, uint32_t input_col
             layer->input_columns != expected || layer->output_columns == 0u ||
             !activation_valid(layer->activation) ||
             !multiply_u64(layer->input_columns, layer->output_columns, &count) ||
-            count != layer->weight_count) return DAK_AI_INVALID_MODEL;
+            count > DAK_AI_MAX_TENSOR_ELEMENTS || count != layer->weight_count) return DAK_AI_INVALID_MODEL;
         expected = layer->output_columns;
     }
     return DAK_AI_OK;
@@ -133,7 +135,10 @@ DakAiStatus dak_ai_run(
     uint32_t index;
     DakAiStatus status;
     if (input == NULL || scratch_a == NULL || scratch_b == NULL || output == NULL ||
-        scratch_a == scratch_b || scratch_a == output || scratch_b == output)
+        scratch_a == scratch_b || scratch_a == output || scratch_b == output ||
+        input->data == scratch_a->data || input->data == scratch_b->data ||
+        scratch_a->data == scratch_b->data ||
+        scratch_a->data == output->data || scratch_b->data == output->data)
         return DAK_AI_INVALID_ARGUMENT;
     status = dak_ai_model_validate(model, input->columns);
     if (status != DAK_AI_OK) return status;
