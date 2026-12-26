@@ -7,7 +7,7 @@
 
 static void lock_runtime(duck_component_runtime *runtime)
 {
-    while (atomic_flag_test_and_set_explicit(&runtime->lock, memory_order_acquire)) {
+    while (__atomic_exchange_n(&runtime->lock_word, 1u, __ATOMIC_ACQUIRE) != 0u) {
 #if defined(_MSC_VER)
         _mm_pause();
 #else
@@ -18,7 +18,7 @@ static void lock_runtime(duck_component_runtime *runtime)
 
 static void unlock_runtime(duck_component_runtime *runtime)
 {
-    atomic_flag_clear_explicit(&runtime->lock, memory_order_release);
+    __atomic_store_n(&runtime->lock_word, 0u, __ATOMIC_RELEASE);
 }
 
 static int text_field_valid(const char *text, size_t capacity)
@@ -82,7 +82,6 @@ duck_component_status duck_component_runtime_init(
     if (runtime == NULL || verifier == NULL) return DUCK_COMPONENT_INVALID_ARGUMENT;
     bytes = (uint8_t *)runtime;
     for (index = 0u; index < sizeof(*runtime); ++index) bytes[index] = 0u;
-    atomic_flag_clear(&runtime->lock);
     runtime->verifier = verifier;
     runtime->verifier_context = verifier_context;
     runtime->next_generation = 1u;
