@@ -8,6 +8,13 @@ on:
       - "native/storage/**"
       - "native/vfs/**"
       - "native/initramfs/**"
+      - "boot/**"
+      - "kernel/boot/**"
+      - "kernel/arch/x86_64/**"
+      - "kernel/core/**"
+      - "foundation/**"
+      - "tests/qemu/**"
+      - "third_party/limine-protocol/**"
       - ".github/workflows/duck-installer-qa.yml"
   pull_request:
     paths:
@@ -22,6 +29,20 @@ permissions:
   contents: read
 
 jobs:
+  stage1-iso-bios-uefi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install boot and emulation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build xorriso dosfstools mtools ovmf qemu-system-x86 curl
+      - name: Build reproducible-input Stage 1 hybrid ISO
+        run: bash boot/build-iso.sh --work-dir build/boot --output build/DAK-Stage1-x86_64.iso
+      - name: Boot ISO in QEMU BIOS and UEFI
+        run: bash tests/qemu/run-stage1-smoke.sh build/DAK-Stage1-x86_64.iso build/qemu-stage1
+
   host-contract-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
