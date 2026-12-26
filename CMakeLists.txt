@@ -512,6 +512,9 @@ add_subdirectory(native/desktop)
 # Bounded VFS core backed by caller-owned memory until persistent drivers are qualified.
 add_subdirectory(native/storage)
 
+# Device discovery contracts with injected PCI configuration-space providers.
+add_subdirectory(native/drivers)
+
 # Versioned Duck layer/language ownership contract and host conformance tests.
 add_subdirectory(native/platform/language_stack)
 
