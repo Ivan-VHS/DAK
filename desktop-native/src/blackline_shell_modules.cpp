@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
+#include "control_center_dialog.hpp"
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
@@ -223,8 +224,33 @@ QWidget *BlacklineShellWindow::buildControlPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(makeEyebrow(QStringLiteral("10 // LOCAL CONTROL SURFACE"), page));
+    layout->addWidget(makeEyebrow(QStringLiteral("10 // MORA SYSTEM INTELLIGENCE"), page));
     layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / QUICK CONTROL"), page));
+
+    auto *systemMap = makePanel(QStringLiteral("SYSTEM MAP · ЕДИНАЯ КАРТА КОМПОНЕНТОВ"), page);
+    auto *systemMapLayout = qobject_cast<QVBoxLayout *>(systemMap->layout());
+    auto *systemMapDescription = new QLabel(
+        QStringLiteral("Обзор системных слоёв, приложений, host-интеграций и незавершённых компонентов. "
+                       "Каждый статус опирается на каталог; неизвестные runtime-возможности не объявляются готовыми."),
+        systemMap);
+    systemMapDescription->setWordWrap(true);
+    auto *openSystemMap = makeAction(QStringLiteral("OPEN MORA SYSTEM MAP"), systemMap, true);
+    connect(openSystemMap, &QPushButton::clicked, this, [this] {
+        auto *dialog = new ControlCenterDialog(catalog_.rootPath(), this);
+        if (!dialog->isValid()) {
+            const QString error = dialog->errorString();
+            dialog->deleteLater();
+            QMessageBox::warning(this, QStringLiteral("Mora System Intelligence"), error);
+            return;
+        }
+        dialog->show();
+        dialog->raise();
+        dialog->activateWindow();
+    });
+    systemMapLayout->addWidget(systemMapDescription);
+    systemMapLayout->addWidget(openSystemMap);
+    layout->addWidget(systemMap);
+
     auto *gridHost = new QWidget(page);
     auto *grid = new QGridLayout(gridHost);
     grid->setSpacing(14);
