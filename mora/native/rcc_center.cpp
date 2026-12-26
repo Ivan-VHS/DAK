@@ -169,9 +169,9 @@ QString chooseLayer(const QString &surfaceId, const QString &category)
 
 LanguageProfile findLayerProfile(const QJsonObject &matrix, const QString &layerId)
 {
-    const QList<QString> sections{
-        QStringLiteral("system_layers"),
-        QStringLiteral("graphics_gui")
+    const QList<QPair<QString, QString>> sections{
+        {QStringLiteral("Системные слои"), QStringLiteral("system_layers")},
+        {QStringLiteral("Графика и GUI"), QStringLiteral("graphics_gui")}
     };
     for (const QString &section : sections) {
         for (const QJsonValue &value : matrix.value(section).toArray()) {
