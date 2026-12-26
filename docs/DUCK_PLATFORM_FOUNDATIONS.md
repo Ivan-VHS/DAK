@@ -8,10 +8,16 @@ This is a registry and bounded-snapshot policy layer. It is not a second kernel,
 
 ## Source files
 
-- `kernel/reaper-heritage/duck_platform_registry.rpr` — 22-domain registry, unique capability mapping and bounded request admission.
-- `kernel/reaper-heritage/duck_platform_snapshots.rpr` — typed validators for provider snapshots, plus capability-gated snapshot checking, including service lifecycle and versioned configuration records.
-- `tests/reaper/duck_platform_foundations.rpr` — positive, negative, boundary and authorization assertions.
-- `examples/reaper-heritage/duck_platform_audit.rpr` — read-only fixture audit of the currently evidenced boot, memory and firewall-policy providers.
+- `kernel/reaper-heritage/duck_platform_registry.rpr` — 24-domain registry, unique capability mapping and bounded request admission.
+- `kernel/reaper-heritage/duck_platform_snapshots.rpr` — typed Reaper validators for provider snapshots.
+- `kernel/reaper-heritage/duck_platform_dabi64.rpr` — validator for the fixed-width native DABI64 snapshot response.
+- `include/dak/platform/platform.h` — versioned C11 provider, snapshot, authority and ticket contracts.
+- `kernel/platform/platform_native.c` — read-only boot, frame-allocator and firewall snapshot providers.
+- `kernel/platform/platform_authority.c` — capability reserve/commit/abort bridge backed by the kernel Capability Ledger.
+- `native/reaper/src/dabi64_platform.c` — DABI64 module that authorizes, copies and returns a native provider snapshot.
+- `native/reaper/tests/test_dabi64_platform.c` — C11 capability-ledger, provider and DABI64 dispatch tests.
+- `tests/reaper/duck_platform_foundations.rpr` — positive, negative, boundary and DABI64 response assertions.
+- `examples/reaper-heritage/duck_platform_audit.rpr` — read-only fixture audit of the currently evidenced providers.
 
 ## Current evidence and limits
 
@@ -25,7 +31,21 @@ Only three domains carry `native-provider-evidence` in this registry:
 
 The remaining 21 domains are `contract-only`. Their entries describe ownership and feature boundaries; they are not marked implemented or callable.
 
-## Trust boundary
+## Native C11 and DABI64 vertical slice
+
+The first native path is now implemented for three read-only provider domains:
+
+1. The syscall adapter constructs a per-call `DakPlatformAuthorityV1` from current-task identity and process-owned capability bindings. No identity or handle is accepted from the user argument array.
+2. `dak_dabi64_platform_module_v1()` accepts exactly three I64 arguments: numeric domain code, request ID and capability sequence.
+3. `dak_platform_authorize_read()` reserves `DAK_CAP_READ | DAK_CAP_OBSERVE` against `DAK_RESOURCE_PLATFORM_INFO`, including the domain object, range, byte quota, operation quota, expiry and sequence.
+4. The native provider copies a fixed-width, pointer-free snapshot. On provider failure the capability reservation is aborted; on success it is committed before the DABI64 value is returned.
+5. The module returns a 12-element `ARRAY_I64`: ABI version, domain, request ID, provider generation, metric count and seven metric slots. The Reaper contract in `duck_platform_dabi64.rpr` validates the exact response shape and domain-specific invariants.
+
+The current C11 providers read the boot-owned initramfs validation record, the existing physical frame allocator and the existing firewall policy table. The network snapshot is evidence of a validated policy table, not proof of a NIC driver or live packet path. Provider mutations must be serialized by the owning service; the provider contract accepts paired lock/unlock callbacks for that purpose.
+
+The native test target is `dak_reaper_dabi64_platform_tests` / CTest name `dak-reaper-dabi64-platform`. It exercises all three real providers, capability issuance and reservation, denied access, invalid snapshots, sequence advancement after abort, owned DABI64 result memory and release.
+
+## ## Trust boundary
 
 - Reaper validates copied, bounded records only. It never dereferences kernel pointers.
 - Admission requires the capability named by the domain registry, a positive 32-bit request ID and sequence, and an argument budget no greater than 65,536 bytes.
