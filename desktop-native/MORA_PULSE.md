@@ -22,6 +22,18 @@ A refresh occurs on demand and every 15 seconds while the panel is alive. The pa
 
 The explanation always identifies the measured signal. CPU topology is not represented as CPU utilization. Missing storage data is reported as unavailable rather than estimated.
 
+## MoonTreach bridge
+
+The native Blackline Control page includes a read-only in-process adapter from the latest Mora Pulse snapshot into MoonTreach's existing 13-component ownership/dependency model.
+
+- The measured root-volume state updates only the `storage` node.
+- All other components remain `unknown` until they provide their own runtime evidence.
+- At 90% and 95% root-volume usage, respectively, the bridge emits observed high/critical signals and a suggested storage-review item.
+- These are observed threshold signals, not predicted failure probabilities. Recommendations are not submitted to a remote backlog and no files are changed.
+- The bridge refreshes on the same 15-second cadence as Pulse.
+
+This is a native in-process projection, not the privileged `/api/moontreach/v1/overview` provider. The web System Intelligence Center remains disconnected until a separate versioned DAK Host endpoint is implemented.
+
 ## Boundary
 
 This panel observes the host operating system running the Qt desktop process. It does not claim that the DAK kernel compositor, kernel telemetry, or a kernel-owned desktop session is active. A future DAK telemetry provider must be versioned and connected separately before kernel metrics can be shown.
