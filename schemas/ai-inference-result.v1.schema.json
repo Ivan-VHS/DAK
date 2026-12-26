@@ -240,6 +240,12 @@
             "properties": {
               "outcome": {
                 "const": "passed"
+              },
+              "schema_valid": {
+                "const": true
+              },
+              "policy_valid": {
+                "const": true
               }
             }
           }
