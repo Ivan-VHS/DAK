@@ -42,7 +42,7 @@ DakAiStatus dak_ai_dense_forward(
 )
 {
     uint64_t weight_count, output_elements;
-    uint32_t row, column;
+    uint32_t row, column, inner;
     uint64_t weight_index;
     DakAiStatus status;
     if (input == NULL || layer == NULL || output == NULL ||
