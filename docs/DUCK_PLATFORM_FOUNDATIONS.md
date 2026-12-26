@@ -16,8 +16,14 @@ This is a registry and bounded-snapshot policy layer. It is not a second kernel,
 - `include/dak/platform/config_store.h` + `kernel/platform/config_store.c` — bounded in-memory settings registry with typed values, optimistic revisions and FNV-1a integrity checks.
 - `kernel/platform/platform_native.c` — read-only snapshots for boot, frame allocator, firewall policy, services and configuration.
 - `kernel/platform/platform_authority.c` — capability reserve/commit/abort bridge backed by the kernel Capability Ledger.
-- `native/reaper/src/dabi64_platform.c` — DABI64 module and registered System ABI adapter that authorize, copy and return native provider snapshots.
-- `native/reaper/tests/test_dabi64_platform.c` — C11 capability-ledger, provider, service lifecycle, configuration revision and DABI64 dispatch tests.
+- `native/reaper/src/dabi64_platform.c` — DABI64 module and System ABI adapter that authorize, copy and return native provider snapshots.
+- `kernel/process/elf64.c` + `kernel/process/elf64.h` — bounded freestanding x86-64 ET_EXEC/PT_LOAD inspection for the Ring 3 bootstrap image.
+- `kernel/process/user_process.c` + `kernel/process/user_process.h` — CPL3 INT 0x80 dispatch, kernel-owned process authority, validated user-memory copy-in/copy-out and the live 0x9001 route.
+- `kernel/arch/x86_64/dabi64_syscall.S` + `user_entry.S` — hardware trap entry and first Ring 3 entry.
+- `boot/user/dabi64_smoke.S` + `dabi64_smoke.ld` — freestanding user ELF that calls 0x9001 and verifies the returned memory snapshot.
+- `boot/build-iso.sh` — freestanding kernel link graph now includes process, address-space, platform, Reaper DABI64 and the embedded user smoke image.
+- `native/reaper/tests/test_dabi64_platform.c` — C11 capability-ledger, provider, service lifecycle, configuration revision and DABI64 host-adapter tests.
+- `tests/test_process_elf64.c` — hosted tests for ELF header, segment, W^X, bounds and entry validation.
 - `tests/reaper/duck_platform_foundations.rpr` — positive, negative, boundary and DABI64 response assertions.
 - `examples/reaper-heritage/duck_platform_audit.rpr` — read-only fixture audit of the currently evidenced providers.
 
@@ -50,11 +56,19 @@ The current C11 providers read the boot-owned initramfs validation record, the e
 
 The native test target is `dak_reaper_dabi64_platform_tests` / CTest name `dak-reaper-dabi64-platform`. It exercises all five native providers, capability issuance and reservation, denied access, invalid snapshots, dependency readiness, service restart accounting, configuration revision conflicts, sequence advancement after abort, owned DABI64 result memory and release.
 
-## Live Ring 3 integration status
+## Ring 3 integration and qualification
 
-This PR connects the native providers to the Reaper DABI64 module and the generic trusted `DakSystemHost` dispatch interface, and tests that adapter with kernel-owned fixture context. It does **not yet** claim a working booted-user syscall. The repository contains a low-level `kernel/process/user_process.c` INT 0x80 smoke dispatcher for `SYS_WRITE` and `SYS_EXIT`, but that file is not part of the current root CMake targets or the `native/kernel/Makefile` source list, and it does not route `0x9001` into `dak_system_invoke()`.
+The previous host-only boundary has been carried into the Stage 1 boot graph:
 
-The remaining kernel integration work is explicit: bring the CPL3 process/trap path into the active kernel build, add the `0x9001` case, copy the fixed request from validated user memory, allocate/copy the result to a validated user buffer, and construct the trusted authority from the current process's real Capability Ledger handles. Until those steps and a QEMU CPL3 round-trip test pass, the platform syscall is host-dispatch-tested, not boot-runtime-qualified.
+1. `boot/build-iso.sh` compiles the x86-64 process loader, address-space implementation, DABI64 frame validator, syscall entry assembly, native providers and Reaper System/DABI64 adapters into the freestanding kernel.
+2. The same script builds `boot/user/dabi64_smoke.S` as a bounded ET_EXEC ELF and embeds it into the kernel image. The first Stage 1 process is loaded into a private user address space and entered through the actual CPL3 `iretq` path.
+3. The Ring 3 process invokes `INT 0x80` with `RAX=0x9001`. The kernel validates the hardware return frame, copies the request through translated user pages, requires the memory domain, replaces the user sequence with a kernel-owned sequence, and calls `dak_system_invoke()`.
+4. The process's principal and the memory-domain capability handle are created by the kernel at process setup. The user buffer never carries a principal, capability handle or accepted sequence. The native DABI64 provider reserves/commits against the Capability Ledger.
+5. The kernel validates the fixed 12-element response and copies it only into a writable user range. The smoke ELF validates the ABI version, domain, request ID, generation, metric count, page size and physical-frame accounting before printing `DAK_DABI64_RING3_PLATFORM_READ_OK` and exiting successfully.
+
+The smoke route is deliberately single-process and single-domain: the first process receives memory-read authority only. It is not yet a general per-process capability-handle table or a multi-process supervisor. The new `dak-kernel-process-elf64` hosted test covers parser bounds and W^X; the full QEMU BIOS/UEFI Stage 1 run is still the required runtime qualification.
+
+No QEMU success is claimed until the repository's Stage 1 verification job actually boots the updated image and captures both `DAK_DABI64_RING3_PLATFORM_READ_OK` and `DAK_STAGE1_SMOKE_OK`.
 
 ## Trust boundary
 
