@@ -2,6 +2,7 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
+#include "mora_pulse.hpp"
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
@@ -75,7 +76,7 @@ private:
     QLineEdit *terminalInput_ = nullptr;
     QLabel *clock_ = nullptr;
     QLabel *pageTitle_ = nullptr;
-    QLabel *status_ = nullptr;
+    MoraPulseButton *pulseButton_ = nullptr;
     QLabel *workspaceStatus_ = nullptr;
     QLabel *fileSelection_ = nullptr;
 };
