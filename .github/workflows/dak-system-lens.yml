@@ -1,0 +1,56 @@
+name: DAK System Lens
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ARCHITECTURE.md"
+      - "CMakeLists.txt"
+      - "README.md"
+      - "docs/**"
+      - "federation/**"
+      - "project-atlas/**"
+      - "source-portfolio/**"
+      - "tools/dak_system_lens.py"
+      - "tools/federate_repositories.py"
+      - "tests/test_dak_system_lens.py"
+      - ".github/workflows/dak-system-lens.yml"
+  pull_request:
+    paths:
+      - "ARCHITECTURE.md"
+      - "CMakeLists.txt"
+      - "README.md"
+      - "docs/**"
+      - "federation/**"
+      - "project-atlas/**"
+      - "source-portfolio/**"
+      - "tools/dak_system_lens.py"
+      - "tools/federate_repositories.py"
+      - "tests/test_dak_system_lens.py"
+      - ".github/workflows/dak-system-lens.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    name: Repository integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Project Atlas
+        run: python tools/project_atlas.py validate
+
+      - name: Validate system graph
+        run: python tools/dak_system_lens.py --strict
+
+      - name: Run focused contract tests
+        run: python -m unittest tests.test_dak_system_lens tests.test_repository_federation -v
