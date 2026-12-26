@@ -62,6 +62,27 @@ Profile recommendation is deterministic:
 
 A recommendation is not an OS command and does not silently change the system power plan, CPU frequency, network route, IRQ configuration, scheduler class or another application's priority.
 
+### Bounded observation window
+
+The pure Reaper policy now exposes a bounded window validator and read-only
+summary in addition to the single-sample policy:
+
+- `sample_fresh(sample, now_ms, max_age_ms)` rejects malformed, future-dated
+  and over-age samples. Both time values are supplied by the caller; the
+  policy does not read a clock.
+- `window_valid(samples, now_ms, sample_interval_ms)` accepts only 1–300
+  ordered samples, strict increasing sequence/timestamps, the configured
+  1–60 second minimum cadence, and samples no older than the 300-second
+  in-memory retention bound.
+- `window_summary(...)` returns
+  `[status, mean_pressure, peak_pressure, latest_recommendation, sample_count]`.
+  An invalid window returns an explicit `indeterminate` result.
+
+The window summary is diagnostic context only; it does not modify the v1
+weighted-pressure formula, change the single-sample recommendation thresholds,
+collect telemetry, or apply an operating-system setting. A future platform
+adapter must still be visible, opt-in, read-only and separately verified.
+
 ## 4. Applying a profile
 
 Default mode is `observe_only`. The only automatic adjustment permitted in v1 is lowering the priority of AETHER-PULSE's own non-critical worker thread when the user has enabled that behavior. A responsive profile requires an explicit session choice. Every other effect is a recommendation presented to the user.
