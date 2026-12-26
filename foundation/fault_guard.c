@@ -40,6 +40,13 @@ static void clear_decision(dak_fault_decision_v1 *decision) {
     decision->reserved = 0u;
 }
 
+static void fail_closed_decision(dak_fault_decision_v1 *decision) {
+    decision->actions = DAK_FAULT_ACTION_DENY_OPERATION |
+        DAK_FAULT_ACTION_PRESERVE_EVIDENCE |
+        DAK_FAULT_ACTION_REQUIRE_OPERATOR;
+    decision->operator_required = 1u;
+}
+
 static int observation_valid(const dak_fault_observation_v1 *observation) {
     const int has_fault = (observation->flags & DAK_FAULT_OBSERVATION_HAS_FAULT) != 0u;
     if (observation->struct_size != sizeof(*observation) ||
@@ -65,6 +72,24 @@ static int observation_valid(const dak_fault_observation_v1 *observation) {
     if ((observation->flags & DAK_FAULT_OBSERVATION_ALTERNATE_BOOT_VALIDATED) != 0u &&
         observation->source != DAK_FAULT_SOURCE_BOOT &&
         observation->source != DAK_FAULT_SOURCE_FIRMWARE) return 0;
+    return 1;
+}
+
+static int guard_history_valid(const dak_fault_guard_v1 *guard) {
+    if ((guard->history_count == 0u && guard->history_next != 0u) ||
+        (guard->history_count < DAK_FAULT_GUARD_HISTORY_CAPACITY &&
+         guard->history_next != guard->history_count)) {
+        return 0;
+    }
+    for (uint32_t index = 0u; index < guard->history_count; ++index) {
+        const dak_fault_history_entry *entry = &guard->history[index];
+        if (entry->observed_at_ticks == 0u || entry->subject_id == 0u ||
+            entry->observed_at_ticks > guard->last_observed_ticks ||
+            entry->source > DAK_FAULT_SOURCE_RUNTIME ||
+            entry->domain > DAK_FAULT_DOMAIN_RUNTIME) {
+            return 0;
+        }
+    }
     return 1;
 }
 
@@ -360,7 +385,10 @@ dak_fault_guard_status dak_fault_guard_evaluate(
     int has_fault;
     if (decision == NULL) return DAK_FAULT_GUARD_INVALID_ARGUMENT;
     clear_decision(decision);
-    if (guard == NULL || observation == NULL) return DAK_FAULT_GUARD_INVALID_ARGUMENT;
+    if (guard == NULL || observation == NULL) {
+        fail_closed_decision(decision);
+        return DAK_FAULT_GUARD_INVALID_ARGUMENT;
+    }
     if (guard->struct_size != sizeof(*guard) || guard->version != DAK_FAULT_GUARD_VERSION ||
         guard->repeat_threshold < 2u || guard->repeat_threshold > DAK_FAULT_GUARD_HISTORY_CAPACITY ||
         guard->history_count > DAK_FAULT_GUARD_HISTORY_CAPACITY ||
@@ -370,13 +398,23 @@ dak_fault_guard_status dak_fault_guard_evaluate(
         guard->base_backoff_ticks == 0u ||
         guard->max_backoff_ticks < guard->base_backoff_ticks ||
         guard->max_backoff_ticks > DAK_FAULT_GUARD_MAX_BACKOFF_TICKS ||
-        guard->next_sequence == 0u || guard->reserved != 0u) {
+        guard->next_sequence == 0u || guard->reserved != 0u ||
+        !guard_history_valid(guard)) {
+        fail_closed_decision(decision);
         return DAK_FAULT_GUARD_INVALID_STATE;
     }
-    if (!observation_valid(observation)) return DAK_FAULT_GUARD_INVALID_ARGUMENT;
-    if (observation->observed_at_ticks < guard->last_observed_ticks)
+    if (!observation_valid(observation)) {
+        fail_closed_decision(decision);
+        return DAK_FAULT_GUARD_INVALID_ARGUMENT;
+    }
+    if (observation->observed_at_ticks < guard->last_observed_ticks) {
+        fail_closed_decision(decision);
         return DAK_FAULT_GUARD_TIME_REGRESSION;
-    if (guard->next_sequence == UINT64_MAX) return DAK_FAULT_GUARD_SEQUENCE_EXHAUSTED;
+    }
+    if (guard->next_sequence == UINT64_MAX) {
+        fail_closed_decision(decision);
+        return DAK_FAULT_GUARD_SEQUENCE_EXHAUSTED;
+    }
 
     has_fault = (observation->flags & DAK_FAULT_OBSERVATION_HAS_FAULT) != 0u;
     decision->sequence = guard->next_sequence++;
