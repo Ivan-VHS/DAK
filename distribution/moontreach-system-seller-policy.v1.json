@@ -25,7 +25,7 @@
     "ctest --test-dir build --output-on-failure",
     "DAK Verify (Contracts & QEMU Stage 1)"
   ],
-  "trusted_workflow_identity": "DAK Release / publish signed artifacts",
+  "trusted_workflow_identity": "Publish DAK delivery channel",
   "release_requirements": {
     "signature_verified": true,
     "provenance_verified": true,
