@@ -35,7 +35,8 @@ static int language_is_supported(vhs_polyglot_text_v2 language)
 {
     static const char *const supported[] = {
         "c11", "cpp17", "rust", "reaper", "pytyliki", "x86_64-asm",
-        "zig", "ada", "spark"
+        "python", "csharp", "typescript", "qml", "lua", "zig", "odin",
+        "dart", "glsl", "ada", "spark"
     };
     size_t i;
 
@@ -47,6 +48,19 @@ static int language_is_supported(vhs_polyglot_text_v2 language)
         }
     }
     return 0;
+}
+
+/* Public identifier membership: this is metadata admission, not execution. */
+int32_t vhs_polyglot_v2_language_supported(const char *language_id,
+                                           uint32_t language_id_bytes)
+{
+    vhs_polyglot_text_v2 language;
+    if (!bytes_are_token(language_id, language_id_bytes,
+                         VHS_POLYGLOT_V2_MAX_LANGUAGE_ID, 0)) return 0;
+    language.data = language_id;
+    language.bytes = language_id_bytes;
+    language.reserved = 0u;
+    return language_is_supported(language) ? 1 : 0;
 }
 
 static uint64_t capabilities_required_by_effects(uint64_t effects)

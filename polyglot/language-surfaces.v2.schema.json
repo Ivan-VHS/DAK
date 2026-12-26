@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/polyglot/language-surfaces.v2.schema.json",
+  "title": "Duck Language Surfaces v2",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "repository",
+    "purpose",
+    "semantics",
+    "languages",
+    "groups",
+    "experimental_identifiers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "vhs.duck-language-surfaces.v2"
+    },
+    "version": {
+      "const": "2.0.0"
+    },
+    "repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "semantics": {
+      "type": "object",
+      "required": [
+        "admission",
+        "privilege",
+        "source_ownership",
+        "architecture"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "default_privilege",
+          "qualification"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "default_privilege": {
+            "type": "string"
+          },
+          "qualification": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "surface_count",
+          "surfaces"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "os_platform",
+              "mora_graphics_desktop"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "surface_count": {
+            "type": "integer"
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "primary_languages",
+                "additional_languages",
+                "execution_boundary",
+                "qualification_gate"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "primary_languages": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "additional_languages": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "execution_boundary": {
+                  "type": "string"
+                },
+                "qualification_gate": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "experimental_identifiers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "ada",
+              "spark"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
