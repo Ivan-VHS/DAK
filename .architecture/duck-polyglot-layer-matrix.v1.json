@@ -383,5 +383,6 @@
     "No device-driver claim from an ABI descriptor, resource policy or device catalogue alone.",
     "No native desktop claim from a host process, browser preview or screenshot.",
     "Audio subsystem ownership remains with VentuSample rather than being silently transferred to unrelated Duck components."
-  ]
+  ],
+  "schema_definition": "schemas/duck-polyglot-layer-matrix.v1.schema.json"
 }
