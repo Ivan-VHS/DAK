@@ -595,6 +595,10 @@ private:
     QPointer<QPlainTextEdit> notesEditor_;
     QPointer<QTreeWidget> filesTree_;
     QPointer<QLabel> filePathLabel_;
+    bool filePathSelected_ = false;
+    QPointer<QLabel> dynamicStatus_;
+    QString dynamicStatusId_;
+    QString dynamicStatusFallback_;
 
     QString nativeText(const char* messageId, const QString& fallback) const
     {
@@ -656,6 +660,21 @@ private:
                 nativeText("app.files.modified", "Modified")
             });
         }
+        if (filePathLabel_ && !filePathSelected_) {
+            filePathLabel_->setText(nativeText("app.files.noFolder", "No folder selected"));
+        }
+        if (dynamicStatus_) {
+            const QByteArray id = dynamicStatusId_.toUtf8();
+            dynamicStatus_->setText(nativeText(id.constData(), dynamicStatusFallback_));
+        }
+    }
+
+    void setDynamicStatus(QLabel* target, const char* messageId, const QString& fallback)
+    {
+        dynamicStatus_ = target;
+        dynamicStatusId_ = QString::fromUtf8(messageId);
+        dynamicStatusFallback_ = fallback;
+        target->setText(nativeText(messageId, fallback));
     }
 
     void buildContent()
@@ -702,7 +721,8 @@ private:
         layout->addWidget(editor, 1);
 
         auto* footer = new QHBoxLayout;
-        auto* state = localizedLabel("app.poi.savedSettings", "Stored locally in Duck settings", "muted");
+        auto* state = label({}, "muted");
+        setDynamicStatus(state, "app.poi.savedSettings", "Stored locally in Duck settings");
         auto* save = localizedButton("app.poi.save", "Save note");
         footer->addWidget(state, 1);
         footer->addWidget(save);
@@ -710,22 +730,22 @@ private:
 
         auto* timer = new QTimer(editor);
         timer->setSingleShot(true);
-        QObject::connect(editor, &QPlainTextEdit::textChanged, editor, [timer, state]() {
-            state->setText("Есть несохранённые изменения");
+        QObject::connect(editor, &QPlainTextEdit::textChanged, editor, [this, timer, state]() {
+            setDynamicStatus(state, "app.poi.unsaved", "Unsaved changes");
             timer->start(450);
         });
-        QObject::connect(timer, &QTimer::timeout, editor, [editor, state]() {
+        QObject::connect(timer, &QTimer::timeout, editor, [this, editor, state]() {
             QSettings local("Ivan-VHS", "DAK Desktop");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
-            state->setText("Сохранено локально");
+            setDynamicStatus(state, "app.poi.saved", "Saved locally");
         });
-        QObject::connect(save, &QPushButton::clicked, editor, [timer, editor, state]() {
+        QObject::connect(save, &QPushButton::clicked, editor, [this, timer, editor, state]() {
             timer->stop();
             QSettings local("Ivan-VHS", "DAK Desktop");
             local.setValue("notes/poi", editor->toPlainText());
             local.sync();
-            state->setText("Сохранено локально");
+            setDynamicStatus(state, "app.poi.saved", "Saved locally");
         });
     }
 
@@ -773,6 +793,7 @@ private:
                 item->setText(2, info.isFile() ? QLocale().toString(info.size() / 1024.0, 'f', 1) + " " + nativeText("app.files.kib", "KiB") : "—");
                 item->setText(3, info.lastModified().toString("dd.MM.yyyy HH:mm"));
             }
+            filePathSelected_ = true;
             pathLabel->setText(path);
             if (entries.isEmpty()) pathLabel->setText(path + " · " + nativeText("app.files.empty", "empty"));
         });
@@ -803,35 +824,39 @@ private:
     void buildWorkbenchPanel(QVBoxLayout* layout)
     {
         QString description;
+        const QString descriptionKey = app_.id == "reaper-workbench" ? "app.workbench.reaper"
+            : app_.id == "pytyliki-workbench" ? "app.workbench.pytyliki"
+            : app_.id == "oplague-workbench" ? "app.workbench.oplague" : "app.workbench.ventusample";
         if (app_.id == "reaper-workbench") {
-            description = "Язык, компилятор и Reaper Studio. Инструмент запускается в пользовательском пространстве и не получает привилегии ядра, драйверов или администратора.";
+            description = nativeText("app.workbench.reaper", "Reaper language, compiler and Studio tools run in user space without kernel or driver privileges.");
         } else if (app_.id == "pytyliki-workbench") {
-            description = "Системная диагностика и профиль CPU. Аппаратная информация используется только для чтения; изменение частот, напряжения и прошивки не выполняется.";
+            description = nativeText("app.workbench.pytyliki", "System diagnostics and CPU profiles are read-only; clocks, voltage and firmware are not modified.");
         } else if (app_.id == "oplague-workbench") {
-            description = "Проверка устройств, пакетов и драйверов. Анализ read-only: эта интеграция не устанавливает, не включает и не обновляет драйверы.";
+            description = nativeText("app.workbench.oplague", "Device, package and driver inspection is read-only; drivers are never installed, enabled or updated here.");
         } else {
-            description = "Генерация семплов и offline DSP. Эта кнопка не включает real-time audio, аудиодрайверы или доступ к аппаратным устройствам.";
+            description = nativeText("app.workbench.ventusample", "Offline sample generation and DSP. This surface does not provide real-time audio or hardware access.");
         }
+        Q_UNUSED(descriptionKey);
 
         auto* summary = panel();
         auto* summaryLayout = new QVBoxLayout(summary);
         summaryLayout->setContentsMargins(18, 16, 18, 16);
         summaryLayout->setSpacing(9);
-        summaryLayout->addWidget(label("РАБОЧАЯ СТАНЦИЯ ЭКОСИСТЕМЫ", "eyebrow"));
+        summaryLayout->addWidget(localizedLabel("app.workbench.kicker", "ECOSYSTEM WORKBENCH", "eyebrow"));
         summaryLayout->addWidget(label(description));
-        summaryLayout->addWidget(label(
-            "Запускается отдельное приложение хостовой ОС из доверенного каталога DAK. "
-            "Это не запуск процесса внутри ядра DAK и не выдача системных разрешений.",
+        summaryLayout->addWidget(localizedLabel("app.workbench.boundary",
+            "Launches a separate host OS application from the trusted Duck directory. It is not a kernel process and grants no extra privileges.",
             "muted"));
         layout->addWidget(summary);
 
-        auto* status = label({}, "muted");
+        auto* status = localizedLabel("app.workbench.notReady",
+            "This workbench is not ready in the current installation. Check its project files and required runtime.", "muted");
         status->setWordWrap(true);
         layout->addWidget(status);
 
         auto* controls = new QHBoxLayout;
-        auto* launch = actionButton("Запустить приложение");
-        auto* refresh = actionButton("Проверить доступность");
+        auto* launch = localizedButton("app.workbench.launch", "Launch application");
+        auto* refresh = localizedButton("app.workbench.refresh", "Check availability");
         controls->addWidget(launch);
         controls->addWidget(refresh);
         controls->addStretch(1);
@@ -840,7 +865,10 @@ private:
         const QString id = app_.id;
         auto refreshStatus = [id, status, launch]() {
             const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
-            status->setText(plan.explanation);
+            status->setText(plan.ready
+                ? nativeText("app.workbench.ready", "Ready to launch as a separate host process.")
+                : nativeText("app.workbench.notReady", "This workbench is not ready in the current installation. Check its project files and required runtime."));
+            status->setToolTip(plan.explanation);
             launch->setEnabled(plan.ready);
             launch->setToolTip(plan.ready ? plan.program : plan.explanation);
         };
@@ -849,16 +877,15 @@ private:
         QObject::connect(launch, &QPushButton::clicked, this, [this, id, status, refreshStatus]() {
             const EcosystemLaunchPlan plan = EcosystemWorkbenchLauncher::resolve(id);
             if (!plan.ready) {
-                status->setText(plan.explanation);
+                status->setText(nativeText("app.workbench.notReady", "This workbench is not ready in the current installation. Check its project files and required runtime."));
+                status->setToolTip(plan.explanation);
                 refreshStatus();
                 return;
             }
             const auto answer = QMessageBox::question(
                 this,
-                "Запуск " + plan.displayName,
-                "Открыть " + plan.displayName + " отдельным процессом хостовой ОС?\n\n"
-                "Программа запускается из проверенного каталога DAK. "
-                "Она не становится процессом ядра DAK и не получает дополнительных привилегий.",
+                nativeText("app.workbench.confirmTitle", "Launch application"),
+                nativeText("app.workbench.confirmBody", "Open this application as a separate host OS process from the trusted Duck directory? It will not run as a kernel process or receive extra privileges."),
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No);
             if (answer != QMessageBox::Yes) return;
@@ -867,8 +894,8 @@ private:
             QString error;
             if (EcosystemWorkbenchLauncher::start(plan, &processId, &error)) {
                 status->setText(processId > 0
-                    ? QString("Приложение запущено в хостовой ОС. PID: %1.").arg(processId)
-                    : "Приложение передано хостовой ОС для запуска.");
+                    ? nativeText("app.workbench.started", "Application started in the host OS. PID: %1.").arg(processId)
+                    : nativeText("app.workbench.dispatched", "Application launch was requested from the host OS."));
             } else {
                 status->setText(error);
                 refreshStatus();
