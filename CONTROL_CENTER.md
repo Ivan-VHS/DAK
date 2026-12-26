@@ -2,7 +2,7 @@
 
 The native desktop **CONTROL** page now opens the same catalog as the **Mora System Map**. Its overview counts layers and catalogued components, while status filters separate primary, host-side, partial, documentation and tooling entries. These counts describe catalogue maturity only; they are not a live kernel-readiness score.
 
-**Основное приложение-навигатор:** Mora Native Desktop → кнопка **SYSTEM CONTROL**.
+**Основное приложение-навигатор:** Mora Native Desktop → **CONTROL** → **OPEN MORA SYSTEM MAP**.
 
 Control Center теперь доступен в нативном Qt 6 Widgets-приложении. Он загружает существующий `control-center/catalog.json`, показывает слои и статусы компонентов, поддерживает поиск и открывает локальные элементы только после C11-проверки пути и canonical-path containment. WebView и локальный HTTP-сервер для desktop-сценария не используются.
 
@@ -12,8 +12,8 @@ Control Center теперь доступен в нативном Qt 6 Widgets-п
 
 ```sh
 cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
-ctest --test-dir build/dak-native-desktop --output-on-failure -R "native-control-center-maturity-filter|native-desktop-smoke"
+cmake --build build/dak-desktop-native --target dak-desktop dak-control-center-tests --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-control-center-maturity-filter|native-desktop-smoke"
 ```
 
 Запусти `build/dak-desktop-native/duckos-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем открой страницу **CONTROL** и выбери **OPEN MORA SYSTEM MAP**. Offscreen smoke запускается командой:
