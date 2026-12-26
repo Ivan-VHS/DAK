@@ -39,12 +39,17 @@ add_library(dak-desktop-core STATIC
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
+    src/device_change_policy.c
+    ../foundation/desktop_preferences.c
 )
 target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
-target_include_directories(dak-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
+target_include_directories(dak-desktop-core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+)
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
-        setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
+        setupapi newdev cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
     )
 endif()
 
