@@ -5,10 +5,14 @@
 #include "gdt.h"
 #include "interrupts.h"
 #include "dak/reaper/dabi64_process.h"
-#include "dakboot/elf64.h"
+#include "elf64.h"
+#include "dak/platform/platform.h"
+#include "dak/reaper/dabi64_platform.h"
+#include "dak/reaper/system.h"
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 _Static_assert(sizeof(DakDabi64ProcessFrameV1) == 160u,
                "DABI64 process ABI v1 frame layout changed");
@@ -18,9 +22,13 @@ _Static_assert(sizeof(DakDabi64ProcessFrameV1) == 160u,
 #define DAK_DABI64_SYSCALL_WRITE 1u
 #define DAK_DABI64_SYSCALL_EXIT 2u
 #define DAK_DABI64_MAX_WRITE 512u
+#define DAK_DABI64_SYSCALL_PLATFORM_SNAPSHOT DAK_SYSTEM_PLATFORM_SNAPSHOT_READ
+#define DAK_DABI64_PLATFORM_RESULT_BYTES (DAK_DABI64_PLATFORM_RESULT_I64_COUNT * sizeof(int64_t))
+#define DAK_DABI64_PLATFORM_MAX_REQUEST_BYTES 65536u
 
 #define DAK_USER_CAP_CONSOLE_WRITE (UINT64_C(1) << 0)
 #define DAK_USER_CAP_PROCESS_EXIT  (UINT64_C(1) << 1)
+#define DAK_USER_CAP_PLATFORM_READ (UINT64_C(1) << 2)
 
 typedef enum dak_supervised_process_state {
     DAK_SUPERVISED_PROCESS_EMPTY = 0,
@@ -35,6 +43,7 @@ typedef struct dak_supervised_process {
     uint64_t pid;
     uint64_t generation;
     uint64_t capabilities;
+    uint64_t platform_sequence;
     int64_t exit_status;
     dak_supervised_process_state state;
     const char *name;
@@ -89,6 +98,113 @@ static dak_supervised_process current_process;
 static uint8_t process_kernel_stack[32768u] __attribute__((aligned(16)));
 static uint64_t process_hhdm_offset;
 static int process_space_ready;
+static DakPlatformProvidersV1 process_platform_providers;
+static DakPlatformAuthorityV1 process_platform_authority;
+static DakDabi64PlatformSystemContextV1 process_platform_context;
+static _Alignas(16) int64_t process_platform_result_storage[DAK_DABI64_PLATFORM_RESULT_I64_COUNT];
+static int process_platform_result_allocated;
+
+static void *platform_result_allocate(void *context, uint64_t size, uint64_t alignment)
+{
+    (void)context;
+    if (size != (uint64_t)sizeof(process_platform_result_storage) ||
+        alignment == 0u || alignment > 16u ||
+        (alignment & (alignment - 1u)) != 0u ||
+        process_platform_result_allocated != 0) {
+        return NULL;
+    }
+    process_platform_result_allocated = 1;
+    memset(process_platform_result_storage, 0, sizeof(process_platform_result_storage));
+    return process_platform_result_storage;
+}
+
+static void platform_result_release(void *context, void *allocation)
+{
+    (void)context;
+    if (allocation == process_platform_result_storage &&
+        process_platform_result_allocated != 0) {
+        memset(process_platform_result_storage, 0, sizeof(process_platform_result_storage));
+        process_platform_result_allocated = 0;
+    }
+}
+
+static void platform_result_log(
+    void *context, uint32_t level, const char *message, uint64_t length
+)
+{
+    (void)context;
+    (void)level;
+    (void)message;
+    (void)length;
+}
+
+static int initialize_process_platform_authority(
+    dak_capability_ledger *ledger,
+    dak_capability_principal kernel_authority,
+    dakos_frame_allocator *frames
+)
+{
+    const dak_capability_principal caller = {
+        UINT64_C(0x100000000) | current_process.pid,
+        current_process.generation
+    };
+    dak_capability_grant grant = {0};
+    dak_capability_handle handle = {0};
+
+    if (ledger == NULL || frames == NULL ||
+        caller.id == 0u || caller.generation == 0u) {
+        return 0;
+    }
+
+    memset(&process_platform_providers, 0, sizeof(process_platform_providers));
+    process_platform_providers.abi_version = DAK_PLATFORM_ABI_VERSION;
+    process_platform_providers.struct_size = (uint32_t)sizeof(process_platform_providers);
+    process_platform_providers.generation = 1u;
+    process_platform_providers.memory = frames;
+
+    memset(&process_platform_authority, 0, sizeof(process_platform_authority));
+    process_platform_authority.abi_version = DAK_PLATFORM_ABI_VERSION;
+    process_platform_authority.struct_size = (uint32_t)sizeof(process_platform_authority);
+    process_platform_authority.ledger = ledger;
+    process_platform_authority.caller = caller;
+    process_platform_authority.monotonic_now = 1u;
+    process_platform_authority.binding_count = 1u;
+
+    grant.resource_type = DAK_RESOURCE_PLATFORM_INFO;
+    grant.object_id = DAK_PLATFORM_OBJECT_MEMORY;
+    grant.object_generation = DAK_PLATFORM_PROVIDER_OBJECT_GENERATION;
+    grant.rights = DAK_CAP_READ | DAK_CAP_OBSERVE;
+    grant.range_begin = 0u;
+    grant.range_end = sizeof(DakPlatformSnapshotV1);
+    grant.byte_quota = (uint64_t)sizeof(DakPlatformSnapshotV1) * 8u;
+    grant.operation_quota = 8u;
+    grant.expires_at = UINT64_MAX;
+
+    if (dak_capability_issue_root(
+            ledger, kernel_authority, caller, &grant,
+            process_platform_authority.monotonic_now, &handle
+        ) != DAK_CAPABILITY_OK) {
+        return 0;
+    }
+
+    process_platform_authority.bindings[0].domain = DAK_PLATFORM_DOMAIN_MEMORY;
+    process_platform_authority.bindings[0].active = 1u;
+    process_platform_authority.bindings[0].handle = handle;
+
+    memset(&process_platform_context, 0, sizeof(process_platform_context));
+    process_platform_context.platform_call.abi_version = DAK_DABI64_PLATFORM_MODULE_ABI;
+    process_platform_context.platform_call.struct_size =
+        (uint32_t)sizeof(process_platform_context.platform_call);
+    process_platform_context.platform_call.authority = &process_platform_authority;
+    process_platform_context.platform_call.providers = &process_platform_providers;
+    process_platform_context.allocation_context = NULL;
+    process_platform_context.allocate = platform_result_allocate;
+    process_platform_context.release = platform_result_release;
+    process_platform_context.log = platform_result_log;
+    process_platform_result_allocated = 0;
+    return dak_platform_authority_validate(&process_platform_authority) ==
+        DAK_PLATFORM_OK;
+}
 
 extern void dakos_x86_enter_user(uint64_t user_rip, uint64_t user_rsp);
 
