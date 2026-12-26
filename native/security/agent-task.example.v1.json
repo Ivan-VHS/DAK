@@ -1,0 +1,20 @@
+{
+  "schema": "dak.agent-task.v1",
+  "task_id": "compile-and-test",
+  "description": "Compile a source tree and run its tests in a disposable proposal workspace.",
+  "inputs": ["src", "tests"],
+  "command": ["python3", "-m", "compileall", "-q", "src"],
+  "checks": [
+    {
+      "name": "unit-tests",
+      "command": ["python3", "-B", "-m", "unittest", "discover", "-s", "tests"]
+    }
+  ],
+  "limits": {
+    "wall_seconds": 300,
+    "cpu_seconds": 120,
+    "memory_mib": 2048,
+    "file_size_mib": 256,
+    "process_count": 32
+  }
+}
