@@ -1,0 +1,24 @@
+{
+  "schema": "dak.system-service.manifest/v2",
+  "service_id": "dak.service.semantic-runtime",
+  "name": "DAK Semantic Domains Runtime",
+  "version": "2.0.0",
+  "contract": "dak.semantic-domains.v2",
+  "implementation": {
+    "language": "C11",
+    "library": "dak_semantic_runtime",
+    "header": "include/dak/semantic/runtime.h",
+    "reaper_module": "applications/semantic_runtime/semantic.rpr"
+  },
+  "maturity": "source-integrated-host-test-target",
+  "execution_layer": "user-space-policy-core",
+  "capabilities": [],
+  "permissions": [],
+  "native_actions": false,
+  "kernel_access": false,
+  "device_access": false,
+  "filesystem_access": false,
+  "network_access": false,
+  "process_spawn": false,
+  "semantics": "Each term resolves to a programmer concept and deterministic typed operation plan. Real OS effects require a separate adapter and explicit capability grant."
+}
