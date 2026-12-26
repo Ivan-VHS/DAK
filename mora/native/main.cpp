@@ -922,12 +922,12 @@ private:
     QComboBox* localeSelector_ = nullptr;
     QLabel* localeStatus_ = nullptr;
     QLabel* chromeWorkspaceLabel_ = nullptr;
-    QLabel* workspaceKicker_ = nullptr;
+    QLabel* workspaceKicker_ = nullptr;\n    QLabel* workspaceLanguageLabel_ = nullptr;
     QLabel* workspaceHeading_ = nullptr;
     QLabel* workspaceDescription_ = nullptr;
     QPushButton* navHomeButton_ = nullptr;
     QPushButton* navAppsButton_ = nullptr;
-    QPushButton* navWorkspaceButton_ = nullptr;
+    QPushButton* navWorkspaceButton_ = nullptr;\n    QPushButton* workspaceOpenSetButton_ = nullptr;
     QHash<QString, QPointer<AppWindow>> windows_;
 
     static bool normalizeLocale(const QString& input, QString* output)
@@ -996,7 +996,18 @@ private:
     void updateLocaleStatus()
     {
         if (localeStatus_ == nullptr) return;
-        const bool hasCatalog = nativeLocaleCatalogs_.contains(currentLocaleTag_);
+        char chain[DAK_I18N_LOCALE_CHAIN_MAX][DAK_I18N_LOCALE_TAG_MAX] = {};
+        size_t chainCount = 0U;
+        bool hasCatalog = false;
+        if (dak_i18n_locale_fallback_chain(currentLocaleTag_.toUtf8().constData(), "en",
+                chain, DAK_I18N_LOCALE_CHAIN_MAX, &chainCount) == DAK_I18N_OK) {
+            for (size_t index = 0U; index < chainCount; ++index) {
+                if (nativeLocaleCatalogs_.contains(QString::fromLatin1(chain[index]))) {
+                    hasCatalog = true;
+                    break;
+                }
+            }
+        }
         localeStatus_->setText(hasCatalog
             ? nativeText("workspace.translationPartial",
                 "Core navigation is localized; remaining native panels still need translation and review.")
@@ -1020,7 +1031,7 @@ private:
             navWorkspaceButton_->setAccessibleName(nativeText("nav.workspace", "Workspace"));
             navWorkspaceButton_->setToolTip(navWorkspaceButton_->accessibleName());
         }
-        if (workspaceKicker_) workspaceKicker_->setText(nativeText("workspace.kicker", "WORKSPACE MODE"));
+        if (workspaceLanguageLabel_) workspaceLanguageLabel_->setText(nativeText("workspace.language", "Interface language"));\n        if (workspaceOpenSetButton_) workspaceOpenSetButton_->setText(nativeText("workspace.openSet", "Open workspace set"));\n        if (workspaceKicker_) workspaceKicker_->setText(nativeText("workspace.kicker", "WORKSPACE MODE"));
         if (workspaceHeading_) workspaceHeading_->setText(nativeText("workspace.title", "Three windows. One flow."));
         if (workspaceDescription_) workspaceDescription_->setText(nativeText(
             "workspace.description", "Applications open in independent top-level host windows."));
@@ -1036,6 +1047,14 @@ private:
             return;
         }
         currentLocaleTag_ = normalized;
+        if (localeSelector_) {
+            const int index = localeSelector_->findData(currentLocaleTag_);
+            if (index >= 0 && index != localeSelector_->currentIndex()) {
+                const bool wasBlocked = localeSelector_->blockSignals(true);
+                localeSelector_->setCurrentIndex(index);
+                localeSelector_->blockSignals(wasBlocked);
+            }
+        }
         QSettings settings("Ivan-VHS", "DAK Desktop");
         settings.setValue("locale/tag", currentLocaleTag_);
         settings.sync();
@@ -1413,7 +1432,7 @@ private:
         layout->addWidget(workspaceHeading_);
         layout->addWidget(workspaceDescription_);
 
-        layout->addWidget(label(nativeText("workspace.language", "Interface language"), "eyebrow"));
+        workspaceLanguageLabel_ = label(nativeText("workspace.language", "Interface language"), "eyebrow");\n        layout->addWidget(workspaceLanguageLabel_);
         localeSelector_ = new QComboBox;
         localeSelector_->setObjectName("native-locale-selector");
         QStringList localeTags = registeredLocaleTags_;
