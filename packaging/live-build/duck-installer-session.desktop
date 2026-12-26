@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Duck Installer
+Comment=Install Duck OS beside an existing operating system
+Exec=/usr/bin/duck-installer-session
+TryExec=/usr/bin/duck-installer-session
+Type=Application
+DesktopNames=DuckInstaller

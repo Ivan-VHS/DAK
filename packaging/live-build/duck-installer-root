@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+GUI=/usr/lib/duck-installer/duck_installer_gui.py
+if [ ! -f "$GUI" ]; then echo "Duck Installer GUI is missing" >&2; exit 1; fi
+if [ -n "${PKEXEC_UID:-}" ]; then
+    HOME_DIR="$(getent passwd "$PKEXEC_UID" | cut -d: -f6)"
+    export HOME="${HOME_DIR:-/root}"
+    export DISPLAY="${DISPLAY:-:0}"
+    if [ -z "${XAUTHORITY:-}" ] && [ -f "$HOME/.Xauthority" ]; then export XAUTHORITY="$HOME/.Xauthority"; fi
+fi
+exec /usr/bin/python3 "$GUI"

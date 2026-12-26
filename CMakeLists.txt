@@ -387,6 +387,9 @@ endif()
 
 include(CTest)
 
+# Shared native installer core and add-only second-OS installer.
+add_subdirectory(native/installer)
+
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
 

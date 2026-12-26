@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Install Duck OS
+GenericName=Operating System Installer
+Comment=Install Duck OS alongside an existing operating system
+Exec=/usr/bin/duck-installer
+TryExec=/usr/bin/duck-installer
+Icon=drive-harddisk
+Terminal=false
+Type=Application
+Categories=System;Utility;
+Keywords=install;dual boot;windows;linux;duck;

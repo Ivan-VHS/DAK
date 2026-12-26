@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+ROOT_HELPER=/usr/lib/duck-installer/duck-installer-root
+if [ ! -x "$ROOT_HELPER" ]; then
+    echo "Duck Installer privileged helper is not installed." >&2
+    exit 1
+fi
+
+if [ "$(id -u)" -eq 0 ]; then
+    exec "$ROOT_HELPER"
+fi
+
+if [ -n "${DISPLAY:-}" ] && command -v xhost >/dev/null 2>&1; then
+    xhost +SI:localuser:root >/dev/null 2>&1 || true
+fi
+exec /usr/bin/pkexec "$ROOT_HELPER"
