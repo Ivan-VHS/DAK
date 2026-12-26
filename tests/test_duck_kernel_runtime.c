@@ -12,6 +12,38 @@
     } \
 } while (0)
 
+static void dummy_task_entry(void *argument) { (void)argument; }
+static void dummy_task_exit(void *argument) { (void)argument; }
+
+typedef struct fake_msr {
+    uint64_t efer, star, lstar, sfmask, gs_base, kernel_gs_base;
+    uint32_t fail_msr;
+} fake_msr;
+
+static int msr_read(void *context, uint32_t msr, uint64_t *value)
+{
+    fake_msr *fake=(fake_msr *)context;
+    if(fake==NULL||value==NULL||msr!=DUCK_SYSCALL_MSR_EFER) return 0;
+    *value=fake->efer;
+    return 1;
+}
+
+static int msr_write(void *context, uint32_t msr, uint64_t value)
+{
+    fake_msr *fake=(fake_msr *)context;
+    if(fake==NULL||msr==fake->fail_msr) return 0;
+    switch(msr) {
+    case DUCK_SYSCALL_MSR_EFER: fake->efer=value; break;
+    case DUCK_SYSCALL_MSR_STAR: fake->star=value; break;
+    case DUCK_SYSCALL_MSR_LSTAR: fake->lstar=value; break;
+    case DUCK_SYSCALL_MSR_SFMASK: fake->sfmask=value; break;
+    case DUCK_SYSCALL_MSR_GS_BASE: fake->gs_base=value; break;
+    case DUCK_SYSCALL_MSR_KERNEL_GS_BASE: fake->kernel_gs_base=value; break;
+    default: return 0;
+    }
+    return 1;
+}
+
 typedef struct fake_apic {
     uint32_t registers[256];
 } fake_apic;
@@ -60,6 +92,29 @@ static int test_scheduler(void)
     CHECK(duck_sched_current(&scheduler, 0u) == 2u);
     CHECK(duck_sched_wake(&scheduler, 1u) == DUCK_SCHED_OK);
     CHECK(duck_sched_invariants_valid(&scheduler));
+    {
+        duck_scheduler preempt;
+        uint64_t old_id = 0u, new_id = 0u;
+        _Alignas(16) uint8_t stack[512];
+        const uint64_t initial_stack = duck_sched_context_init(
+            stack, sizeof(stack), dummy_task_entry, dummy_task_exit
+        );
+        CHECK(initial_stack != 0u && (initial_stack & 15u) == 0u);
+        CHECK(((const uint64_t *)(uintptr_t)initial_stack)[6] ==
+              (uint64_t)(uintptr_t)dummy_task_entry);
+        CHECK(((const uint64_t *)(uintptr_t)initial_stack)[7] ==
+              (uint64_t)(uintptr_t)dummy_task_exit);
+        CHECK(duck_sched_context_init(stack, 8u, dummy_task_entry, dummy_task_exit) == 0u);
+
+        duck_sched_init(&preempt, 1u, 5u);
+        CHECK(duck_sched_add(&preempt, 10u, 1u, UINT64_C(1), 0x1000u) == DUCK_SCHED_OK);
+        CHECK(duck_sched_tick(&preempt, 0u, 1u, &old_id, &new_id) == DUCK_SCHED_OK);
+        CHECK(new_id == 10u);
+        CHECK(duck_sched_add(&preempt, 11u, 9u, UINT64_C(1), 0x2000u) == DUCK_SCHED_OK);
+        CHECK(duck_sched_tick(&preempt, 0u, 1u, &old_id, &new_id) == DUCK_SCHED_OK);
+        CHECK(old_id == 10u && new_id == 11u);
+        CHECK(duck_sched_invariants_valid(&preempt));
+    }
     return 1;
 }
 
@@ -76,6 +131,39 @@ static int test_syscalls(void)
     CHECK(duck_syscall_dispatch(&table, &frame, 7u, 0u, &result) == DUCK_SYSCALL_PERMISSION_DENIED);
     CHECK(duck_syscall_user_range_valid(0x400000u, 4096u));
     CHECK(!duck_syscall_user_range_valid(0x7ffffffffffeu, 4u));
+    frame.flags |= UINT64_C(3) << 12u;
+    CHECK(duck_syscall_dispatch(&table, &frame, 7u, UINT64_C(0x04), &result) == DUCK_SYSCALL_INVALID_USER_CONTEXT);
+    frame.flags = 0x202u;
+    {
+        fake_msr fake = {0u,0u,0u,0u,0u,0u,0u};
+        duck_syscall_msr_ops ops = {&fake,msr_read,msr_write};
+        CHECK(duck_syscall_cpu_enable(
+            &ops, 0x08u, 0x13u, UINT64_C(0xffffffff80001000),
+            UINT64_C(0xffff900000001000), 0u, DUCK_SYSCALL_DEFAULT_SFMASK
+        ) == DUCK_SYSCALL_OK);
+        CHECK((fake.efer & DUCK_SYSCALL_EFER_SCE) != 0u);
+        CHECK(fake.star == ((UINT64_C(0x13) << 48u) | (UINT64_C(0x08) << 32u)));
+        CHECK(fake.lstar == UINT64_C(0xffffffff80001000));
+        CHECK(fake.gs_base == 0u);
+        CHECK(fake.kernel_gs_base == UINT64_C(0xffff900000001000));
+        CHECK(fake.sfmask == DUCK_SYSCALL_DEFAULT_SFMASK);
+        CHECK(duck_syscall_cpu_enable(&ops,0x08u,0x23u,0x1000u,0x2000u,0u,0u)
+              == DUCK_SYSCALL_INVALID_ARGUMENT);
+        fake.fail_msr = DUCK_SYSCALL_MSR_LSTAR;
+        CHECK(duck_syscall_cpu_enable(&ops,0x08u,0x13u,0x1000u,0x2000u,0u,0u)
+              == DUCK_SYSCALL_INVALID_ARGUMENT);
+    }
+    {
+        duck_syscall_arch_frame arch = {0};
+        duck_syscall_context context = {&table,7u,UINT64_C(0x04)};
+        arch.rax = 1u;
+        arch.rdi = 4u;
+        arch.rsi = 5u;
+        arch.rcx = 0x400000u;
+        arch.r11 = 0x202u;
+        result = duck_syscall_arch_dispatch(&arch,&context,0x700000u);
+        CHECK((int64_t)result == 25);
+    }
     frame.instruction_pointer = 0xffff800000000000u;
     CHECK(duck_syscall_dispatch(&table, &frame, 7u, UINT64_C(0x04), &result) == DUCK_SYSCALL_INVALID_USER_CONTEXT);
     return 1;
