@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/dak-system-fabric-catalog.v1.schema.json",
+  "title": "DAK System Fabric catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "source_registry",
+    "mapping_semantics",
+    "modules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.system-fabric.catalog.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "source_registry": {
+      "const": "../federation/repositories.v4.json"
+    },
+    "mapping_semantics": {
+      "type": "string",
+      "minLength": 20
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "adapter_status",
+          "execution_policy",
+          "auto_execute",
+          "targets"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "pytyliki",
+              "reaper",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "sam",
+              "potreby",
+              "dind"
+            ]
+          },
+          "adapter_status": {
+            "enum": [
+              "not-verified",
+              "contract-verified",
+              "host-connected",
+              "health-checked"
+            ]
+          },
+          "execution_policy": {
+            "const": "explicit-user-action"
+          },
+          "auto_execute": {
+            "const": false
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "component_id",
+                "purpose"
+              ],
+              "properties": {
+                "component_id": {
+                  "enum": [
+                    "boot",
+                    "abi",
+                    "memory",
+                    "kernel",
+                    "security",
+                    "drivers",
+                    "storage",
+                    "network",
+                    "runtime",
+                    "desktop",
+                    "toolchain",
+                    "delivery",
+                    "ci"
+                  ]
+                },
+                "purpose": {
+                  "type": "string",
+                  "minLength": 8
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
