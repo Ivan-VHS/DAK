@@ -873,6 +873,18 @@ public:
         if (EcosystemWorkbenchLauncher::supports("untrusted-command")) {
             return fail("The ecosystem launch allowlist accepts an unknown identifier.");
         }
+        auto* localePicker = findChild<QComboBox*>("native-locale-selector");
+        if (localePicker == nullptr || localePicker->count() < 350) {
+            return fail("The native locale selector does not expose all 350 registered language tags.");
+        }
+        const QString originalLocale = currentLocaleTag_;
+        selectLocale("ar");
+        if (layoutDirection() != Qt::RightToLeft) {
+            selectLocale(originalLocale);
+            return fail("The native locale runtime did not apply RTL layout direction.");
+        }
+        selectLocale(originalLocale);
+
         auto* appsButton = findChild<QPushButton*>("nav-apps");
         if (!appsButton) return fail("The native app navigation control is missing.");
         appsButton->click();
