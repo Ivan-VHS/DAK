@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://duckos.dev/schemas/runtime-capability-completion.v1.schema.json",
   "title": "Duck Runtime Capability Completion Request v1",
-  "description": "A bounded request to resolve or complete a missing user-space capability while Duck is running. This schema does not authorize code execution.",
+  "description": "A bounded request to resolve, synthesize or complete a missing user-space capability while Duck is running. This schema does not authorize code execution.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,7 +14,8 @@
     "target",
     "contract_version",
     "required_capabilities",
-    "resource_budget"
+    "resource_budget",
+    "contract_evidence"
   ],
   "properties": {
     "schema_version": {
@@ -123,6 +124,23 @@
           "minimum": 1000,
           "maximum": 60000
         }
+      }
+    },
+    "contract_evidence": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "description": "Observed, versioned evidence available to synthesize an incomplete feature contract.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ui-action-schema",
+          "versioned-service-api",
+          "device-capability-report",
+          "existing-settings",
+          "reference-tests",
+          "user-preference"
+        ]
       }
     }
   }
