@@ -38,7 +38,7 @@ Reaper owns language semantics and typed OS policy/contracts. A Reaper contract 
 
 ## Maturity model
 
-The C11 registry has five cumulative levels:
+The C11 registry has five cumulative levels. A release decision is recomputed from the evidence bitmask; it never trusts a caller-provided maturity label alone.
 
 | Level | Required evidence |
 |---|---|
@@ -48,7 +48,7 @@ The C11 registry has five cumulative levels:
 | `integrated` | Tests pass and the layer is connected to its owning Duck execution path. |
 | `release-verified` | All prior evidence exists and the exact release target is qualified. |
 
-Evidence flags are cumulative: source (1), build (2), tests (4), integration (8), target qualification (16). Out-of-order evidence never promotes maturity. `duck_layer_matrix_release_ready()` succeeds only when all 19 correctly ordered records are release-verified. The function checks evidence supplied by the build/release pipeline; it does not manufacture evidence.
+Evidence flags are cumulative: source (1), build (2), tests (4), integration (8), target qualification (16). Out-of-order evidence never promotes maturity. `duck_layer_matrix_release_ready()` succeeds only when all 19 correctly ordered records are release-verified. The function checks evidence supplied by the build/release pipeline; it does not manufacture evidence. Before admitting release, the C gate recomputes every record from its evidence mask and compares all derived fields; caller-edited maturity, order or missing-bit fields cannot be used as a shortcut.
 
 ## Current baseline and limits
 
