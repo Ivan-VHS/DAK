@@ -1,0 +1,43 @@
+name: Duck native desktop core
+
+on:
+  pull_request:
+    paths:
+      - "include/dak/desktop/**"
+      - "native/desktop/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-native-desktop-core.yml"
+  push:
+    branches: [main]
+    paths:
+      - "include/dak/desktop/**"
+      - "native/desktop/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-native-desktop-core.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-core:
+    name: Build and test desktop core (C11)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build/desktop-core -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DDAK_BUILD_NATIVE_MORA=OFF
+          -DPOTREBY_BUILD_NATIVE=OFF
+
+      - name: Build desktop core tests
+        run: cmake --build build/desktop-core --target dak_desktop_core_tests --parallel 2
+
+      - name: Run desktop core tests
+        run: ctest --test-dir build/desktop-core -R "^dak-native-desktop-core$" --output-on-failure
