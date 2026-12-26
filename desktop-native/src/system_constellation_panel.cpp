@@ -14,6 +14,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSet>
+#include <QStringList>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -117,8 +118,6 @@ SystemConstellationPanel::SystemConstellationPanel(const QString &repositoryRoot
     setStyleSheet(QStringLiteral(
         "QFrame#constellationNode, QFrame#constellationPeer {"
         "background:#101010;border:1px solid #353535;border-radius:12px;}"
-        "QFrame#constellationNode[ maturity=\"partial\" ] {border-top:3px solid #FFE600;}"
-        "QFrame#constellationNode[ maturity=\"host\" ] {border-top:3px solid #8C8C8C;}"
         "QLabel#constellationEyebrow {color:#FFE600;font-size:9px;font-weight:800;letter-spacing:1px;}"
         "QLabel#constellationTitle {color:#FFFFFF;font-size:13px;font-weight:800;}"
         "QLabel#constellationStatus {color:#FFE600;font-size:8px;font-weight:800;}"
@@ -200,7 +199,6 @@ SystemConstellationPanel::SystemConstellationPanel(const QString &repositoryRoot
     flowLayout->setSpacing(8);
 
     QSet<QString> nodeIds;
-    QSet<QString> safeNodeIds;
     for (const QJsonValue &nodeValue : nodes) {
         if (!nodeValue.isObject()) continue;
         const QJsonObject node = nodeValue.toObject();
@@ -216,8 +214,10 @@ SystemConstellationPanel::SystemConstellationPanel(const QString &repositoryRoot
         const bool localAvailable = safeLocalTarget(root, path, &canonicalTarget);
 
         auto *card = makeCard(QStringLiteral("constellationNode"), flow);
-        card->setProperty("maturity", status);
         card->setFixedWidth(196);
+        card->setStyleSheet(status == QStringLiteral("partial")
+            ? QStringLiteral("QFrame#constellationNode { background:#101010;border:1px solid #353535;border-radius:12px;border-top:3px solid #FFE600; }")
+            : QStringLiteral("QFrame#constellationNode { background:#101010;border:1px solid #353535;border-radius:12px;border-top:3px solid #8C8C8C; }"));
         auto *cardLayout = new QVBoxLayout(card);
         cardLayout->setContentsMargins(12, 12, 12, 10);
         cardLayout->setSpacing(7);
@@ -260,7 +260,6 @@ SystemConstellationPanel::SystemConstellationPanel(const QString &repositoryRoot
             connectorLayout->addStretch(1);
             flowLayout->addWidget(connector);
         }
-        if (localAvailable) safeNodeIds.insert(id);
     }
 
     flow->adjustSize();
