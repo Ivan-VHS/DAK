@@ -1,12 +1,15 @@
 #include "workspace_capsule.hpp"
 
 #include <QDateTime>
+#include <QFileDevice>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QSaveFile>
 #include <QSet>
+
+#include <cstddef>
 
 namespace mora_workspace_capsule {
 namespace {
@@ -79,7 +82,7 @@ bool validTimestamp(const QString &value)
     if (!parsed.isValid()) {
         parsed = QDateTime::fromString(value, Qt::ISODate);
     }
-    return parsed.isValid() && parsed.timeSpec() != Qt::LocalTime;
+    return parsed.isValid() && parsed.timeSpec() != Qt::LocalTime && parsed.offsetFromUtc() == 0;
 }
 
 } // namespace
