@@ -23,6 +23,7 @@ int main(int argc, char **argv)
     QCoreApplication::setApplicationName(QStringLiteral("Duck Mora"));
 
     RccUsageJournal &journal = RccUsageJournal::instance();
+    assert(!journal.enabled());
     journal.setEnabled(true);
     journal.clear();
 
