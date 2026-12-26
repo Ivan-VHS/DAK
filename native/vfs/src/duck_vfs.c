@@ -1,5 +1,7 @@
 #include "duck_vfs.h"
 
+#include <stdbool.h>
+
 static size_t text_length(const char *text)
 {
     size_t length = 0U;
