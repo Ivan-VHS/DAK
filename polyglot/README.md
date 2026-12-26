@@ -63,11 +63,13 @@ cmake --build build/polyglot --config Release --parallel
 ctest --test-dir build/polyglot -C Release --output-on-failure
 ~~~
 
-Check the Rust facade:
+Run Rust integration tests against the just-built native library:
 
 ~~~sh
-cargo check --manifest-path polyglot/rust/Cargo.toml --all-targets
+VHS_POLYGLOT_NATIVE_DIR=build/polyglot/bin cargo test --manifest-path polyglot/rust/Cargo.toml --all-targets
 ~~~
+
+On Linux, add the native directory to LD_LIBRARY_PATH; on macOS use DYLD_LIBRARY_PATH; on Windows add the directory to PATH. The test suite links the C ABI v2 implementation and checks both successful and denied admission paths.
 
 For the existing .NET 8 ABI v1 smoke test, set VHS_POLYGLOT_NATIVE_DIR to build/polyglot/managed-native, then run:
 
@@ -75,4 +77,4 @@ For the existing .NET 8 ABI v1 smoke test, set VHS_POLYGLOT_NATIVE_DIR to build/
 dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release
 ~~~
 
-CI runs the C/C++ ABI tests, Rust compile check and C# v1 smoke test on Windows, Linux and macOS. CI evidence qualifies only the tested toolchain and platform. It does not establish a native Duck kernel or driver runtime.
+CI runs the C/C++ ABI tests, linked Rust FFI integration tests and C# v1 smoke test on Windows, Linux and macOS. CI evidence qualifies only the tested toolchain and platform. It does not establish a native Duck kernel or driver runtime.
