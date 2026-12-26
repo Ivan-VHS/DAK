@@ -87,7 +87,9 @@ static int test_pinch_and_contact_lifecycle(void)
     event = make_event(11u, DAK_TOUCH_UP, 260u, 100u, 310u);
     CHECK(dak_touchscreen_feed(&manager, 20u, &event) == DAK_TOUCH_OK);
     CHECK(manager.pinch_active == false);
-    CHECK(active_contact_count(&manager) == 0u);
+    for (size_t i = 0u; i < DAK_TOUCH_MAX_CONTACTS; ++i) {
+        CHECK(!manager.contacts[i].active);
+    }
     return 1;
 }
 
@@ -129,7 +131,7 @@ static int test_cancel_all_and_bounded_gesture_queue(void)
     CHECK(dak_touchscreen_init(&manager, 20u, 640u, 480u) == DAK_TOUCH_OK);
     CHECK(dak_touchscreen_set_focus(&manager, 1u, 400u) == DAK_TOUCH_OK);
 
-    for (uint32_t i = 0u; i < DAK_TOUCH_GESTURE_QUEUE; ++i) {
+    for (uint32_t i = 0u; i < DAK_TOUCH_GESTURE_QUEUE + 2u; ++i) {
         const uint32_t id = i + 1u;
         event = make_event(id, DAK_TOUCH_DOWN, 10u, 10u, (uint64_t)i * 10u + 1u);
         CHECK(dak_touchscreen_feed(&manager, 20u, &event) == DAK_TOUCH_OK);
