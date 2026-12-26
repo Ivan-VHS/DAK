@@ -21,6 +21,7 @@
 - **Gamepad vibration:** optional physical output; require a selected connected controller and explicit confirmation.
 - **Audio endpoints:** enumerate active endpoints; route supplied PCM or play a test tone only after explicit endpoint selection and confirmation.
 - **ONNX inference:** report runtime and execution-provider availability; model execution requires validated model path, input type/shape/size bounds and selected provider.
+- **Mora Live Pulse:** track only child processes started through the native application launcher; show PID, elapsed runtime and actual exit state. Stop requests require confirmation and use a bounded terminate/kill fallback. No synthetic progress or system-wide process-monitor claim is made.
 - **Shell-local actions:** appearance, zoom, focus, workspace and preview preferences remain distinct from OS-wide services that require a native backend.
 
 ## Context Workbench
@@ -40,4 +41,4 @@ Device mutations remain narrow, explicit and reversible where possible. Driver s
 
 ## Verification status
 
-The native C++/Qt adapter tests and Windows/Linux desktop workflows are the evidence source. The browser preview in `../desktop/` is a separate surface and may not be labelled as the native desktop or used as proof of live telemetry.
+The native C++/Qt adapter tests and Windows/Linux desktop workflows are the evidence source. The Live Pulse model has a bounded 32-record contract test; UI tracking is limited to processes launched by the native application launcher. The browser preview in `../desktop/` is a separate surface and may not be labelled as the native desktop or used as proof of live telemetry.
