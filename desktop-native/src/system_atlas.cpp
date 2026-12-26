@@ -65,14 +65,15 @@ bool pathExistsInsideRoot(const QString &canonicalRoot, const QString &relativeP
     const QString canonicalCandidate = QDir::cleanPath(candidate.canonicalFilePath());
     if (canonicalCandidate.isEmpty()) return false;
 
-    const QString root = QDir::cleanPath(canonicalRoot);
-    const QString rootPrefix = root.endsWith(QDir::separator())
-        ? root : root + QDir::separator();
+    const QString root = QDir::cleanPath(QDir::fromNativeSeparators(canonicalRoot));
+    const QString candidatePath = QDir::cleanPath(QDir::fromNativeSeparators(canonicalCandidate));
+    const QString rootPrefix = root.endsWith(QLatin1Char('/'))
+        ? root : root + QLatin1Char('/');
 #ifdef Q_OS_WIN
-    return canonicalCandidate.compare(root, Qt::CaseInsensitive) == 0
-        || canonicalCandidate.startsWith(rootPrefix, Qt::CaseInsensitive);
+    return candidatePath.compare(root, Qt::CaseInsensitive) == 0
+        || candidatePath.startsWith(rootPrefix, Qt::CaseInsensitive);
 #else
-    return canonicalCandidate == root || canonicalCandidate.startsWith(rootPrefix);
+    return candidatePath == root || candidatePath.startsWith(rootPrefix);
 #endif
 }
 
