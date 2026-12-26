@@ -1,6 +1,6 @@
 {
   "schema": "vhs.polyglot-profile.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "repository": "Ivan-VHS/DAK",
   "module_id_prefix": "ivan-vhs.dak",
   "contract": "VHS Polyglot ABI v1 compatibility plus v2 admission",
@@ -15,7 +15,27 @@
       "purpose": "bounded user-mode descriptor admission and static registry",
       "execution_authority": false,
       "max_registry_entries": 64,
-      "uses_dynamic_allocation": false
+      "uses_dynamic_allocation": false,
+      "supported_languages": [
+        "c11",
+        "cpp17",
+        "rust",
+        "reaper",
+        "pytyliki",
+        "x86_64-asm",
+        "python",
+        "csharp",
+        "typescript",
+        "qml",
+        "lua",
+        "zig",
+        "odin",
+        "dart",
+        "glsl",
+        "ada",
+        "spark"
+      ],
+      "language_membership": "canonical metadata identifier admission only; compiler/runtime/backend support is qualified independently"
     }
   },
   "language_ownership": {
@@ -29,7 +49,13 @@
     "ada": "safety contract adapter candidate; qualification pending",
     "spark": "formal verification adapter candidate; proof evidence pending",
     "python": "host build, test and diagnostics tooling",
-    "csharp": "existing versioned host-only P/Invoke adapter"
+    "csharp": "existing versioned host-only P/Invoke adapter",
+    "typescript": "browser/host UI glue; not a kernel language",
+    "qml": "declarative Qt Quick views and widgets",
+    "lua": "sandboxed GUI/application scripting with explicit limits",
+    "odin": "optional target-qualified graphics and game-runtime adapter",
+    "dart": "user-space animation and UI tooling adapter",
+    "glsl": "GPU shader source compiled against a named device/API profile"
   },
   "authority": {
     "privileged_operations": "Duck kernel Capability Ledger",
@@ -51,10 +77,13 @@
   "conformance": {
     "smoke_tests": [
       "c-abi-v1",
-      "cpp-abi-v1-and-v2-layout",
+      "cpp-abi-v1-and-v2-layout-and-registry-facade",
       "c-abi-v2-admission-and-registry",
-      "rust-no-std-cargo-check",
-      "csharp-net8-abi-v1"
+      "rust-no-std-native-abi-v2-integration-tests",
+      "csharp-net8-abi-v1",
+      "canonical-language-identifier-membership",
+      "44-subsystem-language-surface-matrix",
+      "Reaper-language-routing-for-user-table-IDs"
     ],
     "platforms": [
       "windows",
@@ -66,12 +95,15 @@
   "maturity": {
     "abi_v1": "existing-source",
     "abi_v2_c": "implemented-source-ci-pending",
-    "rust_facade": "implemented-source-ci-pending",
+    "cpp_v2_facade": "implemented-source-ci-pending",
+    "rust_facade": "implemented-source-linked-integration-tests-ci-pending",
     "reaper_language_policy": "implemented-source-ci-pending",
     "zig_adapter": "recognized-but-blocked-until-qualified",
     "ada_adapter": "recognized-but-blocked-until-qualified",
     "spark_adapter": "recognized-but-blocked-until-proof-qualified",
     "native_rust_module_loader": "not-implemented",
-    "native_foreign_module_execution": "not-implemented"
+    "native_foreign_module_execution": "not-implemented",
+    "language_surface_matrix": "implemented-source-ci-pending",
+    "foreign_compiler_and_runtime_coverage": "independently_qualified_per_toolchain_and_target"
   }
 }

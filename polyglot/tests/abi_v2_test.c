@@ -286,8 +286,29 @@ static int test_registry_enumeration_and_policy(void)
     return 0;
 }
 
+
+static int test_language_identifiers(void)
+{
+    static const char *const ids[] = {
+        "c11", "cpp17", "rust", "reaper", "pytyliki", "x86_64-asm",
+        "python", "csharp", "typescript", "qml", "lua", "zig", "odin",
+        "dart", "glsl", "ada", "spark"
+    };
+    size_t i;
+    for (i = 0u; i < sizeof ids / sizeof ids[0]; ++i) {
+        CHECK(vhs_polyglot_v2_language_supported(ids[i], (uint32_t)strlen(ids[i])) == 1);
+    }
+    CHECK(vhs_polyglot_v2_language_supported(NULL, 3u) == 0);
+    CHECK(vhs_polyglot_v2_language_supported("c11", 0u) == 0);
+    CHECK(vhs_polyglot_v2_language_supported("C11", 3u) == 0);
+    CHECK(vhs_polyglot_v2_language_supported("qml!", 4u) == 0);
+    CHECK(vhs_polyglot_v2_language_supported("unknown", 7u) == 0);
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(test_language_identifiers() == 0);
     CHECK(test_negotiation() == 0);
     CHECK(test_effect_capability_map() == 0);
     CHECK(test_registry() == 0);

@@ -11,19 +11,28 @@ Duck keeps one stable native boundary and allows several implementation language
 
 ## Language ownership
 
-| Language | Duck responsibility | Boundary |
-|---|---|---|
-| C11 | Stable ABI implementation and low-level compatibility anchor | Fixed-width C ABI |
-| C++17 | Mora host UI and host-side applications | Thin extern-C adapter |
-| Rust | Optional memory-safe user-space or driver adapter | no_std facade over the C ABI; target qualification required |
-| Reaper | System policy, service contracts and orchestration | Typed policy contracts; no implicit kernel authority |
-| Pytyliki | Qualified hardware-facing mechanisms and bounded native operations | Explicit DAK capability and device adapters |
-| x86-64 Assembly | Entry, interrupt, context-switch and CPU primitives | Architecture-specific objects only |
-| Zig | Experimental freestanding backend candidate | Blocked until backend and ABI qualification |
-| Ada/SPARK | Safety contracts and formal-verification candidate | Blocked until toolchain and proof evidence |
-| Python | Build, test, diagnostics and host tooling | Host process only |
-| C# | Existing explicit host interop | Versioned P/Invoke; never kernel code |
+The canonical metadata profile recognizes the 15 language IDs in the requested Duck/Mora tables, plus the experimental Ada/SPARK identifiers already present in this branch. Identifier recognition is not a compiler/runtime support guarantee.
 
+| Language | Responsibility | Boundary |
+|---|---|---|
+| C11 (`c11`) | Native ABI, freestanding contracts and kernel-facing C | Fixed-width C ABI |
+| C++17 (`cpp17`) | Mora host UI, applications and graphics frontends | User mode behind C ABI |
+| Rust (`rust`) | Memory-safe user/driver adapters | `no_std` facade; target qualification |
+| Reaper (`reaper`) | System policy, services and orchestration | Typed policy, no implicit privilege |
+| Pytyliki (`pytyliki`) | Qualified hardware mechanisms and native utilities | Explicit kernel capability |
+| x86-64 Assembly (`x86_64-asm`) | Entry, interrupts, context and CPU primitives | x86-64-specific objects |
+| Python (`python`) | Build, test, automation and diagnostics | Host process only |
+| C# (`csharp`) | Settings and host interop | Versioned P/Invoke; never kernel code |
+| TypeScript (`typescript`) | Browser/host UI glue | Host or web sandbox |
+| QML (`qml`) | Declarative Qt Quick views/widgets | Qualified Qt Quick host |
+| Lua (`lua`) | GUI/application scripting | Sandboxed with explicit limits |
+| Zig (`zig`) | Experimental freestanding/native backend candidate | Blocked until ABI/toolchain qualification |
+| Odin (`odin`) | Graphics, 3D and game-runtime adapter | Target-qualified user mode |
+| Dart (`dart`) | Animation and UI tooling adapter | Supported user-space host |
+| GLSL (`glsl`) | GPU shader and visual-effect artifacts | Compiled against named GPU/API profile |
+| Ada (`ada`) / SPARK (`spark`) | Experimental safety/formal verification | Proof/toolchain evidence required |
+
+The full 19-layer OS and 25-layer Mora matrix is in [`language-surfaces.v2.json`](language-surfaces.v2.json). Assembly is x86-64-specific; QML/TypeScript/Lua are UI or scripting surfaces; GLSL is a shader artifact, not a driver.
 The final authority for privileged operations remains Duck's kernel Capability Ledger. A language name, module descriptor or successful compile does not grant a capability.
 
 Zig, Ada and SPARK identifiers are recognized for metadata and policy planning only. They are not compiler-conformance claims: Reaper blocks their adapters until their freestanding/target ABI or formal-proof evidence is independently qualified.
@@ -63,11 +72,13 @@ cmake --build build/polyglot --config Release --parallel
 ctest --test-dir build/polyglot -C Release --output-on-failure
 ~~~
 
-Check the Rust facade:
+Run Rust integration tests against the just-built native library:
 
 ~~~sh
-cargo check --manifest-path polyglot/rust/Cargo.toml --all-targets
+VHS_POLYGLOT_NATIVE_DIR=build/polyglot/bin cargo test --manifest-path polyglot/rust/Cargo.toml --all-targets
 ~~~
+
+On Linux, add the native directory to LD_LIBRARY_PATH; on macOS use DYLD_LIBRARY_PATH; on Windows add the directory to PATH. The test suite links the C ABI v2 implementation and checks both successful and denied admission paths.
 
 For the existing .NET 8 ABI v1 smoke test, set VHS_POLYGLOT_NATIVE_DIR to build/polyglot/managed-native, then run:
 
@@ -75,4 +86,4 @@ For the existing .NET 8 ABI v1 smoke test, set VHS_POLYGLOT_NATIVE_DIR to build/
 dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release
 ~~~
 
-CI runs the C/C++ ABI tests, Rust compile check and C# v1 smoke test on Windows, Linux and macOS. CI evidence qualifies only the tested toolchain and platform. It does not establish a native Duck kernel or driver runtime.
+CI runs C/C++ ABI tests, the Rust facade and C# host smoke checks on the configured platform matrix. The language-surface validator checks the 44-row ownership matrix. Passing identifier admission does not prove any compiler, runtime, kernel, driver or native desktop session.
