@@ -316,27 +316,56 @@ async def _run_process(
     except OSError as error:
         raise NexusError("PNX-E0201", f"{cell_id}: cannot start {stage}: {error}") from error
 
+    async def read_limited(stream: asyncio.StreamReader, stream_name: str) -> bytes:
+        chunks = bytearray()
+        while True:
+            chunk = await stream.read(64 * 1024)
+            if not chunk:
+                return bytes(chunks)
+            if len(chunks) + len(chunk) > MAX_OUTPUT_BYTES:
+                if process.returncode is None:
+                    process.kill()
+                raise NexusError(
+                    "PNX-E0203",
+                    f"{cell_id}: {stage} {stream_name} exceeded 1 MiB",
+                )
+            chunks.extend(chunk)
+
+    stdout_task = asyncio.create_task(read_limited(process.stdout, "stdout"))
+    stderr_task = asyncio.create_task(read_limited(process.stderr, "stderr"))
     try:
-        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
+        returncode = await asyncio.wait_for(process.wait(), timeout=timeout)
+        stdout, stderr = await asyncio.gather(stdout_task, stderr_task)
     except asyncio.TimeoutError as error:
-        process.kill()
-        await process.communicate()
+        if process.returncode is None:
+            process.kill()
+        await process.wait()
+        for task in (stdout_task, stderr_task):
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
         raise NexusError(
             "PNX-E0202",
             f"{cell_id}: {stage} exceeded the {timeout}s timeout",
         ) from error
+    except NexusError:
+        if process.returncode is None:
+            process.kill()
+        await process.wait()
+        for task in (stdout_task, stderr_task):
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
+        raise
 
-    if len(stdout) > MAX_OUTPUT_BYTES or len(stderr) > MAX_OUTPUT_BYTES:
-        raise NexusError("PNX-E0203", f"{cell_id}: {stage} output exceeded 1 MiB")
-    if process.returncode != 0:
+    if returncode != 0:
         detail = stderr.decode("utf-8", errors="replace").strip()[-4000:]
         raise NexusError(
             "PNX-E0204",
-            f"{cell_id}: {stage} exited with code {process.returncode}"
+            f"{cell_id}: {stage} exited with code {returncode}"
             + (f": {detail}" if detail else ""),
         )
     return stdout
-
 
 async def _execute_one(cell: Cell, inputs: dict[str, Any], timeout: int) -> Any:
     environment = _child_environment(cell, inputs)
