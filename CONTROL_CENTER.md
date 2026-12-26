@@ -2,7 +2,7 @@
 
 **Основное приложение-навигатор:** Mora Native Desktop → кнопка **SYSTEM CONTROL**.
 
-Control Center теперь доступен в нативном Qt 6 Widgets-приложении. Он загружает существующий `control-center/catalog.json`, показывает слои и статусы компонентов, поддерживает поиск и открывает локальные элементы только после C11-проверки пути и canonical-path containment. WebView и локальный HTTP-сервер для desktop-сценария не используются.
+Control Center встроен в нативную Mora / Blackline-оболочку. Его экран отображает DAK System Constellation: шесть системных слоёв, пять архитектурных переходов и восемь закреплённых рабочих репозиториев. Карта и портфель читаются из версионированных JSON-контрактов; нативный экран не использует WebView или локальный HTTP-сервер. `control-center/catalog.json` остаётся источником данных для независимого browser preview и проверки каталога.
 
 ## Сборка и запуск нативного Control Center
 
@@ -10,14 +10,14 @@ Control Center теперь доступен в нативном Qt 6 Widgets-п
 
 ```sh
 cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
-ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
+cmake --build build/dak-desktop-native --target dak-desktop --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-desktop-smoke|native-desktop-catalog"
 ```
 
-Запусти `build/dak-desktop-native/duckos-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем нажми **SYSTEM CONTROL**. Offscreen smoke запускается командой:
+Запусти `build/dak-desktop-native/dak-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем открой **ЦЕНТР УПРАВЛЕНИЯ**. Offscreen smoke запускается командой:
 
 ```sh
-build/dak-desktop-native/duckos-desktop --control-center-smoke-test --root .
+build/dak-desktop-native/dak-desktop --smoke-test --root .
 ```
 
 ## Необязательный HTML preview
