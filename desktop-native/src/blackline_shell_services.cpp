@@ -103,7 +103,7 @@ void BlacklineShellWindow::openApplication(const QString &id)
         return;
     }
     if (!app->nativeAction.isEmpty()) {
-        NativeApps::open(app->nativeAction, app->id, app->name, this);
+        NativeApps::open(app->nativeAction, app->id, app->name, catalog_.rootPath(), this);
         postNotification(QStringLiteral("Открыто приложение: %1").arg(app->name));
         return;
     }

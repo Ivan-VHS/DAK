@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+systemctl enable duck-installer-qemu.service
+
+# Keep the guest test headless; the separate production ISO boots directly to
+# the graphical Duck Installer session.
+if [ -f /etc/lightdm/lightdm.conf.d/50-dak.conf ]; then
+    cat > /etc/lightdm/lightdm.conf.d/50-dak.conf <<'EOF'
+[Seat:*]
+autologin-user=ducklive
+autologin-user-timeout=0
+user-session=dak
+greeter-session=lightdm-gtk-greeter
+EOF
+fi

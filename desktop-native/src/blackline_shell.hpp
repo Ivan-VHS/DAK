@@ -5,6 +5,7 @@
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
+#include <QResizeEvent>
 #include <QString>
 
 class QComboBox;
@@ -24,6 +25,11 @@ public:
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
 
+    bool shellContractSatisfied() const;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
     void buildUi();
     QWidget *buildHomePage();
@@ -39,6 +45,7 @@ private:
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);
+    void refreshDynamicWallpaper();
     void refreshSystemFacts();
     void refreshNotifications();
     void postNotification(const QString &message);

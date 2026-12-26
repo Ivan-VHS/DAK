@@ -1,15 +1,17 @@
-name: Build VHS Type Foundry 150
+name: Build Duck Type Foundry 150
 on:
   push:
-    branches: [feat/vhs-type-foundry-150-20261213, main]
+    branches:
+      - feat/vhs-type-foundry-150-20261213
+      - feat/duck-type-foundry-150-20261226
+      - main
     paths:
       - 'assets/type-foundry/**'
-      - '.github/workflows/build-type-foundry.yml'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: vhs-type-foundry-${{ github.repository }}-${{ github.ref }}
+  group: duck-type-foundry-build-${{ github.ref_name }}-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   build:
@@ -35,7 +37,7 @@ jobs:
           test "$(find web -maxdepth 1 -name '*.woff2' | wc -l)" -eq 150
       - uses: actions/upload-artifact@v4
         with:
-          name: VHS-Type-Foundry-150
+          name: Duck-Type-Foundry-150
           path: assets/type-foundry/VHS-Type-Foundry-150.zip
           if-no-files-found: error
           retention-days: 90
@@ -49,5 +51,5 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'build: generate VHS Type Foundry 150 [skip ci]'
+          git commit -m 'build: generate Duck Type Foundry 150 [skip ci]'
           git push origin "HEAD:${GITHUB_REF_NAME}"

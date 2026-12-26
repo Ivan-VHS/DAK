@@ -192,3 +192,4 @@ jobs:
           fail_on_unmatched_files: true
           make_latest: true
 
+# Rebuild the release artifact from the complete current main snapshot.

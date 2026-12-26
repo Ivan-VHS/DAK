@@ -49,6 +49,13 @@ done
 echo "[2/8] Verify Mora shell contracts"
 (cd "$ROOT" && npm test)
 
+echo "[2.5/8] Build and test the safe dual-boot installer"
+cmake -S "$ROOT/native/installer" -B "$BUILD_DIR/installer" \
+    -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
+cmake --build "$BUILD_DIR/installer" --parallel 2 \
+    --target dak_dualboot_installer dak_dualboot_installer_tests
+ctest --test-dir "$BUILD_DIR/installer" -R dak-dualboot-installer --output-on-failure
+
 echo "[3/8] Build and test Reaper native C17 tools"
 cmake -S "$ROOT/projects/reaper" -B "$BUILD_DIR/reaper" \
     -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON

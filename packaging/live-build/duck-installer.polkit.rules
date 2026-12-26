@@ -1,0 +1,7 @@
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/lib/duck-installer/duck-installer-root" &&
+        subject.isInGroup("duck-installer") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

@@ -48,6 +48,7 @@
 #include <QUrl>
 #include <QTreeView>
 #include <QVBoxLayout>
+#include <memory>
 
 namespace {
 QString appDataDirectory()
@@ -76,7 +77,9 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showGamingCenter(parent);
     } else if (action == QStringLiteral("virtual-machine-center")) {
         showVirtualMachineCenter(parent);
-    } else if (action == QStringLiteral("system-overview") || action == QStringLiteral("security-status")
+    } else if (action == QStringLiteral("security-status")) {
+        showSecurityCenter(repositoryRoot, parent);
+    } else if (action == QStringLiteral("system-overview")
         || action == QStringLiteral("release-status") || action == QStringLiteral("performance-status")
         || action == QStringLiteral("app-catalog")) {
         showSystemOverview(parent);
@@ -518,7 +521,7 @@ void NativeApps::showFileInspector(QWidget *parent, bool hashFile)
 
 void NativeApps::showCalculator(QWidget *parent)
 {
-    auto *dialog = makeDialog(QStringLiteral("DuckOS Calculator"), parent);
+    auto *dialog = makeDialog(QStringLiteral("Duck Calculator"), parent);
     auto *layout = new QVBoxLayout(dialog);
     auto *form = new QFormLayout;
     auto *left = new QDoubleSpinBox(dialog);
@@ -564,18 +567,195 @@ void NativeApps::showCalculator(QWidget *parent)
 
 void NativeApps::showSystemOverview(QWidget *parent)
 {
-    auto *dialog = makeDialog(QStringLiteral("Sestem · DuckOS status"), parent);
+    auto *dialog = makeDialog(QStringLiteral("Sestem · Duck status"), parent);
     auto *layout = new QVBoxLayout(dialog);
     auto *text = new QLabel(dialog);
     text->setWordWrap(true);
     text->setText(QStringLiteral(
-        "<b>DAK Native Desktop</b><br>"
-        "Mora is running as a native Qt Widgets application. No browser engine or WebView is loaded.<br><br>"
+        "<b>Duck Native Desktop</b><br>"
+        "Duck Blackline is running as a native Qt Widgets application. No browser engine or WebView is loaded.<br><br>"
         "<b>Host:</b> %1<br><b>Architecture:</b> %2<br><b>Qt:</b> %3<br>"
-        "<b>Kernel:</b> Stage 1 boot foundation; current kernel halts after the DUCKOS_BOOT_OK marker.<br>"
+        "<b>Kernel user session:</b> the current Stage 1 path validates the initramfs archive but does not yet extract it, mount the VFS, execute /init or start this desktop from the kernel.<br>"
         "<b>Process model:</b> host QProcess launcher with explicit per-app targets; not a DAK kernel process manager.")
         .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture(), QString::fromLatin1(qVersion())));
     layout->addWidget(text);
+    dialog->show();
+}
+
+void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *parent)
+{
+    auto *dialog = makeDialog(QStringLiteral("Beelzebub · Security Center"), parent);
+    dialog->resize(980, 700);
+    auto *layout = new QVBoxLayout(dialog);
+
+    auto *heading = new QLabel(QStringLiteral("BEELZEBUB / LOCAL DEFENCE"), dialog);
+    heading->setStyleSheet(QStringLiteral("font-size:22px;font-weight:900;color:#A8D78C;"));
+    auto *description = new QLabel(
+        QStringLiteral("Локальная проверка выбранной папки через поставляемый сканер Beelzebub. "
+                       "Проверка читает файлы и не запускает их. Она не является on-access защитой и "
+                       "не заменяет драйвер ядра или системный firewall."),
+        dialog);
+    description->setWordWrap(true);
+    layout->addWidget(heading);
+    layout->addWidget(description);
+
+    const QString root = QFileInfo(repositoryRoot).canonicalFilePath();
+    const QString jarCandidate = QDir(root).filePath(
+        QStringLiteral("apps/beelzebub-av/build/beelzebub-av.jar"));
+    const QFileInfo jarInfo(jarCandidate);
+    const QString canonicalJar = jarInfo.canonicalFilePath();
+    const QString normalizedRoot = QDir::fromNativeSeparators(QDir::cleanPath(root));
+    const QString normalizedJar = QDir::fromNativeSeparators(canonicalJar);
+    QString rootPrefix = normalizedRoot;
+    if (!rootPrefix.isEmpty() && !rootPrefix.endsWith(QLatin1Char('/'))) rootPrefix.append(QLatin1Char('/'));
+#ifdef Q_OS_WIN
+    constexpr Qt::CaseSensitivity packagePathCase = Qt::CaseInsensitive;
+#else
+    constexpr Qt::CaseSensitivity packagePathCase = Qt::CaseSensitive;
+#endif
+    const bool jarInsidePackage = !rootPrefix.isEmpty()
+        && !normalizedJar.isEmpty()
+        && normalizedJar.startsWith(rootPrefix, packagePathCase);
+    const bool scannerReady = jarInfo.isFile() && !jarInfo.isSymLink() && jarInsidePackage;
+    const QString javaPath = QStandardPaths::findExecutable(QStringLiteral("java"));
+    const bool runtimeReady = !javaPath.isEmpty();
+
+    auto *availability = new QLabel(dialog);
+    availability->setWordWrap(true);
+    if (scannerReady && runtimeReady) {
+        availability->setText(QStringLiteral("SCANNER READY · Java runtime found · local JAR verified inside the Duck package"));
+        availability->setStyleSheet(QStringLiteral("color:#A8D78C;font-weight:800;"));
+    } else {
+        QStringList missing;
+        if (!scannerReady) missing << QStringLiteral("Не найден локальный пакет apps/beelzebub-av/build/beelzebub-av.jar.");
+        if (!runtimeReady) missing << QStringLiteral("Не найден Java runtime в PATH.");
+        availability->setText(QStringLiteral("SCANNER UNAVAILABLE · %1").arg(missing.join(QLatin1Char(' '))));
+        availability->setStyleSheet(QStringLiteral("color:#D4AD72;font-weight:800;"));
+    }
+    layout->addWidget(availability);
+
+    auto *targetLabel = new QLabel(QStringLiteral("Папка для проверки не выбрана."), dialog);
+    targetLabel->setWordWrap(true);
+    layout->addWidget(targetLabel);
+
+    auto *actions = new QHBoxLayout;
+    auto *choose = new QPushButton(QStringLiteral("Выбрать папку"), dialog);
+    auto *scan = new QPushButton(QStringLiteral("Запустить проверку"), dialog);
+    auto *launch = new QPushButton(QStringLiteral("Открыть Beelzebub"), dialog);
+    auto *cancel = new QPushButton(QStringLiteral("Остановить"), dialog);
+    scan->setEnabled(scannerReady && runtimeReady);
+    launch->setEnabled(scannerReady && runtimeReady);
+    cancel->setEnabled(false);
+    actions->addWidget(choose);
+    actions->addWidget(scan);
+    actions->addWidget(launch);
+    actions->addWidget(cancel);
+    layout->addLayout(actions);
+
+    auto *output = new QPlainTextEdit(dialog);
+    output->setReadOnly(true);
+    output->setMaximumBlockCount(3000);
+    output->setPlaceholderText(QStringLiteral("Здесь появятся отчёт сканера и результаты диагностики."));
+    layout->addWidget(output, 1);
+
+    auto *process = new QProcess(dialog);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    auto selectedDirectory = std::make_shared<QString>();
+    auto scanReport = std::make_shared<QByteArray>();
+
+    QObject::connect(choose, &QPushButton::clicked, dialog, [dialog, targetLabel, selectedDirectory] {
+        const QString selected = QFileDialog::getExistingDirectory(
+            dialog, QStringLiteral("Выберите папку для локальной проверки"), QDir::homePath());
+        if (selected.isEmpty()) return;
+        *selectedDirectory = QFileInfo(selected).canonicalFilePath();
+        if (selectedDirectory->isEmpty() || !QFileInfo(*selectedDirectory).isDir()) {
+            selectedDirectory->clear();
+            targetLabel->setText(QStringLiteral("Не удалось проверить выбранную папку."));
+            return;
+        }
+        targetLabel->setText(QStringLiteral("TARGET · %1").arg(QDir::toNativeSeparators(*selectedDirectory)));
+    });
+
+    QObject::connect(process, &QProcess::readyRead, dialog, [process, output, scanReport] {
+        const QByteArray bytes = process->readAll();
+        *scanReport += bytes;
+        output->moveCursor(QTextCursor::End);
+        output->insertPlainText(QString::fromUtf8(bytes));
+        output->moveCursor(QTextCursor::End);
+    });
+
+    QObject::connect(process,
+        qOverload<int, QProcess::ExitStatus>(&QProcess::finished),
+        dialog,
+        [scan, cancel, output, scanReport](int exitCode, QProcess::ExitStatus exitStatus) {
+            scan->setEnabled(true);
+            cancel->setEnabled(false);
+            QJsonParseError reportError;
+            const QJsonDocument report = QJsonDocument::fromJson(*scanReport, &reportError);
+            const bool coverageComplete = reportError.error == QJsonParseError::NoError
+                && report.isObject()
+                && report.object().value(QStringLiteral("coverage_complete")).toBool(false);
+            if (exitStatus != QProcess::NormalExit) {
+                output->appendPlainText(QStringLiteral("\nRESULT · INDETERMINATE · scanner did not exit normally."));
+            } else if (!coverageComplete) {
+                output->appendPlainText(QStringLiteral("\nRESULT · INCOMPLETE · the scan report does not prove complete coverage."));
+            } else if (exitCode == 0) {
+                output->appendPlainText(QStringLiteral("\nRESULT · NO LOCAL INDICATOR MATCHED · this is not a vendor-wide clean verdict."));
+            } else if (exitCode == 1) {
+                output->appendPlainText(QStringLiteral("\nRESULT · FINDING REPORTED · review the evidence; no file was automatically quarantined."));
+            } else {
+                output->appendPlainText(QStringLiteral("\nRESULT · INDETERMINATE · scan could not be completed reliably."));
+            }
+        });
+
+    QObject::connect(process, &QProcess::errorOccurred, dialog,
+        [scan, cancel, output, process](QProcess::ProcessError error) {
+            Q_UNUSED(error);
+            if (process->state() == QProcess::NotRunning) {
+                scan->setEnabled(true);
+                cancel->setEnabled(false);
+                output->appendPlainText(QStringLiteral("\nPROCESS ERROR · %1").arg(process->errorString()));
+            }
+        });
+
+    QObject::connect(scan, &QPushButton::clicked, dialog,
+        [scan, cancel, output, process, selectedDirectory, javaPath, canonicalJar, root] {
+            if (selectedDirectory->isEmpty()) {
+                output->appendPlainText(QStringLiteral("Select a folder before starting a scan."));
+                return;
+            }
+            if (process->state() != QProcess::NotRunning) return;
+            output->clear();
+            scanReport->clear();
+            output->appendPlainText(QStringLiteral("Starting bounded local scan…"));
+            output->appendPlainText(QStringLiteral("Target: %1").arg(QDir::toNativeSeparators(*selectedDirectory)));
+            scan->setEnabled(false);
+            cancel->setEnabled(true);
+            process->setWorkingDirectory(root);
+            process->start(javaPath, {
+                QStringLiteral("-jar"), canonicalJar,
+                QStringLiteral("--scan"), *selectedDirectory
+            });
+        });
+
+    QObject::connect(cancel, &QPushButton::clicked, dialog, [process, output] {
+        if (process->state() == QProcess::NotRunning) return;
+        output->appendPlainText(QStringLiteral("\nCancellation requested by the user."));
+        process->terminate();
+        QTimer::singleShot(3000, process, [process] {
+            if (process->state() != QProcess::NotRunning) process->kill();
+        });
+    });
+
+    QObject::connect(launch, &QPushButton::clicked, dialog,
+        [dialog, javaPath, canonicalJar, root] {
+            if (!QProcess::startDetached(javaPath,
+                {QStringLiteral("-jar"), canonicalJar}, root)) {
+                QMessageBox::warning(dialog, QStringLiteral("Beelzebub"),
+                    QStringLiteral("Не удалось открыть локальный интерфейс Beelzebub."));
+            }
+        });
+
     dialog->show();
 }
 

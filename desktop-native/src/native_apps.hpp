@@ -17,6 +17,7 @@ private:
     static void showExecutableInspector(QWidget *parent);
     static void showCalculator(QWidget *parent);
     static void showSystemOverview(QWidget *parent);
+    static void showSecurityCenter(const QString &repositoryRoot, QWidget *parent);
     static void showRhythmProfile(QWidget *parent);
     static void showGamingCenter(QWidget *parent);
     static void showVirtualMachineCenter(QWidget *parent);

@@ -6,6 +6,18 @@
 **Kernel boundary:** the native host desktop is not yet started by the DuckOS Stage 1 kernel.
 
 ## What is native now
+### Current default shell
+
+The default `dak-desktop` entry point now opens the native **Duck Blackline** shell. It is built directly into the Qt 6 / C++20 executable; it is not a WebView or a browser wrapper. The earlier compact Mora desktop remains available with `--classic-desktop`.
+
+The native shell contains ten connected pages: Command, Applications, Files, Terminal, System, Settings, Store, Workspaces, Notifications and Control. Ten validated visual profiles define typography, density, accent, layout, sidebar and dock behavior. The application grid reflows between two, three and four columns as the window changes size; keyboard navigation, full-screen mode and local preferences remain available.
+
+Settings include contrast, reduced motion, UI scale and local wallpaper palettes. The Dynamic wallpaper mode changes its dark ambient background by local time; these are shell-local visual preferences, not kernel display-driver settings. The account panel reports the current host user and home directory. It does not create Duck OS users or replace the host login manager.
+
+The System page opens the Beelzebub security centre when the local scanner JAR and Java runtime are present. A user-selected directory can be scanned on demand through the existing Beelzebub engine. This remains a user-space scan: it does not provide on-access interception, process blocking or kernel enforcement.
+
+Smoke testing now validates the ten-page native shell contract through `dak-desktop --smoke-test`. Use `dak-desktop --classic-desktop` only for the earlier compact surface.
+
 
 The desktop-native target builds duckos-desktop, a standalone Qt Widgets desktop process. It provides a live application grid, text search, categories, a clock/status panel, dock, fullscreen toggle (F11), keyboard quit (Ctrl+Q), native dialogs and persistent per-user settings.
 

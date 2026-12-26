@@ -1,5 +1,7 @@
 # DAK Classic Installer v1
 
+> For installing Duck OS beside Windows or another existing OS without deleting or resizing existing partitions, use the add-only [Safe Dual-Boot Installer](DUCK_DUALBOOT_INSTALLER_V1.md). The classic whole-disk layout path below is separate and must never be selected as the default second-OS path.
+
 **Status:** safety core and policy contract in implementation; physical installation backend and interactive frontends are not complete.
 
 ## One workflow, two presentations

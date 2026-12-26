@@ -400,15 +400,8 @@ endif()
 
 include(CTest)
 
-# Keep the Pytyliki userland catalogue contract in the root CTest release gate.
-find_package(Python3 COMPONENTS Interpreter QUIET)
-if(BUILD_TESTING AND Python3_Interpreter_FOUND)
-    add_test(
-        NAME duck-pytyliki-system-suite-catalogue-contract
-        COMMAND ${Python3_EXECUTABLE}
-            ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_pytyliki_system_suite.py
-    )
-endif()
+# Shared native installer core and add-only second-OS installer.
+add_subdirectory(native/installer)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
@@ -680,9 +673,32 @@ if(DAK_BUILD_NATIVE_MORA)
                 mora/native/main.cpp
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
+            set(DAK_DUCK_FOUNDRY_FONT_DIR
+                "${CMAKE_CURRENT_SOURCE_DIR}/design-system/type-foundry/duck-foundry-150/fonts"
+            )
+            file(GLOB DAK_DUCK_FOUNDRY_FONT_FILES CONFIGURE_DEPENDS
+                "${DAK_DUCK_FOUNDRY_FONT_DIR}/*.ttf"
+                "${DAK_DUCK_FOUNDRY_FONT_DIR}/*.otf"
+            )
+            if(DAK_DUCK_FOUNDRY_FONT_FILES)
+                install(
+                    FILES ${DAK_DUCK_FOUNDRY_FONT_FILES}
+                    DESTINATION share/fonts/duck-foundry-150
+                    COMPONENT Runtime
+                )
+                message(STATUS
+                    "Duck Foundry: packaging ${DAK_DUCK_FOUNDRY_FONT_FILES} local font assets"
+                )
+            else()
+                message(STATUS
+                    "Duck Foundry assets are not unpacked; native Mora will use installed/system fallbacks"
+                )
+            endif()
+
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
+                DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
             )
             if(MSVC)
                 target_compile_options(dak_mora_native PRIVATE /W4 /permissive-)

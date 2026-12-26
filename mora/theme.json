@@ -1,7 +1,7 @@
 {
   "schema": "mora.theme.v1",
   "name": "DAK Noir / Chalk / Signal Yellow 2027",
-  "version": 3,
+  "version": 4,
   "palettes": {
     "DAK": {
       "page": "#050505",
@@ -30,7 +30,15 @@
     "cardRadius": 12,
     "controlRadius": 6
   },
-  "spacing": [4, 8, 12, 16, 24, 32, 48],
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
   "interaction": {
     "minimumTargetPx": 44,
     "focusRingPx": 2
@@ -43,9 +51,11 @@
     "ecoVisualsMaxMs": 80
   },
   "typography": {
-    "ui": "Segoe UI Variable",
-    "display": "Segoe UI Variable Display",
-    "code": "Cascadia Mono"
+    "ui": "Lato",
+    "display": "Comfortaa",
+    "reading": "PT Serif",
+    "code": "PT Mono",
+    "cyrillicFallback": "DejaVu Sans"
   },
   "defaultPalette": "DAK"
 }
