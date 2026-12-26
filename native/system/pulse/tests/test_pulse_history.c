@@ -115,11 +115,36 @@ static int test_capacity_and_empty_reads_fail_closed(void)
     return 1;
 }
 
+
+static int test_zero_value_metric_is_a_valid_history_sample(void)
+{
+    dak_pulse_state_v1 state;
+    dak_pulse_snapshot_v1 snapshot;
+    dak_pulse_history_v1 history;
+    dak_pulse_history_sample_v1 sample;
+
+    CHECK(dak_pulse_init(&state, 1000U) == DAK_PULSE_OK);
+    CHECK(dak_pulse_record_metric(&state, DAK_PULSE_METRIC_CPU_LOAD,
+        0U, 700U, 900U, 1000U) == DAK_PULSE_OK);
+    CHECK(dak_pulse_make_snapshot(&state, 1000U, &snapshot) == DAK_PULSE_OK);
+    CHECK(snapshot.max_metric_id == DAK_PULSE_METRIC_CPU_LOAD);
+    CHECK(snapshot.max_metric_permille == 0U);
+
+    CHECK(dak_pulse_history_init(&history, 2U) == DAK_PULSE_HISTORY_OK);
+    CHECK(dak_pulse_history_append(&history, &snapshot) == DAK_PULSE_HISTORY_OK);
+    CHECK(dak_pulse_history_read(&history, 0U, &sample) == DAK_PULSE_HISTORY_OK);
+    CHECK(sample.max_metric_id == DAK_PULSE_METRIC_CPU_LOAD);
+    CHECK(sample.max_metric_permille == 0U);
+    CHECK(sample.metric_value_permille[0] == 0U);
+    return 1;
+}
+
 int main(void)
 {
     if (!test_ring_overwrites_oldest_and_reads_newest_first() ||
         !test_rejects_non_monotonic_and_malformed_snapshots() ||
-        !test_capacity_and_empty_reads_fail_closed()) {
+        !test_capacity_and_empty_reads_fail_closed() ||
+        !test_zero_value_metric_is_a_valid_history_sample()) {
         return 1;
     }
 
