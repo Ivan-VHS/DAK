@@ -29,7 +29,7 @@ try {
   if (moraKeys.length === 0) fail("Mora source catalog is empty");
   for (const [tag, bundle] of Object.entries(moraSet.locales ?? {})) {
     try {
-      if (canonical(tag) !== tag) fail(`Mora catalog tag is not canonical: ${tag}`);
+      if (Intl.getCanonicalLocales(tag)[0] !== tag) fail(`Mora catalog tag is not canonical: ${tag}`);
     } catch {
       fail(`Mora catalog tag is invalid: ${tag}`);
     }
@@ -39,7 +39,7 @@ try {
       if (typeof bundle.messages[key] !== "string" || !bundle.messages[key].trim()) {
         fail(`Empty Mora translation: ${tag}:${key}`);
       }
-      if (bundle.messages[key].includes("\\uFFFD")) fail(`Replacement character in Mora: ${tag}:${key}`);
+      if (bundle.messages[key].includes("\uFFFD")) fail(`Replacement character in Mora: ${tag}:${key}`);
     }
     if (bundle.status === "complete") {
       const missing = moraKeys.filter((key) => !Object.hasOwn(bundle.messages, key));
@@ -53,7 +53,7 @@ try {
     }
   }
   const moraCatalogTags = Object.keys(moraSet.locales ?? {}).sort();
-  if (JSON.stringify(moraCatalogTags) !== JSON.stringify(manifestCatalogs)) {
+  if (JSON.stringify(moraCatalogTags) !== JSON.stringify(Object.keys(manifest.catalogs ?? {}).sort())) {
     fail("Mora catalog locale set differs from the registered core catalog set");
   }
 
