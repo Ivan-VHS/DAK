@@ -35,6 +35,8 @@ static int test_invalid(void){
  CHECK(dak_semantic_find_term(NULL)==NULL);CHECK(dak_semantic_find_id(UINT32_MAX)==NULL);return 1;
 }
 int main(void){
- CHECK(test_catalogue());CHECK(test_budget());CHECK(test_stream());CHECK(test_deadline_transaction());
- CHECK(test_authority_boundary());CHECK(test_invalid());puts("DAK Semantic Runtime v2: PASS");return 0;
+ if (!test_catalogue() || !test_budget() || !test_stream() || !test_deadline_transaction() ||
+     !test_authority_boundary() || !test_invalid()) return 1;
+ puts("DAK Semantic Runtime v2: PASS");
+ return 0;
 }
