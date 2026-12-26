@@ -54,7 +54,7 @@ duck_xhci_status duck_xhci_ring_push(
     uint32_t link_index;
     if (ring == NULL || ring->initialized == 0u || ring->event_ring != 0u)
         return DUCK_XHCI_INVALID_RING;
-    if (ring->used >= ring->entry_count - 2u) return DUCK_XHCI_FULL;
+    if (ring->used >= ring->entry_count - 1u) return DUCK_XHCI_FULL;
     trb = &ring->entries[ring->enqueue_index];
     trb->parameter = parameter;
     trb->status = status;
@@ -101,7 +101,7 @@ int duck_xhci_ring_invariants_valid(const duck_xhci_ring *ring)
         ring->dequeue_index >= ring->entry_count) return 0;
     if (ring->event_ring != 0u) {
         if (ring->used != 0u) return 0;
-    } else if (ring->used > ring->entry_count - 2u ||
+    } else if (ring->used > ring->entry_count - 1u ||
         ring->enqueue_index == ring->entry_count - 1u) return 0;
     return 1;
 }
