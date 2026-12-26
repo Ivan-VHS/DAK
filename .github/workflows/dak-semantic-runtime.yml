@@ -1,0 +1,36 @@
+name: DAK Semantic Runtime
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/semantic_runtime.c"
+      - "include/dak/semantic/**"
+      - "tests/test_semantic_runtime.c"
+      - "catalogs/semantic-runtime.v2.json"
+      - ".github/workflows/dak-semantic-runtime.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "CMakeLists.txt"
+      - "src/semantic_runtime.c"
+      - "include/dak/semantic/**"
+      - "tests/test_semantic_runtime.c"
+      - "catalogs/semantic-runtime.v2.json"
+
+permissions:
+  contents: read
+
+jobs:
+  host-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out DAK
+        uses: actions/checkout@v4
+      - name: Configure host C11 build
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
+      - name: Build Semantic Runtime contract tests
+        run: cmake --build build --target dak_semantic_runtime_tests --parallel 2
+      - name: Run Semantic Runtime contract tests
+        run: ctest --test-dir build -R "^dak-semantic-runtime$" --output-on-failure
