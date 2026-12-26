@@ -56,7 +56,7 @@ static uint64_t entry_checksum(
     const uint8_t *value,
     size_t value_length
 ) {
-    uint64_t hash = UINT64_C(1469598103934665603);
+    uint64_t hash = UINT64_C(14695981039346656037);
     hash = checksum_bytes(key, key_length, hash);
     hash = checksum_bytes(&type, sizeof(type), hash);
     hash = checksum_bytes(value, value_length, hash);
