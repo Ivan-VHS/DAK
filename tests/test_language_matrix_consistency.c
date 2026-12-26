@@ -6,7 +6,7 @@
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
-        (void)fprintf(stderr, "CHECK failed at %s:%d: %s\\n", \
+        (void)fprintf(stderr, "CHECK failed at %s:%d: %s\n", \
             __FILE__, __LINE__, #condition); \
         return 0; \
     } \
