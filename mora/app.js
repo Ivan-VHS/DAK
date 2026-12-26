@@ -151,9 +151,12 @@ await loadInstalledLanguagePacks();
 function describeInstalledPack(locale) {
   const coverage = installedLanguagePacks.get(locale);
   if (!coverage) return "";
-  return coverage === "complete"
-    ? "A reviewed pack covers every common and Mora catalog key."
-    : "A reviewed partial pack is installed. Untranslated catalog keys fall back to English.";
+  const messageId = coverage === "complete" ? "workspace.packComplete" : "workspace.packPartial";
+  const message = moraLocaleCatalogs[locale]?.messages?.[messageId];
+  return typeof message === "string" ? message
+    : coverage === "complete"
+      ? "A reviewed pack covers every common and Mora catalog key."
+      : "A reviewed partial pack is installed. Untranslated catalog keys fall back to English.";
 }
 
 function refreshLocalePicker(panel) {
@@ -223,8 +226,32 @@ const WORKSPACE_TEXT = {
   }
 };
 
+const WORKSPACE_MESSAGE_IDS = {
+  heading: "workspace.heading",
+  language: "common.settings.language",
+  help: "common.settings.languageHelp",
+  resources: "workspace.resources",
+  resourcesHelp: "workspace.resourcesHelp",
+  saver: "workspace.saver",
+  balanced: "workspace.balanced",
+  performance: "workspace.performance",
+  focus: "workspace.focus",
+  focusHelp: "workspace.focusHelp",
+  motion: "workspace.motion",
+  motionHelp: "workspace.motionHelp",
+  enabled: "workspace.enabled",
+  disabled: "workspace.disabled",
+  shellHelp: "workspace.shellHelp",
+  local: "workspace.local"
+};
+
 function workspaceText(key) {
   const dictionary = WORKSPACE_TEXT[currentLocale] || WORKSPACE_TEXT.en;
+  const messageId = WORKSPACE_MESSAGE_IDS[key];
+  if (messageId) {
+    const translated = moraMessages[messageId] ?? commonMessages[messageId];
+    if (typeof translated === "string") return translated;
+  }
   return dictionary[key] || WORKSPACE_TEXT.en[key] || key;
 }
 
@@ -1058,12 +1085,12 @@ function panelMarkup(appId) {
         '<div class="setting-block"><strong>' + workspaceText("language") + '</strong><span>' + workspaceText("help") + '</span>' +
         '<select class="locale-select" data-locale-select aria-label="' + escapeHtml(workspaceText("language")) + '">' + languageOptionsMarkup() + '</select>' +
         '<p class="extension-status" data-locale-status role="status" aria-live="polite">' + escapeHtml(localeStatusText()) + '</p></div>' +
-        '<div class="setting-block"><strong>Install an offline language pack</strong>' +
-        '<p class="window-copy">Import a reviewed Duck JSON pack. No network requests or automatic machine translation are used.</p>' +
-        '<label class="file-picker">Choose language pack<input type="file" data-locale-pack-file accept=".json,application/json"></label>' +
-        '<label class="extension-check"><input type="checkbox" data-locale-pack-review> I reviewed this translation and its terminology.</label>' +
-        '<button class="action-button" type="button" data-action="install-locale-pack" disabled>Install reviewed pack</button>' +
-        '<p class="extension-status" data-locale-pack-status role="status" aria-live="polite">Choose a pack to inspect it locally.</p></div>' +
+        '<div class="setting-block"><strong data-i18n="workspace.packTitle">' + translateMora("workspace.packTitle", "Install an offline language pack") + '</strong>' +
+        '<p class="window-copy" data-i18n="workspace.packHelp">' + translateMora("workspace.packHelp", "Import a reviewed Duck JSON pack. No network requests or automatic machine translation are used.") + '</p>' +
+        '<label class="file-picker"><span data-i18n="workspace.packChoose">' + translateMora("workspace.packChoose", "Choose language pack") + '</span><input type="file" data-locale-pack-file accept=".json,application/json"></label>' +
+        '<label class="extension-check"><input type="checkbox" data-locale-pack-review> <span data-i18n="workspace.packReview">' + translateMora("workspace.packReview", "I reviewed this translation and its terminology.") + '</span></label>' +
+        '<button class="action-button" type="button" data-action="install-locale-pack" disabled><span data-i18n="workspace.packInstall">' + translateMora("workspace.packInstall", "Install reviewed pack") + '</span></button>' +
+        '<p class="extension-status" data-locale-pack-status role="status" aria-live="polite">' + translateMora("workspace.packPick", "Choose a pack to inspect it locally.") + '</p></div>' +
         '<div class="setting-block"><strong>' + workspaceText("resources") + '</strong><span>' + workspaceText("resourcesHelp") + '</span>' +
         '<div class="profile-options">' + profileButton("saver", workspaceText("saver")) + profileButton("balanced", workspaceText("balanced")) + profileButton("performance", workspaceText("performance")) + '</div></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + workspaceText("focus") + '</strong><span>' + workspaceText("focusHelp") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? workspaceText("enabled") : workspaceText("disabled")) + '</button></div>' +
