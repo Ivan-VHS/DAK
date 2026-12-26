@@ -1,0 +1,75 @@
+{
+  "schema": "dak.media-studio-ecosystem.v1",
+  "version": 1,
+  "product": "DAK Media Studio",
+  "host": {
+    "repository": "Ivan-VHS/DAK",
+    "responsibilities": [
+      "Mora integration",
+      "local media/project metadata",
+      "timeline contract",
+      "permission boundary",
+      "workspace and export-plan validation"
+    ]
+  },
+  "peers": [
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "audio_owner",
+      "handoff": "versioned CrateGraph and offline audio render artifacts",
+      "boundary": "all audio buffers, DSP, instruments, samplers, mixing and audio rendering remain here"
+    },
+    {
+      "repository": "Ivan-VHS/DIND",
+      "role": "video_production_planner",
+      "handoff": "approved storyboard/shot/timeline/compositing/delivery work orders",
+      "boundary": "real inference, media composition and encoding require configured DIND Host Adapter"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "role": "automation_language",
+      "handoff": "approved local .rpr scripts and deterministic project policies",
+      "boundary": "Reaper does not own media codecs, audio buffers or DSP"
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "processor_profile_evidence",
+      "handoff": "bounded benchmark report and processor feature profile",
+      "boundary": "read-only measurements; no unverified tuning or driver operations"
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "role": "device_and_driver_evidence",
+      "handoff": "read-only device/driver/GPU provenance",
+      "boundary": "no driver installation, registry writes or hardware mutation from Mora"
+    },
+    {
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "mathematical_evidence",
+      "handoff": "versioned exact-arithmetic claims and evidence for timebase/transform calculations",
+      "boundary": "mathematical evidence is not a substitute for application tests"
+    },
+    {
+      "repository": "Ivan-VHS/SAM",
+      "role": "delivery_and_merge_gate",
+      "handoff": "CI status, review and policy-approved merge state",
+      "boundary": "never bypass GitHub branch protection or required checks"
+    },
+    {
+      "repository": "Ivan-VHS/Potreby",
+      "role": "optional_visual_asset_source",
+      "handoff": "explicitly imported sprites, atlases and user-approved artwork",
+      "boundary": "not an NLE engine dependency; only licensed/user-selected assets"
+    },
+    {
+      "repository": "Ivan-VHS/DAK",
+      "role": "os_and_shell_host",
+      "handoff": "Mora app panel and future native host adapters",
+      "boundary": "browser implementation is not a booted-kernel media subsystem"
+    }
+  ],
+  "excluded_repositories": [
+    "Ivan-VHS/Kungen"
+  ],
+  "status": "contracts_and_panel_integration; not all peer adapters are runtime-verified"
+}
