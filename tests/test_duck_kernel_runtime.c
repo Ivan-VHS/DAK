@@ -160,9 +160,16 @@ static int test_syscalls(void)
         arch.rdi = 4u;
         arch.rsi = 5u;
         arch.rcx = 0x400000u;
-        arch.r11 = 0x202u;
+        arch.r11 = 0x202u | (UINT64_C(3) << 12u) |
+            (UINT64_C(1) << 10u) | (UINT64_C(1) << 18u) |
+            (UINT64_C(1) << 19u);
         result = duck_syscall_arch_dispatch(&arch,&context,0x700000u);
         CHECK((int64_t)result == 25);
+        CHECK((arch.r11 & ((UINT64_C(3) << 12u) |
+            (UINT64_C(1) << 10u) | (UINT64_C(1) << 18u) |
+            (UINT64_C(1) << 19u))) == 0u);
+        CHECK((arch.r11 & (UINT64_C(1) << 1u)) != 0u);
+        CHECK((arch.r11 & (UINT64_C(1) << 9u)) != 0u);
     }
     frame.instruction_pointer = 0xffff800000000000u;
     CHECK(duck_syscall_dispatch(&table, &frame, 7u, UINT64_C(0x04), &result) == DUCK_SYSCALL_INVALID_USER_CONTEXT);
