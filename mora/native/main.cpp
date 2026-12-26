@@ -581,6 +581,10 @@ public:
     {
         localeCatalogs_ = localeCatalogs;
         localeTag_ = localeTag;
+        const Qt::LayoutDirection direction =
+            dak_i18n_locale_direction(localeTag_.toUtf8().constData()) == DAK_I18N_DIRECTION_RTL
+                ? Qt::RightToLeft : Qt::LeftToRight;
+        setLayoutDirection(direction);
         applyLocale();
     }
 
@@ -795,7 +799,7 @@ private:
                 item->setText(0, info.fileName());
                 item->setText(1, info.suffix().isEmpty() ? nativeText("app.files.file", "File") : info.suffix().toUpper());
                 item->setText(2, info.isFile() ? QLocale().toString(info.size() / 1024.0, 'f', 1) + " " + nativeText("app.files.kib", "KiB") : "—");
-                item->setText(3, info.lastModified().toString("dd.MM.yyyy HH:mm"));
+                item->setText(3, QLocale().toString(info.lastModified(), QLocale::ShortFormat));
             }
             filePathSelected_ = true;
             pathLabel->setText(path);
