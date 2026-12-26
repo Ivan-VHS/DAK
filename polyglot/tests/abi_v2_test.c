@@ -130,6 +130,50 @@ static int test_negotiation(void)
     return 0;
 }
 
+static int test_effect_capability_map(void)
+{
+    static const struct {
+        uint64_t effect;
+        uint64_t capability;
+    } mappings[] = {
+        {VHS_POLYGLOT_V2_EFFECT_READ_STORAGE, VHS_POLYGLOT_V2_CAP_FILE_READ},
+        {VHS_POLYGLOT_V2_EFFECT_WRITE_STORAGE, VHS_POLYGLOT_V2_CAP_FILE_WRITE},
+        {VHS_POLYGLOT_V2_EFFECT_NETWORK, VHS_POLYGLOT_V2_CAP_NETWORK_CLIENT},
+        {VHS_POLYGLOT_V2_EFFECT_DEVICE_IO, VHS_POLYGLOT_V2_CAP_DEVICE_CONTROL},
+        {VHS_POLYGLOT_V2_EFFECT_PROCESS_SPAWN, VHS_POLYGLOT_V2_CAP_PROCESS_SPAWN},
+        {VHS_POLYGLOT_V2_EFFECT_UI_RENDER, VHS_POLYGLOT_V2_CAP_UI_RENDER},
+        {VHS_POLYGLOT_V2_EFFECT_AUDIO_OUTPUT, VHS_POLYGLOT_V2_CAP_AUDIO},
+        {VHS_POLYGLOT_V2_EFFECT_AUDIO_CAPTURE, VHS_POLYGLOT_V2_CAP_AUDIO},
+        {VHS_POLYGLOT_V2_EFFECT_SETTINGS_WRITE, VHS_POLYGLOT_V2_CAP_SETTINGS_WRITE}
+    };
+    vhs_polyglot_host_policy_v2 policy = make_policy();
+    vhs_polyglot_module_v2 module =
+        make_module("ivan-vhs.dak.effect.mapping", "reaper");
+    vhs_polyglot_negotiated_v2 result;
+    size_t i;
+
+    policy.granted_capabilities = VHS_POLYGLOT_V2_KNOWN_CAPABILITIES;
+    policy.allowed_effects = VHS_POLYGLOT_V2_KNOWN_EFFECTS;
+    memset(&result, 0, sizeof result);
+    result.struct_size = (uint32_t)sizeof result;
+
+    for (i = 0u; i < sizeof mappings / sizeof mappings[0]; ++i) {
+        module.declared_effects = mappings[i].effect;
+        module.required_capabilities = 0u;
+        CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+              VHS_POLYGLOT_V2_E_EFFECT_CAPABILITY_MISMATCH);
+        module.required_capabilities = mappings[i].capability;
+        CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+              VHS_POLYGLOT_V2_OK);
+    }
+
+    module.declared_effects = UINT64_C(1) << 40;
+    module.required_capabilities = 0u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) ==
+          VHS_POLYGLOT_V2_E_INVALID_DESCRIPTOR);
+    return 0;
+}
+
 static int test_registry(void)
 {
     vhs_polyglot_registry_v2 registry;
@@ -165,9 +209,68 @@ static int test_registry(void)
     return 0;
 }
 
+static int test_registry_enumeration_and_policy(void)
+{
+    vhs_polyglot_registry_v2 registry;
+    vhs_polyglot_record_v2 slots[4];
+    vhs_polyglot_record_v2 found;
+    vhs_polyglot_host_policy_v2 initial_policy = make_policy();
+    vhs_polyglot_host_policy_v2 reduced_policy;
+    vhs_polyglot_module_v2 strict =
+        make_module("ivan-vhs.dak.strict", "reaper");
+    vhs_polyglot_module_v2 minimal =
+        make_module("ivan-vhs.dak.minimal", "rust");
+    uint32_t removed = 99u;
+
+    minimal.required_capabilities = VHS_POLYGLOT_V2_CAP_FILE_READ;
+    minimal.declared_effects = VHS_POLYGLOT_V2_EFFECT_READ_STORAGE;
+    minimal.memory_limit_bytes = UINT64_C(4) * 1024u * 1024u;
+    minimal.execution_budget_us = 200000u;
+
+    memset(&registry, 0, sizeof registry);
+    registry.struct_size = (uint32_t)sizeof registry;
+    CHECK(vhs_polyglot_v2_registry_init(&registry, slots, 4u,
+                                        &initial_policy) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_register(&registry, &strict) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_register(&registry, &minimal) == VHS_POLYGLOT_V2_OK);
+
+    memset(&found, 0, sizeof found);
+    found.struct_size = (uint32_t)sizeof found;
+    CHECK(vhs_polyglot_v2_registry_get_at(&registry, 0u, &found) == VHS_POLYGLOT_V2_OK);
+    CHECK(strcmp(found.module_id, "ivan-vhs.dak.strict") == 0);
+    CHECK(vhs_polyglot_v2_registry_get_at(&registry, 1u, &found) == VHS_POLYGLOT_V2_OK);
+    CHECK(strcmp(found.module_id, "ivan-vhs.dak.minimal") == 0);
+    CHECK(vhs_polyglot_v2_registry_get_at(&registry, 2u, &found) == VHS_POLYGLOT_V2_E_NOT_FOUND);
+
+    reduced_policy = make_policy();
+    reduced_policy.granted_capabilities = VHS_POLYGLOT_V2_CAP_FILE_READ;
+    reduced_policy.allowed_effects = VHS_POLYGLOT_V2_EFFECT_READ_STORAGE;
+    reduced_policy.max_memory_bytes = UINT64_C(4) * 1024u * 1024u;
+    reduced_policy.max_execution_budget_us = 200000u;
+
+    CHECK(vhs_polyglot_v2_registry_apply_policy(&registry, &reduced_policy,
+                                                &removed) == VHS_POLYGLOT_V2_OK);
+    CHECK(removed == 1u);
+    CHECK(vhs_polyglot_v2_registry_count(&registry) == 1u);
+    CHECK(vhs_polyglot_v2_registry_get_at(&registry, 0u, &found) == VHS_POLYGLOT_V2_OK);
+    CHECK(strcmp(found.module_id, "ivan-vhs.dak.minimal") == 0);
+
+    reduced_policy.max_memory_bytes = UINT64_C(2) * 1024u * 1024u;
+    reduced_policy.max_execution_budget_us = 100000u;
+    CHECK(vhs_polyglot_v2_registry_apply_policy(&registry, &reduced_policy,
+                                                &removed) == VHS_POLYGLOT_V2_OK);
+    CHECK(removed == 1u);
+    CHECK(vhs_polyglot_v2_registry_count(&registry) == 0u);
+    CHECK(vhs_polyglot_v2_registry_apply_policy(&registry, &reduced_policy,
+                                                NULL) == VHS_POLYGLOT_V2_E_NULL_ARGUMENT);
+    return 0;
+}
+
 int main(void)
 {
     CHECK(test_negotiation() == 0);
+    CHECK(test_effect_capability_map() == 0);
     CHECK(test_registry() == 0);
+    CHECK(test_registry_enumeration_and_policy() == 0);
     return 0;
 }
