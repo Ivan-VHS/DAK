@@ -40,6 +40,7 @@ jobs:
             dak_kernel_runtime_tests \
             dak_io_controller_runtime_tests \
             dak_vfs_tests \
+            dak_service_yard_tests \
             dak_component_runtime_tests \
             dak_component_cpp_host \
             dak_ai_cpu_runtime_tests \
@@ -49,7 +50,7 @@ jobs:
       - name: Run host contract tests
         run: |
           ctest --test-dir build/duck-runtime --output-on-failure \
-            -R "dak-platform-hardware|dak-platform-services|dak-kernel-runtime|dak-io-controller-runtime|dak-vfs-contracts|dak-component-runtime|dak-ai-cpu-runtime|mora-native-session"
+            -R "dak-platform-hardware|dak-platform-services|dak-kernel-runtime|dak-io-controller-runtime|dak-vfs-contracts|dak-service-yard|dak-component-runtime|dak-ai-cpu-runtime|mora-native-session"
 
       - name: Build freestanding x86_64 kernel
         run: make -C native/kernel kernel
