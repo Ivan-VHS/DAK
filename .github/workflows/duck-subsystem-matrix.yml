@@ -63,4 +63,4 @@ jobs:
       - name: Build the C11 registry and its tests
         run: cmake --build build/subsystem-matrix --target dak_subsystem_registry_tests dak_nvme_queue_tests dak_font_engine_tests dak_system_monitor_tests dak_soft3d_tests --parallel 2
       - name: Run the C11 registry contract suite
-        run: ctest --test-dir build/subsystem-matrix --output-on-failure -R "dak-(subsystem-registry|nvme_queue|font_engine|system_monitor|soft3d)-contracts"
+        run: ctest --test-dir build/subsystem-matrix --output-on-failure -R "dak-(subsystem-registry|nvme-queue|font-engine|system-monitor|soft3d)-contracts"
