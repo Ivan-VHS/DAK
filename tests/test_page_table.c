@@ -667,6 +667,7 @@ int main(void) {
     test_five_level_canonical_addresses();
     test_five_level_map_protect_unmap_and_clone();
     test_map_translate_protect_and_unmap();
+    test_five_level_address_space();
     test_maps_2m_pages_and_splits_only_on_subpage_change();
     test_splits_two_megabyte_mapping_before_modifying_one_page();
     test_splits_one_gigabyte_mapping_before_modifying_one_page();
