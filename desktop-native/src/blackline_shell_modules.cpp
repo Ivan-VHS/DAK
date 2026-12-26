@@ -102,7 +102,7 @@ QWidget *BlacklineShellWindow::buildSettingsPage()
         if (ok) font.setPointSize(qBound(8, (10 * percent + 50) / 100, 24));
         setFont(font);
         applyProfile(activeProfileId_, false);
-        postNotification(QStringLiteral("Настройки оболочки сохранены локально."));
+        postNotification(QStringLiteral("Настройки оболочки сохранены локально."), QStringLiteral("Settings"), dak::notifications::Severity::Success);
         status_->setText(QStringLiteral("SETTINGS SAVED · LOCAL PROFILE"));
     });
     optionsLayout->addWidget(save);
@@ -186,7 +186,7 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
             settings.sync();
             applyProfile(profile);
             workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
-            postNotification(QStringLiteral("Активирован профиль рабочего пространства %1.").arg(id));
+            postNotification(QStringLiteral("Активирован профиль рабочего пространства %1.").arg(id), QStringLiteral("Workspaces"), dak::notifications::Severity::Success);
         });
         grid->addWidget(card, index / 2, index % 2);
         ++index;
