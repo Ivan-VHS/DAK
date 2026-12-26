@@ -1,0 +1,39 @@
+name: Polyglot Nexus contract
+
+on:
+  push:
+    paths:
+      - "tools/polyglot_nexus.py"
+      - "tests/test_polyglot_nexus.py"
+      - "polyglot-nexus/**"
+      - "docs/POLYGLOT_NEXUS_V1.md"
+      - ".github/workflows/polyglot-nexus-check.yml"
+  pull_request:
+    paths:
+      - "tools/polyglot_nexus.py"
+      - "tests/test_polyglot_nexus.py"
+      - "polyglot-nexus/**"
+      - "docs/POLYGLOT_NEXUS_V1.md"
+      - ".github/workflows/polyglot-nexus-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit tests
+        run: python -m unittest tests.test_polyglot_nexus -v
+      - name: Validate mixed-language container
+        run: python tools/polyglot_nexus.py validate polyglot-nexus/examples/mixed-languages.pnx
+      - name: Inspect execution graph
+        run: python tools/polyglot_nexus.py plan polyglot-nexus/examples/mixed-languages.pnx
