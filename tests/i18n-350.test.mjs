@@ -103,6 +103,31 @@ test("web Mora catalog keys are complete for the five bundled locale packs", () 
   }
 });
 
+test("native Mora application windows use stable translated message IDs", () => {
+  const requiredIds = [
+    "app.poi.placeholder",
+    "app.poi.savedSettings",
+    "app.poi.save",
+    "app.files.description",
+    "app.files.name",
+    "app.files.chooseFolder",
+    "app.audio.sessionTitle",
+    "app.audio.unavailable",
+    "app.workbench.reaper",
+    "app.workbench.pytyliki",
+    "app.workbench.oplague",
+    "app.workbench.ventusample",
+    "app.catalog.notConnected"
+  ];
+  for (const [locale, bundle] of Object.entries(nativeCatalog.locales)) {
+    for (const key of requiredIds) {
+      assert.equal(typeof bundle.messages[key], "string", locale + " is missing " + key);
+    }
+  }
+  assert.match(moraSource, /void setLocale\\(const QJsonObject& localeCatalogs, const QString& localeTag\\)/);
+  assert.match(moraSource, /it.value\\(\\)->setText\\(nativeText/);
+});
+
 test("native application categories have translated labels in every core locale", () => {
   const apps = [
     ...(moraApps.built_in_apps || []),
