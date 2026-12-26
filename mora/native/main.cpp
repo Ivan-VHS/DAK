@@ -48,6 +48,7 @@
 #include <QWidget>
 #include <QPushButton>
 #include "settings_center.h"
+#include "dak/i18n/locale.h"
 
 #include <algorithm>
 #include <cmath>
@@ -58,8 +59,31 @@
 #ifndef DAK_DESKTOP_THEME_PATH
 #define DAK_DESKTOP_THEME_PATH "mora/theme.json"
 #endif
+#ifndef DAK_MORA_I18N_LANGUAGES_PATH
+#define DAK_MORA_I18N_LANGUAGES_PATH "i18n/languages.v1.json"
+#endif
+#ifndef DAK_MORA_NATIVE_CATALOG_PATH
+#define DAK_MORA_NATIVE_CATALOG_PATH "i18n/native-mora.v1.json"
+#endif
 
 namespace {
+
+struct NativeLocaleLookupContext {
+    QJsonObject locales;
+    QByteArray value;
+};
+
+const char* nativeLocaleLookup(void* opaque, const char* locale, const char* messageId)
+{
+    auto* context = static_cast<NativeLocaleLookupContext*>(opaque);
+    if (context == nullptr || locale == nullptr || messageId == nullptr) return nullptr;
+    const QJsonObject localeObject = context->locales.value(QString::fromUtf8(locale)).toObject();
+    const QJsonObject messages = localeObject.value(QStringLiteral("messages")).toObject();
+    const QString message = messages.value(QString::fromUtf8(messageId)).toString();
+    if (message.isEmpty()) return nullptr;
+    context->value = message.toUtf8();
+    return context->value.constData();
+}
 
 QColor kPage("#050505");
 QColor kSurface("#141414");
@@ -799,10 +823,20 @@ public:
         setMinimumSize(1120, 720);
         resize(1440, 900);
         loadCatalogue();
-        buildInterface();
+        loadNativeLocaleCatalog();
+        loadLocaleRegistry();
 
         QSettings settings("Ivan-VHS", "DAK Desktop");
-        const QByteArray geometry = settings.value("shell/geometry").toByteArray();
+        const QString savedLocale = settings.value("locale/tag").toString();
+        const QString systemLocale = QLocale::system().name().replace('_', '-');
+        if (!normalizeLocale(savedLocale.isEmpty() ? systemLocale : savedLocale, &currentLocaleTag_)) {
+            currentLocaleTag_ = "ru";
+        }
+        applyLocaleEnvironment();
+        buildInterface();
+
+        QSettings geometrySettings("Ivan-VHS", "DAK Desktop");
+        const QByteArray geometry = geometrySettings.value("shell/geometry").toByteArray();
         if (!geometry.isEmpty()) restoreGeometry(geometry);
 
         auto* clock = new QTimer(this);
