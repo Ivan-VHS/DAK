@@ -682,8 +682,8 @@ if(DAK_BUILD_NATIVE_MORA)
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_i18n_locale)
             target_compile_definitions(dak_mora_native PRIVATE
-                DAK_MORA_I18N_LANGUAGES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/i18n/languages.v1.json"
-                DAK_MORA_NATIVE_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/i18n/native-mora.v1.json"
+                DAK_MORA_I18N_LANGUAGES_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/i18n/languages.v1.json\"
+                DAK_MORA_NATIVE_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/i18n/native-mora.v1.json\"
             )
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
