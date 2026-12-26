@@ -5,6 +5,8 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QRegularExpression>
+#include <QSet>
+#include <utility>
 #include <QUuid>
 
 namespace dak::notifications {
@@ -58,6 +60,7 @@ bool Model::load(const QByteArray &payload)
     if (rows.size() > kMaxEntries) return false;
 
     QVector<Entry> candidate;
+    QSet<QString> ids;
     candidate.reserve(rows.size());
 
     for (const QJsonValue &value : rows) {
@@ -82,9 +85,10 @@ bool Model::load(const QByteArray &payload)
         entry.read = row.value(QStringLiteral("read")).toBool();
 
         if (!parseSeverity(row.value(QStringLiteral("severity")).toString(), &entry.severity)
-            || !isValid(entry)) {
+            || !isValid(entry) || ids.contains(entry.id)) {
             return false;
         }
+        ids.insert(entry.id);
         candidate.append(std::move(entry));
     }
 
@@ -95,7 +99,6 @@ bool Model::load(const QByteArray &payload)
 bool Model::loadLegacy(const QStringList &history)
 {
     QVector<Entry> candidate;
-    candidate.reserve(qMin(history.size(), kMaxEntries));
 
     for (const QString &raw : history) {
         if (candidate.size() >= kMaxEntries) break;
