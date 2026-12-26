@@ -199,7 +199,10 @@ static dak_acpi_status parse_entry(
                 return DAK_ACPI_INVALID_TOPOLOGY;
             }
             madt->local_apic_address = read_le64(entry + 4u);
-            if (madt->local_apic_address == 0u) return DAK_ACPI_INVALID_TOPOLOGY;
+            if (madt->local_apic_address == 0u ||
+                (madt->local_apic_address & UINT64_C(0xfff)) != 0u) {
+                return DAK_ACPI_INVALID_TOPOLOGY;
+            }
             *local_apic_override_seen = true;
             return DAK_ACPI_OK;
 
@@ -293,7 +296,10 @@ dak_acpi_status dak_acpi_madt_parse(
         offset += length;
     }
 
-    if (candidate.local_apic_address == 0u) return DAK_ACPI_INVALID_TOPOLOGY;
+    if (candidate.local_apic_address == 0u ||
+        (candidate.local_apic_address & UINT64_C(0xfff)) != 0u) {
+        return DAK_ACPI_INVALID_TOPOLOGY;
+    }
     {
         bool enabled_processor_found = false;
         for (uint32_t i = 0u; i < candidate.processor_count; ++i) {
