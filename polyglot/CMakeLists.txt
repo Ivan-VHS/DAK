@@ -9,11 +9,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(_bin "\${CMAKE_CURRENT_BINARY_DIR}/bin")
+set(_bin "${CMAKE_CURRENT_BINARY_DIR}/bin")
 foreach(_kind RUNTIME LIBRARY ARCHIVE)
-  set(CMAKE_\${_kind}_OUTPUT_DIRECTORY "\${_bin}")
+  set(CMAKE_${_kind}_OUTPUT_DIRECTORY "${_bin}")
   foreach(_cfg Debug Release RelWithDebInfo MinSizeRel)
-    set(CMAKE_\${_kind}_OUTPUT_DIRECTORY_\${_cfg} "\${_bin}")
+    set(CMAKE_${_kind}_OUTPUT_DIRECTORY_${_cfg} "${_bin}")
   endforeach()
 endforeach()
 
@@ -25,7 +25,7 @@ add_library(vhs_polyglot SHARED
   include/vhs_polyglot.h
   include/vhs_polyglot_v2.h
 )
-target_include_directories(vhs_polyglot PUBLIC "\${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(vhs_polyglot PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_definitions(vhs_polyglot PRIVATE VHS_POLYGLOT_BUILD=1)
 set_target_properties(vhs_polyglot PROPERTIES
   C_VISIBILITY_PRESET hidden
@@ -47,7 +47,7 @@ if(BUILD_TESTING)
   add_executable(vhs_polyglot_abi_cpp tests/abi_cpp_test.cpp)
   target_link_libraries(vhs_polyglot_abi_cpp PRIVATE vhs_polyglot)
   target_include_directories(vhs_polyglot_abi_cpp PRIVATE
-    "\${CMAKE_CURRENT_SOURCE_DIR}/cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cpp"
   )
 
   add_executable(vhs_polyglot_abi_v2 tests/abi_v2_test.c)
@@ -59,7 +59,7 @@ if(BUILD_TESTING)
     target_compile_options(vhs_polyglot_abi_v2 PRIVATE /W4 /WX /sdl)
   else()
     foreach(_target vhs_polyglot_abi_c vhs_polyglot_abi_cpp vhs_polyglot_abi_v2)
-      target_compile_options(\${_target} PRIVATE
+      target_compile_options(${_target} PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
       )
     endforeach()
@@ -70,11 +70,11 @@ if(BUILD_TESTING)
   add_test(NAME polyglot.abi.v2.c COMMAND vhs_polyglot_abi_v2)
 
   add_custom_command(TARGET vhs_polyglot POST_BUILD
-    COMMAND "\${CMAKE_COMMAND}" -E make_directory
-      "\${CMAKE_CURRENT_BINARY_DIR}/managed-native"
-    COMMAND "\${CMAKE_COMMAND}" -E copy_if_different
+    COMMAND "${CMAKE_COMMAND}" -E make_directory
+      "${CMAKE_CURRENT_BINARY_DIR}/managed-native"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
       "$<TARGET_FILE:vhs_polyglot>"
-      "\${CMAKE_CURRENT_BINARY_DIR}/managed-native/$<TARGET_FILE_NAME:vhs_polyglot>"
+      "${CMAKE_CURRENT_BINARY_DIR}/managed-native/$<TARGET_FILE_NAME:vhs_polyglot>"
     VERBATIM
   )
 endif()
