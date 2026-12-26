@@ -1,0 +1,57 @@
+const LEGACY_ALIASES = new Map([
+  ["ru-RU", "ru"],
+  ["uk-UA", "uk"],
+  ["zh-CN", "zh-Hans"],
+  ["zh-SG", "zh-Hans"],
+  ["zh-CHS", "zh-Hans"]
+]);
+
+export function normalizeLocaleTag(input, supportedTags = []) {
+  if (typeof input !== "string" || !input.trim()) return null;
+  const requested = input.trim();
+  const aliased = LEGACY_ALIASES.get(requested) || requested;
+  let canonical;
+  try {
+    canonical = Intl.getCanonicalLocales(aliased)[0];
+  } catch {
+    return null;
+  }
+  const supported = new Set(supportedTags);
+  if (supported.has(canonical)) return canonical;
+  const language = canonical.split("-")[0];
+  return supported.has(language) ? language : null;
+}
+
+export function localeFallbackChain(locale, sourceLocale = "en") {
+  if (typeof locale !== "string" || !locale) return [sourceLocale];
+  const chain = [];
+  let candidate = locale;
+  while (candidate) {
+    if (!chain.includes(candidate)) chain.push(candidate);
+    const separator = candidate.lastIndexOf("-");
+    candidate = separator > 0 ? candidate.slice(0, separator) : "";
+  }
+  if (!chain.includes(sourceLocale)) chain.push(sourceLocale);
+  return chain;
+}
+
+export function resolveLocaleMessages(locales, locale, sourceLocale = "en") {
+  if (!locales || typeof locales !== "object") return {};
+  const chain = localeFallbackChain(locale, sourceLocale).reverse();
+  const messages = {};
+  for (const tag of chain) {
+    const entry = locales[tag];
+    if (!entry || !entry.messages || typeof entry.messages !== "object") continue;
+    Object.assign(messages, entry.messages);
+  }
+  return messages;
+}
+
+export function resolveLocaleDirection(registry, locale, locales = {}) {
+  const explicit = locales?.[locale]?.direction;
+  if (explicit === "rtl" || explicit === "ltr") return explicit;
+  const language = String(locale || "").split("-")[0];
+  return Array.isArray(registry?.rtlLanguages) && registry.rtlLanguages.includes(language)
+    ? "rtl"
+    : "ltr";
+}
