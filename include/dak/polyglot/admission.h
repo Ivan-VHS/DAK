@@ -1,0 +1,76 @@
+#ifndef DAK_POLYGLOT_ADMISSION_H
+#define DAK_POLYGLOT_ADMISSION_H
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define DAK_ADMISSION_ABI_VERSION 1u
+#define DAK_ADMISSION_MAX_SOURCE_BYTES (1024u * 1024u)
+typedef enum dak_language {
+ DAK_LANGUAGE_REAPER=0, DAK_LANGUAGE_ASSEMBLY, DAK_LANGUAGE_C, DAK_LANGUAGE_RUST,
+ DAK_LANGUAGE_CPP, DAK_LANGUAGE_PYTYLIKI, DAK_LANGUAGE_PYTHON, DAK_LANGUAGE_TYPESCRIPT,
+ DAK_LANGUAGE_QML, DAK_LANGUAGE_CSHARP, DAK_LANGUAGE_LUA, DAK_LANGUAGE_GLSL,
+ DAK_LANGUAGE_ODIN, DAK_LANGUAGE_DART, DAK_LANGUAGE_ZIG, DAK_LANGUAGE_COUNT
+} dak_language;
+typedef enum dak_execution_zone {
+ DAK_ZONE_BOOT=0, DAK_ZONE_KERNEL, DAK_ZONE_DRIVER, DAK_ZONE_USERSPACE,
+ DAK_ZONE_DESKTOP, DAK_ZONE_HOST_TOOLING, DAK_ZONE_FIRMWARE, DAK_ZONE_COUNT
+} dak_execution_zone;
+typedef enum dak_admission_mode {
+ DAK_ADMISSION_INSPECT_ONLY=0, DAK_ADMISSION_EXTERNAL_PROCESS,
+ DAK_ADMISSION_VERSIONED_ADAPTER, DAK_ADMISSION_NATIVE_BACKEND,
+ DAK_ADMISSION_MODE_COUNT
+} dak_admission_mode;
+typedef enum dak_admission_status {
+ DAK_ADMISSION_ACCEPTED=0, DAK_ADMISSION_DENIED, DAK_ADMISSION_INVALID_ARGUMENT,
+ DAK_ADMISSION_ABI_MISMATCH, DAK_ADMISSION_LIMIT_EXCEEDED
+} dak_admission_status;
+typedef enum dak_admission_reason {
+ DAK_ADMISSION_REASON_NONE=0, DAK_ADMISSION_REASON_INSPECTION_ONLY,
+ DAK_ADMISSION_REASON_EXTERNAL_PROCESS_READY, DAK_ADMISSION_REASON_ADAPTER_READY,
+ DAK_ADMISSION_REASON_NATIVE_BACKEND_READY, DAK_ADMISSION_REASON_BAD_REQUEST,
+ DAK_ADMISSION_REASON_BAD_ABI, DAK_ADMISSION_REASON_UNKNOWN_LANGUAGE,
+ DAK_ADMISSION_REASON_UNKNOWN_ZONE, DAK_ADMISSION_REASON_UNKNOWN_MODE,
+ DAK_ADMISSION_REASON_SOURCE_TOO_LARGE, DAK_ADMISSION_REASON_FIRMWARE_EXECUTION_FORBIDDEN,
+ DAK_ADMISSION_REASON_PRIVILEGED_BOUNDARY_REQUIRED,
+ DAK_ADMISSION_REASON_USERSPACE_BOUNDARY_REQUIRED,
+ DAK_ADMISSION_REASON_TOOLCHAIN_NOT_SELECTED,
+ DAK_ADMISSION_REASON_SUPERVISOR_NOT_QUALIFIED,
+ DAK_ADMISSION_REASON_ADAPTER_NOT_CONFORMANT,
+ DAK_ADMISSION_REASON_NATIVE_BACKEND_NOT_QUALIFIED,
+ DAK_ADMISSION_REASON_CALLER_NOT_AUTHENTICATED,
+ DAK_ADMISSION_REASON_CAPABILITY_NOT_GRANTED,
+ DAK_ADMISSION_REASON_RESOURCE_LIMITS_MISSING,
+ DAK_ADMISSION_REASON_ARTIFACT_NOT_TRUSTED
+} dak_admission_reason;
+/* Trusted evidence is produced by DAK services, never copied from imported source. */
+enum dak_admission_evidence {
+ DAK_EVIDENCE_TOOLCHAIN_SELECTED=1u<<0, DAK_EVIDENCE_SUPERVISOR_QUALIFIED=1u<<1,
+ DAK_EVIDENCE_ADAPTER_CONFORMANT=1u<<2, DAK_EVIDENCE_NATIVE_BACKEND_QUALIFIED=1u<<3,
+ DAK_EVIDENCE_CALLER_AUTHENTICATED=1u<<4, DAK_EVIDENCE_CAPABILITY_GRANTED=1u<<5,
+ DAK_EVIDENCE_RESOURCE_LIMITS_APPLIED=1u<<6, DAK_EVIDENCE_ARTIFACT_TRUSTED=1u<<7
+};
+typedef struct dak_admission_request {
+ uint32_t struct_size, abi_version;
+ dak_language language;
+ dak_execution_zone zone;
+ dak_admission_mode mode;
+ uint32_t evidence;
+ uint64_t source_bytes;
+} dak_admission_request;
+typedef struct dak_admission_result {
+ uint32_t struct_size, abi_version;
+ dak_admission_status status;
+ dak_admission_reason reason;
+ uint32_t required_evidence, missing_evidence;
+ uint8_t accepted, reserved[7];
+} dak_admission_result;
+/* Pure admission policy: no compiler, process launch, module load, authority grant or device I/O. */
+dak_admission_status dak_polyglot_admit(const dak_admission_request *, dak_admission_result *);
+const char *dak_language_name(dak_language);
+const char *dak_execution_zone_name(dak_execution_zone);
+const char *dak_admission_reason_name(dak_admission_reason);
+#ifdef __cplusplus
+}
+#endif
+#endif
