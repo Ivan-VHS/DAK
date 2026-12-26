@@ -3,6 +3,8 @@
 #include "native_apps.hpp"
 
 #include <QDateTime>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDialog>
 #include <QLabel>
 #include <QListWidget>
