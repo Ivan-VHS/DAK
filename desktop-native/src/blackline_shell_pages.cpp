@@ -40,15 +40,20 @@ QWidget *BlacklineShellWindow::buildHomePage()
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
     layout->setSpacing(12);
-    layout->addWidget(makeEyebrow(QStringLiteral("01 // DUCK · MORA DESKTOP"), page));
+    layout->addWidget(makeEyebrow(QStringLiteral("01 // DAK · MORA DESKTOP"), page));
+
     auto *hero = makePanel(QStringLiteral("BLACKLINE COMMAND"), page);
     auto *heroLayout = qobject_cast<QVBoxLayout *>(hero->layout());
     auto *clock = makeHeading(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")), hero);
     clock->setObjectName(QStringLiteral("heroClock"));
     heroLayout->addWidget(clock);
-    heroLayout->addWidget(new QLabel(QStringLiteral("Нативная оболочка DAK · управление приложениями, файлами и локальными системными сервисами."), hero));
+    heroLayout->addWidget(new QLabel(
+        QStringLiteral("Нативная оболочка DAK · управление приложениями, файлами и локальными системными сервисами."),
+        hero));
+
     auto *heroRow = new QHBoxLayout;
-    for (const QString &id : {QStringLiteral("files"), QStringLiteral("notes"), QStringLiteral("calculator"), QStringLiteral("clock")}) {
+    for (const QString &id : {QStringLiteral("files"), QStringLiteral("notes"),
+                              QStringLiteral("calculator"), QStringLiteral("clock")}) {
         const ApplicationInfo *app = catalog_.find(id);
         if (app == nullptr) continue;
         auto *button = makeAction(app->name.toUpper(), hero);
@@ -56,6 +61,12 @@ QWidget *BlacklineShellWindow::buildHomePage()
         heroRow->addWidget(button);
     }
     heroLayout->addLayout(heroRow);
+
+    auto *intelligence = makeAction(
+        QStringLiteral("SYSTEM INTELLIGENCE  /  OPEN MOONTREACH"), hero, true);
+    intelligence->setObjectName(QStringLiteral("systemIntelligenceShortcut"));
+    connect(intelligence, &QPushButton::clicked, this, [this] { navigateTo(4); });
+    heroLayout->addWidget(intelligence);
     layout->addWidget(hero, 2);
 
     auto *bottom = new QHBoxLayout;
@@ -72,7 +83,8 @@ QWidget *BlacklineShellWindow::buildHomePage()
 
     auto *projects = makePanel(QStringLiteral("ПРОЕКТЫ / QUICK ACCESS"), page);
     auto *projectLayout = qobject_cast<QVBoxLayout *>(projects->layout());
-    for (const QString &name : {QStringLiteral("DAK"), QStringLiteral("Reaper"), QStringLiteral("VentuSample"), QStringLiteral("Jungelist")}) {
+    for (const QString &name : {QStringLiteral("DAK"), QStringLiteral("Reaper"),
+                                QStringLiteral("VentuSample"), QStringLiteral("Jungelist")}) {
         auto *line = new QLabel(QStringLiteral("///  %1").arg(name), projects);
         line->setObjectName(QStringLiteral("projectLine"));
         projectLayout->addWidget(line);
@@ -290,40 +302,212 @@ void BlacklineShellWindow::runTerminalCommand()
 QWidget *BlacklineShellWindow::buildSystemPage()
 {
     auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
+    page->setObjectName(QStringLiteral("systemIntelligencePage"));
+
+    auto *outerLayout = new QVBoxLayout(page);
+    outerLayout->setContentsMargins(0, 0, 0, 0);
+
+    auto *content = new QWidget;
+    auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(makeEyebrow(QStringLiteral("05 // SYSTEM OBSERVATORY"), page));
-    layout->addWidget(makeHeading(QStringLiteral("СИСТЕМА / HOST TELEMETRY"), page));
-    auto *gridHost = new QWidget(page);
-    auto *grid = new QGridLayout(gridHost);
-    grid->setSpacing(12);
+    layout->setSpacing(12);
 
-    const auto addFact = [grid, gridHost](int row, int column, const QString &title, const QString &value) {
-        auto *panel = makePanel(title, gridHost);
-        auto *box = qobject_cast<QVBoxLayout *>(panel->layout());
-        box->addWidget(makeValue(value, panel));
-        grid->addWidget(panel, row, column);
+    layout->addWidget(makeEyebrow(QStringLiteral("05 // MOONTREACH · SYSTEM INTELLIGENCE"), content));
+    layout->addWidget(makeHeading(QStringLiteral("SYSTEM INTELLIGENCE / DAK PULSE"), content));
+
+    auto *intro = new QLabel(
+        QStringLiteral("Единая картина системы: источник каждого показателя виден явно, неизвестное состояние не подменяется догадкой."),
+        content);
+    intro->setWordWrap(true);
+    intro->setObjectName(QStringLiteral("mutedText"));
+    layout->addWidget(intro);
+
+    auto *hero = makePanel(QStringLiteral("SYSTEM POSTURE  /  HOST SNAPSHOT"), content);
+    auto *heroRow = new QHBoxLayout;
+    auto *posture = new QVBoxLayout;
+    auto *hostState = new QLabel(QStringLiteral("HOST SNAPSHOT ACTIVE"), hero);
+    hostState->setStyleSheet(QStringLiteral("font-size:15px;font-weight:900;color:#FFD600;"));
+    auto *providerState = new QLabel(
+        QStringLiteral("DAK KERNEL + SERVICE TELEMETRY  ·  PROVIDER NOT CONNECTED"), hero);
+    providerState->setObjectName(QStringLiteral("mutedText"));
+    providerState->setWordWrap(true);
+    posture->addWidget(hostState);
+    posture->addWidget(providerState);
+    posture->addWidget(new QLabel(
+        QStringLiteral("Доступны только сведения о хосте, на котором запущена эта нативная оболочка."),
+        hero));
+    heroRow->addLayout(posture, 1);
+
+    auto *snapshotActions = new QVBoxLayout;
+    auto *observedAt = new QLabel(hero);
+    observedAt->setObjectName(QStringLiteral("intelligenceSnapshotTimestamp"));
+    observedAt->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    observedAt->setStyleSheet(QStringLiteral("color:#D8D8D8;font-size:9px;"));
+    auto *refresh = makeAction(QStringLiteral("REFRESH SNAPSHOT"), hero);
+    refresh->setMinimumWidth(168);
+    connect(refresh, &QPushButton::clicked, this, [this] {
+        refreshSystemFacts();
+        if (status_ != nullptr) status_->setText(QStringLiteral("HOST SNAPSHOT REFRESHED"));
+    });
+    snapshotActions->addWidget(observedAt);
+    snapshotActions->addWidget(refresh);
+    heroRow->addLayout(snapshotActions);
+    qobject_cast<QVBoxLayout *>(hero->layout())->addLayout(heroRow);
+    layout->addWidget(hero);
+
+    auto *metricsHost = new QWidget(content);
+    auto *metrics = new QGridLayout(metricsHost);
+    metrics->setContentsMargins(0, 0, 0, 0);
+    metrics->setSpacing(12);
+
+    const auto addMetric = [metrics, metricsHost](
+        int row, int column, const QString &title, const QString &initialValue, const QString &objectName) {
+        auto *panel = makePanel(title, metricsHost);
+        auto *value = makeValue(initialValue, panel);
+        value->setObjectName(objectName);
+        value->setMinimumHeight(40);
+        qobject_cast<QVBoxLayout *>(panel->layout())->addWidget(value);
+        metrics->addWidget(panel, row, column);
     };
-    addFact(0, 0, QStringLiteral("OPERATING SYSTEM"), QSysInfo::prettyProductName());
-    addFact(0, 1, QStringLiteral("ARCHITECTURE"), QSysInfo::currentCpuArchitecture());
-    addFact(0, 2, QStringLiteral("LOGICAL CPU THREADS"), QString::number(QThread::idealThreadCount()));
-    addFact(1, 0, QStringLiteral("ROOT STORAGE"), storageStatusText());
-    addFact(1, 1, QStringLiteral("NETWORK"), QStringLiteral("Unknown · provider not connected"));
-    addFact(1, 2, QStringLiteral("GPU / NPU"), QStringLiteral("Unknown · use native hardware panel"));
-    layout->addWidget(gridHost, 1);
 
-    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), page);
-    auto *securityLayout = qobject_cast<QVBoxLayout *>(security->layout());
+    const int logicalThreads = QThread::idealThreadCount();
+    addMetric(0, 0, QStringLiteral("HOST OPERATING SYSTEM"),
+        QSysInfo::prettyProductName(), QStringLiteral("intelligenceHostOs"));
+    addMetric(0, 1, QStringLiteral("HOST KERNEL"),
+        QSysInfo::kernelVersion(), QStringLiteral("intelligenceHostKernel"));
+    addMetric(0, 2, QStringLiteral("ARCHITECTURE"),
+        QSysInfo::currentCpuArchitecture(), QStringLiteral("intelligenceArchitecture"));
+    addMetric(1, 0, QStringLiteral("LOGICAL CPU THREADS"),
+        logicalThreads > 0 ? QString::number(logicalThreads) : QStringLiteral("UNKNOWN"),
+        QStringLiteral("intelligenceCpuThreads"));
+    addMetric(1, 1, QStringLiteral("ROOT STORAGE"),
+        storageStatusText(), QStringLiteral("intelligenceStorage"));
+    addMetric(1, 2, QStringLiteral("SESSION STORE"),
+        continuumStore_ != nullptr
+            ? QStringLiteral("HOST-SIDE STORE ATTACHED · NOT KERNEL TELEMETRY")
+            : QStringLiteral("NOT AVAILABLE"),
+        QStringLiteral("intelligenceSessionStore"));
+    layout->addWidget(metricsHost);
+
+    auto *map = makePanel(QStringLiteral("SYSTEM MAP  /  DECLARED OWNERSHIP"), content);
+    auto *mapGridHost = new QWidget(map);
+    auto *mapGrid = new QGridLayout(mapGridHost);
+    mapGrid->setContentsMargins(0, 0, 0, 0);
+    mapGrid->setSpacing(10);
+
+    const auto addMapNode = [mapGrid, mapGridHost](
+        int row, int column, const QString &name, const QString &state, const QString &detail, bool active) {
+        auto *node = new QFrame(mapGridHost);
+        node->setStyleSheet(QStringLiteral(
+            "QFrame { background:#141414; border:1px solid %1; border-radius:10px; }")
+            .arg(active ? QStringLiteral("#FFD600") : QStringLiteral("#3A3A3A")));
+        auto *nodeLayout = new QVBoxLayout(node);
+        nodeLayout->setContentsMargins(12, 10, 12, 10);
+        nodeLayout->setSpacing(5);
+        auto *nameLabel = new QLabel(name, node);
+        nameLabel->setStyleSheet(QStringLiteral("color:#FFFFFF;font-size:11px;font-weight:850;"));
+        auto *stateLabel = new QLabel(state, node);
+        stateLabel->setStyleSheet(QStringLiteral("color:%1;font-size:9px;font-weight:800;")
+            .arg(active ? QStringLiteral("#FFD600") : QStringLiteral("#B8B8B8")));
+        auto *detailLabel = new QLabel(detail, node);
+        detailLabel->setWordWrap(true);
+        detailLabel->setStyleSheet(QStringLiteral("color:#B8B8B8;font-size:9px;"));
+        nodeLayout->addWidget(nameLabel);
+        nodeLayout->addWidget(stateLabel);
+        nodeLayout->addWidget(detailLabel);
+        mapGrid->addWidget(node, row, column);
+    };
+
+    addMapNode(0, 0, QStringLiteral("01  BOOT / PLATFORM"),
+        QStringLiteral("RUNTIME UNKNOWN"),
+        QStringLiteral("Нет подключённого источника подтверждения загрузки DAK."), false);
+    addMapNode(0, 1, QStringLiteral("02  KERNEL / DABI64"),
+        QStringLiteral("RUNTIME UNKNOWN"),
+        QStringLiteral("Состояние ядра и ABI не поступает в текущую host-сессию."), false);
+    addMapNode(1, 0, QStringLiteral("03  SERVICE YARD"),
+        QStringLiteral("RUNTIME UNKNOWN"),
+        QStringLiteral("Нет подписанного снимка здоровья системных сервисов."), false);
+    addMapNode(1, 1, QStringLiteral("04  MORA"),
+        QStringLiteral("HOST DESKTOP OPEN"),
+        QStringLiteral("Нативная Qt-оболочка запущена как приложение хост-системы."), true);
+
+    qobject_cast<QVBoxLayout *>(map->layout())->addWidget(mapGridHost);
+    auto *mapNote = new QLabel(
+        QStringLiteral("Карта показывает архитектурные границы, а не притворяется live-графом процессов или зависимостей."),
+        map);
+    mapNote->setWordWrap(true);
+    mapNote->setObjectName(QStringLiteral("mutedText"));
+    qobject_cast<QVBoxLayout *>(map->layout())->addWidget(mapNote);
+    layout->addWidget(map);
+
+    auto *assuranceRow = new QHBoxLayout;
+    auto *forecast = makePanel(QStringLiteral("FAILURE FORECAST  /  MOONTREACH"), content);
+    auto *forecastState = new QLabel(QStringLiteral("FORECAST WITHHELD"), forecast);
+    forecastState->setStyleSheet(QStringLiteral("font-size:14px;font-weight:900;color:#FFD600;"));
+    auto *forecastDetail = new QLabel(
+        QStringLiteral("Нет native health/event stream. Риск, вероятность и confidence не рассчитываются до подключения проверенного источника сигналов."),
+        forecast);
+    forecastDetail->setWordWrap(true);
+    forecastDetail->setObjectName(QStringLiteral("mutedText"));
+    qobject_cast<QVBoxLayout *>(forecast->layout())->addWidget(forecastState);
+    qobject_cast<QVBoxLayout *>(forecast->layout())->addWidget(forecastDetail);
+    assuranceRow->addWidget(forecast, 1);
+
+    auto *updates = makePanel(QStringLiteral("UPDATES & RECOVERY"), content);
+    auto *updatesState = new QLabel(QStringLiteral("NO SIGNED CANDIDATE"), updates);
+    updatesState->setStyleSheet(QStringLiteral("font-size:14px;font-weight:900;color:#FFD600;"));
+    auto *updatesDetail = new QLabel(
+        QStringLiteral("Канал, подпись артефакта, inactive slot и rollback provider не подключены. Запись на диск и переключение загрузки недоступны."),
+        updates);
+    updatesDetail->setWordWrap(true);
+    updatesDetail->setObjectName(QStringLiteral("mutedText"));
+    auto *openControl = makeAction(QStringLiteral("OPEN SYSTEM CONTROL CENTER"), updates);
+    connect(openControl, &QPushButton::clicked, this, [this] { navigateTo(9); });
+    qobject_cast<QVBoxLayout *>(updates->layout())->addWidget(updatesState);
+    qobject_cast<QVBoxLayout *>(updates->layout())->addWidget(updatesDetail);
+    qobject_cast<QVBoxLayout *>(updates->layout())->addWidget(openControl);
+    assuranceRow->addWidget(updates, 1);
+    layout->addLayout(assuranceRow);
+
+    auto *improvements = makePanel(QStringLiteral("IMPROVEMENT QUEUE  /  BLOCKED BY EVIDENCE"), content);
+    const QList<QPair<QString, QString>> nextSteps = {
+        {QStringLiteral("01  NATIVE TELEMETRY BRIDGE"),
+         QStringLiteral("Подключить проверенный источник состояний ядра и сервисов.")},
+        {QStringLiteral("02  SIGNED UPDATE PROVIDER"),
+         QStringLiteral("Подтверждать канал, provenance, подпись и целевой слот до любой операции.")},
+        {QStringLiteral("03  BOOT / SERVICE EVIDENCE"),
+         QStringLiteral("Связать архитектурные компоненты с фактическими boot- и service-событиями.")}
+    };
+    for (const auto &step : nextSteps) {
+        auto *line = new QWidget(improvements);
+        auto *lineLayout = new QHBoxLayout(line);
+        lineLayout->setContentsMargins(0, 3, 0, 3);
+        auto *textStack = new QVBoxLayout;
+        auto *title = new QLabel(step.first, line);
+        title->setStyleSheet(QStringLiteral("color:#FFFFFF;font-weight:850;font-size:10px;"));
+        auto *description = new QLabel(step.second, line);
+        description->setWordWrap(true);
+        description->setObjectName(QStringLiteral("mutedText"));
+        textStack->addWidget(title);
+        textStack->addWidget(description);
+        auto *state = new QLabel(QStringLiteral("BLOCKED"), line);
+        state->setStyleSheet(QStringLiteral("color:#FFD600;font-size:9px;font-weight:850;"));
+        lineLayout->addLayout(textStack, 1);
+        lineLayout->addWidget(state, 0, Qt::AlignTop);
+        qobject_cast<QVBoxLayout *>(improvements->layout())->addWidget(line);
+    }
+    layout->addWidget(improvements);
+
+    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), content);
     auto *securityNote = new QLabel(
-        QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: "
-                       "системное перехватывание файлов и блокировка запуска пока не подключены."),
+        QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: системное перехватывание файлов и блокировка запуска пока не подключены."),
         security);
     securityNote->setWordWrap(true);
     securityNote->setObjectName(QStringLiteral("mutedText"));
     auto *openDefender = makeAction(QStringLiteral("OPEN BEELZEBUB SECURITY CENTER"), security, true);
     connect(openDefender, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("security")); });
-    securityLayout->addWidget(securityNote);
-    securityLayout->addWidget(openDefender);
+    qobject_cast<QVBoxLayout *>(security->layout())->addWidget(securityNote);
+    qobject_cast<QVBoxLayout *>(security->layout())->addWidget(openDefender);
     layout->addWidget(security);
 
     auto *actions = new QHBoxLayout;
@@ -335,12 +519,15 @@ QWidget *BlacklineShellWindow::buildSystemPage()
         {QStringLiteral("LOCAL AI"), QStringLiteral("ai-inference")}
     };
     for (const auto &entry : panels) {
-        auto *button = makeAction(entry.first, page);
+        auto *button = makeAction(entry.first, content);
         connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
             NativeApps::open(id, id, title, catalog_.rootPath(), this);
         });
         actions->addWidget(button);
     }
     layout->addLayout(actions);
+
+    outerLayout->addWidget(wrapInScroll(content, page), 1);
     return page;
 }
+
