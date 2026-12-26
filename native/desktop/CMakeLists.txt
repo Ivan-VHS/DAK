@@ -1,0 +1,54 @@
+add_library(dak_desktop_core STATIC
+    desktop_core.c
+    ${PROJECT_SOURCE_DIR}/include/dak/desktop/desktop_core.h
+)
+target_include_directories(dak_desktop_core PUBLIC
+    ${PROJECT_SOURCE_DIR}/include
+)
+set_target_properties(dak_desktop_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(dak_desktop_core PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak_desktop_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_desktop_core PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_desktop_core PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_desktop_core PUBLIC -fsanitize=address,undefined)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_desktop_core_tests tests/test_desktop_core.c)
+    target_link_libraries(dak_desktop_core_tests PRIVATE dak_desktop_core)
+    set_target_properties(dak_desktop_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_desktop_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_desktop_core_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_desktop_core_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_desktop_core_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-native-desktop-core COMMAND dak_desktop_core_tests)
+endif()
