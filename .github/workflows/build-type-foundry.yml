@@ -1,7 +1,10 @@
-name: Build VHS Type Foundry 150
+name: Build Duck Type Foundry 150
 on:
   push:
-    branches: [feat/vhs-type-foundry-150-20261213, main]
+    branches:
+      - feat/vhs-type-foundry-150-20261213
+      - feat/duck-type-foundry-150-20261226
+      - main
     paths:
       - 'assets/type-foundry/**'
       - '.github/workflows/build-type-foundry.yml'
@@ -9,7 +12,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: vhs-type-foundry-${{ github.repository }}-${{ github.ref }}
+  group: duck-type-foundry-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -21,21 +24,69 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Restore source and build all typefaces
+      - name: Restore original generator and build 150 typefaces
         shell: bash
         run: |
+          set -euo pipefail
           cd assets/type-foundry
-          base64 --decode source-bundle.tar.gz.b64 | tar -xz
-          rm source-bundle.tar.gz.b64
+          cat build-fonts.py.gz.b64.part-* | base64 --decode | gzip -dc > build_fonts.py
+          rm build-fonts.py.gz.b64.part-*
+          rm -f source-bundle.tar.gz.b64
           python -m pip install --upgrade pip
           python -m pip install 'fonttools>=4.50,<5' 'brotli>=1.1,<2'
           python build_fonts.py
-          python create_release.py
-          test "$(find fonts -maxdepth 1 -name '*.ttf' | wc -l)" -eq 150
-          test "$(find web -maxdepth 1 -name '*.woff2' | wc -l)" -eq 150
+          python - <<'PY'
+          from pathlib import Path
+          from fontTools.ttLib import TTFont
+          import hashlib, struct, zipfile
+
+          ttf = sorted(Path("fonts").glob("*.ttf"))
+          woff = sorted(Path("web").glob("*.woff2"))
+          assert len(ttf) == 150, f"expected 150 TTF, got {len(ttf)}"
+          assert len(woff) == 150, f"expected 150 WOFF2, got {len(woff)}"
+          required = set(map(ord, "AaZz0123456789АЯаёҐґЄєІіЇї"))
+          families, signatures = set(), set()
+          for path in ttf:
+              font = TTFont(path)
+              family = font["name"].getDebugName(1)
+              assert family and family not in families, f"duplicate family: {family}"
+              families.add(family)
+              cmap = set().union(*(set(t.cmap) for t in font["cmap"].tables))
+              assert required <= cmap, f"missing Latin/Cyrillic glyphs: {path.name}"
+              assert "GPOS" in font, f"missing GPOS kerning: {path.name}"
+              h = hashlib.sha256()
+              for name in font.getGlyphOrder():
+                  glyph = font["glyf"][name]
+                  if glyph.numberOfContours > 0:
+                      coords, ends, flags = glyph.getCoordinates(font["glyf"])
+                      h.update(name.encode("utf-8"))
+                      for x, y in coords:
+                          h.update(struct.pack(">hh", x, y))
+                      h.update(struct.pack(">I", len(ends)))
+              signature = h.hexdigest()
+              assert signature not in signatures, f"duplicate outline set: {path.name}"
+              signatures.add(signature)
+              font.close()
+          for path in woff:
+              font = TTFont(path, lazy=True)
+              cmap = set().union(*(set(t.cmap) for t in font["cmap"].tables))
+              assert required <= cmap, f"missing WOFF2 glyphs: {path.name}"
+              font.close()
+          print(f"PASS: {len(ttf)} TTF + {len(woff)} WOFF2, 150 unique families/outlines, Latin + Cyrillic + Ukrainian, GPOS.")
+          PY
+          zip -qr VHS-Type-Foundry-150.zip fonts web font-catalog.json duck-foundry-150.css FONT_INDEX.md font-profile.v1.json README.md README.ru.md INTEGRATION.md OFL.txt preview.html build_fonts.py
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("VHS-Type-Foundry-150.zip") as archive:
+              bad = archive.testzip()
+              assert bad is None, bad
+              assert len([n for n in archive.namelist() if n.startswith("fonts/") and n.endswith(".ttf")]) == 150
+              assert len([n for n in archive.namelist() if n.startswith("web/") and n.endswith(".woff2")]) == 150
+          print("PASS: release ZIP integrity and 300 font binaries.")
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: VHS-Type-Foundry-150
+          name: Duck-Type-Foundry-150
           path: assets/type-foundry/VHS-Type-Foundry-150.zip
           if-no-files-found: error
           retention-days: 90
@@ -49,5 +100,5 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'build: generate VHS Type Foundry 150 [skip ci]'
+          git commit -m 'build: generate Duck Type Foundry 150 [skip ci]'
           git push origin "HEAD:${GITHUB_REF_NAME}"
