@@ -110,5 +110,23 @@
       "ar"
     ],
     "policy": "Registration enables locale selection and fallback; it does not imply a reviewed or complete translation."
+  },
+  "nativeCatalog": {
+    "file": "native-mora.v1.json",
+    "schema": "duck.native-mora-catalog/v1",
+    "surfaces": [
+      "native-mora.chrome",
+      "native-mora.workspace"
+    ],
+    "locales": [
+      "en",
+      "ru",
+      "uk",
+      "zh-Hans",
+      "ar"
+    ],
+    "status": "partial",
+    "completeTranslation": false,
+    "policy": "Core native navigation strings are translated; native application panels and all remaining system surfaces must not be marked complete until reviewed."
   }
 }
