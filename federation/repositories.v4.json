@@ -1,10 +1,10 @@
 {
-  "schema": "dak.repository-federation.v3",
-  "version": 3,
+  "schema": "dak.source-portfolio.v4",
+  "version": 4,
   "owner": "Ivan-VHS",
   "integration_host": "Ivan-VHS/DAK",
-  "source_root": "ecosystem",
-  "checkout_strategy": "pinned-hybrid-git",
+  "source_root": "source-portfolio",
+  "materialization": "git-archive-to-ordinary-files",
   "repositories": [
     {
       "id": "pytyliki",
@@ -13,17 +13,13 @@
       "default_branch": "main",
       "pinned_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
       "object_format": "sha1",
-      "checkout": {
-        "kind": "git-submodule",
-        "path": "ecosystem/Pytyliki"
-      },
+      "path": "source-portfolio/Pytyliki",
       "license": "MIT",
       "license_file": "LICENSE",
       "domain": "processor-systems",
       "responsibility": "C11 processor and host inventory, bounded benchmarks, profiling evidence, static analysis and systems utilities.",
-      "runtime_boundary": "user-space; read-only hardware evidence",
+      "runtime_boundary": "User-space; read-only host hardware evidence.",
       "build_system": "CMake / C11",
-      "integration_status": "source-pinned",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -40,17 +36,13 @@
       "default_branch": "main",
       "pinned_commit": "45753838bd714db4bb648aea64665bce7d77a9b0",
       "object_format": "sha1",
-      "checkout": {
-        "kind": "git-submodule",
-        "path": "ecosystem/Reaper"
-      },
+      "path": "source-portfolio/Reaper",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "language-and-toolchain",
-      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static diagnostics and native toolchain.",
-      "runtime_boundary": "user-space-only",
-      "build_system": "CMake / C17 plus reference runtime",
-      "integration_status": "native-workbench-source",
+      "responsibility": "Reaper language, compiler/runtime, CLI, Studio, LSP/DAP, parser, diagnostics and native toolchain.",
+      "runtime_boundary": "User-space language and developer tooling; not a freestanding kernel compiler.",
+      "build_system": "CMake / C17 plus Python reference runtime",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -67,17 +59,13 @@
       "default_branch": "main",
       "pinned_commit": "b7b541043422561f28795ad549c52fce116c73c8",
       "object_format": "sha1",
-      "checkout": {
-        "kind": "git-submodule",
-        "path": "ecosystem/OPlague"
-      },
+      "path": "source-portfolio/OPlague",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "device-and-driver-evidence",
-      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM and GPU telemetry evidence.",
-      "runtime_boundary": "user-space-read-only",
+      "responsibility": "Read-only device, driver-package and GPU evidence; SBOM and signature inspection.",
+      "runtime_boundary": "Read-only user-space inspection; no driver install or hardware mutation.",
       "build_system": "Python 3.10+ / Tkinter; Windows host inventory",
-      "integration_status": "source-pinned",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -94,17 +82,13 @@
       "default_branch": "main",
       "pinned_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
       "object_format": "sha1",
-      "checkout": {
-        "kind": "git-submodule",
-        "path": "ecosystem/VentuSample"
-      },
+      "path": "source-portfolio/VentuSample",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "audio-and-dsp",
-      "responsibility": "C++20 sample generation, offline DSP, WAV/MIDI, synthesis, effects, analysis and optional desktop studio.",
-      "runtime_boundary": "user-space-offline-by-default",
+      "responsibility": "C++20 sample generation, offline DSP, WAV/MIDI processing, synthesis, effects and analysis.",
+      "runtime_boundary": "User-space audio/DSP; offline-by-default. Not a kernel audio driver.",
       "build_system": "CMake / C++20; optional Qt 6 desktop",
-      "integration_status": "source-pinned",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -121,17 +105,13 @@
       "default_branch": "main",
       "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
       "object_format": "sha1",
-      "checkout": {
-        "kind": "git-submodule",
-        "path": "ecosystem/Kaskad"
-      },
+      "path": "source-portfolio/Kaskad",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "mathematical-research",
-      "responsibility": "Traceable mathematical research corpus, proofs, counterexamples, exact computation and K3 positional system.",
-      "runtime_boundary": "user-space research tools",
+      "responsibility": "Mathematical research corpus, proof records, counterexamples, exact computation and K3 positional system.",
+      "runtime_boundary": "User-space research tools.",
       "build_system": "CMake / C11 / C++",
-      "integration_status": "source-pinned",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -148,17 +128,13 @@
       "default_branch": "main",
       "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
       "object_format": "sha256",
-      "checkout": {
-        "kind": "standalone-sha256-clone",
-        "path": "build/federation/SAM"
-      },
+      "path": "source-portfolio/SAM",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "safe-github-automation",
-      "responsibility": "Policy-first safe auto-merge control plane, eligibility checks, queue planning, audit receipts and GitHub actuator.",
-      "runtime_boundary": "host-side user-space; GitHub permission boundary",
+      "responsibility": "Safe GitHub auto-merge control plane, PR eligibility, queue planning, reconciliation and audit.",
+      "runtime_boundary": "Host-side user-space GitHub integration; normal repository permission and ruleset boundary.",
       "build_system": ".NET 10 / Reaper policy",
-      "integration_status": "source-pinned",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -175,17 +151,13 @@
       "default_branch": "main",
       "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
       "object_format": "sha256",
-      "checkout": {
-        "kind": "standalone-sha256-clone",
-        "path": "build/federation/Potreby"
-      },
+      "path": "source-portfolio/Potreby",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
       "domain": "fighting-game",
-      "responsibility": "Standalone native fighting game and its source snapshots, assets, content libraries, build scripts, manifests and release material.",
-      "runtime_boundary": "unprivileged user-space application; explicit launch via Illidia",
+      "responsibility": "Native fighting game, full tracked source snapshots, assets, art, content libraries, manifests and release material.",
+      "runtime_boundary": "Unprivileged user-space game; explicit launch via Illidia.",
       "build_system": "C++20 / CMake / X11",
-      "integration_status": "source-pinned",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -202,17 +174,13 @@
       "default_branch": "main",
       "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
       "object_format": "sha256",
-      "checkout": {
-        "kind": "standalone-sha256-clone",
-        "path": "build/federation/DIND"
-      },
+      "path": "source-portfolio/DIND",
       "license": "Apache-2.0",
       "license_file": "LICENSE.rpr",
       "domain": "ai-film-and-animation-production",
-      "responsibility": "Reaper-native AI animation and film production work orders, director and shot plans, character continuity, animation, compositing, audio and delivery planning.",
-      "runtime_boundary": "user-space; provider execution requires separate approved host adapter",
+      "responsibility": "Reaper-native AI animation and film production work orders, continuity, shot, animation, compositing, audio and delivery plans.",
+      "runtime_boundary": "User-space work orders; provider execution requires a separate approved host adapter.",
       "build_system": "Reaper / .rpr modules",
-      "integration_status": "source-pinned",
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
@@ -223,14 +191,15 @@
       }
     }
   ],
-  "shared_rules": [
-    "The five SHA-1 repositories are pinned as Git submodules under ecosystem/; their gitlink commits are checked against this registry.",
-    "The three SHA-256 repositories are fetched as independent full Git clones under build/federation/ because their 64-character commit IDs cannot be represented as SHA-1 gitlinks in this superproject.",
-    "Use python tools/federate_repositories.py sync to initialize all eight sources at the exact recorded commits; never advance pins implicitly.",
-    "The registry inventory records the recursive upstream Git tree at pin time. A Git checkout includes tracked dotfiles, hidden configuration, CI, tests, documentation, source, assets and repository history.",
-    "Keep every upstream repository independent; do not copy same-named files into the DAK root or overwrite DAK-owned adapters and compatibility overlays under projects/.",
-    "Do not build, execute, load, launch, install drivers from, or grant ambient privileges to imported source during federation sync.",
-    "Reaper, SAM, Kaskad, Potreby and DIND remain user-space tools/applications; Pytyliki and OPlague hardware evidence remains read-only; VentuSample remains offline-first.",
-    "A pinned source checkout proves source availability only. Kernel integration, native service integration, application launch readiness, provider rendering and release readiness require separate implementation and tests."
+  "rules": [
+    "All eight upstream repositories are stored as ordinary tracked files under source-portfolio/<RepositoryName>/; no Git submodules are used for these source copies.",
+    "The exact upstream commit and its SHA-1 or SHA-256 object format are recorded per repository in this registry and in the materialization receipt.",
+    "Every tracked upstream path is preserved, including dotfiles, hidden folders, workflows, tests, documentation, source, assets, manifests and archives.",
+    "The upstream .git metadata directory is intentionally not copied; original commit identity remains recorded and source provenance links back to the canonical GitHub repository.",
+    "The upstream LICENSE or repository-native license file is preserved at its original path within each source directory.",
+    "DAK-owned kernel, desktop and integration files remain outside source-portfolio and are never overwritten by source synchronization.",
+    "Do not build, launch, load, install, or execute imported repository content automatically.",
+    "Source presence does not imply kernel integration, application readiness, driver trust, native runtime support, or release verification.",
+    "Kungen is excluded."
   ]
 }
