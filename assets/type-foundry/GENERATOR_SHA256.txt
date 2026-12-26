@@ -3,3 +3,5 @@ Duck Type Foundry 150 generator provenance
 Decoded build_fonts.py SHA-256: ad334c752c24e727d130bba79cf768b4b97e0807bfcf048fdddf15634a8a25cb
 Compressed generator Base64 SHA-256: 58132cbe9730d33625c35805e14d027a1299b5b581bfa998722801a5085c114d
 Base64 assembly: build-fonts.py.gz.b64.part-00 through part-03, concatenated in lexical order.
+Release ZIP SHA-256 (locally validated): d6fa77a2ccd2b06a2787726873dd4cb5e0ee5ef79e3af02047fba89dfd1736b1
+Local QA: 150 TTF + 150 WOFF2; unique outlines; Cyrillic/Ukraine chars; GPOS; ZIP CRC.
