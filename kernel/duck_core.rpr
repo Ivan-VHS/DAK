@@ -9,6 +9,7 @@ import "services.rpr" as services
 import "devices.rpr" as devices
 import "security.rpr" as security
 import "clock.rpr" as clock
+import "runtime_capability.rpr" as runtime_capability
 
 export craft program_id() { yield "DUCK-CORE" }
 export craft program_name() { yield "Duck Core" }
@@ -73,6 +74,12 @@ export craft capability_admission(granted, required) {
 
 export craft deadline_expired(now_tick, deadline_tick) {
     yield clock["deadline_reached"](now_tick, deadline_tick)
+}
+
+export craft runtime_extension_admission(origin_layer, risk, requires_reboot, requested_permissions) {
+    yield runtime_capability["activation_policy"](
+        origin_layer, risk, requires_reboot, requested_permissions
+    )
 }
 
 export craft native_effect_boundary() {

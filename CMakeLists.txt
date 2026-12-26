@@ -239,9 +239,14 @@ target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC=1)
 
 # Install the three Reaper system-program entrypoints and their ownership map.
 install(FILES
+    include/dak/runtime_capability.h
+    DESTINATION include/dak
+)
+install(FILES
     kernel/duck_core.rpr
     kernel/duck_storage.rpr
     kernel/duck_net.rpr
+    kernel/runtime_capability.rpr
     DESTINATION share/duck/reaper/system
 )
 install(FILES
@@ -348,6 +353,27 @@ if(MSVC)
     target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
 else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Bounded user-space runtime capability completion (RCC). Generated extensions
+# are staged and validated by the Mora host; this library never loads kernel code.
+add_library(dak_runtime_capability STATIC
+    native/runtime_capability/src/runtime_capability.c
+)
+target_include_directories(dak_runtime_capability PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_runtime_capability PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_runtime_capability PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_runtime_capability PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_runtime_capability PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_runtime_capability INTERFACE -fsanitize=address,undefined)
 endif()
 
 # Kavun similar-image search policy and remote-candidate validation core.
@@ -552,6 +578,26 @@ if(BUILD_TESTING)
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
+    add_executable(dak_runtime_capability_tests
+        native/runtime_capability/tests/test_runtime_capability.c
+    )
+    target_link_libraries(dak_runtime_capability_tests PRIVATE dak_runtime_capability)
+    set_target_properties(dak_runtime_capability_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_runtime_capability_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_runtime_capability_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_runtime_capability_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_runtime_capability_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-runtime-capability-contracts COMMAND dak_runtime_capability_tests)
 
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
@@ -762,8 +808,10 @@ if(DAK_BUILD_NATIVE_MORA)
         if(Qt6_FOUND)
             add_executable(dak_mora_native
                 mora/native/main.cpp
+                mora/native/settings_center.cpp
+                mora/native/rcc_headphones.cpp
             )
-            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
+            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_runtime_capability)
             set(DAK_DUCK_FOUNDRY_FONT_DIR
                 "${CMAKE_CURRENT_SOURCE_DIR}/design-system/type-foundry/duck-foundry-150/fonts"
             )
@@ -790,7 +838,12 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
+                DAK_RCC_COMPILER_PATH=\"${CMAKE_C_COMPILER}\"
+                DAK_RCC_INCLUDE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/include\"
             )
+            if(MSVC)
+                target_compile_definitions(dak_mora_native PRIVATE DAK_RCC_COMPILER_MSVC=1)
+            endif()
             if(MSVC)
                 target_compile_options(dak_mora_native PRIVATE /W4 /permissive-)
             else()

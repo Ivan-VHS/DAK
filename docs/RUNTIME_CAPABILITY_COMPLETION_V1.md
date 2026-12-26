@@ -1,6 +1,6 @@
 # Runtime Capability Completion (RCC) v1
 
-**Status:** specified architecture + executable Reaper decision policy and reference tests. The runtime code generator, isolated compiler, module loader, live service integration and headphone driver controls are not implemented by this change.
+**Status:** architecture and Reaper policy are specified; a fixed-template C11 generator, descriptor validator, and Mora user-space build/load path are now present in source. This is a first vertical slice, not the complete broker-backed, sandboxed, hardware-enabled RCC runtime.
 
 ## Purpose
 
@@ -130,7 +130,7 @@ When the user presses **Advanced headphone settings**, Mora submits:
 
 The audio service and Device Fabric must first report the endpoint's actual capabilities. The panel may expose equalizer bands, channel balance, spatial modes, microphone monitoring, sidetone or other options only when the selected device/driver advertises and implements them. The exact list is device-specific; the example fixture is illustrative, not a hardware compatibility claim.
 
-If an advertised control has no complete user-space settings implementation, RCC may complete its panel/policy adapter using the existing audio ABI. The result remains limited to the selected endpoint generation and its granted capabilities. Unsupported controls stay unavailable; they are never simulated as working.
+If an advertised control has no complete user-space settings implementation, RCC may complete its panel/policy adapter using the existing audio ABI. The result remains limited to the selected endpoint generation and its granted capabilities. Unsupported hardware operations stay unavailable; they are never simulated as working. The current Mora slice is explicitly a profile-preference editor, not an endpoint capability UI: the six generated controls save desired preferences and name the provider capability required for future actuation. No audio endpoint is modified by this slice.
 
 **Current hardware boundary:** `docs/AUDIO_SUBSYSTEM.md` describes the initial PCM registry and buffer contract. The repository currently documents no concrete HDA, AC'97 or USB Audio driver. Therefore this change cannot make advanced physical headphone controls work on a booted machine by itself. Driver discovery, supported-control reporting and a real audio service/driver path are prerequisites for hardware-backed controls.
 
@@ -168,11 +168,11 @@ The request schema deliberately fixes `target_layer` to `userland`. `contract_ev
 
 | Slice | Deliverable | Status |
 |---|---|---|
-| P1 | Reaper policy for gap classification, evidence-based contract synthesis, device-control support, admission and legal task transitions; fixture tests | Included in this change; reference-policy only |
-| P2 | Native C11 bounded task store, generation-safe request IDs, audit receipt and broker-backed admission | Not implemented |
-| P3 | Isolated user-space compiler/runner, artifact verifier, module registry, health check and atomic rollback | Not implemented |
-| P4 | Mora Action Router/progress UI and service IPC integration | Not implemented |
-| P5 | Audio endpoint control discovery, real HDA/USB Audio driver support and headphone adapter | Not implemented |
+| P1 | Reaper policy for gap classification, admission and layer-specific activation rules | Implemented as a reference policy module and imported by Duck Core; Reaper smoke/CI evidence is pending |
+| P2 | Native C11 bounded task store, generation-safe request IDs, audit receipt and broker-backed admission | Not implemented. The C11 generator and extension metadata validator are implemented, but they are not the full task store or broker integration |
+| P3 | Isolated compiler/runner, provenance verifier, module registry, health check and atomic rollback | Partial: Mora starts a fixed compiler executable with an argument list, builds the reviewed generated template, loads the extension and validates its ABI/metadata. A sandbox, provenance/digest admission, registry generations, health checks and rollback are not implemented |
+| P4 | Mora Action Router/progress UI and service IPC integration | Partial: the native audio panel exposes one RCC button, build status and dynamic profile controls. General Action Router, broker IPC and service lifecycle integration are not implemented |
+| P5 | Audio endpoint capability discovery, real HDA/USB Audio driver support and hardware-backed headphone adapter | Not implemented. The current panel saves profile preferences only; it does not apply EQ, ANC, spatial audio, sidetone, output limits or sample-rate changes to a device |
 
 The existing C11 Capability Broker is a host-tested authorization primitive, but the repository's [Capability Broker boundary](CAPABILITY_BROKER.md) states that syscall/IPC dispatch does not yet enforce it in the booted kernel. Likewise, the audio subsystem currently lacks concrete hardware drivers. RCC must not be marked runtime-integrated until these dependencies are wired and tested on the exact target.
 
@@ -189,3 +189,8 @@ The existing C11 Capability Broker is a host-tested authorization primitive, but
 9. Candidate activation is generation-based and reversible; a failed health check restores the last good generation.
 10. UI and real-time audio paths remain responsive while work runs asynchronously.
 11. A passing reference-policy test is not reported as proof of a live module loader, running generator, physical headphone support or booted-kernel enforcement.
+
+
+## Current first-slice implementation note
+
+The current implementation is in the DAK branch feat/rcc-runtime-headphones and is proposed in PR #997. It consists of a checked-in C11 generator/validator, a fixed six-setting headphone profile template, the Mora Qt adapter, Reaper layer admission policy, CMake wiring and a conversation record. It is deliberately limited to a low-risk user-space extension. The generated module is built from a reviewed in-tree template; this is not yet free-form model-generated code, and the compiler process is not yet placed inside a hardened sandbox. The native Mora target is optional and Qt was not available in the local test environment, so the Qt build/runtime and real device path remain unverified.
