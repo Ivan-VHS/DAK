@@ -189,7 +189,7 @@ function sourceCard(repo) {
 function evidenceLinks(paths) {
   if (!paths.length) return '<span class="sf-no-evidence">Нет зарегистрированных ссылок</span>';
   return paths.slice(0, 4).map((path) =>
-    `<a href="../${esc(path)}" target="_blank" rel="noopener noreferrer">${esc(path)}</a>`
+    `<a href="https://github.com/Ivan-VHS/DAK/blob/main/${esc(path)}" target="_blank" rel="noopener noreferrer">${esc(path)}</a>`
   ).join("");
 }
 
