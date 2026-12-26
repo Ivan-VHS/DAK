@@ -22,7 +22,7 @@ ALLOWED_ROOT_FILES = {
     "font-sources.lock.json",
     "install_fonts.py",
 }
-ALLOWED_PREFIXES = ("fonts/", "licenses/")
+ALLOWED_PREFIXES = ("fonts/", "licenses/", "tools/")
 
 
 def safe_member(name: str) -> str:
