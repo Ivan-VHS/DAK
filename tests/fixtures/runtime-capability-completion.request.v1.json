@@ -1,0 +1,27 @@
+{
+  "schema_version": "duck.runtime-capability-completion.request.v1",
+  "request_id": "rcc-headphones-example-01",
+  "feature_id": "settings.audio.headphones.advanced",
+  "intent": "Expose advanced settings only for controls advertised by the selected headphone endpoint.",
+  "target_layer": "userland",
+  "target": {
+    "kind": "audio-device",
+    "id": "headphone-endpoint-example",
+    "generation": 3,
+    "advertised_controls": [
+      "equalizer",
+      "channel_balance",
+      "spatial_audio"
+    ]
+  },
+  "contract_version": "DABI64/v1",
+  "required_capabilities": [
+    "audio.device.inspect",
+    "audio.device.configure"
+  ],
+  "resource_budget": {
+    "max_memory_bytes": 8388608,
+    "max_cpu_ms": 1500,
+    "deadline_ms": 15000
+  }
+}
