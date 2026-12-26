@@ -25,11 +25,11 @@ The manifest at \`platform_manifest.v1.json\` is the source of truth for the sta
 
 \`duck_pci_scan\` accepts a bounded range of buses and a configuration-read callback. The output is a caller-owned array. Capacity exhaustion is reported explicitly and the count describes the valid prefix. Failed config reads terminate the scan with \`DUCK_PCI_IO_ERROR\`; no partial record is treated as a bound device.
 
-The default kernel build compiles the legacy adapter, but does not automatically probe all buses at boot. A platform-specific bring-up step must first select legacy config access or a separately qualified ECAM provider, establish serialization, validate firmware resource windows, and test the target under QEMU and physical hardware.
+The default kernel build compiles both PCI configuration providers, but does not automatically probe all buses at boot. A platform-specific bring-up step must first discover ACPI tables, validate the MCFG windows, establish the correct uncached/device mapping, select a segment-aware ECAM mapping or qualified legacy config provider, establish serialization, validate firmware resource windows, and test the target under QEMU and physical hardware.
 
 ## Verification gates before enabling more hardware
 
-1. Host tests cover CPUID output sanity and PCI parsing, multifunction enumeration, invalid arguments, capacity exhaustion, and I/O failure.
+1. Host tests cover CPUID output sanity, PCI parsing and multifunction enumeration, MCFG signature/length/reserved bytes/checksum/window validation, mapped ECAM reads, invalid arguments, capacity exhaustion, and I/O failure.
 2. Freestanding kernel target compiles the same CPUID and PCI code with \`-ffreestanding\`, no red zone, no SSE, and warnings as errors.
 3. QEMU tests validate the selected firmware / chipset / PCI configuration provider. No claim is made for machines not represented in the test matrix.
 4. Device-specific drivers separately validate BAR sizing, resource reservation, DMA masks, IOMMU policy, cache coherency, interrupt delivery, reset, timeout, hotplug, and teardown.
@@ -37,4 +37,4 @@ The default kernel build compiles the legacy adapter, but does not automatically
 
 ## Explicit non-goals for v1
 
-This slice does not implement xHCI, USB mass storage, NVMe queues, AHCI, Wi-Fi/Ethernet vendor drivers, GPU command submission, DRM/KMS, a preemptive scheduler, SMP startup, context-switch assembly, a hardware-backed syscall transition, a complete VFS, or the Mora native session. Those require independent implementations and target-backed tests.
+This slice does not implement ACPI root-table discovery and MMIO mapping orchestration, xHCI, USB mass storage, NVMe queues, AHCI, Wi-Fi/Ethernet vendor drivers, GPU command submission, DRM/KMS, a preemptive scheduler, SMP startup, context-switch assembly, a hardware-backed syscall transition, a complete VFS, or the Mora native session. Those require independent implementations and target-backed tests.
