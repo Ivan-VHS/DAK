@@ -141,7 +141,9 @@ SystemPulseSnapshot collectSystemPulse()
         snapshot.display = QStringLiteral("Display provider unavailable");
     }
 
-    snapshot.updatedAt = QDateTime::currentDateTime().toString(QStringLiteral("HH:mm:ss"));
+    const QDateTime observed = QDateTime::currentDateTimeUtc();
+    snapshot.updatedAt = observed.toLocalTime().toString(QStringLiteral("HH:mm:ss"));
+    snapshot.observedAt = observed.toString(Qt::ISODateWithMs);
     return snapshot;
 }
 
