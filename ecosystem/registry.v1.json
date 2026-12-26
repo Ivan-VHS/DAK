@@ -2,92 +2,109 @@
   "schema": "duckos.ecosystem.v1",
   "version": "0.1.0",
   "system": {
-    "id": "duckos",
-    "name": "DuckOS",
+    "id": "duck",
+    "name": "Duck",
     "status": "bootstrap",
-    "repository": "Ivan-VHS/DuckOS",
-    "submodule_strategy": "pinned_gitlinks",
-    "statement": "Bootstrap only; no bootable kernel or userspace is present yet."
+    "repository": "Ivan-VHS/DAK",
+    "submodule_strategy": "pinned_gitlinks_and_vendored_snapshots",
+    "statement": "Pinned source snapshots do not by themselves prove native runtime, kernel, device or release integration."
   },
   "projects": [
     {
-      "id": "duckos",
-      "name": "DuckOS",
+      "id": "duck",
+      "name": "Duck",
       "role": "operating_system_core",
       "status": "bootstrap",
-      "repository": "Ivan-VHS/DuckOS",
-      "ownership": "kernel, boot chain, initramfs, userspace, compositor, system packaging and installer"
+      "repository": "Ivan-VHS/DAK",
+      "ownership": "boot chain, kernel, DABI64, services, Mora, user-space apps and release"
     },
     {
       "id": "pytyliki",
       "name": "Pytyliki",
-      "role": "processor_analysis",
-      "status": "integrated_submodule",
+      "role": "native_hardware_analysis",
+      "status": "source_pinned",
+      "source_integration": "git_submodule_gitlink",
+      "runtime_status": "not_proven_by_source_pin",
       "repository": "Ivan-VHS/Pytyliki",
       "path": "ecosystem/Pytyliki",
-      "commit": "5b96e2f17959eb8a6c739bbe4b072a01873c6a55",
-      "contracts": [
-        "pytyliki.c-abi.v1"
-      ],
-      "boundaries": [
-        "read-only processor discovery and bounded analysis",
-        "no scheduler, frequency, voltage, firmware or register writes",
-        "no audio/DSP ownership"
-      ]
+      "commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d"
     },
     {
       "id": "reaper",
       "name": "Reaper",
       "role": "language_toolchain",
-      "status": "integrated_submodule",
+      "status": "source_pinned",
+      "source_integration": "git_submodule_gitlink",
+      "runtime_status": "not_proven_by_source_pin",
       "repository": "Ivan-VHS/Reaper",
       "path": "ecosystem/Reaper",
-      "commit": "bc6363aabd588c6216140fe0a40c11fc623a9544",
-      "contracts": [
-        "reaper.oplage-comparison.v1"
-      ],
-      "boundaries": [
-        "Python reference runtime remains compatibility oracle",
-        "native C17 implementation is partial",
-        "not a freestanding kernel compiler",
-        "execution quotas are not a sandbox"
-      ]
+      "commit": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c"
     },
     {
       "id": "oplague",
       "name": "OPlague",
-      "role": "driver_inspection",
-      "status": "integrated_submodule",
+      "role": "device_driver_inspection",
+      "status": "source_pinned",
+      "source_integration": "git_submodule_gitlink",
+      "runtime_status": "not_proven_by_source_pin",
       "repository": "Ivan-VHS/OPlague",
       "path": "ecosystem/OPlague",
-      "commit": "83e6396fde04eef7224bcfe38dd872086ce4d39c",
-      "contracts": [
-        "oplage.device-snapshot.v1",
-        "udrv.v1"
-      ],
-      "boundaries": [
-        "read-only device and package inspection",
-        "no driver install, load, extraction or execution",
-        "candidate match is not compatibility or trust certification"
-      ]
+      "commit": "b7b541043422561f28795ad549c52fce116c73c8"
     },
     {
       "id": "ventusample",
       "name": "VentuSample",
-      "role": "offline_audio",
-      "status": "integrated_submodule",
+      "role": "offline_audio_dsp",
+      "status": "source_pinned",
+      "source_integration": "git_submodule_gitlink",
+      "runtime_status": "not_proven_by_source_pin",
       "repository": "Ivan-VHS/VentuSample",
       "path": "ecosystem/VentuSample",
-      "commit": "307cfd4ba2257c960ca8a5009cfb3b427b8d84ee",
-      "contracts": [
-        "ventusample.pack.v1",
-        "ventusample.pack.v2"
-      ],
-      "boundaries": [
-        "all audio, sample and DSP processing stays here",
-        "offline rendering by default",
-        "not a system audio driver"
-      ]
+      "commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de"
+    },
+    {
+      "id": "kaskad",
+      "name": "Kaskad",
+      "role": "mathematical_research",
+      "status": "source_pinned",
+      "source_integration": "git_submodule_gitlink",
+      "runtime_status": "not_proven_by_source_pin",
+      "repository": "Ivan-VHS/Kaskad",
+      "path": "ecosystem/Kaskad",
+      "commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b"
+    },
+    {
+      "id": "sam",
+      "name": "SAM",
+      "role": "merge_control_plane",
+      "status": "source_pinned",
+      "source_integration": "vendored_tree_snapshot",
+      "runtime_status": "not_proven_by_source_pin",
+      "repository": "Ivan-VHS/SAM",
+      "path": "ecosystem/SAM",
+      "commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1"
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "role": "fighting_game",
+      "status": "source_pinned",
+      "source_integration": "vendored_tree_snapshot",
+      "runtime_status": "not_proven_by_source_pin",
+      "repository": "Ivan-VHS/Potreby",
+      "path": "ecosystem/Potreby",
+      "commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8"
+    },
+    {
+      "id": "dind",
+      "name": "DIND",
+      "role": "media_production",
+      "status": "source_pinned",
+      "source_integration": "vendored_tree_snapshot",
+      "runtime_status": "not_proven_by_source_pin",
+      "repository": "Ivan-VHS/DIND",
+      "path": "ecosystem/DIND",
+      "commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f"
     },
     {
       "id": "beelzebul",
@@ -186,6 +203,9 @@
     "No external project source or plugin is implicitly executed or loaded.",
     "Unknown hardware and capabilities remain unknown; no synthetic telemetry or compatibility verdicts.",
     "DuckOS owns kernel code and privileged operations.",
-    "CPU analysis belongs to Pytyliki; language tooling to Reaper; driver inspection to OPlague; sound/DSP to VentuSample."
+    "CPU analysis belongs to Pytyliki; language tooling to Reaper; driver inspection to OPlague; sound/DSP to VentuSample.",
+    "All tracked paths, including hidden files, are imported or pinned; untracked files and secrets are excluded.",
+    "VentuSample is the sole audio/DSP implementation owner; Potreby is a user-space game; Duck kernel remains game-agnostic.",
+    "Source pins do not prove builds, service activation, hardware access or release readiness."
   ]
 }

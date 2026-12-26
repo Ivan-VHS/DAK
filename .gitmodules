@@ -30,7 +30,8 @@
 	path = federation/VentuSample
 	url = https://github.com/Ivan-VHS/VentuSample.git
 	branch = main
-[submodule "projects/kaskad"]
-	path = projects/kaskad
+
+[submodule "ecosystem/Kaskad"]
+	path = ecosystem/Kaskad
 	url = https://github.com/Ivan-VHS/Kaskad.git
 	branch = main
