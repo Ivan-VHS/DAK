@@ -1,6 +1,7 @@
 #include "dak/system/pulse.h"
 
 #include <stdio.h>
+#include <string.h>
 
 static dak_system_pulse_status validate_snapshot(
     const dak_system_pulse_snapshot_v1 *snapshot
@@ -97,6 +98,7 @@ dak_system_pulse_status dak_system_pulse_write_json(
     size_t *required_capacity
 ) {
     dak_system_pulse_status status;
+    char encoded[512];
     int formatted_length;
     size_t required;
 
@@ -109,8 +111,8 @@ dak_system_pulse_status dak_system_pulse_write_json(
         return status;
     }
 
-    formatted_length = format_snapshot_json(snapshot, NULL, 0u);
-    if (formatted_length < 0) {
+    formatted_length = format_snapshot_json(snapshot, encoded, sizeof(encoded));
+    if (formatted_length < 0 || (size_t)formatted_length >= sizeof(encoded)) {
         return DAK_SYSTEM_PULSE_INVALID_SNAPSHOT;
     }
 
@@ -124,10 +126,7 @@ dak_system_pulse_status dak_system_pulse_write_json(
         return DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL;
     }
 
-    if (format_snapshot_json(snapshot, buffer, buffer_capacity) != formatted_length) {
-        buffer[0] = '\0';
-        return DAK_SYSTEM_PULSE_INVALID_SNAPSHOT;
-    }
+    (void)memcpy(buffer, encoded, required);
 
     return DAK_SYSTEM_PULSE_OK;
 }
