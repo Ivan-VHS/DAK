@@ -1,48 +1,475 @@
 {
   "schema": "duck.language-matrix.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "product": "Duck OS",
   "repository": "Ivan-VHS/DAK",
   "target_architectures": {
-    "primary": ["x86_64"],
-    "declared_tracks": ["aarch64", "elbrus"],
+    "primary": [
+      "x86_64"
+    ],
+    "declared_tracks": [
+      "aarch64",
+      "elbrus"
+    ],
     "qualification_rule": "A declared target is not a boot or hardware qualification claim."
   },
-  "support_states": ["specified", "source-present", "host-tested", "target-tested", "hardware-qualified"],
+  "support_states": [
+    "specified",
+    "source-present",
+    "host-tested",
+    "target-tested",
+    "hardware-qualified"
+  ],
   "languages": [
-    {"id":"assembly","label":"Assembly","accepted_forms":["GNU AS","NASM"],"scope":"architecture-specific entry, context and ABI glue","execution_boundary":"freestanding; target and calling convention are explicit"},
-    {"id":"c11","label":"C11","accepted_forms":["ISO C11"],"scope":"freestanding native mechanisms and stable C ABI","execution_boundary":"kernel targets cannot depend on hosted libraries"},
-    {"id":"reaper","label":"Reaper","accepted_forms":[".rpr"],"scope":"Duck policy, system contracts and orchestration","execution_boundary":"source presence and policy evaluation do not prove native code generation"},
-    {"id":"rust","label":"Rust","accepted_forms":["no_std where explicitly qualified"],"scope":"bounded adapters and isolated components where a reviewed adapter exists","execution_boundary":"not an unrestricted kernel or driver backend; no implicit in-process execution"},
-    {"id":"cpp20","label":"C++","accepted_forms":["C++20"],"scope":"desktop, windowing and user-space/game runtimes","execution_boundary":"C ABI at native boundaries; no C++ runtime assumption in freestanding kernel"},
-    {"id":"pytyliki","label":"Pytyliki","accepted_forms":["Pytyliki toolchain and native operations"],"scope":"qualified bounded native mechanisms and host/system tooling","execution_boundary":"operation-specific target qualification and explicit authority required"},
-    {"id":"python","label":"Python","accepted_forms":["Python 3"],"scope":"build/test tooling and supervised user-space AI integration","execution_boundary":"not a bootloader, kernel, interrupt or native driver language"}
+    {
+      "id": "assembly",
+      "label": "Assembly",
+      "accepted_forms": [
+        "GNU AS",
+        "NASM"
+      ],
+      "scope": "architecture-specific entry, context and ABI glue",
+      "execution_boundary": "freestanding; target and calling convention are explicit"
+    },
+    {
+      "id": "c11",
+      "label": "C11",
+      "accepted_forms": [
+        "ISO C11"
+      ],
+      "scope": "freestanding native mechanisms and stable C ABI",
+      "execution_boundary": "kernel targets cannot depend on hosted libraries"
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "accepted_forms": [
+        "Target-approved ISO C dialect, pinned per driver backend"
+      ],
+      "scope": "GPU-driver native mechanisms where the selected toolchain and ABI are explicitly qualified",
+      "execution_boundary": "C is distinct from strict C11; the actual standard and compiler flags must be pinned per target"
+    },
+    {
+      "id": "reaper",
+      "label": "Reaper",
+      "accepted_forms": [
+        ".rpr"
+      ],
+      "scope": "Duck policy, system contracts and orchestration",
+      "execution_boundary": "source presence and policy evaluation do not prove native code generation"
+    },
+    {
+      "id": "rust",
+      "label": "Rust",
+      "accepted_forms": [
+        "no_std where explicitly qualified"
+      ],
+      "scope": "bounded adapters and isolated components where a reviewed adapter exists",
+      "execution_boundary": "not an unrestricted kernel or driver backend; no implicit in-process execution"
+    },
+    {
+      "id": "cpp20",
+      "label": "C++",
+      "accepted_forms": [
+        "C++20"
+      ],
+      "scope": "desktop, windowing and user-space/game runtimes",
+      "execution_boundary": "C ABI at native boundaries; no C++ runtime assumption in freestanding kernel"
+    },
+    {
+      "id": "pytyliki",
+      "label": "Pytyliki",
+      "accepted_forms": [
+        "Pytyliki toolchain and native operations"
+      ],
+      "scope": "qualified bounded native mechanisms and host/system tooling",
+      "execution_boundary": "operation-specific target qualification and explicit authority required"
+    },
+    {
+      "id": "python",
+      "label": "Python",
+      "accepted_forms": [
+        "Python 3"
+      ],
+      "scope": "build/test tooling and supervised user-space AI integration",
+      "execution_boundary": "not a bootloader, kernel, interrupt or native driver language"
+    }
   ],
   "layers": [
-    {"id":"bootloader","label":"Bootloader","primary":["assembly"],"additional":["c11"],"status":"source-present","evidence":["boot/reaper-heritage/x86_64/entry.S","boot/reaper-heritage/x86_64/boot.c"],"gaps":["Only the recorded x86_64 path has source evidence here; UEFI/BIOS and physical-device qualification remain target-specific."]},
-    {"id":"cpu-context","label":"CPU modes and context switching","primary":["assembly"],"additional":["reaper"],"status":"source-present","evidence":["kernel/arch/x86_64/dabi64_syscall.S","kernel/process/dabi64_frame.c","DAK/kernel/processor.rpr"],"gaps":["The descriptor does not claim complete privilege transitions, interrupt return paths or SMP context-switch qualification."]},
-    {"id":"hal","label":"HAL","primary":["c11"],"additional":["reaper"],"status":"source-present","evidence":["kernel/drivers/platform_arch.c","DAK/drivers/abi.rpr"],"gaps":["The hardware abstraction surface is partial and target-specific."]},
-    {"id":"monolithic-kernel","label":"Monolithic kernel","primary":["reaper"],"additional":["c11"],"status":"source-present","evidence":["DAK/kernel/boot.rpr","kernel/src/memory.c","kernel/core/capability_ledger.c"],"gaps":["A set of kernel contracts and native mechanisms is not proof of a complete monolithic kernel release."]},
-    {"id":"microkernel-components","label":"Microkernel components","primary":["reaper"],"additional":["rust"],"status":"specified","evidence":["DAK/kernel/ipc.rpr","DAK/kernel/synchronization.rpr"],"gaps":["Rust microkernel integration and an independently bootable microkernel profile are not evidenced by this repository snapshot."]},
-    {"id":"scheduler","label":"Scheduler","primary":["reaper"],"additional":["c11"],"status":"source-present","evidence":["DAK/kernel/scheduler.rpr","kernel/processor/scheduler.c"],"gaps":["SMP fairness, preemption stress and hardware timing qualification are not implied."]},
-    {"id":"memory-manager","label":"Memory manager","primary":["reaper"],"additional":["c11","assembly"],"status":"source-present","evidence":["DAK/kernel/memory.rpr","foundation/frame_allocator.c","kernel/arch/x86_64/virtual_memory.c"],"gaps":["Full demand paging, reclaim, swap and multi-architecture MMU qualification remain separate work."]},
-    {"id":"syscalls","label":"System calls","primary":["reaper"],"additional":["assembly"],"status":"source-present","evidence":["DAK/kernel/syscall.rpr","kernel/arch/x86_64/dabi64_syscall.S","native/reaper/src/dabi64.c"],"gaps":["A complete syscall table, user-copy hardening and complete process lifecycle are not asserted by this language map."]},
-    {"id":"usb-pcie-nvme","label":"USB, PCIe and NVMe","primary":["c11","rust"],"additional":["reaper"],"status":"source-present","evidence":["kernel/drivers/pci.c","kernel/drivers/acpi_mcfg.c","kernel/drivers/driver_fabric.c"],"gaps":["PCI/PCIe discovery sources exist; complete USB host-controller and NVMe driver support is not established. Rust driver execution is not qualified."]},
-    {"id":"gpu-drivers","label":"GPU drivers","primary":["c11","rust"],"additional":["assembly"],"status":"source-present","evidence":["native/graphics/gpu_runtime.c","DAK/gpu/oplage_bridge.rpr","native/graphics/tests/test_gpu_runtime.c"],"gaps":["The GPU runtime/fault guard is not a complete vendor GPU driver stack; no blanket NVIDIA/AMD/Intel acceleration claim is made."]},
-    {"id":"filesystems","label":"Filesystems","primary":["reaper"],"additional":["c11"],"status":"source-present","evidence":["DAK/storage/vfs.rpr","DAK/storage/journal.rpr","DAK/storage/path.rpr"],"gaps":["Filesystem-format compatibility, crash consistency and physical-disk qualification remain format- and target-specific."]},
-    {"id":"network-stack","label":"Network stack","primary":["reaper","rust"],"additional":["c11"],"status":"source-present","evidence":["DAK/network/stack.rpr","DAK/network/ipv4.rpr","DAK/network/tcp.rpr"],"gaps":["The Reaper policy sources do not by themselves prove production packet I/O, Wi-Fi support or a qualified Rust data plane."]},
-    {"id":"processes-services","label":"Processes and services","primary":["reaper","rust"],"additional":["cpp20"],"status":"source-present","evidence":["DAK/kernel/process.rpr","DAK/services/supervisor.rpr","native/desktop/session/session_contract.c"],"gaps":["Process isolation, service supervision and native IPC need per-target execution tests before being marked integrated."]},
-    {"id":"compositor-window-manager","label":"Compositor and Window Manager","primary":["cpp20"],"additional":["rust"],"status":"specified","evidence":["native/desktop/compositor/main.c","native/desktop/session/main.c","native/desktop/shell/main.c"],"gaps":["The checked-in compositor/session entrypoints are C; the requested C++/Rust ownership split is not yet implemented as such."]},
-    {"id":"mora-desktop","label":"Mora Desktop","primary":["cpp20"],"additional":["reaper"],"status":"source-present","evidence":["native/desktop/shell/shell_layout.c","native/mora-x11.c","DAK/desktop/reaper.py"],"gaps":["Mora surfaces and contracts exist; this is not evidence that every desktop widget is backed by a native Duck service."]},
-    {"id":"system-utilities","label":"System utilities","primary":["pytyliki"],"additional":["reaper"],"status":"source-present","evidence":["DAK/cli.py","projects/pytyliki/README.md","DAK/services/dispatch.rpr"],"gaps":["Only utilities with a target-specific implementation and tests are supported; names in a catalogue are not executable features."]},
-    {"id":"build-testing","label":"Build and testing","primary":["pytyliki"],"additional":["python"],"status":"host-tested","evidence":["verify_language_portfolio.py",".github/workflows/abi.yml",".github/workflows/native-polyglot-conformance.yml"],"gaps":["CI host success is not physical-hardware evidence or a universal toolchain guarantee."]},
-    {"id":"game-runtime","label":"Game runtime","primary":["cpp20"],"additional":["rust"],"status":"source-present","evidence":["projects/arcade1b-dx/native/quick_game_host.cpp","projects/potreby/src/hyr_ai.c"],"gaps":["Game hosts and engines are application surfaces; Rust runtime parity and universal game compatibility are not claimed."]},
-    {"id":"ai-infrastructure","label":"AI infrastructure","primary":["cpp20","rust"],"additional":["python"],"status":"specified","evidence":["DAK/ai/neural_service.rpr","projects/vertical-wardrobe/ai/server.py"],"gaps":["An AI service contract and host-side Python integration are not a native inference backend; accelerator, model and sandbox support require independent qualification."]}
+    {
+      "id": "bootloader",
+      "label": "Bootloader",
+      "primary": [
+        "assembly"
+      ],
+      "additional": [
+        "c11"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "boot/reaper-heritage/x86_64/entry.S",
+        "boot/reaper-heritage/x86_64/boot.c"
+      ],
+      "gaps": [
+        "Only the recorded x86_64 path has source evidence here; UEFI/BIOS and physical-device qualification remain target-specific."
+      ]
+    },
+    {
+      "id": "cpu-context",
+      "label": "CPU modes and context switching",
+      "primary": [
+        "assembly"
+      ],
+      "additional": [
+        "reaper"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "kernel/arch/x86_64/dabi64_syscall.S",
+        "kernel/process/dabi64_frame.c",
+        "DAK/kernel/processor.rpr"
+      ],
+      "gaps": [
+        "The descriptor does not claim complete privilege transitions, interrupt return paths or SMP context-switch qualification."
+      ]
+    },
+    {
+      "id": "hal",
+      "label": "HAL",
+      "primary": [
+        "c11"
+      ],
+      "additional": [
+        "reaper"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "kernel/drivers/platform_arch.c",
+        "DAK/drivers/abi.rpr"
+      ],
+      "gaps": [
+        "The hardware abstraction surface is partial and target-specific."
+      ]
+    },
+    {
+      "id": "monolithic-kernel",
+      "label": "Monolithic kernel",
+      "primary": [
+        "reaper"
+      ],
+      "additional": [
+        "c11"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/kernel/boot.rpr",
+        "kernel/src/memory.c",
+        "kernel/core/capability_ledger.c"
+      ],
+      "gaps": [
+        "A set of kernel contracts and native mechanisms is not proof of a complete monolithic kernel release."
+      ]
+    },
+    {
+      "id": "microkernel-components",
+      "label": "Microkernel components",
+      "primary": [
+        "reaper"
+      ],
+      "additional": [
+        "rust"
+      ],
+      "status": "specified",
+      "evidence": [
+        "DAK/kernel/ipc.rpr",
+        "DAK/kernel/synchronization.rpr"
+      ],
+      "gaps": [
+        "Rust microkernel integration and an independently bootable microkernel profile are not evidenced by this repository snapshot."
+      ]
+    },
+    {
+      "id": "scheduler",
+      "label": "Scheduler",
+      "primary": [
+        "reaper"
+      ],
+      "additional": [
+        "c11"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/kernel/scheduler.rpr",
+        "kernel/processor/scheduler.c"
+      ],
+      "gaps": [
+        "SMP fairness, preemption stress and hardware timing qualification are not implied."
+      ]
+    },
+    {
+      "id": "memory-manager",
+      "label": "Memory manager",
+      "primary": [
+        "reaper"
+      ],
+      "additional": [
+        "c11",
+        "assembly"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/kernel/memory.rpr",
+        "foundation/frame_allocator.c",
+        "kernel/arch/x86_64/virtual_memory.c"
+      ],
+      "gaps": [
+        "Full demand paging, reclaim, swap and multi-architecture MMU qualification remain separate work."
+      ]
+    },
+    {
+      "id": "syscalls",
+      "label": "System calls",
+      "primary": [
+        "reaper"
+      ],
+      "additional": [
+        "assembly"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/kernel/syscall.rpr",
+        "kernel/arch/x86_64/dabi64_syscall.S",
+        "native/reaper/src/dabi64.c"
+      ],
+      "gaps": [
+        "A complete syscall table, user-copy hardening and complete process lifecycle are not asserted by this language map."
+      ]
+    },
+    {
+      "id": "usb-pcie-nvme",
+      "label": "USB, PCIe and NVMe",
+      "primary": [
+        "c11",
+        "rust"
+      ],
+      "additional": [
+        "reaper"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "kernel/drivers/pci.c",
+        "kernel/drivers/acpi_mcfg.c",
+        "kernel/drivers/driver_fabric.c"
+      ],
+      "gaps": [
+        "PCI/PCIe discovery sources exist; complete USB host-controller and NVMe driver support is not established. Rust driver execution is not qualified."
+      ]
+    },
+    {
+      "id": "gpu-drivers",
+      "label": "GPU drivers",
+      "primary": [
+        "c",
+        "rust"
+      ],
+      "additional": [
+        "assembly"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "native/graphics/gpu_runtime.c",
+        "DAK/gpu/oplage_bridge.rpr",
+        "native/graphics/tests/test_gpu_runtime.c"
+      ],
+      "gaps": [
+        "The GPU runtime/fault guard is not a complete vendor GPU driver stack; no blanket NVIDIA/AMD/Intel acceleration claim is made.",
+        "The C language identity is distinct from C11 in the machine-readable contract; compiler dialect remains target-pinned."
+      ]
+    },
+    {
+      "id": "filesystems",
+      "label": "Filesystems",
+      "primary": [
+        "reaper"
+      ],
+      "additional": [
+        "c11"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/storage/vfs.rpr",
+        "DAK/storage/journal.rpr",
+        "DAK/storage/path.rpr"
+      ],
+      "gaps": [
+        "Filesystem-format compatibility, crash consistency and physical-disk qualification remain format- and target-specific."
+      ]
+    },
+    {
+      "id": "network-stack",
+      "label": "Network stack",
+      "primary": [
+        "reaper",
+        "rust"
+      ],
+      "additional": [
+        "c11"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/network/stack.rpr",
+        "DAK/network/ipv4.rpr",
+        "DAK/network/tcp.rpr"
+      ],
+      "gaps": [
+        "The Reaper policy sources do not by themselves prove production packet I/O, Wi-Fi support or a qualified Rust data plane."
+      ]
+    },
+    {
+      "id": "processes-services",
+      "label": "Processes and services",
+      "primary": [
+        "reaper",
+        "rust"
+      ],
+      "additional": [
+        "cpp20"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/kernel/process.rpr",
+        "DAK/services/supervisor.rpr",
+        "native/desktop/session/session_contract.c"
+      ],
+      "gaps": [
+        "Process isolation, service supervision and native IPC need per-target execution tests before being marked integrated."
+      ]
+    },
+    {
+      "id": "compositor-window-manager",
+      "label": "Compositor and Window Manager",
+      "primary": [
+        "cpp20"
+      ],
+      "additional": [
+        "rust"
+      ],
+      "status": "specified",
+      "evidence": [
+        "native/desktop/compositor/main.c",
+        "native/desktop/session/main.c",
+        "native/desktop/shell/main.c"
+      ],
+      "gaps": [
+        "The checked-in compositor/session entrypoints are C; the requested C++/Rust ownership split is not yet implemented as such."
+      ]
+    },
+    {
+      "id": "mora-desktop",
+      "label": "Mora Desktop",
+      "primary": [
+        "cpp20"
+      ],
+      "additional": [
+        "reaper"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "native/desktop/shell/shell_layout.c",
+        "native/mora-x11.c",
+        "DAK/desktop/reaper.py"
+      ],
+      "gaps": [
+        "Mora surfaces and contracts exist; this is not evidence that every desktop widget is backed by a native Duck service."
+      ]
+    },
+    {
+      "id": "system-utilities",
+      "label": "System utilities",
+      "primary": [
+        "pytyliki"
+      ],
+      "additional": [
+        "reaper"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "DAK/cli.py",
+        "projects/pytyliki/README.md",
+        "DAK/services/dispatch.rpr"
+      ],
+      "gaps": [
+        "Only utilities with a target-specific implementation and tests are supported; names in a catalogue are not executable features."
+      ]
+    },
+    {
+      "id": "build-testing",
+      "label": "Build and testing",
+      "primary": [
+        "pytyliki"
+      ],
+      "additional": [
+        "python"
+      ],
+      "status": "host-tested",
+      "evidence": [
+        "verify_language_portfolio.py",
+        ".github/workflows/abi.yml",
+        ".github/workflows/native-polyglot-conformance.yml"
+      ],
+      "gaps": [
+        "CI host success is not physical-hardware evidence or a universal toolchain guarantee."
+      ]
+    },
+    {
+      "id": "game-runtime",
+      "label": "Game runtime",
+      "primary": [
+        "cpp20"
+      ],
+      "additional": [
+        "rust"
+      ],
+      "status": "source-present",
+      "evidence": [
+        "projects/arcade1b-dx/native/quick_game_host.cpp",
+        "projects/potreby/src/hyr_ai.c"
+      ],
+      "gaps": [
+        "Game hosts and engines are application surfaces; Rust runtime parity and universal game compatibility are not claimed."
+      ]
+    },
+    {
+      "id": "ai-infrastructure",
+      "label": "AI infrastructure",
+      "primary": [
+        "cpp20",
+        "rust"
+      ],
+      "additional": [
+        "python"
+      ],
+      "status": "specified",
+      "evidence": [
+        "DAK/ai/neural_service.rpr",
+        "projects/vertical-wardrobe/ai/server.py"
+      ],
+      "gaps": [
+        "An AI service contract and host-side Python integration are not a native inference backend; accelerator, model and sandbox support require independent qualification."
+      ]
+    }
   ],
   "execution_policy": {
     "inspection_default": true,
     "kernel_driver_boot_dynamic_load": false,
-    "user_space_dynamic_load_requires": ["explicit_operator_approval","verified_signature","sandboxed_module","matching_target_architecture","minimum_maturity_gate","capability_subset"],
+    "user_space_dynamic_load_requires": [
+      "explicit_operator_approval",
+      "verified_signature",
+      "sandboxed_module",
+      "matching_target_architecture",
+      "minimum_maturity_gate",
+      "capability_subset"
+    ],
     "foreign_code_import_executes_automatically": false,
     "host_preview_is_native_boot_evidence": false
   },
