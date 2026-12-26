@@ -540,6 +540,28 @@ if(BUILD_TESTING)
     endif()
 
 
+    # The boot-time ELF64 parser is also built and tested as a hosted C11 unit.
+    add_executable(dak_kernel_process_elf64_tests
+        tests/test_process_elf64.c
+        kernel/process/elf64.c
+    )
+    target_include_directories(dak_kernel_process_elf64_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
+    )
+    set_target_properties(dak_kernel_process_elf64_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_process_elf64_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_process_elf64_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-kernel-process-elf64 COMMAND dak_kernel_process_elf64_tests)
+
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
     add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
     target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
