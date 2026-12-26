@@ -623,16 +623,20 @@ static int invoke_platform_snapshot(
         &output_size,
         &error
     );
-    if (status != DAK_SYSTEM_OK || output_size != sizeof(response) ||
-        !platform_result_valid(&request, response)) {
+    if (status != DAK_SYSTEM_OK || output_size != sizeof(response)) {
         return 0;
     }
+
+    /* dak_system_invoke returned only after the kernel capability reservation
+       was committed. Never reuse its sequence, even if user output validation
+       fails after the commit. */
+    ++current_process.platform_sequence;
+    if (!platform_result_valid(&request, response)) return 0;
     if (!copy_user_bytes(
             frame->rsi, response, (uint64_t)output_size, 1)) {
         return 0;
     }
 
-    ++current_process.platform_sequence;
     *result_bytes = (uint64_t)output_size;
     return 1;
 }
