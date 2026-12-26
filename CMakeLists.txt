@@ -71,6 +71,20 @@ target_include_directories(dak_event_journal PUBLIC
 )
 
 # Host-testable C11 policy core for bounded service recovery and crash-loop control.
+# Bounded, freestanding-compatible fault classification and containment policy.
+add_library(dak_fault_guard STATIC
+    foundation/fault_guard.c
+    foundation/fault_guard.h
+)
+target_include_directories(dak_fault_guard PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_fault_guard PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 add_library(dak_service_recovery STATIC
     foundation/service_recovery.c
     foundation/service_recovery.h
@@ -139,6 +153,7 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
+    dak_fault_guard
     dak_capability_ledger
     dak_mora_theme_contract
 )
@@ -151,6 +166,7 @@ foreach(target
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
+    dak_fault_guard
     dak_capability_ledger
 )
     if(MSVC)
@@ -191,6 +207,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
+            dak_fault_guard
             dak_capability_ledger
         )
             target_compile_options(${target} PRIVATE
@@ -598,6 +615,23 @@ if(BUILD_TESTING)
         target_compile_options(dak_event_journal_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+
+
+    add_executable(dak_fault_guard_tests tests/test_fault_guard.c)
+    target_link_libraries(dak_fault_guard_tests PRIVATE dak_fault_guard)
+    set_target_properties(dak_fault_guard_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_fault_guard_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_fault_guard_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-fault-guard-contracts COMMAND dak_fault_guard_tests)
 
     add_executable(dak_service_recovery_tests tests/test_service_recovery.c)
     target_link_libraries(dak_service_recovery_tests PRIVATE dak_service_recovery)
