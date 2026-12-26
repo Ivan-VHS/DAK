@@ -1037,10 +1037,13 @@ private:
         char chain[DAK_I18N_LOCALE_CHAIN_MAX][DAK_I18N_LOCALE_TAG_MAX] = {};
         size_t chainCount = 0U;
         bool hasCatalog = false;
-        if (dak_i18n_locale_fallback_chain(currentLocaleTag_.toUtf8().constData(), "en",
-                chain, DAK_I18N_LOCALE_CHAIN_MAX, &chainCount) == DAK_I18N_OK) {
+        if (currentLocaleTag_ == "en") {
+            hasCatalog = true;
+        } else if (dak_i18n_locale_fallback_chain(currentLocaleTag_.toUtf8().constData(), "en",
+                       chain, DAK_I18N_LOCALE_CHAIN_MAX, &chainCount) == DAK_I18N_OK) {
             for (size_t index = 0U; index < chainCount; ++index) {
-                if (nativeLocaleCatalogs_.contains(QString::fromLatin1(chain[index]))) {
+                if (qstrcmp(chain[index], "en") != 0 &&
+                    nativeLocaleCatalogs_.contains(QString::fromLatin1(chain[index]))) {
                     hasCatalog = true;
                     break;
                 }
@@ -1516,9 +1519,12 @@ private:
         localeStatus_ = label({}, "muted");
         localeStatus_->setObjectName("native-locale-status");
         layout->addWidget(localeStatus_);
-        QObject::connect(localeSelector_, &QComboBox::currentIndexChanged, this, [this]() {
-            if (localeSelector_) selectLocale(localeSelector_->currentData().toString());
-        });
+        QObject::connect(localeSelector_,
+            QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
+                if (localeSelector_ && index >= 0) {
+                    selectLocale(localeSelector_->itemData(index).toString());
+                }
+            });
         updateLocaleStatus();
 
         workspaceOpenSetButton_ = actionButton(nativeText("workspace.openSet", "Open workspace set"));
