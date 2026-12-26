@@ -3,7 +3,7 @@
 **Component:** `DAK-NOCTURNE-CODEX`  
 **Language:** Reaper  
 **Layer:** Mora user-space content catalogue  
-**Data:** 512 unique Russian terms across 11 categories
+**Data:** 519 unique Russian terms across 11 categories
 
 ## Purpose
 
@@ -26,15 +26,15 @@ Unknown categories and empty/invalid queries return an empty list. The module do
 
 ## Taxonomy
 
-- `infernal_lore` — Инфернальная мифология и демонология (41 records)
+- `infernal_lore` — Инфернальная мифология и демонология (43 records)
 - `occult_practice` — Оккультные практики и символы (48 records)
 - `omens_psychology` — Знамения, восприятие и состояния сознания (34 records)
-- `dark_atmosphere` — Мрачная атмосфера и паранормальные мотивы (60 records)
+- `dark_atmosphere` — Мрачная атмосфера и паранормальные мотивы (61 records)
 - `death_apocalypse` — Смерть, катастрофы и апокалипсис (55 records)
 - `mythic_creatures` — Мифические существа и образы (28 records)
 - `sacred_objects` — Религиозные образы, предметы и тексты (50 records)
 - `sacred_light` — Свет, вера и спасение (44 records)
-- `cosmology_fate` — Космология, судьба и воздаяние (47 records)
+- `cosmology_fate` — Космология, судьба и воздаяние (51 records)
 - `places_objects` — Пространства, архитектура и предметные метафоры (46 records)
 - `grief_transformation` — Утрата, внутренние переломы и обновление (59 records)
 
