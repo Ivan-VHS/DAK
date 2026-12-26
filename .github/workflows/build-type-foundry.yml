@@ -7,12 +7,11 @@ on:
       - main
     paths:
       - 'assets/type-foundry/**'
-      - '.github/workflows/build-type-foundry.yml'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: duck-type-foundry-final-${{ github.repository }}-${{ github.ref }}-${{ github.sha }}
+  group: duck-type-foundry-build-${{ github.ref_name }}-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   build:
@@ -102,6 +101,6 @@ jobs:
             exit 0
           fi
           git config user.name 'github-actions[bot]'
-          git config user.email '41898282+users.noreply.github.com'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'build: generate Duck Type Foundry 150 [skip ci]'
           git push origin "HEAD:${GITHUB_REF_NAME}"
