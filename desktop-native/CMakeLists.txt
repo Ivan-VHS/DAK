@@ -34,6 +34,8 @@ else()
 endif()
 
 add_library(dak-desktop-core STATIC
+    src/command_palette_model.cpp
+    src/command_palette_model.hpp
     src/application_services.cpp
     src/application_catalog.hpp
     src/application_launcher.hpp
@@ -137,6 +139,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/native_hardware_panels.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
+    src/command_palette_dialog.cpp
+    src/command_palette_dialog.hpp
     src/blackline_shell_pages.cpp
     src/blackline_shell_modules.cpp
     src/blackline_shell_services.cpp
@@ -167,6 +171,10 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-command-palette-tests tests/test_command_palette_model.cpp)
+    target_link_libraries(dak-command-palette-tests PRIVATE dak-desktop-core Qt6::Core)
+    add_test(NAME native-command-palette-search COMMAND dak-command-palette-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
