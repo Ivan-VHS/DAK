@@ -4,7 +4,6 @@
 
 #define PS2_STATUS_OBF 0x01U
 #define PS2_STATUS_IBF 0x02U
-#define PS2_STATUS_AUX 0x20U
 #define PS2_CMD_READ_CONFIG 0x20U
 #define PS2_CMD_WRITE_CONFIG 0x60U
 #define PS2_CMD_DISABLE_KEYBOARD 0xadU
@@ -193,11 +192,11 @@ dak_ps2_status dak_ps2_feed_scancode(dak_ps2_state *state, uint8_t byte)
     }
     down = state->keyboard_break == 0U;
     usage = key_usage(byte, state->keyboard_extended);
-    if (state->keyboard_extended != 0U && byte == 0x14U) modifier_bit = 0x01U;
-    else if (state->keyboard_extended != 0U && byte == 0x11U) modifier_bit = 0x02U;
-    else if (state->keyboard_extended == 0U && byte == 0x14U) modifier_bit = 0x04U;
-    else if (state->keyboard_extended == 0U && byte == 0x11U) modifier_bit = 0x08U;
-    else if (state->keyboard_extended == 0U && byte == 0x12U) modifier_bit = 0x10U;
+    if (state->keyboard_extended != 0U && byte == 0x14U) modifier_bit = 0x10U;
+    else if (state->keyboard_extended != 0U && byte == 0x11U) modifier_bit = 0x40U;
+    else if (state->keyboard_extended == 0U && byte == 0x14U) modifier_bit = 0x01U;
+    else if (state->keyboard_extended == 0U && byte == 0x11U) modifier_bit = 0x04U;
+    else if (state->keyboard_extended == 0U && byte == 0x12U) modifier_bit = 0x02U;
     else if (state->keyboard_extended == 0U && byte == 0x59U) modifier_bit = 0x20U;
 
     state->keyboard_extended = 0U;
