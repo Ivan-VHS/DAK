@@ -930,6 +930,12 @@ private:
     QPushButton* navAppsButton_ = nullptr;
     QPushButton* navWorkspaceButton_ = nullptr;
     QPushButton* workspaceOpenSetButton_ = nullptr;
+    QPushButton* settingsButton_ = nullptr;
+    QPushButton* powerButton_ = nullptr;
+    QHash<QString, QPointer<QLabel>> localizedLabels_;
+    QHash<QString, QString> localizedLabelFallbacks_;
+    QHash<QString, QPointer<QPushButton>> localizedButtons_;
+    QHash<QString, QString> localizedButtonFallbacks_;
     QHash<QString, QPointer<AppWindow>> windows_;
 
     static bool normalizeLocale(const QString& input, QString* output)
@@ -982,6 +988,26 @@ private:
             nativeLocaleLookup, &context,
             translated, sizeof(translated), resolved, sizeof(resolved));
         return status == DAK_I18N_OK ? QString::fromUtf8(translated) : fallback;
+    }
+
+    QLabel* localizedLabel(const QString& messageId, const QString& fallback,
+                           const QString& role = "body")
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = label(nativeText(id.constData(), fallback), role);
+        localizedLabels_.insert(messageId, widget);
+        localizedLabelFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    QPushButton* localizedButton(const QString& messageId, const QString& fallback,
+                                 const QString& objectName = {})
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = actionButton(nativeText(id.constData(), fallback), objectName);
+        localizedButtons_.insert(messageId, widget);
+        localizedButtonFallbacks_.insert(messageId, fallback);
+        return widget;
     }
 
     void applyLocaleEnvironment()
@@ -1039,6 +1065,33 @@ private:
         if (workspaceHeading_) workspaceHeading_->setText(nativeText("workspace.title", "Three windows. One flow."));
         if (workspaceDescription_) workspaceDescription_->setText(nativeText(
             "workspace.description", "Applications open in independent top-level host windows."));
+        for (auto it = localizedLabels_.begin(); it != localizedLabels_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), localizedLabelFallbacks_.value(it.key())));
+            }
+        }
+        for (auto it = localizedButtons_.begin(); it != localizedButtons_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), localizedButtonFallbacks_.value(it.key())));
+            }
+        }
+        if (appsSearch_) appsSearch_->setPlaceholderText(nativeText("apps.search", "Search by name or task"));
+        if (categoryFilter_) {
+            categoryFilter_->setItemText(0, nativeText("apps.categoryAll", "All applications"));
+            categoryFilter_->setItemText(1, nativeText("apps.categoryCreative", "Creative"));
+            categoryFilter_->setItemText(2, nativeText("apps.categoryWork", "Work"));
+            categoryFilter_->setItemText(3, nativeText("apps.categorySystem", "System"));
+        }
+        if (settingsButton_) {
+            settingsButton_->setAccessibleName(nativeText("nav.settings", "Settings"));
+            settingsButton_->setToolTip(settingsButton_->accessibleName());
+        }
+        if (powerButton_) {
+            powerButton_->setAccessibleName(nativeText("nav.close", "Close Duck"));
+            powerButton_->setToolTip(powerButton_->accessibleName());
+        }
         updateLocaleStatus();
         updateClock();
     }
@@ -1249,16 +1302,18 @@ private:
         }
         layout->addStretch(1);
 
-        auto* settings = new QPushButton("⚙");
-        settings->setAccessibleName("Настройки DAK");
-        settings->setToolTip("Настройки DAK");
+        settingsButton_ = new QPushButton("⚙");
+        auto* settings = settingsButton_;
+        settings->setAccessibleName(nativeText("nav.settings", "Settings"));
+        settings->setToolTip(settings->accessibleName());
         settings->setFixedSize(48, 48);
         layout->addWidget(settings);
         QObject::connect(settings, &QPushButton::clicked, this, [this]() { openAppWindow("workspace"); });
 
-        auto* power = new QPushButton("⏻");
-        power->setAccessibleName("Закрыть DAK");
-        power->setToolTip("Закрыть DAK");
+        powerButton_ = new QPushButton("⏻");
+        auto* power = powerButton_;
+        power->setAccessibleName(nativeText("nav.close", "Close Duck"));
+        power->setToolTip(power->accessibleName());
         power->setFixedSize(48, 48);
         layout->addWidget(power);
         QObject::connect(power, &QPushButton::clicked, this, &QWidget::close);
@@ -1306,14 +1361,14 @@ private:
 
         auto* mainColumn = new QVBoxLayout;
         mainColumn->setSpacing(14);
-        mainColumn->addWidget(label("ВАШЕ ПРОСТРАНСТВО", "eyebrow"));
-        mainColumn->addWidget(label("Добро пожаловать.", "title"));
-        mainColumn->addWidget(label("Всё нужное под рукой. Окна — ваши, рабочее пространство — единое.", "subtitle"));
+        mainColumn->addWidget(localizedLabel("home.kicker", "YOUR SPACE", "eyebrow"));
+        mainColumn->addWidget(localizedLabel("home.title", "Welcome.", "title"));
+        mainColumn->addWidget(localizedLabel("home.subtitle", "Everything within reach. Your windows, one shared workspace.", "subtitle"));
 
         auto* pinnedHeading = new QHBoxLayout;
-        pinnedHeading->addWidget(label("Закреплено"));
+        pinnedHeading->addWidget(localizedLabel("home.pinned", "Pinned"));
         pinnedHeading->addStretch(1);
-        auto* allApps = actionButton("Все приложения  →");
+        auto* allApps = localizedButton("home.allApps", "All applications  →");
         allApps->setObjectName("open-all-apps");
         pinnedHeading->addWidget(allApps);
         mainColumn->addLayout(pinnedHeading);
@@ -1338,13 +1393,11 @@ private:
         auto* recentLayout = new QVBoxLayout(recent);
         recentLayout->setContentsMargins(16, 14, 16, 14);
         auto* recentHeader = new QHBoxLayout;
-        recentHeader->addWidget(label("Недавняя работа"));
+        recentHeader->addWidget(localizedLabel("home.recent", "Recent work"));
         recentHeader->addStretch(1);
-        recentHeader->addWidget(label("Локально", "muted"));
+        recentHeader->addWidget(localizedLabel("home.local", "Local", "muted"));
         recentLayout->addLayout(recentHeader);
-        recentLayout->addWidget(label(
-            "Здесь появятся документы и проекты, которые вы откроете в нативных приложениях DAK.",
-            "muted"));
+        recentLayout->addWidget(localizedLabel("home.recentDescription", "Documents and projects opened in native DAK applications will appear here.", "muted"));
         recentLayout->addStretch(1);
         mainColumn->addWidget(recent, 1);
         root->addLayout(mainColumn, 3);
@@ -1354,23 +1407,23 @@ private:
         auto* session = panel();
         auto* sessionLayout = new QVBoxLayout(session);
         sessionLayout->setContentsMargins(16, 14, 16, 16);
-        sessionLayout->addWidget(label("СЕССИЯ", "eyebrow"));
-        sessionLayout->addWidget(label("Нативная DAK", "heading"));
-        sessionLayout->addWidget(label("Работает как отдельное приложение хостовой ОС.", "muted"));
-        sessionLayout->addWidget(label("Окна ОС", "muted"));
-        sessionLayout->addWidget(label("Включены", "body"));
-        sessionLayout->addWidget(label("Службы ядра DAK", "muted"));
-        sessionLayout->addWidget(label("Пока не подключены", "body"));
+        sessionLayout->addWidget(localizedLabel("home.session", "SESSION", "eyebrow"));
+        sessionLayout->addWidget(localizedLabel("home.nativeDesktop", "Native DAK", "heading"));
+        sessionLayout->addWidget(localizedLabel("home.hostSessionDescription", "Runs as a separate application on the host operating system.", "muted"));
+        sessionLayout->addWidget(localizedLabel("home.windowsLabel", "OS windows", "muted"));
+        sessionLayout->addWidget(localizedLabel("home.enabled", "Enabled"));
+        sessionLayout->addWidget(localizedLabel("home.kernelServices", "Duck kernel services", "muted"));
+        sessionLayout->addWidget(localizedLabel("home.notConnected", "Not connected yet"));
         side->addWidget(session);
 
         auto* quick = panel();
         auto* quickLayout = new QVBoxLayout(quick);
         quickLayout->setContentsMargins(16, 14, 16, 16);
-        quickLayout->addWidget(label("БЫСТРЫЕ ДЕЙСТВИЯ", "eyebrow"));
-        auto* openWorkspace = actionButton("Открыть три окна");
+        quickLayout->addWidget(localizedLabel("home.quickActions", "QUICK ACTIONS", "eyebrow"));
+        auto* openWorkspace = localizedButton("home.openWorkspace", "Open three windows");
         openWorkspace->setObjectName("open-design-workspace");
         quickLayout->addWidget(openWorkspace);
-        auto* browseApps = actionButton("Каталог приложений");
+        auto* browseApps = localizedButton("home.appCatalog", "Application catalog");
         browseApps->setObjectName("open-app-catalog");
         quickLayout->addWidget(browseApps);
         QObject::connect(openWorkspace, &QPushButton::clicked, this, [this]() { openDesignWorkspace(); });
@@ -1388,21 +1441,21 @@ private:
         layout->setContentsMargins(18, 12, 18, 14);
         layout->setSpacing(12);
 
-        layout->addWidget(label("MORA COMMONS", "eyebrow"));
-        layout->addWidget(label("Приложения", "title"));
-        layout->addWidget(label("Знакомые инструменты. Одно пространство. Отдельные нативные окна.", "subtitle"));
+        layout->addWidget(localizedLabel("apps.kicker", "MORA COMMONS", "eyebrow"));
+        layout->addWidget(localizedLabel("apps.title", "Applications", "title"));
+        layout->addWidget(localizedLabel("apps.subtitle", "Familiar tools. One space. Independent native windows.", "subtitle"));
 
         auto* filters = new QHBoxLayout;
         appsSearch_ = new QLineEdit;
         appsSearch_->setObjectName("apps-search");
-        appsSearch_->setPlaceholderText("Поиск по названию или задаче");
+        appsSearch_->setPlaceholderText(nativeText("apps.search", "Search by name or task"));
         appsSearch_->setClearButtonEnabled(true);
         filters->addWidget(appsSearch_, 2);
         categoryFilter_ = new QComboBox;
-        categoryFilter_->addItem("Все приложения", "all");
-        categoryFilter_->addItem("Творчество", "creative");
-        categoryFilter_->addItem("Работа", "work");
-        categoryFilter_->addItem("Система", "system");
+        categoryFilter_->addItem(nativeText("apps.categoryAll", "All applications"), "all");
+        categoryFilter_->addItem(nativeText("apps.categoryCreative", "Creative"), "creative");
+        categoryFilter_->addItem(nativeText("apps.categoryWork", "Work"), "work");
+        categoryFilter_->addItem(nativeText("apps.categorySystem", "System"), "system");
         filters->addWidget(categoryFilter_, 1);
         layout->addLayout(filters);
 
