@@ -7,6 +7,8 @@
 #include "capability_ledger.h"
 #include "firewall.h"
 #include "frame_allocator.h"
+#include "config_store.h"
+#include "service_registry.h"
 
 #ifdef __cplusplus
 extern "C" {
