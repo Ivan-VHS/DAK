@@ -35,6 +35,8 @@ endif()
 
 add_library(dak-desktop-core STATIC
     src/application_services.cpp
+    src/workspace_capsule.cpp
+    src/workspace_capsule.hpp
     src/application_catalog.hpp
     src/application_launcher.hpp
     src/native_hardware.cpp
@@ -167,6 +169,10 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-workspace-capsule-tests tests/test_workspace_capsule.cpp)
+    target_link_libraries(dak-workspace-capsule-tests PRIVATE dak-desktop-core Qt6::Core)
+    add_test(NAME native-workspace-capsule COMMAND dak-workspace-capsule-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
