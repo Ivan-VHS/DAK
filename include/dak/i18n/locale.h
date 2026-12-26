@@ -36,7 +36,7 @@ dak_i18n_status dak_i18n_locale_normalize(
 /* Validates a well-formed BCP-47 language tag using bounded ASCII parsing. */
 int dak_i18n_locale_is_valid(const char *locale_tag);
 
-/* Uses explicit locale metadata first, then the compiled RTL language set. */
+/* Uses the registry RTL language metadata compiled into the native runtime. */
 dak_i18n_direction dak_i18n_locale_direction(const char *locale_tag);
 
 /* Produces exact -> parent -> source tags. Count is zeroed on failure. */
