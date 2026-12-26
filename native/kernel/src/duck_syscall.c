@@ -48,9 +48,13 @@ duck_syscall_status duck_syscall_dispatch(
         return DUCK_SYSCALL_INVALID_ARGUMENT;
     if (!duck_syscall_user_range_valid(frame->instruction_pointer, 1u) ||
         !duck_syscall_user_range_valid(frame->user_stack_pointer, 1u) ||
-        (frame->flags & (UINT64_C(3) << 12u)) != 0u ||
-        (frame->flags & (UINT64_C(1) << 14u)) != 0u ||
-        (frame->flags & (UINT64_C(1) << 17u)) != 0u ||
+        (frame->flags & ((UINT64_C(3) << 12u) |
+                         (UINT64_C(1) << 14u) |
+                         (UINT64_C(1) << 16u) |
+                         (UINT64_C(1) << 17u) |
+                         (UINT64_C(1) << 18u) |
+                         (UINT64_C(1) << 19u) |
+                         (UINT64_C(1) << 20u))) != 0u ||
         (frame->flags & UINT64_C(2)) == 0u)
         return DUCK_SYSCALL_INVALID_USER_CONTEXT;
     if (frame->number >= DUCK_SYSCALL_MAX) return DUCK_SYSCALL_NOT_REGISTERED;
@@ -64,7 +68,7 @@ duck_syscall_status duck_syscall_dispatch(
 
 
 uint64_t duck_syscall_arch_dispatch(
-    const duck_syscall_arch_frame *arch,
+    duck_syscall_arch_frame *arch,
     duck_syscall_context *context,
     uint64_t user_stack_pointer
 )
@@ -88,6 +92,18 @@ uint64_t duck_syscall_arch_dispatch(
         context->table, &frame, context->caller_id,
         context->caller_capabilities, &result
     );
+
+    /*
+     * Only arithmetic condition codes and the user-visible ID flag cross SYSRET.
+     * Force reserved bit 1 and IF, and keep DF/TF/IOPL/NT/RF/VM/AC/VIF/VIP clear.
+     */
+    arch->r11 = (arch->r11 & (
+        UINT64_C(1) << 0u | UINT64_C(1) << 2u |
+        UINT64_C(1) << 4u | UINT64_C(1) << 6u |
+        UINT64_C(1) << 7u | UINT64_C(1) << 11u |
+        UINT64_C(1) << 21u
+    )) | (UINT64_C(1) << 1u) | (UINT64_C(1) << 9u);
+
     if (status != DUCK_SYSCALL_OK)
         return (uint64_t)(int64_t)-((int64_t)status);
     return result;
