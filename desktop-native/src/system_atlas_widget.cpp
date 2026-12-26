@@ -3,6 +3,9 @@
 #include <QBrush>
 #include <QColor>
 #include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
+#include <QFrame>
 #include <QFile>
 #include <QGraphicsPathItem>
 #include <QGraphicsPolygonItem>
@@ -25,6 +28,7 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSet>
+#include <QSizePolicy>
 #include <QTabWidget>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -491,7 +495,7 @@ void SystemAtlasWidget::renderGraph()
     int maximumDepth = 0;
     for (const Domain &domain : domains_) maximumDepth = std::max(maximumDepth, domain.depth);
     QVector<QVector<int>> columns(maximumDepth + 1);
-    for (int index = 0; index < domains_.size(); ++index) {
+    for (qsizetype index = 0; index < domains_.size(); ++index) {
         columns[domains_.at(index).depth].append(index);
     }
     for (QVector<int> &column : columns) {
@@ -501,7 +505,7 @@ void SystemAtlasWidget::renderGraph()
     }
 
     QHash<QString, QPointF> positions;
-    int maximumRows = 1;
+    qsizetype maximumRows = 1;
     for (const QVector<int> &column : columns) maximumRows = std::max(maximumRows, column.size());
     for (qsizetype columnIndex = 0; columnIndex < columns.size(); ++columnIndex) {
         const QVector<int> &column = columns.at(columnIndex);
