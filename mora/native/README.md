@@ -1,6 +1,6 @@
 # Mora — native Qt host
 
-Mora is Duck's native user-session desktop companion. The host is C++17/Qt 6 Widgets; Reaper owns the policy decisions for navigation, application panels, local host actions, and explicitly confirmed workbench launches.
+Mora is DAK's native user-session desktop companion. The host is C++17/Qt 6 Widgets; Reaper owns the policy decisions for navigation, application panels, local host actions, and explicitly confirmed workbench launches.
 
 ## What is native
 
@@ -10,7 +10,7 @@ Mora is Duck's native user-session desktop companion. The host is C++17/Qt 6 Wid
 - A `QSystemTrayIcon` is enabled when the current desktop environment exposes a system tray.
 - Folder selection uses `QFileDialog`; child processes use `QProcess` with a fixed, verified executable path and argument list. No shell command string is evaluated.
 
-This is not a compositor, display manager, replacement for Explorer/GNOME/KDE, or a Duck kernel session.
+This is not a compositor, display manager, replacement for Explorer/GNOME/KDE, or a DAK kernel session.
 
 ## Visual profiles
 
