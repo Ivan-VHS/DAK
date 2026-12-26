@@ -147,10 +147,10 @@ static int test_syscalls(void)
         CHECK(fake.gs_base == 0u);
         CHECK(fake.kernel_gs_base == UINT64_C(0xffff900000001000));
         CHECK(fake.sfmask == DUCK_SYSCALL_DEFAULT_SFMASK);
-        CHECK(duck_syscall_cpu_enable(&ops,0x08u,0x23u,0x1000u,0x2000u,0u,0u)
+        CHECK(duck_syscall_cpu_enable(&ops,0x08u,0x20u,UINT64_C(0xffffffff80001000),UINT64_C(0xffff900000001000),0u,DUCK_SYSCALL_DEFAULT_SFMASK)
               == DUCK_SYSCALL_INVALID_ARGUMENT);
         fake.fail_msr = DUCK_SYSCALL_MSR_LSTAR;
-        CHECK(duck_syscall_cpu_enable(&ops,0x08u,0x13u,0x1000u,0x2000u,0u,0u)
+        CHECK(duck_syscall_cpu_enable(&ops,0x08u,0x13u,UINT64_C(0xffffffff80001000),UINT64_C(0xffff900000001000),0u,DUCK_SYSCALL_DEFAULT_SFMASK)
               == DUCK_SYSCALL_INVALID_ARGUMENT);
     }
     {
