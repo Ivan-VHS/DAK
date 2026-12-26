@@ -5,7 +5,7 @@ add_library(dak_io_controller_runtime STATIC
     ../kernel/include/duck_nvme.h
 )
 target_include_directories(dak_io_controller_runtime PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
 )
 set_target_properties(dak_io_controller_runtime PROPERTIES
     C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
@@ -20,7 +20,7 @@ endif()
 
 if(BUILD_TESTING)
     add_executable(dak_io_controller_runtime_tests
-        \${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_io_runtime.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_io_runtime.c
     )
     target_link_libraries(dak_io_controller_runtime_tests PRIVATE dak_io_controller_runtime)
     set_target_properties(dak_io_controller_runtime_tests PROPERTIES
