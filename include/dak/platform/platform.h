@@ -118,6 +118,8 @@ typedef struct DakPlatformProvidersV1 {
     const DakPlatformBootEvidenceV1 *boot;
     const DAK_frame_allocator *memory;
     const dak_net_firewall *network;
+    const DakServiceRegistryV1 *services;
+    const DakConfigStoreV1 *configuration;
 } DakPlatformProvidersV1;
 
 typedef struct DakPlatformCapabilityBindingV1 {
