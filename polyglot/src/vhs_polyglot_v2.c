@@ -34,7 +34,8 @@ static int text_is_valid(vhs_polyglot_text_v2 text, uint32_t max_bytes,
 static int language_is_supported(vhs_polyglot_text_v2 language)
 {
     static const char *const supported[] = {
-        "c11", "cpp17", "rust", "reaper", "pytyliki", "x86_64-asm"
+        "c11", "cpp17", "rust", "reaper", "pytyliki", "x86_64-asm",
+        "zig", "ada", "spark"
     };
     size_t i;
 
