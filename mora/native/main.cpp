@@ -127,6 +127,7 @@ struct DesktopVisualProfile {
 
 QString kActiveVisualProfile = QStringLiteral("noir");
 QList<DesktopVisualProfile> kDesktopVisualProfiles;
+bool kVisualProfileRegistryLoaded = false;
 
 QList<DesktopVisualProfile> builtInDesktopVisualProfiles()
 {
@@ -232,6 +233,7 @@ QString appWindowStyleSheet()
 void loadThemeTokens()
 {
     kDesktopVisualProfiles = builtInDesktopVisualProfiles();
+    kVisualProfileRegistryLoaded = false;
     QFile file(QString::fromUtf8(DAK_DESKTOP_THEME_PATH));
     if (!file.open(QIODevice::ReadOnly)) return;
 
@@ -295,7 +297,10 @@ void loadThemeTokens()
             || profile.fontSize < 8 || profile.fontSize > 18) continue;
         parsedProfiles.push_back(profile);
     }
-    if (parsedProfiles.size() == 6) kDesktopVisualProfiles = parsedProfiles;
+    if (parsedProfiles.size() == 6) {
+        kDesktopVisualProfiles = parsedProfiles;
+        kVisualProfileRegistryLoaded = true;
+    }
 }
 
 QString applyThemeTokens(QString style)
@@ -1067,7 +1072,7 @@ public:
         if (!pageStack_ || !homePage_ || !appsPage_ || !workspacePage_) {
             return fail("A required desktop page was not created.");
         }
-        if (!profileSelector_ || kDesktopVisualProfiles.size() != 6) {
+        if (!profileSelector_ || kDesktopVisualProfiles.size() != 6 || !kVisualProfileRegistryLoaded) {
             return fail("The six native Mora visual profiles were not loaded.");
         }
         const QString originalProfile = activeProfile_;
