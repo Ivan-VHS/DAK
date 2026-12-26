@@ -6,6 +6,9 @@ on:
     paths:
       - "i18n/**"
       - "tools/check_i18n.mjs"
+      - "mora/app.js"
+      - "mora/service-worker.js"
+      - "tests/i18n-350.test.mjs"
       - ".github/workflows/i18n-contract.yml"
   pull_request:
     paths:
@@ -25,5 +28,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+      - name: Check Mora and locale runtime syntax
+        run: |
+          node --check mora/app.js
+          node --check mora/service-worker.js
+          node --check i18n/locale-runtime.v1.js
       - name: Validate locale contract and catalogs
         run: node tools/check_i18n.mjs
+      - name: Test 350-language registry and fallback
+        run: node --test tests/i18n-350.test.mjs
