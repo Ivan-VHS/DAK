@@ -335,6 +335,11 @@
       "id": "settings-center",
       "maturity": "partial_native_local_profile",
       "scope": "13-domain Qt settings dialog, QSettings persistence, local import/export and snapshots; C11 scope resolution; no privileged host/kernel/driver/hardware writes"
+    },
+    {
+      "id": "occult-runtime",
+      "maturity": "source-integrated-host-test-target",
+      "scope": "Reaper UTF-8 term-to-function registry; deterministic symbolic routing, zero capabilities, safety gates for health/hazards and deny policy for harm; no kernel or device actions"
     }
   ],
   "ecosystem_workbenches": [
