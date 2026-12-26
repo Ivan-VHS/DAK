@@ -9,7 +9,7 @@
 
 static void lock_scheduler(duck_scheduler *scheduler)
 {
-    while (atomic_flag_test_and_set_explicit(&scheduler->lock, memory_order_acquire)) {
+    while (__atomic_exchange_n(&scheduler->lock_word, 1u, __ATOMIC_ACQUIRE) != 0u) {
 #if defined(_MSC_VER)
         _mm_pause();
 #else
@@ -20,7 +20,7 @@ static void lock_scheduler(duck_scheduler *scheduler)
 
 static void unlock_scheduler(duck_scheduler *scheduler)
 {
-    atomic_flag_clear_explicit(&scheduler->lock, memory_order_release);
+    __atomic_store_n(&scheduler->lock_word, 0u, __ATOMIC_RELEASE);
 }
 
 static duck_sched_task *find_task(duck_scheduler *scheduler, uint64_t id)
@@ -79,7 +79,6 @@ void duck_sched_init(duck_scheduler *scheduler, uint32_t cpu_count, uint32_t qua
     if (scheduler == NULL) return;
     bytes = (uint8_t *)scheduler;
     for (index = 0u; index < sizeof(*scheduler); ++index) bytes[index] = 0u;
-    atomic_flag_clear(&scheduler->lock);
     scheduler->cpu_count = cpu_count > DUCK_SCHED_MAX_CPUS ? DUCK_SCHED_MAX_CPUS : cpu_count;
     scheduler->quantum_ticks = quantum_ticks == 0u ? DUCK_SCHED_DEFAULT_QUANTUM : quantum_ticks;
 }
