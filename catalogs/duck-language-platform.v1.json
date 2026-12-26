@@ -1,0 +1,1006 @@
+{
+  "schema": "duck.language-platform-matrix.v1",
+  "version": "1.0.0",
+  "operating_system": "Duck",
+  "desktop": "Mora",
+  "canonical_policy_language": "Reaper",
+  "native_mechanism_owner": "Pytyliki",
+  "implementation_anchor": "C11/C",
+  "canonical_native_boundary": "versioned C ABI + DABI64 where applicable",
+  "matrix_maturity": "architecture_mapping_only",
+  "support_policy": {
+    "default_mode": "inspect_only",
+    "unknown_language": "deny_execution",
+    "firmware_dynamic_execution": false,
+    "kernel_and_driver_code_requires_reviewed_native_build": true,
+    "external_process_allowed_zones": [
+      "userspace",
+      "desktop",
+      "host-tooling"
+    ],
+    "external_process_requires": [
+      "selected_toolchain",
+      "qualified_supervisor",
+      "authenticated_caller",
+      "capability_grant",
+      "resource_limits"
+    ],
+    "adapter_requires": [
+      "versioned_adapter_conformance",
+      "authenticated_caller",
+      "capability_grant",
+      "resource_limits"
+    ],
+    "privileged_native_build_requires": [
+      "selected_target_toolchain",
+      "qualified_backend",
+      "trusted_artifact",
+      "authenticated_caller",
+      "capability_grant",
+      "resource_limits"
+    ],
+    "catalogue_entry_is_support_evidence": false,
+    "source_presence_is_execution_evidence": false,
+    "compiler_presence_is_abi_evidence": false,
+    "hardware_claim_requires_target_specific_boot_and_device_tests": true
+  },
+  "languages": [
+    {
+      "id": "reaper",
+      "name": "Reaper",
+      "role": "OS policy, service contracts and orchestration",
+      "owner": "Reaper toolchain",
+      "admission": "versioned_adapter_or_qualified_user_process"
+    },
+    {
+      "id": "assembly",
+      "name": "Assembly",
+      "role": "target-specific boot and CPU entry/context stubs",
+      "owner": "Duck target toolchain",
+      "admission": "native_backend_with_trusted_artifact"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "role": "freestanding and host-native implementation anchor",
+      "owner": "Duck OS",
+      "admission": "native_backend_with_target_evidence"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "role": "opt-in system and user-space components",
+      "owner": "versioned adapter / qualified target",
+      "admission": "versioned_adapter_or_external_process"
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "role": "desktop and rendering implementation behind stable C ABI",
+      "owner": "Duck OS",
+      "admission": "versioned_adapter_or_external_process"
+    },
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki",
+      "role": "bounded native mechanisms and hardware-facing supervision",
+      "owner": "Pytyliki toolchain; Duck integration",
+      "admission": "qualified_native_mechanism"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "role": "host tooling, test orchestration and bounded automation",
+      "owner": "host tooling / user-space adapter",
+      "admission": "external_process_only_until_conformance"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "role": "desktop presentation and UI automation surfaces",
+      "owner": "desktop adapter",
+      "admission": "versioned_adapter_or_external_process"
+    },
+    {
+      "id": "qml",
+      "name": "QML",
+      "role": "declarative widgets via qualified Qt integration",
+      "owner": "desktop adapter",
+      "admission": "versioned_adapter_or_external_process"
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "role": "explicit host interop adapters in approved scopes",
+      "owner": "scoped host adapter",
+      "admission": "versioned_adapter_only"
+    },
+    {
+      "id": "lua",
+      "name": "Lua",
+      "role": "sandboxed GUI scripting after capability-scoped runtime exists",
+      "owner": "desktop adapter",
+      "admission": "versioned_adapter_or_external_process"
+    },
+    {
+      "id": "glsl",
+      "name": "GLSL",
+      "role": "GPU shader source, not CPU process code",
+      "owner": "GPU backend / driver ABI",
+      "admission": "shader_backend_qualification"
+    },
+    {
+      "id": "odin",
+      "name": "Odin",
+      "role": "opt-in rendering and visual-effects modules",
+      "owner": "qualified user-space adapter",
+      "admission": "versioned_adapter_or_external_process"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "role": "opt-in animation/UI adapter when runtime and ABI qualify",
+      "owner": "desktop adapter",
+      "admission": "versioned_adapter_or_external_process"
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "role": "opt-in renderer/native components with target ABI proof",
+      "owner": "qualified user-space adapter",
+      "admission": "versioned_adapter_or_external_process"
+    }
+  ],
+  "subsystems": [
+    {
+      "id": "system.01",
+      "name": "Bootloader",
+      "group": "system",
+      "primary_language": "Assembly",
+      "secondary_languages": [
+        "C"
+      ],
+      "execution_zone": "boot",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.02",
+      "name": "CPU modes and context switching",
+      "group": "system",
+      "primary_language": "Assembly",
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.03",
+      "name": "HAL",
+      "group": "system",
+      "primary_language": "C11",
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.04",
+      "name": "Monolithic kernel",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C11"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.05",
+      "name": "Microkernel components",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.06",
+      "name": "Scheduler",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C11"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.07",
+      "name": "Memory manager",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C11",
+        "Assembly"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.08",
+      "name": "System calls",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "Assembly"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.09",
+      "name": "USB, PCIe, NVMe",
+      "group": "system",
+      "primary_language": "C11",
+      "secondary_languages": [
+        "Rust",
+        "Reaper"
+      ],
+      "execution_zone": "driver",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.10",
+      "name": "GPU drivers",
+      "group": "system",
+      "primary_language": "C",
+      "secondary_languages": [
+        "Rust",
+        "Assembly"
+      ],
+      "execution_zone": "driver",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.11",
+      "name": "File systems",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C11"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.12",
+      "name": "Network stack",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "Rust",
+        "C11"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.13",
+      "name": "Processes and services",
+      "group": "system",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "Rust",
+        "C++"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.14",
+      "name": "Compositor and Window Manager",
+      "group": "system",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.15",
+      "name": "Mora Desktop",
+      "group": "system",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.16",
+      "name": "System utilities",
+      "group": "system",
+      "primary_language": "Pytyliki",
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "execution_zone": "host-tooling",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.17",
+      "name": "Build and testing",
+      "group": "system",
+      "primary_language": "Pytyliki",
+      "secondary_languages": [
+        "Python"
+      ],
+      "execution_zone": "host-tooling",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.18",
+      "name": "Game runtime",
+      "group": "system",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "system.19",
+      "name": "AI infrastructure",
+      "group": "system",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust",
+        "Python"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.01",
+      "name": "GPU abstraction layer",
+      "group": "desktop",
+      "primary_language": "C11",
+      "secondary_languages": [
+        "C++",
+        "Reaper"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.02",
+      "name": "Display Manager",
+      "group": "desktop",
+      "primary_language": "Rust",
+      "secondary_languages": [
+        "C11"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.03",
+      "name": "Graphics Renderer",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust",
+        "Zig"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.04",
+      "name": "2D Rendering Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.05",
+      "name": "3D Rendering Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.06",
+      "name": "Compositor",
+      "group": "desktop",
+      "primary_language": "Rust",
+      "secondary_languages": [
+        "C++",
+        "C11"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.07",
+      "name": "Window Manager",
+      "group": "desktop",
+      "primary_language": "Rust",
+      "secondary_languages": [
+        "Reaper",
+        "C++"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.08",
+      "name": "Desktop Shell Mora",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C++",
+        "TypeScript"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.09",
+      "name": "Desktop Widgets",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Reaper",
+        "QML"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.10",
+      "name": "Animation Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust",
+        "Dart"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.11",
+      "name": "Theme Engine",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "TypeScript"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.12",
+      "name": "Font Engine",
+      "group": "desktop",
+      "primary_language": "C",
+      "secondary_languages": [
+        "C++"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.13",
+      "name": "Input Manager",
+      "group": "desktop",
+      "primary_language": "C11",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "kernel",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.14",
+      "name": "Touchscreen Manager",
+      "group": "desktop",
+      "primary_language": "C11",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "driver",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.15",
+      "name": "Accessibility Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.16",
+      "name": "Notification Center",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C++"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.17",
+      "name": "Settings Center",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C#",
+        "C++"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.18",
+      "name": "File Manager",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.19",
+      "name": "System Monitor",
+      "group": "desktop",
+      "primary_language": "C11",
+      "secondary_languages": [
+        "Rust"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.20",
+      "name": "Application Launcher",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C++"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.21",
+      "name": "App SDK",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "secondary_languages": [
+        "C",
+        "C++"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.22",
+      "name": "GUI scripting",
+      "group": "desktop",
+      "primary_language": "Lua",
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.23",
+      "name": "UI automation",
+      "group": "desktop",
+      "primary_language": "Python",
+      "secondary_languages": [
+        "Reaper"
+      ],
+      "execution_zone": "host-tooling",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.24",
+      "name": "Visual Effects",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "GLSL",
+        "Odin"
+      ],
+      "execution_zone": "userspace",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    },
+    {
+      "id": "desktop.25",
+      "name": "3D Desktop",
+      "group": "desktop",
+      "primary_language": "C++",
+      "secondary_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "execution_zone": "desktop",
+      "execution_contract": "target_specific_qualification_required",
+      "maturity": "architecture_mapping_only",
+      "evidence": {
+        "source": [],
+        "build": [],
+        "tests": []
+      },
+      "notes": "Requested language preference; not evidence of compiler, ABI, driver, runtime or hardware support."
+    }
+  ],
+  "evidence_contract": {
+    "maturity_states": [
+      "architecture_mapping_only",
+      "source_present",
+      "build_verified",
+      "adapter_conformant",
+      "target_tested",
+      "release_verified"
+    ],
+    "required_evidence_by_promotion": {
+      "source_present": [
+        "source"
+      ],
+      "build_verified": [
+        "source",
+        "build"
+      ],
+      "adapter_conformant": [
+        "source",
+        "build",
+        "tests"
+      ],
+      "target_tested": [
+        "source",
+        "build",
+        "tests",
+        "target_profile",
+        "test_report"
+      ],
+      "release_verified": [
+        "source",
+        "build",
+        "tests",
+        "target_profile",
+        "test_report",
+        "release_manifest"
+      ]
+    },
+    "evidence_paths_must_be_repository_relative": true
+  }
+}

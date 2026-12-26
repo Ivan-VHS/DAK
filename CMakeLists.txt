@@ -470,6 +470,9 @@ endif()
 
 include(CTest)
 
+# Host-side polyglot intake and evidence-gated language admission.
+add_subdirectory(native/polyglot)
+
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
