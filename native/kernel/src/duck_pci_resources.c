@@ -66,50 +66,64 @@ duck_pci_resource_status duck_pci_resource_allocate(
     uint64_t *base
 )
 {
-    uint32_t index;
+    uint32_t window_index;
     if (lease_id != NULL) *lease_id = 0u;
     if (base != NULL) *base = 0u;
     if (manager == NULL || lease_id == NULL || base == NULL || owner_id == 0u ||
         length == 0u || !is_power_of_two(alignment) ||
         kind < DUCK_PCI_RESOURCE_IO || kind > DUCK_PCI_RESOURCE_MMIO64)
         return DUCK_PCI_RESOURCE_INVALID_ARGUMENT;
-    if (manager->lease_count >= DUCK_PCI_RESOURCE_MAX_LEASES)
-        return DUCK_PCI_RESOURCE_CAPACITY;
-
     if (manager->next_lease_id == UINT64_MAX) return DUCK_PCI_RESOURCE_CAPACITY;
-    for (index = 0u; index < manager->window_count; ++index) {
-        duck_pci_resource_window *window = &manager->windows[index];
-        uint64_t candidate, adjusted, end, window_end;
-        uint32_t lease_index, slot_index;
-        if (window->kind != kind || !add_u64(window->cursor, alignment - 1u, &adjusted))
-            continue;
-        candidate = adjusted & ~(alignment - 1u);
-        if (!add_u64(candidate, length, &end) ||
-            !add_u64(window->base, window->length, &window_end) ||
-            end > window_end) continue;
-        for (lease_index = 0u; lease_index < manager->lease_count; ++lease_index) {
-            const duck_pci_resource_lease *lease = &manager->leases[lease_index];
-            if (lease->active != 0u && ranges_overlap(candidate, length, lease->base, lease->length))
-                break;
+
+    for (window_index = 0u; window_index < manager->window_count; ++window_index) {
+        duck_pci_resource_window *window = &manager->windows[window_index];
+        uint64_t window_end;
+        uint64_t candidate;
+        uint32_t attempts;
+        if (window->kind != kind ||
+            !add_u64(window->base, window->length, &window_end)) continue;
+        candidate = window->base;
+        for (attempts = 0u; attempts <= manager->lease_count; ++attempts) {
+            uint64_t adjusted, end;
+            uint32_t lease_index, slot_index;
+            int collision = 0;
+            if (!add_u64(candidate, alignment - 1u, &adjusted)) break;
+            candidate = adjusted & ~(alignment - 1u);
+            if (!add_u64(candidate, length, &end) || end > window_end) break;
+            for (lease_index = 0u; lease_index < manager->lease_count; ++lease_index) {
+                const duck_pci_resource_lease *lease = &manager->leases[lease_index];
+                uint64_t lease_end;
+                if (lease->active == 0u || lease->window_index != window_index) continue;
+                if (!add_u64(lease->base, lease->length, &lease_end)) {
+                    collision = 1;
+                    break;
+                }
+                if (candidate < lease_end && lease->base < end) {
+                    candidate = lease_end;
+                    collision = 1;
+                    break;
+                }
+            }
+            if (collision != 0) continue;
+
+            for (slot_index = 0u; slot_index < manager->lease_count; ++slot_index)
+                if (manager->leases[slot_index].active == 0u) break;
+            if (slot_index == manager->lease_count) {
+                if (manager->lease_count >= DUCK_PCI_RESOURCE_MAX_LEASES)
+                    return DUCK_PCI_RESOURCE_CAPACITY;
+                ++manager->lease_count;
+            }
+            manager->leases[slot_index].lease_id = manager->next_lease_id;
+            manager->leases[slot_index].base = candidate;
+            manager->leases[slot_index].length = length;
+            manager->leases[slot_index].owner_id = owner_id;
+            manager->leases[slot_index].window_index = (uint16_t)window_index;
+            manager->leases[slot_index].active = 1u;
+            *lease_id = manager->next_lease_id++;
+            *base = candidate;
+            if (end > window->cursor) window->cursor = end;
+            return DUCK_PCI_RESOURCE_OK;
         }
-        if (lease_index != manager->lease_count) continue;
-        for (slot_index = 0u; slot_index < manager->lease_count; ++slot_index)
-            if (manager->leases[slot_index].active == 0u) break;
-        if (slot_index == manager->lease_count) {
-            if (manager->lease_count >= DUCK_PCI_RESOURCE_MAX_LEASES)
-                return DUCK_PCI_RESOURCE_CAPACITY;
-            ++manager->lease_count;
-        }
-        manager->leases[slot_index].lease_id = manager->next_lease_id;
-        manager->leases[slot_index].base = candidate;
-        manager->leases[slot_index].length = length;
-        manager->leases[slot_index].owner_id = owner_id;
-        manager->leases[slot_index].window_index = (uint16_t)index;
-        manager->leases[slot_index].active = 1u;
-        *lease_id = manager->next_lease_id++;
-        *base = candidate;
-        window->cursor = end;
-        return DUCK_PCI_RESOURCE_OK;
     }
     return DUCK_PCI_RESOURCE_EXHAUSTED;
 }
