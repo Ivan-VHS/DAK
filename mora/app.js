@@ -1265,7 +1265,6 @@ document.addEventListener("click", async (event) => {
       return;
     }
     const pack = pendingLanguagePack;
-    const previous = installedLanguagePacks.get(pack.locale);
     const storedIndex = await readLocalDocument(PACK_INDEX_ID);
     const previousPack = await readLocalDocument(PACK_STORAGE_PREFIX + pack.locale);
     const index = new Set([
