@@ -149,6 +149,7 @@ compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
 compile_kernel_c native/pytyliki/src/x86_64_mmu_contract.c pytyliki-x86_64-mmu.o
+compile_kernel_c native/reaper/src/system_catalog.c reaper-system-catalog.o
 compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
 compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
 compile_kernel_c dakboot/core/elf64.c dakboot-elf64.o
@@ -207,6 +208,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/pytyliki-x86_64-mmu.o" \
+    "$WORK_DIR/objects/reaper-system-catalog.o" \
     "$WORK_DIR/objects/dak-address-fabric.o" \
     "$WORK_DIR/objects/address-space.o" \
     "$WORK_DIR/objects/dakboot-elf64.o" \
