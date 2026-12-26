@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duck-polyglot-layer-matrix.v1.schema.json",
+  "title": "Duck Polyglot Layer Matrix v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "product",
+    "repository",
+    "updated",
+    "language_ownership",
+    "maturity_contract",
+    "architecture_policy",
+    "layers",
+    "release_blockers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.duck-polyglot-layer-matrix.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "product": {
+      "const": "Duck"
+    },
+    "repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "language_ownership": {
+      "type": "object",
+      "required": [
+        "Reaper",
+        "C11",
+        "Assembly",
+        "Rust",
+        "C++",
+        "Pytyliki",
+        "Python"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "maturity_contract": {
+      "type": "object",
+      "required": [
+        "values",
+        "evidence_bits",
+        "rules"
+      ],
+      "properties": {
+        "values": {
+          "const": [
+            "specified",
+            "implemented",
+            "tested",
+            "integrated",
+            "release-verified"
+          ]
+        },
+        "evidence_bits": {
+          "type": "object",
+          "required": [
+            "source",
+            "build",
+            "tests",
+            "integration",
+            "target_qualified"
+          ],
+          "properties": {
+            "source": {
+              "const": 1
+            },
+            "build": {
+              "const": 2
+            },
+            "tests": {
+              "const": 4
+            },
+            "integration": {
+              "const": 8
+            },
+            "target_qualified": {
+              "const": 16
+            }
+          },
+          "additionalProperties": false
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "architecture_policy": {
+      "type": "object",
+      "required": [
+        "kernel_model",
+        "primary_boot_target",
+        "one_binary_for_all_architectures",
+        "hardware_support_policy",
+        "reaper_policy_boundary",
+        "mora_boundary"
+      ],
+      "properties": {
+        "kernel_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "primary_boot_target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "one_binary_for_all_architectures": {
+          "const": false
+        },
+        "hardware_support_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reaper_policy_boundary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mora_boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "schema_definition": {
+      "type": "string"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 19,
+      "maxItems": 19,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "primary_languages",
+          "secondary_languages",
+          "baseline_status",
+          "evidence_paths",
+          "boundary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "primary_languages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "Assembly",
+                "C11",
+                "Reaper",
+                "Rust",
+                "C",
+                "C++",
+                "Pytyliki",
+                "Python"
+              ]
+            }
+          },
+          "secondary_languages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "Assembly",
+                "C11",
+                "Reaper",
+                "Rust",
+                "C",
+                "C++",
+                "Pytyliki",
+                "Python"
+              ]
+            }
+          },
+          "baseline_status": {
+            "enum": [
+              "experimental-stage1",
+              "native-primitives-not-stage1-scheduler",
+              "partial-platform-abstractions",
+              "experimental-freestanding-stage1",
+              "policy-and-ipc-primitives",
+              "policy-plus-detached-native-prototype",
+              "native-partial",
+              "abi-policy-and-entry-primitives",
+              "pci-discovery-partial-usb-nvme-pending",
+              "gpu-core-and-recovery-primitives",
+              "vfs-policy-and-host-prototype",
+              "partial-stack-and-policy",
+              "policy-plus-process-prototype",
+              "host-and-framebuffer-components",
+              "host-native-shell-not-kernel-session",
+              "host-tools-and-policy",
+              "host-build-and-ci",
+              "host-runtime-and-catalogue-prototypes",
+              "userland-policy-and-host-inference-prototypes"
+            ]
+          },
+          "evidence_paths": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "boundary": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "release_blockers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": false
+}
