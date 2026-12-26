@@ -121,7 +121,8 @@
         "category.workspace": "Workspace",
         "category.provenance": "Provenance",
         "category.application_catalogue": "Catalogue",
-        "category.ecosystem": "Tools"
+        "category.ecosystem": "Tools",
+        "category.mora-shell": "Mora shell"
       }
     },
     "ru": {
@@ -239,7 +240,8 @@
         "category.workspace": "Рабочее место",
         "category.provenance": "Достоверность",
         "category.application_catalogue": "Каталог",
-        "category.ecosystem": "Инструменты"
+        "category.ecosystem": "Инструменты",
+        "category.mora-shell": "Оболочка Mora"
       }
     },
     "uk": {
@@ -357,7 +359,8 @@
         "category.workspace": "Робочий простір",
         "category.provenance": "Походження",
         "category.application_catalogue": "Каталог",
-        "category.ecosystem": "Інструменти"
+        "category.ecosystem": "Інструменти",
+        "category.mora-shell": "Оболонка Mora"
       }
     },
     "zh-Hans": {
@@ -475,7 +478,8 @@
         "category.workspace": "工作空间",
         "category.provenance": "来源",
         "category.application_catalogue": "目录",
-        "category.ecosystem": "工具"
+        "category.ecosystem": "工具",
+        "category.mora-shell": "Mora 桌面外壳"
       }
     },
     "ar": {
@@ -593,7 +597,8 @@
         "category.workspace": "مساحة العمل",
         "category.provenance": "المصدر",
         "category.application_catalogue": "الكتالوج",
-        "category.ecosystem": "الأدوات"
+        "category.ecosystem": "الأدوات",
+        "category.mora-shell": "واجهة Mora"
       }
     }
   }
