@@ -257,7 +257,7 @@ QWidget *BlacklineShellWindow::buildControlPage()
 
     auto *fullscreen = makePanel(QStringLiteral("DISPLAY MODE"), gridHost);
     auto *fullscreenLayout = qobject_cast<QVBoxLayout *>(fullscreen->layout());
-    fullscreenLayout->addWidget(new QLabel(QStringLiteral("Переключение режима окна Duck Native Desktop."), fullscreen));
+    fullscreenLayout->addWidget(new QLabel(QStringLiteral("Переключение режима окна Mora Native Desktop."), fullscreen));
     auto *fullscreenButton = makeAction(QStringLiteral("FULLSCREEN / WINDOWED"), fullscreen, true);
     connect(fullscreenButton, &QPushButton::clicked, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
