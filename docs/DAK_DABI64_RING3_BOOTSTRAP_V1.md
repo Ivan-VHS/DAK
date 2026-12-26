@@ -29,6 +29,8 @@ The first process supports two syscall IDs:
 
 Unknown IDs return `-ENOSYS`; invalid handles, lengths, ranges or missing write capability return a negative error. The structural DABI64 frame validator is a standalone freestanding C module with host CTest cases for ABI version/size, user bounds, selectors, stack alignment and privileged RFLAGS. Invalid return frames are rejected before dispatch. This is a narrow kernel DABI64 implementation for one bootstrap process, not a general syscall service.
 
+**Transport and compatibility boundary:** DABI64's 160-byte canonical register snapshot is the shared process-frame contract. This bootstrap currently transports it through an IDT DPL3 interrupt gate (`INT 0x80`) and returns with `iretq`; it does not use the architectural `SYSCALL`/`SYSRET` instruction pair. A future SYSCALL transport must have its own register/stack adapter and tests before it can claim the same contract. The local IDs 1 and 2 are bootstrap-only and are not aliases for `DAK_SYSTEM_PROCESS_EXIT` (0x1004) or any other Reaper System operation. The production System operation catalogue and its capability grants are not dispatched by this first smoke process.
+
 ## ELF64 and first user process
 
 The builder creates a separate ELF64 x86-64 `ET_EXEC`. DAKBoot validates its bounded `PT_LOAD` metadata. The current loader supports a small page-aligned, contiguous, non-overlapping, non-W+X image within the reserved 64 TiB user window. It maps the load segment into private pages, copies file bytes through HHDM, allocates one RW user stack page, updates TSS.RSP0 and enters CPL3 with `iretq`.
