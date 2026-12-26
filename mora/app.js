@@ -1265,18 +1265,21 @@ document.addEventListener("click", async (event) => {
       return;
     }
     const pack = pendingLanguagePack;
-    const storedIndex = await readLocalDocument(PACK_INDEX_ID);
-    const previousPack = await readLocalDocument(PACK_STORAGE_PREFIX + pack.locale);
-    const index = new Set([
-      ...(Array.isArray(storedIndex?.locales) ? storedIndex.locales : []),
-      pack.locale
-    ]);
-    if (index.size > 350) {
-      if (status) status.textContent = "The local pack index is limited to 350 languages.";
-      return;
-    }
     installLocalePack.disabled = true;
+    let storedIndex = null;
+    let previousPack = null;
     try {
+      storedIndex = await readLocalDocument(PACK_INDEX_ID);
+      previousPack = await readLocalDocument(PACK_STORAGE_PREFIX + pack.locale);
+      const index = new Set([
+        ...(Array.isArray(storedIndex?.locales) ? storedIndex.locales : []),
+        pack.locale
+      ]);
+      if (index.size > 350) {
+        if (status) status.textContent = "The local pack index is limited to 350 languages.";
+        installLocalePack.disabled = false;
+        return;
+      }
       const result = await writeLocalDocument(PACK_STORAGE_PREFIX + pack.locale, pack);
       await writeLocalDocument(PACK_INDEX_ID, { locales: [...index] });
       applyLanguagePack(pack);
