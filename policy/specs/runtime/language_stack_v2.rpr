@@ -19,6 +19,15 @@ export craft language_role(language) {
     when language == "x86_64-asm" {
         yield ["OK", { role: "architecture_primitive", privilege: "kernel_build_only", target: "entry_interrupt_context_and_cpu_primitives" }]
     }
+    when language == "zig" {
+        yield ["OK", { role: "experimental_freestanding_backend", privilege: "none_by_default", target: "qualified_native_adapter" }]
+    }
+    when language == "ada" {
+        yield ["OK", { role: "safety_contract_adapter", privilege: "none_by_default", target: "qualified_safety_component" }]
+    }
+    when language == "spark" {
+        yield ["OK", { role: "formal_verification_adapter", privilege: "none_by_default", target: "verified_contract_evidence" }]
+    }
     when language == "cpp17" {
         yield ["OK", { role: "host_application", privilege: "user_mode", target: "mora_and_native_host_ui" }]
     }
@@ -54,6 +63,18 @@ export craft route(language, target, adapter_qualified) {
     when language == "x86_64-asm" and target == "x86_64_arch_primitive" {
         when adapter_qualified == true { yield ["ALLOW", role[1]] }
         yield ["BLOCKED", "assembly_requires_architecture_specific_build_and_boot_evidence"]
+    }
+    when language == "zig" and target == "qualified_native_adapter" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "zig_requires_freestanding_backend_and_abi_conformance"]
+    }
+    when language == "ada" and target == "qualified_safety_component" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "ada_requires_toolchain_and_target_conformance"]
+    }
+    when language == "spark" and target == "verified_contract_evidence" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "spark_requires_proof_and_verification_evidence"]
     }
     when language == "cpp17" and target == "host_ui" {
         yield ["ALLOW", role[1]]
