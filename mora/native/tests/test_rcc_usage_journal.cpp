@@ -1,3 +1,7 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include "rcc_usage_journal.h"
 
 #include <QCoreApplication>
