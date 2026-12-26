@@ -57,6 +57,12 @@ The existing native/graphics targets provide a generic GPU resource/command cont
 
 There are no production AMDGPU, Intel Xe/i915 or NVIDIA kernel drivers in this change. Their firmware, command submission, memory management, interrupts, reset and DRM/KMS support require vendor-specific implementations and hardware qualification. A generic backend interface must never be described as one of those drivers.
 
+### Service Yard
+
+`duck_service_yard` is a bounded user-space/host service lifecycle runtime. It registers services with dependency IDs and capability requirements, enforces start ordering, prevents stopping a service while dependents are running, performs health checks, applies restart limits and shuts services down in reverse registration order. Lifecycle callbacks run outside the registry lock; state transitions are committed under the lock.
+
+This is not process creation, a kernel daemon loader, or a sandbox. Service callbacks execute in the host process and must obey their own thread-safety and failure contracts. A future DABI64 Service Manager adapter can use this runtime while Reaper remains the policy owner.
+
 ## Rust/C++ components and AI
 
 The C component registry has a versioned ABI, fixed capacity, an injected signature-verifier callback, capability checks and start/stop/unregister transitions. The optional Rust no_std crate validates the language-neutral manifest. The C++ host wrapper calls the same lifecycle API. This does not load arbitrary ELF/PE plugins, provide memory isolation or make Rust code safe to call without a verified ABI.
@@ -65,7 +71,7 @@ The CPU AI runtime validates bounded float32 tensor shapes and runs dense layers
 
 ## Build and verification
 
-The root CMake graph registers separate targets for platform hardware, kernel runtime, I/O controller primitives, VFS, component runtime, CPU inference and the native Mora session. The freestanding kernel Makefile includes the corresponding C and x86_64 assembly source files. Tests are registered separately for the host contracts.
+The root CMake graph registers separate targets for platform hardware, kernel runtime, I/O controller primitives, VFS, Service Yard, component runtime, CPU inference and the native Mora session. The freestanding kernel Makefile includes the corresponding C and x86_64 assembly source files. Tests are registered separately for the host contracts.
 
 A successful compilation or host contract test proves only the behavior exercised by that test. The full root build, boot image, QEMU matrix, Ring-3 transition, SMP stress, controller initialization, vendor graphics, persistent storage, native Mora rendering and physical-hardware qualification must be tracked as separate release gates.
 
