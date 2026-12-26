@@ -59,12 +59,15 @@ def validate(document: Any, root: Path = ROOT) -> list[str]:
         for field in ("name", "boundary"):
             if not isinstance(layer.get(field), str) or not layer[field].strip():
                 errors.append(f"{label}.{field} is missing")
+        allowed_languages = {
+            "Assembly", "C11", "Reaper", "Rust", "C", "C++", "Pytyliki", "Python"
+        }
         for field in ("primary_languages", "secondary_languages"):
             values = layer.get(field)
             if not isinstance(values, list) or not values or any(
-                not isinstance(value, str) or not value.strip() for value in values
+                not isinstance(value, str) or value not in allowed_languages for value in values
             ):
-                errors.append(f"{label}.{field} must be a non-empty string list")
+                errors.append(f"{label}.{field} contains a missing or unsupported language")
         if layer.get("baseline_status") not in BASELINES:
             errors.append(f"{label}.baseline_status is not recognized")
         paths = layer.get("evidence_paths")
@@ -105,16 +108,25 @@ def validate(document: Any, root: Path = ROOT) -> list[str]:
             r'\s*"([^"]+)",\s*"([^"]+)"\}'
         )
         registry_rows = row_pattern.findall(source)
-        expected_rows = [
-            (
-                layer["id"],
-                layer["name"],
-                ", ".join(layer["primary_languages"]),
-                ", ".join(layer["secondary_languages"]),
-            )
-            for layer in layers
-            if isinstance(layer, dict)
-        ]
+        expected_rows = []
+        for layer in layers:
+            if not isinstance(layer, dict):
+                continue
+            primary = layer.get("primary_languages")
+            secondary = layer.get("secondary_languages")
+            if (
+                isinstance(layer.get("id"), str)
+                and isinstance(layer.get("name"), str)
+                and isinstance(primary, list)
+                and isinstance(secondary, list)
+                and all(isinstance(value, str) for value in primary + secondary)
+            ):
+                expected_rows.append((
+                    layer["id"],
+                    layer["name"],
+                    ", ".join(primary),
+                    ", ".join(secondary),
+                ))
         if registry_rows != expected_rows:
             errors.append(
                 "C11 registry order, names or language ownership do not match JSON manifest"
@@ -136,7 +148,7 @@ def self_test(document: dict[str, Any]) -> list[str]:
                     path.write_text("fixture\n", encoding="utf-8")
         schema_path = root / document["schema_definition"]
         schema_path.parent.mkdir(parents=True, exist_ok=True)
-        schema_path.write_text("{}\\n", encoding="utf-8")
+        schema_path.write_text("{}", encoding="utf-8")
 
         registry = root / "foundation" / "duck_layer_matrix.c"
         registry.parent.mkdir(parents=True, exist_ok=True)
