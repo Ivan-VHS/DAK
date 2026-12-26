@@ -1,0 +1,610 @@
+{
+  "schema_version": "duck.rcc.language-matrix.v1",
+  "description": "Authoritative language ownership matrix for Duck OS and Mora graphics/UI. A listed language is a project implementation preference, not proof that its compiler, ABI adapter or runtime backend is currently installed.",
+  "system_layers": [
+    {
+      "id": "bootloader",
+      "name": "Bootloader",
+      "primary": [
+        "Assembly"
+      ],
+      "additional": [
+        "C"
+      ],
+      "activation": "signed-release"
+    },
+    {
+      "id": "cpu-context",
+      "name": "CPU modes and context switching",
+      "primary": [
+        "Assembly"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "kernel-release"
+    },
+    {
+      "id": "hal",
+      "name": "HAL",
+      "primary": [
+        "C11"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "kernel-release"
+    },
+    {
+      "id": "monolithic-kernel",
+      "name": "Monolithic kernel",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C11"
+      ],
+      "activation": "kernel-release"
+    },
+    {
+      "id": "microkernel-components",
+      "name": "Microkernel components",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "kernel-release"
+    },
+    {
+      "id": "scheduler",
+      "name": "Scheduler",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C11"
+      ],
+      "activation": "kernel-release"
+    },
+    {
+      "id": "memory-manager",
+      "name": "Memory manager",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C11",
+        "Assembly"
+      ],
+      "activation": "kernel-release"
+    },
+    {
+      "id": "syscalls",
+      "name": "System calls",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "Assembly"
+      ],
+      "activation": "kernel-release"
+    },
+    {
+      "id": "bus-storage-drivers",
+      "name": "USB / PCIe / NVMe",
+      "primary": [
+        "C11",
+        "Rust"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "signed-driver-package"
+    },
+    {
+      "id": "gpu-drivers",
+      "name": "GPU drivers",
+      "primary": [
+        "C",
+        "Rust"
+      ],
+      "additional": [
+        "Assembly"
+      ],
+      "activation": "signed-driver-package"
+    },
+    {
+      "id": "filesystems",
+      "name": "File systems",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C11"
+      ],
+      "activation": "service-or-kernel-release"
+    },
+    {
+      "id": "network-stack",
+      "name": "Network stack",
+      "primary": [
+        "Reaper",
+        "Rust"
+      ],
+      "additional": [
+        "C11"
+      ],
+      "activation": "service-or-kernel-release"
+    },
+    {
+      "id": "process-services",
+      "name": "Processes and services",
+      "primary": [
+        "Reaper",
+        "Rust"
+      ],
+      "additional": [
+        "C++"
+      ],
+      "activation": "service-generation"
+    },
+    {
+      "id": "compositor-window-manager",
+      "name": "Compositor and Window Manager",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "mora-desktop",
+      "name": "Mora Desktop",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "system-utilities",
+      "name": "System utilities",
+      "primary": [
+        "Pytyliki"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "game-runtime",
+      "name": "Game runtime",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "per-game-user-space-generation"
+    },
+    {
+      "id": "ai-infrastructure",
+      "name": "AI infrastructure",
+      "primary": [
+        "C++",
+        "Rust"
+      ],
+      "additional": [
+        "Python"
+      ],
+      "activation": "sandboxed-user-space-generation"
+    }
+  ],
+  "graphics_gui": [
+    {
+      "id": "gpu-abstraction",
+      "name": "GPU abstraction layer",
+      "primary": [
+        "C11"
+      ],
+      "additional": [
+        "C++",
+        "Reaper"
+      ],
+      "activation": "signed-driver-package"
+    },
+    {
+      "id": "display-manager",
+      "name": "Display Manager",
+      "primary": [
+        "Rust"
+      ],
+      "additional": [
+        "C11"
+      ],
+      "activation": "service-generation"
+    },
+    {
+      "id": "graphics-renderer",
+      "name": "Graphics Renderer",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust",
+        "Zig"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "2d-engine",
+      "name": "2D Rendering Engine",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "3d-engine",
+      "name": "3D Rendering Engine",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust",
+        "Odin"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "compositor",
+      "name": "Compositor",
+      "primary": [
+        "Rust"
+      ],
+      "additional": [
+        "C++",
+        "C11"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "window-manager",
+      "name": "Window Manager",
+      "primary": [
+        "Rust"
+      ],
+      "additional": [
+        "Reaper",
+        "C++"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "mora-shell",
+      "name": "Desktop Shell Mora",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C++",
+        "TypeScript"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "desktop-widgets",
+      "name": "Desktop Widgets",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Reaper",
+        "QML"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "animation-engine",
+      "name": "Animation Engine",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust",
+        "Dart"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "theme-engine",
+      "name": "Theme Engine",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "TypeScript"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "font-engine",
+      "name": "Font Engine",
+      "primary": [
+        "C"
+      ],
+      "additional": [
+        "C++"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "input-manager",
+      "name": "Input Manager",
+      "primary": [
+        "C11"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "service-generation"
+    },
+    {
+      "id": "touchscreen-manager",
+      "name": "Touchscreen Manager",
+      "primary": [
+        "C11"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "service-generation"
+    },
+    {
+      "id": "accessibility-engine",
+      "name": "Accessibility Engine",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "notification-center",
+      "name": "Notification Center",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C++"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "settings-center",
+      "name": "Settings Center",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C#",
+        "C++"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "file-manager",
+      "name": "File Manager",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "system-monitor",
+      "name": "System Monitor",
+      "primary": [
+        "C11"
+      ],
+      "additional": [
+        "Rust"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "application-launcher",
+      "name": "Application Launcher",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C++"
+      ],
+      "activation": "desktop-generation"
+    },
+    {
+      "id": "app-sdk",
+      "name": "App SDK",
+      "primary": [
+        "Reaper"
+      ],
+      "additional": [
+        "C",
+        "C++"
+      ],
+      "activation": "sdk-release"
+    },
+    {
+      "id": "gui-scripting",
+      "name": "GUI scripting",
+      "primary": [
+        "Lua"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "sandboxed-user-space-generation"
+    },
+    {
+      "id": "ui-automation",
+      "name": "UI automation",
+      "primary": [
+        "Python"
+      ],
+      "additional": [
+        "Reaper"
+      ],
+      "activation": "sandboxed-user-space-generation"
+    },
+    {
+      "id": "visual-effects",
+      "name": "Visual Effects",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "GLSL",
+        "Odin"
+      ],
+      "activation": "user-space-generation"
+    },
+    {
+      "id": "3d-desktop",
+      "name": "3D Desktop",
+      "primary": [
+        "C++"
+      ],
+      "additional": [
+        "Rust",
+        "Odin"
+      ],
+      "activation": "desktop-generation"
+    }
+  ],
+  "toolchains": {
+    "Assembly": [
+      "nasm",
+      "yasm",
+      "llvm-mc",
+      "as",
+      "ml64"
+    ],
+    "C": [
+      "cc",
+      "clang",
+      "gcc",
+      "cl"
+    ],
+    "C11": [
+      "cc",
+      "clang",
+      "gcc",
+      "cl"
+    ],
+    "C++": [
+      "c++",
+      "clang++",
+      "g++",
+      "cl"
+    ],
+    "Reaper": [
+      "reaper"
+    ],
+    "Rust": [
+      "rustc",
+      "cargo"
+    ],
+    "Pytyliki": [
+      "pytyliki"
+    ],
+    "Python": [
+      "python3",
+      "python",
+      "py"
+    ],
+    "Zig": [
+      "zig"
+    ],
+    "Odin": [
+      "odin"
+    ],
+    "GLSL": [
+      "glslangValidator",
+      "glslc"
+    ],
+    "TypeScript": [
+      "tsc",
+      "node"
+    ],
+    "QML": [
+      "qmlformat",
+      "qmllint",
+      "qml"
+    ],
+    "Dart": [
+      "dart"
+    ],
+    "C#": [
+      "dotnet",
+      "csc"
+    ],
+    "Lua": [
+      "lua",
+      "luajit"
+    ]
+  },
+  "activation_policy": {
+    "user-space": [
+      "schema-check",
+      "compile-staged",
+      "abi-check",
+      "capability-check",
+      "load-new-generation",
+      "health-check",
+      "atomic-switch",
+      "rollback-on-failure"
+    ],
+    "service": [
+      "signed-or-pinned-artifact",
+      "service-supervisor-admission",
+      "capability-check",
+      "health-check",
+      "endpoint-swap",
+      "rollback-on-failure"
+    ],
+    "signed-driver-package": [
+      "compile-cross-target",
+      "static-analysis",
+      "abi-check",
+      "signature",
+      "device-id-match",
+      "owner-approval",
+      "recovery-image",
+      "controlled-install"
+    ],
+    "kernel-release": [
+      "freestanding-build",
+      "abi-contract-tests",
+      "static-analysis",
+      "signature",
+      "boot-slot-staging",
+      "qemu-qualification",
+      "controlled-reboot"
+    ]
+  }
+}
