@@ -38,7 +38,7 @@
       "repository": "Ivan-VHS/Reaper",
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "default_branch": "main",
-      "pinned_commit": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c",
+      "pinned_commit": "45753838bd714db4bb648aea64665bce7d77a9b0",
       "object_format": "sha1",
       "checkout": {
         "kind": "git-submodule",
@@ -56,7 +56,7 @@
       "inventory": {
         "tree_entries": 5689,
         "tracked_files": 5145,
-        "tracked_bytes": 38539440,
+        "tracked_bytes": 38538963,
         "hidden_files": 365
       }
     },
