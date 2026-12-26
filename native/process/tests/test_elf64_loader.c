@@ -254,6 +254,11 @@ static int test_rejects_invalid_elf_headers_and_ranges(void)
           DAK_ELF64_ENTRY_NOT_EXECUTABLE);
 
     make_valid_image(image);
+    write_le64(image + 120u + 16u, UINT64_C(0x400800));
+    CHECK(dak_elf64_validate_static_x86_64(image, sizeof(image), &plan) ==
+          DAK_ELF64_SEGMENT_OVERLAP); /* distinct bytes, shared 4 KiB page */
+
+    make_valid_image(image);
     write_le32(image + 64u, 2u); /* PT_DYNAMIC is not supported. */
     CHECK(dak_elf64_validate_static_x86_64(image, sizeof(image), &plan) ==
           DAK_ELF64_UNSUPPORTED_SEGMENT);
