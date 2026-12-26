@@ -34,6 +34,8 @@ python tools/federate_repositories.py status --json
 
 See [Repository federation](docs/REPOSITORY_FEDERATION.md) for the eight upstream projects, their object formats, source locations, licenses and integration boundaries.
 
+The [Polyglot Platform ABI v2](polyglot/README.md) adds a bounded C ABI and language ownership matrix for C/C++, Rust, C#, Python, TypeScript and Lua. See the [implementation and hardware-support gates](docs/DUCK_POLYGLOT_IMPLEMENTATION_PLAN_V2.md); language ownership is not a claim of universal device support.
+
 ## Status
 
 Duck is under active development. Boot, kernel, desktop, and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A federated source checkout does not by itself make a workbench a kernel feature or a bootable capability.

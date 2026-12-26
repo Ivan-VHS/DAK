@@ -935,3 +935,20 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+
+# Optional cross-language ABI SDK. This is a hosted adapter boundary, not a
+# kernel plugin loader; freestanding targets continue to link explicit native
+# contracts only.
+option(DAK_BUILD_POLYGLOT_SDK "Build the Duck Polyglot Platform ABI SDK" OFF)
+if(DAK_BUILD_POLYGLOT_SDK)
+    include(CheckLanguage)
+    check_language(CXX)
+    if(NOT CMAKE_CXX_COMPILER)
+        message(FATAL_ERROR "DAK_BUILD_POLYGLOT_SDK requires a C++17 compiler")
+    endif()
+    if(NOT CMAKE_CXX_COMPILER_LOADED)
+        enable_language(CXX)
+    endif()
+    add_subdirectory(polyglot)
+endif()
