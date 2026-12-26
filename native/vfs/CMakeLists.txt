@@ -3,7 +3,7 @@ add_library(dak_vfs STATIC
     ../kernel/include/duck_vfs.h
 )
 target_include_directories(dak_vfs PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
 )
 set_target_properties(dak_vfs PROPERTIES
     C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
@@ -17,7 +17,7 @@ else()
 endif()
 
 if(BUILD_TESTING)
-    add_executable(dak_vfs_tests \${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_vfs.c)
+    add_executable(dak_vfs_tests ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_vfs.c)
     target_link_libraries(dak_vfs_tests PRIVATE dak_vfs)
     set_target_properties(dak_vfs_tests PROPERTIES
         C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
