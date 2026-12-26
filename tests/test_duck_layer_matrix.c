@@ -18,13 +18,24 @@ static int test_registry(void) {
         "processes-services", "compositor-window-manager", "mora-desktop",
         "system-utilities", "build-test", "game-runtime", "ai-infrastructure"
     };
+    static const char *const primary[DUCK_LAYER_COUNT] = {
+        "Assembly", "Assembly", "C11", "Reaper", "Reaper", "Reaper",
+        "Reaper", "Reaper", "C11, Rust", "C, Rust", "Reaper",
+        "Reaper, Rust", "Reaper, Rust", "C++", "C++", "Pytyliki",
+        "Pytyliki", "C++", "C++, Rust"
+    };
+    static const char *const secondary[DUCK_LAYER_COUNT] = {
+        "C", "Reaper", "Reaper", "C11", "Rust", "C11", "C11, Assembly",
+        "Assembly", "Reaper", "Assembly", "C11", "C11", "C++", "Rust",
+        "Reaper", "Reaper", "Python", "Rust", "Python"
+    };
     CHECK(duck_layer_count() == 19U);
     for (size_t i = 0U; i < duck_layer_count(); ++i) {
         const duck_layer_descriptor *layer = duck_layer_get((duck_layer_id)i);
         CHECK(layer != NULL && layer->id == (duck_layer_id)i);
         CHECK(strcmp(layer->key, keys[i]) == 0);
-        CHECK(layer->primary_languages[0] != '\0');
-        CHECK(layer->secondary_languages[0] != '\0');
+        CHECK(strcmp(layer->primary_languages, primary[i]) == 0);
+        CHECK(strcmp(layer->secondary_languages, secondary[i]) == 0);
     }
     CHECK(duck_layer_get((duck_layer_id)-1) == NULL);
     CHECK(duck_layer_get(DUCK_LAYER_COUNT) == NULL);
@@ -80,6 +91,8 @@ static int test_release_requires_all_ordered_layers(void) {
         all[0] = all[1];
         all[1] = temporary;
         CHECK(!duck_layer_matrix_release_ready(all, DUCK_LAYER_COUNT));
+        all[1] = all[0];
+        all[0] = temporary;
     }
     CHECK(!duck_layer_matrix_release_ready(NULL, DUCK_LAYER_COUNT));
     CHECK(duck_layer_assess(DUCK_LAYER_GPU_DRIVERS,
