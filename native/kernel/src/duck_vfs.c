@@ -274,18 +274,22 @@ duck_vfs_status duck_vfs_unlink(duck_vfs *vfs, const char *path)
     uint32_t index, child;
     duck_vfs_node *node;
     size_t length;
-    if (vfs == NULL || !path_valid(path) || path[0] == '/') {
-        if (vfs == NULL || path == NULL || !path_valid(path)) return DUCK_VFS_INVALID_ARGUMENT;
-    }
+    if (vfs == NULL || path == NULL || !path_valid(path)) return DUCK_VFS_INVALID_ARGUMENT;
     node = find_node(vfs, path, &index);
     if (node == NULL || index == 0u) return DUCK_VFS_NOT_FOUND;
     if (node->type == DUCK_VFS_DIRECTORY) {
         length = text_length(path, DUCK_VFS_PATH_MAX);
         for (child = 0u; child < vfs->node_count; ++child) {
             const duck_vfs_node *candidate = &vfs->nodes[child];
-            if (candidate->active != 0u && child != index &&
-                candidate->path[length] == '/' &&
-                candidate->path[length - 1u] == '\0') return DUCK_VFS_NOT_EMPTY;
+            size_t prefix_index;
+            size_t child_length;
+            if (candidate->active == 0u || child == index) continue;
+            child_length = text_length(candidate->path, sizeof(candidate->path));
+            if (child_length <= length || candidate->path[length] != '/') continue;
+            for (prefix_index = 0u; prefix_index < length; ++prefix_index) {
+                if (candidate->path[prefix_index] != path[prefix_index]) break;
+            }
+            if (prefix_index == length) return DUCK_VFS_NOT_EMPTY;
         }
     }
     node->active = 0u;
@@ -340,23 +344,30 @@ duck_vfs_status duck_vfs_readdir(
     parent_length = text_length(parent->path, sizeof(parent->path));
     for (index = *cursor; index < vfs->node_count; ++index) {
         const duck_vfs_node *candidate = &vfs->nodes[index];
+        size_t prefix_index, name_length = 0u, candidate_length;
         const char *name;
-        size_t i, name_length;
-        if (candidate->active == 0u || index == parent_index ||
-            candidate->path[parent_length] != '/') continue;
-        if (parent_length != 1u && candidate->path[parent_length + 1u] == '\0') continue;
-        name = candidate->path + parent_length + (parent_length == 1u ? 1u : 1u);
-        for (i = 0u; i < parent_length; ++i) {
-            if (candidate->path[i] != parent->path[i]) break;
+        if (candidate->active == 0u || index == parent_index) continue;
+        candidate_length = text_length(candidate->path, sizeof(candidate->path));
+        if (parent_length == 1u) {
+            if (candidate->path[0] != '/' || candidate_length <= 1u) continue;
+            name = candidate->path + 1u;
+        } else {
+            if (candidate_length <= parent_length ||
+                candidate->path[parent_length] != '/') continue;
+            for (prefix_index = 0u; prefix_index < parent_length; ++prefix_index) {
+                if (candidate->path[prefix_index] != parent->path[prefix_index]) break;
+            }
+            if (prefix_index != parent_length) continue;
+            name = candidate->path + parent_length + 1u;
         }
-        if (i != parent_length) continue;
-        name_length = 0u;
         while (name[name_length] != '\0' && name[name_length] != '/') ++name_length;
-        if (name[name_length] == '/' && name[name_length + 1u] != '\0') continue;
-        if (name_length >= DUCK_VFS_NAME_MAX) return DUCK_VFS_INVALID_PATH;
-        entry->inode = candidate->inode;
-        for (i = 0u; i < name_length; ++i) entry->name[i] = name[i];
+        if (name[name_length] == '/') continue;
+        if (name_length == 0u || name_length >= DUCK_VFS_NAME_MAX)
+            return DUCK_VFS_INVALID_PATH;
+        for (prefix_index = 0u; prefix_index < name_length; ++prefix_index)
+            entry->name[prefix_index] = name[prefix_index];
         entry->name[name_length] = '\0';
+        entry->inode = candidate->inode;
         entry->type = candidate->type;
         *cursor = index + 1u;
         return DUCK_VFS_OK;
