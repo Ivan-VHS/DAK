@@ -55,7 +55,13 @@ QWidget *BlacklineShellWindow::buildHomePage()
         connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
         heroRow->addWidget(button);
     }
+    auto *pulse = makeAction(QStringLiteral("LIVE PULSE"), hero);
+    connect(pulse, &QPushButton::clicked, this, [this] { navigateTo(10); });
+    heroRow->addWidget(pulse);
     heroLayout->addLayout(heroRow);
+    homeActivitySummary_ = new QLabel(QStringLiteral("LIVE PULSE · WAITING FOR HOST TASKS"), hero);
+    homeActivitySummary_->setObjectName(QStringLiteral("mutedText"));
+    heroLayout->addWidget(homeActivitySummary_);
     layout->addWidget(hero, 2);
 
     auto *bottom = new QHBoxLayout;
