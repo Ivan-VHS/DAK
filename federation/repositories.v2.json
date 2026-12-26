@@ -3,7 +3,7 @@
   "version": 2,
   "owner": "Ivan-VHS",
   "integration_host": "Ivan-VHS/DAK",
-  "checkout_strategy": "git-submodules",
+  "checkout_strategy": "git-submodules-plus-explicit-external-references",
   "repositories": [
     {
       "id": "pytyliki",
@@ -140,13 +140,13 @@
       "auto_build": false,
       "auto_execute": false,
       "checkout_strategy": "external-reference-only",
-      "source_object_format": "sha256"
+      "source_object_format": "sha256",
+      "reimport_requirement": "Create a reviewed SHA-1 compatibility mirror or complete a separate DAK object-format migration before creating a gitlink."
     },
     {
       "id": "potreby",
       "repository": "Ivan-VHS/Potreby",
       "url": "https://github.com/Ivan-VHS/Potreby.git",
-      "path": "ecosystem/Potreby",
       "default_branch": "main",
       "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
       "license": "Apache-2.0",
@@ -164,16 +164,18 @@
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "source-pinned-only",
+      "integration_status": "external-reference-only-sha256-object-format",
       "auto_build": false,
       "auto_execute": false,
-      "overlay_path": "projects/potreby"
+      "overlay_path": "projects/potreby",
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "Create a reviewed SHA-1 compatibility mirror or complete a separate DAK object-format migration before creating a gitlink."
     },
     {
       "id": "dind",
       "repository": "Ivan-VHS/DIND",
       "url": "https://github.com/Ivan-VHS/DIND.git",
-      "path": "ecosystem/DIND",
       "default_branch": "main",
       "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
       "license": "Apache-2.0",
@@ -192,9 +194,12 @@
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "source-pinned-only",
+      "integration_status": "external-reference-only-sha256-object-format",
       "auto_build": false,
-      "auto_execute": false
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256",
+      "reimport_requirement": "Create a reviewed SHA-1 compatibility mirror or complete a separate DAK object-format migration before creating a gitlink."
     }
   ],
   "shared_rules": [
@@ -210,7 +215,9 @@
     "A pinned checkout or policy adapter is not proof of a running service, native backend parity, bootability or release readiness.",
     "SAM is a development and repository-governance control plane; it is not an OS service and does not receive Duck runtime authority.",
     "Potreby and DIND remain user-space products; their source checkout does not create kernel capabilities or automatic launch permission.",
-    "New peer repositories are pinned by exact commit SHA; source presence never implies automatic build, load, launch or execution."
+    "New peer repositories are pinned by exact commit SHA; source presence never implies automatic build, load, launch or execution.",
+    "SHA-256 peer repositories remain explicit external references until a reviewed compatibility mirror or superproject object-format migration exists."
   ],
-  "source_root": "ecosystem"
+  "source_root": "ecosystem",
+  "external_reference_registry": "federation/source-import.v1.json"
 }
