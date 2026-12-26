@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "2026-12-26-duck-platform-layer-qualification-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "cross-layer-platform-contracts",
+  "primary_language": "c",
+  "selected_languages": ["c", "python", "json", "markdown"],
+  "rationale": "Add a bounded C11 qualification-evidence registry plus a versioned JSON inventory and Python validator for the requested 44 Duck platform layers. Preserve existing Reaper/Pytyliki/DAK language ownership, do not claim unverified hardware support, and add negative regression coverage for malformed evidence and dependency graphs."
+}
