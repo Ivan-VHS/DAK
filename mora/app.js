@@ -83,14 +83,146 @@ const [localeRegistry, commonCatalogSet, moraCatalogSet] = await Promise.all([
   readJsonCatalog("../i18n/mora.v1.json")
 ]);
 
-const localeTags = Array.isArray(localeRegistry?.languages)
+let localeTags = Array.isArray(localeRegistry?.languages)
   ? localeRegistry.languages
   : ["en", "ru", "uk", "zh-Hans", "ar"];
-const translatedLocaleTags = Array.isArray(localeRegistry?.translationLocales)
+let translatedLocaleTags = Array.isArray(localeRegistry?.translationLocales)
   ? localeRegistry.translationLocales
   : ["en", "ru", "uk", "zh-Hans", "ar"];
 const commonLocaleCatalogs = commonCatalogSet?.locales || {};
 const moraLocaleCatalogs = moraCatalogSet?.locales || {};
+
+const PACK_INDEX_ID = "i18n.packs.index";
+const PACK_STORAGE_PREFIX = "i18n.pack.";
+const MAX_LANGUAGE_PACK_BYTES = 256 * 1024;
+const installedLanguagePacks = new Map();
+let pendingLanguagePack = null;
+
+function validateLanguagePack(pack) {
+  if (!pack || typeof pack !== "object" || Array.isArray(pack)) {
+    throw new Error("The language pack must contain a JSON object.");
+  }
+  if (pack.schema !== "duck.language-pack/v1") throw new Error("Unsupported language pack schema.");
+  if (typeof pack.locale !== "string") throw new Error("The language tag is missing.");
+  let locale;
+  try { locale = Intl.getCanonicalLocales(pack.locale)[0]; }
+  catch { throw new Error("The language tag is not valid BCP-47."); }
+  if (locale !== pack.locale) throw new Error("Use the canonical BCP-47 tag: " + locale);
+  if (locale === "en") throw new Error("The English source catalog cannot be replaced by an imported pack.");
+  if (!["ltr", "rtl"].includes(pack.direction)) throw new Error("Text direction must be ltr or rtl.");
+  if (typeof pack.name !== "string" || !pack.name.trim() || pack.name.length > 100) {
+    throw new Error("A language display name (up to 100 characters) is required.");
+  }
+  if (pack.reviewStatus !== "human-reviewed") {
+    throw new Error("The pack must declare reviewStatus: human-reviewed and be confirmed by the user.");
+  }
+  if (!["partial", "complete"].includes(pack.coverage)) {
+    throw new Error("Coverage must be partial or complete.");
+  }
+  if (!pack.messages || typeof pack.messages !== "object" || Array.isArray(pack.messages)) {
+    throw new Error("The messages section is missing.");
+  }
+
+  const sourceCommon = commonLocaleCatalogs.en?.messages || {};
+  const sourceMora = moraLocaleCatalogs.en?.messages || {};
+  const common = pack.messages.common || {};
+  const mora = pack.messages.mora || {};
+  if (typeof common !== "object" || Array.isArray(common) ||
+      typeof mora !== "object" || Array.isArray(mora)) {
+    throw new Error("Common and Mora message catalogs must be JSON objects.");
+  }
+  const validateMessages = (messages, source, surface) => {
+    for (const [key, value] of Object.entries(messages)) {
+      if (!Object.hasOwn(source, key)) throw new Error("Unknown " + surface + " message id: " + key);
+      if (typeof value !== "string" || !value.trim() || value.includes("\uFFFD")) {
+        throw new Error("Invalid or empty translation: " + surface + ":" + key);
+      }
+    }
+  };
+  validateMessages(common, sourceCommon, "common");
+  validateMessages(mora, sourceMora, "mora");
+  if (Object.keys(common).length + Object.keys(mora).length === 0) {
+    throw new Error("The language pack contains no translated messages.");
+  }
+  if (pack.coverage === "complete") {
+    const commonComplete = Object.keys(sourceCommon).every((key) => Object.hasOwn(common, key));
+    const moraComplete = Object.keys(sourceMora).every((key) => Object.hasOwn(mora, key));
+    if (!commonComplete || !moraComplete) {
+      throw new Error("A complete pack must translate every common and Mora source message.");
+    }
+  }
+  return {
+    schema: pack.schema,
+    locale,
+    name: pack.name.trim(),
+    direction: pack.direction,
+    reviewStatus: "human-reviewed",
+    coverage: pack.coverage,
+    messages: {
+      common: { ...common },
+      mora: { ...mora }
+    }
+  };
+}
+
+function applyLanguagePack(pack) {
+  const commonEntry = {
+    name: pack.name,
+    direction: pack.direction,
+    status: pack.coverage,
+    messages: { ...pack.messages.common }
+  };
+  const moraEntry = {
+    name: pack.name,
+    direction: pack.direction,
+    status: pack.coverage,
+    messages: { ...pack.messages.mora }
+  };
+  commonLocaleCatalogs[pack.locale] = commonEntry;
+  moraLocaleCatalogs[pack.locale] = moraEntry;
+  if (!localeTags.includes(pack.locale)) localeTags = [...localeTags, pack.locale];
+  if (!translatedLocaleTags.includes(pack.locale)) translatedLocaleTags = [...translatedLocaleTags, pack.locale];
+  installedLanguagePacks.set(pack.locale, pack.coverage);
+}
+
+async function loadInstalledLanguagePacks() {
+  try {
+    const index = await readLocalDocument(PACK_INDEX_ID);
+    const locales = Array.isArray(index?.locales) ? index.locales.slice(0, 350) : [];
+    for (const locale of locales) {
+      if (typeof locale !== "string") continue;
+      try {
+        const raw = await readLocalDocument(PACK_STORAGE_PREFIX + locale);
+        const pack = validateLanguagePack(raw);
+        if (pack.locale !== locale) continue;
+        applyLanguagePack(pack);
+      } catch {
+        // A corrupt or unsupported pack is ignored; the bundled fallback remains available.
+      }
+    }
+  } catch {
+    // Local pack storage is optional; the bundled catalogs remain available.
+  }
+}
+
+await loadInstalledLanguagePacks();
+
+function describeInstalledPack(locale) {
+  const coverage = installedLanguagePacks.get(locale);
+  if (!coverage) return "";
+  return coverage === "complete"
+    ? "A reviewed pack covers every common and Mora catalog key."
+    : "A reviewed partial pack is installed. Untranslated catalog keys fall back to English.";
+}
+
+function refreshLocalePicker(panel) {
+  const select = panel?.querySelector("[data-locale-select]");
+  if (!select) return;
+  const selected = currentLocale;
+  select.innerHTML = languageOptionsMarkup();
+  select.value = selected;
+}
+
 
 const WORKSPACE_TEXT = {
   en: {
@@ -204,6 +336,17 @@ function languageOptionsMarkup() {
 }
 
 function localeStatusText() {
+  const installed = describeInstalledPack(currentLocale);
+  if (installed) {
+    const messages = {
+      ru: "Проверенный пользовательский пакет установлен. " + (installedLanguagePacks.get(currentLocale) === "complete" ? "Он покрывает все ключи каталогов Common и Mora." : "Непереведённые ключи используют английский fallback."),
+      uk: "Перевірений користувацький пакет встановлено. " + (installedLanguagePacks.get(currentLocale) === "complete" ? "Він охоплює всі ключі каталогів Common і Mora." : "Неперекладені ключі використовують англійський fallback."),
+      "zh-Hans": "已安装经过用户确认的语言包。" + (installedLanguagePacks.get(currentLocale) === "complete" ? "它覆盖 Common 和 Mora 目录中的所有键。" : "未翻译的键将回退到英语。"),
+      ar: "تم تثبيت حزمة راجعها المستخدم. " + (installedLanguagePacks.get(currentLocale) === "complete" ? "تغطي جميع مفاتيح Common وMora." : "تعود المفاتيح غير المترجمة إلى الإنجليزية。"),
+      en: installed
+    };
+    return messages[currentLocale] || installed;
+  }
   if (translatedLocaleTags.includes(currentLocale)) {
     const messages = {
       en: "A core catalog exists for this language; system apps and native OS surfaces still need complete translation and review.",
@@ -215,12 +358,12 @@ function localeStatusText() {
     return messages[currentLocale] || messages.en;
   }
   const messages = {
-    ru: "Полного пакета для этого языка ещё нет. Строки, подключённые к каталогам, используют английский fallback; часть экранов приложений пока остаётся на исходном языке. Базовые каталоги существуют для 5 из 350 языков.",
-    uk: "Повного пакета для цієї мови ще немає. Рядки з каталогів використовують англійський fallback; частина екранів застосунків поки залишається мовою джерела. Базові каталоги існують для 5 із 350 мов.",
-    "zh-Hans": "此语言尚无完整语言包。目录中缺少的字符串回退到英语；部分应用界面仍保留原有源语言。目前 350 种语言中有 5 种具备基础目录。",
-    ar: "لا تتوفر حزمة كاملة لهذه اللغة بعد. تعود الرسائل المدارة بالكتالوج إلى الإنجليزية عند غياب الترجمة؛ وقد تظل بعض شاشات التطبيقات بلغتها المصدرية. توجد كتالوجات أساسية لـ 5 لغات من أصل 350。"
+    ru: "Полного пакета для этого языка ещё нет. Каталожные строки используют английский fallback; другие экраны могут оставаться на исходном языке.",
+    uk: "Повного пакета для цієї мови ще немає. Рядки каталогів використовують англійський fallback; інші екрани можуть залишатися мовою джерела.",
+    "zh-Hans": "此语言尚无完整语言包。目录中的缺失字符串回退到英语；其他界面可能仍使用源语言。",
+    ar: "لا تتوفر حزمة كاملة لهذه اللغة بعد. تعود نصوص الكتالوج غير المترجمة إلى الإنجليزية؛ وقد تظل الواجهات الأخرى بلغة المصدر。"
   };
-  return messages[currentLocale] || "A complete pack is not available for this language yet. Catalog-backed strings use English fallback; some app surfaces still retain their existing source text. Core catalogs exist for 5 of 350 languages.";
+  return messages[currentLocale] || "No reviewed pack is installed. Catalog-backed strings fall back to English; other surfaces may retain their source language.";
 }
 
 function readLocale() {
