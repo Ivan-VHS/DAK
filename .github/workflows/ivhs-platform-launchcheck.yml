@@ -38,33 +38,43 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Build and install DAK wheel
+        shell: bash
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir .wheelhouse
+          mkdir -p .ivhs-launchcheck-child
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import subprocess
+          import sys
+
+          wheels = list(Path(".wheelhouse").glob("*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit(f"expected one DAK wheel, found {len(wheels)}")
+          with ZipFile(wheels[0]) as archive:
+              names = set(archive.namelist())
+              if "dak/__init__.py" not in names:
+                  raise SystemExit("DAK wheel does not contain dak/__init__.py")
+          subprocess.run(
+              [sys.executable, "-m", "pip", "install", "--no-deps", "--force-reinstall", str(wheels[0])],
+              check=True,
+          )
+          print("DAK_WHEEL_INSTALL:PASS")
+          PY
+
       - name: Run portable launch checks
         env:
-          PYTHONPATH: ${{ github.workspace }}
           IVHS_LAUNCHCHECK_COMMANDS: |
             [
-              {
-                "name": "Install DAK CLI package",
-                "command": [
-                  "{python}",
-                  "-m",
-                  "pip",
-                  "install",
-                  "--disable-pip-version-check",
-                  "--no-input",
-                  "-e",
-                  ".",
-                  "--no-deps"
-                ],
-                "timeout_seconds": 300
-              },
               {
                 "name": "Import installed DAK package",
                 "command": [
                   "{python}",
                   "-c",
-                  "import dak; print('DAK_PACKAGE_IMPORT:PASS')"
+                  "import dak, pathlib; p=pathlib.Path(dak.__file__).resolve(); assert 'site-packages' in str(p).lower(), p; print('DAK_PACKAGE_IMPORT:PASS')"
                 ],
+                "cwd": ".ivhs-launchcheck-child",
                 "timeout_seconds": 60,
                 "stdout_contains": "DAK_PACKAGE_IMPORT:PASS"
               },
@@ -74,6 +84,7 @@ jobs:
                   "dak-lco",
                   "--help"
                 ],
+                "cwd": ".ivhs-launchcheck-child",
                 "timeout_seconds": 60
               },
               {
@@ -82,6 +93,7 @@ jobs:
                   "dak-digital-necropolis",
                   "--help"
                 ],
+                "cwd": ".ivhs-launchcheck-child",
                 "timeout_seconds": 60
               }
             ]
