@@ -41,3 +41,4 @@ jobs:
           sh -n native/initramfs/root/init
           sh -n native/initramfs/root/sbin/init
           sh -n native/initramfs/root/etc/duck/services.d/recovery-console.sh
+          bash -n native/installer/release-qa.sh
