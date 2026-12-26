@@ -37,9 +37,9 @@ duck_apic_status duck_apic_timer_configure(
     uint32_t lvt;
     if (apic == NULL || apic->initialized == 0u || vector < 0x20u ||
         initial_count == 0u || (periodic != 0 && periodic != 1) ||
-        (divide_value != 1u && divide_value != 2u && divide_value != 3u &&
-         divide_value != 4u && divide_value != 5u && divide_value != 6u &&
-         divide_value != 7u && divide_value != 8u)) return DUCK_APIC_INVALID_ARGUMENT;
+        (divide_value != 0u && divide_value != 1u && divide_value != 2u &&
+         divide_value != 3u && divide_value != 8u && divide_value != 9u &&
+         divide_value != 10u && divide_value != 11u)) return DUCK_APIC_INVALID_ARGUMENT;
     lvt = (uint32_t)vector | (periodic != 0 ? APIC_LVT_PERIODIC : 0u);
     if (!apic->ops.write32(apic->ops.context, APIC_REG_TIMER_DIVIDE, (uint32_t)divide_value) ||
         !apic->ops.write32(apic->ops.context, APIC_REG_LVT_TIMER, lvt) ||
