@@ -226,14 +226,8 @@ QWidget *BlacklineShellWindow::buildControlPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(makeEyebrow(QStringLiteral("10 // MORA SYSTEM INTELLIGENCE"), page));
-    layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / QUICK CONTROL"), page));
-    auto *pulseOverview = new QHBoxLayout;
-    pulseOverview->setSpacing(12);
-    pulseOverview->addWidget(createSystemPulsePanel(page), 1);
-    pulseOverview->addWidget(createMoonTreachPulsePanel(page), 1);
-    layout->addLayout(pulseOverview);
-
+    layout->addWidget(makeEyebrow(QStringLiteral("10 // MORA NEXUS · SYSTEM HUB"), page));
+    layout->addWidget(makeHeading(QStringLiteral("MORA NEXUS / SYSTEM HUB"), page));
     auto *systemMap = makePanel(QStringLiteral("SYSTEM MAP · ЕДИНАЯ КАРТА КОМПОНЕНТОВ"), page);
     auto *systemMapLayout = qobject_cast<QVBoxLayout *>(systemMap->layout());
     auto *systemMapDescription = new QLabel(
@@ -247,7 +241,7 @@ QWidget *BlacklineShellWindow::buildControlPage()
         if (!dialog->isValid()) {
             const QString error = dialog->errorString();
             dialog->deleteLater();
-            QMessageBox::warning(this, QStringLiteral("Mora System Intelligence"), error);
+            QMessageBox::warning(this, QStringLiteral("Mora Nexus"), error);
             return;
         }
         dialog->show();
@@ -257,6 +251,12 @@ QWidget *BlacklineShellWindow::buildControlPage()
     systemMapLayout->addWidget(systemMapDescription);
     systemMapLayout->addWidget(openSystemMap);
     layout->addWidget(systemMap);
+
+    auto *pulseOverview = new QHBoxLayout;
+    pulseOverview->setSpacing(12);
+    pulseOverview->addWidget(createSystemPulsePanel(page), 1);
+    pulseOverview->addWidget(createMoonTreachPulsePanel(page), 1);
+    layout->addLayout(pulseOverview);
 
     auto *gridHost = new QWidget(page);
     auto *grid = new QGridLayout(gridHost);
