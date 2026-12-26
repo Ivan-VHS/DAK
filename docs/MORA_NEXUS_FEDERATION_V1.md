@@ -42,7 +42,7 @@ Validate the data contract independently:
 
 ~~~sh
 python tools/validate_nexus.py
-python -m unittest tests/test_nexus_manifest.py
+python -m unittest discover -s tests -p test_nexus_manifest.py -v
 ~~~
 
 ## Status semantics
