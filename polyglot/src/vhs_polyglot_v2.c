@@ -48,6 +48,31 @@ static int language_is_supported(vhs_polyglot_text_v2 language)
     return 0;
 }
 
+static uint64_t capabilities_required_by_effects(uint64_t effects)
+{
+    uint64_t required = 0u;
+
+    if ((effects & VHS_POLYGLOT_V2_EFFECT_READ_STORAGE) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_FILE_READ;
+    if ((effects & VHS_POLYGLOT_V2_EFFECT_WRITE_STORAGE) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_FILE_WRITE;
+    if ((effects & VHS_POLYGLOT_V2_EFFECT_NETWORK) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_NETWORK_CLIENT;
+    if ((effects & VHS_POLYGLOT_V2_EFFECT_DEVICE_IO) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_DEVICE_CONTROL;
+    if ((effects & VHS_POLYGLOT_V2_EFFECT_PROCESS_SPAWN) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_PROCESS_SPAWN;
+    if ((effects & VHS_POLYGLOT_V2_EFFECT_UI_RENDER) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_UI_RENDER;
+    if ((effects & (VHS_POLYGLOT_V2_EFFECT_AUDIO_OUTPUT |
+                    VHS_POLYGLOT_V2_EFFECT_AUDIO_CAPTURE)) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_AUDIO;
+    if ((effects & VHS_POLYGLOT_V2_EFFECT_SETTINGS_WRITE) != 0u)
+        required |= VHS_POLYGLOT_V2_CAP_SETTINGS_WRITE;
+
+    return required;
+}
+
 static vhs_polyglot_v2_status validate_policy(
     const vhs_polyglot_host_policy_v2 *policy)
 {
@@ -100,6 +125,11 @@ static vhs_polyglot_v2_status validate_module(
     if ((module->required_capabilities & ~VHS_POLYGLOT_V2_KNOWN_CAPABILITIES) != 0u ||
         (module->declared_effects & ~VHS_POLYGLOT_V2_KNOWN_EFFECTS) != 0u)
         return VHS_POLYGLOT_V2_E_INVALID_DESCRIPTOR;
+
+    if ((module->required_capabilities &
+         capabilities_required_by_effects(module->declared_effects)) !=
+        capabilities_required_by_effects(module->declared_effects))
+        return VHS_POLYGLOT_V2_E_EFFECT_CAPABILITY_MISMATCH;
 
     if ((module->required_capabilities & ~policy->granted_capabilities) != 0u)
         return VHS_POLYGLOT_V2_E_CAPABILITY_DENIED;
@@ -178,6 +208,7 @@ const char *vhs_polyglot_v2_status_name(vhs_polyglot_v2_status status)
     case VHS_POLYGLOT_V2_E_REGISTRY_FULL: return "registry_full";
     case VHS_POLYGLOT_V2_E_NOT_FOUND: return "not_found";
     case VHS_POLYGLOT_V2_E_NOT_INITIALIZED: return "not_initialized";
+    case VHS_POLYGLOT_V2_E_EFFECT_CAPABILITY_MISMATCH: return "effect_capability_mismatch";
     default: return "unknown_status";
     }
 }
