@@ -1,0 +1,1411 @@
+{
+  "schema": "ivan-vhs.duck-target-stack.v1",
+  "version": 1,
+  "project": "Duck",
+  "repository": "Ivan-VHS/DAK",
+  "updated": "2026-12-26",
+  "purpose": "Target language ownership and evidence map for the requested system and GUI architecture.",
+  "target_scope": {
+    "primary_architecture": "x86_64",
+    "primary_cpu_vendors": [
+      "Intel",
+      "AMD"
+    ],
+    "preserved_secondary_targets": [
+      {
+        "architecture": "e2k",
+        "status": "contract_only"
+      },
+      {
+        "architecture": "aarch64",
+        "status": "contract_seam"
+      }
+    ],
+    "boot_baseline": "Limine BIOS/UEFI Stage 1",
+    "statement": "This is a target architecture and evidence ledger, not a guarantee of universal hardware support. Language assignments do not imply compiler backend, native execution, drivers or runtime integration."
+  },
+  "maturity_definitions": {
+    "stage1_partial": "Native code participates in the active Limine Stage 1 path with focused tests; the capability remains partial.",
+    "native_host_partial": "Native or host-testable code exists but does not prove active kernel/session integration or physical-device support.",
+    "contract_only": "Policy, schema, ABI or host contract and contract tests exist; native privileged/runtime integration is not established.",
+    "host_surface": "Browser or host-native UI exists and has relevant tests; it is not proof of a native Duck desktop session.",
+    "planned": "Target assignment only; no implementation or verification claim is made."
+  },
+  "implementation_rule": "Promote a component only with owned implementation, exact-target tests and integration evidence. A filename, language assignment, manifest, mock or host test alone cannot prove kernel or hardware support.",
+  "system_stack": [
+    {
+      "id": "bootloader",
+      "name": "Bootloader",
+      "primary_languages": [
+        "Assembly"
+      ],
+      "additional_languages": [
+        "C"
+      ],
+      "maturity": "stage1_partial",
+      "source_evidence": [
+        "boot/entry.S",
+        "boot/build-iso.sh"
+      ],
+      "verification_evidence": [
+        "boot/test-qemu.sh",
+        "tests/test_boot_info.c"
+      ],
+      "planning_evidence": [
+        "docs/BOOT_INFO_V1.md"
+      ],
+      "execution_boundary": "Freestanding x86_64 Limine BIOS/UEFI Stage 1.",
+      "limitations": [
+        "Stage 1 handoff is evidenced; this is not a universal firmware or architecture boot stack.",
+        "Secure Boot and other boot protocols need separate qualification."
+      ],
+      "next_gate": "Keep handoff stable; qualify each firmware, architecture and malformed-input path.",
+      "depends_on": []
+    },
+    {
+      "id": "cpu-context",
+      "name": "CPU modes and context switching",
+      "primary_languages": [
+        "Assembly"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "stage1_partial",
+      "source_evidence": [
+        "kernel/arch/x86_64/gdt.c",
+        "kernel/arch/x86_64/exceptions.S",
+        "foundation/idt.c"
+      ],
+      "verification_evidence": [
+        "tests/test_gdt.c",
+        "tests/test_idt.c",
+        "boot/test-qemu.sh"
+      ],
+      "planning_evidence": [
+        "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+      ],
+      "execution_boundary": "Active Stage 1 GDT/TSS/IST and exception-entry foundation.",
+      "limitations": [
+        "This does not establish a complete thread context-switch or audited Ring 3 return path."
+      ],
+      "next_gate": "Add assembly context-switch conformance and QEMU register/stack preservation tests.",
+      "depends_on": [
+        "bootloader"
+      ]
+    },
+    {
+      "id": "hal",
+      "name": "Hardware abstraction layer",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "stage1_partial",
+      "source_evidence": [
+        "kernel/drivers/platform_arch.c",
+        "kernel/drivers/pci_config.c",
+        "kernel/drivers/device.c"
+      ],
+      "verification_evidence": [
+        "tests/test_pci_core.c",
+        "tests/test_driver_core.c"
+      ],
+      "planning_evidence": [
+        "docs/UNIVERSAL_NATIVE_DRIVER_ARCHITECTURE.md"
+      ],
+      "execution_boundary": "Partial x86_64 platform and device/PCI configuration boundary.",
+      "limitations": [
+        "Not a complete portable HAL; MMIO, IRQ, DMA and firmware interfaces need device-specific evidence."
+      ],
+      "next_gate": "Freeze versioned HAL records and qualify each architecture and bus.",
+      "depends_on": [
+        "bootloader",
+        "cpu-context"
+      ]
+    },
+    {
+      "id": "monolithic-kernel",
+      "name": "Monolithic kernel",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "maturity": "stage1_partial",
+      "source_evidence": [
+        "kernel/boot/entry.c",
+        "kernel/core/capability_ledger.c",
+        "kernel/arch/x86_64/virtual_memory.c"
+      ],
+      "verification_evidence": [
+        "tests/test_capability_ledger.c",
+        "tests/test_frame_allocator.c",
+        "boot/test-qemu.sh"
+      ],
+      "planning_evidence": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "execution_boundary": "Active freestanding kernel foundation composed as a modular monolith.",
+      "limitations": [
+        "Stage 1 currently stops after boot validation; there is no complete process-capable production kernel."
+      ],
+      "next_gate": "Advance through memory, interrupt, syscall, process and persistent-storage gates.",
+      "depends_on": [
+        "hal",
+        "memory-manager"
+      ]
+    },
+    {
+      "id": "microkernel-components",
+      "name": "Microkernel components",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "contract_only",
+      "source_evidence": [
+        "policy/specs/kernel/ipc.rpr",
+        "policy/specs/kernel/process.rpr",
+        "policy/specs/kernel/vm.rpr"
+      ],
+      "verification_evidence": [
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
+      ],
+      "planning_evidence": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "execution_boundary": "Target isolation contracts for IPC, VM, process and service boundaries.",
+      "limitations": [
+        "Duck is currently a modular monolith, not a microkernel; Reaper policy does not prove isolated Rust services or native IPC."
+      ],
+      "next_gate": "Require an ADR, stable ABI and native IPC/process evidence before changing the kernel topology.",
+      "depends_on": [
+        "monolithic-kernel",
+        "syscalls"
+      ]
+    },
+    {
+      "id": "scheduler",
+      "name": "Scheduler",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "kernel/processor/scheduler.c",
+        "kernel/processor/scheduler.h",
+        "services/game-loop-scheduler/budget_guard.rpr"
+      ],
+      "verification_evidence": [
+        "tests/test_processor_scheduler.c"
+      ],
+      "planning_evidence": [
+        "docs/DAK_GAME_LOOP_SCHEDULER_V1.md"
+      ],
+      "execution_boundary": "Host-testable scheduler mechanisms and workload/affinity policy.",
+      "limitations": [
+        "The cooperative scheduler prototype is not the active Limine preemptive scheduler; APIC timers, AP startup and SMP preemption remain unverified."
+      ],
+      "next_gate": "Connect APIC/timers and per-CPU state only after QEMU interrupt and SMP tests.",
+      "depends_on": [
+        "cpu-context",
+        "memory-manager"
+      ]
+    },
+    {
+      "id": "memory-manager",
+      "name": "Memory manager",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11",
+        "Assembly"
+      ],
+      "maturity": "stage1_partial",
+      "source_evidence": [
+        "foundation/frame_allocator.c",
+        "kernel/arch/x86_64/virtual_memory.c",
+        "kernel/arch/x86_64/paging.c"
+      ],
+      "verification_evidence": [
+        "tests/test_frame_allocator.c",
+        "tests/test_freestanding_memory.c",
+        "boot/test-qemu.sh"
+      ],
+      "planning_evidence": [
+        "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+      ],
+      "execution_boundary": "Early physical-frame and owned x86_64 page-table mechanisms.",
+      "limitations": [
+        "Per-process address spaces, demand paging, copy-on-write and SMP TLB shootdown are not complete."
+      ],
+      "next_gate": "Add address-space objects, user/supervisor permissions, W^X, safe user-copy and multi-CPU invalidation tests.",
+      "depends_on": [
+        "hal",
+        "cpu-context"
+      ]
+    },
+    {
+      "id": "syscalls",
+      "name": "System calls",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "Assembly"
+      ],
+      "maturity": "contract_only",
+      "source_evidence": [
+        "policy/specs/kernel/syscall.rpr",
+        "kernel/arch/x86_64/dabi64_syscall.S",
+        "kernel/core/syscall_policy.c"
+      ],
+      "verification_evidence": [
+        "tests/test_syscall_policy.c",
+        "native/reaper/tests/test_dabi64_process.c"
+      ],
+      "planning_evidence": [
+        "docs/SYSCALL_ABI_REGISTRY_V1.md",
+        "docs/DAK_DABI64_RING3_BOOTSTRAP_V1.md"
+      ],
+      "execution_boundary": "DABI64 syscall policy and x86_64 entry-stub contract.",
+      "limitations": [
+        "Entry stub is not connected to a verified Ring 3 process in active Limine kernel; kernel/src/syscall.c is a separate cooperative prototype."
+      ],
+      "next_gate": "Wire a syscall entry to the active kernel, trusted task identity, checked user-copy and capability admission; verify in QEMU.",
+      "depends_on": [
+        "monolithic-kernel",
+        "memory-manager"
+      ]
+    },
+    {
+      "id": "usb-pcie-nvme",
+      "name": "USB, PCIe and NVMe",
+      "primary_languages": [
+        "C11",
+        "Rust"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "kernel/drivers/pci.c",
+        "kernel/drivers/pci_config.c",
+        "kernel/drivers/driver_fabric.c",
+        "kernel/drivers/driver_registry.c"
+      ],
+      "verification_evidence": [
+        "tests/test_pci_core.c",
+        "tests/test_driver_fabric.c",
+        "tests/test_driver_core.c"
+      ],
+      "planning_evidence": [
+        "docs/MODULAR_DRIVER_FABRIC_V1.md"
+      ],
+      "execution_boundary": "PCI configuration/discovery and bounded driver metadata/registry.",
+      "limitations": [
+        "Selected PCI/driver interfaces do not prove full PCIe, USB host-controller or NVMe support, DMA isolation or production driver loading."
+      ],
+      "next_gate": "Qualify QEMU virtio/PCI first; add USB/NVMe with controller, DMA/IOMMU and reset tests.",
+      "depends_on": [
+        "hal",
+        "memory-manager"
+      ]
+    },
+    {
+      "id": "gpu-drivers",
+      "name": "GPU drivers",
+      "primary_languages": [
+        "C",
+        "Rust"
+      ],
+      "additional_languages": [
+        "Assembly"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "kernel/gpu/gpu_core.c",
+        "kernel/gpu/gpu_core.h",
+        "native/graphics/gpu_runtime.c"
+      ],
+      "verification_evidence": [
+        "native/graphics/tests/test_gpu_runtime.c",
+        "native/graphics/tests/test_gpu_fault_guard.c"
+      ],
+      "planning_evidence": [
+        "docs/DAK_GPU_RENDER_COMPUTE_V1.md",
+        "docs/DAK_GPU_TALENT_FABRIC_V1.md"
+      ],
+      "execution_boundary": "GPU resource/command abstraction and backend boundary.",
+      "limitations": [
+        "No Intel/AMD/NVIDIA vendor driver or physical GPU MMIO/DMA path is qualified."
+      ],
+      "next_gate": "Qualify one virtual GPU backend, then device-specific queues, memory ownership, reset and fault tests.",
+      "depends_on": [
+        "hal",
+        "memory-manager",
+        "usb-pcie-nvme"
+      ]
+    },
+    {
+      "id": "filesystem",
+      "name": "Filesystem",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "kernel/src/vfs.c",
+        "native/vfs/src/duck_vfs.c",
+        "native/vfs/include/duck_vfs.h"
+      ],
+      "verification_evidence": [
+        "native/vfs/tests/test_vfs.c",
+        "native/tests/test_initramfs_validator.c"
+      ],
+      "planning_evidence": [
+        "policy/specs/storage/vfs.rpr"
+      ],
+      "execution_boundary": "VFS and bounded initramfs/archive validation surfaces.",
+      "limitations": [
+        "Stage 1 validates CPIO but does not unpack or mount it; no crash-consistent persistent filesystem or reboot-persistent profiles are established."
+      ],
+      "next_gate": "Mount initramfs/tmpfs/devfs/procfs; select persistent FS and add crash/recovery tests.",
+      "depends_on": [
+        "memory-manager",
+        "syscalls"
+      ]
+    },
+    {
+      "id": "network-stack",
+      "name": "Network stack",
+      "primary_languages": [
+        "Reaper",
+        "Rust"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "kernel/net/netstack.c",
+        "kernel/net/udp_sockets.c",
+        "kernel/net/firewall.c",
+        "policy/specs/network/stack.rpr"
+      ],
+      "verification_evidence": [
+        "tests/test_kernel_net_firewall.c",
+        "tests/test_game_network.c"
+      ],
+      "planning_evidence": [
+        "docs/CORE_SERVICES.md"
+      ],
+      "execution_boundary": "Network policy, firewall and bounded packet/socket components.",
+      "limitations": [
+        "Not a complete TCP/IP stack or qualified NIC/DHCP/DNS service; tests cover selected firewall/consumer surfaces."
+      ],
+      "next_gate": "Add loopback and virtio-net slices with parser fuzzing and disconnect/reconnect tests.",
+      "depends_on": [
+        "hal",
+        "memory-manager",
+        "usb-pcie-nvme"
+      ]
+    },
+    {
+      "id": "process-services",
+      "name": "Processes and services",
+      "primary_languages": [
+        "Reaper",
+        "Rust"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "maturity": "contract_only",
+      "source_evidence": [
+        "policy/specs/kernel/process.rpr",
+        "policy/specs/kernel/ipc.rpr",
+        "policy/specs/kernel/scheduler.rpr"
+      ],
+      "verification_evidence": [
+        "policy/tests/contract_tests.rpr",
+        "policy/tests/core_mvp_tests.rpr"
+      ],
+      "planning_evidence": [
+        ".architecture/full-system-roadmap.v1.json"
+      ],
+      "execution_boundary": "Process, IPC and service-lifecycle policy contracts.",
+      "limitations": [
+        "No isolated Ring 3 process creation, ELF loader, PID 1 or native service supervisor is verified in active Stage 1."
+      ],
+      "next_gate": "Build the native DABI64 user-process slice and bounded service supervisor.",
+      "depends_on": [
+        "syscalls",
+        "scheduler",
+        "filesystem"
+      ]
+    },
+    {
+      "id": "compositor-window-manager",
+      "name": "Compositor and Window Manager",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "native/desktop/compositor/main.c",
+        "kernel/graphics/framebuffer_compositor.c",
+        "kernel/graphics/mora_kernel_shell.c"
+      ],
+      "verification_evidence": [
+        "tests/test_framebuffer_compositor.c",
+        "tests/desktop-shell-ux-a11y.test.mjs"
+      ],
+      "planning_evidence": [
+        "docs/FRAMEBUFFER_COMPOSITOR_V1.md"
+      ],
+      "execution_boundary": "Host Wayland compositor and separately tested framebuffer primitives.",
+      "limitations": [
+        "No kernel-launched compositor/window manager or native Duck input/focus lifecycle is established."
+      ],
+      "next_gate": "Implement display/input services and multi-client tests inside a Duck user session.",
+      "depends_on": [
+        "gpu-drivers",
+        "process-services"
+      ]
+    },
+    {
+      "id": "mora-desktop",
+      "name": "Mora Desktop",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "mora/native/main.cpp",
+        "mora/native/settings_center.cpp",
+        "ecosystem/mora/index.html"
+      ],
+      "verification_evidence": [
+        "tests/mora-core.test.mjs",
+        "tests/mora-2027-visual-system.test.mjs",
+        "tests/mora-ui-contract.test.mjs"
+      ],
+      "planning_evidence": [
+        "docs/MORA_INTEGRATION.md"
+      ],
+      "execution_boundary": "Host-native and browser Mora shell surfaces.",
+      "limitations": [
+        "Neither host surface is launched by the Duck kernel or proves a DABI64 desktop session."
+      ],
+      "next_gate": "Launch Mora inside a supervised native Duck session after process/display/input gates.",
+      "depends_on": [
+        "compositor-window-manager",
+        "process-services"
+      ]
+    },
+    {
+      "id": "system-utilities",
+      "name": "System utilities",
+      "primary_languages": [
+        "Pytyliki"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "tools/compat/duckos/hardware_inventory.py",
+        "tools/compat/duckos/manifest.py",
+        "python/dak/cli.py"
+      ],
+      "verification_evidence": [
+        "tests/test_manifest.py",
+        "tests/test_windows_compat.py"
+      ],
+      "planning_evidence": [
+        "docs/DAK_LANGUAGE_AND_EXECUTION_ARCHITECTURE_V1.md"
+      ],
+      "execution_boundary": "Host diagnostics, manifest and compatibility tooling integrated with Duck.",
+      "limitations": [
+        "Pytyliki owns native mechanisms in its repository; Duck owns OS integration. Host tools do not imply privileged kernel actions."
+      ],
+      "next_gate": "Expose bounded read-only results through versioned evidence envelopes and explicit capability-gated actions.",
+      "depends_on": [
+        "process-services"
+      ]
+    },
+    {
+      "id": "build-test",
+      "name": "Build and testing",
+      "primary_languages": [
+        "Pytyliki"
+      ],
+      "additional_languages": [
+        "Python"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "CMakeLists.txt",
+        "boot/build-iso.sh",
+        ".github/workflows/ci.yml",
+        ".github/workflows/native-contract-evidence.yml"
+      ],
+      "verification_evidence": [
+        "boot/test-qemu.sh",
+        "tests/test_boot_info.c"
+      ],
+      "planning_evidence": [
+        "docs/BUILD_CONTRACTS.md"
+      ],
+      "execution_boundary": "CMake/Ninja builds, native tests, ISO packaging and BIOS/UEFI QEMU workflows.",
+      "limitations": [
+        "CI proves only exact tested commit/profile/dependencies/emulator path, not universal hardware compatibility."
+      ],
+      "next_gate": "Record exact SHA, firmware, device profile and artifacts for every qualified capability.",
+      "depends_on": [
+        "bootloader"
+      ]
+    },
+    {
+      "id": "game-runtime",
+      "name": "Game runtime",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "src/game_engine.c",
+        "src/game_render.c",
+        "src/game_render_graph.c",
+        "include/dak/game/engine.h"
+      ],
+      "verification_evidence": [
+        "tests/test_game_engine.c",
+        "tests/test_game_render.c",
+        "tests/test_game_animation.c"
+      ],
+      "planning_evidence": [
+        "docs/DAK_GAME_ENGINE_CORE_V1.md"
+      ],
+      "execution_boundary": "Deterministic host/user-space game engine and render/animation slices.",
+      "limitations": [
+        "Not a kernel subsystem or vendor GPU driver; platform providers need their own evidence."
+      ],
+      "next_gate": "Keep runtime user-space and game-agnostic; qualify GPU/input providers through versioned APIs.",
+      "depends_on": [
+        "process-services",
+        "gpu-drivers"
+      ]
+    },
+    {
+      "id": "ai-infrastructure",
+      "name": "AI infrastructure",
+      "primary_languages": [
+        "C++",
+        "Rust"
+      ],
+      "additional_languages": [
+        "Python"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "native/compute-fabric/src/dak_compute_fabric.c",
+        "DAK/ai/neural_service.rpr"
+      ],
+      "verification_evidence": [
+        "native/compute-fabric/tests/test_compute_fabric.c"
+      ],
+      "planning_evidence": [
+        "docs/DAK_COMPUTE_FABRIC_V1.md"
+      ],
+      "execution_boundary": "Compute-fabric primitives and Reaper AI service policy.",
+      "limitations": [
+        "Not a complete model-serving, GPU inference or model-loading/sandbox stack."
+      ],
+      "next_gate": "Define a bounded user-space inference ABI, resource budgets and CPU fallback.",
+      "depends_on": [
+        "process-services",
+        "gpu-drivers"
+      ]
+    }
+  ],
+  "gui_stack": [
+    {
+      "id": "gpu-abstraction",
+      "name": "GPU abstraction layer",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "C++",
+        "Reaper"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "kernel/gpu/gpu_core.c",
+        "kernel/gpu/gpu_core.h",
+        "native/graphics/gpu_runtime.c"
+      ],
+      "verification_evidence": [
+        "native/graphics/tests/test_gpu_runtime.c",
+        "native/graphics/tests/test_gpu_fault_guard.c"
+      ],
+      "planning_evidence": [
+        "docs/DAK_GPU_RENDER_COMPUTE_V1.md"
+      ],
+      "execution_boundary": "GPU resource/command abstraction with host-testable backend contract.",
+      "limitations": [
+        "No vendor driver or physical acceleration is implied."
+      ],
+      "next_gate": "Add virtual GPU provider, fence/memory tests and capability matrix.",
+      "depends_on": [
+        "gpu-drivers"
+      ]
+    },
+    {
+      "id": "display-manager",
+      "name": "Display Manager",
+      "primary_languages": [
+        "Rust"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "native/desktop/compositor/main.c",
+        "kernel/graphics/framebuffer_compositor.c"
+      ],
+      "verification_evidence": [
+        "tests/test_framebuffer_compositor.c"
+      ],
+      "planning_evidence": [
+        "docs/FRAMEBUFFER_COMPOSITOR_V1.md"
+      ],
+      "execution_boundary": "Host Wayland output handling and framebuffer compositor primitives.",
+      "limitations": [
+        "No native Duck display service or complete hotplug/multi-monitor path is connected to Stage 1."
+      ],
+      "next_gate": "Add DABI64 display service and QEMU output/hotplug tests.",
+      "depends_on": [
+        "compositor-window-manager",
+        "gpu-abstraction"
+      ]
+    },
+    {
+      "id": "graphics-renderer",
+      "name": "Graphics Renderer",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Zig"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "src/game_render.c",
+        "src/game_render_graph.c",
+        "native/graphics/gpu_runtime.c"
+      ],
+      "verification_evidence": [
+        "tests/test_game_render.c",
+        "native/graphics/tests/test_gpu_runtime.c"
+      ],
+      "planning_evidence": [
+        "docs/UI_FOUNDRY_RENDERER_V1.md"
+      ],
+      "execution_boundary": "Host/user-space render graph and GPU resource abstractions.",
+      "limitations": [
+        "Not a complete Mora desktop renderer or hardware-qualified graphics stack."
+      ],
+      "next_gate": "Unify renderer semantics and test CPU fallback, backend parity and lifetime.",
+      "depends_on": [
+        "gpu-abstraction"
+      ]
+    },
+    {
+      "id": "2d-rendering",
+      "name": "2D Rendering Engine",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "src/game_render.c",
+        "src/game_render_graph.c"
+      ],
+      "verification_evidence": [
+        "tests/test_game_render.c",
+        "tests/test_game_visual_contract.c"
+      ],
+      "planning_evidence": [
+        "docs/UI_FOUNDRY_RENDERER_V1.md"
+      ],
+      "execution_boundary": "2D-oriented render primitives in the user-space renderer.",
+      "limitations": [
+        "No general desktop compositor, shader backend or full font shaping is claimed."
+      ],
+      "next_gate": "Add deterministic software raster backend and image-diff tests.",
+      "depends_on": [
+        "graphics-renderer"
+      ]
+    },
+    {
+      "id": "3d-rendering",
+      "name": "3D Rendering Engine",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "maturity": "planned",
+      "source_evidence": [],
+      "verification_evidence": [],
+      "planning_evidence": [
+        "docs/DAK_GPU_RENDER_COMPUTE_V1.md",
+        "docs/UI_FOUNDRY_RENDERER_V1.md"
+      ],
+      "execution_boundary": "Future 3D renderer target; no complete 3D engine evidenced.",
+      "limitations": [
+        "No full 3D scene graph, raster backend, shader compiler or hardware driver is verified."
+      ],
+      "next_gate": "Freeze scene/resource ABI and create deterministic software reference renderer.",
+      "depends_on": [
+        "graphics-renderer",
+        "gpu-abstraction"
+      ]
+    },
+    {
+      "id": "compositor",
+      "name": "Compositor",
+      "primary_languages": [
+        "Rust"
+      ],
+      "additional_languages": [
+        "C++",
+        "C11"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "native/desktop/compositor/main.c",
+        "kernel/graphics/framebuffer_compositor.c"
+      ],
+      "verification_evidence": [
+        "tests/test_framebuffer_compositor.c"
+      ],
+      "planning_evidence": [
+        "docs/FRAMEBUFFER_COMPOSITOR_V1.md"
+      ],
+      "execution_boundary": "Host Wayland compositor plus tested framebuffer primitives.",
+      "limitations": [
+        "Runs under host OS; it is not a verified Duck user-space compositor."
+      ],
+      "next_gate": "Port through display/input DABI64 services and test session crash recovery.",
+      "depends_on": [
+        "display-manager",
+        "process-services"
+      ]
+    },
+    {
+      "id": "window-manager",
+      "name": "Window Manager",
+      "primary_languages": [
+        "Rust"
+      ],
+      "additional_languages": [
+        "Reaper",
+        "C++"
+      ],
+      "maturity": "contract_only",
+      "source_evidence": [
+        "DAK/ui/window_manager.rpr",
+        "policy/specs/ui/window_manager.rpr"
+      ],
+      "verification_evidence": [
+        "policy/tests/contract_tests.rpr"
+      ],
+      "planning_evidence": [
+        "docs/DAK_MORA_SHELL_CONSOLIDATED_V1.md"
+      ],
+      "execution_boundary": "Reaper window-management policy contract.",
+      "limitations": [
+        "No native Rust window manager executable or Duck session focus/input protocol is evidenced."
+      ],
+      "next_gate": "Define protocol and implement a supervised service after process/session support.",
+      "depends_on": [
+        "compositor",
+        "process-services"
+      ]
+    },
+    {
+      "id": "mora-shell",
+      "name": "Desktop Shell Mora",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C++",
+        "TypeScript"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "mora/experience_shell.rpr",
+        "mora/native/main.cpp",
+        "ecosystem/mora/index.html",
+        "desktop/mora-2027.js"
+      ],
+      "verification_evidence": [
+        "tests/mora-core.test.mjs",
+        "tests/mora-ui-contract.test.mjs",
+        "tests/mora-2027-visual-system.test.mjs"
+      ],
+      "planning_evidence": [
+        "docs/MORA_LIVE_SHELL.md"
+      ],
+      "execution_boundary": "Reaper shell contract plus C++ and browser/TypeScript host surfaces.",
+      "limitations": [
+        "Not yet a native DABI64 process inside Duck."
+      ],
+      "next_gate": "Attach one canonical Mora contract to a supervised Duck session.",
+      "depends_on": [
+        "window-manager",
+        "process-services"
+      ]
+    },
+    {
+      "id": "desktop-widgets",
+      "name": "Desktop Widgets",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Reaper",
+        "QML"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "desktop/mora-2027.js",
+        "desktop/mora-2027.css",
+        "ecosystem/mora/settings-center.js"
+      ],
+      "verification_evidence": [
+        "tests/mora-2027-visual-system.test.mjs",
+        "tests/settings_center.test.mjs"
+      ],
+      "planning_evidence": [
+        "MORA_DESIGN_SYSTEM.md"
+      ],
+      "execution_boundary": "Browser/host widgets and shared visual behavior.",
+      "limitations": [
+        "No native QML host or DABI64 widget ABI is qualified."
+      ],
+      "next_gate": "Specify widget lifecycle, accessibility and bounded IPC contracts.",
+      "depends_on": [
+        "mora-shell"
+      ]
+    },
+    {
+      "id": "animation-engine",
+      "name": "Animation Engine",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Dart"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "src/game_animation.c",
+        "src/game_render_graph.c"
+      ],
+      "verification_evidence": [
+        "tests/test_game_animation.c",
+        "tests/test_game_render.c"
+      ],
+      "planning_evidence": [
+        "docs/DAK_GAME_ANIMATION_RUNTIME_V1.md"
+      ],
+      "execution_boundary": "Host/user-space animation timing and game-render integration.",
+      "limitations": [
+        "Not a full desktop compositor animation service or the proposed Rust/Dart engine."
+      ],
+      "next_gate": "Add deterministic clock, reduced-motion and frame-budget tests.",
+      "depends_on": [
+        "graphics-renderer"
+      ]
+    },
+    {
+      "id": "theme-engine",
+      "name": "Theme Engine",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "TypeScript"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "foundation/mora_theme_contract.c",
+        "foundation/mora_theme_contract.h",
+        "desktop/mora-2027.css"
+      ],
+      "verification_evidence": [
+        "tests/test_mora_theme_contract.c",
+        "tests/mora-theme-contract.test.mjs"
+      ],
+      "planning_evidence": [
+        "MORA_DESIGN_SYSTEM.md"
+      ],
+      "execution_boundary": "C theme contract and CSS tokens for Mora host surfaces.",
+      "limitations": [
+        "Reaper theme runtime is not established by C/CSS evidence."
+      ],
+      "next_gate": "Version semantic tokens and parity fixtures for C, Reaper and web consumers.",
+      "depends_on": [
+        "mora-shell"
+      ]
+    },
+    {
+      "id": "font-engine",
+      "name": "Font Engine",
+      "primary_languages": [
+        "C"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "maturity": "planned",
+      "source_evidence": [],
+      "verification_evidence": [],
+      "planning_evidence": [
+        "design-system/type-foundry/font-catalog.json",
+        "design-system/type-foundry/FONT_INDEX.md"
+      ],
+      "execution_boundary": "Future shaping, rasterization, fallback and glyph-cache engine.",
+      "limitations": [
+        "Font catalogues/assets are not a native font engine."
+      ],
+      "next_gate": "Select licensed shaping/raster backend and define glyph layout/cache tests.",
+      "depends_on": [
+        "graphics-renderer"
+      ]
+    },
+    {
+      "id": "input-manager",
+      "name": "Input Manager",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "native_host_partial",
+      "source_evidence": [
+        "foundation/desktop_input.c",
+        "foundation/desktop_input.h",
+        "src/input/hid.c",
+        "src/input/bluetooth.c"
+      ],
+      "verification_evidence": [
+        "tests/test_desktop_input.c",
+        "tests/test_hid_input.c",
+        "tests/test_bluetooth_input.c"
+      ],
+      "planning_evidence": [
+        "docs/INPUT_STACK_V1.md"
+      ],
+      "execution_boundary": "Host/native HID, Bluetooth and desktop input routing primitives.",
+      "limitations": [
+        "Does not prove kernel IRQ routing, all device drivers or native Duck input service."
+      ],
+      "next_gate": "Add virtio-input/HID lifecycle and authenticated session routing.",
+      "depends_on": [
+        "hal",
+        "process-services"
+      ]
+    },
+    {
+      "id": "touchscreen-manager",
+      "name": "Touchscreen Manager",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "planned",
+      "source_evidence": [],
+      "verification_evidence": [],
+      "planning_evidence": [
+        "docs/INPUT_STACK_V1.md"
+      ],
+      "execution_boundary": "Future touch-controller and gesture service.",
+      "limitations": [
+        "No qualified touchscreen driver or multitouch service is evidenced."
+      ],
+      "next_gate": "Define pointer/touch event ABI and qualify a virtual input provider.",
+      "depends_on": [
+        "input-manager",
+        "display-manager"
+      ]
+    },
+    {
+      "id": "accessibility-engine",
+      "name": "Accessibility Engine",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "DAK/ui/accessibility.rpr",
+        "policy/specs/ui/accessibility.rpr",
+        "desktop/mora-2027.js"
+      ],
+      "verification_evidence": [
+        "tests/desktop-shell-ux-a11y.test.mjs",
+        "tests/mora-ui-contract.test.mjs"
+      ],
+      "planning_evidence": [
+        "docs/MORA_LIVE_SHELL.md"
+      ],
+      "execution_boundary": "Accessibility policy and browser/host UI checks.",
+      "limitations": [
+        "No native accessibility tree/service or cross-process AT protocol is proven."
+      ],
+      "next_gate": "Expose accessible roles/actions in native window protocol and test assistive flows.",
+      "depends_on": [
+        "mora-shell",
+        "window-manager"
+      ]
+    },
+    {
+      "id": "notification-center",
+      "name": "Notification Center",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "maturity": "contract_only",
+      "source_evidence": [
+        "DAK/ui/notifications.rpr",
+        "policy/specs/ui/notifications.rpr"
+      ],
+      "verification_evidence": [
+        "policy/tests/contract_tests.rpr"
+      ],
+      "planning_evidence": [
+        "docs/CORE_SERVICES.md"
+      ],
+      "execution_boundary": "Reaper notification policy contracts.",
+      "limitations": [
+        "No native notification daemon, durable queue or desktop IPC endpoint is established."
+      ],
+      "next_gate": "Implement bounded user-space notification service with per-app capabilities.",
+      "depends_on": [
+        "process-services",
+        "mora-shell"
+      ]
+    },
+    {
+      "id": "settings-center",
+      "name": "Settings Center",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C#",
+        "C++"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "mora/native/settings_center.cpp",
+        "foundation/settings_contract.c",
+        "foundation/settings_contract.h"
+      ],
+      "verification_evidence": [
+        "tests/test_settings_contract.c",
+        "tests/settings_center.test.mjs"
+      ],
+      "planning_evidence": [
+        "docs/DAK_SETTINGS_CENTER.md"
+      ],
+      "execution_boundary": "Host Settings Center and C settings validation contract.",
+      "limitations": [
+        "Not a fully integrated native settings service or universal durable profile store."
+      ],
+      "next_gate": "Bind API to profile service with atomic writes, migration and capability tests.",
+      "depends_on": [
+        "mora-shell",
+        "filesystem"
+      ]
+    },
+    {
+      "id": "file-manager",
+      "name": "File Manager",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "desktop-native/src/file_workbench.cpp",
+        "desktop-native/src/file_workbench.hpp"
+      ],
+      "verification_evidence": [
+        "desktop-native/tests/test_file_workbench.cpp"
+      ],
+      "planning_evidence": [
+        "docs/SYSTEM_SERVICES_AND_APPLICATIONS_STANDARD.md"
+      ],
+      "execution_boundary": "Host-native file workbench and file-operation UI.",
+      "limitations": [
+        "Not a kernel VFS or a DABI64 Duck-native app."
+      ],
+      "next_gate": "Connect via capability-gated filesystem service; test path confinement and recovery.",
+      "depends_on": [
+        "filesystem",
+        "mora-shell"
+      ]
+    },
+    {
+      "id": "system-monitor",
+      "name": "System Monitor",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "maturity": "contract_only",
+      "source_evidence": [
+        "kernel/monitor.rpr"
+      ],
+      "verification_evidence": [
+        "policy/tests/contract_tests.rpr"
+      ],
+      "planning_evidence": [
+        "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+      ],
+      "execution_boundary": "Reaper monitoring policy declaration.",
+      "limitations": [
+        "No integrated native collector, procfs, accounting service or monitor UI is established."
+      ],
+      "next_gate": "Implement read-only kernel counters and capability-limited user metrics service.",
+      "depends_on": [
+        "monolithic-kernel",
+        "process-services"
+      ]
+    },
+    {
+      "id": "application-launcher",
+      "name": "Application Launcher",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "maturity": "host_surface",
+      "source_evidence": [
+        "desktop-native/src/application_launcher.hpp",
+        "desktop-native/src/application_catalog.hpp",
+        "desktop-native/src/application_services.cpp"
+      ],
+      "verification_evidence": [
+        "desktop-native/tests/test_application_catalog.cpp"
+      ],
+      "planning_evidence": [
+        "docs/DAK_REAPER_APPLICATION_RUNTIME_V1.md"
+      ],
+      "execution_boundary": "Host-native application catalogue/launcher adapters.",
+      "limitations": [
+        "Catalogue metadata is not a verified native Duck process launch path."
+      ],
+      "next_gate": "Resolve signed manifests to DABI64 artifacts and least-privilege processes.",
+      "depends_on": [
+        "mora-shell",
+        "process-services"
+      ]
+    },
+    {
+      "id": "app-sdk",
+      "name": "App SDK",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C",
+        "C++"
+      ],
+      "maturity": "contract_only",
+      "source_evidence": [
+        "schemas/mora-application-manifest.v1.schema.json",
+        "include/dak/abi/dabi64.h"
+      ],
+      "verification_evidence": [
+        "tests/test_manifest.py",
+        "tests/abi_dabi64.c"
+      ],
+      "planning_evidence": [
+        "docs/DABI64_V1.md",
+        "docs/DAK_REAPER_APPLICATION_RUNTIME_V1.md"
+      ],
+      "execution_boundary": "Application manifest and DABI64 contract surfaces.",
+      "limitations": [
+        "Schema and headers do not establish a complete native SDK, linker/runtime or app-store qualification."
+      ],
+      "next_gate": "Publish SDK headers, linker/runtime support, sample apps and conformance tests.",
+      "depends_on": [
+        "syscalls",
+        "filesystem",
+        "process-services"
+      ]
+    },
+    {
+      "id": "gui-scripting",
+      "name": "GUI scripting",
+      "primary_languages": [
+        "Lua"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "planned",
+      "source_evidence": [],
+      "verification_evidence": [],
+      "planning_evidence": [
+        "docs/DAK_LANGUAGE_AND_EXECUTION_ARCHITECTURE_V1.md"
+      ],
+      "execution_boundary": "Future sandboxed GUI scripting host and Reaper bridge.",
+      "limitations": [
+        "No Lua runtime, GUI binding sandbox or script permission model is evidenced."
+      ],
+      "next_gate": "Define capability-scoped extension API, resource limits and reproducible sandbox.",
+      "depends_on": [
+        "mora-shell",
+        "app-sdk"
+      ]
+    },
+    {
+      "id": "ui-automation",
+      "name": "UI automation",
+      "primary_languages": [
+        "Python"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "maturity": "planned",
+      "source_evidence": [],
+      "verification_evidence": [],
+      "planning_evidence": [
+        "docs/DAK_LANGUAGE_AND_EXECUTION_ARCHITECTURE_V1.md"
+      ],
+      "execution_boundary": "Future product-level UI automation runner.",
+      "limitations": [
+        "Host/browser test scripts are not a product UI automation service."
+      ],
+      "next_gate": "Define trusted test identity, accessible selectors and opt-in IPC contract.",
+      "depends_on": [
+        "accessibility-engine",
+        "mora-shell"
+      ]
+    },
+    {
+      "id": "visual-effects",
+      "name": "Visual Effects",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "GLSL",
+        "Odin"
+      ],
+      "maturity": "planned",
+      "source_evidence": [],
+      "verification_evidence": [],
+      "planning_evidence": [
+        "docs/DAK_GPU_RENDER_COMPUTE_V1.md",
+        "docs/UI_FOUNDRY_RENDERER_V1.md"
+      ],
+      "execution_boundary": "Future desktop effects and shader pipeline.",
+      "limitations": [
+        "No shader compiler pipeline or tested native desktop effects engine is evidenced."
+      ],
+      "next_gate": "Add shader validation, CPU fallback and GPU fault/frame-budget tests.",
+      "depends_on": [
+        "graphics-renderer",
+        "gpu-abstraction",
+        "compositor"
+      ]
+    },
+    {
+      "id": "3d-desktop",
+      "name": "3D Desktop",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "maturity": "planned",
+      "source_evidence": [],
+      "verification_evidence": [],
+      "planning_evidence": [
+        "docs/MORA_LIVE_SHELL.md",
+        "docs/UI_FOUNDRY_RENDERER_V1.md"
+      ],
+      "execution_boundary": "Future spatial/3D desktop composition target.",
+      "limitations": [
+        "A spatial browser experiment is not a native 3D desktop engine."
+      ],
+      "next_gate": "Gate on verified renderer, compositor, input and accessibility services.",
+      "depends_on": [
+        "3d-rendering",
+        "compositor",
+        "input-manager"
+      ]
+    }
+  ],
+  "completion_gate": "No global support claim until each component has qualified implementation, build integration, positive/negative tests, same-target integration evidence and documented limits. Kernel and user-space boundaries remain separate."
+}
