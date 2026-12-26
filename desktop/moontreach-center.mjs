@@ -175,9 +175,10 @@ export function mount(target,options={}) {
     const spec=routes[action];
     if(!spec||!has(snapshot,spec.cap)){options.notify?.("Действие недоступно: Host не выдал нужную capability.");return;}
     if(!window.confirm(spec.prompt))return;
+    const requestBody=spec.body();
     state.runningAction=true;render();
     try{
-      const response=await fetch(apiUrl(spec.path),{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json","Content-Type":"application/json","X-DAK-User-Action":"confirmed"},body:JSON.stringify(spec.body())});
+      const response=await fetch(apiUrl(spec.path),{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json","Content-Type":"application/json","X-DAK-User-Action":"confirmed"},body:JSON.stringify(requestBody)});
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.message||"DAK Host отклонил операцию (HTTP "+response.status+").");
       if(action==="activate"&&result.automatic_reboot===true)throw new Error("Автоматический reboot запрещён; Host нарушил контракт.");
