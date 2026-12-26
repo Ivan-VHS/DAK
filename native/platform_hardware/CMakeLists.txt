@@ -13,7 +13,7 @@ add_library(dak_platform_hardware STATIC
     ../kernel/include/duck_dma.h
 )
 target_include_directories(dak_platform_hardware PUBLIC
-    \${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../kernel/include
 )
 set_target_properties(dak_platform_hardware PROPERTIES
     C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
@@ -28,19 +28,24 @@ endif()
 
 if(BUILD_TESTING)
     add_executable(dak_platform_hardware_tests
-        \${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_platform_hardware.c
-        \${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_platform_services.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_platform_hardware.c
     )
-    target_link_libraries(dak_platform_hardware_tests PRIVATE dak_platform_hardware)
-    set_target_properties(dak_platform_hardware_tests PROPERTIES
-        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    add_executable(dak_platform_services_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_duck_platform_services.c
     )
-    if(MSVC)
-        target_compile_options(dak_platform_hardware_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_platform_hardware_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    foreach(test_target dak_platform_hardware_tests dak_platform_services_tests)
+        target_link_libraries(${test_target} PRIVATE dak_platform_hardware)
+        set_target_properties(${test_target} PROPERTIES
+            C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
         )
-    endif()
+        if(MSVC)
+            target_compile_options(${test_target} PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(${test_target} PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+            )
+        endif()
+    endforeach()
     add_test(NAME dak-platform-hardware COMMAND dak_platform_hardware_tests)
+    add_test(NAME dak-platform-services COMMAND dak_platform_services_tests)
 endif()
