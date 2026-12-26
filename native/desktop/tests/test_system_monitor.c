@@ -111,7 +111,7 @@ static int test_invalid_samples_time_and_counter_resets(void)
     metrics.network_tx_bytes = 220u;
     metrics.storage_read_bytes = 310u;
     metrics.storage_write_bytes = 10u; /* simulated device counter reset */
-    CHECK(dak_system_monitor_publish(&monitor, &metrics) == DAK_MONITOR_OK);
+    CHECK(dak_system_monitor_publish(&monitor, &metrics) == DAK_MONITOR_COUNTER_RESET);
     CHECK(dak_system_monitor_latest(&monitor, &sample) == DAK_MONITOR_OK);
     CHECK((sample.counter_reset_mask & DAK_METRIC_NETWORK) != 0u);
     CHECK((sample.valid_derived_mask & DAK_METRIC_NETWORK) == 0u);
