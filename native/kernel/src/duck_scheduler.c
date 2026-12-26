@@ -9,7 +9,11 @@
 
 static void lock_scheduler(duck_scheduler *scheduler)
 {
+#if defined(_MSC_VER)
+    while (_InterlockedExchange((volatile long *)&scheduler->lock_word, 1L) != 0L) {
+#else
     while (__atomic_exchange_n(&scheduler->lock_word, 1u, __ATOMIC_ACQUIRE) != 0u) {
+#endif
 #if defined(_MSC_VER)
         _mm_pause();
 #else
@@ -20,7 +24,11 @@ static void lock_scheduler(duck_scheduler *scheduler)
 
 static void unlock_scheduler(duck_scheduler *scheduler)
 {
+#if defined(_MSC_VER)
+    (void)_InterlockedExchange((volatile long *)&scheduler->lock_word, 0L);
+#else
     __atomic_store_n(&scheduler->lock_word, 0u, __ATOMIC_RELEASE);
+#endif
 }
 
 static duck_sched_task *find_task(duck_scheduler *scheduler, uint64_t id)
