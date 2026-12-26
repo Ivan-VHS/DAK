@@ -551,13 +551,14 @@ protected:
 
 class AppWindow final : public QMainWindow {
 public:
-    explicit AppWindow(const AppInfo& app, QWidget* owner = nullptr)
-        : QMainWindow(owner), app_(app)
+    explicit AppWindow(const AppInfo& app, const QJsonObject& localeCatalogs,
+                       const QString& localeTag, QWidget* owner = nullptr)
+        : QMainWindow(owner), app_(app), localeCatalogs_(localeCatalogs), localeTag_(localeTag)
     {
         setWindowFlag(Qt::Window, true);
         setAttribute(Qt::WA_DeleteOnClose, true);
         setProperty("dakAppId", app_.id);
-        setWindowTitle(app_.name + " — DAK Desktop");
+        setWindowTitle(app_.name + " — Duck Desktop");
         setMinimumSize(480, 340);
         resize(720, 470);
         setStyleSheet(applyThemeTokens(QString::fromUtf8(R"(
@@ -573,10 +574,89 @@ public:
             QHeaderView::section { background: #171717; color: #FFD700; border: 0; padding: 7px; }
         )")));
         buildContent();
+        applyLocale();
+    }
+
+    void setLocale(const QJsonObject& localeCatalogs, const QString& localeTag)
+    {
+        localeCatalogs_ = localeCatalogs;
+        localeTag_ = localeTag;
+        applyLocale();
     }
 
 private:
     AppInfo app_;
+    QJsonObject localeCatalogs_;
+    QString localeTag_ = "ru";
+    QHash<QString, QPointer<QLabel>> localizedLabels_;
+    QHash<QString, QString> labelFallbacks_;
+    QHash<QString, QPointer<QPushButton>> localizedButtons_;
+    QHash<QString, QString> buttonFallbacks_;
+    QPointer<QPlainTextEdit> notesEditor_;
+    QPointer<QTreeWidget> filesTree_;
+    QPointer<QLabel> filePathLabel_;
+
+    QString nativeText(const char* messageId, const QString& fallback) const
+    {
+        const QByteArray requested = localeTag_.toUtf8();
+        char translated[2048] = {};
+        char resolved[DAK_I18N_LOCALE_TAG_MAX] = {};
+        NativeLocaleLookupContext context{localeCatalogs_, {}};
+        const dak_i18n_status status = dak_i18n_translate(
+            requested.constData(), "en", messageId,
+            nativeLocaleLookup, &context, translated, sizeof(translated),
+            resolved, sizeof(resolved));
+        return status == DAK_I18N_OK ? QString::fromUtf8(translated) : fallback;
+    }
+
+    QLabel* localizedLabel(const QString& messageId, const QString& fallback,
+                           const QString& role = "body")
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = label(nativeText(id.constData(), fallback), role);
+        localizedLabels_.insert(messageId, widget);
+        labelFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    QPushButton* localizedButton(const QString& messageId, const QString& fallback,
+                                 const QString& objectName = {})
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = actionButton(nativeText(id.constData(), fallback), objectName);
+        localizedButtons_.insert(messageId, widget);
+        buttonFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    void applyLocale()
+    {
+        setWindowTitle(app_.name + " — " + nativeText("app.windowSuffix", "Duck Desktop"));
+        for (auto it = localizedLabels_.begin(); it != localizedLabels_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), labelFallbacks_.value(it.key())));
+            }
+        }
+        for (auto it = localizedButtons_.begin(); it != localizedButtons_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), buttonFallbacks_.value(it.key())));
+            }
+        }
+        if (notesEditor_) {
+            notesEditor_->setPlaceholderText(nativeText(
+                "app.poi.placeholder", "Write a thought, idea or short note…"));
+        }
+        if (filesTree_) {
+            filesTree_->setHeaderLabels({
+                nativeText("app.files.name", "Name"),
+                nativeText("app.files.type", "Type"),
+                nativeText("app.files.size", "Size"),
+                nativeText("app.files.modified", "Modified")
+            });
+        }
+    }
 
     void buildContent()
     {
@@ -585,14 +665,18 @@ private:
         layout->setContentsMargins(22, 20, 22, 18);
         layout->setSpacing(14);
 
-        layout->addWidget(label(categoryName(app_.category).toUpper(), "eyebrow"));
+        layout->addWidget(localizedLabel("category." + app_.category, categoryName(app_.category).toUpper(), "eyebrow"));
         auto* heading = label(app_.name, "heading");
         QFont headingFont = heading->font();
         headingFont.setPointSize(22);
         headingFont.setWeight(QFont::DemiBold);
         heading->setFont(headingFont);
         layout->addWidget(heading);
-        layout->addWidget(label(maturityText(app_.maturity), "muted"));
+        const QString maturityKey = app_.maturity.isEmpty() || app_.maturity == "implemented_local_catalog"
+            ? "app.maturity.catalog" : app_.maturity.contains("partial") ? "app.maturity.partial"
+            : app_.maturity.contains("planned") ? "app.maturity.planned"
+            : app_.maturity.contains("specified") ? "app.maturity.specified" : "app.maturity.local";
+        layout->addWidget(localizedLabel(maturityKey, maturityText(app_.maturity), "muted"));
 
         if (app_.id == "poi") {
             buildNotes(layout);
@@ -611,14 +695,15 @@ private:
     {
         auto* editor = new QPlainTextEdit;
         editor->setObjectName("poi-note-editor");
-        editor->setPlaceholderText("Запишите мысль, идею или короткую заметку…");
+        notesEditor_ = editor;
+        editor->setPlaceholderText(nativeText("app.poi.placeholder", "Write a thought, idea or short note…"));
         QSettings settings("Ivan-VHS", "DAK Desktop");
         editor->setPlainText(settings.value("notes/poi").toString());
         layout->addWidget(editor, 1);
 
         auto* footer = new QHBoxLayout;
-        auto* state = label("Хранится локально в настройках DAK", "muted");
-        auto* save = actionButton("Сохранить заметку");
+        auto* state = localizedLabel("app.poi.savedSettings", "Stored locally in Duck settings", "muted");
+        auto* save = localizedButton("app.poi.save", "Save note");
         footer->addWidget(state, 1);
         footer->addWidget(save);
         layout->addLayout(footer);
@@ -646,30 +731,32 @@ private:
 
     void buildFiles(QVBoxLayout* layout)
     {
-        auto* description = label(
-            "Выберите папку, чтобы просмотреть имена и метаданные файлов. "
-            "DAK не открывает и не запускает выбранные элементы.", "muted");
+        auto* description = localizedLabel("app.files.description",
+            "Choose a folder to inspect file names and metadata. Duck does not open or run selected items.", "muted");
         layout->addWidget(description);
 
         auto* tree = new QTreeWidget;
+        filesTree_ = tree;
         tree->setObjectName("abriganza-file-list");
         tree->setColumnCount(4);
-        tree->setHeaderLabels({"Имя", "Тип", "Размер", "Изменено"});
+        tree->setHeaderLabels({nativeText("app.files.name", "Name"), nativeText("app.files.type", "Type"),
+                               nativeText("app.files.size", "Size"), nativeText("app.files.modified", "Modified")});
         tree->setRootIsDecorated(false);
         tree->setAlternatingRowColors(false);
         layout->addWidget(tree, 1);
 
         auto* footer = new QHBoxLayout;
-        auto* pathLabel = label("Папка не выбрана", "muted");
+        auto* pathLabel = label(nativeText("app.files.noFolder", "No folder selected"), "muted");
+        filePathLabel_ = pathLabel;
         pathLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        auto* choose = actionButton("Выбрать папку");
+        auto* choose = localizedButton("app.files.chooseFolder", "Choose folder");
         footer->addWidget(pathLabel, 1);
         footer->addWidget(choose);
         layout->addLayout(footer);
 
         QObject::connect(choose, &QPushButton::clicked, this, [this, tree, pathLabel]() {
             const QString path = QFileDialog::getExistingDirectory(
-                this, "Выберите папку для просмотра", QDir::homePath());
+                this, nativeText("app.files.chooseDialog", "Choose a folder to inspect"), QDir::homePath());
             if (path.isEmpty()) return;
 
             QDir directory(path);
@@ -682,18 +769,18 @@ private:
                 if (shown++ >= 100) break;
                 auto* item = new QTreeWidgetItem(tree);
                 item->setText(0, info.fileName());
-                item->setText(1, info.suffix().isEmpty() ? "Файл" : info.suffix().toUpper());
-                item->setText(2, info.isFile() ? QString::number(info.size() / 1024.0, 'f', 1) + " КБ" : "—");
+                item->setText(1, info.suffix().isEmpty() ? nativeText("app.files.file", "File") : info.suffix().toUpper());
+                item->setText(2, info.isFile() ? QLocale().toString(info.size() / 1024.0, 'f', 1) + " " + nativeText("app.files.kib", "KiB") : "—");
                 item->setText(3, info.lastModified().toString("dd.MM.yyyy HH:mm"));
             }
             pathLabel->setText(path);
-            if (entries.isEmpty()) pathLabel->setText(path + " · пусто");
+            if (entries.isEmpty()) pathLabel->setText(path + " · " + nativeText("app.files.empty", "empty"));
         });
     }
 
     void buildAudio(QVBoxLayout* layout)
     {
-        layout->addWidget(label("Soft arrival · пример рабочей сессии", "body"));
+        layout->addWidget(localizedLabel("app.audio.sessionTitle", "Soft arrival · sample session"));
         auto* waveform = new WaveformView;
         auto* waveformPanel = panel();
         auto* panelLayout = new QVBoxLayout(waveformPanel);
@@ -701,13 +788,12 @@ private:
         panelLayout->addWidget(waveform);
         layout->addWidget(waveformPanel);
 
-        layout->addWidget(label(
-            "Визуализация демонстрационная. Аудиодвижок, устройства и "
-            "воспроизведение в этой сборке не подключены.", "muted"));
+        layout->addWidget(localizedLabel("app.audio.unavailable",
+            "This is a visual demo. The audio engine, devices and playback are not connected in this build.", "muted"));
 
         auto* controls = new QHBoxLayout;
-        controls->addWidget(label("48 kHz · локальная сессия", "muted"), 1);
-        auto* unavailable = actionButton("Аудиодвижок не подключён");
+        controls->addWidget(localizedLabel("app.audio.rate", "48 kHz · local session", "muted"), 1);
+        auto* unavailable = localizedButton("app.audio.engineUnavailable", "Audio engine not connected");
         unavailable->setEnabled(false);
         controls->addWidget(unavailable);
         layout->addLayout(controls);
@@ -801,13 +887,11 @@ private:
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
         infoLayout->setSpacing(8);
-        infoLayout->addWidget(label("Нативное окно DAK", "eyebrow"));
-        infoLayout->addWidget(label(
-            "Это отдельное окно приложения хостовой ОС. Оно не встроено "
-            "в HTML, WebView или браузерный контейнер."));
-        infoLayout->addWidget(label(
-            "Специализированный исполняемый модуль этой карточки пока не подключён. "
-            "Окно не запускает команды из каталога и не запрашивает привилегии.",
+        infoLayout->addWidget(localizedLabel("app.catalog.nativeWindow", "Native Duck window", "eyebrow"));
+        infoLayout->addWidget(localizedLabel("app.catalog.hostWindow",
+            "This is a separate host operating system application window, not embedded in HTML, WebView or a browser container."));
+        infoLayout->addWidget(localizedLabel("app.catalog.notConnected",
+            "A specialized executable module is not connected yet. This window does not run catalog commands or request privileges.",
             "muted"));
         layout->addWidget(info);
         layout->addStretch(1);
