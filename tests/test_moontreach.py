@@ -40,7 +40,7 @@ def policy() -> dict:
              "criticality": 5, "priority": 9, "depends_on": ["boot"],
              "tests": ["tests/test_kernel_invariants.c"], "full_suite": True},
             {"id": "desktop", "paths": ["desktop/**", "mora/**"], "criticality": 2, "priority": 3,
-             "depends_on": ["runtime"], "tests": ["tests/test_mora.py"], "full_suite": False},
+             "depends_on": ["runtime", "kernel"], "tests": ["tests/test_mora.py"], "full_suite": False},
             {"id": "runtime", "paths": ["python/dak/**", "runtime/**"], "criticality": 3, "priority": 5,
              "depends_on": [], "tests": ["tests/test_runtime.py"], "full_suite": False},
         ],
