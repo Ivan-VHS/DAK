@@ -102,11 +102,33 @@ int duck_layer_matrix_release_ready(const duck_layer_assessment *assessments,
                                     size_t assessment_count) {
     if (assessments == NULL || assessment_count != (size_t)DUCK_LAYER_COUNT)
         return 0;
+
     for (size_t index = 0U; index < assessment_count; ++index) {
-        if (assessments[index].id != (duck_layer_id)index ||
-            assessments[index].maturity != DUCK_LAYER_RELEASE_VERIFIED ||
-            assessments[index].evidence_order_valid == 0U ||
-            assessments[index].missing_for_release != 0U) return 0;
+        duck_layer_assessment expected;
+        const duck_layer_assessment *provided = &assessments[index];
+
+        if (provided->id != (duck_layer_id)index ||
+            !duck_layer_assess((duck_layer_id)index, provided->evidence, &expected)) {
+            return 0;
+        }
+
+        /*
+         * Recompute the record from its evidence instead of trusting caller-
+         * supplied maturity fields. A caller cannot forge release readiness
+         * by setting maturity=RELEASE_VERIFIED or clearing missing flags.
+         */
+        if (expected.maturity != DUCK_LAYER_RELEASE_VERIFIED ||
+            expected.evidence_order_valid == 0U ||
+            expected.missing_for_next != 0U ||
+            expected.missing_for_release != 0U ||
+            provided->maturity != expected.maturity ||
+            provided->evidence != expected.evidence ||
+            provided->missing_for_next != expected.missing_for_next ||
+            provided->missing_for_release != expected.missing_for_release ||
+            provided->evidence_order_valid != expected.evidence_order_valid) {
+            return 0;
+        }
     }
+
     return 1;
 }
