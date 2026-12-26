@@ -29,6 +29,8 @@ on:
       - "src/i18n_locale.c"
       - "mora/app.js"
       - "mora/service-worker.js"
+      - "tools/sync_mora_i18n.mjs"
+      - "mora/i18n/**"
       - "tests/i18n-350.test.mjs"
       - "tests/language-pack-runtime.test.mjs"
       - ".github/workflows/i18n-contract.yml"
