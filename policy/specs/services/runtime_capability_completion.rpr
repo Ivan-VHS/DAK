@@ -2,9 +2,31 @@
 # This is a Reaper decision contract, not a code generator or module loader.
 # Runtime activation is restricted to verified, user-approved user-space modules.
 
-export craft gap_decision(feature_state, contract_complete, dependencies_ready, hardware_supported) {
+export craft contract_synthesis_decision(required_evidence, observed_evidence) {
+    when kind(required_evidence) != "list" or kind(observed_evidence) != "list" {
+        yield "invalid"
+    }
+    each required in required_evidence {
+        when kind(required) != "text" or required == "" {
+            yield "invalid"
+        }
+        vary found := false
+        each observed in observed_evidence {
+            when observed == required {
+                change found := true
+            }
+        }
+        when not found {
+            yield "clarification-required"
+        }
+    }
+    yield "synthesize-contract"
+}
+
+export craft gap_decision(feature_state, contract_complete, synthesis_inputs_complete, dependencies_ready, hardware_supported) {
     when kind(feature_state) != "text" or
          kind(contract_complete) != "boolean" or
+         kind(synthesis_inputs_complete) != "boolean" or
          kind(dependencies_ready) != "boolean" or
          kind(hardware_supported) != "boolean" {
         yield "invalid"
@@ -24,8 +46,11 @@ export craft gap_decision(feature_state, contract_complete, dependencies_ready, 
     when feature_state == "implemented" {
         yield "use-existing"
     }
+    when not contract_complete and synthesis_inputs_complete {
+        yield "synthesize-contract"
+    }
     when not contract_complete {
-        yield "contract-required"
+        yield "clarification-required"
     }
     yield "complete-userland-gap"
 }
@@ -118,6 +143,9 @@ export craft next_state(current_state, event) {
     when current_state == "resolving" and event == "reuse" {
         yield "reused"
     }
+    when current_state == "resolving" and event == "synthesize-contract" {
+        yield "contracting"
+    }
     when current_state == "resolving" and event == "generate" {
         yield "generating"
     }
@@ -125,6 +153,24 @@ export craft next_state(current_state, event) {
         yield "blocked"
     }
     when current_state == "resolving" and event == "cancel" {
+        yield "cancelled"
+    }
+    when current_state == "contracting" and event == "contract-ready" {
+        yield "generating"
+    }
+    when current_state == "contracting" and event == "needs-clarification" {
+        yield "awaiting-clarification"
+    }
+    when current_state == "contracting" and event == "contract-invalid" {
+        yield "blocked"
+    }
+    when current_state == "contracting" and event == "cancel" {
+        yield "cancelled"
+    }
+    when current_state == "awaiting-clarification" and event == "supply-evidence" {
+        yield "contracting"
+    }
+    when current_state == "awaiting-clarification" and event == "cancel" {
         yield "cancelled"
     }
     when current_state == "generating" and event == "build" {
