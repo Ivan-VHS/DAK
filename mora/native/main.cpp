@@ -1006,6 +1006,21 @@ public:
         }
         selectLocale(originalLocale);
 
+        AppWindow noteProbe(findApp("poi"), nativeLocaleCatalogs_, "en", this);
+        auto* noteEditor = noteProbe.findChild<QPlainTextEdit*>("poi-note-editor");
+        auto* saveNoteButton = noteProbe.findChild<QPushButton*>();
+        if (noteEditor == nullptr ||
+            noteEditor->placeholderText() != "Write a thought, idea or short note…") {
+            return fail("The native note window does not use the shared English locale catalog.");
+        }
+        noteProbe.setLocale(nativeLocaleCatalogs_, "ar");
+        if (noteEditor->placeholderText() != "دوّن فكرة أو خاطرًا أو ملاحظة قصيرة…") {
+            return fail("The native note window did not update its placeholder after a locale change.");
+        }
+        if (saveNoteButton == nullptr || saveNoteButton->text() != "حفظ الملاحظة") {
+            return fail("The native note window did not translate its save action.");
+        }
+
         auto* appsButton = findChild<QPushButton*>("nav-apps");
         if (!appsButton) return fail("The native app navigation control is missing.");
         appsButton->click();
