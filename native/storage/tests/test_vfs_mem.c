@@ -118,11 +118,46 @@ static int test_rename_unlink_and_path_traversal(void)
     return 1;
 }
 
+
+static int test_sparse_write_zeroes_the_gap(void)
+{
+    dak_vfs vfs;
+    uint8_t storage[8];
+    uint32_t directory_id = 0u;
+    uint32_t file_id = 0u;
+    uint32_t handle = 0u;
+    size_t written = 0u;
+    size_t read = 0u;
+    uint8_t output[8];
+
+    memset(storage, 0xA5, sizeof(storage));
+    memset(output, 0xCC, sizeof(output));
+    CHECK(dak_vfs_init(&vfs) == DAK_VFS_OK);
+    CHECK(dak_vfs_mkdir(&vfs, 1u, "/user", 42u, UINT32_C(0755),
+                        &directory_id) == DAK_VFS_OK);
+    CHECK(dak_vfs_create_file(&vfs, 42u, "/user/sparse.bin", 42u,
+                              UINT32_C(0600), storage, sizeof(storage),
+                              &file_id) == DAK_VFS_OK);
+    CHECK(dak_vfs_open(&vfs, 42u, "/user/sparse.bin",
+                       DAK_VFS_OPEN_READ | DAK_VFS_OPEN_WRITE,
+                       &handle) == DAK_VFS_OK);
+    CHECK(dak_vfs_seek(&vfs, 42u, handle, 4u) == DAK_VFS_OK);
+    CHECK(dak_vfs_write(&vfs, 42u, handle, "X", 1u, &written) == DAK_VFS_OK);
+    CHECK(written == 1u);
+    CHECK(dak_vfs_seek(&vfs, 42u, handle, 0u) == DAK_VFS_OK);
+    CHECK(dak_vfs_read(&vfs, 42u, handle, output, 5u, &read) == DAK_VFS_OK);
+    CHECK(read == 5u);
+    CHECK(output[0] == 0u && output[1] == 0u &&
+          output[2] == 0u && output[3] == 0u && output[4] == (uint8_t)'X');
+    return 1;
+}
+
 int main(void)
 {
     if (!test_create_permissions_and_directory_listing() ||
         !test_file_handles_read_write_and_ownership() ||
-        !test_rename_unlink_and_path_traversal()) {
+        !test_rename_unlink_and_path_traversal() ||
+        !test_sparse_write_zeroes_the_gap()) {
         return 1;
     }
     (void)puts("Duck bounded VFS tests passed");
