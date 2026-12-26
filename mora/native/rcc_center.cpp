@@ -290,6 +290,7 @@ QVector<RccCandidate> analyzeBehavior(const QVector<RccUsageAggregate> &usage,
             duplicate->evidence.missingSurfaces += candidate.evidence.missingSurfaces;
             duplicate->evidence.partialSurfaces += candidate.evidence.partialSurfaces;
             duplicate->evidence.failedActions += candidate.evidence.failedActions;
+            duplicate->evidence.completedActions += candidate.evidence.completedActions;
             duplicate->reason += QStringLiteral("\nДополнительный сигнал: ") + candidate.surfaceId;
         }
     }
@@ -589,8 +590,9 @@ void dak_mora_build_rcc_center_panel(QVBoxLayout *layout)
         planButton->setEnabled(true);
     };
 
-    const auto refreshCandidates = [summary, candidateTable, candidates, &journal, apps, matrix, updateDetails]() {
+    const auto refreshCandidates = [summary, candidateTable, planButton, candidates, &journal, apps, matrix, updateDetails]() {
         candidates->clear();
+        planButton->setEnabled(false);
         const QVector<RccUsageAggregate> usage = journal.aggregate();
         *candidates = analyzeBehavior(usage, apps);
         summary->setText(QStringLiteral("Событий: %1 · приложений с наблюдениями: %2 · рекомендаций: %3 · автообновление каждые 30 секунд.")
