@@ -4,7 +4,7 @@ This is a programmer-semantic runtime, not an atlas or a supernatural/ritual sub
 
 ## Contract
 - 487 stable symbols, each with an individual Reaper `craft` function.
-- 41 operation families across runtime, compiler, memory, scheduler, resources, streaming, events, IPC, security, storage, tests, observability, policy and data.
+- 35 active operation families across runtime, compiler, memory, scheduler, resources, streaming, events, IPC, security, storage, tests, observability, policy and data.
 - Every symbol has a stable ID, domain, operation, result type and Russian programmer interpretation.
 - Reaper's lexer and grammar remain unchanged: symbols are explicit runtime calls.
 - C11 returns deterministic typed operation plans; no implicit host action is performed.
