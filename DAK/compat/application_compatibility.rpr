@@ -146,26 +146,31 @@ export craft compatibility_decision(manifest, adapters, attestation, granted_cap
     when manifest[18] { yield ["deny", "automatic-execution-disabled"] }
     when manifest[16] != "user" { yield ["deny", "elevation-adapter-not-available"] }
     when not application_attestation_valid(manifest, attestation) { yield ["deny", "untrusted-or-incomplete-file-attestation"] }
-    when kind(granted_capabilities) != "list" or not capabilities["child_is_subset"](granted_capabilities, granted_capabilities) { yield ["deny", "invalid-capability-grants"] }
+    when not unique_text_list(granted_capabilities, 128, 96) { yield ["deny", "invalid-capability-grants"] }
     when not capabilities["child_is_subset"](granted_capabilities, manifest[15]) { yield ["deny", "requested-capability-not-granted"] }
-    when not capabilities["permits"](granted_capabilities, "app.launch") { yield ["deny", "app-launch-capability-required"] }
-    when not capabilities["permits"](granted_capabilities, "process.exec") { yield ["deny", "process-exec-capability-required"] }
-    when user_approved != true { yield ["approval-required", "explicit-user-confirmation"] }
-    when sandbox_ready != true { yield ["deny", "launch-sandbox-unavailable"] }
+    when not one_of(host_arch, ["x86", "x86_64", "aarch64", "riscv64"]) { yield ["deny", "unsupported-host-architecture"] }
     make found := adapter_find(adapters, manifest[8])
     when found[0] != "ok" { yield ["deny", found[1]] }
     make adapter := found[1]
     when adapter[2] != manifest[4] or adapter[3] != manifest[5] or adapter[4] != host_arch or adapter[5] != manifest[6] or adapter[6] != manifest[7] {
         yield ["deny", "adapter-target-or-abi-mismatch"]
     }
-    when adapter[1] == "inspect-only" { yield ["inspect-only", "binary-metadata-only", adapter[0]] }
+    when adapter[1] == "inspect-only" {
+        when not capabilities["permits"](granted_capabilities, "binary.inspect") { yield ["deny", "binary-inspect-capability-required"] }
+        when user_approved != true { yield ["approval-required", "explicit-inspection-confirmation"] }
+        yield ["inspect-only", "binary-metadata-only", adapter[0]]
+    }
     when adapter[1] == "unavailable" { yield ["deny", "compatibility-adapter-unavailable", adapter[0]] }
     when adapter[1] == "planned" { yield ["deny", "compatibility-adapter-not-implemented", adapter[0]] }
+    when adapter[1] != "policy-only" and adapter[1] != "integrated" { yield ["deny", "unknown-adapter-state"] }
+    when not capabilities["child_is_subset"](granted_capabilities, adapter[7]) { yield ["deny", "adapter-capability-not-granted"] }
+    when not capabilities["permits"](granted_capabilities, "app.launch") { yield ["deny", "app-launch-capability-required"] }
+    when not capabilities["permits"](granted_capabilities, "process.exec") { yield ["deny", "process-exec-capability-required"] }
+    when user_approved != true { yield ["approval-required", "explicit-user-confirmation"] }
+    when sandbox_ready != true { yield ["deny", "launch-sandbox-unavailable"] }
     when adapter[1] == "policy-only" { yield ["dispatch-native-adapter-required", "DABI64-v1", manifest[1], manifest[2]] }
-    when adapter[1] == "integrated" { yield ["dispatch-adapter-required", adapter[0], manifest[1], manifest[2]] }
-    yield ["deny", "unknown-adapter-state"]
+    yield ["dispatch-adapter-required", adapter[0], manifest[1], manifest[2]]
 }
-
 craft unattended_arguments(arguments) {
     each argument in arguments {
         when argument == "/S" or argument == "/quiet" or argument == "/qn" or argument == "/verysilent" or argument == "--silent" or argument == "--unattended" {
