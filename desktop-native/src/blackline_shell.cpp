@@ -223,12 +223,10 @@ void BlacklineShellWindow::buildUi()
         isFullScreen() ? showMaximized() : showFullScreen();
     });
     auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    palette->setObjectName(QStringLiteral("moraCommandPaletteShortcut"));
+    palette->setContext(Qt::WindowShortcut);
     connect(palette, &QShortcut::activated, this, [this] {
-        navigateTo(1);
-        if (applicationSearch_ != nullptr) {
-            applicationSearch_->setFocus(Qt::ShortcutFocusReason);
-            applicationSearch_->selectAll();
-        }
+        openCommandPalette();
     });
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
@@ -244,6 +242,7 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && navigation_->buttons().size() == 10
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
+        && findChild<QShortcut *>(QStringLiteral("moraCommandPaletteShortcut")) != nullptr
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr;
 }
