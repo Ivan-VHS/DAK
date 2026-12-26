@@ -333,3 +333,64 @@ QWidget *createSystemPulsePanel(QWidget *parent)
 
     return panel;
 }
+
+QPushButton *createSystemPulseIndicator(QWidget *parent)
+{
+    auto *button = new QPushButton(parent);
+    button->setObjectName(QStringLiteral("moraPulseIndicator"));
+    button->setMinimumHeight(32);
+    button->setMinimumWidth(118);
+    button->setCursor(Qt::PointingHandCursor);
+    button->setAccessibleName(QStringLiteral(
+        "Mora Pulse system status. Activate to open System Control."));
+
+    const auto refresh = [button] {
+        const SystemPulseSnapshot snapshot = collectSystemPulse();
+
+        QString background = QStringLiteral("#151515");
+        QString foreground = QStringLiteral("#FFE600");
+        QString border = QStringLiteral("#FFE600");
+        if (snapshot.state == QStringLiteral("ATTENTION")) {
+            background = QStringLiteral("#FFE16A");
+            foreground = QStringLiteral("#080808");
+            border = QStringLiteral("#FFE16A");
+        } else if (snapshot.state == QStringLiteral("CRITICAL")) {
+            background = QStringLiteral("#9B2525");
+            foreground = QStringLiteral("#FFFFFF");
+            border = QStringLiteral("#C94B4B");
+        } else if (snapshot.state == QStringLiteral("LIMITED")) {
+            background = QStringLiteral("#242424");
+            foreground = QStringLiteral("#BDBDBD");
+            border = QStringLiteral("#555555");
+        }
+
+        button->setText(QStringLiteral("PULSE  ·  %1").arg(snapshot.state));
+        button->setProperty("pulseState", snapshot.state);
+        button->setProperty("pulseStorageAvailable", snapshot.storageAvailable);
+        button->setStyleSheet(QStringLiteral(
+            "QPushButton#moraPulseIndicator {"
+            "background:%1;color:%2;border:1px solid %3;border-radius:8px;"
+            "padding:7px 11px;font-size:9px;font-weight:800;}"
+            "QPushButton#moraPulseIndicator:hover { border-width:2px; }"
+            "QPushButton#moraPulseIndicator:focus { outline:2px solid #FFFFFF; }")
+            .arg(background, foreground, border));
+
+        const QString storageLine = snapshot.storageAvailable
+            ? QStringLiteral("Root volume: %1% used").arg(snapshot.storageUsagePercent)
+            : QStringLiteral("Root volume: provider unavailable");
+        const QString scope = QStringLiteral(
+            "Read-only host snapshot. Kernel telemetry is not connected.");
+        const QString tooltip = QStringLiteral(
+            "Mora Pulse · %1\n%2\n%3\n%4\nUpdated · %5\nClick to open System Control.")
+            .arg(snapshot.state, storageLine, snapshot.explanation, scope, snapshot.updatedAt);
+        button->setToolTip(tooltip);
+        button->setAccessibleDescription(tooltip);
+    };
+
+    refresh();
+    auto *timer = new QTimer(button);
+    timer->setInterval(15000);
+    QObject::connect(timer, &QTimer::timeout, button, refresh);
+    timer->start();
+    return button;
+}
