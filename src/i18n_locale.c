@@ -1,0 +1,263 @@
+#include "dak/i18n/locale.h"
+
+#include <string.h>
+
+static int ascii_alpha(char value)
+{
+    return (value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z');
+}
+
+static int ascii_digit(char value)
+{
+    return value >= '0' && value <= '9';
+}
+
+static int ascii_alnum(char value)
+{
+    return ascii_alpha(value) || ascii_digit(value);
+}
+
+static char ascii_lower(char value)
+{
+    return (value >= 'A' && value <= 'Z') ? (char)(value + ('a' - 'A')) : value;
+}
+
+static char ascii_upper(char value)
+{
+    return (value >= 'a' && value <= 'z') ? (char)(value - ('a' - 'A')) : value;
+}
+
+static int copy_string(char *output, size_t capacity, const char *input)
+{
+    const size_t length = strlen(input);
+    if (capacity == 0U || length >= capacity) return 0;
+    (void)memcpy(output, input, length + 1U);
+    return 1;
+}
+
+int dak_i18n_locale_is_valid(const char *locale_tag)
+{
+    size_t length;
+    size_t index = 0U;
+    size_t subtag_index = 0U;
+    size_t subtag_length = 0U;
+
+    if (locale_tag == NULL) return 0;
+    length = strlen(locale_tag);
+    if (length < 2U || length >= DAK_I18N_LOCALE_TAG_MAX) return 0;
+
+    while (index <= length) {
+        const char value = locale_tag[index];
+        if (value == '-' || value == '\0') {
+            if (subtag_length == 0U || subtag_length > 8U) return 0;
+            if (subtag_index == 0U) {
+                if (subtag_length < 2U) return 0;
+                {
+                    size_t offset;
+                    for (offset = 0U; offset < subtag_length; ++offset) {
+                        if (!ascii_alpha(locale_tag[offset])) return 0;
+                    }
+                }
+            } else {
+                size_t offset;
+                const size_t start = index - subtag_length;
+                for (offset = 0U; offset < subtag_length; ++offset) {
+                    if (!ascii_alnum(locale_tag[start + offset])) return 0;
+                }
+            }
+            ++subtag_index;
+            subtag_length = 0U;
+            if (value == '\0') break;
+        } else {
+            if (!ascii_alnum(value)) return 0;
+            ++subtag_length;
+        }
+        ++index;
+    }
+    return 1;
+}
+
+static int subtag_is(const char *tag, size_t start, size_t length, const char *literal)
+{
+    return strlen(literal) == length && memcmp(tag + start, literal, length) == 0;
+}
+
+dak_i18n_status dak_i18n_locale_normalize(
+    const char *input, char *output, size_t output_capacity)
+{
+    char canonical[DAK_I18N_LOCALE_TAG_MAX];
+    size_t input_length;
+    size_t index;
+    size_t segment_start = 0U;
+    size_t segment_index = 0U;
+
+    if (input == NULL || output == NULL || output_capacity == 0U) {
+        return DAK_I18N_INVALID_ARGUMENT;
+    }
+    output[0] = '\0';
+    input_length = strlen(input);
+    if (input_length >= sizeof(canonical) || !dak_i18n_locale_is_valid(input)) {
+        return DAK_I18N_INVALID_TAG;
+    }
+
+    for (index = 0U; index <= input_length; ++index) {
+        if (input[index] == '-' || input[index] == '\0') {
+            const size_t segment_length = index - segment_start;
+            size_t offset;
+            if (segment_index != 0U) canonical[segment_start] = '-';
+            for (offset = 0U; offset < segment_length; ++offset) {
+                char value = input[segment_start + offset];
+                const size_t target = segment_start + offset;
+                if (segment_index == 0U) {
+                    value = ascii_lower(value);
+                } else if (segment_length == 4U && offset == 0U) {
+                    value = ascii_upper(value);
+                } else if (segment_length == 4U) {
+                    value = ascii_lower(value);
+                } else if (segment_length == 2U && ascii_alpha(input[segment_start])) {
+                    value = ascii_upper(value);
+                } else {
+                    value = ascii_lower(value);
+                }
+                canonical[target] = value;
+            }
+            ++segment_index;
+            segment_start = index + 1U;
+        }
+    }
+    canonical[input_length] = '\0';
+
+    if (strcmp(canonical, "ru-RU") == 0) return copy_string(output, output_capacity, "ru")
+        ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
+    if (strcmp(canonical, "uk-UA") == 0) return copy_string(output, output_capacity, "uk")
+        ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
+    if (strcmp(canonical, "zh-CN") == 0 || strcmp(canonical, "zh-SG") == 0 ||
+        strcmp(canonical, "zh-CHS") == 0) {
+        return copy_string(output, output_capacity, "zh-Hans")
+            ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
+    }
+
+    return copy_string(output, output_capacity, canonical)
+        ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
+}
+
+dak_i18n_direction dak_i18n_locale_direction(const char *locale_tag)
+{
+    char language[9];
+    size_t length = 0U;
+    const char *separator;
+
+    if (locale_tag == NULL) return DAK_I18N_DIRECTION_LTR;
+    separator = strchr(locale_tag, '-');
+    length = separator == NULL ? strlen(locale_tag) : (size_t)(separator - locale_tag);
+    if (length == 0U || length >= sizeof(language)) return DAK_I18N_DIRECTION_LTR;
+    (void)memcpy(language, locale_tag, length);
+    language[length] = '\0';
+    {
+        size_t index;
+        for (index = 0U; index < length; ++index) language[index] = ascii_lower(language[index]);
+    }
+
+    if (strcmp(language, "ar") == 0 || strcmp(language, "apc") == 0 ||
+        strcmp(language, "bal") == 0 || strcmp(language, "bgn") == 0 ||
+        strcmp(language, "ckb") == 0 || strcmp(language, "dv") == 0 ||
+        strcmp(language, "fa") == 0 || strcmp(language, "he") == 0 ||
+        strcmp(language, "ks") == 0 || strcmp(language, "lrc") == 0 ||
+        strcmp(language, "mzn") == 0 || strcmp(language, "nqo") == 0 ||
+        strcmp(language, "ps") == 0 || strcmp(language, "rhg") == 0 ||
+        strcmp(language, "sd") == 0 || strcmp(language, "sdh") == 0 ||
+        strcmp(language, "skr") == 0 || strcmp(language, "syr") == 0 ||
+        strcmp(language, "ug") == 0 || strcmp(language, "ur") == 0 ||
+        strcmp(language, "yi") == 0) {
+        return DAK_I18N_DIRECTION_RTL;
+    }
+    return DAK_I18N_DIRECTION_LTR;
+}
+
+static int append_unique(
+    char output[][DAK_I18N_LOCALE_TAG_MAX], size_t *count,
+    size_t capacity, const char *tag)
+{
+    size_t index;
+    for (index = 0U; index < *count; ++index) {
+        if (strcmp(output[index], tag) == 0) return 1;
+    }
+    if (*count >= capacity) return 0;
+    if (!copy_string(output[*count], DAK_I18N_LOCALE_TAG_MAX, tag)) return 0;
+    ++(*count);
+    return 1;
+}
+
+dak_i18n_status dak_i18n_locale_fallback_chain(
+    const char *requested_tag,
+    const char *source_tag,
+    char output[][DAK_I18N_LOCALE_TAG_MAX],
+    size_t output_capacity,
+    size_t *output_count)
+{
+    char requested[DAK_I18N_LOCALE_TAG_MAX];
+    char source[DAK_I18N_LOCALE_TAG_MAX];
+    char candidate[DAK_I18N_LOCALE_TAG_MAX];
+    size_t count = 0U;
+    size_t length;
+
+    if (output_count != NULL) *output_count = 0U;
+    if (requested_tag == NULL || source_tag == NULL || output == NULL ||
+        output_count == NULL || output_capacity == 0U) return DAK_I18N_INVALID_ARGUMENT;
+    if (dak_i18n_locale_normalize(requested_tag, requested, sizeof(requested)) != DAK_I18N_OK ||
+        dak_i18n_locale_normalize(source_tag, source, sizeof(source)) != DAK_I18N_OK) {
+        return DAK_I18N_INVALID_TAG;
+    }
+    if (!copy_string(candidate, sizeof(candidate), requested)) return DAK_I18N_BUFFER_TOO_SMALL;
+
+    for (;;) {
+        if (!append_unique(output, &count, output_capacity, candidate)) return DAK_I18N_BUFFER_TOO_SMALL;
+        length = strlen(candidate);
+        while (length > 0U && candidate[length - 1U] != '-') --length;
+        if (length == 0U) break;
+        candidate[length - 1U] = '\0';
+    }
+    if (!append_unique(output, &count, output_capacity, source)) return DAK_I18N_BUFFER_TOO_SMALL;
+    *output_count = count;
+    return DAK_I18N_OK;
+}
+
+dak_i18n_status dak_i18n_translate(
+    const char *requested_tag,
+    const char *source_tag,
+    const char *message_id,
+    dak_i18n_lookup_fn lookup,
+    void *lookup_context,
+    char *output,
+    size_t output_capacity,
+    char *resolved_locale,
+    size_t resolved_locale_capacity)
+{
+    char chain[DAK_I18N_LOCALE_CHAIN_MAX][DAK_I18N_LOCALE_TAG_MAX];
+    size_t chain_count = 0U;
+    size_t index;
+
+    if (output != NULL && output_capacity > 0U) output[0] = '\0';
+    if (resolved_locale != NULL && resolved_locale_capacity > 0U) resolved_locale[0] = '\0';
+    if (requested_tag == NULL || source_tag == NULL || message_id == NULL ||
+        message_id[0] == '\0' || lookup == NULL || output == NULL ||
+        output_capacity == 0U) return DAK_I18N_INVALID_ARGUMENT;
+
+    if (dak_i18n_locale_fallback_chain(
+            requested_tag, source_tag, chain, DAK_I18N_LOCALE_CHAIN_MAX, &chain_count) != DAK_I18N_OK) {
+        return DAK_I18N_INVALID_TAG;
+    }
+
+    for (index = 0U; index < chain_count; ++index) {
+        const char *translation = lookup(lookup_context, chain[index], message_id);
+        if (translation == NULL || translation[0] == '\0') continue;
+        if (!copy_string(output, output_capacity, translation)) return DAK_I18N_BUFFER_TOO_SMALL;
+        if (resolved_locale != NULL && resolved_locale_capacity > 0U &&
+            !copy_string(resolved_locale, resolved_locale_capacity, chain[index])) {
+            output[0] = '\0';
+            return DAK_I18N_BUFFER_TOO_SMALL;
+        }
+        return DAK_I18N_OK;
+    }
+    return DAK_I18N_NOT_FOUND;
+}
