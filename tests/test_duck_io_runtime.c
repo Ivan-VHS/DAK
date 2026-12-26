@@ -20,8 +20,9 @@ static int test_xhci(void)
     CHECK(duck_xhci_ring_init(&transfer, transfer_entries, 4u, 0x100000u, 0) == DUCK_XHCI_OK);
     CHECK(duck_xhci_ring_push(&transfer, 0x200000u, 8u, UINT32_C(1) << 10u) == DUCK_XHCI_OK);
     CHECK(duck_xhci_ring_push(&transfer, 0x201000u, 16u, UINT32_C(1) << 10u) == DUCK_XHCI_OK);
-    CHECK(duck_xhci_ring_push(&transfer, 0x202000u, 8u, UINT32_C(1) << 10u) == DUCK_XHCI_FULL);
+    CHECK(duck_xhci_ring_push(&transfer, 0x202000u, 8u, UINT32_C(1) << 10u) == DUCK_XHCI_OK);
     CHECK(transfer.enqueue_index == 0u && transfer.producer_cycle == 0u);
+    CHECK(duck_xhci_ring_push(&transfer, 0x203000u, 8u, UINT32_C(1) << 10u) == DUCK_XHCI_FULL);
     CHECK(duck_xhci_ring_invariants_valid(&transfer));
     CHECK((transfer_entries[3].control & UINT32_C(0x00000003)) == UINT32_C(0x00000003));
 
