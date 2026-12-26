@@ -1026,7 +1026,8 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_DESKTOP_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_DESKTOP_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
-            )            if(MSVC)
+            )
+            if(MSVC)
                 target_compile_options(dak_mora_native PRIVATE /W4 /permissive-)
             else()
                 target_compile_options(dak_mora_native PRIVATE -Wall -Wextra -Wpedantic)
