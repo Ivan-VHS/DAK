@@ -459,6 +459,184 @@ static int user_range_valid(uint64_t address, uint64_t bytes)
     return 1;
 }
 
+static int user_range_writable_valid(uint64_t address, uint64_t bytes)
+{
+    uint64_t end;
+    if (!dakos_kernel_dabi64_user_range_valid(address, bytes)) return 0;
+    if (bytes == 0u) return 1;
+    if (!add_u64_checked(address, bytes, &end)) return 0;
+
+    uint64_t page = align_down_page(address);
+    const uint64_t last_page = align_down_page(end - 1u);
+    for (;;) {
+        uint64_t physical = 0u;
+        uint64_t flags = 0u;
+        if (duckos_page_table_translate(
+                &process_space.hardware, page, &physical, &flags
+            ) != DUCKOS_PAGE_TABLE_OK ||
+            (flags & (DUCKOS_PAGE_USER | DUCKOS_PAGE_WRITABLE)) !=
+                (DUCKOS_PAGE_USER | DUCKOS_PAGE_WRITABLE)) {
+            return 0;
+        }
+        if (page == last_page) break;
+        if (page > UINT64_MAX - DAK_USER_PAGE_SIZE) return 0;
+        page += DAK_USER_PAGE_SIZE;
+    }
+    return 1;
+}
+
+/* Copies only through translated, user-accessible pages. No user virtual
+   pointer is dereferenced directly from CPL0. */
+static int copy_user_bytes(
+    uint64_t user_address,
+    void *kernel_buffer,
+    uint64_t length,
+    int write_to_user
+)
+{
+    uint8_t *kernel_bytes = (uint8_t *)kernel_buffer;
+    if (kernel_buffer == NULL && length != 0u) return 0;
+    if (write_to_user != 0) {
+        if (!user_range_writable_valid(user_address, length)) return 0;
+    } else if (!user_range_valid(user_address, length)) {
+        return 0;
+    }
+
+    while (length != 0u) {
+        uint64_t physical = 0u;
+        uint64_t flags = 0u;
+        const uint64_t page_offset = user_address &
+            (uint64_t)(DAK_USER_PAGE_SIZE - 1u);
+        uint64_t chunk = DAK_USER_PAGE_SIZE - page_offset;
+        if (chunk > length) chunk = length;
+
+        if (duckos_page_table_translate(
+                &process_space.hardware, user_address, &physical, &flags
+            ) != DUCKOS_PAGE_TABLE_OK ||
+            (flags & DUCKOS_PAGE_USER) == 0u ||
+            (write_to_user != 0 && (flags & DUCKOS_PAGE_WRITABLE) == 0u) ||
+            physical > (uint64_t)UINTPTR_MAX ||
+            process_hhdm_offset > (uint64_t)UINTPTR_MAX - physical) {
+            return 0;
+        }
+
+        volatile uint8_t *user_bytes =
+            (volatile uint8_t *)(uintptr_t)(process_hhdm_offset + physical);
+        for (uint64_t index = 0u; index < chunk; ++index) {
+            if (write_to_user != 0) {
+                user_bytes[index] = kernel_bytes[index];
+            } else {
+                kernel_bytes[index] = user_bytes[index];
+            }
+        }
+
+        user_address += chunk;
+        kernel_bytes += (size_t)chunk;
+        length -= chunk;
+    }
+    return 1;
+}
+
+static int platform_result_valid(
+    const DakDabi64PlatformRequestV1 *request,
+    const int64_t result[DAK_DABI64_PLATFORM_RESULT_I64_COUNT]
+)
+{
+    if (request == NULL || result == NULL ||
+        result[0] != (int64_t)DAK_PLATFORM_ABI_VERSION ||
+        result[1] != (int64_t)DAK_PLATFORM_DOMAIN_MEMORY ||
+        result[2] != (int64_t)request->request_id ||
+        result[3] <= 0 ||
+        (uint64_t)result[3] > DAK_PLATFORM_MAX_SAFE_INTEGER ||
+        result[4] != 6 ||
+        result[11] != 0) {
+        return 0;
+    }
+    for (uint32_t index = 5u; index <= 10u; ++index) {
+        if (result[index] < 0 ||
+            (uint64_t)result[index] > DAK_PLATFORM_MAX_SAFE_INTEGER) {
+            return 0;
+        }
+    }
+    if (result[5] <= 0 ||
+        (uint64_t)result[6] > DAK_PLATFORM_MAX_SAFE_INTEGER -
+            (uint64_t)result[7] ||
+        (uint64_t)result[5] != (uint64_t)result[6] + (uint64_t)result[7] ||
+        (uint64_t)result[5] > DAK_PLATFORM_MAX_SAFE_INTEGER -
+            (uint64_t)result[8] ||
+        (uint64_t)result[9] != (uint64_t)result[5] + (uint64_t)result[8] ||
+        result[10] != (int64_t)DAK_FRAME_PAGE_SIZE) {
+        return 0;
+    }
+    return 1;
+}
+
+static int invoke_platform_snapshot(
+    const dakos_dabi64_hardware_frame *frame,
+    uint64_t *result_bytes
+)
+{
+    DakDabi64PlatformRequestV1 request;
+    int64_t response[DAK_DABI64_PLATFORM_RESULT_I64_COUNT] = {0};
+    DakSystemHost host;
+    DakSystemError error = {0};
+    size_t output_size = 0u;
+    DakSystemStatus status;
+
+    if (frame == NULL || result_bytes == NULL ||
+        (current_process.capabilities & DAK_USER_CAP_PLATFORM_READ) == 0u ||
+        current_process.platform_sequence == 0u ||
+        current_process.platform_sequence == UINT64_MAX ||
+        frame->rdx < DAK_DABI64_PLATFORM_RESULT_BYTES ||
+        frame->rdx > DAK_DABI64_PLATFORM_MAX_REQUEST_BYTES ||
+        !copy_user_bytes(frame->rdi, &request, sizeof(request), 0) ||
+        !user_range_writable_valid(frame->rsi, DAK_DABI64_PLATFORM_RESULT_BYTES)) {
+        return 0;
+    }
+
+    if (request.abi_version != DAK_DABI64_PLATFORM_MODULE_ABI ||
+        request.struct_size != (uint32_t)sizeof(request) ||
+        request.domain != (uint32_t)DAK_PLATFORM_DOMAIN_MEMORY ||
+        request.reserved != 0u || request.request_id == 0u ||
+        request.request_id > UINT32_MAX || request.sequence != 0u) {
+        return 0;
+    }
+
+    /* Capability sequence is kernel-owned. User memory cannot choose or replay it. */
+    request.sequence = current_process.platform_sequence;
+
+    host.abi_version = DAK_SYSTEM_ABI_VERSION;
+    host.struct_size = (uint32_t)sizeof(host);
+    host.granted_capabilities =
+        (current_process.capabilities & DAK_USER_CAP_PLATFORM_READ) != 0u
+            ? DAK_SYSTEM_CAP_PLATFORM_READ : 0u;
+    host.context = &process_platform_context;
+    host.dispatch = dak_dabi64_platform_system_dispatch;
+
+    status = dak_system_invoke(
+        &host,
+        DAK_SYSTEM_PLATFORM_SNAPSHOT_READ,
+        &request,
+        sizeof(request),
+        response,
+        sizeof(response),
+        &output_size,
+        &error
+    );
+    if (status != DAK_SYSTEM_OK || output_size != sizeof(response) ||
+        !platform_result_valid(&request, response)) {
+        return 0;
+    }
+    if (!copy_user_bytes(
+            frame->rsi, response, (uint64_t)output_size, 1)) {
+        return 0;
+    }
+
+    ++current_process.platform_sequence;
+    *result_bytes = (uint64_t)output_size;
+    return 1;
+}
+
 DakDabi64ProcessStatus dakos_kernel_dabi64_process_frame_validate(
     const DakDabi64ProcessFrameV1 *frame,
     size_t frame_size,
