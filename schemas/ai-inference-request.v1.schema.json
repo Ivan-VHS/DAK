@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ai-inference-request.v1.schema.json",
+  "title": "Ivan-VHS AI inference request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "contract_version",
+    "request_id",
+    "project_id",
+    "task",
+    "purpose",
+    "data_classification",
+    "model",
+    "input",
+    "execution",
+    "limits",
+    "capabilities",
+    "created_at",
+    "deadline",
+    "rights_reference"
+  ],
+  "properties": {
+    "contract_id": {
+      "const": "ivan-vhs.ai-inference-request.v1"
+    },
+    "contract_version": {
+      "const": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "data_classification": {
+      "enum": [
+        "public",
+        "internal",
+        "private",
+        "restricted"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "version",
+        "artifact_sha256",
+        "runtime",
+        "provider_id"
+      ],
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "runtime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_schema",
+        "payload_sha256",
+        "payload_bytes",
+        "origin"
+      ],
+      "properties": {
+        "payload_schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "payload_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1073741824
+        },
+        "origin": {
+          "enum": [
+            "user_input",
+            "local_file",
+            "generated_asset",
+            "derived_artifact",
+            "verified_dataset"
+          ]
+        },
+        "source_revision": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "rights_reference": {
+          "type": "string",
+          "maxLength": 512
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locality",
+        "remote_transfer_approved"
+      ],
+      "properties": {
+        "locality": {
+          "enum": [
+            "local",
+            "remote"
+          ]
+        },
+        "provider_region": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "remote_transfer_approved": {
+          "type": "boolean"
+        },
+        "approval_reference": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_input_bytes",
+        "max_output_bytes",
+        "max_duration_ms",
+        "max_memory_bytes",
+        "max_concurrency"
+      ],
+      "properties": {
+        "max_input_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "max_duration_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "max_memory_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 274877906944
+        },
+        "max_compute_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+        },
+        "max_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 4,
+      "items": {
+        "enum": [
+          "compute",
+          "read_local_input",
+          "write_local_result",
+          "remote_inference"
+        ]
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "rights_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "locality": {
+                "const": "remote"
+              }
+            },
+            "required": [
+              "locality"
+            ]
+          }
+        },
+        "required": [
+          "execution"
+        ]
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "remote_transfer_approved": {
+                "const": true
+              }
+            }
+          },
+          "capabilities": {
+            "contains": {
+              "const": "remote_inference"
+            }
+          }
+        },
+        "required": [
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data_classification": {
+            "const": "restricted"
+          }
+        },
+        "required": [
+          "data_classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "locality": {
+                "const": "local"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
