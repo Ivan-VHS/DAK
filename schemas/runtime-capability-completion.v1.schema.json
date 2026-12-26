@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/runtime-capability-completion.v1.schema.json",
+  "title": "Duck Runtime Capability Completion Request v1",
+  "description": "A bounded request to resolve or complete a missing user-space capability while Duck is running. This schema does not authorize code execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "feature_id",
+    "intent",
+    "target_layer",
+    "target",
+    "contract_version",
+    "required_capabilities",
+    "resource_budget"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "duck.runtime-capability-completion.request.v1"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "feature_id": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)+$"
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "target_layer": {
+      "const": "userland"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "generation"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "audio-device",
+            "system-service",
+            "desktop-action",
+            "application",
+            "none"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "advertised_controls": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "contract_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "required_capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 96,
+        "pattern": "^[a-z][a-z0-9._-]*$"
+      }
+    },
+    "resource_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_memory_bytes",
+        "max_cpu_ms",
+        "deadline_ms"
+      ],
+      "properties": {
+        "max_memory_bytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 67108864
+        },
+        "max_cpu_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 60000
+        }
+      }
+    }
+  }
+}
