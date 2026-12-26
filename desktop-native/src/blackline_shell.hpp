@@ -42,6 +42,7 @@ private:
     QWidget *buildWorkspacesPage();
     QWidget *buildNotificationsPage();
     QWidget *buildControlPage();
+    QWidget *buildSystemAtlasPage();
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);

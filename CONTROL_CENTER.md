@@ -36,6 +36,23 @@ python -m http.server 8080 --directory control-center
 
 Основная host-side оболочка Qt 6. Она работает под хостовой ОС и не выдаётся за kernel-launched DAK desktop session. Отдельное `desktop/demo/index.html` остаётся браузерной демонстрацией.
 
+## Единая архитектурная карта / System Atlas
+
+Mora Native Desktop → **SYSTEM ATLAS** (в боковой панели и Dock; Ctrl+Shift+A). Страница нативная, работает без WebView и без сетевого запроса. Браузерное превью показывает тот же снимок рядом с каталогом.
+
+Atlas объединяет четыре канонических источника: .architecture/module-boundaries.v1.json, .architecture/repository-systems.v1.json, .architecture/monolith-registry.v1.json и .architecture/monolith-binding.v1.json. Артефакт control-center/system-atlas.v1.json не редактируется вручную.
+
+Пересборка и проверка:
+
+~~~sh
+python tools/build_system_atlas.py
+python tools/build_system_atlas.py --check
+python control-center/validate.py
+python -m unittest discover -s tests -p "test_system_atlas.py" -v
+~~~
+
+Карта намеренно не выдаёт архитектурные декларации за живые метрики, CI, доказанный граф компоновки или runtime-интеграцию. Зрелость копируется из канонического реестра без повышения.
+
 ## Проверка каталога
 
 `python control-center/validate.py`

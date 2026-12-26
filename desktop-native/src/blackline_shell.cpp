@@ -118,7 +118,7 @@ void BlacklineShellWindow::buildUi()
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
         QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМА"), QStringLiteral("НАСТРОЙКИ"),
         QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
-        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ")
+        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), QStringLiteral("SYSTEM ATLAS")
     };
     navigation_ = new QButtonGroup(this);
     navigation_->setExclusive(true);
@@ -126,7 +126,7 @@ void BlacklineShellWindow::buildUi()
         auto *button = new QPushButton(QStringLiteral("%1  /  %2").arg(index + 1, 2, 10, QLatin1Char('0')).arg(names.at(index)), sidebar);
         button->setObjectName(QStringLiteral("navButton"));
         button->setCheckable(true);
-        button->setMinimumHeight(46);
+        button->setMinimumHeight(42);
         navigation_->addButton(button, index);
         sidebarLayout->addWidget(button);
         connect(button, &QPushButton::clicked, this, [this, index] { navigateTo(index); });
@@ -185,6 +185,7 @@ void BlacklineShellWindow::buildUi()
     pages_->addWidget(buildWorkspacesPage());
     pages_->addWidget(buildNotificationsPage());
     pages_->addWidget(buildControlPage());
+    pages_->addWidget(buildSystemAtlasPage());
     contentLayout->addWidget(pages_, 1);
 
     auto *dock = new QFrame(content);
@@ -195,7 +196,8 @@ void BlacklineShellWindow::buildUi()
     dockLayout->setSpacing(8);
     const QList<QPair<QString, int>> dockEntries = {
         {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
-        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9}
+        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4},
+        {QStringLiteral("CONTROL"), 9}, {QStringLiteral("ATLAS"), 10}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
@@ -234,14 +236,16 @@ void BlacklineShellWindow::buildUi()
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
     }
+    auto *atlasShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A), this);
+    connect(atlasShortcut, &QShortcut::activated, this, [this] { navigateTo(10); });
 }
 
 bool BlacklineShellWindow::shellContractSatisfied() const
 {
     return pages_ != nullptr
-        && pages_->count() == 10
+        && pages_->count() == 11
         && navigation_ != nullptr
-        && navigation_->buttons().size() == 10
+        && navigation_->buttons().size() == 11
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
         && catalog_.find(QStringLiteral("files")) != nullptr
@@ -270,7 +274,7 @@ void BlacklineShellWindow::navigateTo(int index)
         QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
         QStringLiteral("TERMINAL"), QStringLiteral("SYSTEM"), QStringLiteral("SETTINGS"),
         QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
-        QStringLiteral("CONTROL")
+        QStringLiteral("CONTROL"), QStringLiteral("SYSTEM ATLAS")
     };
     if (pageTitle_ != nullptr) pageTitle_->setText(titles.at(index));
     if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));

@@ -8,6 +8,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_FILE = Path(__file__).with_name("catalog.json")
+ATLAS_FILE = Path(__file__).with_name("system-atlas.v1.json")
 STATUS_VALUES = {"primary", "host", "partial", "docs", "tool"}
 LINK_KEYS = {"repo", "readme", "architecture", "actions", "releases", "security"}
 
@@ -161,6 +162,47 @@ def validate_catalog(data, errors):
                 errors.append(item_prefix + ".status is not recognized")
 
 
+
+def validate_atlas(errors):
+    try:
+        atlas = json.loads(
+            ATLAS_FILE.read_text(encoding="utf-8"),
+            object_pairs_hook=unique_object
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        errors.append("Atlas snapshot error: " + str(error))
+        return
+
+    if not isinstance(atlas, dict) or atlas.get("schema") != "dak.system-atlas.v1":
+        errors.append("Atlas schema must be dak.system-atlas.v1")
+        return
+    if atlas.get("repository") != "Ivan-VHS/DAK":
+        errors.append("Atlas repository must be Ivan-VHS/DAK")
+
+    arrays = {
+        "layers": atlas.get("layers"),
+        "systems": atlas.get("systems"),
+        "repositories": atlas.get("portfolio"),
+        "integration_contracts": atlas.get("integration_contracts"),
+    }
+    counts = atlas.get("counts")
+    if not isinstance(counts, dict):
+        errors.append("Atlas counts must be an object")
+        return
+    for key, values in arrays.items():
+        if not isinstance(values, list):
+            errors.append("Atlas " + key + " must be an array")
+            continue
+        if counts.get(key) != len(values):
+            errors.append("Atlas count mismatch for " + key)
+
+    generation = atlas.get("generation")
+    if not isinstance(generation, dict):
+        errors.append("Atlas generation metadata must be an object")
+    elif generation.get("runtime_graph_verified") is not False or generation.get("live_ci_status_included") is not False:
+        errors.append("Atlas must not claim unverified runtime or live CI state")
+
+
 def main():
     errors = []
     try:
@@ -173,7 +215,8 @@ def main():
         return 2
 
     validate_catalog(data, errors)
-    for asset in ("index.html", "styles.css", "app.js"):
+    validate_atlas(errors)
+    for asset in ("index.html", "styles.css", "app.js", "preview.js", "preview.css", "system-atlas.v1.json"):
         if not (CATALOG_FILE.parent / asset).is_file():
             errors.append("missing Control Center asset: " + asset)
 
