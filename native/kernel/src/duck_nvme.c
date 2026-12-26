@@ -128,7 +128,8 @@ duck_nvme_status duck_nvme_build_prp(
     }
     {
         const uint64_t required_pages =
-            (remaining + DUCK_NVME_PAGE_SIZE - 1u) / DUCK_NVME_PAGE_SIZE;
+            remaining / DUCK_NVME_PAGE_SIZE +
+            ((remaining % DUCK_NVME_PAGE_SIZE) != 0u ? 1u : 0u);
         if (required_pages > (uint64_t)continuation_count)
             return DUCK_NVME_PRP_INVALID;
         if (prp_list == NULL || prp_list_device_address == 0u ||
