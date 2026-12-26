@@ -5,13 +5,14 @@
     "browser_implemented": "Implemented in the Mora local browser panel; no native or kernel guarantee.",
     "contract_only": "Data model or export-plan representation exists; execution requires a host adapter.",
     "owner_workbench": "Owned by another repository; it remains the source of truth and is not copied into DAK's audio engine.",
-    "not_implemented": "Not implemented by this vertical slice."
+    "not_implemented": "Not implemented by this vertical slice.",
+    "native_contract_implemented": "Host-testable C11 contract and validation tests exist; this does not provide a codec, driver or kernel execution path."
   },
   "capabilities": [
     {
       "id": "native_project_contract",
       "description": "Bounded C11 project/track/clip validation, rational frame clock and export profile gate; no codec execution",
-      "status": "browser_implemented"
+      "status": "native_contract_implemented"
     },
     [
       "local_import",
