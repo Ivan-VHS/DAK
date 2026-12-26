@@ -387,6 +387,10 @@ dak_vfs_status dak_vfs_write(dak_vfs *vfs, uint32_t caller_process,
     amount = requested < available ? requested : available;
     if (requested != 0u && amount == 0u) return DAK_VFS_CAPACITY;
     if (amount != 0u) {
+        /* A seek may create a hole. Zero it before exposing the new file size. */
+        if (handle->offset > node->size) {
+            memset(node->storage + node->size, 0, handle->offset - node->size);
+        }
         memcpy(node->storage + handle->offset, buffer, amount);
         handle->offset += amount;
         if (handle->offset > node->size) node->size = handle->offset;
