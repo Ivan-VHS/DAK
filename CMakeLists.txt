@@ -117,8 +117,7 @@ add_library(dak_layer_matrix STATIC
     foundation/layer_matrix.c
     foundation/layer_matrix.h
 )
-target_include_directories(dak_layer_matrix PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+target_include_directories(dak_layer_matrix PUBLIC    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 set_target_properties(dak_layer_matrix PROPERTIES
     C_STANDARD 11
@@ -237,8 +236,7 @@ add_library(duckos_desktop_ipc STATIC
 )
 target_include_directories(duckos_desktop_ipc PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
-)
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(duckos_desktop_ipc PROPERTIES
     C_STANDARD 17
     C_STANDARD_REQUIRED ON
@@ -357,8 +355,7 @@ target_include_directories(dak_kavun_photo_search PUBLIC
 set_target_properties(dak_kavun_photo_search PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
+    C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_kavun_photo_search PRIVATE /W4 /sdl)
 else()
@@ -477,8 +474,7 @@ add_library(dak_input_stack STATIC
     foundation/desktop_input.h
     src/input/hid.c
     include/dak/input/hid.h
-    src/input/bluetooth.c
-    include/dak/input/bluetooth.h
+    src/input/bluetooth.c    include/dak/input/bluetooth.h
 )
 target_include_directories(dak_input_stack PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
@@ -575,6 +571,9 @@ add_subdirectory(native/ipc)
 # Versioned Duck layer/language ownership contract and host conformance tests.
 add_subdirectory(native/platform/language_stack)
 
+# Bounded, read-only C11 system health snapshot for Mora/System Monitor.
+add_subdirectory(native/system_pulse)
+
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)
 
@@ -597,8 +596,7 @@ if(BUILD_TESTING)
         target_compile_options(dak_kernel_device_classes_tests PRIVATE /W4 /sdl)
     else()
         target_compile_options(dak_kernel_device_classes_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-        )
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror        )
     endif()
     add_test(NAME dak-kernel-device-classes COMMAND dak_kernel_device_classes_tests)
 
@@ -717,8 +715,7 @@ if(BUILD_TESTING)
         target_compile_options(dak_kavun_vision_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined)
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)        target_link_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-kavun-vision-search-contracts COMMAND dak_kavun_vision_search_tests)
 
@@ -837,8 +834,7 @@ if(BUILD_TESTING)
     add_test(NAME dak-layer-matrix-contracts COMMAND dak_layer_matrix_tests)
 
     add_executable(dak_buddy_allocator_tests tests/test_buddy_allocator.c)
-    target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)
-    set_target_properties(dak_buddy_allocator_tests PROPERTIES
+    target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)    set_target_properties(dak_buddy_allocator_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
@@ -959,7 +955,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
     add_custom_target(duckos-boot-iso DEPENDS dak-boot-iso)
 endif()
 
-
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
     add_custom_target(dak-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
@@ -1077,8 +1072,7 @@ if(DAK_BUILD_NATIVE_MORA)
                 set_tests_properties(dak-mora-native-smoke PROPERTIES
                     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
                 )
-            endif()
-        else()
+            endif()        else()
             message(STATUS "Qt 6 Widgets was not found; the optional native Mora target is skipped.")
         endif()
     else()
