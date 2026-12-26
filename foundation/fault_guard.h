@@ -201,6 +201,7 @@ dak_fault_guard_status dak_fault_guard_init(
  * Evaluates a measured early-warning sample or normalized fault event.
  * The raw code is preserved verbatim; namespace + source + domain carry its meaning.
  * The caller supplies monotonic ticks. No wall clock, heap, filesystem or device is used.
+ * A guard instance is single-writer; concurrent callers must serialize access.
  */
 dak_fault_guard_status dak_fault_guard_evaluate(
     dak_fault_guard_v1 *guard,
