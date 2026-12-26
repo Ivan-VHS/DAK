@@ -114,8 +114,8 @@
     },
     "repositories": {
       "type": "array",
-      "minItems": 10,
-      "maxItems": 10,
+      "minItems": 9,
+      "maxItems": 9,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -184,6 +184,23 @@
               "tested",
               "integrated",
               "release_verified"
+            ]
+          },
+          "source_path": {
+            "type": "string",
+            "pattern": "^(ecosystem/(Pytyliki|Reaper|OPlague|VentuSample|Kaskad)|ecosystem-snapshots/(SAM|Potreby|DIND))$"
+          },
+          "source_ref": {
+            "const": "main"
+          },
+          "source_commit": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+          },
+          "source_object_format": {
+            "enum": [
+              "sha1",
+              "sha256"
             ]
           }
         }
