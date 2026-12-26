@@ -12,6 +12,7 @@ try {
   const manifest = await readJson("i18n/manifest.v1.json");
   const set = await readJson("i18n/catalogs.v1.json");
   const registry = await readJson("i18n/languages.v1.json");
+  const nativeCatalog = await readJson("i18n/native-mora.v1.json");
 
   if (manifest.schema !== "duck.i18n-manifest/v1") fail("unsupported manifest schema");
   if (set.schema !== "duck.i18n-catalog-set/v1") fail("unsupported catalog-set schema");
@@ -52,6 +53,48 @@ try {
       registry.coverage?.translatedLocaleCount !== manifestCatalogs.length) {
     fail("registry must distinguish available catalogs from complete OS translation");
   }
+
+  if (nativeCatalog.schema !== "duck.native-mora-catalog/v1" ||
+      nativeCatalog.sourceLocale !== manifest.sourceLocale) {
+    fail("native Mora catalog schema or source locale is invalid");
+  }
+  const nativeSource = nativeCatalog.locales?.[manifest.sourceLocale];
+  if (!isRecord(nativeSource?.messages) || Object.keys(nativeSource.messages).length === 0) {
+    fail("native Mora source catalog is empty");
+  }
+  const nativeKeys = Object.keys(nativeSource?.messages ?? {}).sort();
+  for (const [tag, bundle] of Object.entries(nativeCatalog.locales ?? {})) {
+    try {
+      if (canonical(tag) !== tag) fail(`native Mora locale tag is not canonical: ${tag}`);
+    } catch {
+      fail(`native Mora locale tag is invalid: ${tag}`);
+    }
+    if (!registry.languages.includes(tag)) fail(`native Mora locale is not registered: ${tag}`);
+    if (!isRecord(bundle.messages)) { fail(`native Mora messages missing for ${tag}`); continue; }
+    for (const key of Object.keys(bundle.messages)) {
+      if (!nativeKeys.includes(key)) fail(`native Mora has unknown message id: ${tag}:${key}`);
+      if (typeof bundle.messages[key] !== "string" || !bundle.messages[key].trim()) {
+        fail(`native Mora has empty message: ${tag}:${key}`);
+      }
+      if (bundle.messages[key].includes("\\uFFFD")) fail(`replacement character in native Mora: ${tag}:${key}`);
+    }
+    if (bundle.status === "complete") {
+      const missing = nativeKeys.filter((key) => !Object.hasOwn(bundle.messages, key));
+      if (missing.length) fail(`native Mora ${tag} is marked complete but misses: ${missing.join(", ")}`);
+    }
+  }
+  const nativeLocaleTags = Object.keys(nativeCatalog.locales ?? {}).sort();
+  const manifestNativeTags = [...(manifest.nativeCatalog?.locales ?? [])].sort();
+  const registryNativeTags = [...(registry.nativeTranslationLocales ?? [])].sort();
+  if (JSON.stringify(nativeLocaleTags) !== JSON.stringify(manifestNativeTags) ||
+      JSON.stringify(nativeLocaleTags) !== JSON.stringify(registryNativeTags)) {
+    fail("native Mora locale catalogs differ from manifest/registry metadata");
+  }
+  if (manifest.nativeCatalog?.file !== "native-mora.v1.json" ||
+      manifest.nativeCatalog?.completeTranslation !== false) {
+    fail("native Mora partial-coverage metadata is missing");
+  }
+
 
   const source = set.locales?.[manifest.sourceLocale];
   if (!isRecord(source?.messages)) fail("source catalog has no messages object");
@@ -104,7 +147,7 @@ try {
   }
 
   if (process.exitCode) process.exit(process.exitCode);
-  console.log(`i18n: ${manifest.project} passed; ${registry.languages.length} registered BCP-47 tags, ${Object.keys(manifest.catalogs).length} core catalogs, ${sourceKeys.length} stable message ids; full OS translation remains separately tracked.`);
+  console.log(`i18n: ${manifest.project} passed; ${registry.languages.length} registered BCP-47 tags, ${Object.keys(manifest.catalogs).length} core catalogs, ${Object.keys(nativeSource.messages).length} native Mora messages; full OS translation remains separately tracked.`);
 } catch (error) {
   fail(error.stack ?? String(error));
 }
