@@ -174,8 +174,8 @@ LanguageProfile findLayerProfile(const QJsonObject &matrix, const QString &layer
         {QStringLiteral("Системные слои"), QStringLiteral("system_layers")},
         {QStringLiteral("Графика и GUI"), QStringLiteral("graphics_gui")}
     };
-    for (const QString &section : sections) {
-        for (const QJsonValue &value : matrix.value(section).toArray()) {
+    for (const auto &section : sections) {
+        for (const QJsonValue &value : matrix.value(section.second).toArray()) {
             const QJsonObject item = value.toObject();
             if (item.value(QStringLiteral("id")).toString() != layerId) continue;
             return {
