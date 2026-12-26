@@ -101,10 +101,6 @@ int dak_i18n_locale_is_valid(const char *locale_tag)
     return 1;
 }
 
-static int subtag_is(const char *tag, size_t start, size_t length, const char *literal)
-{
-    return strlen(literal) == length && memcmp(tag + start, literal, length) == 0;
-}
 
 dak_i18n_status dak_i18n_locale_normalize(
     const char *input, char *output, size_t output_capacity)
@@ -114,6 +110,7 @@ dak_i18n_status dak_i18n_locale_normalize(
     size_t index;
     size_t segment_start = 0U;
     size_t segment_index = 0U;
+    int extension_mode = 0;
 
     if (input == NULL || output == NULL || output_capacity == 0U) {
         return DAK_I18N_INVALID_ARGUMENT;
@@ -132,13 +129,17 @@ dak_i18n_status dak_i18n_locale_normalize(
             for (offset = 0U; offset < segment_length; ++offset) {
                 char value = input[segment_start + offset];
                 const size_t target = segment_start + offset;
-                if (segment_index == 0U) {
+                if (segment_index == 0U || extension_mode) {
                     value = ascii_lower(value);
+                } else if (segment_length == 1U) {
+                    value = ascii_lower(value);
+                    extension_mode = 1;
                 } else if (segment_length == 4U && offset == 0U) {
                     value = ascii_upper(value);
                 } else if (segment_length == 4U) {
                     value = ascii_lower(value);
-                } else if (segment_length == 2U && ascii_alpha(input[segment_start])) {
+                } else if (segment_length == 2U && ascii_alpha(input[segment_start]) &&
+                           ascii_alpha(input[segment_start + 1U])) {
                     value = ascii_upper(value);
                 } else {
                     value = ascii_lower(value);
@@ -156,7 +157,7 @@ dak_i18n_status dak_i18n_locale_normalize(
     if (strcmp(canonical, "uk-UA") == 0) return copy_string(output, output_capacity, "uk")
         ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
     if (strcmp(canonical, "zh-CN") == 0 || strcmp(canonical, "zh-SG") == 0 ||
-        strcmp(canonical, "zh-CHS") == 0) {
+        strcmp(canonical, "zh-Chs") == 0) {
         return copy_string(output, output_capacity, "zh-Hans")
             ? DAK_I18N_OK : DAK_I18N_BUFFER_TOO_SMALL;
     }
