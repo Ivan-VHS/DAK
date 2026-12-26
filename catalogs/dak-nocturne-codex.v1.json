@@ -1,0 +1,83 @@
+{
+  "schema_id": "dak.nocturne-codex.v1",
+  "version": 1,
+  "product": "DAK",
+  "module_id": "DAK-NOCTURNE-CODEX",
+  "display_name": "Nocturne Codex",
+  "source_language": "Reaper",
+  "source_file": "kernel/duck_nocturne_codex.rpr",
+  "domain": "Mora user-space content catalogue",
+  "record_count": 512,
+  "unique_terms": true,
+  "language": "ru",
+  "categories": [
+    {
+      "id": "infernal_lore",
+      "label": "Инфернальная мифология и демонология"
+    },
+    {
+      "id": "occult_practice",
+      "label": "Оккультные практики и символы"
+    },
+    {
+      "id": "omens_psychology",
+      "label": "Знамения, восприятие и состояния сознания"
+    },
+    {
+      "id": "dark_atmosphere",
+      "label": "Мрачная атмосфера и паранормальные мотивы"
+    },
+    {
+      "id": "death_apocalypse",
+      "label": "Смерть, катастрофы и апокалипсис"
+    },
+    {
+      "id": "mythic_creatures",
+      "label": "Мифические существа и образы"
+    },
+    {
+      "id": "sacred_objects",
+      "label": "Религиозные образы, предметы и тексты"
+    },
+    {
+      "id": "sacred_light",
+      "label": "Свет, вера и спасение"
+    },
+    {
+      "id": "cosmology_fate",
+      "label": "Космология, судьба и воздаяние"
+    },
+    {
+      "id": "places_objects",
+      "label": "Пространства, архитектура и предметные метафоры"
+    },
+    {
+      "id": "grief_transformation",
+      "label": "Утрата, внутренние переломы и обновление"
+    }
+  ],
+  "interface": {
+    "operations": [
+      "categories",
+      "records",
+      "by_category",
+      "search_exact",
+      "term_exists",
+      "category_count"
+    ],
+    "lookup_policy": "read-only deterministic exact-match search",
+    "invalid_category": "empty-list",
+    "invalid_query": "empty-list",
+    "default_policy": "deny",
+    "privileged_capabilities": [],
+    "native_effects": false
+  },
+  "content_policy": {
+    "framing": "folklore-literature-history-symbolism",
+    "ritual_execution": false,
+    "supernatural_claims": false,
+    "mental_health_diagnosis": false,
+    "note": "Entries involving hallucinations, delusions, sleep paralysis, mania, seizures or other distressing states are vocabulary only, not evidence of demons or possession."
+  },
+  "maturity": "source-implemented; language compilation and Mora registration require separate evidence"
+}
