@@ -1,3 +1,7 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include "buddy_allocator.h"
 
 #include <assert.h>
