@@ -29,7 +29,7 @@ duck_dma_status duck_dma_domain_init(
 {
     uint8_t *bytes;
     size_t index;
-    if (domain == NULL || iova_length == 0u || !aligned(iova_base) ||
+    if (domain == NULL || iova_base == 0u || iova_length == 0u || !aligned(iova_base) ||
         !aligned(iova_length) || iova_base > UINT64_MAX - iova_length ||
         (require_iommu != 0 && require_iommu != 1)) return DUCK_DMA_INVALID_ARGUMENT;
     bytes = (uint8_t *)domain;
@@ -51,12 +51,12 @@ duck_dma_status duck_dma_map(
     uint64_t *device_address
 )
 {
-    uint64_t adjusted, iova, end, aperture_end;
+    uint64_t adjusted, iova, end, aperture_end, physical_end;
     duck_dma_mapping *mapping;
     uint32_t slot_index;
     if (device_address != NULL) *device_address = 0u;
     if (domain == NULL || device_address == NULL || device_id == 0u ||
-        length == 0u || !aligned(physical) || !aligned(length) ||
+        physical == 0u || length == 0u || !aligned(physical) || !aligned(length) ||
         direction < DUCK_DMA_TO_DEVICE || direction > DUCK_DMA_BIDIRECTIONAL)
         return DUCK_DMA_INVALID_ARGUMENT;
     if (domain->require_iommu != 0u && domain->iommu_enabled == 0u)
@@ -65,8 +65,10 @@ duck_dma_status duck_dma_map(
         if (domain->mappings[slot_index].active == 0u) break;
     if (slot_index == domain->mapping_count &&
         domain->mapping_count >= DUCK_DMA_MAX_MAPPINGS) return DUCK_DMA_CAPACITY;
-    if (!add_u64(domain->iova_base, domain->iova_length, &aperture_end))
+    if (!add_u64(domain->iova_base, domain->iova_length, &aperture_end) ||
+        !add_u64(physical, length, &physical_end))
         return DUCK_DMA_ADDRESS_EXHAUSTED;
+    (void)physical_end;
 
     if (domain->iommu_enabled != 0u) {
         if (!add_u64(domain->next_iova, DUCK_DMA_PAGE_SIZE - 1u, &adjusted))
@@ -119,6 +121,7 @@ duck_dma_status duck_dma_sync_for_device(duck_dma_domain *domain, uint64_t devic
     if (domain == NULL || device_address == 0u) return DUCK_DMA_INVALID_ARGUMENT;
     mapping = find_mapping(domain, device_address);
     if (mapping == NULL) return DUCK_DMA_NOT_FOUND;
+    if (mapping->direction == DUCK_DMA_FROM_DEVICE) return DUCK_DMA_INVALID_ARGUMENT;
     if (domain->ops.sync_for_device == NULL) return DUCK_DMA_NO_PROVIDER;
     return domain->ops.sync_for_device(domain->ops.context, mapping->physical,
         mapping->length, (duck_dma_direction)mapping->direction) ? DUCK_DMA_OK : DUCK_DMA_PROVIDER_ERROR;
@@ -130,6 +133,7 @@ duck_dma_status duck_dma_sync_for_cpu(duck_dma_domain *domain, uint64_t device_a
     if (domain == NULL || device_address == 0u) return DUCK_DMA_INVALID_ARGUMENT;
     mapping = find_mapping(domain, device_address);
     if (mapping == NULL) return DUCK_DMA_NOT_FOUND;
+    if (mapping->direction == DUCK_DMA_TO_DEVICE) return DUCK_DMA_INVALID_ARGUMENT;
     if (domain->ops.sync_for_cpu == NULL) return DUCK_DMA_NO_PROVIDER;
     return domain->ops.sync_for_cpu(domain->ops.context, mapping->physical,
         mapping->length, (duck_dma_direction)mapping->direction) ? DUCK_DMA_OK : DUCK_DMA_PROVIDER_ERROR;
