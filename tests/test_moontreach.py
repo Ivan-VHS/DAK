@@ -203,7 +203,11 @@ class MoonTreachTests(unittest.TestCase):
 
         def list_side_effect(path, **kwargs):
             if "/pulls?state=open" in path:
-                return [{"number": 5}]
+                return [{
+                    "number": 5,
+                    "head": {"sha": head, "repo": {"full_name": "Ivan-VHS/DAK"}},
+                    "base": {"ref": "main"},
+                }]
             if path.endswith("/pulls/5/files"):
                 return [{"filename": "mora/window.py", "status": "modified"}]
             if path.endswith("/check-runs"):
