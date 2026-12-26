@@ -80,7 +80,7 @@ dak_desktop_status dak_font_blit_glyph(dak_desktop_framebuffer *target,
                                         const uint8_t *coverage,
                                         uint32_t foreground_argb);
 
-/* Surfaces are caller-owned; composition never allocates or takes ownership. */
+/* Surfaces are caller-owned; compose order is bottom-to-top and no ownership changes. */
 typedef struct dak_desktop_surface {
     uint32_t surface_id;
     uint32_t generation;
@@ -209,6 +209,7 @@ typedef struct dak_desktop_theme {
 } dak_desktop_theme;
 
 dak_desktop_status dak_theme_validate(const dak_desktop_theme *theme);
+dak_desktop_status dak_theme_init(dak_desktop_theme *active,\n                                    const dak_desktop_theme *initial);
 dak_desktop_status dak_theme_apply(dak_desktop_theme *active,
                                     const dak_desktop_theme *candidate);
 
