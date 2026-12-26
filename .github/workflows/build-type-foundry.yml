@@ -76,7 +76,7 @@ jobs:
               font.close()
           print(f"PASS: {len(ttf)} TTF + {len(woff)} WOFF2, 150 unique families/outlines, Latin + Cyrillic + Ukrainian, GPOS.")
           PY
-          zip -qr VHS-Type-Foundry-150.zip fonts web font-catalog.json duck-foundry-150.css FONT_INDEX.md font-profile.v1.json README.md INTEGRATION.md OFL.txt build_fonts.py GENERATOR_SHA256.txt
+          zip -qr VHS-Type-Foundry-150.zip fonts web font-catalog.json duck-foundry-150.css FONT_INDEX.md font-profile.v1.json README.md README.ru.md INTEGRATION.md OFL.txt build_fonts.py GENERATOR_SHA256.txt
           python - <<'PY'
           import zipfile
           with zipfile.ZipFile("VHS-Type-Foundry-150.zip") as archive:
