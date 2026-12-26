@@ -1,7 +1,5 @@
 #include "settings_center.h"
 
-#include "settings_contract.h"
-
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
