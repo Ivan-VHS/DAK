@@ -23,6 +23,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QShortcut>
+#include <QKeySequence>
 #include <QStringList>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -436,7 +437,7 @@ void BlacklineShellWindow::openCommandPalette()
         emptyState->setVisible(matches == 0);
         footer->setText(matches == 0
             ? QStringLiteral("0 РЕЗУЛЬТАТОВ  ·  Esc — закрыть")
-            : QStringLiteral("%1 РЕЗУЛЬТТАТОВ  ·  Enter — открыть  ·  Esc — закрыть").arg(matches));
+            : QStringLiteral("%1 РЕЗУЛЬТАТОВ  ·  Enter — открыть  ·  Esc — закрыть").arg(matches));
     };
 
     QString selectedType;
