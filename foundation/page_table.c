@@ -311,6 +311,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
     space->supports_nx = supports_nx != 0 ? 1u : 0u;
     space->active = 0u;
     space->reserved = 0u;
+    space->paging_levels = paging_levels;
     for (uint32_t index = 0u; index < DUCKOS_PAGE_TABLE_ENTRIES / 64u; ++index)
         space->borrowed_root_entries[index] = 0u;
     space->ops = *ops;
