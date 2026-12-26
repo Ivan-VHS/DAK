@@ -2,6 +2,7 @@
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
+#include "system_observatory.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -289,30 +290,17 @@ void BlacklineShellWindow::runTerminalCommand()
 
 QWidget *BlacklineShellWindow::buildSystemPage()
 {
-    auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
+    auto *content = new QWidget;
+    auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(makeEyebrow(QStringLiteral("05 // SYSTEM OBSERVATORY"), page));
-    layout->addWidget(makeHeading(QStringLiteral("СИСТЕМА / HOST TELEMETRY"), page));
-    auto *gridHost = new QWidget(page);
-    auto *grid = new QGridLayout(gridHost);
-    grid->setSpacing(12);
+    layout->setSpacing(12);
+    layout->addWidget(makeEyebrow(QStringLiteral("05 // SYSTEM OBSERVATORY"), content));
+    layout->addWidget(makeHeading(QStringLiteral("СИСТЕМА / SYSTEM PULSE"), content));
 
-    const auto addFact = [grid, gridHost](int row, int column, const QString &title, const QString &value) {
-        auto *panel = makePanel(title, gridHost);
-        auto *box = qobject_cast<QVBoxLayout *>(panel->layout());
-        box->addWidget(makeValue(value, panel));
-        grid->addWidget(panel, row, column);
-    };
-    addFact(0, 0, QStringLiteral("OPERATING SYSTEM"), QSysInfo::prettyProductName());
-    addFact(0, 1, QStringLiteral("ARCHITECTURE"), QSysInfo::currentCpuArchitecture());
-    addFact(0, 2, QStringLiteral("LOGICAL CPU THREADS"), QString::number(QThread::idealThreadCount()));
-    addFact(1, 0, QStringLiteral("ROOT STORAGE"), storageStatusText());
-    addFact(1, 1, QStringLiteral("NETWORK"), QStringLiteral("Unknown · provider not connected"));
-    addFact(1, 2, QStringLiteral("GPU / NPU"), QStringLiteral("Unknown · use native hardware panel"));
-    layout->addWidget(gridHost, 1);
+    auto *observatory = new dak::desktop::SystemObservatoryPanel(content);
+    layout->addWidget(observatory);
 
-    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), page);
+    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), content);
     auto *securityLayout = qobject_cast<QVBoxLayout *>(security->layout());
     auto *securityNote = new QLabel(
         QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: "
@@ -335,12 +323,17 @@ QWidget *BlacklineShellWindow::buildSystemPage()
         {QStringLiteral("LOCAL AI"), QStringLiteral("ai-inference")}
     };
     for (const auto &entry : panels) {
-        auto *button = makeAction(entry.first, page);
+        auto *button = makeAction(entry.first, content);
         connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
             NativeApps::open(id, id, title, catalog_.rootPath(), this);
         });
         actions->addWidget(button);
     }
     layout->addLayout(actions);
-    return page;
+
+    auto *scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidget(content);
+    return scroll;
 }
