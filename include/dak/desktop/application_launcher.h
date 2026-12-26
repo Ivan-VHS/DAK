@@ -105,6 +105,7 @@ dak_app_status dak_app_launcher_init(
 
 dak_app_status dak_app_launcher_register(
     dak_app_launcher *launcher,
+    uint32_t registrar_process,
     const dak_app_descriptor_v1 *descriptor,
     const uint8_t *canonical_manifest,
     size_t manifest_bytes,
