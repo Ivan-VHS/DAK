@@ -1,78 +1,30 @@
-# VHS Polyglot ABI — v1 compatibility + v2 admission
+# Duck Polyglot Platform ABI v2
 
-Duck keeps one stable native boundary and allows several implementation languages without allowing language identity to become privilege.
-
-## ABI layers
-
-- **ABI v1** remains available for existing C11, C++17 and C# (.NET 8+) host integrations. Its structures and entry points are unchanged.
-- **ABI v2** adds bounded module metadata, strict language identifiers, version negotiation, capability/effect admission, memory and execution budgets, and a caller-owned fixed-capacity registry.
-- **DABI64 is separate.** It is the Duck process/syscall ABI. Polyglot metadata admission does not create a process, enter kernel mode, load a driver or issue a syscall.
-- Neither v1 nor v2 is a dynamic loader, sandbox or module execution engine. Passing admission is only one prerequisite for a separately designed, capability-brokered user-space lifecycle.
-
-## Language ownership
-
-| Language | Duck responsibility | Boundary |
-|---|---|---|
-| C11 | Stable ABI implementation and low-level compatibility anchor | Fixed-width C ABI |
-| C++17 | Mora host UI and host-side applications | Thin extern-C adapter |
-| Rust | Optional memory-safe user-space or driver adapter | no_std facade over the C ABI; target qualification required |
-| Reaper | System policy, service contracts and orchestration | Typed policy contracts; no implicit kernel authority |
-| Pytyliki | Qualified hardware-facing mechanisms and bounded native operations | Explicit DAK capability and device adapters |
-| x86-64 Assembly | Entry, interrupt, context-switch and CPU primitives | Architecture-specific objects only |
-| Zig | Experimental freestanding backend candidate | Blocked until backend and ABI qualification |
-| Ada/SPARK | Safety contracts and formal-verification candidate | Blocked until toolchain and proof evidence |
-| Python | Build, test, diagnostics and host tooling | Host process only |
-| C# | Existing explicit host interop | Versioned P/Invoke; never kernel code |
-
-The final authority for privileged operations remains Duck's kernel Capability Ledger. A language name, module descriptor or successful compile does not grant a capability.
-
-Zig, Ada and SPARK identifiers are recognized for metadata and policy planning only. They are not compiler-conformance claims: Reaper blocks their adapters until their freestanding/target ABI or formal-proof evidence is independently qualified.
-
-## ABI v2 contract
-
-The v2 descriptor includes:
-- major/minor ABI version and struct_size;
-- bounded module ID, module version, language ID and language version;
-- required capability bits and declared effect bits;
-- explicit memory and execution budgets;
-- flags and reserved fields that must be known and zero respectively.
-
-The host policy independently supplies the granted capabilities, allowed effects and maximum budgets. Admission succeeds only when every requested bit is known and granted and both resource budgets fit the host policy. Each declared effect also requires its matching capability (for example, WRITE_STORAGE requires FILE_WRITE and NETWORK requires NETWORK_CLIENT); a descriptor cannot declare an effect without declaring the authority it consumes. Unknown language IDs fail closed.
-
-The static registry:
-- uses caller-provided storage, a hard limit of 64 entries and no malloc;
-- copies validated strings into bounded records;
-- rejects duplicate IDs and full capacity;
-- supports find, indexed enumeration, unregister, count and clear;
-- reconciles a changed host policy and prunes metadata entries that no longer fit;
-- retains no caller-owned descriptor or string pointers.
-
-Registry operations must be serialized by the host. Policy reconciliation removes stale admission records only; it does not stop or unload a running module. The lifecycle manager must stop/restrict affected modules before or alongside reconciliation. The registry is metadata only; a production loader still needs a separate, audited lifecycle, signature/trust policy, isolation, cancellation, health checks and rollback.
-
-## Rust facade
-
-polyglot/rust provides a dependency-free no_std wrapper for synchronous metadata validation. It borrows UTF-8 strings only for the duration of the call and delegates admission to the canonical C implementation. It does not load or execute Rust modules.
+This directory extends the existing VHS Polyglot ABI v1 without changing its exported symbols. ABI v2 adds length-prefixed module descriptors, explicit required/optional capability negotiation, bounded user-space buffers and a bounded event envelope. C11 is the canonical ABI implementation; C++, Rust, C#, Python, TypeScript and Lua consume it through language-appropriate wrappers or wire-level validators.
 
 ## Build and test
 
-C11 and C++17 ABI tests plus the v2 admission/registry suite:
+```sh
+cmake -S polyglot -B build/polyglot -DBUILD_TESTING=ON
+cmake --build build/polyglot --config Release
+ctest --test-dir build/polyglot --output-on-failure
+```
 
-~~~sh
-cmake -S polyglot -B build/polyglot -DCMAKE_BUILD_TYPE=Release
-cmake --build build/polyglot --config Release --parallel
-ctest --test-dir build/polyglot -C Release --output-on-failure
-~~~
+The Python CTest uses the just-built native library. The Rust crate lives at polyglot/rust/duck-platform-abi; run cargo test after installing Rust. The C# smoke project is at polyglot/csharp/VhsPolyglot.Smoke.csproj; set VHS_POLYGLOT_NATIVE_DIR to the CMake managed-native directory before dotnet run.
 
-Check the Rust facade:
+For the root Duck build, set DAK_BUILD_POLYGLOT_SDK=ON (the root project adds the SDK when a C++ compiler is available).
 
-~~~sh
-cargo check --manifest-path polyglot/rust/Cargo.toml --all-targets
-~~~
+## ABI safety rules
 
-For the existing .NET 8 ABI v1 smoke test, set VHS_POLYGLOT_NATIVE_DIR to build/polyglot/managed-native, then run:
+- Every structure carries ABI version and structure size.
+- Module IDs and versions are bounded ASCII spans with explicit lengths; the native code never scans beyond those lengths.
+- Required capabilities must be a subset of the caller's granted mask. Optional capabilities are intersected with granted authority; they are never implicitly granted.
+- Event payloads and byte buffers have hard limits and are borrowed for one call only.
+- No language exception, C++ object, Rust trait object, GC reference, Lua table, QML object or Python object crosses the C ABI.
+- This API validates metadata and authority claims; it is not a dynamic module loader, sandbox, driver installer or hardware probe.
 
-~~~sh
-dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release
-~~~
+## Language ownership map
 
-CI runs the C/C++ ABI tests, Rust compile check and C# v1 smoke test on Windows, Linux and macOS. CI evidence qualifies only the tested toolchain and platform. It does not establish a native Duck kernel or driver runtime.
+duck-language-matrix.v1.json contains the exact 44 component rows supplied for Duck's kernel and desktop architecture. Every row starts at not_assessed. The validator intentionally refuses tested, integrated or release_verified rows without named verification targets. A language listed as primary or additional is an ownership decision, not evidence that its toolchain or implementation already exists.
+
+The existing Duck GPU RHI, C11 framebuffer compositor, Reaper policy contracts, Pytyliki tooling and Mora implementation remain owned by their existing subsystems. This ABI is their interoperability boundary, not a replacement for those implementations.
