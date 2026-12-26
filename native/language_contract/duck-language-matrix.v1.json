@@ -103,7 +103,7 @@
         "assembly"
       ],
       "additional": [
-        "c11"
+        "c"
       ],
       "status": "source-present",
       "evidence": [
@@ -111,7 +111,8 @@
         "boot/reaper-heritage/x86_64/boot.c"
       ],
       "gaps": [
-        "Only the recorded x86_64 path has source evidence here; UEFI/BIOS and physical-device qualification remain target-specific."
+        "Only the recorded x86_64 path has source evidence here; UEFI/BIOS and physical-device qualification remain target-specific.",
+        "The plain C language identity is separate from strict C11; its target dialect remains pinned by the boot backend."
       ]
     },
     {
