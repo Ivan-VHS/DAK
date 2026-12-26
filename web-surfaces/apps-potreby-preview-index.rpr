@@ -1,0 +1,34 @@
+# DAK / Potreby visual showcase — Reaper-owned semantic scene.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1", "web.dak.apps-potreby-preview",
+        "Potreby — Arcade Visual Showcase", "web", 360, 560,
+        "dak-noir-yellow", "tabs",
+        [
+            ui["ui_node"]("pot.preview.root", "", "window", "root", "Potreby visual showcase", "", "visible", 0, "pot.preview.session"),
+            ui["ui_node"]("pot.preview.top", "pot.preview.root", "header", "topbar", "Potreby · Fighting Systems", "", "visible", 0, ""),
+            ui["ui_node"]("pot.preview.nav", "pot.preview.root", "navigation", "navigation", "Showcase navigation", "", "visible", 0, ""),
+            ui["ui_node"]("pot.preview.nav.arena", "pot.preview.nav", "nav_item", "navigation", "Enter the arena", "pot.preview.open.arena", "selected", 1, ""),
+            ui["ui_node"]("pot.preview.nav.fighters", "pot.preview.nav", "nav_item", "navigation", "Meet the fighters", "pot.preview.open.fighters", "visible", 2, ""),
+            ui["ui_node"]("pot.preview.main", "pot.preview.root", "workspace_grid", "content", "Arcade visual showcase", "", "visible", 0, ""),
+            ui["ui_node"]("pot.preview.hero", "pot.preview.main", "header", "primary", "Control the moment", "", "visible", 0, ""),
+            ui["ui_node"]("pot.preview.edition", "pot.preview.main", "metric_grid", "secondary", "Neo Arcade edition and target metrics", "", "visible", 0, "pot.preview.edition"),
+            ui["ui_node"]("pot.preview.stage", "pot.preview.main", "header", "primary", "The Afterlight Dojo · Stage 09", "", "visible", 0, ""),
+            ui["ui_node"]("pot.preview.arena", "pot.preview.main", "canvas", "canvas", "Abstract arena composition", "", "visible", 0, "pot.preview.arena"),
+            ui["ui_node"]("pot.preview.hud", "pot.preview.main", "metric_grid", "secondary", "Fighter integrity and stance indicators", "", "visible", 0, "pot.preview.hud"),
+            ui["ui_node"]("pot.preview.roster", "pot.preview.main", "list", "content", "Showcase fighters AXIS-7 and LOOM-3", "", "visible", 0, "pot.preview.roster"),
+            ui["ui_node"]("pot.preview.enter", "pot.preview.main", "button", "toolbar", "Open arena overview", "pot.preview.open.arena", "visible", 3, ""),
+            ui["ui_node"]("pot.preview.status", "pot.preview.root", "status_bar", "status", "Visual showcase preview; game simulation is hosted separately", "", "visible", 0, "")
+        ],
+        [
+            ui["ui_action"]("pot.preview.open.arena", "navigate", "ui.navigate", false, "Alt+1", "showcase.arena"),
+            ui["ui_action"]("pot.preview.open.fighters", "navigate", "ui.navigate", false, "Alt+2", "showcase.fighters")
+        ]
+    ]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield ui["ui_scene_node_count"](scene()) }
+export craft action_count() { yield ui["ui_scene_action_count"](scene()) }
