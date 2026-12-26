@@ -13,7 +13,7 @@ int main(void)
     const DakSystemOperationInfo *console_write;
     const DakSystemOperationInfo *process_exit;
 
-    assert(dak_system_operation_count() == 47u);
+    assert(dak_system_operation_count() == 68u);
     assert(dak_system_operation_at(dak_system_operation_count()) == NULL);
 
     console_write = dak_system_operation_find(DAK_SYSTEM_CONSOLE_WRITE);
@@ -28,6 +28,19 @@ int main(void)
     assert(process_exit->required_capabilities == DAK_SYSTEM_CAP_PROCESS_CONTROL);
     assert(strcmp(process_exit->name, "process.exit") == 0);
 
+    assert(dak_system_operation_find(DAK_SYSTEM_FS_SYNC) != NULL);
+    assert(dak_system_operation_find(DAK_SYSTEM_FS_SYNC_DIRECTORY) != NULL);
+    assert(dak_system_operation_find(DAK_SYSTEM_FS_ATOMIC_REPLACE) != NULL);
+    assert(dak_system_operation_find(DAK_SYSTEM_GPU_DEVICE_ENUMERATE) != NULL);
+    assert(dak_system_operation_find(DAK_SYSTEM_GPU_COMMAND_SUBMIT) != NULL);
+    assert(dak_system_operation_find(DAK_SYSTEM_AUDIO_DEVICE_ENUMERATE) != NULL);
+    assert(dak_system_operation_find(DAK_SYSTEM_AUDIO_STREAM_SUBMIT) != NULL);
+
+    assert(DAK_SYSTEM_CAP_GPU_INFO == (UINT64_C(1) << 17));
+    assert(DAK_SYSTEM_CAP_GPU_RESOURCE == (UINT64_C(1) << 18));
+    assert(DAK_SYSTEM_CAP_GPU_SUBMIT == (UINT64_C(1) << 19));
+    assert(DAK_SYSTEM_CAP_AUDIO_DEVICE == (UINT64_C(1) << 20));
+    assert(DAK_SYSTEM_CAP_CONSOLE_WRITE == (UINT64_C(1) << 21));
     assert((DAK_SYSTEM_CAP_KNOWN_MASK & DAK_SYSTEM_CAP_CONSOLE_WRITE) != 0u);
     assert(dak_system_operation_find((DakSystemOperation)0x7fffu) == NULL);
 
