@@ -34,7 +34,7 @@ package-dir = {"" = "python", "dakos" = "dakos", "tools" = "tools"}
 
 [tool.setuptools.packages.find]
 where = ["python", "."]
-include = ["dak*", "dakos*", "tools", "tools.compat", "tools.compat.dak", "tools.compat.dak.compat"]
+include = ["dak", "dak.*", "dakos", "dakos.*", "tools", "tools.*"]
 
 [tool.setuptools.package-data]
 "dak" = ["download-catalog.v1.json"]
