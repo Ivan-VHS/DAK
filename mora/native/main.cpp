@@ -1154,13 +1154,13 @@ private:
         brandFont.setWeight(QFont::Bold);
         brand->setFont(brandFont);
         layout->addWidget(brand);
-        layout->addWidget(label("Рабочее пространство", "muted"));
+        chromeWorkspaceLabel_ = label(nativeText("chrome.workspace", "Workspace"), "muted");\n        layout->addWidget(chromeWorkspaceLabel_);
         layout->addStretch(1);
         layout->addWidget(label("DAK", "muted"));
 
         globalSearch_ = new QLineEdit;
         globalSearch_->setObjectName("global-search");
-        globalSearch_->setPlaceholderText("Найти в DAK   Ctrl+K");
+        globalSearch_->setPlaceholderText(nativeText("chrome.search", "Search Duck · Ctrl+K"));
         globalSearch_->setMaximumWidth(270);
         globalSearch_->setClearButtonEnabled(true);
         layout->addWidget(globalSearch_);
@@ -1188,7 +1188,9 @@ private:
         navigationGroup_->setExclusive(true);
 
         const QList<QPair<QString, QString>> items{
-            {"⌂", "Домой"}, {"▦", "Приложения"}, {"▱", "Рабочее пространство"}
+            {"⌂", nativeText("nav.home", "Home")},
+            {"▦", nativeText("nav.apps", "Applications")},
+            {"▱", nativeText("nav.workspace", "Workspace")}
         };
         const QStringList ids{"nav-home", "nav-apps", "nav-workspace"};
         for (int i = 0; i < items.size(); ++i) {
@@ -1196,6 +1198,9 @@ private:
             button->setObjectName(ids[i]);
             button->setAccessibleName(items[i].second);
             button->setToolTip(items[i].second);
+            if (i == 0) navHomeButton_ = button;
+            if (i == 1) navAppsButton_ = button;
+            if (i == 2) navWorkspaceButton_ = button;
             button->setCheckable(true);
             button->setFixedSize(48, 48);
             QFont iconFont = button->font();
@@ -1387,11 +1392,36 @@ private:
         auto* layout = new QVBoxLayout(page);
         layout->setContentsMargins(18, 12, 18, 14);
         layout->setSpacing(14);
-        layout->addWidget(label("РЕЖИМ РАБОЧЕГО СТОЛА", "eyebrow"));
-        layout->addWidget(label("Три окна. Один поток.", "title"));
-        layout->addWidget(label("Приложения открываются в самостоятельных окнах, которыми управляет оконная система хоста.", "subtitle"));
+        workspaceKicker_ = label(nativeText("workspace.kicker", "WORKSPACE MODE"), "eyebrow");
+        workspaceHeading_ = label(nativeText("workspace.title", "Three windows. One flow."), "title");
+        workspaceDescription_ = label(nativeText("workspace.description",
+            "Applications open in independent top-level host windows."), "subtitle");
+        layout->addWidget(workspaceKicker_);
+        layout->addWidget(workspaceHeading_);
+        layout->addWidget(workspaceDescription_);
 
-        auto* openSet = actionButton("Открыть рабочий набор");
+        layout->addWidget(label(nativeText("workspace.language", "Interface language"), "eyebrow"));
+        localeSelector_ = new QComboBox;
+        localeSelector_->setObjectName("native-locale-selector");
+        QStringList localeTags = registeredLocaleTags_;
+        if (!localeTags.contains(currentLocaleTag_)) localeTags.append(currentLocaleTag_);
+        for (const QString& tag : localeTags) {
+            const QLocale locale(tag);
+            const QString displayName = QLocale::languageToString(locale.language());
+            localeSelector_->addItem((displayName.isEmpty() ? tag : displayName) + " · " + tag, tag);
+        }
+        const int selectedLocaleIndex = localeSelector_->findData(currentLocaleTag_);
+        if (selectedLocaleIndex >= 0) localeSelector_->setCurrentIndex(selectedLocaleIndex);
+        layout->addWidget(localeSelector_);
+        localeStatus_ = label({}, "muted");
+        localeStatus_->setObjectName("native-locale-status");
+        layout->addWidget(localeStatus_);
+        QObject::connect(localeSelector_, &QComboBox::currentIndexChanged, this, [this]() {
+            if (localeSelector_) selectLocale(localeSelector_->currentData().toString());
+        });
+        updateLocaleStatus();
+
+        auto* openSet = actionButton(nativeText("workspace.openSet", "Open workspace set"));
         openSet->setObjectName("open-design-workspace");
         openSet->setMinimumHeight(48);
         layout->addWidget(openSet, 0, Qt::AlignLeft);
@@ -1491,7 +1521,7 @@ private:
             ++position;
         }
         if (position == 0) {
-            auto* empty = label("Ничего не найдено. Измените запрос или категорию.", "muted");
+            auto* empty = label(nativeText("workspace.noResults", "No results. Change the query or category."), "muted");
             appGrid_->addWidget(empty, 0, 0, 1, 3);
         }
         appGrid_->setRowStretch((position + 2) / 3, 1);
@@ -1532,8 +1562,8 @@ private:
     void updateClock()
     {
         const QDateTime now = QDateTime::currentDateTime();
-        if (dateLabel_) dateLabel_->setText(QLocale::system().toString(now.date(), QLocale::ShortFormat));
-        if (timeLabel_) timeLabel_->setText(now.toString("HH:mm"));
+        if (dateLabel_) dateLabel_->setText(QLocale().toString(now.date(), QLocale::LongFormat));
+        if (timeLabel_) timeLabel_->setText(QLocale().toString(now.time(), QLocale::ShortFormat));
     }
 };
 
