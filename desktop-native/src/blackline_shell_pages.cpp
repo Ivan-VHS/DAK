@@ -209,7 +209,7 @@ QWidget *BlacklineShellWindow::buildFilesPage()
                  info.suffix().isEmpty() ? QStringLiteral("без расширения") : info.suffix().toUpper(),
                  info.lastModified().toString(Qt::ISODate));
         fileSelection_->setText(detail);
-        postNotification(QStringLiteral("Файл выбран для просмотра: %1").arg(info.fileName()));
+        postNotification(QStringLiteral("Файл выбран для просмотра: %1").arg(info.fileName()), QStringLiteral("Files"), dak::notifications::Severity::Info);
     });
     connect(workbench, &QPushButton::clicked, this, [this] {
         NativeApps::open(QStringLiteral("file-manager"), QStringLiteral("files"), QStringLiteral("Duck Files"), catalog_.rootPath(), this);
