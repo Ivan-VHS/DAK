@@ -158,6 +158,46 @@ dak_gpu_status dak_gpu_submit(
     *sequence = assigned;
     return DAK_GPU_OK;
 }
+dak_gpu_status dak_gpu_device_shutdown(dak_gpu_device *device) {
+    size_t index;
+
+    if (device == NULL) return DAK_GPU_INVALID_ARGUMENT;
+    if (device->initialized == 0u) return DAK_GPU_NOT_INITIALIZED;
+
+    /* Preflight every fence before releasing anything. A busy device remains
+     * fully intact so its owner can wait and retry without losing resources. */
+    for (index = 0u; index < device->buffer_capacity; ++index) {
+        const dak_gpu_buffer *buffer = &device->buffers[index];
+        int completed;
+
+        if (buffer->active == 0u || buffer->last_use_sequence == 0u) continue;
+        completed = device->backend.completed(
+            device->backend.context, buffer->last_use_sequence);
+        if (completed < 0) return DAK_GPU_BACKEND_FAILURE;
+        if (completed == 0) return DAK_GPU_BUSY;
+    }
+
+    /* Backend release is not assumed to be atomic. Clear each successful slot
+     * immediately, allowing a later retry without double-releasing its token. */
+    for (index = 0u; index < device->buffer_capacity; ++index) {
+        dak_gpu_buffer *buffer = &device->buffers[index];
+        if (buffer->active == 0u) continue;
+        if (device->backend.release(
+                device->backend.context, buffer->backend_token) != 0) {
+            return DAK_GPU_BACKEND_FAILURE;
+        }
+        memset(buffer, 0, sizeof(*buffer));
+    }
+
+    device->buffers = NULL;
+    device->buffer_capacity = 0u;
+    device->next_generation = 0u;
+    device->last_submitted_sequence = 0u;
+    device->initialized = 0u;
+    memset(&device->backend, 0, sizeof(device->backend));
+    return DAK_GPU_OK;
+}
+
 dak_gpu_status dak_gpu_fence_complete(
     dak_gpu_device *device, uint64_t sequence, int *complete) {
     if (complete != NULL) *complete = 0;
