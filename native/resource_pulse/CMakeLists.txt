@@ -6,6 +6,8 @@ target_include_directories(dak_resource_pulse PUBLIC
     ${PROJECT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_LIST_DIR}
 )
+install(FILES resource_pulse.h DESTINATION include/dak/system)
+
 target_link_libraries(dak_resource_pulse PUBLIC
     dak_event_journal
     dak_fault_guard
