@@ -223,18 +223,22 @@ void BlacklineShellWindow::openApplication(const QString &id)
 {
     const ApplicationInfo *app = catalog_.find(id);
     if (app == nullptr) {
+        postNotification(QStringLiteral("Приложение отсутствует в текущем каталоге."),
+                         QStringLiteral("Application Launcher"), dak::notifications::Severity::Warning);
         QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("Приложение отсутствует в текущем каталоге."));
         return;
     }
     if (!app->nativeAction.isEmpty()) {
         NativeApps::open(app->nativeAction, app->id, app->name, catalog_.rootPath(), this);
-        postNotification(QStringLiteral("Открыто приложение: %1").arg(app->name));
+        postNotification(QStringLiteral("Открыто приложение: %1").arg(app->name), app->name, dak::notifications::Severity::Success);
         return;
     }
     if (app->launchable) {
         launchProcess(*app);
         return;
     }
+    postNotification(QStringLiteral("Нативная реализация приложения пока не подключена."),
+                     app->name, dak::notifications::Severity::Warning);
     QMessageBox::information(this, app->name,
         QStringLiteral("%1\n\nНативная реализация пока не подключена. Запуск браузерного прототипа не подменяет нативное приложение.")
             .arg(app->description));
@@ -245,10 +249,14 @@ void BlacklineShellWindow::launchProcess(const ApplicationInfo &app)
     QString error;
     QProcess *process = launcher_.start(app, &error);
     if (process == nullptr) {
+        postNotification(error.trimmed().isEmpty()
+                ? QStringLiteral("Не удалось запустить приложение.")
+                : error,
+            app.name, dak::notifications::Severity::Error);
         QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(app.name), error);
         return;
     }
-    postNotification(QStringLiteral("Запущен процесс: %1").arg(app.name));
+    postNotification(QStringLiteral("Запущен процесс: %1").arg(app.name), app.name, dak::notifications::Severity::Success);
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(QStringLiteral("%1 · Process output").arg(app.name));
