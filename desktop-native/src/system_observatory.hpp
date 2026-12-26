@@ -9,8 +9,6 @@ class QProgressBar;
 
 namespace dak::desktop {
 
-class SparklineWidget;
-
 class SystemObservatoryPanel final : public QWidget {
 public:
     explicit SystemObservatoryPanel(QWidget *parent = nullptr);
