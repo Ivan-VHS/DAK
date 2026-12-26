@@ -1,6 +1,0 @@
-# DAK Occult Semantic Runtime — Reaper service entrypoint.
-import "occult.rpr" as occult
-
-make runtime := occult["occult_runtime_info"]()
-emit "DAK OCCULT SEMANTIC RUNTIME"
-emit runtime
