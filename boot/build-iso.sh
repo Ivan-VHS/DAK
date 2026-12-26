@@ -135,6 +135,7 @@ compile_kernel_c kernel/net/firewall.c net-firewall.o
 compile_kernel_c kernel/net/firewall_control.c net-firewall-control.o
 compile_kernel_c kernel/net/firewall_system.c net-firewall-system.o
 compile_kernel_c foundation/event_journal.c event-journal.o
+compile_kernel_c foundation/fault_guard.c fault-guard.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c foundation/page_table.c page-table.o
 compile_kernel_c foundation/idt.c idt.o
@@ -166,6 +167,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/net-firewall-control.o" \
     "$WORK_DIR/objects/net-firewall-system.o" \
     "$WORK_DIR/objects/event-journal.o" \
+    "$WORK_DIR/objects/fault-guard.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
     "$WORK_DIR/objects/rule-epoch.o" \
