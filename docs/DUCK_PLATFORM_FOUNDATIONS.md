@@ -39,16 +39,22 @@ The remaining 19 domains are `contract-only`. Their entries describe ownership a
 
 The native path now exposes five read-only provider domains:
 
-1. The syscall adapter constructs a per-call `DakPlatformAuthorityV1` from current-task identity and process-owned capability bindings. No identity or handle is accepted from the user argument array.
+1. The trusted kernel adapter supplies a per-call `DakPlatformAuthorityV1` containing current-task identity and process-owned capability bindings. The DABI64 argument array cannot supply an identity or capability handle.
 2. `dak_dabi64_platform_module_v1()` accepts exactly three I64 arguments: numeric domain code, request ID and capability sequence.
 3. `dak_platform_authorize_read()` reserves `DAK_CAP_READ | DAK_CAP_OBSERVE` against `DAK_RESOURCE_PLATFORM_INFO`, including the domain object, range, byte quota, operation quota, expiry and sequence.
-4. The registered System ABI operation `DAK_SYSTEM_PLATFORM_SNAPSHOT_READ` (`0x9001`) is gated by `DAK_SYSTEM_CAP_PLATFORM_READ`. The DABI64 process-frame validator recognizes the operation ID; `dak_dabi64_platform_system_dispatch()` routes it to the versioned module.
+4. The registered System ABI operation `DAK_SYSTEM_PLATFORM_SNAPSHOT_READ` (`0x9001`) is gated by `DAK_SYSTEM_CAP_PLATFORM_READ`. The `DakSystemHost` dispatch adapter routes the operation to the versioned DABI64 module.
 5. The native provider copies a fixed-width, pointer-free snapshot. On provider failure the kernel capability reservation is aborted; on success it is committed before the DABI64 value is returned. This is a second, domain-specific capability check, independent of the outer System ABI permission.
 6. The module returns a 12-element `ARRAY_I64`: ABI version, domain, request ID, provider generation, metric count and seven metric slots. The Reaper contract in `duck_platform_dabi64.rpr` validates the exact response shape and domain-specific invariants.
 
 The current C11 providers read the boot-owned initramfs validation record, the existing physical frame allocator and firewall policy table, plus the new in-memory service registry and configuration store. The service registry validates an acyclic registration order (dependencies may reference only earlier registrations), gates RUNNING on ready dependencies and counts repeated failures. It does not execute service binaries. The configuration store uses typed bounded values, revision-checked writes and FNV-1a integrity checks; persistence and VFS-backed JSON/TOML parsing remain future adapters. The network snapshot is evidence of a validated policy table, not proof of a NIC driver or live packet path. Provider mutations must be serialized by the owning service; the provider contract accepts paired lock/unlock callbacks for that purpose.
 
 The native test target is `dak_reaper_dabi64_platform_tests` / CTest name `dak-reaper-dabi64-platform`. It exercises all five native providers, capability issuance and reservation, denied access, invalid snapshots, dependency readiness, service restart accounting, configuration revision conflicts, sequence advancement after abort, owned DABI64 result memory and release.
+
+## Live Ring 3 integration status
+
+This PR connects the native providers to the Reaper DABI64 module and the generic trusted `DakSystemHost` dispatch interface, and tests that adapter with kernel-owned fixture context. It does **not yet** claim a working booted-user syscall. The existing low-level `kernel/process/user_process.c` INT 0x80 dispatcher still handles only `SYS_WRITE` and `SYS_EXIT`; it does not yet route `0x9001` into `dak_system_invoke()`.
+
+The remaining kernel integration work is explicit: add the `0x9001` case to the real Ring 3 trap path, copy the fixed request from validated user memory, allocate/copy the result to a validated user buffer, and construct the trusted authority from the current process's real Capability Ledger handles. Until those steps and a QEMU CPL3 round-trip test pass, the platform syscall is host-dispatch-tested, not boot-runtime-qualified.
 
 ## Trust boundary
 
