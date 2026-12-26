@@ -81,7 +81,7 @@ static int test_usb_alternate_settings_and_endpoint_rejections(void) {
     CHECK(summary.mass_storage_interfaces == 1u);
 
     memcpy(malformed, alternate_settings, sizeof(malformed));
-    malformed[27U + 3U] = 0U; /* Duplicate interface 0, alternate setting 0. */
+    malformed[28U] = 0U; /* Duplicate interface 0, alternate setting 0. */
     CHECK(dak_usb_parse_configuration(
         malformed, sizeof(malformed), &summary) == 0);
 
