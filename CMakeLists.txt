@@ -456,6 +456,9 @@ include(CTest)
 
 # Bounded CPU identification and callback-driven PCI discovery contracts.
 add_subdirectory(native/platform_hardware)
+add_subdirectory(native/kernel_runtime)
+add_subdirectory(native/io_runtime)
+add_subdirectory(native/vfs)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
