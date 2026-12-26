@@ -32,7 +32,7 @@ The C API is in `include/dak/platform/language_stack.h`, its immutable catalogue
 | Game runtime | C++, Rust | — |
 | AI infrastructure | C++, Rust | Python |
 
-The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language.
+The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language. In particular, GPU drivers use plain C plus Rust as their primary language allocation, with Assembly as an additional language; this is not interchangeable with a C11 assignment.
 
 ## Integration rules
 
