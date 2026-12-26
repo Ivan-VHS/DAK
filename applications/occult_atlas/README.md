@@ -13,7 +13,7 @@ The catalogue is descriptive. It does not assert that demons, possession, curses
 
 ## Included
 
-- 13 themed groups with localized labels and scope tags.
+- 13 themed groups with localized labels and scope tags (566 category placements; repeated terms may appear in multiple contexts).
 - Substring search with a hard result limit.
 - Case-insensitive exact-term lookup.
 - Category browsing and an overview/count API.
@@ -42,7 +42,7 @@ Exported functions:
 | `overview()` | App/version, category and term counts, execution mode |
 | `catalogue_valid()` | Validates group and term records |
 | `category_count()` | Number of groups |
-| `term_count()` | Number of indexed occurrences |
+| `term_count()` | Number of category placements (not a global unique-term count) |
 | `categories()` | Group IDs, titles, counts and scope tags |
 | `category_terms(id, limit)` | Bounded category browse |
 | `search(query, limit)` | Case-insensitive substring search, 1–100 result cap |
