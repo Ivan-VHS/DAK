@@ -28,6 +28,7 @@ dak-lco = "dak.life_continuity.cli:main"
 dak-evidence-submit = "dak.ecosystem.client:main"
 
 [tool.setuptools.packages.find]
+where = ["."]
 include = ["dak*", "dakos*", "tools", "tools.compat", "tools.compat.dak", "tools.compat.dak.compat"]
 
 [tool.setuptools.package-data]

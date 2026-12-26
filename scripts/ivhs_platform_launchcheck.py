@@ -11,7 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 HOST = "windows" if sys.platform.startswith("win") else "macos" if sys.platform == "darwin" else "linux"
 
 
+def child_environment():
+    """Preserve the configured platform environment without exposing checkout packages."""
+    return os.environ.copy()
+
+
 def main():
+    child_env = child_environment()
     raw = os.environ.get("IVHS_LAUNCHCHECK_COMMANDS", "[]")
     try:
         checks = json.loads(raw)
@@ -25,7 +31,8 @@ def main():
     results = []
     probe = subprocess.run(
         [sys.executable, "-c", "print('IVHS_CHILD_PROCESS:PASS')"],
-        cwd=ROOT, text=True, capture_output=True, timeout=15, check=False
+        cwd=ROOT, text=True, capture_output=True, timeout=15, check=False,
+        env=child_env
     )
     results.append({
         "name": "host-process-launch",
@@ -54,7 +61,8 @@ def main():
             proc = subprocess.run(
                 command, cwd=cwd, text=True, encoding="utf-8", errors="replace",
                 capture_output=True, timeout=int(check.get("timeout_seconds", 180)),
-                check=False
+                check=False,
+                env=child_env
             )
             expected = int(check.get("expect_exit_code", 0))
             ok = proc.returncode == expected
