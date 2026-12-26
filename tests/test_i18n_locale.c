@@ -76,7 +76,7 @@ static int test_fallback_chain(void)
     int ok = 1;
     ok &= expect(dak_i18n_locale_fallback_chain("zh-Hans-CN", "en", chain,
         DAK_I18N_LOCALE_CHAIN_MAX, &count) == DAK_I18N_OK, "fallback chain is built");
-    ok &= expect(count == 3U, "fallback chain has exact, parent and source");
+    ok &= expect(count == 4U, "fallback chain has exact, script parent, language parent and source");
     ok &= expect(strcmp(chain[0], "zh-Hans-CN") == 0, "exact tag has priority");
     ok &= expect(strcmp(chain[1], "zh-Hans") == 0, "script parent is next");
     ok &= expect(strcmp(chain[2], "en") == 0, "source locale is last");
@@ -86,6 +86,12 @@ static int test_fallback_chain(void)
     ok &= expect(count == 3U && strcmp(chain[0], "en-US-u-ca-gregory") == 0 &&
         strcmp(chain[1], "en-US") == 0 && strcmp(chain[2], "en") == 0,
         "Unicode extension is removed as one unit before region fallback");
+    ok &= expect(dak_i18n_locale_fallback_chain("x-project", "en", chain,
+        DAK_I18N_LOCALE_CHAIN_MAX, &count) == DAK_I18N_OK,
+        "private-use-only tag is accepted");
+    ok &= expect(count == 2U && strcmp(chain[0], "x-project") == 0 &&
+        strcmp(chain[1], "en") == 0,
+        "private-use-only tags do not create an invalid parent");
     return ok;
 }
 
