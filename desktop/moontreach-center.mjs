@@ -156,6 +156,19 @@ const PULSE_LABELS = {
   unknown: "НЕТ ОЦЕНКИ"
 };
 
+function countLabel(value, singular, paucal, plural) {
+  const lastTwo = value % 100;
+  const last = value % 10;
+  const word = lastTwo >= 11 && lastTwo <= 14
+    ? plural
+    : last === 1
+      ? singular
+      : last >= 2 && last <= 4
+        ? paucal
+        : plural;
+  return value + " " + word;
+}
+
 export function pulseStatus(snapshot, error = "") {
   if (snapshot?.source?.connected !== true || snapshot?.source?.runtime !== "native-host") {
     return {
@@ -179,10 +192,10 @@ export function pulseStatus(snapshot, error = "") {
       ? snapshot.system.health_score + "%"
       : "—";
   const detail = critical
-    ? critical + " критических узлов"
+    ? countLabel(critical, "критический узел", "критических узла", "критических узлов")
     : degraded
-      ? degraded + " предупреждений"
-      : components.length + " узлов в снимке";
+      ? countLabel(degraded, "предупреждение", "предупреждения", "предупреждений")
+      : countLabel(components.length, "узел в снимке", "узла в снимке", "узлов в снимке");
 
   return {
     state: overall,
