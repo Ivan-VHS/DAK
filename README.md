@@ -44,3 +44,15 @@ See docs/REPOSITORY_FEDERATION.md for source paths, synchronization behavior and
 Duck is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
 
 **Explore:** [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
+
+## DAK System Lens
+
+Run the read-only integrity audit across Project Atlas, source federation and the native CMake contract:
+
+```sh
+python tools/dak_system_lens.py --strict
+python tools/dak_system_lens.py --format json
+python -m unittest tests.test_dak_system_lens tests.test_repository_federation -v
+```
+
+See [System Lens](docs/DAK_SYSTEM_LENS.md) and the [repository map](docs/REPO_MAP.md).
