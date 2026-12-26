@@ -60,14 +60,15 @@
     {
       "id": "sam",
       "repository": "Ivan-VHS/SAM",
-      "path": "ecosystem/SAM",
       "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
       "license": "Apache-2.0",
       "license_file": "ecosystem/SAM/LICENSE",
       "runtime_boundary": "development-control-plane-only",
       "purpose": "Repository PR eligibility, queue orchestration and auditable GitHub auto-merge requests. Does not participate in Duck runtime execution.",
       "auto_build": false,
-      "auto_execute": false
+      "auto_execute": false,
+      "checkout_strategy": "external-reference-only",
+      "source_object_format": "sha256"
     },
     {
       "id": "potreby",
@@ -181,12 +182,12 @@
       "consumer": "DAK",
       "contract": "PR eligibility, merge queue decisions, required-check evidence and auto-merge requests",
       "version": 1,
-      "status": "source_pinned_only",
+      "status": "external_reference_only",
       "transport": "permissioned GitHub API control-plane adapter",
       "artifacts": [
         "ecosystem/SAM/contracts/merge_gate.v1.json"
       ],
-      "boundary": "SAM owns repository governance. It cannot bypass GitHub reviews, required checks or rulesets and has no Duck runtime authority."
+      "boundary": "SAM owns repository governance. It cannot bypass GitHub reviews, required checks or rulesets and has no Duck runtime authority. The upstream repository uses SHA-256 object IDs, which cannot be represented as a gitlink in this SHA-1 DAK superproject; no submodule checkout was created."
     },
     {
       "id": "potreby.duck.game-application.v1",
