@@ -53,6 +53,7 @@
 #include <QWidget>
 #include <QPushButton>
 #include "settings_center.h"
+#include "rcc_headphones.h"
 
 #include <algorithm>
 #include <cmath>
@@ -710,25 +711,7 @@ private:
 
     void buildAudio(QVBoxLayout* layout)
     {
-        layout->addWidget(label("Soft arrival · пример рабочей сессии", "body"));
-        auto* waveform = new WaveformView;
-        auto* waveformPanel = panel();
-        auto* panelLayout = new QVBoxLayout(waveformPanel);
-        panelLayout->setContentsMargins(12, 12, 12, 12);
-        panelLayout->addWidget(waveform);
-        layout->addWidget(waveformPanel);
-
-        layout->addWidget(label(
-            "Визуализация демонстрационная. Аудиодвижок, устройства и "
-            "воспроизведение в этой сборке не подключены.", "muted"));
-
-        auto* controls = new QHBoxLayout;
-        controls->addWidget(label("48 kHz · локальная сессия", "muted"), 1);
-        auto* unavailable = actionButton("Аудиодвижок не подключён");
-        unavailable->setEnabled(false);
-        controls->addWidget(unavailable);
-        layout->addLayout(controls);
-        layout->addStretch(1);
+        dak_mora_build_rcc_headphones_panel(layout);
     }
 
     void buildWorkbenchPanel(QVBoxLayout* layout)
