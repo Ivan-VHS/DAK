@@ -94,6 +94,9 @@ DakServiceStatusV1 dak_service_registry_register(
         registry->reserved != 0u || registry->generation == 0u) {
         return DAK_SERVICE_ABI_MISMATCH;
     }
+    if (dak_service_registry_validate(registry) != DAK_SERVICE_OK) {
+        return DAK_SERVICE_INVALID_STATE;
+    }
     if (registry->count == DAK_SERVICE_REGISTRY_MAX_SERVICES) {
         return DAK_SERVICE_CAPACITY;
     }
