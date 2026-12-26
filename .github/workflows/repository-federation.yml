@@ -10,6 +10,7 @@ on:
       - 'schemas/repository-federation.v2.schema.json'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
+      - 'docs/REPOSITORY_FEDERATION.md'
       - '.github/workflows/repository-federation.yml'
   push:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - 'schemas/repository-federation.v2.schema.json'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
+      - 'docs/REPOSITORY_FEDERATION.md'
       - '.github/workflows/repository-federation.yml'
   workflow_dispatch:
 
@@ -29,7 +31,7 @@ permissions:
 
 jobs:
   pinned-sources:
-    name: Validate pinned project sources
+    name: Validate three-layer federation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,9 +40,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate registry, Git links and .gitmodules
+      - name: Validate v2 registry, exact Gitlinks, overlays and .gitmodules
         run: python tools/federate_repositories.py validate --json
-      - name: Confirm every repository is checked out at its pin
+      - name: Confirm every upstream is checked out at its pin
         run: python tools/federate_repositories.py status --json
-      - name: Test federation policy
+      - name: Test source-layer and preservation policy
         run: python -m unittest tests.test_repository_federation -v

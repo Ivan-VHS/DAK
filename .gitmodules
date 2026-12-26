@@ -1,7 +1,3 @@
-[submodule "ecosystem/OPlague"]
-	path = ecosystem/OPlague
-	url = https://github.com/Ivan-VHS/OPlague.git
-	branch = main
 [submodule "ecosystem/Pytyliki"]
 	path = ecosystem/Pytyliki
 	url = https://github.com/Ivan-VHS/Pytyliki.git
@@ -10,27 +6,11 @@
 	path = ecosystem/Reaper
 	url = https://github.com/Ivan-VHS/Reaper.git
 	branch = main
+[submodule "ecosystem/OPlague"]
+	path = ecosystem/OPlague
+	url = https://github.com/Ivan-VHS/OPlague.git
+	branch = main
 [submodule "ecosystem/VentuSample"]
 	path = ecosystem/VentuSample
 	url = https://github.com/Ivan-VHS/VentuSample.git
-	branch = main
-[submodule "federation/OPlague"]
-	path = federation/OPlague
-	url = https://github.com/Ivan-VHS/OPlague.git
-	branch = main
-[submodule "federation/Pytyliki"]
-	path = federation/Pytyliki
-	url = https://github.com/Ivan-VHS/Pytyliki.git
-	branch = main
-[submodule "federation/Reaper"]
-	path = federation/Reaper
-	url = https://github.com/Ivan-VHS/Reaper.git
-	branch = main
-[submodule "federation/VentuSample"]
-	path = federation/VentuSample
-	url = https://github.com/Ivan-VHS/VentuSample.git
-	branch = main
-[submodule "projects/kaskad"]
-	path = projects/kaskad
-	url = https://github.com/Ivan-VHS/Kaskad.git
 	branch = main
