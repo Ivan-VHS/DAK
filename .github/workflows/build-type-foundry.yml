@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: duck-type-foundry-${{ github.repository }}-${{ github.ref }}
+  group: duck-type-foundry-final-${{ github.repository }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   build:
@@ -29,8 +29,11 @@ jobs:
         run: |
           set -euo pipefail
           cd assets/type-foundry
-          cat build-fonts.py.gz.b64.part-* | base64 --decode | gzip -dc > build_fonts.py
-          rm build-fonts.py.gz.b64.part-*
+          if compgen -G 'build-fonts.py.gz.b64.part-*' > /dev/null; then
+            cat build-fonts.py.gz.b64.part-* | base64 --decode | gzip -dc > build_fonts.py
+            rm build-fonts.py.gz.b64.part-*
+          fi
+          test -s build_fonts.py
           rm -f source-bundle.tar.gz.b64
           python -m pip install --upgrade pip
           python -m pip install 'fonttools>=4.50,<5' 'brotli>=1.1,<2'
@@ -74,7 +77,7 @@ jobs:
               font.close()
           print(f"PASS: {len(ttf)} TTF + {len(woff)} WOFF2, 150 unique families/outlines, Latin + Cyrillic + Ukrainian, GPOS.")
           PY
-          zip -qr VHS-Type-Foundry-150.zip fonts web font-catalog.json duck-foundry-150.css FONT_INDEX.md font-profile.v1.json README.md INTEGRATION.md OFL.txt build_fonts.py
+          zip -qr VHS-Type-Foundry-150.zip fonts web font-catalog.json duck-foundry-150.css FONT_INDEX.md font-profile.v1.json README.md INTEGRATION.md OFL.txt build_fonts.py GENERATOR_SHA256.txt
           python - <<'PY'
           import zipfile
           with zipfile.ZipFile("VHS-Type-Foundry-150.zip") as archive:
@@ -99,6 +102,6 @@ jobs:
             exit 0
           fi
           git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.email '41898282+users.noreply.github.com'
           git commit -m 'build: generate Duck Type Foundry 150 [skip ci]'
           git push origin "HEAD:${GITHUB_REF_NAME}"
