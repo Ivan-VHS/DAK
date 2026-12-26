@@ -168,6 +168,8 @@
 .media-studio-track-label strong { font-size: 10px; }
 .media-studio-track-label small { color: var(--ms-muted); font-size: 8px; }
 .media-studio-track-lane { flex: 1; min-width: 0; position: relative; min-height: 58px; background-image: linear-gradient(to right, #242424 1px, transparent 1px); background-size: 38px 100%; }
+.media-studio-track-lane::after { content: ""; position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--playhead-left, 0); width: 1px; background: var(--ms-accent); pointer-events: none; }
+.media-studio-ruler-tick { position: absolute; top: 0; height: 100%; border-left: 1px solid #383838; padding: 9px 0 0 4px; color: #777; }
 .media-studio-clip {
   position: absolute; top: 7px; bottom: 7px; display: flex; flex-direction: column; justify-content: center;
   overflow: hidden; text-align: left; border: 1px solid #7d6900; border-radius: 5px; background: #3a3000;
