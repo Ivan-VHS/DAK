@@ -9,6 +9,7 @@ import "services.rpr" as services
 import "devices.rpr" as devices
 import "security.rpr" as security
 import "clock.rpr" as clock
+import "runtime_capability.rpr" as runtime_capability
 
 export craft program_id() { yield "DUCK-CORE" }
 export craft program_name() { yield "Duck Core" }
