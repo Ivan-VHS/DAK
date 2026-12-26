@@ -219,43 +219,6 @@ dak_aur_status dak_aur_confirm_boot(const dak_aur_ops *ops,
 dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
                                            dak_aur_record *record,
                                            dak_aur_slot running_slot) {
-    dak_aur_record candidate;
-    if (!valid_ops(ops) || record == NULL ||
-        record->phase != DAK_AUR_PHASE_BOOT_PENDING ||
-        running_slot != record->candidate_slot ||
-        record->attempt_limit == 0u) {
-        return DAK_AUR_INVALID_STATE;
-    }
-
-    /* A failed durable increment must not consume an attempt in caller memory. */
-    candidate = *record;
-    if (candidate.boot_attempts < UINT32_MAX) {
-        ++candidate.boot_attempts;
-    }
-    if (!ops->persist_record(&candidate, ops->context)) {
-        return DAK_AUR_PERSIST_FAILED;
-    }
-    *record = candidate;
-
-    if (record->boot_attempts < record->attempt_limit) {
-        return DAK_AUR_OK;
-    }
-    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
-        return DAK_AUR_PERSIST_FAILED;
-    }
-    /* The platform callback must be idempotent across a crash/retry boundary. */
-    if (!ops->restore_boot_slot(record->previous_slot, ops->context)) {
-        return DAK_AUR_BOOT_CONTROL_FAILED;
-    }
-    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLED_BACK)) {
-        return DAK_AUR_PERSIST_FAILED;
-    }
-    return DAK_AUR_OK;
-}
-
-dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
-                                           dak_aur_record *record,
-                                           dak_aur_slot running_slot) {
     uint32_t previous_attempts;
     if (!valid_ops(ops) || !valid_recovery_record(record) ||
         record->phase != DAK_AUR_PHASE_BOOT_PENDING ||
