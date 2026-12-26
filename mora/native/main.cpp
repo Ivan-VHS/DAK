@@ -1262,7 +1262,7 @@ private:
     {
         QString normalized;
         if (!normalizeLocale(requested, &normalized)) {
-            if (localeStatus_) localeStatus_->setText("Invalid BCP-47 locale tag.");
+            if (localeStatus_) localeStatus_->setText(nativeText("workspace.localeInvalid", "Invalid BCP-47 locale tag."));
             return;
         }
         currentLocaleTag_ = normalized;
@@ -1699,9 +1699,8 @@ private:
             cards->addWidget(tile, 0, i);
         }
         layout->addLayout(cards);
-        layout->addWidget(label(
-            "Окна не являются HTML-элементами внутри рабочего стола: каждое окно создаётся как отдельный top-level QWidget с системной рамкой, фокусом и перемещением средствами оконной системы хоста.",
-            "muted"));
+        layout->addWidget(localizedLabel("workspace.technicalBoundary",
+            "Each window is a separate top-level host OS window with its own frame, focus and native window-manager movement.", "muted"));
         layout->addStretch(1);
         return page;
     }
