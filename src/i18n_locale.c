@@ -131,6 +131,9 @@ dak_i18n_status dak_i18n_locale_normalize(
                 const size_t target = segment_start + offset;
                 if (segment_index == 0U || extension_mode) {
                     value = ascii_lower(value);
+                    if (segment_index == 0U && segment_length == 1U && value == 'x') {
+                        extension_mode = 1;
+                    }
                 } else if (segment_length == 1U) {
                     value = ascii_lower(value);
                     extension_mode = 1;
