@@ -518,7 +518,10 @@ QVector<CommandPaletteEntry> BlacklineShellWindow::buildCommandPaletteEntries()
 
     for (const ApplicationInfo &application : catalog_.applications()) {
         const QString category = application.category.toCaseFolded();
-        if (category == QStringLiteral("audio") || category == QStringLiteral("multimedia")) continue;
+        const bool audioOnlyUtility = application.id == QStringLiteral("concrete-thump")
+            || application.id == QStringLiteral("audio-routing");
+        if (audioOnlyUtility || category == QStringLiteral("audio")
+            || category == QStringLiteral("multimedia")) continue;
         if (!application.launchable && application.nativeAction.isEmpty()) continue;
 
         const QString id = application.id;
