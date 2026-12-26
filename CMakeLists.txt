@@ -387,6 +387,9 @@ endif()
 
 include(CTest)
 
+# Keep the production-readiness CLI and its contract tests in the root build.
+add_subdirectory(native/production_readiness)
+
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
 
