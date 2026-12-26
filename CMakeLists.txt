@@ -98,7 +98,7 @@ set_target_properties(dak_service_recovery PROPERTIES
     C_EXTENSIONS OFF
 )
 
-# DAK Occult Semantic Runtime: bounded UTF-8 symbol resolution and safety policy.
+# DAK Semantic Domains Runtime v2: bounded programmer-symbol dispatch and typed operation plans.
 add_library(dak_semantic_runtime STATIC
     src/semantic_runtime.c
     include/dak/semantic/runtime.h
