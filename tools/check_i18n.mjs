@@ -76,7 +76,7 @@ try {
       if (typeof bundle.messages[key] !== "string" || !bundle.messages[key].trim()) {
         fail(`native Mora has empty message: ${tag}:${key}`);
       }
-      if (bundle.messages[key].includes("\\uFFFD")) fail(`replacement character in native Mora: ${tag}:${key}`);
+      if (bundle.messages[key].includes("\uFFFD")) fail(`replacement character in native Mora: ${tag}:${key}`);
     }
     if (bundle.status === "complete") {
       const missing = nativeKeys.filter((key) => !Object.hasOwn(bundle.messages, key));
