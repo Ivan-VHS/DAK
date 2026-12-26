@@ -1,6 +1,8 @@
 add_library(dak_desktop_core STATIC
     desktop_core.c
+    application_launcher.c
     ${PROJECT_SOURCE_DIR}/include/dak/desktop/desktop_core.h
+    ${PROJECT_SOURCE_DIR}/include/dak/desktop/application_launcher.h
 )
 target_include_directories(dak_desktop_core PUBLIC
     ${PROJECT_SOURCE_DIR}/include
@@ -51,4 +53,28 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-native-desktop-core COMMAND dak_desktop_core_tests)
+
+    add_executable(dak_application_launcher_tests tests/test_application_launcher.c)
+    target_link_libraries(dak_application_launcher_tests PRIVATE dak_desktop_core)
+    set_target_properties(dak_application_launcher_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_application_launcher_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_application_launcher_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_application_launcher_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_application_launcher_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-application-launcher COMMAND dak_application_launcher_tests)
 endif()
