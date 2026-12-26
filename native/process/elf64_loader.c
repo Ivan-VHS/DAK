@@ -1,5 +1,6 @@
 #include "dak/process/elf64_loader.h"
 
+#include <stdbool.h>
 #include <string.h>
 
 #define ELF64_HEADER_BYTES 64u
