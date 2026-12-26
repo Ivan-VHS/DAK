@@ -104,6 +104,9 @@ duck_monitor_status duck_system_monitor_cpu_permille(
     if (total_delta == 0u || busy_delta > total_delta) {
         return DUCK_MONITOR_INSUFFICIENT_DELTA;
     }
+    if (busy_delta > UINT64_MAX / UINT64_C(1000)) {
+        return DUCK_MONITOR_INVALID_SAMPLE;
+    }
 
     scaled = (busy_delta * UINT64_C(1000)) / total_delta;
     if (scaled > UINT64_C(1000)) {
@@ -127,6 +130,9 @@ duck_monitor_status duck_system_monitor_memory_permille(
         return DUCK_MONITOR_INVALID_SAMPLE;
     }
 
+    if (sample->memory_used_bytes > UINT64_MAX / UINT64_C(1000)) {
+        return DUCK_MONITOR_INVALID_SAMPLE;
+    }
     scaled = (sample->memory_used_bytes * UINT64_C(1000)) /
         sample->memory_total_bytes;
     if (scaled > UINT64_C(1000)) {
