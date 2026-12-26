@@ -87,7 +87,7 @@ static int test_catalogue_rejects_malformed_external_data(void)
     const DuckLayerDescriptorV1 *second = duck_language_stack_at(1U);
 
     CHECK(first != NULL && second != NULL);
-    CHECK(duck_language_stack_validate(NULL, 1U));
+    CHECK(!duck_language_stack_validate(NULL, 1U));
     CHECK(!duck_language_stack_validate(NULL, 0U));
 
     (void)memcpy(copy, first, sizeof(*first));
