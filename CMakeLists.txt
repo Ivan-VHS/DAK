@@ -132,6 +132,34 @@ else()
     )
 endif()
 
+# Bounded, read-only aggregation of Service Yard and layer-matrix observations.
+add_library(dak_system_pulse STATIC
+    foundation/system_pulse.c
+    foundation/system_pulse.h
+)
+target_include_directories(dak_system_pulse PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+target_link_libraries(dak_system_pulse PUBLIC dak_layer_matrix)
+set_target_properties(dak_system_pulse PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_system_pulse PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_system_pulse PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_system_pulse PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_system_pulse INTERFACE -fsanitize=address,undefined)
+endif()
+
 # Bounded buddy allocator: host-tested independently from the active Stage 1 frame allocator.
 add_library(dak_buddy_allocator STATIC
     foundation/buddy_allocator.c
@@ -832,6 +860,28 @@ if(BUILD_TESTING)
         target_link_options(dak_layer_matrix_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-layer-matrix-contracts COMMAND dak_layer_matrix_tests)
+
+    add_executable(dak_system_pulse_tests tests/test_system_pulse.c)
+    target_link_libraries(dak_system_pulse_tests PRIVATE dak_system_pulse)
+    set_target_properties(dak_system_pulse_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_system_pulse_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_pulse_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_system_pulse_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_system_pulse_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-system-pulse-contracts COMMAND dak_system_pulse_tests)
 
     add_executable(dak_buddy_allocator_tests tests/test_buddy_allocator.c)
     target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)    set_target_properties(dak_buddy_allocator_tests PROPERTIES
