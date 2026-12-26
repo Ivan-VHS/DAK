@@ -48,6 +48,7 @@ def validate_roadmap(data, repository_root):
     if (
         not isinstance(declared_maturity, list)
         or len(declared_maturity) != len(MATURITY_VALUES)
+        or any(not isinstance(item, str) for item in declared_maturity)
         or set(declared_maturity) != MATURITY_VALUES
     ):
         errors.append("system roadmap maturity_values must match the supported states")
@@ -91,7 +92,7 @@ def validate_roadmap(data, repository_root):
             if not isinstance(value, str) or not value.strip():
                 errors.append(prefix + "." + field + " must be a non-empty string")
 
-        if domain.get("maturity") not in MATURITY_VALUES:
+        if not isinstance(domain.get("maturity"), str) or domain.get("maturity") not in MATURITY_VALUES:
             errors.append(prefix + ".maturity is not recognized")
 
         dependencies = domain.get("depends_on")
