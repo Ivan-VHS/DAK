@@ -13,6 +13,7 @@ try {
   const set = await readJson("i18n/catalogs.v1.json");
   const registry = await readJson("i18n/languages.v1.json");
   const nativeCatalog = await readJson("i18n/native-mora.v1.json");
+  const packSchema = await readJson("i18n/language-pack.v1.schema.json");
 
   if (manifest.schema !== "duck.i18n-manifest/v1") fail("unsupported manifest schema");
   if (set.schema !== "duck.i18n-catalog-set/v1") fail("unsupported catalog-set schema");
@@ -52,6 +53,13 @@ try {
   if (registry.coverage?.completeTranslation !== false ||
       registry.coverage?.translatedLocaleCount !== manifestCatalogs.length) {
     fail("registry must distinguish available catalogs from complete OS translation");
+  }
+
+  if (packSchema.title !== "Duck offline language pack v1" ||
+      packSchema.properties?.schema?.const !== "duck.language-pack/v1" ||
+      packSchema.properties?.reviewStatus?.const !== "human-reviewed" ||
+      packSchema.properties?.coverage?.enum?.join(",") !== "partial,complete") {
+    fail("offline language pack JSON schema is missing required review and coverage constraints");
   }
 
   if (nativeCatalog.schema !== "duck.native-mora-catalog/v1" ||
