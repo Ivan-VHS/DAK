@@ -1,6 +1,5 @@
 #include "dak/reaper/system.h"
 
-#include <stdio.h>
 #include <string.h>
 
 #define OP(id, group, label, caps, effect_name) \
@@ -74,10 +73,16 @@ static const DakSystemOperationInfo OPERATIONS[] = {
 
 static void set_error(DakSystemError *error, DakSystemStatus status,
                       DakSystemOperation operation, const char *message) {
+    size_t index = 0u;
     if (error == NULL) return;
     error->status = status;
     error->operation = operation;
-    (void)snprintf(error->message, sizeof(error->message), "%s", message);
+    if (message == NULL) message = "";
+    while (index + 1u < sizeof(error->message) && message[index] != '\0') {
+        error->message[index] = message[index];
+        ++index;
+    }
+    error->message[index] = '\0';
 }
 
 size_t dak_system_operation_count(void) {
