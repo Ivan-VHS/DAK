@@ -1,0 +1,60 @@
+#screen{min-width:0}
+.cc-preview-ready{display:grid;gap:22px;width:min(100%,1500px);margin:0 auto;padding:clamp(18px,2.2vw,34px);color:var(--ivhs-shell-text,#f7f7f3)}
+.cc-hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;min-height:190px;padding:clamp(22px,3vw,42px);overflow:hidden;border:1px solid rgba(255,230,0,.24);border-radius:22px;background:radial-gradient(ellipse at 78% 18%,rgba(255,230,0,.12),transparent 40%),linear-gradient(145deg,#171717,#090909);box-shadow:0 24px 64px rgba(0,0,0,.27)}
+.cc-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 45%,rgba(255,255,255,.035));pointer-events:none}
+.cc-hero-copy{position:relative;z-index:1;max-width:850px}
+.cc-eyebrow{font:700 9px/1.4 "IBM Plex Mono","JetBrains Mono",Consolas,monospace;letter-spacing:.16em;color:#ffe600}
+.cc-title{margin:15px 0 12px;font-size:clamp(28px,3.3vw,52px);line-height:1.02;letter-spacing:-.055em;color:#fff}
+.cc-description{max-width:760px;margin:0;color:#c1c1ba;font-size:clamp(11px,.95vw,14px);line-height:1.65}
+.cc-hero-mark{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 clamp(84px,11vw,150px);width:clamp(84px,11vw,150px);aspect-ratio:1;border:1px solid rgba(255,230,0,.45);border-radius:30px;color:#ffe600;font:900 clamp(25px,4vw,54px)/1 "Inter","Segoe UI",sans-serif;letter-spacing:-.1em;transform:rotate(-5deg);box-shadow:inset 0 0 35px rgba(255,230,0,.08),0 14px 35px rgba(0,0,0,.25)}
+.cc-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 3px}
+.cc-summary-status{display:flex;align-items:center;gap:9px;color:#aaa;font:700 9px/1.4 "IBM Plex Mono",Consolas,monospace;letter-spacing:.1em}
+.cc-live-dot{width:7px;height:7px;border-radius:50%;background:#ffe600;box-shadow:0 0 13px rgba(255,230,0,.6)}
+.cc-link,.cc-primary-link{color:#ffe600;text-decoration:none;font:700 9px/1.4 "IBM Plex Mono",Consolas,monospace;letter-spacing:.08em}
+.cc-primary-link{padding:11px 14px;border:1px solid rgba(255,230,0,.4);border-radius:8px;background:rgba(255,230,0,.07)}
+.cc-link:hover,.cc-primary-link:hover,.cc-source-link:hover,.cc-feature-link:hover{color:#fff}
+.cc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cc-stat{display:flex;flex-direction:column;gap:6px;min-width:0;padding:15px 17px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:linear-gradient(145deg,#191919,#101010)}
+.cc-stat strong{color:#ffe600;font:700 clamp(22px,2.2vw,31px)/1 "IBM Plex Mono",Consolas,monospace}
+.cc-stat span{color:#a9a9a1;font:700 8px/1.4 "IBM Plex Mono",Consolas,monospace;letter-spacing:.11em}
+.cc-feature{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;border:1px solid rgba(255,255,255,.11);border-radius:15px;background:linear-gradient(120deg,rgba(255,230,0,.055),transparent 46%),#121212}
+.cc-feature h2{margin:8px 0 6px;color:#fff;font-size:clamp(17px,1.55vw,24px);letter-spacing:-.03em}
+.cc-feature p{max-width:760px;margin:0 0 10px;color:#b5b5ad;font-size:11px;line-height:1.55}
+.cc-feature-path{color:#ffe600;font:9px "IBM Plex Mono",Consolas,monospace;overflow-wrap:anywhere}
+.cc-feature-link{flex:0 0 auto;padding:12px 15px;border:1px solid rgba(255,230,0,.42);border-radius:9px;color:#ffe600;text-decoration:none;font:700 9px "IBM Plex Mono",Consolas,monospace}
+.cc-catalogue{display:grid;gap:14px}
+.cc-catalogue-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.cc-catalogue-head h2{margin:7px 0 0;color:#fff;font-size:clamp(21px,2vw,29px);letter-spacing:-.04em}
+.cc-result-count{color:#8c8c84;font:8px "IBM Plex Mono",Consolas,monospace;white-space:nowrap}
+.cc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.cc-search{display:flex;align-items:center;gap:10px;width:min(580px,100%);height:42px;padding:0 13px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:#111;color:#ffe600}
+.cc-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:11px "Inter","Segoe UI",sans-serif}
+.cc-search input::placeholder{color:#777}
+.cc-toolbar-note{color:#777;font:8px "IBM Plex Mono",Consolas,monospace;letter-spacing:.08em}
+.cc-results{display:grid;gap:20px}
+.cc-group{display:grid;gap:10px}
+.cc-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cc-group-heading h2{margin:0;color:#e9e9e3;font-size:14px;letter-spacing:-.02em}
+.cc-group-count{color:#ffe600;font:9px "IBM Plex Mono",Consolas,monospace}
+.cc-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cc-item{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:135px;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:linear-gradient(145deg,#191919,#101010)}
+.cc-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.cc-item-name{margin:0;color:#fff;font-size:12px;line-height:1.35}
+.cc-status{flex:0 0 auto;max-width:55%;padding:4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:99px;color:#b9b9b2;font:700 7px/1.2 "IBM Plex Mono",Consolas,monospace;text-align:center}
+.cc-status-primary{border-color:rgba(255,230,0,.4);color:#ffe600}
+.cc-status-host{border-color:rgba(255,255,255,.24);color:#eee}
+.cc-status-partial{border-color:rgba(227,180,95,.35);color:#e3b45f}
+.cc-status-docs{color:#aaa}
+.cc-status-tool{border-color:rgba(103,201,149,.3);color:#86d7a9}
+.cc-item-detail{margin:0;color:#a7a7a0;font-size:9px;line-height:1.55}
+.cc-item-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.cc-item-path{min-width:0;overflow:hidden;color:#76766e;font:8px "IBM Plex Mono",Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}
+.cc-source-link{flex:0 0 auto;color:#ffe600;text-decoration:none;font:700 7px "IBM Plex Mono",Consolas,monospace}
+.cc-empty,.cc-error{padding:24px;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#bbb;background:#121212;font-size:12px;line-height:1.6}
+.cc-sidebar-collapsed .sidebar{width:72px;min-width:72px}
+.cc-sidebar-collapsed .sidebar .brand-copy,.cc-sidebar-collapsed .sidebar .nav-caption,.cc-sidebar-collapsed .sidebar-status,.cc-sidebar-collapsed .sidebar-bottom{display:none}
+@media(max-width:1150px){.cc-items{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-hero-mark{display:none}}
+@media(max-width:760px){.cc-preview-ready{padding:14px}.cc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-items{grid-template-columns:1fr}.cc-feature{align-items:flex-start;flex-direction:column}.cc-summary{align-items:flex-start;flex-direction:column}.cc-toolbar{align-items:flex-start;flex-direction:column}.cc-hero{min-height:0}.cc-catalogue-head{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.cc-item,.cc-nav-button{transition:none!important}}
+.cc-nav-button{display:block;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#a8a8a0;text-align:left;font:600 10px "Inter","Segoe UI",sans-serif;cursor:pointer}
+.cc-nav-button:hover,.cc-nav-button.active{border-color:rgba(255,230,0,.25);background:rgba(255,230,0,.07);color:#ffe600}
