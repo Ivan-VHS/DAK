@@ -199,7 +199,6 @@ void activateModule(const QString &modulePath, QVBoxLayout *layout,
                     QLabel *status, QPushButton *button)
 {
     auto *library = new QLibrary(modulePath, QCoreApplication::instance());
-    library->setLoadHints(QLibrary::PreventUnloadHint);
     if (!library->load()) {
         const QString reason = library->errorString();
         delete library;
