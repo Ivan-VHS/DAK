@@ -4,6 +4,11 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 source "$ROOT/boot/limine-toolchain.lock"
 
+# Keep optional menu customization safe under set -u.
+if ! declare -p LOADER_MENU_ARGS >/dev/null 2>&1; then
+    declare -a LOADER_MENU_ARGS=()
+fi
+
 WORK_DIR="/tmp/dak-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
 if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dak-boot-build"; fi
@@ -38,7 +43,7 @@ require_tool() {
         exit 1
     }
 }
-for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
+for tool in cmake ninja readelf curl tar sha256sum xorriso find make mkfs.fat mmd mcopy; do require_tool "$tool"; done
 
 target="$(gcc -dumpmachine)"
 case "$target" in
@@ -94,6 +99,7 @@ find_one() {
 LIMINE_BIN="$(find_one limine)"
 LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
+LIMINE_EFI="$(find_one BOOTX64.EFI)"
 
 KERNEL_C_FLAGS=(
     -std=c11 -O2 -Wall -Wextra -Werror
@@ -186,6 +192,18 @@ if ((${#LOADER_MENU_ARGS[@]} > 0)); then
 fi
 cp "$LIMINE_BIOS_SYS" "$iso_root/boot/limine-bios.sys"
 cp "$LIMINE_BIOS_CD" "$iso_root/boot/limine-bios-cd.bin"
+cp "$LIMINE_EFI" "$iso_root/EFI/BOOT/BOOTX64.EFI"
+
+# Build a FAT32 EFI System Partition with the fallback loader, config and kernel.
+esp_image="$iso_root/boot/duckboot-esp.img"
+truncate -s 64M "$esp_image"
+mkfs.fat -F 32 -n DAK_EFI "$esp_image" >/dev/null
+mmd -i "$esp_image" ::/EFI
+mmd -i "$esp_image" ::/EFI/BOOT
+mmd -i "$esp_image" ::/boot
+mcopy -i "$esp_image" "$LIMINE_EFI" ::/EFI/BOOT/BOOTX64.EFI
+mcopy -i "$esp_image" "$iso_root/limine.conf" ::/limine.conf
+mcopy -i "$esp_image" "$iso_root/boot/dak.elf" ::/boot/dak.elf
 curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 

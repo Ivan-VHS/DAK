@@ -1,0 +1,72 @@
+name: Duck installer and storage contracts
+
+on:
+  push:
+    branches: ["work/duck-installer-storage-v1", "main"]
+    paths:
+      - "native/installer/**"
+      - "native/storage/**"
+      - "native/vfs/**"
+      - "native/initramfs/**"
+      - "boot/**"
+      - "kernel/boot/**"
+      - "kernel/arch/x86_64/**"
+      - "kernel/core/**"
+      - "foundation/**"
+      - "tests/qemu/**"
+      - "third_party/limine-protocol/**"
+      - ".github/workflows/duck-installer-qa.yml"
+  pull_request:
+    paths:
+      - "native/installer/**"
+      - "native/storage/**"
+      - "native/vfs/**"
+      - "native/initramfs/**"
+      - "boot/**"
+      - "kernel/boot/**"
+      - "kernel/arch/x86_64/**"
+      - "kernel/core/**"
+      - "foundation/**"
+      - "tests/qemu/**"
+      - "third_party/limine-protocol/**"
+      - ".github/workflows/duck-installer-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage1-iso-bios-uefi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install boot and emulation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build xorriso dosfstools mtools ovmf qemu-system-x86 curl
+      - name: Build Stage 1 hybrid ISO
+        run: bash boot/build-iso.sh --work-dir build/boot --output build/DAK-Stage1-x86_64.iso
+      - name: Boot ISO in QEMU BIOS and UEFI
+        run: bash tests/qemu/run-stage1-smoke.sh build/DAK-Stage1-x86_64.iso build/qemu-stage1
+
+  host-contract-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run safe image installer tests and C11 storage/VFS tests
+        run: make -C native/installer test
+      - name: Check installer CLI
+        run: |
+          python3 native/installer/duck_installer.py --help
+          python3 native/installer/duck_installer.py plan --image /tmp/duck-test.img --size-mib 4096
+      - name: Check shell entry scripts
+        run: |
+          sh -n native/initramfs/root/init
+          sh -n native/initramfs/root/sbin/init
+          sh -n native/initramfs/root/etc/duck/services.d/recovery-console.sh
+          bash -n native/installer/release-qa.sh
