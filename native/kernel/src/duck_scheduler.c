@@ -233,6 +233,7 @@ duck_sched_status duck_sched_tick(
     lock_scheduler(scheduler);
     old_id = scheduler->current_task[cpu_id];
     current = find_current(scheduler, cpu_id);
+    if (current == NULL) scheduler->current_task[cpu_id] = 0u;
     scheduler->tick_count = UINT64_MAX - scheduler->tick_count < elapsed_ticks
         ? UINT64_MAX : scheduler->tick_count + elapsed_ticks;
     if (current != NULL) {
@@ -259,18 +260,26 @@ duck_sched_status duck_sched_tick(
     return DUCK_SCHED_OK;
 }
 
-uint64_t duck_sched_current(const duck_scheduler *scheduler, uint32_t cpu_id)
+uint64_t duck_sched_current(duck_scheduler *scheduler, uint32_t cpu_id)
 {
+    uint64_t current;
     if (scheduler == NULL || cpu_id >= scheduler->cpu_count) return 0u;
-    return scheduler->current_task[cpu_id];
+    lock_scheduler(scheduler);
+    current = scheduler->current_task[cpu_id];
+    unlock_scheduler(scheduler);
+    return current;
 }
 
-int duck_sched_invariants_valid(const duck_scheduler *scheduler)
+int duck_sched_invariants_valid(duck_scheduler *scheduler)
 {
     uint32_t cpu, index;
-    if (scheduler == NULL || scheduler->cpu_count > DUCK_SCHED_MAX_CPUS ||
-        scheduler->task_count > DUCK_SCHED_MAX_TASKS || scheduler->quantum_ticks == 0u) return 0;
-    for (cpu = 0u; cpu < scheduler->cpu_count; ++cpu) {
+    int valid = 1;
+    if (scheduler == NULL) return 0;
+    lock_scheduler(scheduler);
+    if (scheduler->cpu_count > DUCK_SCHED_MAX_CPUS ||
+        scheduler->task_count > DUCK_SCHED_MAX_TASKS || scheduler->quantum_ticks == 0u)
+        valid = 0;
+    for (cpu = 0u; valid != 0 && cpu < scheduler->cpu_count; ++cpu) {
         const uint64_t id = scheduler->current_task[cpu];
         if (id != 0u) {
             uint32_t running_count = 0u;
@@ -278,13 +287,31 @@ int duck_sched_invariants_valid(const duck_scheduler *scheduler)
                 const duck_sched_task *task = &scheduler->tasks[index];
                 if (task->state == DUCK_SCHED_RUNNING && task->id == id) ++running_count;
             }
-            if (running_count != 1u) return 0;
+            if (running_count != 1u) valid = 0;
         }
     }
-    for (index = 0u; index < scheduler->task_count; ++index) {
+    for (index = 0u; valid != 0 && index < scheduler->task_count; ++index) {
         const duck_sched_task *task = &scheduler->tasks[index];
+        uint32_t cpu_matches = 0u;
+        uint32_t other;
         if (task->id == 0u || task->state < DUCK_SCHED_READY ||
-            task->state > DUCK_SCHED_ZOMBIE || task->affinity_mask == 0u) return 0;
+            task->state > DUCK_SCHED_ZOMBIE || task->affinity_mask == 0u) {
+            valid = 0;
+            break;
+        }
+        for (other = index + 1u; other < scheduler->task_count; ++other) {
+            if (scheduler->tasks[other].id == task->id) {
+                valid = 0;
+                break;
+            }
+        }
+        if (valid == 0) break;
+        if (task->state == DUCK_SCHED_RUNNING) {
+            for (cpu = 0u; cpu < scheduler->cpu_count; ++cpu)
+                if (scheduler->current_task[cpu] == task->id) ++cpu_matches;
+            if (cpu_matches != 1u) valid = 0;
+        }
     }
-    return 1;
+    unlock_scheduler(scheduler);
+    return valid;
 }
