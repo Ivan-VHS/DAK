@@ -61,19 +61,22 @@ duck_dma_status duck_dma_map(
     if (domain->require_iommu != 0u && domain->iommu_enabled == 0u)
         return DUCK_DMA_IOMMU_REQUIRED;
     if (domain->mapping_count >= DUCK_DMA_MAX_MAPPINGS) return DUCK_DMA_CAPACITY;
-    if (!add_u64(domain->iova_base, domain->iova_length, &aperture_end) ||
-        !add_u64(domain->next_iova, DUCK_DMA_PAGE_SIZE - 1u, &adjusted))
-        return DUCK_DMA_ADDRESS_EXHAUSTED;
-    iova = adjusted & ~(DUCK_DMA_PAGE_SIZE - 1u);
-    if (!add_u64(iova, length, &end) || end > aperture_end)
+    if (!add_u64(domain->iova_base, domain->iova_length, &aperture_end))
         return DUCK_DMA_ADDRESS_EXHAUSTED;
 
     if (domain->iommu_enabled != 0u) {
+        if (!add_u64(domain->next_iova, DUCK_DMA_PAGE_SIZE - 1u, &adjusted))
+            return DUCK_DMA_ADDRESS_EXHAUSTED;
+        iova = adjusted & ~(DUCK_DMA_PAGE_SIZE - 1u);
+        if (!add_u64(iova, length, &end) || end > aperture_end)
+            return DUCK_DMA_ADDRESS_EXHAUSTED;
         if (!domain->ops.map(domain->ops.context, physical, iova, length, direction))
             return DUCK_DMA_PROVIDER_ERROR;
     } else if (domain->require_iommu == 0u) {
-        /* Identity DMA is allowed only when platform policy explicitly permits it. */
-        if (physical != iova || end > aperture_end) return DUCK_DMA_NO_PROVIDER;
+        /* Identity DMA is permitted only when firmware policy provides a safe aperture. */
+        iova = physical;
+        if (!add_u64(iova, length, &end) ||
+            iova < domain->iova_base || end > aperture_end) return DUCK_DMA_NO_PROVIDER;
     } else {
         return DUCK_DMA_NO_PROVIDER;
     }
@@ -85,7 +88,7 @@ duck_dma_status duck_dma_map(
     mapping->device_id = device_id;
     mapping->direction = (uint8_t)direction;
     mapping->active = 1u;
-    domain->next_iova = end;
+    if (domain->iommu_enabled != 0u) domain->next_iova = end;
     *device_address = iova;
     return DUCK_DMA_OK;
 }
