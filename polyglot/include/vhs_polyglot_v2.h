@@ -171,6 +171,7 @@ VHS_POLYGLOT_API vhs_polyglot_v2_status vhs_polyglot_v2_validate_and_negotiate(
     vhs_polyglot_negotiated_v2 *negotiated);
 VHS_POLYGLOT_API const char *vhs_polyglot_v2_status_name(vhs_polyglot_v2_status status);
 
+/* Set registry->struct_size = sizeof(*registry) before the first init call. */
 VHS_POLYGLOT_API vhs_polyglot_v2_status vhs_polyglot_v2_registry_init(
     vhs_polyglot_registry_v2 *registry,
     vhs_polyglot_record_v2 *storage,
