@@ -38,41 +38,65 @@ static int copy_string(char *output, size_t capacity, const char *input)
 int dak_i18n_locale_is_valid(const char *locale_tag)
 {
     size_t length;
-    size_t index = 0U;
-    size_t subtag_index = 0U;
-    size_t subtag_length = 0U;
+    size_t starts[DAK_I18N_LOCALE_TAG_MAX / 2U];
+    size_t lengths[DAK_I18N_LOCALE_TAG_MAX / 2U];
+    size_t segment_count = 0U;
+    size_t start = 0U;
+    size_t index;
+    int private_use = 0;
+    int extension = 0;
+    unsigned char seen_singletons[36] = {0U};
 
     if (locale_tag == NULL) return 0;
     length = strlen(locale_tag);
     if (length < 2U || length >= DAK_I18N_LOCALE_TAG_MAX) return 0;
 
-    while (index <= length) {
-        const char value = locale_tag[index];
-        if (value == '-' || value == '\0') {
-            if (subtag_length == 0U || subtag_length > 8U) return 0;
-            if (subtag_index == 0U) {
-                if (subtag_length < 2U) return 0;
-                {
-                    size_t offset;
-                    for (offset = 0U; offset < subtag_length; ++offset) {
-                        if (!ascii_alpha(locale_tag[offset])) return 0;
-                    }
-                }
-            } else {
-                size_t offset;
-                const size_t start = index - subtag_length;
-                for (offset = 0U; offset < subtag_length; ++offset) {
-                    if (!ascii_alnum(locale_tag[start + offset])) return 0;
-                }
+    for (index = 0U; index <= length; ++index) {
+        if (locale_tag[index] == '-' || locale_tag[index] == '\\0') {
+            const size_t part_length = index - start;
+            size_t offset;
+            if (part_length == 0U || part_length > 8U ||
+                segment_count >= (sizeof(starts) / sizeof(starts[0]))) return 0;
+            for (offset = 0U; offset < part_length; ++offset) {
+                if (!ascii_alnum(locale_tag[start + offset])) return 0;
             }
-            ++subtag_index;
-            subtag_length = 0U;
-            if (value == '\0') break;
-        } else {
-            if (!ascii_alnum(value)) return 0;
-            ++subtag_length;
+            starts[segment_count] = start;
+            lengths[segment_count] = part_length;
+            ++segment_count;
+            start = index + 1U;
+        } else if (!ascii_alnum(locale_tag[index])) {
+            return 0;
         }
-        ++index;
+    }
+
+    if (segment_count == 0U) return 0;
+    if (lengths[0] == 1U) {
+        if (ascii_lower(locale_tag[starts[0]]) != 'x' || segment_count < 2U) return 0;
+        private_use = 1;
+    } else {
+        size_t offset;
+        if (lengths[0] < 2U) return 0;
+        for (offset = 0U; offset < lengths[0]; ++offset) {
+            if (!ascii_alpha(locale_tag[starts[0] + offset])) return 0;
+        }
+    }
+
+    for (index = 1U; index < segment_count; ++index) {
+        if (lengths[index] == 1U && !private_use) {
+            const char singleton = ascii_lower(locale_tag[starts[index]]);
+            const size_t singleton_index = ascii_digit(singleton)
+                ? (size_t)(singleton - '0') + 26U
+                : (size_t)(singleton - 'a');
+            if (index + 1U >= segment_count || seen_singletons[singleton_index] != 0U) return 0;
+            if (singleton != 'x' && lengths[index + 1U] < 2U) return 0;
+            seen_singletons[singleton_index] = 1U;
+            private_use = singleton == 'x';
+            extension = 1;
+        } else if (lengths[index] == 1U && private_use) {
+            /* Private-use subtags may be one character. */
+        } else if (extension && lengths[index] < 2U && !private_use) {
+            return 0;
+        }
     }
     return 1;
 }
