@@ -1,6 +1,6 @@
 # Mora Pulse
 
-Mora Pulse is a native Qt Widgets panel embedded at the top of the Blackline Control page.
+Mora Pulse is a native Qt Widgets panel embedded at the top of the Blackline Control page. A compact, always-visible status beacon also appears in the Mora top bar on every page; activating it opens System Control.
 
 ## What it reports
 
