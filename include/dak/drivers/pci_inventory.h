@@ -14,6 +14,7 @@ extern "C" {
 #define DAK_PCI_MAX_DEVICES 512u
 #define DAK_PCI_MAX_BARS 6u
 #define DAK_PCI_MAX_CAPABILITIES 48u
+#define DAK_PCI_MAX_EXTENDED_CAPABILITIES 64u
 #define DAK_PCI_VENDOR_ABSENT UINT16_C(0xFFFF)
 
 typedef enum dak_pci_status {
@@ -40,6 +41,11 @@ typedef struct dak_pci_capability_v1 {
     uint8_t offset;
 } dak_pci_capability_v1;
 
+typedef struct dak_pci_extended_capability_v1 {
+    uint16_t id;
+    uint16_t offset;
+} dak_pci_extended_capability_v1;
+
 typedef struct dak_pci_device_v1 {
     uint16_t segment;
     uint8_t bus;
@@ -57,8 +63,11 @@ typedef struct dak_pci_device_v1 {
     uint16_t subsystem_vendor_id;
     uint16_t subsystem_id;
     uint32_t bars[DAK_PCI_MAX_BARS];
+    uint8_t bar_count;
     dak_pci_capability_v1 capabilities[DAK_PCI_MAX_CAPABILITIES];
     uint8_t capability_count;
+    dak_pci_extended_capability_v1 extended_capabilities[DAK_PCI_MAX_EXTENDED_CAPABILITIES];
+    uint8_t extended_capability_count;
     bool multifunction;
 } dak_pci_device_v1;
 
