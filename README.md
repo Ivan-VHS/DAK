@@ -11,6 +11,7 @@ Duck OS brings together boot and kernel development, native system interfaces, u
 
 ## Highlights
 
+- On-demand user-space capability completion: resolve, verify and activate missing or partial actions during a live session, with explicit authority checks and rollback.
 - Boot, kernel, memory, and system-service foundations.
 - Native interfaces and versioned platform contracts.
 - Mora desktop shell and application surfaces.
@@ -28,4 +29,4 @@ python -m http.server 4173 --bind 127.0.0.1
 
 Duck OS is under active development. Boot, kernel, desktop, and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code.
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Live ISO build](tools/installer/build_duck_live_iso.sh) · [BIOS/UEFI QEMU matrix](tools/installer/test_duck_dualboot_qemu.sh) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
+**Explore:** [Architecture](ARCHITECTURE.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Live ISO build](tools/installer/build_duck_live_iso.sh) · [BIOS/UEFI QEMU matrix](tools/installer/test_duck_dualboot_qemu.sh) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)

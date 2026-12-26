@@ -66,6 +66,21 @@ jobs:
           python -m reaper --engine vm "$tests" | tee service-recovery-vm.txt
           grep -qx "DAK_SERVICE_RECOVERY_POLICY_V1:PASS" service-recovery-vm.txt
 
+      - name: Check and execute Runtime Capability Completion policy on both Reaper engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          policy="$GITHUB_WORKSPACE/Dak/policy/specs/services/runtime_capability_completion.rpr"
+          tests="$GITHUB_WORKSPACE/Dak/tests/reaper/runtime_capability_completion_tests.rpr"
+          python -m reaper --check "$policy"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee rcc-reference.txt
+          grep -qx "DAK_RUNTIME_CAPABILITY_COMPLETION_V1:PASS" rcc-reference.txt
+          python -m reaper --engine vm "$tests" | tee rcc-vm.txt
+          grep -qx "DAK_RUNTIME_CAPABILITY_COMPLETION_V1:PASS" rcc-vm.txt
+          python -m pip install --disable-pip-version-check jsonschema
+          python -m jsonschema -i "$GITHUB_WORKSPACE/Dak/tests/fixtures/runtime-capability-completion.request.v1.json" "$GITHUB_WORKSPACE/Dak/schemas/runtime-capability-completion.v1.schema.json"
       - name: Check Digital Necropolis Reaper source modules
         shell: bash
         run: |

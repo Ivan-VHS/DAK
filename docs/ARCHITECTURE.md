@@ -164,3 +164,14 @@ Reaper policy contracts
 ```
 
 The Reaper policy modules are policy-only. The `verified` trust state must come from an authenticated cryptographic provider; policy code cannot turn an untrusted string or digest into publisher trust. Native providers must re-check identity, capabilities and state at the privilege boundary. No disk or device mutation is implied by these contracts. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
+
+
+## Runtime capability completion
+
+Duck uses Runtime Capability Completion (RCC) when a user activates an action whose user-space implementation is partial or absent. The UI submits a typed, generation-pinned capability request. The user-space orchestrator resolves an existing implementation first, synthesizes missing contract details from verified UI/API/settings/device evidence, checks dependencies, and only then may prepare an isolated candidate. Reaper supplies deterministic policy decisions; the Capability Broker/Ledger authorize operations; Device Fabric supplies the actual device capability descriptor; Service Yard and the Module Registry own staged activation and recovery.
+
+The candidate must pass contract/schema, ABI, provenance, sandbox, test, quota and rollback checks. New authority is never inferred from a click. After explicit approval, activation creates a new user-space module generation and switches to it atomically. Failure or revocation restores the previous generation.
+
+RCC v1 refuses generated kernel, driver, firmware, boot, syscall and ABI changes. Such changes require the ordinary reviewed build and release process. It also refuses to advertise a hardware control not reported by the selected device and driver.
+
+**Maturity:** the repository now contains the Reaper reference decision policy, its two-engine test fixture, a versioned request schema and the architecture contract. It does not yet contain a runtime generator, native job store, isolated compiler/loader, Mora integration or booted-kernel enforcement. The existing PCM contract has no concrete HDA/AC'97/USB Audio driver, so advanced headphone controls remain a future hardware-backed integration, not a currently working device feature. See [Runtime Capability Completion v1](RUNTIME_CAPABILITY_COMPLETION_V1.md).
