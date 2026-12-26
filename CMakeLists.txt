@@ -292,10 +292,12 @@ install(FILES
     kernel/duck_core.rpr
     kernel/duck_storage.rpr
     kernel/duck_net.rpr
+    kernel/duck_nocturne_codex.rpr
     DESTINATION share/duck/reaper/system
 )
 install(FILES
     catalogs/duck-three-system-programs.v1.json
+    catalogs/dak-nocturne-codex.v1.json
     DESTINATION share/duck/catalogs
 )
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
