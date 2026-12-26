@@ -1197,7 +1197,7 @@ private:
         bar->setFixedHeight(64);
         auto* layout = new QHBoxLayout(bar);
         layout->setContentsMargins(26, 6, 26, 6);
-        layout->setSpacing(16);
+        layout->setSpacing(14);
 
         auto* brand = label("DAK", "eyebrow");
         QFont brandFont = brand->font();
@@ -1207,9 +1207,7 @@ private:
         layout->addWidget(brand);
         layout->addWidget(label("Рабочее пространство", "muted"));
         layout->addStretch(1);
-        layout->addWidget(label("DAK", "muted"));
-
-        auto* sessionTag = label("NATIVE WORKSPACE", "eyebrow");
+        auto* sessionTag = label("SIGNAL MODERN", "eyebrow");
         sessionTag->setObjectName(QStringLiteral("native-session-tag"));
         layout->addWidget(sessionTag);
 
