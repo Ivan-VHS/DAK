@@ -191,6 +191,7 @@ dak_desktop_status dak_renderer_draw_triangle(dak_desktop_framebuffer *target,
         !isfinite(x0) || !isfinite(y0) || !isfinite(z0) ||
         !isfinite(x1) || !isfinite(y1) || !isfinite(z1) ||
         !isfinite(x2) || !isfinite(y2) || !isfinite(z2) ||
+        (size_t)depth_stride > SIZE_MAX / (size_t)target->height ||
         fabs((double)x0) > 65536.0 || fabs((double)y0) > 65536.0 ||
         fabs((double)x1) > 65536.0 || fabs((double)y1) > 65536.0 ||
         fabs((double)x2) > 65536.0 || fabs((double)y2) > 65536.0 ||
@@ -727,6 +728,12 @@ dak_desktop_status dak_animation_tick(dak_animation_engine *engine,
         int64_t difference;
         int64_t value;
         if (!animation->active || animation->complete) continue;
+        if (animation->duration_ms == 0u || animation->duration_ms > 3600000u ||
+            animation->elapsed_ms > animation->duration_ms ||
+            animation->easing < DAK_ANIMATION_LINEAR ||
+            animation->easing > DAK_ANIMATION_EASE_IN_OUT) {
+            return DAK_DESKTOP_INVALID_STATE;
+        }
         if (delta_ms >= animation->duration_ms - animation->elapsed_ms) {
             animation->elapsed_ms = animation->duration_ms;
             animation->current_q16 = animation->to_q16;
@@ -777,7 +784,8 @@ dak_desktop_status dak_notification_post(dak_notification_center *center,
     dak_notification *slot;
     const size_t title_length = bounded_length(title, DAK_DESKTOP_LABEL_BYTES);
     const size_t body_length = bounded_length(body, DAK_DESKTOP_VALUE_BYTES);
-    if (center == NULL || !center->initialized || timestamp_ms == 0u ||
+    if (center == NULL || !center->initialized ||
+        center->count > DAK_DESKTOP_MAX_NOTIFICATIONS || timestamp_ms == 0u ||
         severity > 3u || title == NULL || body == NULL ||
         title_length == 0u || title_length >= DAK_DESKTOP_LABEL_BYTES ||
         body_length >= DAK_DESKTOP_VALUE_BYTES || notification_id == NULL) {
@@ -805,7 +813,8 @@ dak_desktop_status dak_notification_peek(const dak_notification_center *center,
                                           uint32_t newest_offset,
                                           const dak_notification **notification)
 {
-    if (center == NULL || notification == NULL || !center->initialized) {
+    if (center == NULL || notification == NULL || !center->initialized ||
+        center->count > DAK_DESKTOP_MAX_NOTIFICATIONS) {
         return DAK_DESKTOP_INVALID_ARGUMENT;
     }
     if (newest_offset >= center->count) return DAK_DESKTOP_QUEUE_EMPTY;
@@ -816,7 +825,8 @@ dak_desktop_status dak_notification_peek(const dak_notification_center *center,
 dak_desktop_status dak_notification_dismiss(dak_notification_center *center,
                                              uint64_t notification_id)
 {
-    if (center == NULL || !center->initialized || notification_id == 0u) {
+    if (center == NULL || !center->initialized ||
+        center->count > DAK_DESKTOP_MAX_NOTIFICATIONS || notification_id == 0u) {
         return DAK_DESKTOP_INVALID_ARGUMENT;
     }
     for (uint32_t i = 0u; i < center->count; ++i) {
@@ -1107,7 +1117,8 @@ dak_desktop_status dak_app_event_send(dak_app_event_bus *bus,
 {
     uint32_t index;
     dak_app_event *event;
-    if (bus == NULL || !bus->initialized || caller_process == 0u ||
+    if (bus == NULL || !bus->initialized ||
+        bus->count > DAK_DESKTOP_MAX_EVENTS || caller_process == 0u ||
         destination_process == 0u || event_type == 0u) {
         return DAK_DESKTOP_INVALID_ARGUMENT;
     }
@@ -1130,7 +1141,8 @@ dak_desktop_status dak_app_event_receive(dak_app_event_bus *bus,
                                           uint32_t caller_process,
                                           dak_app_event *event)
 {
-    if (bus == NULL || !bus->initialized || caller_process == 0u || event == NULL) {
+    if (bus == NULL || !bus->initialized ||
+        bus->count > DAK_DESKTOP_MAX_EVENTS || caller_process == 0u || event == NULL) {
         return DAK_DESKTOP_INVALID_ARGUMENT;
     }
     for (uint32_t i = 0u; i < bus->count; ++i) {
@@ -1164,6 +1176,7 @@ dak_desktop_status dak_file_manager_normalize_path(const char *input,
     if (input == NULL || output == NULL || output_capacity < 2u) {
         return DAK_DESKTOP_INVALID_ARGUMENT;
     }
+    output[0] = '\0';
     in_length = bounded_length(input, 4096u);
     if (in_length == 0u || in_length >= 4096u) return DAK_DESKTOP_INVALID_ARGUMENT;
     if (input[0] != '/' || input[0] == '\\') return DAK_DESKTOP_INVALID_ARGUMENT;
