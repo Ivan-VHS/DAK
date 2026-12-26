@@ -124,8 +124,8 @@ test("native Mora application windows use stable translated message IDs", () => 
       assert.equal(typeof bundle.messages[key], "string", locale + " is missing " + key);
     }
   }
-  assert.match(moraSource, /void setLocale\\(const QJsonObject& localeCatalogs, const QString& localeTag\\)/);
-  assert.match(moraSource, /it.value\\(\\)->setText\\(nativeText/);
+  assert.match(moraSource, /void setLocale\(const QJsonObject& localeCatalogs, const QString& localeTag\)/);
+  assert.match(moraSource, /it.value\(\)->setText\(nativeText/);
 });
 
 test("native application categories have translated labels in every core locale", () => {
