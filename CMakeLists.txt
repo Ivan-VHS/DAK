@@ -386,8 +386,8 @@ else()
     )
 endif()
 
-# Read-only native platform providers and Capability Ledger bridge. Only boot,
-# physical-frame accounting and firewall policy have live providers today.
+# Native read-only platform providers and Capability Ledger bridge.
+# Boot, frame accounting, firewall policy, service registry and config store are live.
 add_library(dak_platform_native STATIC
     kernel/platform/platform_native.c
     kernel/platform/platform_authority.c
