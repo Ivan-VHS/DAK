@@ -36,6 +36,7 @@ typedef struct duck_scheduler {
     atomic_flag lock;
     uint64_t tick_count;
     uint64_t quantum_ticks;
+    uint64_t reschedule_pending_mask;
     uint32_t task_count;
     uint32_t cpu_count;
     uint64_t current_task[DUCK_SCHED_MAX_CPUS];
@@ -52,7 +53,12 @@ typedef enum duck_sched_status {
     DUCK_SCHED_INVALID_STATE = 5
 } duck_sched_status;
 
+typedef void (*duck_sched_entry_fn)(void *argument);
 void duck_sched_init(duck_scheduler *scheduler, uint32_t cpu_count, uint32_t quantum_ticks);
+uint64_t duck_sched_context_init(
+    void *stack_memory, size_t stack_bytes,
+    duck_sched_entry_fn entry, duck_sched_entry_fn exit_trampoline
+);
 duck_sched_status duck_sched_add(
     duck_scheduler *scheduler, uint64_t id, uint8_t priority,
     uint64_t affinity_mask, uint64_t context_stack
