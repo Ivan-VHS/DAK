@@ -279,6 +279,41 @@ static int test_reserved_mapped_firmware_ranges_are_never_allocated(void) {
     return 1;
 }
 
+
+static int test_custom_page_size_partial_release(void) {
+    const DAK_memory_region regions[] = {
+        {0x00001000u, 0x00006000u, DAK_MEMORY_USABLE, 0u}
+    };
+    DAK_frame_allocator allocator;
+    uint64_t base = 0u;
+
+    CHECK(DAK_frame_allocator_init_with_page_size(
+        &allocator, regions, 1u, 0x00001000u, 0x00000800u
+    ) == DAK_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.page_size == 0x00000800u);
+    CHECK(allocator.total_pages == 12u);
+
+    CHECK(DAK_frame_allocator_allocate_contiguous(
+        &allocator, 3u, 1u, &base
+    ) == DAK_FRAME_ALLOCATOR_OK);
+    CHECK(base == 0x00001000u);
+    CHECK(DAK_frame_allocator_free(
+        &allocator, base + 0x00000800u, 1u
+    ) == DAK_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.allocated_pages == 2u);
+    CHECK(DAK_frame_allocator_accounting_valid(&allocator));
+
+    CHECK(DAK_frame_allocator_free(&allocator, base, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(DAK_frame_allocator_free(
+        &allocator, base + 0x00001000u, 1u
+    ) == DAK_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.allocated_pages == 0u);
+    CHECK(allocator.free_pages == allocator.total_pages);
+    CHECK(DAK_frame_allocator_accounting_valid(&allocator));
+    return 1;
+}
+
 int main(void) {
     if (!test_failed_reinitialization_preserves_existing_allocator() ||
         !test_allocates_only_usable_aligned_pages() ||
@@ -287,7 +322,9 @@ int main(void) {
         !test_rejects_bad_maps() ||
         !test_rejects_invalid_allocate_arguments() ||
         !test_release_reuses_frames_and_rejects_double_free() ||
-        !test_contiguous_alignment_and_partial_release() ||\n        !test_reserved_mapped_firmware_ranges_are_never_allocated()) {
+        !test_contiguous_alignment_and_partial_release() ||
+        !test_custom_page_size_partial_release() ||
+        !test_reserved_mapped_firmware_ranges_are_never_allocated()) {
         return 1;
     }
     puts("DAK frame allocator tests passed");
