@@ -51,9 +51,9 @@ Allowed native event IDs:
 - `action.failed` — a registered workbench launch failed.
 - `action.completed` — a registered workbench launch completed.
 
-Storage bounds: **512 events maximum** and **30-day retention**. The RCC Center window itself is excluded from the open-event stream so it cannot recommend its own completion. The UI has an explicit opt-out checkbox and a clear-history action. When collection is disabled, no new native events are appended; the user can separately clear retained events.
+Storage bounds: **512 events maximum** and **30-day retention**. The RCC Center window itself is excluded from the open-event stream so it cannot recommend its own completion. Collection is **opt-in and off by default**. The UI has an explicit consent checkbox and a clear-history action. When collection is disabled, no new native events are appended; retained events remain local until the user clears them.
 
-The web Mora fallback uses an independent browser-local collection in `localStorage`, limited to 256 entries and 30 days. It records the catalog surface ID and a fixed event type only. It does not send data to a native process, network, cloud or account. Browser and native journals are separate storage domains in this slice and are not automatically merged.
+The web Mora fallback uses an independent browser-local collection in `localStorage`, limited to 256 entries and 30 days. Its consent checkbox is also **off by default**. It records the catalog surface ID and a fixed event type only. It does not send data to a native process, network, cloud or account. Browser and native journals are separate storage domains in this slice and are not automatically merged.
 
 ### Data never collected
 
