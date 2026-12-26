@@ -214,6 +214,31 @@ static duckos_page_table_ops page_table_ops(dak_x86_address_space *space)
     return ops;
 }
 
+static uint64_t mmu_mapping_flags(uint64_t flags)
+{
+    uint64_t result = PL_X86_64_MAP_READ | PL_X86_64_MAP_USER;
+    if ((flags & DAK_ADDRESS_WRITE) != 0u) result |= PL_X86_64_MAP_WRITE;
+    if ((flags & DAK_ADDRESS_EXEC) != 0u) result |= PL_X86_64_MAP_EXECUTE;
+    return result;
+}
+
+static pl_x86_64_status validate_user_mapping(
+    const dak_x86_address_space *space,
+    uint64_t virtual_address,
+    uint64_t physical_address,
+    uint64_t flags
+)
+{
+    if (space == NULL) return PL_X86_64_INVALID_ARGUMENT;
+    return pl_x86_64_mapping_validate(
+        &space->mmu_target,
+        virtual_address,
+        physical_address,
+        DAK_ADDRESS_FABRIC_PAGE_SIZE,
+        mmu_mapping_flags(flags)
+    );
+}
+
 static int valid_user_flags(const dak_x86_address_space *space, uint64_t flags)
 {
     if (space == NULL || (flags & ~DAK_ADDRESS_FLAGS_MASK) != 0u ||
@@ -221,8 +246,9 @@ static int valid_user_flags(const dak_x86_address_space *space, uint64_t flags)
             (DAK_ADDRESS_READ | DAK_ADDRESS_USER)) return 0;
     if ((flags & (DAK_ADDRESS_WRITE | DAK_ADDRESS_EXEC)) ==
         (DAK_ADDRESS_WRITE | DAK_ADDRESS_EXEC)) return 0;
-    /* Without NX, fail closed for writable data pages; executable read-only
-       pages remain available on older x86-64 CPUs. */
+    if (pl_x86_64_mmu_target_validate(&space->mmu_target) != PL_X86_64_OK)
+        return 0;
+    /* Without NX, only executable read-only mappings are admissible. */
     if (space->supports_nx == 0u &&
         ((flags & DAK_ADDRESS_EXEC) == 0u ||
          (flags & DAK_ADDRESS_WRITE) != 0u)) return 0;
@@ -287,9 +313,24 @@ dak_x86_address_space_status dak_x86_address_space_init(
     if (space == NULL || kernel_template == NULL || frames == NULL ||
         space->initialized != 0u || kernel_template->root_physical == 0u ||
         mapping_limit == 0u || mapping_limit > DAK_X86_ADDRESS_SPACE_MAX_MAPPINGS ||
-        !duckos_page_table_is_canonical(DAK_X86_ADDRESS_SPACE_BASE) ||
         hhdm_offset > (uint64_t)UINTPTR_MAX) {
         return DAK_X86_ADDRESS_SPACE_INVALID_ARGUMENT;
+    }
+    {
+        const pl_x86_64_mmu_target target = {
+            .abi_version = PL_X86_64_MMU_ABI_VERSION,
+            .struct_size = (uint32_t)sizeof(pl_x86_64_mmu_target),
+            .paging_levels = kernel_template->paging_levels,
+            .physical_address_bits = kernel_template->physical_address_bits,
+            .nx_enabled = kernel_template->supports_nx,
+            .reserved = {0u, 0u, 0u, 0u, 0u}
+        };
+        if (pl_x86_64_mmu_target_validate(&target) != PL_X86_64_OK ||
+            !duckos_page_table_is_canonical_for_levels(
+                DAK_X86_ADDRESS_SPACE_BASE, kernel_template->paging_levels)) {
+            return DAK_X86_ADDRESS_SPACE_UNSUPPORTED;
+        }
+        space->mmu_target = target;
     }
     if (!duckos_page_table_root_slot_available(
             kernel_template, DAK_X86_ADDRESS_SPACE_BASE
@@ -314,6 +355,7 @@ dak_x86_address_space_status dak_x86_address_space_init(
         &space->hardware,
         kernel_template->root_physical,
         kernel_template->physical_address_bits,
+        kernel_template->paging_levels,
         kernel_template->supports_nx,
         &hardware_ops
     );
@@ -378,10 +420,27 @@ dak_x86_address_space_status dak_x86_address_space_map(
     if (space->mapped_pages >= space->mapping_limit || !reserve_slot(space, &slot))
         return DAK_X86_ADDRESS_SPACE_OUT_OF_MEMORY;
 
+    virtual_address = slot_address(space, slot);
     if (dakos_frame_allocator_allocate(space->frames, &physical_address) !=
         DAK_FRAME_ALLOCATOR_OK) {
         release_slot(space, slot);
         return DAK_X86_ADDRESS_SPACE_OUT_OF_MEMORY;
+    }
+    {
+        const pl_x86_64_status mmu_status = validate_user_mapping(
+            space, virtual_address, physical_address, flags
+        );
+        if (mmu_status != PL_X86_64_OK) {
+            (void)dakos_frame_allocator_release(
+                space->frames, physical_address, 1u
+            );
+            release_slot(space, slot);
+            if (mmu_status == PL_X86_64_PERMISSION_DENIED)
+                return DAK_X86_ADDRESS_SPACE_PERMISSION_DENIED;
+            if (mmu_status == PL_X86_64_UNSUPPORTED)
+                return DAK_X86_ADDRESS_SPACE_UNSUPPORTED;
+            return DAK_X86_ADDRESS_SPACE_CORRUPT;
+        }
     }
     if (!zero_physical_page(space, physical_address)) {
         (void)dakos_frame_allocator_release(space->frames, physical_address, 1u);
@@ -389,7 +448,6 @@ dak_x86_address_space_status dak_x86_address_space_map(
         return DAK_X86_ADDRESS_SPACE_CORRUPT;
     }
 
-    virtual_address = slot_address(space, slot);
     page_status = duckos_page_table_map(
         &space->hardware, virtual_address, physical_address, hardware_flags(space, flags)
     );
@@ -448,6 +506,12 @@ dak_x86_address_space_status dak_x86_address_space_resolve(
         return DAK_X86_ADDRESS_SPACE_CORRUPT;
     if (binding == 0u || (binding & DAK_ADDRESS_FABRIC_OFFSET_MASK) != 0u ||
         binding > UINT64_MAX - path->offset) return DAK_X86_ADDRESS_SPACE_CORRUPT;
+    if (validate_user_mapping(
+            space,
+            binding,
+            logical_physical & ~(uint64_t)DAK_ADDRESS_FABRIC_OFFSET_MASK,
+            flags
+        ) != PL_X86_64_OK) return DAK_X86_ADDRESS_SPACE_CORRUPT;
 
     if (binding < space->virtual_base ||
         binding - space->virtual_base >=
@@ -492,6 +556,18 @@ dak_x86_address_space_status dak_x86_address_space_protect(
     if (dak_x86_address_space_resolve(
             space, path, &linear_address, &physical_address, &old_flags
         ) != DAK_X86_ADDRESS_SPACE_OK) return DAK_X86_ADDRESS_SPACE_NOT_MAPPED;
+    {
+        const pl_x86_64_status mmu_status = validate_user_mapping(
+            space,
+            linear_address & ~(uint64_t)DAK_ADDRESS_FABRIC_OFFSET_MASK,
+            physical_address & ~(uint64_t)DAK_ADDRESS_FABRIC_OFFSET_MASK,
+            flags
+        );
+        if (mmu_status != PL_X86_64_OK)
+            return mmu_status == PL_X86_64_PERMISSION_DENIED
+                ? DAK_X86_ADDRESS_SPACE_PERMISSION_DENIED
+                : DAK_X86_ADDRESS_SPACE_CORRUPT;
+    }
 
     if (duckos_page_table_protect(
             &space->hardware, linear_address, hardware_flags(space, flags)
@@ -602,6 +678,7 @@ dak_x86_address_space_status dak_x86_address_space_destroy(
 
     space->frames = NULL;
     space->slabs = NULL;
+    space->mmu_target = (pl_x86_64_mmu_target){0};
     space->hhdm_offset = 0u;
     space->virtual_base = 0u;
     space->mapped_pages = 0u;
