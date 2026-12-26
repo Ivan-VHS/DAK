@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QStringList>
