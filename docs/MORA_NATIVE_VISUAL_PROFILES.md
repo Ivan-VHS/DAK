@@ -29,7 +29,7 @@ cmake --build build --target dak_mora_native
 QT_QPA_PLATFORM=offscreen ./build/dak_mora_native --self-test
 ```
 
-CMake only creates this target when a C++ compiler and Qt 6 Widgets (6.4 or newer) are available. CI's `dak-mora-native-smoke` test is likewise conditional on that dependency.
+CMake only creates this target when a C++ compiler and Qt 6 Widgets (6.4 or newer) are available. The dedicated `.github/workflows/mora-native-qt.yml` job installs Qt 6, builds `dak_mora_native`, and runs `dak-mora-native-smoke` headlessly.
 
 ## Explicit boundary
 
