@@ -196,6 +196,10 @@ static int test_invalid_or_duplicate_records_fail_without_mutating_output(void) 
     CHECK(dak_system_pulse_build(&input, NULL) ==
         DAK_SYSTEM_PULSE_INVALID_ARGUMENT);
     CHECK(strcmp(dak_system_pulse_status_name(DAK_SYSTEM_PULSE_OK), "ok") == 0);
+    CHECK(strcmp(dak_system_pulse_status_name(DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL),
+        "output-too-small") == 0);
+    CHECK(strcmp(dak_system_pulse_status_name(DAK_SYSTEM_PULSE_INVALID_SNAPSHOT),
+        "invalid-snapshot") == 0);
     return 1;
 }
 
