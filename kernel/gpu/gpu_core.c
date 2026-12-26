@@ -24,6 +24,7 @@ dak_gpu_status dak_gpu_device_init(
     device->next_generation = 1u;
     device->last_submitted_sequence = 0u;
     device->initialized = 1u;
+    device->shutting_down = 0u;
     device->backend = *backend;
     return DAK_GPU_OK;
 }
@@ -32,8 +33,10 @@ dak_gpu_status dak_gpu_buffer_create(
     dak_gpu_buffer_handle *handle) {
     size_t index;
     uint64_t token = 0u;
-    if (device == NULL || handle == NULL || device->initialized == 0u ||
-        size_bytes == 0u || size_bytes > device->backend.max_buffer_bytes ||
+    if (device == NULL || handle == NULL || device->initialized == 0u)
+        return DAK_GPU_INVALID_ARGUMENT;
+    if (device->shutting_down != 0u) return DAK_GPU_BUSY;
+    if (size_bytes == 0u || size_bytes > device->backend.max_buffer_bytes ||
         usage == 0u || (usage & ~DAK_GPU_KNOWN_USAGE) != 0u)
         return DAK_GPU_INVALID_ARGUMENT;
     handle->slot = UINT32_MAX;
@@ -60,6 +63,7 @@ dak_gpu_status dak_gpu_buffer_destroy(
     dak_gpu_device *device, dak_gpu_buffer_handle handle) {
     dak_gpu_buffer *buffer;
     if (device == NULL || device->initialized == 0u) return DAK_GPU_NOT_INITIALIZED;
+    if (device->shutting_down != 0u) return DAK_GPU_BUSY;
     buffer = resolve(device, handle.slot, handle.generation);
     if (buffer == NULL) return DAK_GPU_STALE_HANDLE;
     if (buffer->last_use_sequence != 0u) {
@@ -126,6 +130,7 @@ dak_gpu_status dak_gpu_submit(
     dak_gpu_status status;
     if (sequence != NULL) *sequence = 0u;
     if (device == NULL || device->initialized == 0u) return DAK_GPU_NOT_INITIALIZED;
+    if (device->shutting_down != 0u) return DAK_GPU_BUSY;
     if (commands == NULL || command_count == 0u ||
         command_count > DAK_GPU_MAX_COMMANDS || sequence == NULL)
         return DAK_GPU_INVALID_ARGUMENT;
@@ -163,6 +168,7 @@ dak_gpu_status dak_gpu_device_shutdown(dak_gpu_device *device) {
 
     if (device == NULL) return DAK_GPU_INVALID_ARGUMENT;
     if (device->initialized == 0u) return DAK_GPU_NOT_INITIALIZED;
+    device->shutting_down = 1u;
 
     /* Preflight every fence before releasing anything. A busy device remains
      * fully intact so its owner can wait and retry without losing resources. */
@@ -193,6 +199,7 @@ dak_gpu_status dak_gpu_device_shutdown(dak_gpu_device *device) {
     device->buffer_capacity = 0u;
     device->next_generation = 0u;
     device->last_submitted_sequence = 0u;
+    device->shutting_down = 0u;
     device->initialized = 0u;
     memset(&device->backend, 0, sizeof(device->backend));
     return DAK_GPU_OK;
