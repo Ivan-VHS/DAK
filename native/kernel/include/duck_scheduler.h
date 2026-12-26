@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdatomic.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,7 +32,7 @@ typedef struct duck_sched_task {
 } duck_sched_task;
 
 typedef struct duck_scheduler {
-    atomic_flag lock;
+    uint32_t lock_word;
     uint64_t tick_count;
     uint64_t quantum_ticks;
     uint64_t reschedule_pending_mask;
