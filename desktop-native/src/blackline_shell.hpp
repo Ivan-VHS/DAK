@@ -49,6 +49,7 @@ private:
     void refreshSystemFacts();
     void refreshNotifications();
     void postNotification(const QString &message);
+    void openCommandPalette();
     void runTerminalCommand();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
