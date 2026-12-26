@@ -191,15 +191,26 @@ void applyVisualProfileTokens(const QString& id)
 
 QString visualProfileOverrides(const DesktopVisualProfile& profile)
 {
-    return QStringLiteral(
-        "\nQWidget { font-family: \"%1\"; font-size: %2pt; }\n"
-        "QFrame#panel { border-radius: %3px; }\n"
-        "QFrame#softPanel { border-radius: %4px; }\n"
-        "QPushButton { border-radius: %5px; padding: %6px %7px; }\n"
-        "QLineEdit, QComboBox { border-radius: %8px; padding: %6px %7px; }\n"
+    QString overrides = QStringLiteral(
+        "\\nQWidget { font-family: \\"%1\\"; font-size: %2pt; }\\n"
+        "QFrame#panel { border-radius: %3px; }\\n"
+        "QFrame#softPanel { border-radius: %4px; }\\n"
+        "QPushButton { border-radius: %5px; padding: %6px %7px; }\\n"
+        "QLineEdit, QComboBox { border-radius: %8px; padding: %6px %7px; }\\n"
     ).arg(profile.fontFamily).arg(profile.fontSize).arg(profile.windowRadius)
      .arg(std::max(3, profile.windowRadius - 2)).arg(profile.controlRadius)
      .arg(profile.controlPadding).arg(profile.controlPadding + 3).arg(profile.controlRadius);
+
+    if (profile.id == QStringLiteral("light")) {
+        overrides += QStringLiteral(
+            "QLabel[role=\\\"eyebrow\\\"] { color: #6D5600; }\\n"
+            "QHeaderView::section { color: #6D5600; }\\n"
+            "QPushButton:hover { border-color: #6D5600; }\\n"
+            "QPushButton:focus, QLineEdit:focus, QComboBox:focus { border: 2px solid #6D5600; }\\n"
+            "QFrame#panel, QFrame#softPanel, QLineEdit, QComboBox { border-color: #8D8A80; }\\n"
+        );
+    }
+    return overrides;
 }
 
 QString appWindowStyleSheet()
