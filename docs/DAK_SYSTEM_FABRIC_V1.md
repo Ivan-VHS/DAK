@@ -50,7 +50,7 @@ Any future launch integration must:
 5. keep user-space projects outside kernel/driver authority;
 6. report lifecycle and health from the real Host, including unavailable and blocked states.
 
-The catalog validator rejects unknown project IDs, missing/duplicate modules, non-canonical source URLs, malformed pinned SHAs, unknown DAK component references and automatic execution flags. UI text is escaped before rendering.
+The catalog validator rejects unknown project IDs, missing/duplicate modules, non-canonical source URLs, malformed pinned SHAs, unknown DAK component references, unverified adapter status changes and automatic execution flags. UI text is escaped before rendering.
 
 ## Verification
 
