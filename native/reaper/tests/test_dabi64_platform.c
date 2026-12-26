@@ -243,6 +243,57 @@ static void test_native_providers_and_dabi64_dispatch(void) {
            DAK_DABI64_OK);
     dak_dabi64_value_release(&host, &result);
 
+    /* The registered DABI64 syscall path performs an outer System ABI check
+       before the module repeats domain capability admission in the ledger. */
+    DakDabi64PlatformSystemContextV1 system_context = {0};
+    system_context.platform_call = test_host.call;
+    system_context.allocation_context = &test_host;
+    system_context.allocate = test_allocate;
+    system_context.release = test_release;
+    system_context.log = test_log;
+    DakSystemHost system_host = {
+        DAK_SYSTEM_ABI_VERSION,
+        (uint32_t)sizeof(DakSystemHost),
+        DAK_SYSTEM_CAP_PLATFORM_READ,
+        &system_context,
+        dak_dabi64_platform_system_dispatch
+    };
+    const DakDabi64PlatformRequestV1 request = {
+        DAK_DABI64_PLATFORM_MODULE_ABI,
+        (uint32_t)sizeof(DakDabi64PlatformRequestV1),
+        DAK_PLATFORM_DOMAIN_MEMORY,
+        0u,
+        17u,
+        4u
+    };
+    int64_t system_output[DAK_DABI64_PLATFORM_RESULT_I64_COUNT] = {0};
+    size_t system_output_bytes = 0u;
+    DakSystemError system_error = {0};
+    assert(dak_system_operation_find(DAK_SYSTEM_PLATFORM_SNAPSHOT_READ) != NULL);
+    assert(dak_system_invoke(
+        &system_host,
+        DAK_SYSTEM_PLATFORM_SNAPSHOT_READ,
+        &request,
+        sizeof(request),
+        system_output,
+        sizeof(system_output),
+        &system_output_bytes,
+        &system_error) == DAK_SYSTEM_OK);
+    assert(system_output_bytes == sizeof(system_output));
+    assert(system_output[1] == DAK_PLATFORM_DOMAIN_MEMORY);
+    assert(system_output[2] == 17 && system_output[4] == 6);
+
+    system_host.granted_capabilities = 0u;
+    assert(dak_system_invoke(
+        &system_host,
+        DAK_SYSTEM_PLATFORM_SNAPSHOT_READ,
+        &request,
+        sizeof(request),
+        system_output,
+        sizeof(system_output),
+        &system_output_bytes,
+        &system_error) == DAK_SYSTEM_ACCESS_DENIED);
+
     const DakDabi64Value bad_domain[3] = {
         integer_argument(2u), integer_argument(17u), integer_argument(1u)
     };
