@@ -12,14 +12,8 @@ HOST = "windows" if sys.platform.startswith("win") else "macos" if sys.platform 
 
 
 def child_environment():
-    """Pass the checkout root to every child, including Windows console scripts."""
-    environment = os.environ.copy()
-    existing = environment.get("PYTHONPATH", "")
-    search_paths = [str(ROOT)]
-    if existing:
-        search_paths.extend(part for part in existing.split(os.pathsep) if part)
-    environment["PYTHONPATH"] = os.pathsep.join(dict.fromkeys(search_paths))
-    return environment
+    """Preserve the configured platform environment without exposing checkout packages."""
+    return os.environ.copy()
 
 
 def main():
