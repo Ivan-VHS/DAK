@@ -1,0 +1,71 @@
+name: Materialize source portfolio directly in DAK
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths:
+      - 'federation/repositories.v4.json'
+      - 'tools/federate_repositories.py'
+      - 'tests/test_repository_federation.py'
+      - '.github/workflows/materialize-source-portfolio.yml'
+  push:
+    branches:
+      - integration/direct-source-files-20261226
+    paths:
+      - 'federation/repositories.v4.json'
+      - 'tools/federate_repositories.py'
+      - 'tests/test_repository-federation.py'
+      - '.github/workflows/materialize-source-portfolio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: source-portfolio-materialization-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  materialize:
+    name: Copy all eight source trees into DAK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the DAK branch
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate source portfolio registry
+        run: python tools/federate_repositories.py validate --json
+
+      - name: Materialize all tracked files directly in DAK
+        run: python tools/federate_repositories.py sync --json
+
+      - name: Validate materialized source inventories
+        run: |
+          python tools/federate_repositories.py status --json
+          python -m unittest tests.test_repository_federation -v
+
+      - name: Commit the actual files to the DAK branch
+        env:
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-portfolio federation/source-materialization.v4.json
+          if git diff --cached --quiet; then
+            echo "All eight source trees are already materialized at their pins."
+            exit 0
+          fi
+          git commit -m "chore: materialize all eight source repositories as DAK files"
+          git push origin "HEAD:${BRANCH_NAME}"

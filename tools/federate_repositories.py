@@ -1,350 +1,407 @@
 #!/usr/bin/env python3
-"""Validate and synchronize the complete pinned Ivan-VHS source portfolio.
+"""Materialize all pinned Ivan-VHS source repositories as ordinary files in DAK.
 
-SHA-1 repositories are normal DAK gitlinks. SHA-256 repositories are cloned as
-independent worktrees because their object IDs cannot be represented by a
-SHA-1 superproject gitlink. Synchronization never builds or executes source.
+Every source is exported from its exact upstream commit into source-portfolio/.
+No gitlinks remain, no upstream .git directory is copied, and no source is
+built or executed. SHA-1 and SHA-256 upstream repositories are both supported.
 """
 from __future__ import annotations
 
 import argparse
-import configparser
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Sequence
 
-SCHEMA = "dak.repository-federation.v3"
+SCHEMA = "dak.source-portfolio.v4"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = {
-    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT", "sha1", "git-submodule", "ecosystem/Pytyliki"),
-    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0", "sha1", "git-submodule", "ecosystem/Reaper"),
-    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0", "sha1", "git-submodule", "ecosystem/OPlague"),
-    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0", "sha1", "git-submodule", "ecosystem/VentuSample"),
-    "kaskad": ("Ivan-VHS/Kaskad", "Apache-2.0", "sha1", "git-submodule", "ecosystem/Kaskad"),
-    "sam": ("Ivan-VHS/SAM", "Apache-2.0", "sha256", "standalone-sha256-clone", "build/federation/SAM"),
-    "potreby": ("Ivan-VHS/Potreby", "Apache-2.0", "sha256", "standalone-sha256-clone", "build/federation/Potreby"),
-    "dind": ("Ivan-VHS/DIND", "Apache-2.0", "sha256", "standalone-sha256-clone", "build/federation/DIND"),
-}
+REGISTRY_RELATIVE = Path("federation/repositories.v4.json")
+MATERIALIZATION_RELATIVE = Path("federation/source-materialization.v4.json")
+SOURCE_ROOT = Path("source-portfolio")
 SHA1 = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
+EXPECTED = {
+    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT", "sha1", "Pytyliki", "LICENSE"),
+    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0", "sha1", "Reaper", "LICENSE"),
+    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0", "sha1", "OPlague", "LICENSE"),
+    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0", "sha1", "VentuSample", "LICENSE"),
+    "kaskad": ("Ivan-VHS/Kaskad", "Apache-2.0", "sha1", "Kaskad", "LICENSE"),
+    "sam": ("Ivan-VHS/SAM", "Apache-2.0", "sha256", "SAM", "LICENSE"),
+    "potreby": ("Ivan-VHS/Potreby", "Apache-2.0", "sha256", "Potreby", "LICENSE"),
+    "dind": ("Ivan-VHS/DIND", "Apache-2.0", "sha256", "DIND", "LICENSE.rpr"),
+}
 
-class FederationError(ValueError):
-    """Invalid repository pin, checkout, or federation contract."""
+
+class PortfolioError(ValueError):
+    """Invalid source registry, upstream checkout, or materialized file tree."""
+
+
+def _git(cwd: Path, *args: str, check: bool = True, timeout: int = 1800) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(cwd), *args],
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+    except FileNotFoundError as error:
+        raise PortfolioError("Git is required to materialize the source portfolio") from error
+    except subprocess.TimeoutExpired as error:
+        raise PortfolioError(f"Git timed out: {' '.join(args)}") from error
+    if check and result.returncode:
+        detail = (result.stderr or result.stdout or "unknown Git error").strip()
+        raise PortfolioError(f"git {' '.join(args)} failed: {detail[:2500]}")
+    return result.stdout
+
+
+def _load_json(path: Path, label: str) -> dict[str, Any]:
+    try:
+        if path.stat().st_size > 2 * 1024 * 1024:
+            raise PortfolioError(f"{label} exceeds the 2 MiB safety limit")
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise PortfolioError(f"cannot read {label}: {error}") from error
+    except json.JSONDecodeError as error:
+        raise PortfolioError(f"invalid JSON in {label}: {error}") from error
+    if not isinstance(value, dict):
+        raise PortfolioError(f"{label} root must be a JSON object")
+    return value
 
 
 def validate_manifest(data: Any) -> list[str]:
-    """Validate the portfolio registry without requiring a Git checkout."""
+    """Validate every source identity, exact object pin, license, and path."""
     if not isinstance(data, dict):
         return ["registry root must be a JSON object"]
     fixed = {
         "schema": SCHEMA,
-        "version": 3,
+        "version": 4,
         "owner": "Ivan-VHS",
         "integration_host": "Ivan-VHS/DAK",
-        "source_root": "ecosystem",
-        "checkout_strategy": "pinned-hybrid-git",
+        "source_root": "source-portfolio",
+        "materialization": "git-archive-to-ordinary-files",
     }
     errors = [
-        f"{key}: expected {value!r}, got {data.get(key)!r}"
-        for key, value in fixed.items()
-        if data.get(key) != value
+        f"{key}: expected {expected!r}, got {data.get(key)!r}"
+        for key, expected in fixed.items()
+        if data.get(key) != expected
     ]
-    repositories = data.get("repositories")
-    if not isinstance(repositories, list) or len(repositories) != len(EXPECTED):
-        return errors + [f"repositories must contain exactly {len(EXPECTED)} sources"]
+    entries = data.get("repositories")
+    if not isinstance(entries, list) or len(entries) != len(EXPECTED):
+        return errors + [f"repositories must contain exactly {len(EXPECTED)} projects"]
 
-    seen_ids: set[str] = set()
-    seen_paths: set[str] = set()
-    by_id: dict[str, Mapping[str, Any]] = {}
-    for item in repositories:
+    seen: set[str] = set()
+    paths: set[str] = set()
+    for item in entries:
         if not isinstance(item, dict):
-            errors.append("each repository entry must be an object")
+            errors.append("every repository entry must be an object")
             continue
         project_id = item.get("id")
         if not isinstance(project_id, str) or project_id not in EXPECTED:
             errors.append(f"unexpected repository id: {project_id!r}")
             continue
-        if project_id in seen_ids:
+        if project_id in seen:
             errors.append(f"duplicate repository id: {project_id}")
-        seen_ids.add(project_id)
-        by_id[project_id] = item
+        seen.add(project_id)
 
-        repository, license_id, object_format, checkout_kind, checkout_path = EXPECTED[project_id]
+        repository, license_id, object_format, dirname, license_file = EXPECTED[project_id]
+        expected_url = f"https://github.com/{repository}.git"
+        expected_path = f"source-portfolio/{dirname}"
         if item.get("repository") != repository:
             errors.append(f"{project_id}: repository must be {repository}")
-        if item.get("url") != f"https://github.com/{repository}.git":
-            errors.append(f"{project_id}: non-canonical repository URL")
-        if item.get("default_branch") != "main":
-            errors.append(f"{project_id}: default_branch must be main")
+        if item.get("url") != expected_url:
+            errors.append(f"{project_id}: repository URL must be {expected_url}")
         if item.get("license") != license_id:
             errors.append(f"{project_id}: expected license {license_id}")
-        if item.get("license_file") not in ({"LICENSE", "LICENSE.rpr"} if project_id == "dind" else {"LICENSE"}):
-            errors.append(f"{project_id}: unexpected upstream license file")
+        if item.get("license_file") != license_file:
+            errors.append(f"{project_id}: license_file must be {license_file}")
+        if item.get("default_branch") != "main":
+            errors.append(f"{project_id}: default_branch must be main")
         if item.get("object_format") != object_format:
             errors.append(f"{project_id}: object_format must be {object_format}")
         pin = item.get("pinned_commit")
-        pin_pattern = SHA1 if object_format == "sha1" else SHA256
-        if not isinstance(pin, str) or not pin_pattern.fullmatch(pin):
-            errors.append(f"{project_id}: pinned_commit must be a {object_format.upper()} object id")
-        checkout = item.get("checkout")
-        if not isinstance(checkout, dict):
-            errors.append(f"{project_id}: checkout must be an object")
+        pattern = SHA1 if object_format == "sha1" else SHA256
+        if not isinstance(pin, str) or not pattern.fullmatch(pin):
+            errors.append(f"{project_id}: pinned_commit must be a full {object_format.upper()} object id")
+
+        path = item.get("path")
+        if path != expected_path:
+            errors.append(f"{project_id}: materialized path must be {expected_path}")
+        if not isinstance(path, str) or path in paths:
+            errors.append(f"{project_id}: duplicated or invalid materialized path")
         else:
-            if checkout.get("kind") != checkout_kind:
-                errors.append(f"{project_id}: checkout kind must be {checkout_kind}")
-            path = checkout.get("path")
-            if path != checkout_path:
-                errors.append(f"{project_id}: checkout path must be {checkout_path}")
-            if not isinstance(path, str) or path in seen_paths:
-                errors.append(f"{project_id}: duplicate or invalid checkout path")
-            else:
-                seen_paths.add(path)
-                parsed = PurePosixPath(path)
-                if parsed.is_absolute() or ".." in parsed.parts or "\\" in path:
-                    errors.append(f"{project_id}: checkout path must stay inside the repository")
-        for field in ("domain", "responsibility", "runtime_boundary", "build_system", "integration_status"):
+            paths.add(path)
+            parsed = PurePosixPath(path)
+            if parsed.is_absolute() or ".." in parsed.parts or "\\" in path:
+                errors.append(f"{project_id}: path must remain inside the DAK repository")
+
+        for field in ("domain", "responsibility", "runtime_boundary", "build_system"):
             value = item.get(field)
             if not isinstance(value, str) or not value.strip():
                 errors.append(f"{project_id}: {field} must be non-empty text")
         if item.get("auto_build") is not False or item.get("auto_execute") is not False:
-            errors.append(f"{project_id}: auto_build and auto_execute must remain false")
+            errors.append(f"{project_id}: auto_build and auto_execute must both be false")
+
         inventory = item.get("inventory")
         if not isinstance(inventory, dict):
             errors.append(f"{project_id}: inventory must be an object")
         else:
-            for field in ("tree_entries", "tracked_files", "tracked_bytes", "hidden_files"):
-                value = inventory.get(field)
+            for key in ("tree_entries", "tracked_files", "tracked_bytes", "hidden_files"):
+                value = inventory.get(key)
                 if not isinstance(value, int) or value < 0:
-                    errors.append(f"{project_id}: inventory.{field} must be a non-negative integer")
-    missing = set(EXPECTED) - seen_ids
+                    errors.append(f"{project_id}: inventory.{key} must be a non-negative integer")
+
+    missing = set(EXPECTED) - seen
     if missing:
         errors.append(f"missing repositories: {', '.join(sorted(missing))}")
-    rules = data.get("shared_rules")
+    rules = data.get("rules")
     if not isinstance(rules, list) or not rules or any(not isinstance(x, str) or not x.strip() for x in rules):
-        errors.append("shared_rules must be a non-empty array of text")
+        errors.append("rules must be a non-empty array of text")
     return errors
 
 
 def load_registry(root: Path) -> dict[str, Any]:
-    path = root / "federation" / "repositories.v3.json"
-    try:
-        if path.stat().st_size > 2 * 1024 * 1024:
-            raise FederationError("portfolio registry exceeds the 2 MiB limit")
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as error:
-        raise FederationError(f"cannot read {path}: {error}") from error
-    except json.JSONDecodeError as error:
-        raise FederationError(f"invalid JSON in {path}: {error}") from error
-    errors = validate_manifest(data)
+    registry = _load_json(root / REGISTRY_RELATIVE, str(REGISTRY_RELATIVE))
+    errors = validate_manifest(registry)
     if errors:
-        raise FederationError("\n".join(errors))
-    return data
+        raise PortfolioError("\n".join(errors))
+    return registry
 
 
-def parse_gitmodules(content: str) -> dict[str, dict[str, str]]:
-    parser = configparser.ConfigParser(interpolation=None, strict=True)
-    parser.optionxform = str.lower
+def _safe_extract(archive_path: Path, destination: Path) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
     try:
-        parser.read_string(content)
-    except configparser.Error as error:
-        raise FederationError(f"invalid .gitmodules: {error}") from error
-    result: dict[str, dict[str, str]] = {}
-    for section in parser.sections():
-        match = re.fullmatch(r'submodule "([^"]+)"', section)
-        if not match:
-            raise FederationError(f"unexpected .gitmodules section: {section}")
-        section_name = match.group(1)
-        if section_name in result:
-            raise FederationError(f"duplicate .gitmodules entry: {section_name}")
-        result[section_name] = {
-            "path": parser.get(section, "path", fallback=""),
-            "url": parser.get(section, "url", fallback=""),
-            "branch": parser.get(section, "branch", fallback=""),
-        }
-    return result
+        with tarfile.open(archive_path, mode="r:") as archive:
+            members = archive.getmembers()
+            for member in members:
+                relative = PurePosixPath(member.name)
+                if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                    raise PortfolioError(f"unsafe path in upstream Git archive: {member.name!r}")
+            archive.extractall(destination, members=members, filter="data")
+    except (tarfile.TarError, OSError) as error:
+        raise PortfolioError(f"cannot extract upstream Git archive: {error}") from error
 
 
-def _run_git(cwd: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
-    try:
-        result = subprocess.run(
-            ["git", "-C", str(cwd), *args],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=900,
-            check=False,
+def _file_inventory(root: Path) -> dict[str, int]:
+    count = 0
+    total_bytes = 0
+    hidden = 0
+    for current, directories, files in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        directories[:] = sorted(directories)
+        for name in list(directories):
+            item = current_path / name
+            if item.is_symlink():
+                directories.remove(name)
+                count += 1
+                total_bytes += len(os.readlink(item).encode("utf-8", errors="surrogateescape"))
+                relative = item.relative_to(root).as_posix()
+                if any(part.startswith(".") for part in PurePosixPath(relative).parts):
+                    hidden += 1
+        for name in files:
+            item = current_path / name
+            if item.name == ".git":
+                raise PortfolioError("a Git metadata directory or file leaked into the source snapshot")
+            if item.is_symlink():
+                size = len(os.readlink(item).encode("utf-8", errors="surrogateescape"))
+            else:
+                size = item.stat().st_size
+            count += 1
+            total_bytes += size
+            relative = item.relative_to(root).as_posix()
+            if any(part.startswith(".") for part in PurePosixPath(relative).parts):
+                hidden += 1
+    return {"tracked_files": count, "tracked_bytes": total_bytes, "hidden_files": hidden}
+
+
+def _check_no_dirty_source(root: Path, destination: Path, marker_exists: bool) -> None:
+    if not destination.exists():
+        return
+    if not marker_exists:
+        raise PortfolioError(
+            f"{destination.relative_to(root)} exists without the materialization marker; "
+            "refusing to overwrite user data"
         )
-    except FileNotFoundError as error:
-        raise FederationError("Git is required to validate or synchronize the source portfolio") from error
-    except subprocess.TimeoutExpired as error:
-        raise FederationError(f"Git command timed out: {' '.join(args)}") from error
-    if check and result.returncode:
-        detail = (result.stderr or result.stdout or "unknown Git error").strip()
-        raise FederationError(f"git {' '.join(args)} failed: {detail[:2000]}")
-    return result
+    relative = destination.relative_to(root).as_posix()
+    dirty = _git(root, "status", "--porcelain", "--untracked-files=all", "--", relative, check=False)
+    if dirty.strip():
+        raise PortfolioError(
+            f"{relative} contains local changes. Commit or move them before materializing; "
+            "no source files were replaced."
+        )
 
 
-def validate_gitmodules(root: Path, repositories: Sequence[Mapping[str, Any]]) -> list[str]:
-    try:
-        found = parse_gitmodules((root / ".gitmodules").read_text(encoding="utf-8"))
-    except OSError as error:
-        return [f"cannot read .gitmodules: {error}"]
-    except FederationError as error:
-        return [str(error)]
-    expected = {
-        item["checkout"]["path"]: item
-        for item in repositories
-        if item["checkout"]["kind"] == "git-submodule"
-    }
-    errors: list[str] = []
-    if set(found) != set(expected):
-        errors.append(".gitmodules must contain exactly the five SHA-1 source submodules")
-    for path, item in expected.items():
-        entry = found.get(path)
-        if entry is None:
-            errors.append(f"missing .gitmodules entry: {path}")
-            continue
-        if entry["path"] != path:
-            errors.append(f"{path}: .gitmodules path does not match")
-        if entry["url"] != item["url"]:
-            errors.append(f"{path}: .gitmodules URL does not match registry")
-        if entry["branch"] not in ("", item["default_branch"]):
-            errors.append(f"{path}: .gitmodules branch does not match registry")
-    return errors
+def _export_one(root: Path, item: Mapping[str, Any], temporary_root: Path) -> dict[str, Any]:
+    repository = item["repository"]
+    checkout = temporary_root / f"checkout-{item['id']}"
+    export = temporary_root / f"export-{item['id']}"
+    archive_path = temporary_root / f"{item['id']}.tar"
+    url = item["url"]
+    pin = item["pinned_commit"]
 
+    _git(root, "clone", "--no-checkout", "--depth=1", "--no-tags", url, str(checkout))
+    object_format = _git(checkout, "rev-parse", "--show-object-format").strip()
+    if object_format != item["object_format"]:
+        raise PortfolioError(
+            f"{repository}: expected {item['object_format']} objects, got {object_format}"
+        )
+    origin = _git(checkout, "remote", "get-url", "origin").strip()
+    if origin != url:
+        raise PortfolioError(f"{repository}: cloned origin does not match the canonical URL")
 
-def validate_gitlinks(root: Path, repositories: Sequence[Mapping[str, Any]]) -> list[str]:
-    if _run_git(root, "rev-parse", "--show-toplevel", check=False).returncode:
-        return ["DAK source directory is not a Git working tree"]
-    errors: list[str] = []
-    for item in repositories:
-        checkout = item["checkout"]
-        if checkout["kind"] != "git-submodule":
-            continue
-        path = checkout["path"]
-        result = _run_git(root, "ls-tree", "HEAD", path, check=False)
-        fields = result.stdout.strip().split(None, 3)
-        if result.returncode or len(fields) < 4:
-            errors.append(f"missing Git tree entry: {path}")
-            continue
-        mode, object_type, sha, tree_path = fields
-        if (mode, object_type, tree_path) != ("160000", "commit", path):
-            errors.append(f"{path} must be a Git submodule entry (mode 160000)")
-        if sha != item["pinned_commit"]:
-            errors.append(f"{path} pin differs: registry={item['pinned_commit']} tree={sha}")
-    return errors
+    _git(checkout, "fetch", "--depth=1", "origin", pin)
+    _git(checkout, "checkout", "--detach", pin)
+    actual = _git(checkout, "rev-parse", "HEAD").strip()
+    if actual != pin:
+        raise PortfolioError(f"{repository}: checkout {actual} does not match pin {pin}")
 
+    nested = _git(checkout, "ls-tree", "-r", pin)
+    if any(line.startswith("160000 commit ") for line in nested.splitlines()):
+        raise PortfolioError(
+            f"{repository}: nested Git submodules need an explicit inclusion policy; refusing a partial export"
+        )
 
-def _checkout_state(root: Path, item: Mapping[str, Any]) -> dict[str, Any]:
-    checkout = item["checkout"]
-    path = root / checkout["path"]
-    base = {
+    _git(checkout, "archive", "--format=tar", f"--output={archive_path}", pin)
+    _safe_extract(archive_path, export)
+    counts = _file_inventory(export)
+    expected = item["inventory"]
+    for key in ("tracked_files", "tracked_bytes", "hidden_files"):
+        if counts[key] != expected[key]:
+            raise PortfolioError(
+                f"{repository}: exported {key}={counts[key]}, inventory expects {expected[key]}"
+            )
+    return {
         "id": item["id"],
-        "repository": item["repository"],
-        "path": checkout["path"],
-        "expected_commit": item["pinned_commit"],
-        "object_format": item["object_format"],
-        "checkout_kind": checkout["kind"],
+        "repository": repository,
+        "commit": pin,
+        "object_format": object_format,
+        "path": item["path"],
+        **counts,
     }
-    git_marker = path / ".git"
-    if not path.exists() or not git_marker.exists():
-        return {**base, "actual_commit": None, "state": "not_initialized"}
-    top = _run_git(path, "rev-parse", "--show-toplevel", check=False)
-    if top.returncode or Path(top.stdout.strip()).resolve() != path.resolve():
-        return {**base, "actual_commit": None, "state": "invalid_checkout"}
-    fmt = _run_git(path, "rev-parse", "--show-object-format", check=False)
-    if fmt.returncode or fmt.stdout.strip() != item["object_format"]:
-        return {**base, "actual_commit": None, "actual_object_format": fmt.stdout.strip(), "state": "wrong_object_format"}
-    remote = _run_git(path, "remote", "get-url", "origin", check=False)
-    if remote.returncode or remote.stdout.strip() != item["url"]:
-        return {**base, "actual_commit": None, "state": "wrong_remote"}
-    head = _run_git(path, "rev-parse", "HEAD", check=False)
-    if head.returncode:
-        return {**base, "actual_commit": None, "state": "no_checkout"}
-    dirty = _run_git(path, "status", "--porcelain", "--untracked-files=all", check=False)
-    if dirty.returncode or dirty.stdout.strip():
-        return {**base, "actual_commit": head.stdout.strip(), "state": "dirty"}
-    actual = head.stdout.strip()
-    if actual != item["pinned_commit"]:
-        return {**base, "actual_commit": actual, "state": "commit_mismatch"}
-    return {**base, "actual_commit": actual, "state": "ready"}
+
+
+def sync_sources(root: Path, registry: Mapping[str, Any]) -> dict[str, Any]:
+    root = root.resolve()
+    marker = root / MATERIALIZATION_RELATIVE
+    marker_exists = marker.is_file()
+
+    # Refuse to replace any manually edited materialized copy.
+    for item in registry["repositories"]:
+        target = root / item["path"]
+        _check_no_dirty_source(root, target, marker_exists)
+
+    build_root = root / "build"
+    build_root.mkdir(parents=True, exist_ok=True)
+    materialized: list[dict[str, Any]] = []
+
+    with tempfile.TemporaryDirectory(prefix="duck-source-portfolio-", dir=build_root) as temporary:
+        temporary_root = Path(temporary)
+        for item in registry["repositories"]:
+            exported = _export_one(root, item, temporary_root)
+            target = root / item["path"]
+            staged = temporary_root / f"staged-{item['id']}"
+            shutil.move(str(temporary_root / f"export-{item['id']}"), staged)
+            if target.exists():
+                shutil.rmtree(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(staged), target)
+            materialized.append(exported)
+
+    record = {
+        "schema": "dak.source-materialization.v4",
+        "version": 4,
+        "source_root": "source-portfolio",
+        "repositories": materialized,
+        "verification": {
+            "all_sources_at_exact_commit": True,
+            "hidden_tracked_files_included": True,
+            "upstream_git_metadata_copied": False,
+            "upstream_file_paths_preserved": True,
+            "licenses_preserved": True,
+            "automatic_build": False,
+            "automatic_execution": False,
+        },
+    }
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    temporary_marker = marker.with_name(marker.name + ".tmp")
+    temporary_marker.write_text(
+        json.dumps(record, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    os.replace(temporary_marker, marker)
+    return record
 
 
 def status_report(root: Path, registry: Mapping[str, Any]) -> dict[str, Any]:
-    states = [_checkout_state(root, item) for item in registry["repositories"]]
+    root = root.resolve()
+    marker_path = root / MATERIALIZATION_RELATIVE
+    marker = None
+    if marker_path.is_file():
+        try:
+            marker = _load_json(marker_path, str(MATERIALIZATION_RELATIVE))
+        except PortfolioError:
+            marker = None
+
+    rows: list[dict[str, Any]] = []
+    for item in registry["repositories"]:
+        target = root / item["path"]
+        if not target.is_dir():
+            state = "not_materialized"
+            actual: dict[str, int] | None = None
+        else:
+            actual = _file_inventory(target)
+            expected = item["inventory"]
+            state = "ready" if all(
+                actual[key] == expected[key]
+                for key in ("tracked_files", "tracked_bytes", "hidden_files")
+            ) else "inventory_mismatch"
+            if marker is None:
+                state = "missing_materialization_record"
+            else:
+                recorded = {
+                    row.get("id"): row
+                    for row in marker.get("repositories", [])
+                    if isinstance(row, dict)
+                }.get(item["id"])
+                if not recorded or recorded.get("commit") != item["pinned_commit"]:
+                    state = "pin_record_mismatch"
+        rows.append({
+            "id": item["id"],
+            "repository": item["repository"],
+            "path": item["path"],
+            "expected_commit": item["pinned_commit"],
+            "actual_inventory": actual,
+            "state": state,
+        })
+
     return {
-        "schema": "DAK.repository-federation-status.v3",
-        "root": str(root),
-        "repositories": states,
-        "ready": sum(item["state"] == "ready" for item in states),
-        "total": len(states),
+        "schema": "dak.source-portfolio-status.v4",
+        "repositories": rows,
+        "ready": sum(row["state"] == "ready" for row in rows),
+        "total": len(rows),
+        "materialization_record": marker is not None,
     }
-
-
-def _refuse_dirty_checkouts(root: Path, repositories: Sequence[Mapping[str, Any]]) -> None:
-    for item in repositories:
-        state = _checkout_state(root, item)
-        if state["state"] == "dirty":
-            raise FederationError(
-                f"{item['checkout']['path']} contains local changes or untracked files. "
-                "Commit or move them before synchronization; no source was updated."
-            )
-        if state["state"] in {"invalid_checkout", "wrong_object_format", "wrong_remote"}:
-            raise FederationError(
-                f"{item['checkout']['path']} is {state['state']}; resolve it manually before synchronization."
-            )
-
-
-def _sync_submodules(root: Path) -> None:
-    _run_git(root, "submodule", "sync", "--recursive")
-    _run_git(root, "submodule", "update", "--init", "--recursive", "--jobs", "4")
-
-
-def _sync_sha256_clone(root: Path, item: Mapping[str, Any]) -> None:
-    target = root / item["checkout"]["path"]
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if not (target / ".git").exists():
-        if target.exists() and any(target.iterdir()):
-            raise FederationError(f"{target} exists and is not an empty Git checkout; refusing to overwrite it")
-        if target.exists():
-            target.rmdir()
-        _run_git(root, "clone", "--no-checkout", item["url"], str(target))
-    else:
-        state = _checkout_state(root, item)
-        if state["state"] not in {"ready", "commit_mismatch", "no_checkout"}:
-            raise FederationError(f"{target} is not safe to synchronize: {state['state']}")
-    fmt = _run_git(target, "rev-parse", "--show-object-format").stdout.strip()
-    if fmt != "sha256":
-        raise FederationError(f"{item['repository']} must use SHA-256 objects, Git reported {fmt!r}")
-    remote = _run_git(target, "remote", "get-url", "origin").stdout.strip()
-    if remote != item["url"]:
-        raise FederationError(f"{target} origin differs from the pinned source URL")
-    _run_git(target, "fetch", "--no-tags", "origin", item["pinned_commit"])
-    _run_git(target, "checkout", "--detach", item["pinned_commit"])
-    if (target / ".gitmodules").is_file():
-        _run_git(target, "submodule", "sync", "--recursive")
-        _run_git(target, "submodule", "update", "--init", "--recursive", "--jobs", "4")
 
 
 def run_action(root: Path, action: str) -> dict[str, Any]:
     root = root.expanduser().resolve()
     registry = load_registry(root)
-    repositories = registry["repositories"]
-    errors = validate_gitmodules(root, repositories) + validate_gitlinks(root, repositories)
-    if errors:
-        raise FederationError("\n".join(errors))
     if action == "sync":
-        _refuse_dirty_checkouts(root, repositories)
-        _sync_submodules(root)
-        for item in repositories:
-            if item["checkout"]["kind"] == "standalone-sha256-clone":
-                _sync_sha256_clone(root, item)
-    report = status_report(root, registry)
+        sync = sync_sources(root, registry)
+        report = status_report(root, registry)
+        report["materialized"] = sync
+    else:
+        report = status_report(root, registry)
     report["validated"] = True
     report["action"] = action
     return report
@@ -356,25 +413,44 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+
     try:
-        report = run_action(args.root, args.action)
-        if args.json:
-            print(json.dumps(report, ensure_ascii=False, indent=2))
+        root = args.root.expanduser().resolve()
+        registry = load_registry(root)
+        if args.action == "validate":
+            result: dict[str, Any] = {
+                "schema": "dak.source-portfolio-validation.v4",
+                "validated": True,
+                "repositories": len(registry["repositories"]),
+                "action": "validate",
+            }
         else:
-            print(f"DAK source federation: {args.action}")
-            for item in report["repositories"]:
-                print(
-                    f"{item['state']:20} {item['id']:12} "
-                    f"{item['actual_commit'] or 'not checked out'}"
-                )
-            print(f"Ready: {report['ready']}/{report['total']}")
-        return 1 if args.action == "status" and report["ready"] != report["total"] else 0
-    except (FederationError, OSError, ValueError) as error:
+            result = run_action(root, args.action)
+
         if args.json:
-            print(json.dumps({"schema": "DAK.repository-federation-error.v3", "error": str(error)},
-                             ensure_ascii=False, indent=2), file=sys.stderr)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
-            print(f"DAK source federation: {error}", file=sys.stderr)
+            print(f"DAK source portfolio: {args.action}")
+            if args.action == "validate":
+                print(f"Registry valid: {len(registry['repositories'])} repositories.")
+            else:
+                for item in result["repositories"]:
+                    counts = item.get("actual_inventory") or {}
+                    print(
+                        f"{item['state']:28} {item['id']:12} "
+                        f"{counts.get('tracked_files', 0):>6} files"
+                    )
+                print(f"Ready: {result['ready']}/{result['total']}")
+        return 1 if args.action == "status" and result["ready"] != result["total"] else 0
+    except (PortfolioError, OSError, ValueError, subprocess.SubprocessError) as error:
+        if args.json:
+            print(json.dumps({
+                "schema": "dak.source-portfolio-error.v4",
+                "validated": False,
+                "error": str(error),
+            }, ensure_ascii=False, indent=2), file=sys.stderr)
+        else:
+            print(f"DAK source portfolio: {error}", file=sys.stderr)
         return 2
 
 
