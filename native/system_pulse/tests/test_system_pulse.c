@@ -118,7 +118,7 @@ static int test_generation_and_timestamp_guards(void)
     sample = make_sample(7u, 2u, 199u, DAK_SYSTEM_PULSE_STATE_FAILED, "device-fabric");
     CHECK(dak_system_pulse_publish(&registry, &sample) == DAK_SYSTEM_PULSE_OUT_OF_ORDER);
 
-    sample = make_sample(7u, 3u, 150u, DAK_SYSTEM_PULSE_STATE_STARTING, "device-fabric");
+    sample = make_sample(7u, 3u, 201u, DAK_SYSTEM_PULSE_STATE_STARTING, "device-fabric");
     CHECK(dak_system_pulse_publish(&registry, &sample) == DAK_SYSTEM_PULSE_OK);
     CHECK(dak_system_pulse_find(&registry, 7u)->generation == 3u);
     CHECK(dak_system_pulse_find(&registry, 7u)->state == DAK_SYSTEM_PULSE_STATE_STARTING);
