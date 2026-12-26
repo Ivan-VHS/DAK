@@ -67,3 +67,10 @@ Example partial pack shape:
 ```
 
 The importer performs structural and message-ID checks, not translation-quality evaluation. Review terminology, plural forms, script shaping, line breaking, keyboard and screen-reader behavior, and bidi layout before declaring any surface complete.
+
+
+## Native Mora coverage in this revision
+
+The native Qt catalog currently contains **118 stable message IDs** for each of the five bundled locales. Its current surfaces cover desktop navigation, the home page, the app catalogue and categories, workspace language selection, and key panels for notes, file inspection, audio, ecosystem workbenches and generic catalogue cards. The C11 locale service is shared by the shell and native app windows; open windows re-apply translated labels and RTL/LTR layout when the selected locale changes.
+
+This remains a **partial OS localization**. The native catalog does not yet cover every system application, every diagnostic/error path, all security and recovery screens, installer and first-boot UI, device/service dialogs, all user-facing notifications, or the entire browser/Mora app set. The 118-key count is catalog-key coverage, not a claim that every user-visible string in native Mora is translated. All five catalog bundles retain `status: "partial"` until those additional surfaces are inventoried and reviewed.
