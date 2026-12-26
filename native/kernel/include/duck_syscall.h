@@ -40,6 +40,19 @@ typedef struct duck_syscall_msr_ops {
     int (*write)(void *context, uint32_t msr, uint64_t value);
 } duck_syscall_msr_ops;
 
+#if defined(__cplusplus)
+static_assert(offsetof(duck_syscall_cpu_state, kernel_stack_pointer) == 0u,
+              "SYSCALL GS kernel stack offset mismatch");
+static_assert(offsetof(duck_syscall_cpu_state, user_stack_pointer) == 8u,
+              "SYSCALL GS user stack offset mismatch");
+static_assert(offsetof(duck_syscall_cpu_state, context) == 16u,
+              "SYSCALL GS context offset mismatch");
+static_assert(offsetof(duck_syscall_arch_frame, r15) == 0u &&
+              offsetof(duck_syscall_arch_frame, rax) == 96u &&
+              offsetof(duck_syscall_arch_frame, rcx) == 104u &&
+              offsetof(duck_syscall_arch_frame, r11) == 112u,
+              "SYSCALL assembly frame layout mismatch");
+#else
 _Static_assert(offsetof(duck_syscall_cpu_state, kernel_stack_pointer) == 0u,
                "SYSCALL GS kernel stack offset mismatch");
 _Static_assert(offsetof(duck_syscall_cpu_state, user_stack_pointer) == 8u,
@@ -51,7 +64,7 @@ _Static_assert(offsetof(duck_syscall_arch_frame, r15) == 0u &&
                offsetof(duck_syscall_arch_frame, rcx) == 104u &&
                offsetof(duck_syscall_arch_frame, r11) == 112u,
                "SYSCALL assembly frame layout mismatch");
-
+#endif
 
 #define DUCK_SYSCALL_MAX 64u
 #define DUCK_SYSCALL_USER_TOP UINT64_C(0x00007fffffffffff)
