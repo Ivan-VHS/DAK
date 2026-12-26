@@ -391,7 +391,11 @@ endif()
 add_library(dak_platform_native STATIC
     kernel/platform/platform_native.c
     kernel/platform/platform_authority.c
+    kernel/platform/service_registry.c
+    kernel/platform/config_store.c
     include/dak/platform/platform.h
+    include/dak/platform/service_registry.h
+    include/dak/platform/config_store.h
 )
 target_include_directories(dak_platform_native PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
