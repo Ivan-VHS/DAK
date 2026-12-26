@@ -41,3 +41,6 @@ pnpm-debug.log*
 .idea/
 *.user
 *.suo
+
+# Full external SHA-256 portfolio checkouts (not committed into the SHA-1 superproject)
+.cache/duck-portfolio-sources/

@@ -13,10 +13,11 @@ from typing import Any, Mapping, Sequence
 
 SCHEMA = "DAK.repository-federation.v1"
 EXPECTED_PROJECTS = {
-    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT"),
-    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0"),
-    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0"),
-    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0"),
+    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT", "ecosystem/Pytyliki"),
+    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0", "ecosystem/Reaper"),
+    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0", "ecosystem/OPlague"),
+    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0", "ecosystem/VentuSample"),
+    "kaskad": ("Ivan-VHS/Kaskad", "Apache-2.0", "ecosystem/Kaskad"),
 }
 PIN = re.compile(r"^[0-9a-f]{40}$")
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +38,7 @@ def validate_manifest(data: Any) -> list[str]:
     required = {
         "schema": SCHEMA, "version": 1, "owner": "Ivan-VHS",
         "integration_host": "DAK", "checkout_strategy": "git-submodules",
-        "projects_root": "projects",
+        "projects_root": "ecosystem",
     }
     errors = [f"{key}: expected {value!r}, got {data.get(key)!r}"
               for key, value in required.items() if data.get(key) != value]
@@ -69,7 +70,7 @@ def validate_manifest(data: Any) -> list[str]:
             if item.get("license") != expected[1]:
                 errors.append(f"{project_id}: expected upstream license {expected[1]}")
 
-        expected_path = f"projects/{project_id}"
+        expected_path = expected[2] if expected else f"ecosystem/{project_id}"
         path = item.get("path")
         if path != expected_path:
             errors.append(f"{project_id}: path must be {expected_path}")

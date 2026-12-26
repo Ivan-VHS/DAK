@@ -18,16 +18,16 @@ class RepositoryFederationTests(unittest.TestCase):
             (ROOT / "federation" / "repositories.v1.json").read_text(encoding="utf-8")
         )
 
-    def test_checked_in_registry_is_valid_and_contains_all_four_sources(self):
+    def test_checked_in_registry_is_valid_and_contains_all_five_sources(self):
         self.assertEqual(validate_manifest(self.manifest), [])
         self.assertEqual(
             {item["repository"] for item in self.manifest["repositories"]},
-            {"Ivan-VHS/Pytyliki", "Ivan-VHS/Reaper", "Ivan-VHS/OPlague", "Ivan-VHS/VentuSample"},
+            {"Ivan-VHS/Pytyliki", "Ivan-VHS/Reaper", "Ivan-VHS/OPlague", "Ivan-VHS/VentuSample", "Ivan-VHS/Kaskad"},
         )
 
     def test_duplicate_repository_path_is_rejected(self):
         altered = copy.deepcopy(self.manifest)
-        altered["repositories"][1]["path"] = "projects/pytyliki"
+        altered["repositories"][1]["path"] = "ecosystem/Pytyliki"
         self.assertTrue(any("path" in error or "duplicate" in error for error in validate_manifest(altered)))
 
     def test_wrong_commit_pin_is_rejected(self):
