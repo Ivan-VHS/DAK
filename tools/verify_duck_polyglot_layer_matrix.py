@@ -74,20 +74,42 @@ def validate(document: Any, root: Path = ROOT) -> list[str]:
         for relative in paths:
             if not isinstance(relative, str) or not relative:
                 errors.append(f"{label} contains an invalid evidence path")
-            elif not (root / relative).exists():
-                errors.append(f"{label} evidence path does not exist: {relative}")
+            else:
+                evidence_path = Path(relative)
+                resolved_root = root.resolve()
+                resolved_path = (root / evidence_path).resolve()
+                if evidence_path.is_absolute() or ".." in evidence_path.parts:
+                    errors.append(f"{label} evidence path escapes the repository: {relative}")
+                elif not resolved_path.is_relative_to(resolved_root):
+                    errors.append(f"{label} evidence path escapes the repository: {relative}")
+                elif not resolved_path.exists():
+                    errors.append(f"{label} evidence path does not exist: {relative}")
 
     if len(ids) != len(set(ids)):
         errors.append("layer IDs must be unique")
 
     registry = root / "foundation" / "duck_layer_matrix.c"
     if registry.exists():
-        text = registry.read_text(encoding="utf-8")
-        registry_ids = re.findall(
-            r'\{DUCK_LAYER_[A-Z0-9_]+,\s*"([a-z0-9-]+)"', text
+        source = registry.read_text(encoding="utf-8")
+        row_pattern = re.compile(
+            r'\{DUCK_LAYER_[A-Z0-9_]+,\s*"([^"]+)",\s*"([^"]+)",'
+            r'\s*"([^"]+)",\s*"([^"]+)"\}'
         )
-        if registry_ids != ids:
-            errors.append("C11 registry order/IDs do not match JSON manifest")
+        registry_rows = row_pattern.findall(source)
+        expected_rows = [
+            (
+                layer["id"],
+                layer["name"],
+                ", ".join(layer["primary_languages"]),
+                ", ".join(layer["secondary_languages"]),
+            )
+            for layer in layers
+            if isinstance(layer, dict)
+        ]
+        if registry_rows != expected_rows:
+            errors.append(
+                "C11 registry order, names or language ownership do not match JSON manifest"
+            )
     else:
         errors.append("C11 registry source is missing")
     return errors
@@ -105,8 +127,13 @@ def self_test(document: dict[str, Any]) -> list[str]:
                     path.write_text("fixture\n", encoding="utf-8")
         registry = root / "foundation" / "duck_layer_matrix.c"
         registry.parent.mkdir(parents=True, exist_ok=True)
-        registry.write_text("\n".join(
-            f'{{DUCK_LAYER_FIXTURE, "{item["id"]}"}}'
+        registry.write_text("\\n".join(
+            '{{DUCK_LAYER_FIXTURE, "{}", "{}", "{}", "{}"}}'.format(
+                item["id"],
+                item["name"],
+                ", ".join(item["primary_languages"]),
+                ", ".join(item["secondary_languages"]),
+            )
             for item in document["layers"]
         ), encoding="utf-8")
 
@@ -128,8 +155,19 @@ def self_test(document: dict[str, Any]) -> list[str]:
         reordered["layers"][0], reordered["layers"][1] = (
             reordered["layers"][1], reordered["layers"][0]
         )
-        if not any("registry order/IDs" in error for error in validate(reordered, root)):
+        if not any("registry order, names or language ownership" in error
+                       for error in validate(reordered, root)):
             failures.append("registry/manifest order mismatch was accepted")
+
+        language_mismatch = json.loads(json.dumps(document))
+        language_mismatch["layers"][0]["primary_languages"] = ["C"]
+        if not any("language ownership" in error for error in validate(language_mismatch, root)):
+            failures.append("language ownership mismatch was accepted")
+
+        escaping = json.loads(json.dumps(document))
+        escaping["layers"][0]["evidence_paths"] = ["../outside.c"]
+        if not any("escapes the repository" in error for error in validate(escaping, root)):
+            failures.append("repository path traversal was accepted")
     return failures
 
 
