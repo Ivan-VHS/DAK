@@ -10,6 +10,10 @@ import {
 
 const registry = JSON.parse(await readFile(new URL("../i18n/languages.v1.json", import.meta.url), "utf8"));
 const catalogSet = JSON.parse(await readFile(new URL("../i18n/catalogs.v1.json", import.meta.url), "utf8"));
+const nativeCatalog = JSON.parse(await readFile(new URL("../i18n/native-mora.v1.json", import.meta.url), "utf8"));
+const moraSource = await readFile(new URL("../mora/native/main.cpp", import.meta.url), "utf8");
+const nativeLocaleHeader = await readFile(new URL("../include/dak/i18n/locale.h", import.meta.url), "utf8");
+const cmakeSource = await readFile(new URL("../CMakeLists.txt", import.meta.url), "utf8");
 
 test("registry contains 350 unique, valid BCP-47 language tags", () => {
   assert.equal(registry.count, 350);
@@ -58,4 +62,30 @@ test("direction metadata handles RTL and defaults to LTR", () => {
   assert.equal(resolveLocaleDirection(registry, "ar", catalogSet.locales), "rtl");
   assert.equal(resolveLocaleDirection(registry, "fa", catalogSet.locales), "rtl");
   assert.equal(resolveLocaleDirection(registry, "en", catalogSet.locales), "ltr");
+});
+
+test("native Mora has a reviewed-key surface catalog without false completeness", () => {
+  assert.equal(nativeCatalog.schema, "duck.native-mora-catalog/v1");
+  const sourceKeys = Object.keys(nativeCatalog.locales.en.messages).sort();
+  assert.ok(sourceKeys.length >= 15);
+  for (const [tag, bundle] of Object.entries(nativeCatalog.locales)) {
+    assert.equal(registry.languages.includes(tag), true);
+    assert.equal(bundle.status, "partial");
+    assert.deepEqual(Object.keys(bundle.messages).sort(), sourceKeys);
+  }
+  assert.equal(registry.nativeTranslationLocales.length, 5);
+});
+
+test("native Mora exposes the shared 350-locale service and Qt selector", () => {
+  assert.match(moraSource, /dak_i18n_translate/);
+  assert.match(moraSource, /dak_i18n_locale_direction/);
+  assert.match(moraSource, /native-locale-selector/);
+  assert.match(moraSource, /DAK_I18N_LOCALE_TAG_MAX/);
+  assert.match(nativeLocaleHeader, /dak_i18n_locale_fallback_chain/);
+  assert.match(cmakeSource, /add_library\\(dak_i18n_locale STATIC/);
+  assert.match(cmakeSource, /dak-i18n-locale-contract/);
+});
+
+test("locale fallback drops a Unicode extension as a unit", () => {
+  assert.deepEqual(localeFallbackChain("en-US-u-ca-gregory"), ["en-US-u-ca-gregory", "en-US", "en"]);
 });
