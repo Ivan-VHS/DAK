@@ -33,6 +33,10 @@ export function localeFallbackChain(locale, sourceLocale = "en") {
   while (candidate) {
     if (!chain.includes(candidate)) chain.push(candidate);
     const parts = candidate.split("-");
+    if (parts[0].toLowerCase() === "x") {
+      candidate = "";
+      continue;
+    }
     const extensionIndex = parts.findIndex((part, index) => index > 0 && part.length === 1);
     if (extensionIndex > 0) {
       candidate = parts.slice(0, extensionIndex).join("-");
