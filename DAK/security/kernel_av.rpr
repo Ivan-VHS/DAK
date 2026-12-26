@@ -157,15 +157,22 @@ export craft event_decision(event, profile, bundle, current_version, last_sequen
     yield "allow-under-current-policy-no-local-match"
 }
 
-export craft quarantine_admission(event, profile, operator_requested,
-    operator_approved, capability_granted, encrypted_store_ready,
-    digest_rechecked) {
+export craft quarantine_admission(event, profile, bundle, current_version,
+    current_epoch, operator_requested, operator_approved, capability_granted,
+    encrypted_store_ready, digest_rechecked) {
     when not event_valid(event) or event[9] != "malicious" or event[10] == "" {
         yield "deny-no-authenticated-threat-match"
     }
     when not hook_profile_valid(profile) or not profile[5] or
          not profile[6] or not profile[7] or not profile[8] {
         yield "deny-untrusted-kernel-security-path"
+    }
+    when not event[6] or not event[7] {
+        yield "deny-unauthenticated-event-source"
+    }
+    when not bundle_valid(bundle, current_version, current_epoch) or
+         event[8] != bundle[0] {
+        yield "deny-untrusted-threat-database"
     }
     when not event[11] or not event[12] { yield "deny-incomplete-or-stale-evidence" }
     when not operator_requested { yield "review-no-quarantine-request" }
