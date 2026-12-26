@@ -5,7 +5,7 @@
 
 #define CHECK(expression) do { \
     if (!(expression)) { \
-        (void)fprintf(stderr, "CHECK failed at %s:%d: %s\\n", \
+        (void)fprintf(stderr, "CHECK failed at %s:%d: %s\n", \
             __FILE__, __LINE__, #expression); \
         return 0; \
     } \
@@ -16,7 +16,7 @@ static dak_system_pulse_snapshot_v1 make_snapshot(void)
     dak_system_pulse_snapshot_v1 snapshot = {0};
     snapshot.struct_size = (uint32_t)sizeof(snapshot);
     snapshot.version = DAK_SYSTEM_PULSE_ABI_VERSION;
-    snapshot.health = DAK_SYSTEM_PULSE_DEGRADED;
+    snapshot.health = DAK_SYSTEM_PULSE_BLOCKED;
     snapshot.flags = DAK_SYSTEM_PULSE_FLAG_STALE_SERVICE |
         DAK_SYSTEM_PULSE_FLAG_REQUIRED_LAYER_UNINTEGRATED;
     snapshot.observed_ticks = UINT64_C(1844674407370955161);
@@ -50,7 +50,7 @@ static int test_sizing_and_deterministic_encoding(void)
     CHECK(encoded[written - 2u] == '}');
     CHECK(encoded[written - 1u] == '\0');
     CHECK(strstr(encoded, "\"schema\":\"dak.system-pulse.v1\"") != NULL);
-    CHECK(strstr(encoded, "\"health\":\"degraded\"") != NULL);
+    CHECK(strstr(encoded, "\"health\":\"blocked\"") != NULL);
     CHECK(strstr(encoded, "\"observed_ticks\":1844674407370955161") != NULL);
     CHECK(strstr(encoded, "\"services\":{\"seen\":3,\"online\":1") != NULL);
     CHECK(strstr(encoded, "\"required_unintegrated\":1") != NULL);
