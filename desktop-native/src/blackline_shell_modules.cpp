@@ -1,6 +1,8 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
+#include "system_pulse.hpp"
+#include "moontreach_pulse_bridge.hpp"
 #include "control_center_dialog.hpp"
 #include "blackline_desktop_profiles.h"
 
@@ -226,6 +228,8 @@ QWidget *BlacklineShellWindow::buildControlPage()
     layout->setContentsMargins(8, 8, 8, 8);
     layout->addWidget(makeEyebrow(QStringLiteral("10 // MORA SYSTEM INTELLIGENCE"), page));
     layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / QUICK CONTROL"), page));
+    layout->addWidget(createSystemPulsePanel(page));
+    layout->addWidget(createMoonTreachPulsePanel(page));
 
     auto *systemMap = makePanel(QStringLiteral("SYSTEM MAP · ЕДИНАЯ КАРТА КОМПОНЕНТОВ"), page);
     auto *systemMapLayout = qobject_cast<QVBoxLayout *>(systemMap->layout());
