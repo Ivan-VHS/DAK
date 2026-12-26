@@ -53,7 +53,7 @@
       "c-abi-v1",
       "cpp-abi-v1-and-v2-layout",
       "c-abi-v2-admission-and-registry",
-      "rust-no-std-cargo-check",
+      "rust-no-std-native-abi-v2-integration-tests",
       "csharp-net8-abi-v1"
     ],
     "platforms": [
@@ -66,7 +66,7 @@
   "maturity": {
     "abi_v1": "existing-source",
     "abi_v2_c": "implemented-source-ci-pending",
-    "rust_facade": "implemented-source-ci-pending",
+    "rust_facade": "implemented-source-linked-integration-tests-ci-pending",
     "reaper_language_policy": "implemented-source-ci-pending",
     "zig_adapter": "recognized-but-blocked-until-qualified",
     "ada_adapter": "recognized-but-blocked-until-qualified",
