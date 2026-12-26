@@ -51,9 +51,9 @@ typedef enum dak_x86_address_space_status {
 
 /*
  * The object is non-movable after initialization: its allocator callbacks use
- * the object address as context. The selected PML4 slot must be empty in the
- * kernel template; supervisor-only kernel root subtrees are shared read-only
- * as page-table metadata, while this slot and its user mappings are private.
+ * the object address as context. The selected top-level PML4/PML5 slot must be
+ * empty in the kernel template; supervisor-only kernel root subtrees are
+ * borrowed, while this slot and its user mappings remain private.
  */
 dak_x86_address_space_status dak_x86_address_space_init(
     dak_x86_address_space *space,
