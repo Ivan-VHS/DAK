@@ -105,18 +105,23 @@ duck_component_status duck_component_register(
 )
 {
     duck_component_slot *slot;
+    duck_component_manifest_v1 candidate;
     if (generation != NULL) *generation = 0u;
     if (runtime == NULL || runtime->initialized == 0u ||
-        generation == NULL || !manifest_valid(manifest))
+        generation == NULL || manifest == NULL)
         return DUCK_COMPONENT_BAD_MANIFEST;
-    if ((manifest->required_capabilities & granted_capabilities) !=
-        manifest->required_capabilities) return DUCK_COMPONENT_CAPABILITY_DENIED;
-    if (!runtime->verifier(runtime->verifier_context, manifest->artifact_hash,
-                           manifest->signature, manifest->signature_length))
+
+    /* Snapshot metadata before validation/signature verification to avoid TOCTOU. */
+    copy_manifest(&candidate, manifest);
+    if (!manifest_valid(&candidate)) return DUCK_COMPONENT_BAD_MANIFEST;
+    if ((candidate.required_capabilities & granted_capabilities) !=
+        candidate.required_capabilities) return DUCK_COMPONENT_CAPABILITY_DENIED;
+    if (!runtime->verifier(runtime->verifier_context, candidate.artifact_hash,
+                           candidate.signature, candidate.signature_length))
         return DUCK_COMPONENT_SIGNATURE_REJECTED;
 
     lock_runtime(runtime);
-    if (find_slot(runtime, manifest->component_id) != NULL) {
+    if (find_slot(runtime, candidate.component_id) != NULL) {
         unlock_runtime(runtime);
         return DUCK_COMPONENT_DUPLICATE_ID;
     }
@@ -129,15 +134,14 @@ duck_component_status duck_component_register(
                 break;
             }
         }
-        if (slot == NULL && runtime->component_count < DUCK_COMPONENT_MAX_COMPONENTS) {
+        if (slot == NULL && runtime->component_count < DUCK_COMPONENT_MAX_COMPONENTS)
             slot = &runtime->components[runtime->component_count++];
-        }
     }
     if (slot == NULL || runtime->next_generation == UINT64_MAX) {
         unlock_runtime(runtime);
         return DUCK_COMPONENT_CAPACITY_EXHAUSTED;
     }
-    copy_manifest(&slot->manifest, manifest);
+    copy_manifest(&slot->manifest, &candidate);
     slot->generation = runtime->next_generation++;
     slot->state = (uint8_t)DUCK_COMPONENT_VERIFIED;
     *generation = slot->generation;
