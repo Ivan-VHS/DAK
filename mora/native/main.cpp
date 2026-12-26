@@ -1214,6 +1214,9 @@ private:
         settings.sync();
         applyLocaleEnvironment();
         applyLocaleToVisibleChrome();
+        for (auto it = windows_.begin(); it != windows_.end(); ++it) {
+            if (!it.value().isNull()) it.value()->setLocale(nativeLocaleCatalogs_, currentLocaleTag_);
+        }
     }
     QStackedWidget* pageStack_ = nullptr;
     QWidget* homePage_ = nullptr;
@@ -1728,7 +1731,7 @@ private:
             return;
         }
 
-        auto* window = new AppWindow(app, this);
+        auto* window = new AppWindow(app, nativeLocaleCatalogs_, currentLocaleTag_, this);
         windows_.insert(id, window);
         // QPointer tracks window lifetime without a callback into DAKDesktopWindow during base-class teardown.
 
