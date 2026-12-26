@@ -1117,6 +1117,12 @@ function panelMarkup(appId) {
         '<div class="setting-block"><strong>' + workspaceText("language") + '</strong><span>' + workspaceText("help") + '</span>' +
         '<select class="locale-select" data-locale-select aria-label="' + escapeHtml(workspaceText("language")) + '">' + languageOptionsMarkup() + '</select>' +
         '<p class="extension-status" data-locale-status role="status" aria-live="polite">' + escapeHtml(localeStatusText()) + '</p></div>' +
+        '<div class="setting-block"><strong>Install an offline language pack</strong>' +
+        '<p class="window-copy">Import a reviewed Duck JSON pack. No network requests or automatic machine translation are used.</p>' +
+        '<label class="file-picker">Choose language pack<input type="file" data-locale-pack-file accept=".json,application/json"></label>' +
+        '<label class="extension-check"><input type="checkbox" data-locale-pack-review> I reviewed this translation and its terminology.</label>' +
+        '<button class="action-button" type="button" data-action="install-locale-pack" disabled>Install reviewed pack</button>' +
+        '<p class="extension-status" data-locale-pack-status role="status" aria-live="polite">Choose a pack to inspect it locally.</p></div>' +
         '<div class="setting-block"><strong>' + workspaceText("resources") + '</strong><span>' + workspaceText("resourcesHelp") + '</span>' +
         '<div class="profile-options">' + profileButton("saver", workspaceText("saver")) + profileButton("balanced", workspaceText("balanced")) + profileButton("performance", workspaceText("performance")) + '</div></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + workspaceText("focus") + '</strong><span>' + workspaceText("focusHelp") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? workspaceText("enabled") : workspaceText("disabled")) + '</button></div>' +
@@ -1304,6 +1310,49 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const installLocalePack = event.target.closest('[data-action="install-locale-pack"]');
+  if (installLocalePack) {
+    const owner = installLocalePack.closest(".app-window");
+    const status = owner?.querySelector("[data-locale-pack-status]");
+    const review = owner?.querySelector("[data-locale-pack-review]");
+    if (!pendingLanguagePack) {
+      if (status) status.textContent = "Choose a valid language pack first.";
+      return;
+    }
+    if (!review?.checked) {
+      if (status) status.textContent = "Confirm that you reviewed this translation before installing it.";
+      return;
+    }
+    const pack = pendingLanguagePack;
+    const previous = installedLanguagePacks.get(pack.locale);
+    const storedIndex = await readLocalDocument(PACK_INDEX_ID);
+    const index = new Set([
+      ...(Array.isArray(storedIndex?.locales) ? storedIndex.locales : []),
+      pack.locale
+    ]);
+    try {
+      const result = await writeLocalDocument(PACK_STORAGE_PREFIX + pack.locale, pack);
+      await writeLocalDocument(PACK_INDEX_ID, { locales: [...index].slice(0, 350) });
+      applyLanguagePack(pack);
+      currentLocale = pack.locale;
+      try { localStorage.setItem(LOCALE_KEY, currentLocale); } catch {}
+      pendingLanguagePack = null;
+      refreshLocaleMessages();
+      applyChromeLocale();
+      updateClock();
+      updateWorkspacePanel();
+      const panel = windowLayer.querySelector('[data-window="workspace"]');
+      refreshLocalePicker(panel);
+      if (status) status.textContent = pack.name + " (" + pack.locale + ") installed locally using " +
+        result.backend + ". Translation content was explicitly marked as human-reviewed.";
+      showToast("Language pack installed: " + pack.locale);
+    } catch (error) {
+      if (status) status.textContent = error instanceof Error ? error.message : "Could not save the language pack.";
+      if (previous) applyLanguagePack({ ...pack, coverage: previous });
+    }
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");
@@ -1611,6 +1660,38 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  const localePackInput = event.target.closest("[data-locale-pack-file]");
+  if (localePackInput) {
+    const owner = localePackInput.closest(".app-window");
+    const status = owner?.querySelector("[data-locale-pack-status]");
+    const install = owner?.querySelector('[data-action="install-locale-pack"]');
+    const review = owner?.querySelector("[data-locale-pack-review]");
+    const file = localePackInput.files?.[0];
+    pendingLanguagePack = null;
+    if (install) install.disabled = true;
+    if (review) review.checked = false;
+    if (!file) return;
+    if (file.size > MAX_LANGUAGE_PACK_BYTES) {
+      if (status) status.textContent = "Pack exceeds the 256 KiB local import limit.";
+      localePackInput.value = "";
+      return;
+    }
+    try {
+      const parsed = JSON.parse(await file.text());
+      pendingLanguagePack = validateLanguagePack(parsed);
+      if (status) status.textContent = pendingLanguagePack.name + " · " +
+        pendingLanguagePack.locale + " · " + pendingLanguagePack.coverage +
+        " · " + Object.keys(pendingLanguagePack.messages.common).length + " common + " +
+        Object.keys(pendingLanguagePack.messages.mora).length + " Mora messages. " +
+        "Check the review declaration before installation.";
+      if (install) install.disabled = false;
+    } catch (error) {
+      if (status) status.textContent = error instanceof Error ? error.message : "Invalid language pack.";
+    }
+    localePackInput.value = "";
+    return;
+  }
+
   const localeSelect = event.target.closest("[data-locale-select]");
   if (localeSelect) { setLocale(localeSelect.value); updateWorkspacePanel(); return; }
   const archiveInput = event.target.closest("[data-archive-file]");
