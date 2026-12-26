@@ -47,7 +47,11 @@ duck_syscall_status duck_syscall_dispatch(
     if (table == NULL || frame == NULL || result == NULL || caller_id == 0u)
         return DUCK_SYSCALL_INVALID_ARGUMENT;
     if (!duck_syscall_user_range_valid(frame->instruction_pointer, 1u) ||
-        !duck_syscall_user_range_valid(frame->user_stack_pointer, 1u))
+        !duck_syscall_user_range_valid(frame->user_stack_pointer, 1u) ||
+        (frame->flags & (UINT64_C(3) << 12u)) != 0u ||
+        (frame->flags & (UINT64_C(1) << 14u)) != 0u ||
+        (frame->flags & (UINT64_C(1) << 17u)) != 0u ||
+        (frame->flags & UINT64_C(2)) == 0u)
         return DUCK_SYSCALL_INVALID_USER_CONTEXT;
     if (frame->number >= DUCK_SYSCALL_MAX) return DUCK_SYSCALL_NOT_REGISTERED;
     entry = &table->entries[frame->number];
@@ -55,5 +59,68 @@ duck_syscall_status duck_syscall_dispatch(
     if ((entry->required_capabilities & caller_capabilities) != entry->required_capabilities)
         return DUCK_SYSCALL_PERMISSION_DENIED;
     *result = (uint64_t)entry->handler(entry->context, caller_id, frame->arguments);
+    return DUCK_SYSCALL_OK;
+}
+
+
+uint64_t duck_syscall_arch_dispatch(
+    const duck_syscall_arch_frame *arch,
+    duck_syscall_context *context,
+    uint64_t user_stack_pointer
+)
+{
+    duck_syscall_frame frame;
+    uint64_t result = 0u;
+    duck_syscall_status status;
+    if (arch == NULL || context == NULL || context->table == NULL)
+        return (uint64_t)(int64_t)-DUCK_SYSCALL_INVALID_ARGUMENT;
+    frame.number = arch->rax;
+    frame.arguments[0] = arch->rdi;
+    frame.arguments[1] = arch->rsi;
+    frame.arguments[2] = arch->rdx;
+    frame.arguments[3] = arch->r10;
+    frame.arguments[4] = arch->r8;
+    frame.arguments[5] = arch->r9;
+    frame.instruction_pointer = arch->rcx;
+    frame.user_stack_pointer = user_stack_pointer;
+    frame.flags = arch->r11;
+    status = duck_syscall_dispatch(
+        context->table, &frame, context->caller_id,
+        context->caller_capabilities, &result
+    );
+    if (status != DUCK_SYSCALL_OK)
+        return (uint64_t)(int64_t)-((int64_t)status);
+    return result;
+}
+
+duck_syscall_status duck_syscall_cpu_enable(
+    const duck_syscall_msr_ops *ops,
+    uint16_t kernel_code_selector,
+    uint16_t user_star_base_selector,
+    uint64_t entry_point,
+    uint64_t kernel_gs_base,
+    uint64_t user_gs_base,
+    uint64_t sfmask
+)
+{
+    uint64_t efer = 0u;
+    uint64_t star;
+    if (ops == NULL || ops->read == NULL || ops->write == NULL ||
+        kernel_code_selector == 0u || (kernel_code_selector & 7u) != 0u ||
+        entry_point == 0u || kernel_gs_base == 0u)
+        return DUCK_SYSCALL_INVALID_ARGUMENT;
+
+    /* STAR high selector is the SYSRET base: SS=base+8, CS=base+16. */
+    star = ((uint64_t)user_star_base_selector << 48u) |
+        ((uint64_t)kernel_code_selector << 32u);
+    if (!ops->read(ops->context, DUCK_SYSCALL_MSR_EFER, &efer))
+        return DUCK_SYSCALL_INVALID_ARGUMENT;
+    if (!ops->write(ops->context, DUCK_SYSCALL_MSR_STAR, star) ||
+        !ops->write(ops->context, DUCK_SYSCALL_MSR_LSTAR, entry_point) ||
+        !ops->write(ops->context, DUCK_SYSCALL_MSR_SFMASK, sfmask) ||
+        !ops->write(ops->context, DUCK_SYSCALL_MSR_GS_BASE, kernel_gs_base) ||
+        !ops->write(ops->context, DUCK_SYSCALL_MSR_KERNEL_GS_BASE, user_gs_base) ||
+        !ops->write(ops->context, DUCK_SYSCALL_MSR_EFER, efer | DUCK_SYSCALL_EFER_SCE))
+        return DUCK_SYSCALL_INVALID_ARGUMENT;
     return DUCK_SYSCALL_OK;
 }
