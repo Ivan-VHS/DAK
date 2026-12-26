@@ -27,7 +27,13 @@ dak-digital-necropolis = "dak.digital_necropolis.cli:main"
 dak-lco = "dak.life_continuity.cli:main"
 dak-evidence-submit = "dak.ecosystem.client:main"
 
+[tool.setuptools]
+# The DAK/ and dak/ source trees collide on case-insensitive filesystems.
+# Keep the import package in python/dak while preserving existing entry-point names.
+package-dir = {"" = "python", "dakos" = "dakos", "tools" = "tools"}
+
 [tool.setuptools.packages.find]
+where = ["python", "."]
 include = ["dak*", "dakos*", "tools", "tools.compat", "tools.compat.dak", "tools.compat.dak.compat"]
 
 [tool.setuptools.package-data]
