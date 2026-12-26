@@ -1388,7 +1388,9 @@ private:
 
     void openAppWindow(const QString& id)
     {
-        RccUsageJournal::instance().record(id, "window.open");
+        if (id != QStringLiteral("rcc-center")) {
+            RccUsageJournal::instance().record(id, "window.open");
+        }
         const AppInfo app = findApp(id);
         if (windows_.contains(id) && !windows_.value(id).isNull()) {
             windows_.value(id)->showNormal();
