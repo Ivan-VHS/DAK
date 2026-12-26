@@ -575,6 +575,9 @@ add_subdirectory(native/ipc)
 # Versioned Duck layer/language ownership contract and host conformance tests.
 add_subdirectory(native/platform/language_stack)
 
+# Bounded C11 health aggregation contract for the Mora System Monitor.
+add_subdirectory(native/system/pulse)
+
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)
 
