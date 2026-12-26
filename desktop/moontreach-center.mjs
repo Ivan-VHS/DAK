@@ -22,6 +22,10 @@ const STATUS = {healthy:"В норме",degraded:"Нужна проверка",c
 const SEVERITY = {critical:"Критический",high:"Высокий",medium:"Средний",low:"Низкий",unknown:"Не оценён"};
 const STATES = new Set(Object.keys(STATUS));
 const LEVELS = new Set(Object.keys(SEVERITY));
+const CAPABILITIES = new Set([
+  "components.read","risks.read","improvements.read","updates.read",
+  "updates.select_channel","updates.stage","updates.activate","updates.rollback"
+]);
 const ACTIVE = new WeakMap();
 const POLL_MS = 30000;
 const $ = (s,r) => r.querySelector(s);
@@ -33,6 +37,14 @@ export function validateOverview(value) {
   if(!value || typeof value!=="object" || Array.isArray(value) || value.schema!=="dak.moontreach.control-center.v1" || value.version!==1) throw new TypeError("Неподдерживаемая схема снимка MoonTreach.");
   if(!dateOK(value.observed_at)) throw new TypeError("Отсутствует достоверное время наблюдения.");
   if(value.source?.connected!==true || value.source?.runtime!=="native-host") throw new TypeError("Источник не подтверждён как нативный DAK Host.");
+  if(!Array.isArray(value.source.capabilities) || value.source.capabilities.length>32
+      || value.source.capabilities.some((item)=>typeof item!=="string" || !CAPABILITIES.has(item))
+      || new Set(value.source.capabilities).size!==value.source.capabilities.length) {
+    throw new TypeError("Список Host capabilities некорректен.");
+  }
+  if(typeof value.updates?.staged!=="boolean" || typeof value.updates?.rollback_ready!=="boolean") {
+    throw new TypeError("Состояние staging и rollback должно быть подтверждено Host.");
+  }
   if(!Array.isArray(value.components) || value.components.length>128 || !Array.isArray(value.risks) || value.risks.length>100 || !Array.isArray(value.improvements) || value.improvements.length>100 || !value.updates) throw new TypeError("Снимок содержит неполные или превышающие лимит данные.");
   const ids=new Set();
   for(const row of value.components) {
@@ -41,10 +53,18 @@ export function validateOverview(value) {
     for(const field of ["risk_score","readiness_percent"]) if(row[field]!==undefined && (!Number.isInteger(row[field]) || row[field]<0 || row[field]>100)) throw new TypeError("Оценка компонента должна быть числом 0–100.");
   }
   for(const row of value.risks) {
-    if(!row || typeof row.id!=="string" || !LEVELS.has(row.severity ?? "unknown")) throw new TypeError("Некорректная запись прогноза риска.");
+    if(!row || typeof row.id!=="string" || typeof row.title!=="string" || !row.title
+        || !LEVELS.has(row.severity) || (row.component_id!==undefined && !COMPONENTS.some((item)=>item.id===row.component_id))) {
+      throw new TypeError("Некорректная запись прогноза риска.");
+    }
     for(const field of ["score","confidence_percent","probability_percent"]) if(row[field]!==undefined && (!Number.isInteger(row[field]) || row[field]<0 || row[field]>100)) throw new TypeError("Значение прогноза должно быть числом 0–100.");
   }
-  for(const row of value.improvements) if(!row || typeof row.id!=="string" || !row.id || typeof row.title!=="string") throw new TypeError("Некорректная запись очереди улучшений.");
+  for(const row of value.improvements) {
+    if(!row || typeof row.id!=="string" || !row.id || typeof row.title!=="string"
+        || (row.component_id!==undefined && !COMPONENTS.some((item)=>item.id===row.component_id))) {
+      throw new TypeError("Некорректная запись очереди улучшений.");
+    }
+  }
   const available=value.updates.available;
   if(available && (!sha(available.source_sha) || !/^[0-9a-f]{64}$/i.test(available.artifact_sha256||""))) throw new TypeError("Кандидат обновления имеет некорректные SHA.");
   if(value.updates.channels!==undefined && (!Array.isArray(value.updates.channels) || value.updates.channels.length>12 || value.updates.channels.some((x)=>typeof x!=="string"||!x))) throw new TypeError("Некорректный список каналов.");
