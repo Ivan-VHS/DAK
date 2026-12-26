@@ -102,7 +102,7 @@ set_target_properties(dak_service_recovery PROPERTIES
 add_library(dak_semantic_runtime STATIC
     src/semantic_runtime.c
     include/dak/semantic/runtime.h
-    catalogs/semantic-runtime.v1.json
+    catalogs/semantic-runtime.v2.json
 )
 target_include_directories(dak_semantic_runtime PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -121,9 +121,9 @@ else()
 endif()
 install(TARGETS dak_semantic_runtime ARCHIVE DESTINATION lib)
 install(FILES include/dak/semantic/runtime.h DESTINATION include/dak/occult)
-install(FILES catalogs/semantic-runtime.v1.json DESTINATION share/dak/catalogs)
+install(FILES catalogs/semantic-runtime.v2.json DESTINATION share/dak/catalogs)
 install(FILES
-    applications/semantic_runtime/occult.rpr
+    applications/semantic_runtime/semantic.rpr
     applications/semantic_runtime/main.rpr
     applications/semantic_runtime/smoke.rpr
     applications/semantic_runtime/manifest.v2.json
