@@ -232,22 +232,25 @@ duck_component_status duck_component_unregister(duck_component_runtime *runtime,
 }
 
 duck_component_status duck_component_query(
-    const duck_component_runtime *runtime, uint32_t component_id,
+    duck_component_runtime *runtime, uint32_t component_id,
     duck_component_state *state, uint64_t *generation
 )
 {
     uint32_t index;
     if (runtime == NULL || runtime->initialized == 0u || component_id == 0u ||
         state == NULL || generation == NULL) return DUCK_COMPONENT_INVALID_ARGUMENT;
+    lock_runtime(runtime);
     for (index = 0u; index < runtime->component_count; ++index) {
         const duck_component_slot *slot = &runtime->components[index];
         if (slot->manifest.component_id == component_id &&
             slot->state != DUCK_COMPONENT_EMPTY) {
             *state = (duck_component_state)slot->state;
             *generation = slot->generation;
+            unlock_runtime(runtime);
             return DUCK_COMPONENT_OK;
         }
     }
+    unlock_runtime(runtime);
     return DUCK_COMPONENT_NOT_FOUND;
 }
 
