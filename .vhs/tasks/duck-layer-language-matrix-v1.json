@@ -12,18 +12,27 @@
     "rust",
     "cpp",
     "pytyliki",
-    "python"
+    "python",
+    "zig",
+    "odin",
+    "typescript",
+    "qml",
+    "dart",
+    "glsl",
+    "lua",
+    "csharp"
   ],
   "implementation_anchor": "foundation/layer_matrix.c",
   "test_anchor": "tests/test_layer_matrix.c",
-  "rationale": "DAK owns the OS integration boundary. This change records the 19 requested language allocations in a fixed C11 catalogue and adds an evidence classifier; it does not claim that unqualified language backends or hardware drivers are implemented.",
+  "rationale": "DAK owns the OS integration boundary. This append-only C11 catalogue records all 19 system layers and 25 desktop/graphics layers with their requested primary/supporting languages, while the evidence classifier prevents language allocation or source presence from being mistaken for a working subsystem.",
   "acceptance": [
-    "Represent all 19 Duck layers with stable IDs and requested primary/supporting language assignments.",
-    "Keep the matrix distinct from repository language ownership and compiler maturity contracts.",
+    "Represent all 44 Duck system and desktop/graphics layers with stable IDs and the requested primary/supporting language assignments.",
+    "Keep the matrix distinct from repository language ownership, toolchain installation and compiler maturity contracts.",
+    "Keep existing layer IDs 1–19, language IDs 1–8, public record layouts and evidence bits unchanged.",
     "Require source, contract, build, test, ABI and safety evidence before marking a layer integrated.",
     "Require target evidence before target-tested status and physical-hardware evidence for hardware-dependent qualification.",
     "Reject unknown layers and unknown evidence bits without promoting maturity.",
     "Build the host-side C11 library and focused tests through the root CMake/CTest graph.",
-    "Document explicit limits and the remaining work required for complete platform support."
+    "Document that language allocation does not imply installed toolchains, integrated runtimes, working drivers or hardware qualification."
   ]
 }
