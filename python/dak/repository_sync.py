@@ -6,6 +6,7 @@ Remote repository content is indexed as data; it is never executed or activated.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import subprocess
@@ -381,19 +382,24 @@ def write_catalog(state_dir: Path, catalog: dict[str, Any]) -> Path:
 
 @contextmanager
 def sync_lock(state_dir: Path) -> Iterator[None]:
+    """Serialize sync runs; the kernel releases the lock after a crash."""
     state_dir.mkdir(parents=True, exist_ok=True)
     lock_path = state_dir / "sync.lock"
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
     try:
-        fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    except FileExistsError as exc:
-        raise SyncError(f"Another sync is already running ({lock_path}).") from exc
-    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise SyncError(f"Another sync is already running ({lock_path}).") from exc
+        os.ftruncate(fd, 0)
         os.write(fd, f"{os.getpid()}\n".encode("ascii"))
         os.fsync(fd)
         yield
     finally:
-        os.close(fd)
-        lock_path.unlink(missing_ok=True)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
 
 def _load_previous_catalog(state_dir: Path) -> dict[str, Any] | None:
