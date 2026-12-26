@@ -49,6 +49,15 @@ int main()
     assert(!restored.load(invalid));
     assert(restored.entries().size() == 2);
 
+    const QByteArray duplicateIds = R"({"schema":"dak.notification-center.v1","version":1,"entries":[
+        {"id":"same","title":"First","body":"Body","source":"Mora","severity":"info","created_at":"2026-12-27T00:00:00.000Z","read":false},
+        {"id":"same","title":"Second","body":"Body","source":"Mora","severity":"info","created_at":"2026-12-27T00:00:00.000Z","read":false}
+    ]})";
+    assert(!restored.load(duplicateIds));
+    assert(restored.entries().size() == 2);
+    assert(!restored.load(QByteArray(65537, ' ')));
+    assert(restored.entries().size() == 2);
+
     assert(!model.post(event(QStringLiteral("info-1"), Severity::Info)));
     Entry generatedId = event(QString(), Severity::Success);
     assert(model.post(generatedId));
