@@ -58,7 +58,7 @@ A stable update candidate is admitted only when:
 - artifact signature and build provenance have been verified;
 - the target profile is verified;
 - required QEMU boot and rollback tests have passed;
-- the build workflow identity matches the trusted identity.
+- the build workflow identity matches the existing Publish DAK delivery channel workflow, which signs stable OCI digests and emits build provenance.
 
 This admission receipt is not itself a signed artifact or a system installation. A separate privileged updater must independently verify the signature/provenance and stage only into an inactive A/B slot. Boot-health confirmation and rollback remain mandatory. No automatic reboot is permitted.
 
