@@ -228,8 +228,11 @@ QWidget *BlacklineShellWindow::buildControlPage()
     layout->setContentsMargins(8, 8, 8, 8);
     layout->addWidget(makeEyebrow(QStringLiteral("10 // MORA SYSTEM INTELLIGENCE"), page));
     layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / QUICK CONTROL"), page));
-    layout->addWidget(createSystemPulsePanel(page));
-    layout->addWidget(createMoonTreachPulsePanel(page));
+    auto *pulseOverview = new QHBoxLayout;
+    pulseOverview->setSpacing(12);
+    pulseOverview->addWidget(createSystemPulsePanel(page), 1);
+    pulseOverview->addWidget(createMoonTreachPulsePanel(page), 1);
+    layout->addLayout(pulseOverview);
 
     auto *systemMap = makePanel(QStringLiteral("SYSTEM MAP · ЕДИНАЯ КАРТА КОМПОНЕНТОВ"), page);
     auto *systemMapLayout = qobject_cast<QVBoxLayout *>(systemMap->layout());
