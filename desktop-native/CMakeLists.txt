@@ -33,6 +33,17 @@ else()
     target_compile_options(reaper-dabi64-host-abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-live-activity-model STATIC
+    src/live_activity_model.cpp
+    src/live_activity_model.hpp
+)
+target_include_directories(dak-live-activity-model PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-live-activity-model PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(dak-live-activity-model PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+
 add_library(dak-desktop-core STATIC
     src/application_services.cpp
     src/application_catalog.hpp
@@ -42,7 +53,7 @@ add_library(dak-desktop-core STATIC
     src/device_change_policy.c
     ../foundation/desktop_preferences.c
 )
-target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
+target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-live-activity-model)
 target_include_directories(dak-desktop-core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
@@ -161,6 +172,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-live-activity-model-tests tests/test_live_activity_model.cpp)
+    target_link_libraries(dak-live-activity-model-tests PRIVATE dak-live-activity-model)
+    add_test(NAME native-live-activity-model COMMAND dak-live-activity-model-tests)
+
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
     target_compile_definitions(dak-desktop-catalog-tests PRIVATE
