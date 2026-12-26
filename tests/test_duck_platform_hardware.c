@@ -1,9 +1,15 @@
 #include "duck_cpu.h"
 #include "duck_pci.h"
 
-#include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        (void)fprintf(stderr, "check failed at %s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return 0; \
+    } \
+} while (0)
 
 typedef struct fake_pci_context {
     uint32_t read_count;
@@ -44,61 +50,62 @@ static int fake_pci_read32(
     return 1;
 }
 
-static void test_cpu_probe(void)
+static int test_cpu_probe(void)
 {
     duck_cpu_info info;
     const duck_cpu_status status = duck_cpu_probe(&info);
 #if defined(__x86_64__) || defined(_M_X64)
-    assert(status == DUCK_CPU_OK);
-    assert(info.vendor[0] != '\\0');
-    assert(duck_cpu_has(&info, 0u) != 0);
-    assert(duck_cpu_has(NULL, 0u) == 0);
+    CHECK(status == DUCK_CPU_OK);
+    CHECK(info.vendor[0] != '\0');
+    CHECK(duck_cpu_has(&info, 0u) != 0);
+    CHECK(duck_cpu_has(NULL, 0u) == 0);
 #else
-    assert(status == DUCK_CPU_UNSUPPORTED_ARCH);
+    CHECK(status == DUCK_CPU_UNSUPPORTED_ARCH);
 #endif
-    assert(duck_cpu_probe(NULL) == DUCK_CPU_INVALID_ARGUMENT);
+    CHECK(duck_cpu_probe(NULL) == DUCK_CPU_INVALID_ARGUMENT);
+    return 1;
 }
 
-static void test_pci_scan(void)
+static int test_pci_scan(void)
 {
     fake_pci_context fake = {0u, 0xffu};
     duck_pci_config_ops ops = {&fake, fake_pci_read32};
     duck_pci_device found[8];
     size_t count = 99u;
     duck_pci_status status = duck_pci_scan(&ops, 0u, 0u, found, 8u, &count);
-    assert(status == DUCK_PCI_OK);
-    assert(count == 3u);
-    assert(found[0].vendor_id == 0x8086u);
-    assert(found[0].device_id == 0x1234u);
-    assert(found[0].class_code == 0x06u);
-    assert(found[0].subclass == 0x00u);
-    assert(found[0].bar_count == 6u);
-    assert(found[0].interrupt_line == 0x0bu);
-    assert(found[0].interrupt_pin == 0x01u);
-    assert(found[1].device == 2u && found[1].function == 0u);
-    assert(found[2].device == 2u && found[2].function == 1u);
+    CHECK(status == DUCK_PCI_OK);
+    CHECK(count == 3u);
+    CHECK(found[0].vendor_id == 0x8086u);
+    CHECK(found[0].device_id == 0x1234u);
+    CHECK(found[0].class_code == 0x06u);
+    CHECK(found[0].subclass == 0x00u);
+    CHECK(found[0].bar_count == 6u);
+    CHECK(found[0].interrupt_line == 0x0bu);
+    CHECK(found[0].interrupt_pin == 0x01u);
+    CHECK(found[1].device == 2u && found[1].function == 0u);
+    CHECK(found[2].device == 2u && found[2].function == 1u);
 
     count = 0u;
     status = duck_pci_scan(&ops, 0u, 0u, found, 2u, &count);
-    assert(status == DUCK_PCI_CAPACITY_EXHAUSTED);
-    assert(count == 2u);
+    CHECK(status == DUCK_PCI_CAPACITY_EXHAUSTED);
+    CHECK(count == 2u);
 
-    assert(duck_pci_scan(&ops, 1u, 0u, found, 8u, &count) == DUCK_PCI_INVALID_ARGUMENT);
-    assert(duck_pci_scan(NULL, 0u, 0u, found, 8u, &count) == DUCK_PCI_INVALID_ARGUMENT);
-    assert(duck_pci_scan(&ops, 0u, 0u, NULL, 8u, &count) == DUCK_PCI_INVALID_ARGUMENT);
-    assert(duck_pci_scan(&ops, 0u, 0u, found, 8u, NULL) == DUCK_PCI_INVALID_ARGUMENT);
+    CHECK(duck_pci_scan(&ops, 1u, 0u, found, 8u, &count) == DUCK_PCI_INVALID_ARGUMENT);
+    CHECK(duck_pci_scan(NULL, 0u, 0u, found, 8u, &count) == DUCK_PCI_INVALID_ARGUMENT);
+    CHECK(duck_pci_scan(&ops, 0u, 0u, NULL, 8u, &count) == DUCK_PCI_INVALID_ARGUMENT);
+    CHECK(duck_pci_scan(&ops, 0u, 0u, found, 8u, NULL) == DUCK_PCI_INVALID_ARGUMENT);
 
     fake.fail_bus = 0u;
     count = 0u;
     status = duck_pci_scan(&ops, 0u, 0u, found, 8u, &count);
-    assert(status == DUCK_PCI_IO_ERROR);
-    assert(count == 0u);
+    CHECK(status == DUCK_PCI_IO_ERROR);
+    CHECK(count == 0u);
+    return 1;
 }
 
 int main(void)
 {
-    test_cpu_probe();
-    test_pci_scan();
+    if (!test_cpu_probe() || !test_pci_scan()) return 1;
     puts("Duck platform hardware tests: ok");
     return 0;
 }
