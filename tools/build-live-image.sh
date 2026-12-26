@@ -18,7 +18,7 @@ done
 
 mkdir -p "$WORKDIR"
 cd "$WORKDIR"
-mkdir -p config/includes.chroot/usr/share/duckos/source
+mkdir -p config/includes.chroot/usr/share/dak/source
 
 SIGNING_KEY=${DAK_INSTALLER_SIGNING_KEY_FILE:-}
 if [ -n "$SIGNING_KEY" ]; then
@@ -33,20 +33,20 @@ if [ -n "$SIGNING_KEY" ]; then
     chmod 0644 config/includes.chroot/usr/share/dak/keys/installer-release.pem
 fi
 rsync -a --delete --exclude .git --exclude build --exclude .venv --exclude Reaper "$ROOT/" \
-    config/includes.chroot/usr/share/duckos/source/
+    config/includes.chroot/usr/share/dak/source/
 if [ -n "$REAPER_SOURCE" ]; then
     if [ ! -d "$REAPER_SOURCE/reaper" ] || [ ! -f "$REAPER_SOURCE/pyproject.toml" ]; then
         echo "REAPER_SOURCE_DIR must point to a Reaper checkout." >&2
         exit 1
     fi
-    mkdir -p config/includes.chroot/usr/share/duckos/Reaper
+    mkdir -p config/includes.chroot/usr/share/dak/Reaper
     rsync -a --delete --exclude .git "$REAPER_SOURCE/" \
-        config/includes.chroot/usr/share/duckos/Reaper/
+        config/includes.chroot/usr/share/dak/Reaper/
 fi
 mkdir -p config/package-lists config/hooks/live
-cp "$ROOT/packaging/live-build/duckos.list.chroot" config/package-lists/duckos.list.chroot
-install -m 0755 "$ROOT/packaging/live-build/0500-install-duckos.hook.chroot" \
-    config/hooks/live/0500-install-duckos.hook.chroot
+cp "$ROOT/packaging/live-build/dak.list.chroot" config/package-lists/dak.list.chroot
+install -m 0755 "$ROOT/packaging/live-build/0500-install-dak.hook.chroot" \
+    config/hooks/live/0500-install-dak.hook.chroot
 
 lb config \
     --distribution stable \

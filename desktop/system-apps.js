@@ -485,12 +485,19 @@ function renderCloud(target) {
 
 function renderSettings(target) {
   const preferences = getPreferences();
+  const typography = window.DuckTypography;
+  const fontChoices = Array.isArray(typography?.choices) ? typography.choices : [];
+  const currentFontId = typography?.current?.().id || "ubuntu-evo";
+  const fontOptions = fontChoices.map((choice) =>
+    `<option value="${choice.id}" ${choice.id === currentFontId ? "selected" : ""}>${escapeHTML(choice.family)} — ${escapeHTML(choice.description)}</option>`
+  ).join("");
   target.innerHTML = `
     <div class="mora-system-toolbar"><div><span class="mora-system-kicker">APPEARANCE / ACCESSIBILITY</span><h2>Настройки Mora</h2><p>Локальные параметры оболочки и читаемости.</p></div><span class="mora-system-status">LOCAL PROFILE</span></div>
     <div class="mora-settings-list">
       <label class="mora-setting-row"><span><strong>Уменьшить движение</strong><small>Отключить необязательные переходы и анимации панелей.</small></span><input type="checkbox" id="mora-pref-motion" ${preferences.reducedMotion ? "checked" : ""}></label>
       <label class="mora-setting-row"><span><strong>Повышенный контраст</strong><small>Усилить границы, фокус и контраст вспомогательных подписей.</small></span><input type="checkbox" id="mora-pref-contrast" ${preferences.highContrast ? "checked" : ""}></label>
       <label class="mora-setting-row scale"><span><strong>Масштаб интерфейса</strong><small><output id="mora-pref-scale-value">${Math.round(preferences.scale * 100)}%</output></small></span><input type="range" id="mora-pref-scale" min="0.9" max="1.2" step="0.05" value="${preferences.scale}"></label>
+      <label class="mora-setting-row typography"><span><strong>Системная гарнитура</strong><small>30 гарнитур с кириллицей; применяется к тексту оболочки.</small></span><select id="mora-pref-typography" ${fontChoices.length ? "" : "disabled"}>${fontOptions || '<option value="ubuntu-evo">Duck Ubuntu Evo — системный вариант</option>'}</select></label>
     </div>
     <div class="mora-system-actions"><button type="button" class="mora-system-button secondary" id="mora-pref-reset">Сбросить настройки</button><span class="mora-system-inline-status">Изменения сохраняются в профиле браузера.</span></div>
     <div class="mora-system-footer-note">Настройки этого экрана не меняют параметры ядра, дисплейного драйвера или системные службы.</div>`;
@@ -508,6 +515,12 @@ function renderSettings(target) {
   ["mora-pref-motion", "mora-pref-contrast", "mora-pref-scale"].forEach((id) => {
     $("#" + id, target).addEventListener("input", save);
     $("#" + id, target).addEventListener("change", save);
+  });
+  $("#mora-pref-typography", target).addEventListener("change", (event) => {
+    const selected = typography?.select?.(event.target.value);
+    notify(selected
+      ? "Шрифт интерфейса: " + typography.current().family
+      : "Каталог системных шрифтов недоступен.");
   });
   $("#mora-pref-reset", target).addEventListener("click", () => {
     const defaults = defaultPreferences();

@@ -76,6 +76,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_new_schemas.py' -v
           python -m unittest discover -s tests -p 'test_program_adoption.py' -v
+          python -m unittest discover -s tests -p 'test_duck_typography.py' -v
 
   native-c:
     name: Native CMake build and tests
