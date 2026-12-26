@@ -61,9 +61,19 @@ BlacklineShellWindow::BlacklineShellWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("DAK OS // BLACKLINE"));
-    resize(1600, 960);
-    setMinimumSize(1080, 720);
+    setWindowTitle(QStringLiteral("Duck OS // BLACKLINE"));
+    const QScreen *screen = QGuiApplication::primaryScreen();
+    QSize initialSize(1600, 900);
+    if (screen != nullptr) {
+        const QRect workArea = screen->availableGeometry();
+        const QSize maximumSize(
+            qMax(1, static_cast<int>(workArea.width() * 0.94)),
+            qMax(1, static_cast<int>(workArea.height() * 0.90)));
+        initialSize = initialSize.scaled(maximumSize, Qt::KeepAspectRatio);
+        move(workArea.center() - QPoint(initialSize.width() / 2, initialSize.height() / 2));
+    }
+    resize(initialSize);
+    setMinimumSize(qMin(960, initialSize.width()), qMin(540, initialSize.height()));
     setWindowFlag(Qt::Window, true);
     buildUi();
 
@@ -104,7 +114,7 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->setContentsMargins(12, 14, 12, 14);
     sidebarLayout->setSpacing(8);
 
-    auto *brand = new QLabel(QStringLiteral("DAK OS\nBLACKLINE"), sidebar);
+    auto *brand = new QLabel(QStringLiteral("DUCK OS\nBLACKLINE"), sidebar);
     brand->setObjectName(QStringLiteral("brandMark"));
     brand->setWordWrap(true);
     sidebarLayout->addWidget(brand);
