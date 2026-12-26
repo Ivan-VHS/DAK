@@ -252,7 +252,9 @@ duck_font_status duck_font_draw_utf8(
 
     if (surface == NULL || surface->pixels == NULL || text == NULL ||
         surface->width == 0u || surface->height == 0u ||
-        surface->stride_pixels < surface->width) {
+        surface->stride_pixels < surface->width ||
+        surface->stride_depth > SIZE_MAX / (size_t)surface->height ||
+        surface->stride_pixels > SIZE_MAX / (size_t)surface->height) {
         return DUCK_FONT_INVALID_ARGUMENT;
     }
     status = duck_font_face_validate(face);
@@ -288,7 +290,7 @@ duck_font_status duck_font_draw_utf8(
                 glyph->bearing_y + (int64_t)row;
             size_t column;
 
-            if (destination_y < 0 || destination_y >= surface->height) {
+            if (destination_y < 0 || destination_y >= (int64_t)surface->height) {
                 continue;
             }
             for (column = 0u; column < glyph->width; ++column) {
@@ -297,14 +299,16 @@ duck_font_status duck_font_draw_utf8(
                 const size_t atlas_index =
                     ((size_t)glyph->atlas_y + row) * face->atlas_width +
                     (size_t)glyph->atlas_x + column;
-                const size_t pixel_index = (size_t)destination_y *
-                    surface->stride_pixels + (size_t)destination_x;
                 const uint8_t coverage = face->atlas_alpha[atlas_index];
+                size_t pixel_index;
 
-                if (destination_x < 0 || destination_x >= surface->width ||
+                if (destination_x < 0 ||
+                    destination_x >= (int64_t)surface->width ||
                     coverage == 0u) {
                     continue;
                 }
+                pixel_index = (size_t)destination_y * surface->stride_pixels +
+                    (size_t)destination_x;
                 surface->pixels[pixel_index] =
                     blend_argb(surface->pixels[pixel_index], argb, coverage);
             }
