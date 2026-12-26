@@ -12,6 +12,7 @@
     "language_ownership",
     "maturity_contract",
     "architecture_policy",
+    "schema_definition",
     "layers",
     "release_blockers"
   ],
