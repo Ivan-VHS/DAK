@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/repository-federation.v3.schema.json",
+  "title": "DAK complete source portfolio federation v3",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "owner",
+    "integration_host",
+    "source_root",
+    "checkout_strategy",
+    "repositories",
+    "shared_rules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.repository-federation.v3"
+    },
+    "version": {
+      "const": 3
+    },
+    "owner": {
+      "const": "Ivan-VHS"
+    },
+    "integration_host": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "source_root": {
+      "const": "ecosystem"
+    },
+    "checkout_strategy": {
+      "const": "pinned-hybrid-git"
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "repository",
+          "url",
+          "default_branch",
+          "pinned_commit",
+          "object_format",
+          "checkout",
+          "license",
+          "license_file",
+          "domain",
+          "responsibility",
+          "runtime_boundary",
+          "build_system",
+          "integration_status",
+          "auto_build",
+          "auto_execute",
+          "inventory"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "pytyliki",
+              "reaper",
+              "oplague",
+              "ventusample",
+              "kaskad",
+              "sam",
+              "potreby",
+              "dind"
+            ]
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^Ivan-VHS/[A-Za-z0-9_.-]+$"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://github\\.com/Ivan-VHS/[A-Za-z0-9_.-]+\\.git$"
+          },
+          "default_branch": {
+            "const": "main"
+          },
+          "pinned_commit": {
+            "type": "string",
+            "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+          },
+          "object_format": {
+            "enum": [
+              "sha1",
+              "sha256"
+            ]
+          },
+          "checkout": {
+            "type": "object",
+            "required": [
+              "kind",
+              "path"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "git-submodule",
+                  "standalone-sha256-clone"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "license": {
+            "enum": [
+              "MIT",
+              "Apache-2.0"
+            ]
+          },
+          "license_file": {
+            "enum": [
+              "LICENSE",
+              "LICENSE.rpr"
+            ]
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "responsibility": {
+            "type": "string",
+            "minLength": 1
+          },
+          "runtime_boundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "build_system": {
+            "type": "string",
+            "minLength": 1
+          },
+          "integration_status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "auto_build": {
+            "const": false
+          },
+          "auto_execute": {
+            "const": false
+          },
+          "inventory": {
+            "type": "object",
+            "required": [
+              "tree_entries",
+              "tracked_files",
+              "tracked_bytes",
+              "hidden_files"
+            ],
+            "properties": {
+              "tree_entries": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tracked_files": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tracked_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hidden_files": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "shared_rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": false
+}
