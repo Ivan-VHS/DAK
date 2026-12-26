@@ -23,7 +23,6 @@ using namespace blackline_ui;
 
 void BlacklineShellWindow::refreshSystemFacts()
 {
-    if (status_ == nullptr) return;
     const QStorageInfo storage = QStorageInfo::root();
     QString storageText = QStringLiteral("STORAGE · UNKNOWN");
     if (storage.isValid() && storage.isReady() && storage.bytesTotal() > 0) {
@@ -32,7 +31,26 @@ void BlacklineShellWindow::refreshSystemFacts()
         storageText = QStringLiteral("ROOT · %1 FREE / %2 TOTAL")
             .arg(humanBytes(available), humanBytes(total));
     }
-    status_->setToolTip(storageText);
+    if (status_ != nullptr) status_->setToolTip(storageText);
+
+    const auto setMetric = [this](const QString &name, const QString &value) {
+        if (auto *label = findChild<QLabel *>(name)) label->setText(value);
+    };
+
+    setMetric(QStringLiteral("intelligenceSnapshotTimestamp"),
+        QStringLiteral("OBSERVED · %1").arg(QDateTime::currentDateTime().toString(Qt::ISODate)));
+    setMetric(QStringLiteral("intelligenceHostOs"), QSysInfo::prettyProductName());
+    setMetric(QStringLiteral("intelligenceHostKernel"), QSysInfo::kernelVersion());
+    setMetric(QStringLiteral("intelligenceArchitecture"), QSysInfo::currentCpuArchitecture());
+
+    const int logicalThreads = QThread::idealThreadCount();
+    setMetric(QStringLiteral("intelligenceCpuThreads"),
+        logicalThreads > 0 ? QString::number(logicalThreads) : QStringLiteral("UNKNOWN"));
+    setMetric(QStringLiteral("intelligenceStorage"), storageStatusText());
+    setMetric(QStringLiteral("intelligenceSessionStore"),
+        continuumStore_ != nullptr
+            ? QStringLiteral("HOST-SIDE STORE ATTACHED · NOT KERNEL TELEMETRY")
+            : QStringLiteral("NOT AVAILABLE"));
 }
 
 QString BlacklineShellWindow::systemStatusText() const
