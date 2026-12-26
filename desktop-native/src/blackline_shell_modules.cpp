@@ -373,17 +373,17 @@ QWidget *BlacklineShellWindow::buildSystemAtlasPage()
     auto *metrics = new QGridLayout;
     metrics->setHorizontalSpacing(10);
     metrics->setVerticalSpacing(10);
-    const QList<QPair<QString, int>> metricValues = {
-        {QStringLiteral("ARCHITECTURE LAYERS"), layers.size()},
-        {QStringLiteral("OS SYSTEMS"), systems.size()},
-        {QStringLiteral("PORTFOLIO OWNERS"), portfolio.size()},
-        {QStringLiteral("INTEGRATION CONTRACTS"), integrations.size()}
+    const QList<QPair<QString, QString>> metricValues = {
+        {QStringLiteral("ARCHITECTURE LAYERS"), QString::number(layers.size())},
+        {QStringLiteral("OS SYSTEMS"), QString::number(systems.size())},
+        {QStringLiteral("PORTFOLIO OWNERS"), QString::number(portfolio.size())},
+        {QStringLiteral("INTEGRATION CONTRACTS"), QString::number(integrations.size())}
     };
     int metricIndex = 0;
     for (const auto &metric : metricValues) {
         auto *card = makePanel(metric.first, content);
         auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
-        auto *value = makeHeading(QString::number(metric.second), card);
+        auto *value = makeHeading(metric.second, card);
         value->setObjectName(QStringLiteral("statValue"));
         cardLayout->addWidget(value);
         metrics->addWidget(card, 0, metricIndex++);
