@@ -131,7 +131,7 @@ bool parseDocument(const QByteArray &json, WorkspaceSettings *settings, QString 
     }
     if (root.value(QStringLiteral("schema")).toString() != QStringLiteral("dak.mora.workspace-capsule.v1")
         || !root.value(QStringLiteral("version")).isDouble()
-        || root.value(QStringLiteral("version")).toInt(-1) != kSchemaVersion
+        || root.value(QStringLiteral("version")).toDouble(-1.0) != static_cast<double>(kSchemaVersion)
         || root.value(QStringLiteral("product")).toString() != QStringLiteral("DAK")) {
         return fail(error, QStringLiteral("Неподдерживаемая схема или продукт профиля."));
     }
