@@ -59,6 +59,13 @@ Run:
 The tests use temporary sparse files and memory-backed block/VFS callbacks.
 They do not access physical storage.
 
+The existing Stage 1 BIOS/UEFI boot check is available separately:
+
+    bash native/installer/release-qa.sh --iso dist/DAK-Stage1-x86_64.iso
+
+It verifies the SHA-256 sidecar and runs the existing QEMU BIOS + UEFI
+Stage 1 smoke test. It is not an installed-disk or userspace acceptance test.
+
 ## Release boundary
 
 The canonical boot image still uses Limine and the existing x86_64 Stage 1
