@@ -4,7 +4,7 @@
 #include <string.h>
 
 static int integer_fits_dabi64(uint64_t value) {
-    return value <= (uint64_t)INT64_MAX;
+    return value <= DAK_PLATFORM_MAX_SAFE_INTEGER;
 }
 
 static int boolean_value(uint32_t value) {
