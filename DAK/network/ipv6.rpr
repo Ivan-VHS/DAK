@@ -6,6 +6,11 @@ export make IPV6_MAX_PAYLOAD := 65535
 export make IPV6_MAX_EXTENSIONS := 8
 export make IPV6_MAX_EXTENSION_BYTES := 2048
 
+export craft integer_valid(value, minimum, maximum) {
+    yield kind(value) == "number" and value % 1 == 0 and
+        value >= minimum and value <= maximum
+}
+
 export craft byte_array_valid(bytes, minimum, maximum) {
     when kind(bytes) != "list" or size(bytes) < minimum or size(bytes) > maximum {
         yield false
