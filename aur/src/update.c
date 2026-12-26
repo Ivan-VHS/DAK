@@ -242,3 +242,43 @@ dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
     }
     return dak_aur_retry_rollback(ops, record, running_slot);
 }
+
+
+dak_aur_status dak_aur_retry_rollback(
+    const dak_aur_ops *ops,
+    dak_aur_record *record,
+    dak_aur_slot running_slot
+) {
+    if (!valid_ops(ops) || !valid_recovery_record(record) ||
+        !valid_slot(running_slot)) {
+        return DAK_AUR_INVALID_STATE;
+    }
+
+    if (record->phase == DAK_AUR_PHASE_BOOT_PENDING) {
+        /* The prior boot-control restore may have succeeded while its journal
+         * update failed. Only treat this as recovered after the previous slot
+         * is actually reported as running. */
+        if (running_slot != record->previous_slot) {
+            return DAK_AUR_INVALID_STATE;
+        }
+        if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
+            return DAK_AUR_PERSIST_FAILED;
+        }
+    } else if (record->phase != DAK_AUR_PHASE_ROLLBACK_PENDING) {
+        return DAK_AUR_INVALID_STATE;
+    }
+
+    /* A rollback request is valid from either side of the interrupted
+     * handoff. The platform callback must be idempotent across power loss. */
+    if (running_slot != record->candidate_slot &&
+        running_slot != record->previous_slot) {
+        return DAK_AUR_INVALID_STATE;
+    }
+    if (!ops->restore_boot_slot(record->previous_slot, ops->context)) {
+        return DAK_AUR_BOOT_CONTROL_FAILED;
+    }
+    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLED_BACK)) {
+        return DAK_AUR_PERSIST_FAILED;
+    }
+    return DAK_AUR_OK;
+}
