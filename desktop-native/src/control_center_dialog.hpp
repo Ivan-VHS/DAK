@@ -38,6 +38,7 @@ private:
 
     QLineEdit *search_ = nullptr;
     QComboBox *groupFilter_ = nullptr;
+    QComboBox *statusFilter_ = nullptr;
     QTreeWidget *tree_ = nullptr;
     QLabel *componentName_ = nullptr;
     QLabel *componentStatus_ = nullptr;
