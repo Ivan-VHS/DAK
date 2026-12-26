@@ -99,7 +99,7 @@ test("maps native health state, score and component attention into the pulse", (
   assert.equal(status.state, "degraded");
   assert.equal(status.label, "ЕСТЬ ПРЕДУПРЕЖДЕНИЯ");
   assert.equal(status.score, "84%");
-  assert.match(status.detail, /1 предупреждений/);
+  assert.match(status.detail, /1 предупреждение/);
 });
 
 test("does not invent an overall status when the Host omitted it", () => {
