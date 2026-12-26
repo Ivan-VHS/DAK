@@ -89,7 +89,7 @@ dak_system_pulse_result dak_system_pulse_init(
     uint64_t freshness_window_ms
 );
 
-/* Insert or atomically replace the latest sample for a component ID. */
+/* Insert or replace the latest sample for a component ID. */
 dak_system_pulse_result dak_system_pulse_publish(
     dak_system_pulse_registry_v1 *registry,
     const dak_system_pulse_sample_v1 *sample
