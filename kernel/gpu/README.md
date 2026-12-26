@@ -13,7 +13,7 @@ This directory contains the bounded C11 resource/command contract used at the ke
 
 `dak_gpu_device_init` validates the caller-provided storage and the complete backend callback table. Buffer handles carry a generation so stale handles cannot refer to a newly allocated slot. Command submission validates resource rights and ranges before passing work to the trusted backend.
 
-`dak_gpu_device_shutdown` first checks every in-flight fence. If any fence is still pending or the completion callback fails, no backend buffer is released and the device remains intact. Once all work is complete, buffers are released one by one. If a release callback fails partway through, already released slots are cleared and the remaining slots stay valid for a later retry; the function never intentionally releases a cleared slot twice.
+`dak_gpu_device_shutdown` first checks every in-flight fence. If any fence is still pending or the completion callback fails, no backend buffer is released and the device remains intact. The device enters a shutdown-pending state immediately: new allocations, destroys and submissions are blocked, while fence polling and retrying shutdown remain available. Once all work is complete, buffers are released one by one. If a release callback fails partway through, already released slots are cleared and the remaining slots stay valid for a later retry; the function never intentionally releases a cleared slot twice.
 
 All calls must be serialized by the owning device/service. The callback implementation is trusted code and must not re-enter this device while an operation is in progress.
 
