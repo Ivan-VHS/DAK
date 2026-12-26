@@ -6,11 +6,13 @@ on:
   pull_request:
     paths: ["polyglot/**", ".github/workflows/polyglot-contract.yml"]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   contract:
-    name: C / C++ / C# on ${{ matrix.os }}
+    name: C / C++ / Rust / C# on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -18,20 +20,26 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
       - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: "8.0.x" }
-      - run: cmake -S polyglot -B build/polyglot -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build/polyglot --config Release --parallel
-      - run: ctest --test-dir build/polyglot -C Release --output-on-failure
-      - name: C# smoke (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          VHS_POLYGLOT_NATIVE_DIR: ${{ github.workspace }}\build\polyglot\managed-native
-        run: dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release
-      - name: C# smoke (Unix)
-        if: runner.os != 'Windows'
-        shell: bash
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Configure native ABI targets
+        run: cmake -S polyglot -B build/polyglot -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build C11 and C++17 targets
+        run: cmake --build build/polyglot --config Release --parallel
+
+      - name: Run C and C++ ABI conformance
+        run: ctest --test-dir build/polyglot -C Release --output-on-failure
+
+      - name: Check the no_std Rust facade
+        run: cargo check --manifest-path polyglot/rust/Cargo.toml --all-targets
+
+      - name: C# host ABI v1 smoke
         env:
           VHS_POLYGLOT_NATIVE_DIR: ${{ github.workspace }}/build/polyglot/managed-native
         run: dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release

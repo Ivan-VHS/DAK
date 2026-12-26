@@ -1,27 +1,60 @@
 {
   "schema": "vhs.polyglot-profile.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": "Ivan-VHS/DAK",
   "module_id_prefix": "ivan-vhs.dak",
-  "contract": "VHS Polyglot ABI v1",
-  "languages": {
-    "c": "C11 / C ABI v1",
-    "cpp": "C++17+ behind C ABI v1",
-    "csharp": ".NET 8+ P/Invoke or verified NativeAOT"
+  "contract": "VHS Polyglot ABI v1 compatibility plus v2 admission",
+  "abi_versions": {
+    "v1": {
+      "status": "compatibility",
+      "purpose": "existing C11, C++17 and C# host interop",
+      "execution_authority": false
+    },
+    "v2": {
+      "status": "implemented_source_ci_pending",
+      "purpose": "bounded user-mode descriptor admission and static registry",
+      "execution_authority": false,
+      "max_registry_entries": 64,
+      "uses_dynamic_allocation": false
+    }
+  },
+  "language_ownership": {
+    "c11": "canonical native ABI implementation and low-level compatibility anchor",
+    "cpp17": "Mora host UI and host applications behind the C ABI",
+    "rust": "optional no_std user-space or driver adapter; target qualification required",
+    "reaper": "system policy, service contracts and orchestration",
+    "pytyliki": "qualified hardware-facing mechanisms and bounded native operations",
+    "x86_64-asm": "architecture entry, interrupt, context and CPU primitives",
+    "zig": "experimental freestanding backend candidate; qualification pending",
+    "ada": "safety contract adapter candidate; qualification pending",
+    "spark": "formal verification adapter candidate; proof evidence pending",
+    "python": "host build, test and diagnostics tooling",
+    "csharp": "existing versioned host-only P/Invoke adapter"
+  },
+  "authority": {
+    "privileged_operations": "Duck kernel Capability Ledger",
+    "language_identity_grants_privilege": false,
+    "polyglot_admission_executes_modules": false,
+    "dabi64_is_separate": true
   },
   "compatibility": {
     "existing_language_ownership": "preserved",
     "migration": "opt-in",
     "unknown_module": "deny_execution",
+    "unknown_language": "deny",
     "unknown_capability": "deny",
+    "unknown_effect": "deny",
     "exception_unwinding": "forbidden",
-    "memory_ownership": "allocator_owns_deallocator"
+    "memory_ownership": "allocator_owns_deallocator",
+    "registry": "caller_owned_fixed_capacity_no_malloc"
   },
   "conformance": {
     "smoke_tests": [
-      "c",
-      "cpp",
-      "csharp"
+      "c-abi-v1",
+      "cpp-abi-v1-and-v2-layout",
+      "c-abi-v2-admission-and-registry",
+      "rust-no-std-cargo-check",
+      "csharp-net8-abi-v1"
     ],
     "platforms": [
       "windows",
@@ -29,5 +62,16 @@
       "macos"
     ],
     "evidence_required": true
+  },
+  "maturity": {
+    "abi_v1": "existing-source",
+    "abi_v2_c": "implemented-source-ci-pending",
+    "rust_facade": "implemented-source-ci-pending",
+    "reaper_language_policy": "implemented-source-ci-pending",
+    "zig_adapter": "recognized-but-blocked-until-qualified",
+    "ada_adapter": "recognized-but-blocked-until-qualified",
+    "spark_adapter": "recognized-but-blocked-until-proof-qualified",
+    "native_rust_module_loader": "not-implemented",
+    "native_foreign_module_execution": "not-implemented"
   }
 }
