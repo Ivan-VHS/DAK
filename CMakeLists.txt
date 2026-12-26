@@ -284,6 +284,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/dabi64_desktop.c
     native/reaper/src/dabi64_process.c
     native/reaper/src/system_programs.c
+    native/reaper/src/systems_v1.c
 )
 target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC=1)
 
@@ -738,6 +739,22 @@ if(BUILD_TESTING)
     add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
     target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_reaper_systems_v1_tests native/reaper/tests/test_systems_v1.c)
+    target_link_libraries(dak_reaper_systems_v1_tests PRIVATE dak_reaper_system_abi)
+    set_target_properties(dak_reaper_systems_v1_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_reaper_systems_v1_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_reaper_systems_v1_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-reaper-systems-abi-v1 COMMAND dak_reaper_systems_v1_tests)
 
     add_executable(dak_system_program_tests native/reaper/tests/test_system_programs.c)
     target_link_libraries(dak_system_program_tests PRIVATE dak_reaper_system_abi)
