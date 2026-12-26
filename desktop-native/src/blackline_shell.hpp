@@ -2,9 +2,12 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
+#include "live_activity_model.hpp"
 
 #include <dak/continuum_state.h>
+#include <QHash>
 #include <QMainWindow>
+#include <QPointer>
 #include <QResizeEvent>
 #include <QString>
 
@@ -16,6 +19,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
+class QProcess;
 class QWidget;
 
 class BlacklineShellWindow final : public QMainWindow {
@@ -42,12 +46,16 @@ private:
     QWidget *buildWorkspacesPage();
     QWidget *buildNotificationsPage();
     QWidget *buildControlPage();
+    QWidget *buildActivityPage();
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);
     void refreshDynamicWallpaper();
     void refreshSystemFacts();
     void refreshNotifications();
+    void refreshActivity();
+    void trackProcess(const ApplicationInfo &application, QProcess *process);
+    void requestStopActivity(quint64 activityId);
     void postNotification(const QString &message);
     void runTerminalCommand();
     void openApplication(const QString &id);
@@ -71,11 +79,17 @@ private:
     QComboBox *applicationCategory_ = nullptr;
     QStackedWidget *applicationResults_ = nullptr;
     QListWidget *notificationList_ = nullptr;
+    QListWidget *activityList_ = nullptr;
     QPlainTextEdit *terminalOutput_ = nullptr;
     QLineEdit *terminalInput_ = nullptr;
     QLabel *clock_ = nullptr;
     QLabel *pageTitle_ = nullptr;
     QLabel *status_ = nullptr;
     QLabel *workspaceStatus_ = nullptr;
+    QLabel *activityBadge_ = nullptr;
+    QLabel *homeActivitySummary_ = nullptr;
+    QLabel *activitySummary_ = nullptr;
     QLabel *fileSelection_ = nullptr;
+    LiveActivityModel activityModel_;
+    QHash<quint64, QPointer<QProcess>> activityProcesses_;
 };
