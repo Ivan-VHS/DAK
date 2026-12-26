@@ -7,7 +7,10 @@ on:
       - "desktop/app.js"
       - "desktop/index.html"
       - "desktop/styles.css"
+      - "desktop/agent-trust-center.mjs"
+      - "desktop/agent-trust-center.css"
       - "tests/experience-shell.test.mjs"
+      - "tests/agent-trust-center.test.mjs"
       - ".github/workflows/experience-shell-web.yml"
   push:
     branches: ["main", "feat/**"]
@@ -16,7 +19,10 @@ on:
       - "desktop/app.js"
       - "desktop/index.html"
       - "desktop/styles.css"
+      - "desktop/agent-trust-center.mjs"
+      - "desktop/agent-trust-center.css"
       - "tests/experience-shell.test.mjs"
+      - "tests/agent-trust-center.test.mjs"
       - ".github/workflows/experience-shell-web.yml"
 
 permissions:
@@ -34,5 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Check Agent Trust Center module syntax
+        run: node --check desktop/agent-trust-center.mjs
       - name: Run DAK web conformance tests
         run: npm test
