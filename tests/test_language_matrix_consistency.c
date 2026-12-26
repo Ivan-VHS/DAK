@@ -1,5 +1,6 @@
 #include "layer_matrix.h"
 #include "dak/platform/language_stack.h"
+#include "language_contract.h"
 
 #include <stdio.h>
 #include <stdint.h>
@@ -45,6 +46,34 @@ static uint32_t collect_mask(
     return mask;
 }
 
+static dak_language_id to_contract_language(dak_layer_language language)
+{
+    switch (language) {
+        case DAK_LAYER_LANG_ASSEMBLY: return DAK_LANGUAGE_ASSEMBLY;
+        case DAK_LAYER_LANG_C: return DAK_LANGUAGE_C;
+        case DAK_LAYER_LANG_C11: return DAK_LANGUAGE_C11;
+        case DAK_LAYER_LANG_REAPER: return DAK_LANGUAGE_REAPER;
+        case DAK_LAYER_LANG_RUST: return DAK_LANGUAGE_RUST;
+        case DAK_LAYER_LANG_CPP: return DAK_LANGUAGE_CPP20;
+        case DAK_LAYER_LANG_PYTYLIKI: return DAK_LANGUAGE_PYTYLIKI;
+        case DAK_LAYER_LANG_PYTHON: return DAK_LANGUAGE_PYTHON;
+        case DAK_LAYER_LANG_NONE: break;
+    }
+    return (dak_language_id)0;
+}
+
+static int contains_language(
+    const dak_layer_language *languages,
+    uint8_t count,
+    dak_layer_language language
+)
+{
+    for (uint8_t index = 0U; index < count; ++index) {
+        if (languages[index] == language) return 1;
+    }
+    return 0;
+}
+
 static int test_catalogues_have_identical_language_ownership(void)
 {
     CHECK(dak_layer_matrix_count() == DUCK_LANGUAGE_STACK_LAYER_COUNT);
@@ -67,6 +96,39 @@ static int test_catalogues_have_identical_language_ownership(void)
             descriptor->primary_languages);
         CHECK(collect_mask(profile->additional, profile->additional_count) ==
             descriptor->additional_languages);
+
+        /*
+         * The third, policy-facing language contract must agree with both
+         * immutable catalogues. Check all IDs, not only the languages present
+         * in this profile, so accidental extra roles are caught as well.
+         */
+        for (uint16_t raw_language = (uint16_t)DAK_LANGUAGE_ASSEMBLY;
+             raw_language <= (uint16_t)DAK_LANGUAGE_C;
+             ++raw_language) {
+            const dak_language_id contract_language =
+                (dak_language_id)raw_language;
+            dak_layer_language catalogue_language = DAK_LAYER_LANG_NONE;
+            for (uint8_t index = 0U; index < profile->primary_count; ++index) {
+                if (to_contract_language(profile->primary[index]) == contract_language) {
+                    catalogue_language = profile->primary[index];
+                }
+            }
+            for (uint8_t index = 0U; index < profile->additional_count; ++index) {
+                if (to_contract_language(profile->additional[index]) == contract_language) {
+                    catalogue_language = profile->additional[index];
+                }
+            }
+
+            dak_language_role expected_role = DAK_LANGUAGE_ROLE_UNSUPPORTED;
+            if (catalogue_language != DAK_LAYER_LANG_NONE) {
+                expected_role = contains_language(
+                    profile->primary, profile->primary_count, catalogue_language)
+                    ? DAK_LANGUAGE_ROLE_PRIMARY
+                    : DAK_LANGUAGE_ROLE_ADDITIONAL;
+            }
+            CHECK(dak_language_contract_role(
+                (dak_system_layer)raw_id, contract_language) == expected_role);
+        }
     }
 
     return 1;
