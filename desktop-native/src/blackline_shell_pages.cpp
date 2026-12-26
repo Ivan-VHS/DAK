@@ -1,4 +1,5 @@
 #include "blackline_shell.hpp"
+#include "system_atlas.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
@@ -7,6 +8,8 @@
 #include <QApplication>
 #include <QButtonGroup>
 #include <QCheckBox>
+#include <QClipboard>
+#include <memory>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDir>
@@ -290,19 +293,211 @@ void BlacklineShellWindow::runTerminalCommand()
 QWidget *BlacklineShellWindow::buildSystemPage()
 {
     auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(makeEyebrow(QStringLiteral("05 // SYSTEM OBSERVATORY"), page));
-    layout->addWidget(makeHeading(QStringLiteral("СИСТЕМА / HOST TELEMETRY"), page));
-    auto *gridHost = new QWidget(page);
-    auto *grid = new QGridLayout(gridHost);
-    grid->setSpacing(12);
+    auto *pageLayout = new QVBoxLayout(page);
+    pageLayout->setContentsMargins(0, 0, 0, 0);
 
-    const auto addFact = [grid, gridHost](int row, int column, const QString &title, const QString &value) {
-        auto *panel = makePanel(title, gridHost);
+    auto *scroll = new QScrollArea(page);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    auto *content = new QWidget(scroll);
+    auto *layout = new QVBoxLayout(content);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setSpacing(12);
+
+    layout->addWidget(makeEyebrow(QStringLiteral("05 // MORA SYSTEM ATLAS"), content));
+    layout->addWidget(makeHeading(QStringLiteral("СИСТЕМА / ONE COMPOSITION GRAPH"), content));
+
+    auto *atlasPanel = makePanel(QStringLiteral("SYSTEM ATLAS · READ-ONLY COMPOSITION"), content);
+    auto *atlasLayout = qobject_cast<QVBoxLayout *>(atlasPanel->layout());
+    auto *toolbar = new QHBoxLayout;
+    auto *summary = new QLabel(atlasPanel);
+    summary->setObjectName(QStringLiteral("statValue"));
+    summary->setWordWrap(true);
+    auto *refresh = makeAction(QStringLiteral("REFRESH ATLAS"), atlasPanel, true);
+    auto *copyReport = makeAction(QStringLiteral("COPY REPORT"), atlasPanel);
+    toolbar->addWidget(summary, 1);
+    toolbar->addWidget(refresh);
+    toolbar->addWidget(copyReport);
+    atlasLayout->addLayout(toolbar);
+
+    auto *atlasBody = new QWidget(atlasPanel);
+    auto *atlasBodyLayout = new QVBoxLayout(atlasBody);
+    atlasBodyLayout->setContentsMargins(0, 4, 0, 0);
+    atlasBodyLayout->setSpacing(10);
+    atlasLayout->addWidget(atlasBody);
+
+    const QString packageRoot = catalog_.rootPath();
+    const auto snapshot = std::make_shared<SystemAtlasSnapshot>();
+    const auto renderAtlas = [atlasBodyLayout, summary, snapshot, packageRoot] {
+        while (QLayoutItem *item = atlasBodyLayout->takeAt(0)) {
+            if (QWidget *widget = item->widget()) delete widget;
+            delete item;
+        }
+
+        *snapshot = SystemAtlas::inspect(packageRoot);
+        const int evidenceTotal = snapshot->evidenceTotalCount();
+        const int evidencePresent = snapshot->evidencePresentCount();
+        const int peerTotal = snapshot->peers.size();
+        const int peersPresent = snapshot->materializedPeerCount();
+        summary->setText(QStringLiteral("SYSTEMS %1  ·  EVIDENCE %2/%3  ·  SOURCE SNAPSHOTS %4/%5")
+            .arg(snapshot->modules.size())
+            .arg(evidencePresent).arg(evidenceTotal)
+            .arg(peersPresent).arg(peerTotal));
+
+        if (!snapshot->error.isEmpty()) {
+            auto *error = new QLabel(QStringLiteral("ATLAS WARNING · %1").arg(snapshot->error), atlasBodyLayout->parentWidget());
+            error->setObjectName(QStringLiteral("mutedText"));
+            error->setWordWrap(true);
+            atlasBodyLayout->addWidget(error);
+        }
+
+        auto *flowPanel = makePanel(QStringLiteral("COMPOSITION ROUTE / DECLARED SYSTEM ORDER"),
+            atlasBodyLayout->parentWidget());
+        auto *flowLayout = qobject_cast<QVBoxLayout *>(flowPanel->layout());
+        QStringList flowNames;
+        for (const SystemAtlasModule &module : snapshot->modules) {
+            flowNames.append(QStringLiteral("%1  %2").arg(module.id, module.name));
+        }
+        auto *flow = new QLabel(flowNames.isEmpty()
+            ? QStringLiteral("Composition manifest unavailable.")
+            : flowNames.join(QStringLiteral("    →    ")), flowPanel);
+        flow->setObjectName(QStringLiteral("projectLine"));
+        flow->setWordWrap(true);
+        flowLayout->addWidget(flow);
+        atlasBodyLayout->addWidget(flowPanel);
+
+        auto *modulePanel = makePanel(QStringLiteral("01 / SYSTEM LAYERS · CONTRACT MATURITY + LOCAL EVIDENCE"),
+            atlasBodyLayout->parentWidget());
+        auto *modulePanelLayout = qobject_cast<QVBoxLayout *>(modulePanel->layout());
+        auto *moduleGridHost = new QWidget(modulePanel);
+        auto *moduleGrid = new QGridLayout(moduleGridHost);
+        moduleGrid->setContentsMargins(0, 4, 0, 0);
+        moduleGrid->setSpacing(10);
+
+        for (int index = 0; index < snapshot->modules.size(); ++index) {
+            const SystemAtlasModule &module = snapshot->modules.at(index);
+            int present = 0;
+            QStringList missing;
+            for (const SystemAtlasEvidence &entry : module.evidence) {
+                if (entry.present) {
+                    ++present;
+                } else {
+                    missing.append(entry.safePath
+                        ? entry.path
+                        : QStringLiteral("REJECTED PATH: %1").arg(entry.path));
+                }
+            }
+
+            auto *card = makePanel(QStringLiteral("%1  /  %2").arg(module.id, module.name), moduleGridHost);
+            auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
+            auto *state = new QLabel(QStringLiteral("MATURITY · %1     EVIDENCE · %2/%3")
+                .arg(module.maturity.isEmpty() ? QStringLiteral("UNSPECIFIED") : module.maturity.toUpper())
+                .arg(present).arg(module.evidence.size()), card);
+            state->setObjectName(QStringLiteral("eyebrow"));
+            auto *description = new QLabel(module.responsibility, card);
+            description->setObjectName(QStringLiteral("mutedText"));
+            description->setWordWrap(true);
+            cardLayout->addWidget(state);
+            cardLayout->addWidget(description, 1);
+            if (!missing.isEmpty()) {
+                auto *missingLabel = new QLabel(QStringLiteral("CHECK · %1").arg(missing.join(QStringLiteral(" · "))), card);
+                missingLabel->setObjectName(QStringLiteral("mutedText"));
+                missingLabel->setWordWrap(true);
+                cardLayout->addWidget(missingLabel);
+            } else {
+                auto *presentLabel = new QLabel(QStringLiteral("ALL DECLARED EVIDENCE PATHS FOUND"), card);
+                presentLabel->setObjectName(QStringLiteral("mutedText"));
+                cardLayout->addWidget(presentLabel);
+            }
+            moduleGrid->addWidget(card, index / 3, index % 3);
+        }
+        modulePanelLayout->addWidget(moduleGridHost);
+        atlasBodyLayout->addWidget(modulePanel);
+
+        auto *portfolioPanel = makePanel(QStringLiteral("02 / FEDERATED SOURCE PORTFOLIO · OWNERSHIP BOUNDARIES"),
+            atlasBodyLayout->parentWidget());
+        auto *portfolioLayout = qobject_cast<QVBoxLayout *>(portfolioPanel->layout());
+        auto *portfolioSummary = new QLabel(QStringLiteral("%1 of %2 declared peer snapshots are present in this checkout. Atlas never builds or executes them.")
+            .arg(peersPresent).arg(peerTotal), portfolioPanel);
+        portfolioSummary->setObjectName(QStringLiteral("mutedText"));
+        portfolioSummary->setWordWrap(true);
+        portfolioLayout->addWidget(portfolioSummary);
+
+        auto *peerGridHost = new QWidget(portfolioPanel);
+        auto *peerGrid = new QGridLayout(peerGridHost);
+        peerGrid->setContentsMargins(0, 4, 0, 0);
+        peerGrid->setSpacing(8);
+        for (int index = 0; index < snapshot->peers.size(); ++index) {
+            const SystemAtlasPeer &peer = snapshot->peers.at(index);
+            const QString shortName = peer.repository.section(QLatin1Char('/'), 1);
+            const QString state = !peer.safePath ? QStringLiteral("UNSAFE PATH REJECTED")
+                : (peer.materialized ? QStringLiteral("SOURCE SNAPSHOT PRESENT")
+                                     : QStringLiteral("SOURCE SNAPSHOT MISSING"));
+            auto *card = makePanel(shortName, peerGridHost);
+            auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
+            auto *stateLabel = new QLabel(state, card);
+            stateLabel->setObjectName(QStringLiteral("eyebrow"));
+            auto *domain = new QLabel(peer.domain, card);
+            domain->setObjectName(QStringLiteral("mutedText"));
+            domain->setWordWrap(true);
+            auto *path = new QLabel(peer.sourcePath, card);
+            path->setObjectName(QStringLiteral("mutedText"));
+            path->setWordWrap(true);
+            cardLayout->addWidget(stateLabel);
+            cardLayout->addWidget(domain);
+            cardLayout->addWidget(path);
+            peerGrid->addWidget(card, index / 4, index % 4);
+        }
+        portfolioLayout->addWidget(peerGridHost);
+        atlasBodyLayout->addWidget(portfolioPanel);
+
+        auto *boundaryPanel = makePanel(QStringLiteral("03 / TRUST BOUNDARIES · FORBIDDEN DEPENDENCIES"),
+            atlasBodyLayout->parentWidget());
+        auto *boundaryLayout = qobject_cast<QVBoxLayout *>(boundaryPanel->layout());
+        auto *direction = new QLabel(snapshot->dependencyDirection.isEmpty()
+            ? QStringLiteral("Dependency direction contract unavailable.")
+            : QStringLiteral("DECLARED DIRECTION · %1").arg(snapshot->dependencyDirection.join(QStringLiteral("  →  "))),
+            boundaryPanel);
+        direction->setObjectName(QStringLiteral("mutedText"));
+        direction->setWordWrap(true);
+        boundaryLayout->addWidget(direction);
+        for (const auto &edge : snapshot->forbiddenEdges) {
+            auto *rule = new QLabel(QStringLiteral("%1   ↛   %2").arg(edge.first, edge.second), boundaryPanel);
+            rule->setObjectName(QStringLiteral("projectLine"));
+            rule->setWordWrap(true);
+            boundaryLayout->addWidget(rule);
+        }
+        if (snapshot->forbiddenEdges.isEmpty()) {
+            auto *unavailable = new QLabel(QStringLiteral("No forbidden-edge rules were loaded."), boundaryPanel);
+            unavailable->setObjectName(QStringLiteral("mutedText"));
+            boundaryLayout->addWidget(unavailable);
+        }
+        atlasBodyLayout->addWidget(boundaryPanel);
+
+        auto *truth = new QLabel(QStringLiteral(
+            "EVIDENCE VIEW ONLY · Manifest maturity is never promoted by file presence. "
+            "This map does not claim a successful build, native DAK boot, live kernel service or driver readiness."),
+            atlasBodyLayout->parentWidget());
+        truth->setObjectName(QStringLiteral("mutedText"));
+        truth->setWordWrap(true);
+        atlasBodyLayout->addWidget(truth);
+    };
+
+    connect(refresh, &QPushButton::clicked, this, renderAtlas);
+    connect(copyReport, &QPushButton::clicked, this, [snapshot] {
+        QApplication::clipboard()->setText(snapshot->report());
+    });
+    renderAtlas();
+    layout->addWidget(atlasPanel);
+
+    auto *hostPanel = makePanel(QStringLiteral("HOST TELEMETRY · NOT DAK KERNEL PROOF"), content);
+    auto *hostGrid = new QGridLayout;
+    hostGrid->setSpacing(10);
+    const auto addFact = [hostGrid, hostPanel](int row, int column, const QString &title, const QString &value) {
+        auto *panel = makePanel(title, hostPanel);
         auto *box = qobject_cast<QVBoxLayout *>(panel->layout());
         box->addWidget(makeValue(value, panel));
-        grid->addWidget(panel, row, column);
+        hostGrid->addWidget(panel, row, column);
     };
     addFact(0, 0, QStringLiteral("OPERATING SYSTEM"), QSysInfo::prettyProductName());
     addFact(0, 1, QStringLiteral("ARCHITECTURE"), QSysInfo::currentCpuArchitecture());
@@ -310,9 +505,10 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     addFact(1, 0, QStringLiteral("ROOT STORAGE"), storageStatusText());
     addFact(1, 1, QStringLiteral("NETWORK"), QStringLiteral("Unknown · provider not connected"));
     addFact(1, 2, QStringLiteral("GPU / NPU"), QStringLiteral("Unknown · use native hardware panel"));
-    layout->addWidget(gridHost, 1);
+    qobject_cast<QVBoxLayout *>(hostPanel->layout())->addLayout(hostGrid);
+    layout->addWidget(hostPanel);
 
-    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), page);
+    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), content);
     auto *securityLayout = qobject_cast<QVBoxLayout *>(security->layout());
     auto *securityNote = new QLabel(
         QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: "
@@ -335,12 +531,17 @@ QWidget *BlacklineShellWindow::buildSystemPage()
         {QStringLiteral("LOCAL AI"), QStringLiteral("ai-inference")}
     };
     for (const auto &entry : panels) {
-        auto *button = makeAction(entry.first, page);
+        auto *button = makeAction(entry.first, content);
         connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
             NativeApps::open(id, id, title, catalog_.rootPath(), this);
         });
         actions->addWidget(button);
     }
     layout->addLayout(actions);
+    layout->addStretch(1);
+
+    scroll->setWidget(content);
+    pageLayout->addWidget(scroll);
     return page;
 }
+
