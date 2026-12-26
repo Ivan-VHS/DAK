@@ -36,3 +36,34 @@ When a catalog-backed message has no locale-specific entry, Mora displays the En
 ## Scope still outstanding
 
 A genuinely complete 350-language Duck release requires translations and review across each shipped user-facing surface, native service and installer/recovery workflow, plus script-specific fonts, input methods, shaping, bidi and accessibility validation. The 350-tag selector and fallback runtime are the foundation for that work, not a substitute for it.
+
+
+## Offline language pack format
+
+Mora can import a user-supplied JSON pack from Control → Workspace. The file must follow `language-pack.v1.schema.json` and declare `reviewStatus: "human-reviewed"`. Import is explicit and local-only; the user must also check the review confirmation in the UI. The statement is a user attestation, not a cryptographic signature or independent quality certification.
+
+The importer currently accepts two catalog surfaces:
+
+- `messages.common`: stable shared action, state, accessibility and settings IDs from `catalogs.v1.json`.
+- `messages.mora`: stable home-shell and Mora presentation IDs from `mora.v1.json`.
+
+Packs are capped at 256 KiB, reject unknown IDs, empty strings and replacement characters, and are stored in the local document store. A pack declared `complete` must provide every message ID in both of these catalog surfaces. That status does **not** mean the full operating system is translated: native application panels, installers, recovery, drivers, system services, kernel-facing UI and documentation remain independent surfaces. Imported packs do not change native Qt catalogs or other system surfaces.
+
+Example partial pack shape:
+
+```json
+{
+  "schema": "duck.language-pack/v1",
+  "locale": "fr",
+  "name": "Français",
+  "direction": "ltr",
+  "reviewStatus": "human-reviewed",
+  "coverage": "partial",
+  "messages": {
+    "common": { "common.action.cancel": "Annuler" },
+    "mora": { "desktop": "Bureau" }
+  }
+}
+```
+
+The importer performs structural and message-ID checks, not translation-quality evaluation. Review terminology, plural forms, script shaping, line breaking, keyboard and screen-reader behavior, and bidi layout before declaring any surface complete.
