@@ -1,0 +1,182 @@
+name: DAK Branch Preview Matrix
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: Branch or tag to preview (used when target_sha is empty)
+        required: false
+        default: main
+        type: string
+      target_sha:
+        description: Exact 40-character commit SHA (overrides target_ref)
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dak-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Resolve exact commit revisions
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Resolve push, pull request or manual target commits
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          INPUT_TARGET_REF: ${{ inputs.target_ref }}
+          INPUT_TARGET_SHA: ${{ inputs.target_sha }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+          const repository = process.env.GITHUB_REPOSITORY;
+          const token = process.env.GITHUB_TOKEN;
+          const eventName = process.env.GITHUB_EVENT_NAME;
+
+          async function githubJson(url) {
+            const response = await fetch(url, {
+              headers: {
+                Accept: "application/vnd.github+json",
+                Authorization: "Bearer " + token,
+                "X-GitHub-Api-Version": "2022-11-28"
+              }
+            });
+            if (!response.ok) {
+              throw new Error("GitHub API " + response.status + " for " + url + ": " + await response.text());
+            }
+            return response.json();
+          }
+
+          async function pullRequestCommits(number) {
+            const result = [];
+            for (let page = 1; ; page += 1) {
+              const rows = await githubJson(
+                "https://api.github.com/repos/" + repository +
+                "/pulls/" + number + "/commits?per_page=100&page=" + page
+              );
+              result.push(...rows.map(row => row.sha));
+              if (rows.length < 100) break;
+              if (page >= 20) throw new Error("Pull request exceeds the safe 2,000-commit preview limit.");
+            }
+            return result;
+          }
+
+          async function main() {
+            let shas = [];
+            if (eventName === "push") {
+              shas = (event.commits || []).map(commit => commit.id).filter(Boolean);
+              if (shas.length === 0 && event.head_commit?.id) shas = [event.head_commit.id];
+            } else if (eventName === "pull_request") {
+              shas = await pullRequestCommits(event.pull_request.number);
+            } else if (eventName === "workflow_dispatch") {
+              const requestedSha = (process.env.INPUT_TARGET_SHA || "").trim();
+              if (requestedSha) {
+                if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(requestedSha)) {
+                  throw new Error("target_sha must be a full 40- or 64-character commit SHA.");
+                }
+                shas = [requestedSha];
+              } else {
+                const ref = (process.env.INPUT_TARGET_REF || "main").trim();
+                if (!ref || ref.length > 250) throw new Error("target_ref is empty or too long.");
+                const commit = await githubJson(
+                  "https://api.github.com/repos/" + repository + "/commits/" + encodeURIComponent(ref)
+                );
+                shas = [commit.sha];
+              }
+            } else {
+              throw new Error("Unsupported event: " + eventName);
+            }
+
+            shas = [...new Set(shas)];
+            if (shas.length === 0) throw new Error("No commit revisions were resolved for this event.");
+            if (shas.length > 256) {
+              throw new Error("This event contains " + shas.length +
+                " commits. GitHub matrix limit is 256; split the push into smaller ranges.");
+            }
+
+            const matrix = {
+              include: shas.map(sha => ({
+                sha,
+                short_sha: sha.slice(0, 12)
+              }))
+            };
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,
+              "matrix=" + JSON.stringify(matrix) + "\n");
+            process.stdout.write("Resolved " + shas.length + " exact revision(s).\n");
+            for (const sha of shas) process.stdout.write(sha + "\n");
+          }
+
+          main().catch(error => {
+            process.stderr.write(error.stack || error.message);
+            process.exit(1);
+          });
+          NODE
+
+  capture:
+    name: Capture ${{ matrix.short_sha }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out this exact commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python static host
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture and validate all DAK preview surfaces
+        env:
+          DAK_PREVIEW_SHA: ${{ matrix.sha }}
+          DAK_PREVIEW_REF: ${{ github.ref }}
+          DAK_PREVIEW_EVENT: ${{ github.event_name }}
+          DAK_PREVIEW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/screenshot-atlas/capture.mjs
+
+      - name: Upload preview for this commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: dak-preview-${{ matrix.short_sha }}
+          path: |
+            docs/screenshot-atlas/captures/
+            docs/screenshot-atlas/latest.json
+            docs/screenshot-atlas/preview.html
+          if-no-files-found: error
+          retention-days: 30
