@@ -18,6 +18,7 @@ static int test_vfs(void)
     uint64_t handle = 0u;
     size_t count = 0u;
     uint32_t cursor = 0u;
+    uint32_t iteration;
     char output[16] = {0};
     const char message[] = "duck-vfs";
 
@@ -41,6 +42,7 @@ static int test_vfs(void)
     CHECK(duck_vfs_read(&vfs, handle, 44u, output, sizeof(output), &count) == DUCK_VFS_BAD_HANDLE);
     CHECK(duck_vfs_read(&vfs, handle, 43u, output, sizeof(output), &count) == DUCK_VFS_OK);
     CHECK(count == sizeof(message) && strcmp(output, message) == 0);
+    CHECK(duck_vfs_unlink(&vfs, "/etc/config/system.conf") == DUCK_VFS_BUSY);
     CHECK(duck_vfs_seek(&vfs, handle, 43u, 65u) == DUCK_VFS_NO_SPACE);
     CHECK(duck_vfs_stat_path(&vfs, "/etc/config/system.conf", &stat) == DUCK_VFS_OK);
     CHECK(stat.size == sizeof(message) && stat.type == DUCK_VFS_REGULAR);
@@ -51,6 +53,14 @@ static int test_vfs(void)
     CHECK(strcmp(entry.name, "config") == 0 && entry.type == DUCK_VFS_DIRECTORY);
     CHECK(duck_vfs_readdir(&vfs, "/etc", &cursor, &entry) == DUCK_VFS_NOT_FOUND);
     CHECK(duck_vfs_unlink(&vfs, "/etc") == DUCK_VFS_NOT_EMPTY);
+    CHECK(duck_vfs_unlink(&vfs, "/etc/config/system.conf") == DUCK_VFS_OK);
+    CHECK(duck_vfs_create_file(&vfs, "/etc/config/system.conf", 32u,
+                               DUCK_VFS_READ_CAP, DUCK_VFS_WRITE_CAP) == DUCK_VFS_OK);
+    for (iteration = 0u; iteration < 300u; ++iteration) {
+        CHECK(duck_vfs_open(&vfs, "/etc/config/system.conf", DUCK_VFS_OPEN_READ,
+                            90u, DUCK_VFS_READ_CAP, &handle) == DUCK_VFS_OK);
+        CHECK(duck_vfs_close(&vfs, handle, 90u) == DUCK_VFS_OK);
+    }
     CHECK(duck_vfs_unlink(&vfs, "/etc/config/system.conf") == DUCK_VFS_OK);
     CHECK(duck_vfs_unlink(&vfs, "/etc/config") == DUCK_VFS_OK);
     CHECK(duck_vfs_unlink(&vfs, "/etc") == DUCK_VFS_OK);
