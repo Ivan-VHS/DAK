@@ -8,16 +8,15 @@ if [ ! -d "$SOURCE" ]; then
 fi
 BUILD=/tmp/dak-native-build
 
-# The Python package is named DAK (uppercase) in the canonical source tree.
-if [ ! -d "$SOURCE/DAK" ] || [ ! -d "$SOURCE/mora" ]; then
-    echo "DAK source overlay is incomplete: expected DAK/ and mora/" >&2
+# The Python package is installed from pyproject.toml; the uppercase DAK/
+# directory contains additional project modules and is preserved as source.
+if [ ! -d "$SOURCE/python/dak" ] || [ ! -d "$SOURCE/DAK" ] || [ ! -d "$SOURCE/mora" ]; then
+    echo "DAK source overlay is incomplete: expected python/dak/, DAK/ and mora/" >&2
     exit 1
 fi
 
-cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-cmake --build "$BUILD" --parallel 2
-cmake --install "$BUILD"
-
+# The Live installer uses Debian kernel/userspace. DAK's freestanding kernel
+# remains a separate experimental boot target and is not substituted here.
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
 
 # The complete peer source repositories are retained under ecosystem/ and in
