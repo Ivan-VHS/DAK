@@ -58,3 +58,8 @@ jobs:
           node -e "JSON.parse(require('node:fs').readFileSync('mora/apps.json', 'utf8'))"
       - name: Run media timeline tests
         run: node --test tests/media-studio.test.mjs
+      - name: Build and test the native C11 media contract
+        run: |
+          cmake -S . -B build/media-studio -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/media-studio --target dak_media_studio_core_tests --parallel 2
+          ctest --test-dir build/media-studio -R dak-native-media-studio-contracts --output-on-failure
