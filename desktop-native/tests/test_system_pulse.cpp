@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QLabel>
 #include <QWidget>
+#include <QPushButton>
 
 int main(int argc, char **argv)
 {
@@ -35,5 +36,25 @@ int main(int argc, char **argv)
     }
 
     delete panel;
+
+    QPushButton *indicator = createSystemPulseIndicator();
+    if (indicator == nullptr ||
+        indicator->objectName() != QStringLiteral("moraPulseIndicator")) {
+        delete indicator;
+        return 7;
+    }
+    const QString indicatorState = indicator->property("pulseState").toString();
+    if (indicatorState != QStringLiteral("STABLE") &&
+        indicatorState != QStringLiteral("ATTENTION") &&
+        indicatorState != QStringLiteral("CRITICAL") &&
+        indicatorState != QStringLiteral("LIMITED")) {
+        delete indicator;
+        return 8;
+    }
+    if (indicator->toolTip().isEmpty() || indicator->accessibleName().isEmpty()) {
+        delete indicator;
+        return 9;
+    }
+    delete indicator;
     return 0;
 }
