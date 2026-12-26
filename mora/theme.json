@@ -78,7 +78,7 @@
         "muted": "#B8B8B8",
         "brand": "#FFD600",
         "brandHover": "#FFE66E",
-        "border": "#3A3A3A",
+        "border": "#626262",
         "selection": "#514400"
       }
     },
@@ -124,7 +124,7 @@
         "muted": "#B0B0B0",
         "brand": "#FFD600",
         "brandHover": "#FFE66E",
-        "border": "#4A421F",
+        "border": "#646464",
         "selection": "#4A3D00"
       }
     },
@@ -147,7 +147,7 @@
         "muted": "#A0AAA3",
         "brand": "#E8CB4A",
         "brandHover": "#F4DE7B",
-        "border": "#334038",
+        "border": "#687369",
         "selection": "#2E3C1B"
       }
     },
@@ -170,7 +170,7 @@
         "muted": "#BDBDBD",
         "brand": "#FFD600",
         "brandHover": "#FFEA66",
-        "border": "#5B4A10",
+        "border": "#626262",
         "selection": "#453600"
       }
     },
@@ -193,7 +193,7 @@
         "muted": "#BBAE76",
         "brand": "#FFD84D",
         "brandHover": "#FFE98A",
-        "border": "#5D4D1D",
+        "border": "#786A37",
         "selection": "#43370E"
       }
     }
