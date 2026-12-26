@@ -139,7 +139,7 @@ duck_component_status duck_component_register(
     }
     copy_manifest(&slot->manifest, manifest);
     slot->generation = runtime->next_generation++;
-    slot->state = DUCK_COMPONENT_VERIFIED;
+    slot->state = (uint8_t)DUCK_COMPONENT_VERIFIED;
     *generation = slot->generation;
     unlock_runtime(runtime);
     return DUCK_COMPONENT_OK;
@@ -159,7 +159,7 @@ duck_component_status duck_component_start(duck_component_runtime *runtime, uint
     if (slot->state != DUCK_COMPONENT_VERIFIED && slot->state != DUCK_COMPONENT_FAILED) {
         unlock_runtime(runtime); return DUCK_COMPONENT_INVALID_STATE;
     }
-    slot->state = DUCK_COMPONENT_STARTING;
+    slot->state = (uint8_t)DUCK_COMPONENT_STARTING;
     start = slot->manifest.start;
     context = slot->manifest.context;
     unlock_runtime(runtime);
@@ -190,7 +190,7 @@ duck_component_status duck_component_stop(duck_component_runtime *runtime, uint3
     if (slot->state != DUCK_COMPONENT_RUNNING) {
         unlock_runtime(runtime); return DUCK_COMPONENT_INVALID_STATE;
     }
-    slot->state = DUCK_COMPONENT_STOPPING;
+    slot->state = (uint8_t)DUCK_COMPONENT_STOPPING;
     stop = slot->manifest.stop;
     context = slot->manifest.context;
     unlock_runtime(runtime);
@@ -223,7 +223,7 @@ duck_component_status duck_component_unregister(duck_component_runtime *runtime,
             unlock_runtime(runtime);
             return DUCK_COMPONENT_INVALID_STATE;
         }
-        slot->state = DUCK_COMPONENT_EMPTY;
+        slot->state = (uint8_t)DUCK_COMPONENT_EMPTY;
         unlock_runtime(runtime);
         return DUCK_COMPONENT_OK;
     }
