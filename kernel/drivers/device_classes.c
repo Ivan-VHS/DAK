@@ -144,10 +144,9 @@ int dak_usb_parse_configuration(
 
         if (current_alternate != SIZE_MAX &&
             alternates[current_alternate].observed_endpoints !=
-                alternates[current_alternate].expected_endpoints) {
-            if (descriptor_type == 4u || offset + descriptor_length == total_length) {
-                return 0;
-            }
+                alternates[current_alternate].expected_endpoints &&
+            descriptor_type == 4u) {
+            return 0;
         }
 
         if (descriptor_type == 4u) {
