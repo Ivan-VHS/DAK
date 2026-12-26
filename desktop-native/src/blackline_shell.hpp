@@ -16,6 +16,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
+class QPushButton;
 class QWidget;
 
 class BlacklineShellWindow final : public QMainWindow {
@@ -42,6 +43,8 @@ private:
     QWidget *buildWorkspacesPage();
     QWidget *buildNotificationsPage();
     QWidget *buildControlPage();
+    void showQuickPanel();
+    void setWorkspace(const QString &workspaceId);
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);
@@ -67,6 +70,7 @@ private:
     QStackedWidget *pages_ = nullptr;
     QButtonGroup *navigation_ = nullptr;
     QComboBox *profileSelector_ = nullptr;
+    QPushButton *quickPanelButton_ = nullptr;
     QLineEdit *applicationSearch_ = nullptr;
     QComboBox *applicationCategory_ = nullptr;
     QStackedWidget *applicationResults_ = nullptr;
