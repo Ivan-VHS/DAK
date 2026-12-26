@@ -2,6 +2,7 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
+#include "command_palette.hpp"
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
@@ -32,6 +33,8 @@ protected:
 
 private:
     void buildUi();
+    QVector<CommandPaletteEntry> buildCommandPaletteEntries();
+    void openCommandPalette();
     QWidget *buildHomePage();
     QWidget *buildApplicationsPage();
     QWidget *buildFilesPage();
@@ -57,6 +60,7 @@ private:
 
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
+    QVector<CommandPaletteEntry> commandEntries_;
     dak_global_state_store *continuumStore_ = nullptr;
     QString activeProfileId_ = QStringLiteral("mora-home");
     QString activeWorkspace_ = QStringLiteral("DAK");
