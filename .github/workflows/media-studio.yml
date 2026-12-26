@@ -1,0 +1,60 @@
+name: DAK Media Studio contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "mora/media-studio.js"
+      - "mora/media-studio-core.js"
+      - "mora/media-studio.css"
+      - "mora/app.js"
+      - "mora/apps.json"
+      - "mora/index.html"
+      - "schemas/media-project.v1.schema.json"
+      - "catalogs/media-capabilities.v1.json"
+      - "tests/media-studio.test.mjs"
+      - ".github/workflows/media-studio.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mora/media-studio.js"
+      - "mora/media-studio-core.js"
+      - "mora/media-studio.css"
+      - "mora/app.js"
+      - "mora/apps.json"
+      - "mora/index.html"
+      - "schemas/media-project.v1.schema.json"
+      - "catalogs/media-capabilities.v1.json"
+      - "tests/media-studio.test.mjs"
+      - ".github/workflows/media-studio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-media-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  media-studio-contract:
+    name: Media project and timeline contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: |
+          node --check mora/media-studio-core.js
+          node --check mora/media-studio.js
+          node --check mora/app.js
+      - name: Validate project schema and capability catalogue JSON
+        run: |
+          node -e "JSON.parse(require('node:fs').readFileSync('schemas/media-project.v1.schema.json', 'utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('catalogs/media-capabilities.v1.json', 'utf8'))"
+          node -e "JSON.parse(require('node:fs').readFileSync('mora/apps.json', 'utf8'))"
+      - name: Run media timeline tests
+        run: node --test tests/media-studio.test.mjs
