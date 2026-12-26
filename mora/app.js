@@ -189,7 +189,8 @@ function localeDisplayName(tag) {
 }
 
 function languageOptionsMarkup() {
-  const options = localeTags.map((tag) => ({ tag, name: localeDisplayName(tag) }));
+  const visibleTags = localeTags.includes(currentLocale) ? localeTags : [...localeTags, currentLocale];
+  const options = visibleTags.map((tag) => ({ tag, name: localeDisplayName(tag) }));
   try {
     const collator = new Intl.Collator(currentLocale, { usage: "sort", sensitivity: "base" });
     options.sort((left, right) => collator.compare(left.name, right.name) || left.tag.localeCompare(right.tag));
@@ -225,7 +226,7 @@ function localeStatusText() {
 function readLocale() {
   try {
     const saved = localStorage.getItem(LOCALE_KEY);
-    return normalizeLocaleTag(saved || "ru", localeTags) || "ru";
+    return normalizeLocaleTag(saved || "ru", localeTags, true) || "ru";
   } catch {
     return "ru";
   }
