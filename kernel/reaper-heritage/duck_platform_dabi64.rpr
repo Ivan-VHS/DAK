@@ -80,7 +80,19 @@ export craft duck_platform_dabi64_result_valid(domain_id, expected_request_id, r
         yield true
     }
 
-    # The C module currently exposes only three native-evidence providers.
+    when domain_id == "services" {
+        when result[4] != 6 or result[11] != 0 { yield false }
+        make service_snapshot := [result[5], result[6], result[7], result[8], result[9], result[10]]
+        yield snapshots["duck_platform_services_snapshot_valid"](service_snapshot)
+    }
+
+    when domain_id == "configuration" {
+        when result[4] != 6 or result[11] != 0 { yield false }
+        make config_snapshot := [result[5], result[6], result[7], result[8], result[9], result[10]]
+        yield snapshots["duck_platform_configuration_snapshot_valid"](config_snapshot)
+    }
+
+    # Other domains remain contract-only until their native provider is implemented.
     # Registry entries for other domains remain contract-only.
     yield false
 }
