@@ -33,7 +33,7 @@ $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 
 $(BUILD_DIR)/%.o: %.S | $(BUILD_DIR)
 	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) --target=x86_64-unknown-none-elf -ffreestanding -mno-red-zone -c $< -o $@
 
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
