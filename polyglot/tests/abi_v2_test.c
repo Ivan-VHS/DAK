@@ -1,0 +1,156 @@
+#include "vhs_polyglot_v2.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        (void)fprintf(stderr, "failed: %s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return 1; \
+    } \
+} while (0)
+
+static vhs_polyglot_module_v2 make_module(const char *id, const char *language)
+{
+    vhs_polyglot_module_v2 module;
+    memset(&module, 0, sizeof module);
+    module.struct_size = (uint32_t)sizeof module;
+    module.abi_major = VHS_POLYGLOT_V2_ABI_MAJOR;
+    module.abi_minor = VHS_POLYGLOT_V2_ABI_MINOR;
+    module.flags = VHS_POLYGLOT_V2_FLAG_USER_MODE_ONLY |
+                   VHS_POLYGLOT_V2_FLAG_RESTARTABLE;
+    module.module_id.data = id;
+    module.module_id.bytes = (uint32_t)strlen(id);
+    module.module_version.data = "1.2.0";
+    module.module_version.bytes = 5u;
+    module.language_id.data = language;
+    module.language_id.bytes = (uint32_t)strlen(language);
+    module.language_version.data = "1.0";
+    module.language_version.bytes = 3u;
+    module.required_capabilities = VHS_POLYGLOT_V2_CAP_FILE_READ |
+                                   VHS_POLYGLOT_V2_CAP_UI_RENDER;
+    module.declared_effects = VHS_POLYGLOT_V2_EFFECT_READ_STORAGE |
+                              VHS_POLYGLOT_V2_EFFECT_UI_RENDER;
+    module.memory_limit_bytes = UINT64_C(8) * 1024u * 1024u;
+    module.execution_budget_us = UINT64_C(250000);
+    return module;
+}
+
+static vhs_polyglot_host_policy_v2 make_policy(void)
+{
+    vhs_polyglot_host_policy_v2 policy;
+    memset(&policy, 0, sizeof policy);
+    policy.struct_size = (uint32_t)sizeof policy;
+    policy.abi_major = VHS_POLYGLOT_V2_ABI_MAJOR;
+    policy.abi_minor = VHS_POLYGLOT_V2_ABI_MINOR;
+    policy.granted_capabilities = VHS_POLYGLOT_V2_CAP_FILE_READ |
+                                  VHS_POLYGLOT_V2_CAP_UI_RENDER;
+    policy.allowed_effects = VHS_POLYGLOT_V2_EFFECT_READ_STORAGE |
+                             VHS_POLYGLOT_V2_EFFECT_UI_RENDER;
+    policy.max_memory_bytes = UINT64_C(16) * 1024u * 1024u;
+    policy.max_execution_budget_us = UINT64_C(500000);
+    return policy;
+}
+
+static int test_negotiation(void)
+{
+    vhs_polyglot_module_v2 module = make_module("ivan-vhs.dak.mora.widget", "reaper");
+    vhs_polyglot_host_policy_v2 policy = make_policy();
+    vhs_polyglot_negotiated_v2 result;
+    memset(&result, 0, sizeof result);
+    result.struct_size = (uint32_t)sizeof result;
+
+    CHECK(vhs_polyglot_v2_abi_major() == 2u);
+    CHECK(vhs_polyglot_v2_abi_minor() == 0u);
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_OK);
+    CHECK(result.status == VHS_POLYGLOT_V2_OK);
+    CHECK(result.admitted_capabilities == module.required_capabilities);
+    CHECK(result.admitted_effects == module.declared_effects);
+    CHECK(result.memory_limit_bytes == module.memory_limit_bytes);
+    CHECK(result.execution_budget_us == module.execution_budget_us);
+
+    module.abi_major = 1u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_ABI_MISMATCH);
+    module.abi_major = VHS_POLYGLOT_V2_ABI_MAJOR;
+    module.abi_minor = 1u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_ABI_MISMATCH);
+    module.abi_minor = 0u;
+
+    module.module_id.data = "bad/module";
+    module.module_id.bytes = 10u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_INVALID_TEXT);
+    module = make_module("ivan-vhs.dak.mora.widget", "not-a-language");
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_UNSUPPORTED_LANGUAGE);
+
+    module = make_module("ivan-vhs.dak.mora.widget", "rust");
+    module.required_capabilities |= VHS_POLYGLOT_V2_CAP_DEVICE_CONTROL;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_CAPABILITY_DENIED);
+    module = make_module("ivan-vhs.dak.mora.widget", "pytyliki");
+    module.declared_effects |= VHS_POLYGLOT_V2_EFFECT_NETWORK;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_EFFECT_DENIED);
+
+    module = make_module("ivan-vhs.dak.mora.widget", "c11");
+    module.memory_limit_bytes = policy.max_memory_bytes + 1u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_MEMORY_LIMIT);
+    module.memory_limit_bytes = 1024u;
+    module.execution_budget_us = policy.max_execution_budget_us + 1u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_EXECUTION_LIMIT);
+
+    module = make_module("ivan-vhs.dak.mora.widget", "cpp17");
+    module.flags |= UINT32_C(1) << 15;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_UNKNOWN_FLAGS);
+    module = make_module("ivan-vhs.dak.mora.widget", "x86_64-asm");
+    module.reserved[1] = 1u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_RESERVED_NONZERO);
+
+    module = make_module("ivan-vhs.dak.mora.widget", "reaper");
+    module.struct_size = (uint32_t)sizeof module - 1u;
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, &result) == VHS_POLYGLOT_V2_E_STRUCT_TOO_SMALL);
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(NULL, &policy, &result) == VHS_POLYGLOT_V2_E_NULL_ARGUMENT);
+    CHECK(vhs_polyglot_v2_validate_and_negotiate(&module, &policy, NULL) == VHS_POLYGLOT_V2_E_NULL_ARGUMENT);
+    CHECK(strcmp(vhs_polyglot_v2_status_name(VHS_POLYGLOT_V2_E_CAPABILITY_DENIED), "capability_denied") == 0);
+    CHECK(strcmp(vhs_polyglot_v2_status_name((vhs_polyglot_v2_status)999), "unknown_status") == 0);
+    return 0;
+}
+
+static int test_registry(void)
+{
+    vhs_polyglot_registry_v2 registry;
+    vhs_polyglot_record_v2 slots[2];
+    vhs_polyglot_record_v2 found;
+    vhs_polyglot_host_policy_v2 policy = make_policy();
+    vhs_polyglot_module_v2 reaper = make_module("ivan-vhs.dak.mora.widget", "reaper");
+    vhs_polyglot_module_v2 rust = make_module("ivan-vhs.dak.safe.adapter", "rust");
+
+    memset(&registry, 0, sizeof registry);
+    registry.struct_size = (uint32_t)sizeof registry;
+    CHECK(vhs_polyglot_v2_registry_init(&registry, slots, 2u, &policy) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_count(&registry) == 0u);
+    CHECK(vhs_polyglot_v2_registry_register(&registry, &reaper) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_count(&registry) == 1u);
+    CHECK(vhs_polyglot_v2_registry_register(&registry, &reaper) == VHS_POLYGLOT_V2_E_DUPLICATE_MODULE);
+    CHECK(vhs_polyglot_v2_registry_register(&registry, &rust) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_count(&registry) == 2u);
+    CHECK(vhs_polyglot_v2_registry_register(&registry, &reaper) == VHS_POLYGLOT_V2_E_REGISTRY_FULL);
+
+    memset(&found, 0, sizeof found);
+    found.struct_size = (uint32_t)sizeof found;
+    CHECK(vhs_polyglot_v2_registry_find(&registry, "ivan-vhs.dak.safe.adapter", 26u, &found) == VHS_POLYGLOT_V2_OK);
+    CHECK(strcmp(found.language_id, "rust") == 0);
+    CHECK(strcmp(found.module_version, "1.2.0") == 0);
+    CHECK(vhs_polyglot_v2_registry_find(&registry, "missing.module", 14u, &found) == VHS_POLYGLOT_V2_E_NOT_FOUND);
+    CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 25u) == VHS_POLYGLOT_V2_OK);
+    CHECK(vhs_polyglot_v2_registry_count(&registry) == 1u);
+    CHECK(vhs_polyglot_v2_registry_unregister(&registry, "ivan-vhs.dak.mora.widget", 25u) == VHS_POLYGLOT_V2_E_NOT_FOUND);
+    vhs_polyglot_v2_registry_clear(&registry);
+    CHECK(vhs_polyglot_v2_registry_count(&registry) == 0u);
+    CHECK(vhs_polyglot_v2_registry_register(&registry, &rust) == VHS_POLYGLOT_V2_OK);
+    return 0;
+}
+
+int main(void)
+{
+    CHECK(test_negotiation() == 0);
+    CHECK(test_registry() == 0);
+    return 0;
+}
