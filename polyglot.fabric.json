@@ -38,12 +38,27 @@
       "default": {
         "steps": [
           {
+            "id": "python-package-install",
+            "command": [
+              "python",
+              "-m",
+              "pip",
+              "install",
+              "-e",
+              ".",
+              "--no-deps"
+            ]
+          },
+          {
             "id": "federation-status",
             "command": [
               "python",
               "tools/federate_repositories.py",
               "status",
               "--json"
+            ],
+            "depends_on": [
+              "python-package-install"
             ]
           },
           {
@@ -66,9 +81,13 @@
               "-m",
               "compileall",
               "-q",
+              "dak",
               "dakos",
               "tools",
               "tests"
+            ],
+            "depends_on": [
+              "python-package-install"
             ]
           },
           {
@@ -94,6 +113,49 @@
               "--test",
               "tests/moontreach-center.test.mjs"
             ]
+          },
+          {
+            "id": "native-c-configure",
+            "command": [
+              "cmake",
+              "-S",
+              ".",
+              "-B",
+              "build/polyglot-fabric-native",
+              "-G",
+              "Ninja",
+              "-DCMAKE_BUILD_TYPE=Release",
+              "-DDAK_ENABLE_SANITIZERS=ON",
+              "-DDAK_BUILD_NATIVE_DESKTOP=OFF"
+            ],
+            "timeout": 600
+          },
+          {
+            "id": "native-c-build",
+            "command": [
+              "cmake",
+              "--build",
+              "build/polyglot-fabric-native",
+              "--parallel",
+              "2"
+            ],
+            "depends_on": [
+              "native-c-configure"
+            ],
+            "timeout": 1200
+          },
+          {
+            "id": "native-c-tests",
+            "command": [
+              "ctest",
+              "--test-dir",
+              "build/polyglot-fabric-native",
+              "--output-on-failure"
+            ],
+            "depends_on": [
+              "native-c-build"
+            ],
+            "timeout": 600
           }
         ]
       }
