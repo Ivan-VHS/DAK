@@ -85,7 +85,7 @@
   "dynamicLanguagePacks": {
     "enabled": true,
     "allowUnlistedValidTags": true,
-    "installation": "Explicit local JSON import through Mora Control. Each pack is schema-validated, limited to 256 KiB, checked against known Common/Mora message IDs, stored in the user's local document store, and never fetched from a network service.",
+    "installation": "Explicit local JSON import through Mora Control. Each pack is schema-validated, capped at 240 KiB, checked against known Common/Mora message IDs, stored in the user's local document store, and never fetched from a network service.",
     "review": "The importer requires the user to affirm that the translations were human-reviewed; this is a user attestation, not a cryptographic proof of review.",
     "supportedSurfaces": [
       "common",
@@ -105,7 +105,7 @@
     "noCloudTranslation": true,
     "directionFromLocaleMetadata": true
   },
-  "runtimeAdapter": "Browser Mora uses the shared JavaScript locale runtime and bundled or explicitly installed local catalogs. Native Qt Mora uses the DAK-owned C11 dak_i18n_locale service, native-mora.v1.json and QSettings locale persistence. Kernel and early-boot diagnostics remain stable, locale-neutral identifiers; native applications and other system surfaces still require their own translated catalogs.",
+  "runtimeAdapter": "Browser Mora uses the shared JavaScript locale runtime plus bundled and explicitly imported local catalogs. Native Qt Mora uses the DAK-owned C11 dak_i18n_locale service, native-mora.v1.json and QSettings locale persistence. Kernel and early-boot diagnostics remain stable, locale-neutral identifiers; native applications and other system surfaces still require their own translated catalogs.",
   "languageRegistry": {
     "file": "languages.v1.json",
     "count": 350,
