@@ -49,6 +49,18 @@ assert(not ipv6["tcp_checksum_valid"](zero_address, zero_address,
     [0, 80, 1, 187, 0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 255, 255, 0, 0, 0, 0]),
     "invalid IPv6 TCP checksum is rejected")
 
+make decoded_tcp := tcp["raw_segment_decode"](tcp_bytes, zero_address, zero_address)
+assert(decoded_tcp[0] == "OK", "raw TCP header is decoded after checksum verification")
+assert(decoded_tcp[1][0] == 80 and decoded_tcp[1][1] == 443,
+    "wire ports are decoded in network byte order")
+assert(decoded_tcp[1][5] == 20 and decoded_tcp[1][7] == 0,
+    "data offset and payload boundary are decoded")
+make bad_tcp_bytes := [0, 80, 1, 187, 0, 0, 0, 0, 0, 0, 0, 0,
+                       80, 0, 255, 255, 173, 219, 0, 0]
+change bad_tcp_bytes[12] := 16
+assert(tcp["raw_segment_decode"](bad_tcp_bytes, zero_address, zero_address)[0] == "ERR",
+    "invalid TCP data offset is rejected")
+
 assert(tcp["serial_distance"](4294967295, 1) == 2,
     "TCP sequence distance wraps modulo 2^32")
 assert(tcp["sequence_in_window"](0, 4294967294, 4),
