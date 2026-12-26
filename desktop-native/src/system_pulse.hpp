@@ -1,0 +1,23 @@
+#pragma once
+
+#include <QString>
+
+class QWidget;
+
+struct SystemPulseSnapshot {
+    QString platform;
+    QString processor;
+    QString storage;
+    QString display;
+    QString state;
+    QString explanation;
+    QString updatedAt;
+    bool storageAvailable = false;
+    int storageUsagePercent = -1;
+    qint64 storageTotalBytes = 0;
+    qint64 storageUsedBytes = 0;
+    qint64 storageFreeBytes = 0;
+};
+
+SystemPulseSnapshot collectSystemPulse();
+QWidget *createSystemPulsePanel(QWidget *parent = nullptr);
