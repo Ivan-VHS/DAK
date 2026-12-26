@@ -1,9 +1,10 @@
-const CACHE = "mora-shell-v9-ecosystem";
+const CACHE = "mora-shell-v10-system-atlas";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./system-atlas.js",
   "./commons-catalog.js",
   "./core.js",
   "./local-store.js",
