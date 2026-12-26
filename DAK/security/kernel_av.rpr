@@ -18,7 +18,7 @@ export craft sha256_valid(value) {
 # Signed intelligence bundle:
 # [version, digest, signer_id, signature_valid, signer_trusted, revoked,
 #  issued_epoch, expiry_epoch, rollback_floor].
-export craft bundle_valid(bundle, current_version) {
+export craft bundle_valid(bundle, current_version, current_epoch) {
     when kind(bundle) != "list" or size(bundle) != 9 { yield false }
     when not integer_valid(bundle[0], 1, 9007199254740991) or
          not sha256_valid(bundle[1]) or kind(bundle[2]) != "text" or
@@ -27,8 +27,10 @@ export craft bundle_valid(bundle, current_version) {
          kind(bundle[5]) != "boolean" { yield false }
     when not integer_valid(bundle[6], 0, 9007199254740991) or
          not integer_valid(bundle[7], 1, 9007199254740991) or
-         not integer_valid(bundle[8], 0, 9007199254740991) { yield false }
-    when bundle[7] <= bundle[6] or bundle[0] < bundle[8] or
+         not integer_valid(bundle[8], 0, 9007199254740991) or
+         not integer_valid(current_epoch, 0, 9007199254740991) { yield false }
+    when bundle[7] <= bundle[6] or current_epoch < bundle[6] or
+         current_epoch >= bundle[7] or bundle[0] < bundle[8] or
          bundle[0] < current_version { yield false }
     when not bundle[3] or not bundle[4] or bundle[5] { yield false }
     yield true
@@ -69,14 +71,14 @@ export craft operation_hook_ready(profile, operation) {
     yield false
 }
 
-export craft kernel_av_readiness(profile, bundle, current_version) {
+export craft kernel_av_readiness(profile, bundle, current_version, current_epoch) {
     when not hook_profile_valid(profile) {
         yield "deny-invalid-kernel-hook-profile"
     }
     when not all_hooks_ready(profile) {
         yield "native-kernel-av-components-not-qualified"
     }
-    when not bundle_valid(bundle, current_version) {
+    when not bundle_valid(bundle, current_version, current_epoch) {
         yield "deny-untrusted-or-rolled-back-threat-database"
     }
     yield "eligible-for-end-to-end-kernel-av-qualification"
@@ -107,7 +109,7 @@ export craft event_valid(event) {
     yield true
 }
 
-export craft event_admission(event, profile, bundle, current_version, last_sequence) {
+export craft event_admission(event, profile, bundle, current_version, last_sequence, current_epoch) {
     when not event_valid(event) { yield "deny-invalid-event" }
     when not hook_profile_valid(profile) or
          not operation_hook_ready(profile, event[3]) {
@@ -124,8 +126,8 @@ export craft event_admission(event, profile, bundle, current_version, last_seque
     yield "authenticated-kernel-event"
 }
 
-export craft event_decision(event, profile, bundle, current_version, last_sequence) {
-    when event_admission(event, profile, bundle, current_version, last_sequence) !=
+export craft event_decision(event, profile, bundle, current_version, last_sequence, current_epoch) {
+    when event_admission(event, profile, bundle, current_version, last_sequence, current_epoch) !=
          "authenticated-kernel-event" {
         when event_valid(event) and
              (event[3] == "execute" or event[3] == "mmap_execute" or
