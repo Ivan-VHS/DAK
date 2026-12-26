@@ -296,22 +296,36 @@ duck_service_status duck_service_health_check(duck_service_yard *yard, uint32_t 
         return DUCK_SERVICE_INVALID_STATE;
     }
     health = slot->descriptor.health;
-    stop = slot->descriptor.stop;
-    context = slot->descriptor.context;
     if (health == NULL) { unlock_yard(yard); return DUCK_SERVICE_OK; }
+    context = slot->descriptor.context;
     unlock_yard(yard);
 
     result = health(context);
     if (result == 0) return DUCK_SERVICE_OK;
-    (void)stop(context);
+
     lock_yard(yard);
     slot = find_service(yard, service_id);
-    if (slot != NULL && slot->state == DUCK_SERVICE_RUNNING) {
+    if (slot == NULL || slot->state != DUCK_SERVICE_RUNNING) {
+        unlock_yard(yard);
+        return DUCK_SERVICE_INVALID_STATE;
+    }
+    if (has_running_dependents(yard, service_id)) {
+        unlock_yard(yard);
+        return DUCK_SERVICE_DEPENDENTS_ACTIVE;
+    }
+    slot->state = DUCK_SERVICE_STOPPING;
+    stop = slot->descriptor.stop;
+    unlock_yard(yard);
+
+    result = stop(context);
+    lock_yard(yard);
+    slot = find_service(yard, service_id);
+    if (slot != NULL && slot->state == DUCK_SERVICE_STOPPING) {
         slot->state = DUCK_SERVICE_FAILED;
         if (slot->restart_count < UINT32_MAX) ++slot->restart_count;
     }
     unlock_yard(yard);
-    return DUCK_SERVICE_HEALTH_FAILED;
+    return result == 0 ? DUCK_SERVICE_HEALTH_FAILED : DUCK_SERVICE_CALLBACK_FAILED;
 }
 
 duck_service_status duck_service_shutdown_all(duck_service_yard *yard)
