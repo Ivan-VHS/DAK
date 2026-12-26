@@ -313,7 +313,7 @@ duck_service_status duck_service_health_check(duck_service_yard *yard, uint32_t 
         unlock_yard(yard);
         return DUCK_SERVICE_DEPENDENTS_ACTIVE;
     }
-    slot->state = DUCK_SERVICE_STOPPING;
+    slot->state = (uint8_t)DUCK_SERVICE_STOPPING;
     stop = slot->descriptor.stop;
     unlock_yard(yard);
 
@@ -321,7 +321,7 @@ duck_service_status duck_service_health_check(duck_service_yard *yard, uint32_t 
     lock_yard(yard);
     slot = find_service(yard, service_id);
     if (slot != NULL && slot->state == DUCK_SERVICE_STOPPING) {
-        slot->state = DUCK_SERVICE_FAILED;
+        slot->state = (uint8_t)DUCK_SERVICE_FAILED;
         if (slot->restart_count < UINT32_MAX) ++slot->restart_count;
     }
     unlock_yard(yard);
