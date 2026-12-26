@@ -6,6 +6,7 @@
 #include "dak_address_fabric.h"
 #include "frame_allocator.h"
 #include "page_table.h"
+#include "pytyliki/x86_64_mmu_contract.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,6 +20,7 @@ typedef struct dak_x86_address_space_slab dak_x86_address_space_slab;
 
 typedef struct dak_x86_address_space {
     duckos_page_table_space hardware;
+    pl_x86_64_mmu_target mmu_target;
     dak_address_fabric logical;
     dakos_frame_allocator *frames;
     dak_x86_address_space_slab *slabs;
