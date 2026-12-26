@@ -1,0 +1,38 @@
+# Duck localization and the 350-language registry
+
+## What is available now
+
+Duck uses BCP-47 locale tags and UTF-8 catalogs. The registry at `languages.v1.json` exposes **350 selectable locale tags** in Mora's Control workspace. Names are rendered with the browser's `Intl.DisplayNames`, and the list is sorted using the active locale's collation rules.
+
+Mora resolves translations in this order:
+
+1. Exact locale tag.
+2. Parent script/region tags.
+3. English source messages.
+
+The locale runtime also normalizes legacy settings such as `ru-RU`, `uk-UA`, and `zh-CN` to the current catalog identifiers. Locale direction is selected from catalog metadata or the RTL language registry. Number, date, time, currency, collation and plural formatting use the platform `Intl` implementation.
+
+The language registry and the catalog set are deliberately separate. **Registration does not mean that a translation exists.** At this revision, the repository contains five core message catalogs: English, Russian, Ukrainian, Simplified Chinese and Arabic. These cover the shared common strings and the small Mora home-shell message set; they do not translate every application screen, settings surface, installer, recovery view, diagnostic, native service, kernel message or documentation page.
+
+When a locale has no translated string, Mora displays the English source message. It does not silently claim that a missing or machine-generated translation is complete. The settings panel reports this limitation.
+
+## Adding a language pack
+
+1. Add the canonical BCP-47 tag to `languages.v1.json` only when its identity and direction metadata are verified.
+2. Add reviewed common strings to `catalogs.v1.json` and Mora shell strings to `mora.v1.json`.
+3. Register the locale in `manifest.v1.json` with the correct status. Use `partial` or `needs-review` until every source key is translated and checked.
+4. Translate application-owned catalogs separately; do not assume the Mora shell catalog covers them.
+5. Review terminology, plural/gender rules, number/date formats, text expansion, keyboard navigation, accessibility labels, line breaking, font fallback, bidirectional layout and truncation in the target script.
+6. Run `node tools/check_i18n.mjs` and `node --test tests/i18n-350.test.mjs`.
+
+## Quality rules
+
+- Keep message IDs, protocol keys, diagnostic codes, file formats and serialized numeric values locale-neutral.
+- Never translate user-created content implicitly.
+- Do not call a language complete until all required source keys and product surfaces have human-reviewed translations.
+- Keep kernel and early-boot diagnostic identifiers stable; localize presentation at the user-space boundary.
+- Do not fetch text for automatic cloud translation. Language packs are versioned and installed explicitly.
+
+## Scope still outstanding
+
+A genuinely complete 350-language Duck release requires translations and review across each shipped user-facing surface, native service and installer/recovery workflow, plus script-specific fonts, input methods, shaping, bidi and accessibility validation. The 350-tag selector and fallback runtime are the foundation for that work, not a substitute for it.
