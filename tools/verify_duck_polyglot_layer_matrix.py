@@ -92,10 +92,35 @@ def validate(document: Any, root: Path = ROOT) -> list[str]:
         errors.append("layer IDs must be unique")
 
     schema_definition = document.get("schema_definition")
+    schema_file: Path | None = None
     if not isinstance(schema_definition, str) or not schema_definition:
         errors.append("schema_definition is missing")
-    elif not (root / schema_definition).is_file():
-        errors.append(f"JSON schema definition does not exist: {schema_definition}")
+    else:
+        schema_relative = Path(schema_definition)
+        schema_root = root.resolve()
+        schema_candidate = (root / schema_relative).resolve()
+        if schema_relative.is_absolute() or ".." in schema_relative.parts:
+            errors.append("JSON schema definition escapes the repository")
+        elif not schema_candidate.is_relative_to(schema_root):
+            errors.append("JSON schema definition escapes the repository")
+        elif not schema_candidate.is_file():
+            errors.append(f"JSON schema definition does not exist: {schema_definition}")
+        else:
+            schema_file = schema_candidate
+            try:
+                schema_document = json.loads(schema_file.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                errors.append("JSON schema definition is not valid JSON")
+            else:
+                schema_product = schema_document.get("properties", {}).get("product", {})
+                schema_count = schema_document.get("properties", {}).get("layers", {})
+                if (
+                    schema_document.get("$schema") != "https://json-schema.org/draft/2020-12/schema"
+                    or schema_product.get("const") != "Duck"
+                    or schema_count.get("minItems") != EXPECTED
+                    or schema_count.get("maxItems") != EXPECTED
+                ):
+                    errors.append("JSON schema definition does not describe the Duck 19-layer contract")
 
     if ids and len(ids) != EXPECTED:
         errors.append(f"expected {EXPECTED} unique layer IDs")
@@ -148,7 +173,13 @@ def self_test(document: dict[str, Any]) -> list[str]:
                     path.write_text("fixture\n", encoding="utf-8")
         schema_path = root / document["schema_definition"]
         schema_path.parent.mkdir(parents=True, exist_ok=True)
-        schema_path.write_text("{}", encoding="utf-8")
+        schema_path.write_text(json.dumps({
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "properties": {
+                "product": {"const": "Duck"},
+                "layers": {"minItems": EXPECTED, "maxItems": EXPECTED},
+            },
+        }), encoding="utf-8")
 
         registry = root / "foundation" / "duck_layer_matrix.c"
         registry.parent.mkdir(parents=True, exist_ok=True)
@@ -194,6 +225,12 @@ def self_test(document: dict[str, Any]) -> list[str]:
         if not any("JSON schema definition does not exist" in error
                    for error in validate(missing_schema, root)):
             failures.append("missing JSON schema definition was accepted")
+
+        escaping_schema = json.loads(json.dumps(document))
+        escaping_schema["schema_definition"] = "../outside.schema.json"
+        if not any("JSON schema definition escapes" in error
+                   for error in validate(escaping_schema, root)):
+            failures.append("schema path traversal was accepted")
 
         escaping = json.loads(json.dumps(document))
         escaping["layers"][0]["evidence_paths"] = ["../outside.c"]
