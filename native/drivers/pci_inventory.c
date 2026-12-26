@@ -123,6 +123,11 @@ static dak_pci_status read_standard_capabilities(
                 return DAK_PCI_CAPACITY;
             }
             next_offset = (uint16_t)((capability >> 20u) & 0xfffu);
+            if (next_offset != 0u &&
+                (next_offset < PCI_EXTENDED_FIRST ||
+                 next_offset > PCI_EXTENDED_LAST || (next_offset & 3u) != 0u)) {
+                return DAK_PCI_MALFORMED_CAPABILITY;
+            }
             if (next_offset == extended_offset) return DAK_PCI_MALFORMED_CAPABILITY;
             extended_offset = next_offset;
         }
