@@ -98,6 +98,8 @@ static void test_native_providers_and_dabi64_dispatch(void) {
     };
     dak_net_firewall firewall = {0};
     dak_net_firewall_rule_v1 firewall_rules[8] = {{0}};
+    DakServiceRegistryV1 services = {0};
+    DakConfigStoreV1 configuration = {0};
     DakPlatformBootEvidenceV1 boot = {
         DAK_PLATFORM_ABI_VERSION,
         (uint32_t)sizeof(DakPlatformBootEvidenceV1),
@@ -118,13 +120,17 @@ static void test_native_providers_and_dabi64_dispatch(void) {
         NULL,
         &boot,
         &memory,
-        &firewall
+        &firewall,
+        &services,
+        &configuration
     };
     DakPlatformAuthorityV1 authority = {0};
-    DakPlatformCapabilityBindingV1 bindings[3] = {{0}};
+    DakPlatformCapabilityBindingV1 bindings[5] = {{0}};
     dak_capability_handle boot_handle = {0};
     dak_capability_handle memory_handle = {0};
     dak_capability_handle network_handle = {0};
+    dak_capability_handle services_handle = {0};
+    dak_capability_handle configuration_handle = {0};
     TestDabiHost test_host = {0};
     const DakDabi64HostV1 host = {
         DAK_DABI64_ABI_VERSION,
@@ -147,6 +153,81 @@ static void test_native_providers_and_dabi64_dispatch(void) {
            DAK_NET_FIREWALL_OK);
     assert(dak_net_firewall_validate(&firewall) == DAK_NET_FIREWALL_OK);
 
+    assert(dak_service_registry_init(&services) == DAK_SERVICE_OK);
+    assert(dak_service_registry_register(
+        &services, 100u, "system.settings", DAK_SERVICE_FLAG_SYSTEM_APP, 0u) ==
+        DAK_SERVICE_OK);
+    assert(dak_service_registry_register(
+        &services, 200u, "network.manager", DAK_SERVICE_FLAG_SYSTEM_APP, UINT64_C(1)) ==
+        DAK_SERVICE_OK);
+    assert(dak_service_registry_register(
+        &services, 300u, "system.journal", 0u, UINT64_C(3)) ==
+        DAK_SERVICE_OK);
+    assert(dak_service_registry_transition(
+        &services, 200u, DAK_SERVICE_STARTING) ==
+        DAK_SERVICE_DEPENDENCY_NOT_READY);
+    assert(dak_service_registry_transition(
+        &services, 100u, DAK_SERVICE_STARTING) == DAK_SERVICE_OK);
+    assert(dak_service_registry_transition(
+        &services, 100u, DAK_SERVICE_RUNNING) == DAK_SERVICE_OK);
+    assert(dak_service_registry_transition(
+        &services, 200u, DAK_SERVICE_STARTING) == DAK_SERVICE_OK);
+    assert(dak_service_registry_transition(
+        &services, 200u, DAK_SERVICE_RUNNING) == DAK_SERVICE_OK);
+    assert(dak_service_registry_transition(
+        &services, 300u, DAK_SERVICE_STARTING) == DAK_SERVICE_OK);
+    assert(dak_service_registry_transition(
+        &services, 300u, DAK_SERVICE_RUNNING) == DAK_SERVICE_OK);
+    for (uint32_t attempt = 0u; attempt < 3u; ++attempt) {
+        assert(dak_service_registry_transition(
+            &services, 200u, DAK_SERVICE_FAILED) == DAK_SERVICE_OK);
+        assert(dak_service_registry_transition(
+            &services, 200u, DAK_SERVICE_STARTING) == DAK_SERVICE_OK);
+        assert(dak_service_registry_transition(
+            &services, 200u, DAK_SERVICE_RUNNING) == DAK_SERVICE_OK);
+    }
+    uint64_t service_metrics[6] = {0};
+    assert(dak_service_registry_snapshot(&services, service_metrics) == DAK_SERVICE_OK);
+    assert(service_metrics[0] == 3u && service_metrics[1] == 3u);
+    assert(service_metrics[2] == 0u && service_metrics[3] == 0u);
+    assert(service_metrics[4] == 1u && service_metrics[5] == 2u);
+
+    assert(dak_config_store_init(&configuration) == DAK_CONFIG_OK);
+    static const char theme_value[] = "duck-noir";
+    uint64_t theme_revision = 0u;
+    uint64_t dpi_revision = 0u;
+    const uint64_t dpi_value = 1250u;
+    assert(dak_config_store_set(
+        &configuration, "profile.default.theme", DAK_CONFIG_VALUE_TEXT,
+        theme_value, sizeof(theme_value) - 1u, 0u, &theme_revision) ==
+        DAK_CONFIG_OK);
+    assert(theme_revision == 1u);
+    assert(dak_config_store_set(
+        &configuration, "system.dpi.scale", DAK_CONFIG_VALUE_U64,
+        &dpi_value, sizeof(dpi_value), 0u, &dpi_revision) == DAK_CONFIG_OK);
+    assert(dpi_revision == 1u);
+    assert(dak_config_store_set(
+        &configuration, "profile.default.theme", DAK_CONFIG_VALUE_TEXT,
+        theme_value, sizeof(theme_value) - 1u, 0u, NULL) ==
+        DAK_CONFIG_REVISION_CONFLICT);
+    DakConfigValueTypeV1 theme_type = (DakConfigValueTypeV1)0u;
+    const uint8_t *theme_read = NULL;
+    size_t theme_bytes = 0u;
+    uint64_t read_revision = 0u;
+    assert(dak_config_store_get(
+        &configuration, "profile.default.theme", &theme_type,
+        &theme_read, &theme_bytes, &read_revision) == DAK_CONFIG_OK);
+    assert(theme_type == DAK_CONFIG_VALUE_TEXT && theme_bytes == 8u);
+    assert(memcmp(theme_read, theme_value, theme_bytes) == 0);
+    assert(read_revision == theme_revision);
+    uint64_t configuration_metrics[6] = {0};
+    assert(dak_config_store_snapshot(&configuration, configuration_metrics) ==
+           DAK_CONFIG_OK);
+    assert(configuration_metrics[0] == DAK_CONFIG_STORE_ABI_VERSION);
+    assert(configuration_metrics[1] == 2u && configuration_metrics[2] == 2u);
+    assert(configuration_metrics[3] == 0u && configuration_metrics[4] == 1u);
+    assert(configuration_metrics[5] == 2u);
+
     assert(dak_platform_provider_read_snapshot(
         &providers, DAK_PLATFORM_DOMAIN_BOOT, &snapshot) == DAK_PLATFORM_OK);
     assert(snapshot.metric_count == 7u && snapshot.metrics[0] == 1u);
@@ -157,6 +238,15 @@ static void test_native_providers_and_dabi64_dispatch(void) {
         &providers, DAK_PLATFORM_DOMAIN_NETWORK, &snapshot) == DAK_PLATFORM_OK);
     assert(snapshot.metric_count == 6u && snapshot.metrics[5] == 1u);
     assert(dak_platform_provider_read_snapshot(
+        &providers, DAK_PLATFORM_DOMAIN_SERVICES, &snapshot) == DAK_PLATFORM_OK);
+    assert(snapshot.metric_count == 6u && snapshot.metrics[0] == 3u);
+    assert(snapshot.metrics[1] == 3u && snapshot.metrics[4] == 1u);
+    assert(dak_platform_provider_read_snapshot(
+        &providers, DAK_PLATFORM_DOMAIN_CONFIGURATION, &snapshot) ==
+        DAK_PLATFORM_OK);
+    assert(snapshot.metric_count == 6u && snapshot.metrics[1] == 2u);
+    assert(snapshot.metrics[2] == 2u && snapshot.metrics[4] == 1u);
+    assert(dak_platform_provider_read_snapshot(
         &providers, DAK_PLATFORM_DOMAIN_GAMING, &snapshot) ==
         DAK_PLATFORM_UNSUPPORTED_DOMAIN);
 
@@ -166,6 +256,10 @@ static void test_native_providers_and_dabi64_dispatch(void) {
                             DAK_PLATFORM_DOMAIN_MEMORY, &memory_handle);
     issue_domain_capability(&ledger, kernel_authority, caller,
                             DAK_PLATFORM_DOMAIN_NETWORK, &network_handle);
+    issue_domain_capability(&ledger, kernel_authority, caller,
+                            DAK_PLATFORM_DOMAIN_SERVICES, &services_handle);
+    issue_domain_capability(&ledger, kernel_authority, caller,
+                            DAK_PLATFORM_DOMAIN_CONFIGURATION, &configuration_handle);
 
     bindings[0].domain = DAK_PLATFORM_DOMAIN_BOOT;
     bindings[0].active = 1u;
@@ -176,13 +270,19 @@ static void test_native_providers_and_dabi64_dispatch(void) {
     bindings[2].domain = DAK_PLATFORM_DOMAIN_NETWORK;
     bindings[2].active = 1u;
     bindings[2].handle = network_handle;
+    bindings[3].domain = DAK_PLATFORM_DOMAIN_SERVICES;
+    bindings[3].active = 1u;
+    bindings[3].handle = services_handle;
+    bindings[4].domain = DAK_PLATFORM_DOMAIN_CONFIGURATION;
+    bindings[4].active = 1u;
+    bindings[4].handle = configuration_handle;
 
     authority.abi_version = DAK_PLATFORM_ABI_VERSION;
     authority.struct_size = (uint32_t)sizeof(authority);
     authority.ledger = &ledger;
     authority.caller = caller;
     authority.monotonic_now = 2u;
-    authority.binding_count = 3u;
+    authority.binding_count = 5u;
     memcpy(authority.bindings, bindings, sizeof(bindings));
 
     test_host.call.abi_version = DAK_DABI64_PLATFORM_MODULE_ABI;
@@ -221,6 +321,23 @@ static void test_native_providers_and_dabi64_dispatch(void) {
     encoded = (const int64_t *)(uintptr_t)result.payload;
     assert(encoded[1] == (int64_t)DAK_PLATFORM_DOMAIN_NETWORK);
     assert(encoded[4] == 6 && encoded[10] == 1);
+    dak_dabi64_value_release(&host, &result);
+
+    assert(invoke_platform(&host, DAK_PLATFORM_DOMAIN_SERVICES, 18u, 1u, &result) ==
+           DAK_DABI64_OK);
+    encoded = (const int64_t *)(uintptr_t)result.payload;
+    assert(encoded[1] == (int64_t)DAK_PLATFORM_DOMAIN_SERVICES);
+    assert(encoded[4] == 6 && encoded[5] == 3 && encoded[6] == 3);
+    assert(encoded[9] == 1 && encoded[10] == 2);
+    dak_dabi64_value_release(&host, &result);
+
+    assert(invoke_platform(
+        &host, DAK_PLATFORM_DOMAIN_CONFIGURATION, 19u, 1u, &result) ==
+        DAK_DABI64_OK);
+    encoded = (const int64_t *)(uintptr_t)result.payload;
+    assert(encoded[1] == (int64_t)DAK_PLATFORM_DOMAIN_CONFIGURATION);
+    assert(encoded[4] == 6 && encoded[5] == 1 && encoded[6] == 2);
+    assert(encoded[7] == 2 && encoded[8] == 0 && encoded[9] == 1);
     dak_dabi64_value_release(&host, &result);
 
     /* Removing the process-owned binding denies the request before provider access. */
