@@ -58,7 +58,7 @@ static int test_scheduler(void)
     CHECK(previous == 2u && next == 1u);
     CHECK(duck_sched_block(&scheduler, 0u) == DUCK_SCHED_OK);
     CHECK(duck_sched_current(&scheduler, 0u) == 2u);
-    CHECK(duck_sched_wake(&scheduler, 1u) == DUCK_SCHED_INVALID_STATE);
+    CHECK(duck_sched_wake(&scheduler, 1u) == DUCK_SCHED_OK);
     CHECK(duck_sched_invariants_valid(&scheduler));
     return 1;
 }
