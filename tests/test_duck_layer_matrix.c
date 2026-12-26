@@ -5,7 +5,7 @@
 
 #define CHECK(expression) do { \
     if (!(expression)) { \
-        fprintf(stderr, "check failed at %s:%d: %s\\n", __FILE__, __LINE__, #expression); \
+        fprintf(stderr, "check failed at %s:%d: %s\n", __FILE__, __LINE__, #expression); \
         return 0; \
     } \
 } while (0)
@@ -74,6 +74,7 @@ static int test_out_of_order_evidence_does_not_promote(void) {
     CHECK(duck_layer_assess(DUCK_LAYER_SCHEDULER, invalid, &a));
     CHECK(a.evidence_order_valid == 0U);
     CHECK(a.maturity == DUCK_LAYER_IMPLEMENTED);
+    CHECK(a.missing_for_next == DUCK_LAYER_EVIDENCE_TESTS);
     CHECK(duck_layer_assess(DUCK_LAYER_GPU_DRIVERS,
         DUCK_LAYER_EVIDENCE_TARGET_QUALIFIED, &a));
     CHECK(a.evidence_order_valid == 0U && a.maturity == DUCK_LAYER_SPECIFIED);
@@ -99,6 +100,27 @@ static int test_release_requires_all_ordered_layers(void) {
         DUCK_LAYER_EVIDENCE_SOURCE | DUCK_LAYER_EVIDENCE_BUILD,
         &all[DUCK_LAYER_GPU_DRIVERS]));
     CHECK(!duck_layer_matrix_release_ready(all, DUCK_LAYER_COUNT));
+
+    /* A forged assessment must not bypass evidence recomputation. */
+    CHECK(duck_layer_assess(DUCK_LAYER_GPU_DRIVERS,
+        DUCK_LAYER_EVIDENCE_SOURCE | DUCK_LAYER_EVIDENCE_BUILD,
+        &all[DUCK_LAYER_GPU_DRIVERS]));
+    all[DUCK_LAYER_GPU_DRIVERS].maturity = DUCK_LAYER_RELEASE_VERIFIED;
+    all[DUCK_LAYER_GPU_DRIVERS].evidence_order_valid = 1U;
+    all[DUCK_LAYER_GPU_DRIVERS].missing_for_next = 0U;
+    all[DUCK_LAYER_GPU_DRIVERS].missing_for_release = 0U;
+    CHECK(!duck_layer_matrix_release_ready(all, DUCK_LAYER_COUNT));
+
+    /* A valid evidence mask with caller-corrupted metadata is still rejected. */
+    CHECK(duck_layer_assess(DUCK_LAYER_GPU_DRIVERS,
+        DUCK_LAYER_EVIDENCE_ALL, &all[DUCK_LAYER_GPU_DRIVERS]));
+    all[DUCK_LAYER_GPU_DRIVERS].missing_for_release = DUCK_LAYER_EVIDENCE_TESTS;
+    CHECK(!duck_layer_matrix_release_ready(all, DUCK_LAYER_COUNT));
+
+    /* Unknown evidence bits are rejected instead of silently ignored. */
+    CHECK(!duck_layer_assess(DUCK_LAYER_GPU_DRIVERS,
+        DUCK_LAYER_EVIDENCE_ALL | (UINT32_C(1) << 12U),
+        &all[DUCK_LAYER_GPU_DRIVERS]));
     return 1;
 }
 
