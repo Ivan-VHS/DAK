@@ -40,6 +40,7 @@ jobs:
 
       - name: Run portable launch checks
         env:
+          PYTHONPATH: ${{ github.workspace }}
           IVHS_LAUNCHCHECK_COMMANDS: |
             [
               {
@@ -56,6 +57,16 @@ jobs:
                   "--no-deps"
                 ],
                 "timeout_seconds": 300
+              },
+              {
+                "name": "Import installed DAK package",
+                "command": [
+                  "{python}",
+                  "-c",
+                  "import dak; print('DAK_PACKAGE_IMPORT:PASS')"
+                ],
+                "timeout_seconds": 60,
+                "stdout_contains": "DAK_PACKAGE_IMPORT:PASS"
               },
               {
                 "name": "Launch DAK LCO CLI",
