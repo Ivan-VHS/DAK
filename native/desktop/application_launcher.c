@@ -44,7 +44,8 @@ static bool entry_path_valid(const char *entry_path)
     size_t cursor = 0u;
     if (entry_path == NULL) return false;
     length = bounded_length(entry_path, DAK_APP_ENTRY_BYTES);
-    if (length == 0u || length >= DAK_APP_ENTRY_BYTES || entry_path[0] == '/' ||
+    if (length == 0u || length >= DAK_APP_ENTRY_BYTES ||
+        entry_path[length - 1u] == '/' || entry_path[0] == '/' ||
         entry_path[0] == '\\') return false;
 
     while (cursor < length) {
@@ -165,9 +166,9 @@ dak_app_status dak_app_launcher_register(
     if (find_record_mutable(launcher, descriptor->app_id) != NULL) {
         return DAK_APP_ALREADY_REGISTERED;
     }
-    if (launcher->count >= DAK_APP_MAX_REGISTERED ||
-        launcher->next_generation == 0u ||
-        launcher->next_generation == UINT32_MAX) return DAK_APP_CAPACITY;
+    if (launcher->count >= DAK_APP_MAX_REGISTERED) return DAK_APP_CAPACITY;
+    if (launcher->next_generation == 0u ||
+        launcher->next_generation == UINT32_MAX) return DAK_APP_OVERFLOW;
     status = launcher->operations.verify_signature(
         launcher->context, descriptor, canonical_manifest, manifest_bytes,
         signature, signature_bytes
