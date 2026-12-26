@@ -3,7 +3,7 @@
 **Component:** `DAK-NOCTURNE-CODEX`  
 **Language:** Reaper  
 **Layer:** Mora user-space content catalogue  
-**Data:** 519 unique Russian terms across 11 categories
+**Data:** 520 unique Russian terms across 11 categories
 
 ## Purpose
 
@@ -36,7 +36,7 @@ Unknown categories and empty/invalid queries return an empty list. The module do
 - `sacred_light` — Свет, вера и спасение (44 records)
 - `cosmology_fate` — Космология, судьба и воздаяние (51 records)
 - `places_objects` — Пространства, архитектура и предметные метафоры (46 records)
-- `grief_transformation` — Утрата, внутренние переломы и обновление (59 records)
+- `grief_transformation` — Утрата, внутренние переломы и обновление (60 records)
 
 ## Safety and interpretation
 
