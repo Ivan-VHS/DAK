@@ -12,7 +12,7 @@
 #include "boot_trace.h"
 #include "device_registry.h"
 #include "desktop_services.h"
-#include "desktop_core.h"
+#include "desktop_bootstrap.h"
 #include "resource_governor.h"
 
 __attribute__((used, section(".limine_requests")))
@@ -59,7 +59,6 @@ static uint64_t cycle_sentinel_logical_tick;
 static duck_boot_trace boot_trace;
 static duck_device_registry device_registry;
 static DakDesktopRegistry desktop_services;
-static DakDesktopCore desktop_core;
 
 static noreturn void halt_forever(void)
 {
@@ -153,7 +152,8 @@ static void draw_boot_screen(void)
 
 static void initialize_desktop_state(void)
 {
-    DakDesktopBounds bounds = {0, 0, 1024U, 768U};
+    uint32_t width = 1024U;
+    uint32_t height = 768U;
 
     if (framebuffer_request.response != NULL &&
         framebuffer_request.response->framebuffer_count > 0U &&
@@ -162,13 +162,12 @@ static void initialize_desktop_state(void)
             framebuffer_request.response->framebuffers[0];
         if (fb != NULL && fb->width >= 320U && fb->width <= 16384U &&
             fb->height >= 200U && fb->height <= 16384U) {
-            bounds.width = (uint32_t)fb->width;
-            bounds.height = (uint32_t)fb->height;
+            width = (uint32_t)fb->width;
+            height = (uint32_t)fb->height;
         }
     }
 
-    if (dak_desktop_core_init(&desktop_core, 1U, 1U, 4U, &bounds) !=
-        DAK_DESKTOP_OK) {
+    if (!duck_desktop_bootstrap_init(width, height)) {
         serial_write("[desktop-core] state initialization failed\\n");
         return;
     }
@@ -176,7 +175,6 @@ static void initialize_desktop_state(void)
     serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\\n");
     serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
 }
-
 static uint64_t report_memory_map(void)
 {
     if (memmap_request.response == NULL ||
