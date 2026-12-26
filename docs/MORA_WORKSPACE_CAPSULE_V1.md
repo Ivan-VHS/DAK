@@ -53,7 +53,7 @@ Cancelling the confirmation leaves the active settings unchanged. An invalid pro
 - The import dialog is an explicit approval boundary, not an automatic restore.
 - Files are bounded to 16 KiB and parsed against a strict allow-list schema.
 - Export uses `QSaveFile` with direct-write fallback disabled.
-- Import stages a known key set in `QSettings`; on a persistence error, the previous values are restored.
+- Import writes only a known key set in `QSettings`; after a persistence error, it attempts to restore the previous values.
 - A saved capsule is portable configuration, not proof that the target machine supports any hardware feature.
 
 ## Verification
