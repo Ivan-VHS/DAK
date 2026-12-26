@@ -210,17 +210,17 @@ static int test_json_export_is_stable_and_bounded(void) {
     char small[16];
     size_t required = 0u;
     static const char expected[] =
-        "{\\"schema\\":\\"dak.system-pulse.snapshot.v1\\","
-        "\\"abi_version\\":1,"
-        "\\"observed_ticks\\":200,"
-        "\\"health\\":\\"healthy\\","
-        "\\"flags\\":0,"
-        "\\"services\\":{\\"seen\\":2,\\"online\\":2,"
-            "\\"transitioning\\":0,\\"stopped\\":0,\\"failed\\":0,"
-            "\\"quarantined\\":0,\\"stale\\":0,\\"required_unavailable\\":0},"
-        "\\"layers\\":{\\"seen\\":2,\\"integrated\\":2,"
-            "\\"target_tested\\":2,\\"hardware_qualified\\":0,"
-            "\\"required_unintegrated\\":0}}";
+        "{\"schema\":\"dak.system-pulse.snapshot.v1\","
+        "\"abi_version\":1,"
+        "\"observed_ticks\":200,"
+        "\"health\":\"healthy\","
+        "\"flags\":0,"
+        "\"services\":{\"seen\":2,\"online\":2,"
+            "\"transitioning\":0,\"stopped\":0,\"failed\":0,"
+            "\"quarantined\":0,\"stale\":0,\"required_unavailable\":0},"
+        "\"layers\":{\"seen\":2,\"integrated\":2,"
+            "\"target_tested\":2,\"hardware_qualified\":0,"
+            "\"required_unintegrated\":0}}";
 
     snapshot.struct_size = (uint32_t)sizeof(snapshot);
     snapshot.version = DAK_SYSTEM_PULSE_ABI_VERSION;
