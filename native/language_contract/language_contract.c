@@ -147,7 +147,7 @@ dak_language_status dak_language_contract_validate(
         return DAK_LANGUAGE_ABI_MISMATCH;
     }
     if (module->language_id < DAK_LANGUAGE_ASSEMBLY ||
-        module->language_id > DAK_LANGUAGE_PYTHON ||
+        module->language_id > DAK_LANGUAGE_C ||
         module->layer_id < DAK_LAYER_BOOTLOADER ||
         module->layer_id > DAK_LAYER_AI_INFRASTRUCTURE ||
         module->maturity > DAK_LANGUAGE_HARDWARE_QUALIFIED ||
