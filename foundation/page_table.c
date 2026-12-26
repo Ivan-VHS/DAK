@@ -194,7 +194,6 @@ duckos_page_table_status duckos_page_table_create_with_levels(
     uint8_t physical_address_bits,
     uint8_t paging_levels,
     int supports_nx,
-    uint8_t levels,
     const duckos_page_table_ops *ops
 ) {
     if (space == NULL || !valid_ops(ops) ||
@@ -209,6 +208,7 @@ duckos_page_table_status duckos_page_table_create_with_levels(
     space->supports_nx = supports_nx != 0 ? 1u : 0u;
     space->active = 0u;
     space->reserved = 0u;
+    space->paging_levels = paging_levels;
     for (uint32_t index = 0u; index < DUCKOS_PAGE_TABLE_ENTRIES / 64u; ++index)
         space->borrowed_root_entries[index] = 0u;
     space->ops = *ops;
@@ -249,6 +249,7 @@ duckos_page_table_status duckos_page_table_clone_with_levels(
     space->supports_nx = supports_nx != 0 ? 1u : 0u;
     space->active = 0u;
     space->reserved = 0u;
+    space->paging_levels = paging_levels;
     for (uint32_t index = 0u; index < DUCKOS_PAGE_TABLE_ENTRIES / 64u; ++index)
         space->borrowed_root_entries[index] = 0u;
     space->ops = *ops;
@@ -288,6 +289,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
     duckos_page_table_space *space,
     uint64_t source_root_physical,
     uint8_t physical_address_bits,
+    uint8_t paging_levels,
     int supports_nx,
     const duckos_page_table_ops *ops
 ) {
@@ -296,6 +298,7 @@ duckos_page_table_status duckos_page_table_clone_kernel_shared(
     duckos_page_table_status status;
 
     if (space == NULL || !valid_ops(ops) ||
+        !valid_paging_levels(paging_levels) ||
         physical_address_bits < 32u || physical_address_bits > 52u ||
         source_root_physical == 0u ||
         (source_root_physical & (DUCKOS_PAGE_TABLE_PAGE_SIZE - 1u)) != 0u) {
@@ -361,10 +364,17 @@ int duckos_page_table_root_slot_available(
     uint32_t index;
 
     if (space == NULL || space->root_physical == 0u ||
-        !duckos_page_table_is_canonical(virtual_address)) return 0;
+        !valid_paging_levels(space->paging_levels) ||
+        !duckos_page_table_is_canonical_for_levels(
+            virtual_address, space->paging_levels)) return 0;
     root = map_table(space, space->root_physical);
     if (root == NULL) return 0;
-    index = (uint32_t)((virtual_address >> 39u) & UINT64_C(0x1ff));
+    {
+        const uint8_t shift = (uint8_t)(
+            12u + 9u * (uint32_t)(space->paging_levels - 1u)
+        );
+        index = (uint32_t)((virtual_address >> shift) & UINT64_C(0x1ff));
+    }
     return (root[index] & DUCKOS_PAGE_PRESENT) == 0u;
 }
 
@@ -383,7 +393,11 @@ void duckos_page_table_destroy(duckos_page_table_space *space) {
             continue;
         }
         if ((entry & DUCKOS_PAGE_LARGE) == 0u)
-            destroy_tree(space, entry & space->physical_address_mask, 3u);
+            destroy_tree(
+                space,
+                entry & space->physical_address_mask,
+                (uint8_t)(space->paging_levels - 1u)
+            );
     }
 
     if (space->ops.release_page != NULL)
@@ -479,7 +493,7 @@ static duckos_page_table_status find_leaf(
     uint32_t path_indices[DUCKOS_PAGE_TABLE_MAX_LEVELS - 1u]
 ) {
     if (space == NULL || space->root_physical == 0u ||
-        !valid_level_count(space->levels) || leaf_table == NULL ||
+        !valid_paging_levels(space->paging_levels) || leaf_table == NULL ||
         leaf_index == NULL || path_tables == NULL || path_indices == NULL ||
         !duckos_page_table_is_canonical_for_levels(
             virtual_address, space->paging_levels)) {
@@ -650,11 +664,12 @@ duckos_page_table_status duckos_page_table_translate(
     uint64_t *effective_flags
 ) {
     if (space == NULL || space->root_physical == 0u ||
-        physical_address == NULL || !duckos_page_table_is_canonical_for_levels(
-            virtual_address, space->paging_levels)) {
+        physical_address == NULL ||
+        !valid_paging_levels(space->paging_levels)) {
         return DUCKOS_PAGE_TABLE_INVALID_ARGUMENT;
     }
-    if (!duckos_page_table_is_canonical(virtual_address)) {
+    if (!duckos_page_table_is_canonical_for_levels(
+            virtual_address, space->paging_levels)) {
         return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
     }
 
