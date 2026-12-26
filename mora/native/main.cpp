@@ -1439,9 +1439,6 @@ int main(int argc, char* argv[])
     }
     loadThemeTokens();
 
-    QApplication::setOrganizationName("Ivan-VHS");
-    QApplication::setOrganizationName("Ivan-VHS");
-
     const bool selfTest = application.arguments().contains("--self-test");
     DAKDesktopWindow window;
     if (selfTest) {
