@@ -1,0 +1,1915 @@
+{
+  "schema": "dak.platform-layer-map.v1",
+  "version": 1,
+  "product": "Duck",
+  "repository": "Ivan-VHS/DAK",
+  "observed_at": "2026-12-26",
+  "expected_layer_count": 44,
+  "target_profiles": [
+    {
+      "id": "qemu-bios-x86_64-v1",
+      "kind": "emulator",
+      "qualification_status": "not_verified"
+    },
+    {
+      "id": "qemu-uefi-x86_64-v1",
+      "kind": "emulator",
+      "qualification_status": "not_verified"
+    },
+    {
+      "id": "x86_64-physical-reference-v1",
+      "kind": "hardware",
+      "qualification_status": "not_verified"
+    },
+    {
+      "id": "android-aarch64-reference-v1",
+      "kind": "hardware",
+      "qualification_status": "blocked"
+    }
+  ],
+  "claim_policy": {
+    "universal_hardware_support": false,
+    "support_claim_requires": [
+      "source_revision",
+      "contract_version",
+      "test_run_id",
+      "tests_passed",
+      "qualification_run_id",
+      "qualification_passed",
+      "target_profile_id",
+      "target_kind"
+    ],
+    "target_specific": true,
+    "dependency_graph_must_be_qualified": true,
+    "host_or_emulator_evidence_is_not_hardware_evidence": true,
+    "ui_prototype_is_not_kernel_or_driver_evidence": true,
+    "empty_or_placeholder_handlers_are_not_implementation_evidence": true
+  },
+  "repository_language_ownership": {
+    "control_language": "Reaper",
+    "bounded_native_mechanisms": "Pytyliki",
+    "required_native_implementation_anchor": "C",
+    "operating_system_and_integration_owner": "DAK",
+    "compatibility_languages_are_scoped_to_existing_boundaries": true,
+    "note": "Preserve the checked-in language profile and native implementation boundaries."
+  },
+  "maturity_states": {
+    "source-present-unqualified": "Related source exists; target is not qualified.",
+    "partial": "Some mechanisms exist; complete subsystem integration remains.",
+    "contract-only": "Policy or interface contract only.",
+    "planned": "No dedicated implementation identified."
+  },
+  "layers": [
+    {
+      "id": 1,
+      "name": "Bootloader",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Assembly"
+        ],
+        "supporting": [
+          "C"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Assembly",
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "source-present-unqualified",
+        "source_paths": [
+          "boot/entry.S",
+          "dakboot/uefi/entry.c",
+          "dakboot/uefi/enter.S",
+          "dakboot/core/elf64.c"
+        ],
+        "test_paths": [
+          "tests/qemu/run-stage1-smoke.sh",
+          "boot/test-qemu.sh"
+        ],
+        "contract_paths": [
+          "docs/DAKBOOT_CORE.md",
+          "docs/BOOTABLE_IMAGE.md"
+        ]
+      },
+      "depends_on": [],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Bootloader has related source or prototype material, but there is no complete end-to-end target qualification for Duck hardware.",
+      "remaining_gates": [
+        "Complete missing Bootloader interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "CPU modes and context switching",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Assembly"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Assembly",
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "source-present-unqualified",
+        "source_paths": [
+          "kernel/arch/x86_64/context_switch.S",
+          "kernel/arch/x86_64/context.c",
+          "kernel/arch/x86_64/dabi64_syscall.S",
+          "kernel/arch/x86_64/exceptions.S"
+        ],
+        "test_paths": [
+          "tests/abi_contract.c",
+          "tests/abi_dabi64.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        1
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "CPU modes and context switching has related source or prototype material, but there is no complete end-to-end target qualification for Duck hardware.",
+      "remaining_gates": [
+        "Complete missing CPU modes and context switching interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "HAL",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "C11"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/arch/common/arch_hal.c",
+          "kernel/arch/common/cpu_model.c",
+          "kernel/arch/x86_64/cpu.c"
+        ],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        1,
+        2
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "HAL has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing HAL interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Monolithic kernel",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C11"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/core/capability_ledger.c",
+          "kernel/core/ipc_ring.c",
+          "kernel/core/invariants.c",
+          "kernel/processor/scheduler.c",
+          "kernel/arch/x86_64/virtual_memory.c"
+        ],
+        "test_paths": [
+          "tests/test_capability_ledger.c",
+          "tests/test_kernel_ipc_ring.c",
+          "tests/test_frame_allocator.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md",
+          "docs/DAK_NATIVE_KERNEL_CORE_V1.md"
+        ]
+      },
+      "depends_on": [
+        1,
+        2,
+        3
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Monolithic kernel has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Monolithic kernel interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Microkernel components",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "contract-only",
+        "source_paths": [
+          "kernel/core/ipc_ring.c",
+          "kernel/core/app_session.c"
+        ],
+        "test_paths": [
+          "tests/test_kernel_ipc_ring.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        4
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Microkernel components currently has policy, interface or adjacent host-side source evidence only; it is not a complete native subsystem.",
+      "remaining_gates": [
+        "Implement the native Microkernel components mechanisms behind the existing contract.",
+        "Add integration tests and target-specific qualification evidence."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Scheduler",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C11"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/processor/scheduler.c",
+          "kernel/processor/scheduler.h",
+          "DAK/kernel/scheduler.rpr",
+          "services/game-loop-scheduler/dak_sched_daemon.rpr"
+        ],
+        "test_paths": [
+          "tests/reaper/game_loop_policy_tests.rpr"
+        ],
+        "contract_paths": [
+          "docs/DAK_GAME_LOOP_SCHEDULER_V1.md",
+          "docs/processor/DAK_PERF_CORE_INTEGRATION_V1.md"
+        ]
+      },
+      "depends_on": [
+        2,
+        4
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Scheduler has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Scheduler interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Memory manager",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C11",
+          "Assembly"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/arch/x86_64/virtual_memory.c",
+          "kernel/arch/x86_64/paging.c",
+          "kernel/src/memory.c",
+          "kernel/memory.rpr",
+          "DAK/kernel/memory.rpr"
+        ],
+        "test_paths": [
+          "tests/test_frame_allocator.c",
+          "tests/test_boot_info.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md",
+          "docs/HARDWARE_MEMORY_STORAGE_PERFORMANCE_V1.md"
+        ]
+      },
+      "depends_on": [
+        1,
+        3,
+        4
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Memory manager has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Memory manager interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "System calls",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "Assembly"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Assembly",
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/arch/x86_64/dabi64_syscall.S",
+          "kernel/core/syscall_policy.c",
+          "DAK/kernel/syscall.rpr",
+          "native/reaper/src/dabi64_process.c"
+        ],
+        "test_paths": [
+          "tests/abi_contract.c",
+          "tests/abi_dabi64.c",
+          "native/reaper/tests/test_dabi64_process.c"
+        ],
+        "contract_paths": [
+          "docs/reaper-heritage/DABI64_PROCESS_ABI_V1.md",
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        2,
+        4,
+        7
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "System calls has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing System calls interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "USB PCIe and NVMe",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "C11",
+          "Rust"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/drivers/pci.c",
+          "kernel/drivers/pci_config.c",
+          "kernel/drivers/pci_x86_64.c",
+          "kernel/drivers/driver_fabric.c"
+        ],
+        "test_paths": [],
+        "contract_paths": [
+          "kernel/drivers/README.md",
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        3,
+        7,
+        8
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "USB PCIe and NVMe has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing USB PCIe and NVMe interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "GPU drivers",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "C",
+          "Rust"
+        ],
+        "supporting": [
+          "Assembly"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/gpu/gpu_core.c",
+          "native/graphics/gpu_runtime.c",
+          "native/graphics/gpu_fault_guard.c"
+        ],
+        "test_paths": [
+          "native/graphics/tests/test_gpu_runtime.c",
+          "native/graphics/tests/test_gpu_fault_guard.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_GPU_RENDER_COMPUTE_V1.md"
+        ]
+      },
+      "depends_on": [
+        3,
+        9
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "GPU drivers has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing GPU drivers interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Filesystems",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C11"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/src/vfs.c",
+          "native/vfs/src/duck_vfs.c",
+          "DAK/storage/vfs.rpr"
+        ],
+        "test_paths": [
+          "native/vfs/tests/test_vfs.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        7,
+        8,
+        9
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Filesystems has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Filesystems interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Network stack",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper",
+          "Rust"
+        ],
+        "supporting": [
+          "C11"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/net/netstack.c",
+          "kernel/net/udp_sockets.c",
+          "kernel/net/firewall.c",
+          "DAK/network/stack.rpr",
+          "DAK/network/ipv4.rpr",
+          "DAK/network/tcp.rpr"
+        ],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        3,
+        8,
+        9
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Network stack has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Network stack interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Processes and services",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper",
+          "Rust"
+        ],
+        "supporting": [
+          "C++"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "native/reaper/src/dabi64_process.c",
+          "DAK/kernel/process.rpr",
+          "DAK/services/init.rpr",
+          "DAK/services/supervisor.rpr",
+          "DAK/services/ipc_contract.rpr"
+        ],
+        "test_paths": [
+          "native/reaper/tests/test_dabi64_process.c",
+          "tests/reaper/kernel_runtime_services_tests.rpr"
+        ],
+        "contract_paths": [
+          "docs/DAK_DESKTOP_KERNEL_SERVICES_V1.md",
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        6,
+        7,
+        8,
+        11
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Processes and services has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Processes and services interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Compositor and Window Manager",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "native/desktop/compositor/main.c",
+          "kernel/graphics/framebuffer_compositor.c",
+          "DAK/ui/window_manager.rpr"
+        ],
+        "test_paths": [
+          "tests/test_framebuffer_compositor.c"
+        ],
+        "contract_paths": [
+          "docs/FRAMEBUFFER_COMPOSITOR_V1.md",
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        10,
+        13
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Compositor and Window Manager has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Compositor and Window Manager interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Mora Desktop",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C++",
+          "HTML",
+          "JavaScript",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "mora/native/main.cpp",
+          "mora/index.html",
+          "mora/app.js",
+          "mora/experience_shell.rpr"
+        ],
+        "test_paths": [
+          "tests/experience-shell.test.mjs",
+          "tests/mora-experience-v1.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md",
+          "ARCHITECTURE.md"
+        ]
+      },
+      "depends_on": [
+        14,
+        13
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Mora Desktop has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Mora Desktop interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 16,
+      "name": "System utilities",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Pytyliki"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Python"
+        ],
+        "ownership": "pytyliki_native_mechanism",
+        "state": "partial",
+        "source_paths": [
+          "projects/pytyliki/src/memory.c",
+          "tools/catalog.py",
+          "tools/compat/duckos/cli.py"
+        ],
+        "test_paths": [
+          "projects/pytyliki/tests/test_memory.c"
+        ],
+        "contract_paths": [
+          "docs/DUCK_PYTYLIKI_SYSTEM_PROGRAMS_V1.md"
+        ]
+      },
+      "depends_on": [
+        13
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "System utilities has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing System utilities interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Build and testing",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "Pytyliki"
+        ],
+        "supporting": [
+          "Python"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "YAML",
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "CMakeLists.txt",
+          ".github/workflows/ci.yml",
+          ".github/workflows/boot-image.yml",
+          "tools/boot/boot_log_assert.c"
+        ],
+        "test_paths": [
+          "tests/qemu/run-stage1-smoke.sh"
+        ],
+        "contract_paths": [
+          "docs/BOOT_IMAGE_PIPELINE.md"
+        ]
+      },
+      "depends_on": [
+        1,
+        4,
+        15
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Build and testing has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Build and testing interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Game runtime",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "src/game_engine.c",
+          "include/dak/game/engine.h",
+          "src/game_input_router.c"
+        ],
+        "test_paths": [
+          "tests/test_game_engine.c",
+          "tests/test_game_input_router.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_GAME_RUNTIME_SERVICES_V1.md"
+        ]
+      },
+      "depends_on": [
+        10,
+        13,
+        15
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Game runtime has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Game runtime interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 19,
+      "name": "AI infrastructure",
+      "domain": "core",
+      "requested_language_profile": {
+        "primary": [
+          "C++",
+          "Rust"
+        ],
+        "supporting": [
+          "Python"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Reaper",
+          "Python"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "DAK/ai/neural_service.rpr",
+          "mora/apps/kontexa/kontexa/engine.py",
+          "mora/apps/kontexa/kontexa/provider.py"
+        ],
+        "test_paths": [
+          "mora/apps/kontexa/tests/test_kontexa.py",
+          "mora/apps/kontexa/tests/test_kontexa_provider.py"
+        ],
+        "contract_paths": [
+          "ARCHITECTURE.md"
+        ]
+      },
+      "depends_on": [
+        10,
+        12,
+        13
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "AI infrastructure has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing AI infrastructure interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 20,
+      "name": "GPU abstraction layer",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C11"
+        ],
+        "supporting": [
+          "C++",
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "native/graphics/gpu_runtime.c",
+          "include/dak/graphics/gpu_runtime.h"
+        ],
+        "test_paths": [
+          "native/graphics/tests/test_gpu_runtime.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_GPU_RENDER_COMPUTE_V1.md"
+        ]
+      },
+      "depends_on": [
+        10
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "GPU abstraction layer has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing GPU abstraction layer interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Display Manager",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Rust"
+        ],
+        "supporting": [
+          "C11"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "contract-only",
+        "source_paths": [
+          "native/desktop/compositor/main.c"
+        ],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/FRAMEBUFFER_COMPOSITOR_V1.md",
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        9,
+        20
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Display Manager currently has policy, interface or adjacent host-side source evidence only; it is not a complete native subsystem.",
+      "remaining_gates": [
+        "Implement the native Display Manager mechanisms behind the existing contract.",
+        "Add integration tests and target-specific qualification evidence."
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Graphics Renderer",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust",
+          "Zig"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [],
+        "ownership": "dak_os_integration",
+        "state": "planned",
+        "source_paths": [],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/UI_FOUNDRY_RENDERER_V1.md"
+        ]
+      },
+      "depends_on": [
+        20,
+        21
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "No dedicated Graphics Renderer implementation was identified in the tracked source inventory; related contracts or visual assets do not establish an implementation.",
+      "remaining_gates": [
+        "Implement the native Graphics Renderer subsystem and its public contracts.",
+        "Add subsystem tests and qualify it against an explicit target profile."
+      ]
+    },
+    {
+      "id": 23,
+      "name": "2D Rendering Engine",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/graphics/framebuffer_compositor.c",
+          "kernel/graphics/framebuffer_compositor.h"
+        ],
+        "test_paths": [
+          "tests/test_framebuffer_compositor.c"
+        ],
+        "contract_paths": [
+          "docs/FRAMEBUFFER_COMPOSITOR_V1.md"
+        ]
+      },
+      "depends_on": [
+        22
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "2D Rendering Engine has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing 2D Rendering Engine interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 24,
+      "name": "3D Rendering Engine",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust",
+          "Odin"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [],
+        "ownership": "not_assigned_yet",
+        "state": "planned",
+        "source_paths": [],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/DAK_GPU_RENDER_COMPUTE_V1.md"
+        ]
+      },
+      "depends_on": [
+        20,
+        22
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "No dedicated 3D Rendering Engine implementation was identified in the tracked source inventory; related contracts or visual assets do not establish an implementation.",
+      "remaining_gates": [
+        "Implement the native 3D Rendering Engine subsystem and its public contracts.",
+        "Add subsystem tests and qualify it against an explicit target profile."
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Compositor",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Rust"
+        ],
+        "supporting": [
+          "C++",
+          "C11"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "native/desktop/compositor/main.c",
+          "kernel/graphics/framebuffer_compositor.c"
+        ],
+        "test_paths": [
+          "tests/test_framebuffer_compositor.c"
+        ],
+        "contract_paths": [
+          "docs/FRAMEBUFFER_COMPOSITOR_V1.md"
+        ]
+      },
+      "depends_on": [
+        21,
+        23
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Compositor has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Compositor interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Window Manager",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Rust"
+        ],
+        "supporting": [
+          "Reaper",
+          "C++"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Reaper"
+        ],
+        "ownership": "reaper_policy_contract",
+        "state": "contract-only",
+        "source_paths": [
+          "DAK/ui/window_manager.rpr",
+          "policy/specs/ui/window_manager.rpr"
+        ],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        25
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Window Manager currently has policy, interface or adjacent host-side source evidence only; it is not a complete native subsystem.",
+      "remaining_gates": [
+        "Implement the native Window Manager mechanisms behind the existing contract.",
+        "Add integration tests and target-specific qualification evidence."
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Desktop Shell Mora",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C++",
+          "TypeScript"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Reaper",
+          "HTML",
+          "JavaScript"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "mora/experience_shell.rpr",
+          "mora/index.html",
+          "mora/app.js",
+          "mora/core.js"
+        ],
+        "test_paths": [
+          "tests/experience-shell.test.mjs",
+          "tests/mora-shell-control.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        15,
+        26
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Desktop Shell Mora has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Desktop Shell Mora interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Desktop Widgets",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Reaper",
+          "QML"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C++",
+          "JavaScript"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "desktop-native/src/mora_v3_panels.cpp",
+          "desktop-native/src/mora_v3_panels.hpp",
+          "mora/system-tools.js"
+        ],
+        "test_paths": [
+          "desktop-native/tests/test_native_ui_contract.c",
+          "tests/mora-system-tools.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        27
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Desktop Widgets has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Desktop Widgets interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Animation Engine",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust",
+          "Dart"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "CSS",
+          "JavaScript"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "source-present-unqualified",
+        "source_paths": [
+          "mora/styles.css",
+          "desktop/mora-2027.css",
+          "desktop/mora-2027.js"
+        ],
+        "test_paths": [
+          "tests/mora-2027-visual-system.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        23,
+        28
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Animation Engine has related source or prototype material, but there is no complete end-to-end target qualification for Duck hardware.",
+      "remaining_gates": [
+        "Complete missing Animation Engine interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Theme Engine",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "TypeScript"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "JSON",
+          "Reaper",
+          "CSS"
+        ],
+        "ownership": "reaper_policy_contract",
+        "state": "partial",
+        "source_paths": [
+          "mora/theme.json",
+          "mora/experience_shell.rpr",
+          "design-system/mora-visual-tokens.v1.css"
+        ],
+        "test_paths": [
+          "tests/mora-theme-contract.test.mjs"
+        ],
+        "contract_paths": [
+          "MORA_DESIGN_SYSTEM.md"
+        ]
+      },
+      "depends_on": [
+        27
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Theme Engine has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Theme Engine interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Font Engine",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C"
+        ],
+        "supporting": [
+          "C++"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "JSON",
+          "Python"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "planned",
+        "source_paths": [
+          "design-system/type-foundry/font-catalog.json",
+          "design-system/type-foundry/duck-foundry-150/tools/verify_fonts.py"
+        ],
+        "test_paths": [],
+        "contract_paths": [
+          "design-system/type-foundry/FONT_INDEX.md"
+        ]
+      },
+      "depends_on": [
+        22
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "No dedicated Font Engine implementation was identified in the tracked source inventory; related contracts or visual assets do not establish an implementation.",
+      "remaining_gates": [
+        "Implement the native Font Engine subsystem and its public contracts.",
+        "Add subsystem tests and qualify it against an explicit target profile."
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Input Manager",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C11"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "foundation/desktop_input.c",
+          "src/input/hid.c",
+          "src/input/bluetooth.c",
+          "DAK/input/spatial.rpr"
+        ],
+        "test_paths": [
+          "tests/test_desktop_input.c",
+          "tests/test_hid_input.c",
+          "tests/test_bluetooth_input.c"
+        ],
+        "contract_paths": [
+          "docs/INPUT_STACK_V1.md"
+        ]
+      },
+      "depends_on": [
+        3,
+        27
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Input Manager has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Input Manager interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Touchscreen Manager",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C11"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [],
+        "ownership": "not_assigned_yet",
+        "state": "planned",
+        "source_paths": [],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/INPUT_STACK_V1.md"
+        ]
+      },
+      "depends_on": [
+        32,
+        21
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "No dedicated Touchscreen Manager implementation was identified in the tracked source inventory; related contracts or visual assets do not establish an implementation.",
+      "remaining_gates": [
+        "Implement the native Touchscreen Manager subsystem and its public contracts.",
+        "Add subsystem tests and qualify it against an explicit target profile."
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Accessibility Engine",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Reaper"
+        ],
+        "ownership": "reaper_policy_contract",
+        "state": "contract-only",
+        "source_paths": [
+          "DAK/ui/accessibility.rpr"
+        ],
+        "test_paths": [
+          "tests/desktop-shell-ux-a11y.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        27,
+        32,
+        31
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Accessibility Engine currently has policy, interface or adjacent host-side source evidence only; it is not a complete native subsystem.",
+      "remaining_gates": [
+        "Implement the native Accessibility Engine mechanisms behind the existing contract.",
+        "Add integration tests and target-specific qualification evidence."
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Notification Center",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C++"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "Reaper",
+          "JavaScript"
+        ],
+        "ownership": "reaper_policy_contract",
+        "state": "contract-only",
+        "source_paths": [
+          "DAK/ui/notifications.rpr",
+          "mora/system-tools.js"
+        ],
+        "test_paths": [
+          "tests/mora-system-tools.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        27
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Notification Center currently has policy, interface or adjacent host-side source evidence only; it is not a complete native subsystem.",
+      "remaining_gates": [
+        "Implement the native Notification Center mechanisms behind the existing contract.",
+        "Add integration tests and target-specific qualification evidence."
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Settings Center",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C#",
+          "C++"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "C++"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "foundation/settings_contract.c",
+          "mora/native/settings_center.cpp",
+          "mora/native/settings_center.h"
+        ],
+        "test_paths": [
+          "tests/test_settings_contract.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_SETTINGS_CENTER.md"
+        ]
+      },
+      "depends_on": [
+        27,
+        13
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Settings Center has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Settings Center interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 37,
+      "name": "File Manager",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C++",
+          "C"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "desktop-native/src/file_workbench.cpp",
+          "desktop-native/src/file_workbench.hpp",
+          "native/vfs/src/duck_vfs.c"
+        ],
+        "test_paths": [
+          "desktop-native/tests/test_file_workbench.cpp",
+          "native/vfs/tests/test_vfs.c"
+        ],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        11,
+        27
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "File Manager has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing File Manager interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 38,
+      "name": "System Monitor",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C11"
+        ],
+        "supporting": [
+          "Rust"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "kernel/core/cycle_sentinel.c",
+          "kernel/core/invariants.c",
+          "DAK/kernel/telemetry.rpr"
+        ],
+        "test_paths": [
+          "tests/cycle_sentinel_tests.rpr"
+        ],
+        "contract_paths": [
+          "docs/DAK_KERNEL_ARCHITECTURE_V2.md"
+        ]
+      },
+      "depends_on": [
+        3,
+        13,
+        27
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "System Monitor has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing System Monitor interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Application Launcher",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C++"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C++",
+          "JSON"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "desktop-native/src/application_launcher.hpp",
+          "desktop-native/src/application_catalog.hpp",
+          "mora/apps.json"
+        ],
+        "test_paths": [
+          "desktop-native/tests/test_application_catalog.cpp"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        13,
+        27
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "Application Launcher has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing Application Launcher interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 40,
+      "name": "App SDK",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Reaper"
+        ],
+        "supporting": [
+          "C",
+          "C++"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "C",
+          "Reaper"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "native/abi/include/dak/executable_image.h",
+          "native/abi/include/dak/driver.h",
+          "DAK/kernel/dabi64.rpr"
+        ],
+        "test_paths": [
+          "tests/abi_contract.c",
+          "tests/abi_dabi64.c"
+        ],
+        "contract_paths": [
+          "docs/reaper-heritage/DABI64_PROCESS_ABI_V1.md"
+        ]
+      },
+      "depends_on": [
+        8,
+        13
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "App SDK has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing App SDK interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 41,
+      "name": "GUI scripting",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Lua"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [],
+        "ownership": "not_assigned_yet",
+        "state": "planned",
+        "source_paths": [],
+        "test_paths": [],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        27,
+        40
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "No dedicated GUI scripting implementation was identified in the tracked source inventory; related contracts or visual assets do not establish an implementation.",
+      "remaining_gates": [
+        "Implement the native GUI scripting subsystem and its public contracts.",
+        "Add subsystem tests and qualify it against an explicit target profile."
+      ]
+    },
+    {
+      "id": 42,
+      "name": "UI automation",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "Python"
+        ],
+        "supporting": [
+          "Reaper"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "JavaScript",
+          "PowerShell"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "partial",
+        "source_paths": [
+          "tools/desktop-qa/capture-browser-atlas.mjs",
+          "tools/desktop-qa/Invoke-WindowQualification.ps1",
+          "tests/desktop-shell-ux-a11y.test.mjs"
+        ],
+        "test_paths": [
+          "tests/experience-shell.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md"
+        ]
+      },
+      "depends_on": [
+        27,
+        40
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "UI automation has meaningful source mechanisms and/or tests, but the full subsystem contract, integration and target qualification are incomplete.",
+      "remaining_gates": [
+        "Complete missing UI automation interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Visual Effects",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "GLSL",
+          "Odin"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "CSS",
+          "JavaScript"
+        ],
+        "ownership": "not_assigned_yet",
+        "state": "planned",
+        "source_paths": [
+          "mora/styles.css",
+          "desktop/mora-cinematic.css",
+          "desktop/mora-cinematic.js"
+        ],
+        "test_paths": [
+          "tests/mora-cinematic.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/MORA_DESKTOP.md",
+          "docs/DAK_GPU_RENDER_COMPUTE_V1.md"
+        ]
+      },
+      "depends_on": [
+        22,
+        24,
+        29
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "No dedicated Visual Effects implementation was identified in the tracked source inventory; related contracts or visual assets do not establish an implementation.",
+      "remaining_gates": [
+        "Implement the native Visual Effects subsystem and its public contracts.",
+        "Add subsystem tests and qualify it against an explicit target profile."
+      ]
+    },
+    {
+      "id": 44,
+      "name": "3D Desktop",
+      "domain": "graphics",
+      "requested_language_profile": {
+        "primary": [
+          "C++"
+        ],
+        "supporting": [
+          "Rust",
+          "Odin"
+        ]
+      },
+      "observed_implementation": {
+        "languages": [
+          "JavaScript",
+          "HTML",
+          "CSS"
+        ],
+        "ownership": "dak_os_integration",
+        "state": "source-present-unqualified",
+        "source_paths": [
+          "desktop/mora-spatial/app.js",
+          "desktop/mora-spatial/index.html",
+          "desktop/mora-spatial/styles.css"
+        ],
+        "test_paths": [
+          "tests/mora-spatial-lab.test.mjs"
+        ],
+        "contract_paths": [
+          "docs/DAK_MORA_SPATIAL_FORMS_V1.md"
+        ]
+      },
+      "depends_on": [
+        24,
+        25,
+        26,
+        29
+      ],
+      "hardware_qualification": "not_verified",
+      "current_evidence_note": "3D Desktop has related source or prototype material, but there is no complete end-to-end target qualification for Duck hardware.",
+      "remaining_gates": [
+        "Complete missing 3D Desktop interfaces, lifecycle and integration with dependent services.",
+        "Add reproducible target-specific tests; attach source, contract and qualification evidence."
+      ]
+    }
+  ]
+}

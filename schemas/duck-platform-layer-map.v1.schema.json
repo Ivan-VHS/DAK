@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duck-platform-layer-map.v1.schema.json",
+  "title": "Duck platform layer map v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "product",
+    "repository",
+    "observed_at",
+    "expected_layer_count",
+    "target_profiles",
+    "claim_policy",
+    "repository_language_ownership",
+    "maturity_states",
+    "layers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.platform-layer-map.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "product": {
+      "const": "Duck"
+    },
+    "repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "expected_layer_count": {
+      "const": 44
+    },
+    "target_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "qualification_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "host",
+              "emulator",
+              "hardware"
+            ]
+          },
+          "qualification_status": {
+            "enum": [
+              "not_verified",
+              "blocked",
+              "qualified"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "claim_policy": {
+      "type": "object",
+      "required": [
+        "universal_hardware_support",
+        "support_claim_requires",
+        "target_specific",
+        "dependency_graph_must_be_qualified",
+        "host_or_emulator_evidence_is_not_hardware_evidence",
+        "ui_prototype_is_not_kernel_or_driver_evidence",
+        "empty_or_placeholder_handlers_are_not_implementation_evidence"
+      ],
+      "properties": {
+        "universal_hardware_support": {
+          "const": false
+        },
+        "support_claim_requires": {
+          "type": "array",
+          "minItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "target_specific": {
+          "const": true
+        },
+        "dependency_graph_must_be_qualified": {
+          "const": true
+        },
+        "host_or_emulator_evidence_is_not_hardware_evidence": {
+          "const": true
+        },
+        "ui_prototype_is_not_kernel_or_driver_evidence": {
+          "const": true
+        },
+        "empty_or_placeholder_handlers_are_not_implementation_evidence": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "repository_language_ownership": {
+      "type": "object",
+      "required": [
+        "control_language",
+        "bounded_native_mechanisms",
+        "required_native_implementation_anchor",
+        "operating_system_and_integration_owner"
+      ],
+      "properties": {
+        "control_language": {
+          "const": "Reaper"
+        },
+        "bounded_native_mechanisms": {
+          "const": "Pytyliki"
+        },
+        "required_native_implementation_anchor": {
+          "const": "C"
+        },
+        "operating_system_and_integration_owner": {
+          "const": "DAK"
+        }
+      },
+      "additionalProperties": true
+    },
+    "maturity_states": {
+      "type": "object",
+      "required": [
+        "source-present-unqualified",
+        "partial",
+        "contract-only",
+        "planned"
+      ],
+      "properties": {
+        "source-present-unqualified": {
+          "type": "string"
+        },
+        "partial": {
+          "type": "string"
+        },
+        "contract-only": {
+          "type": "string"
+        },
+        "planned": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 44,
+      "maxItems": 44,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "requested_language_profile",
+          "observed_implementation",
+          "depends_on",
+          "hardware_qualification",
+          "current_evidence_note",
+          "remaining_gates"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "enum": [
+              "core",
+              "graphics"
+            ]
+          },
+          "requested_language_profile": {
+            "type": "object",
+            "required": [
+              "primary",
+              "supporting"
+            ],
+            "properties": {
+              "primary": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "supporting": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "observed_implementation": {
+            "type": "object",
+            "required": [
+              "languages",
+              "ownership",
+              "state",
+              "source_paths",
+              "test_paths",
+              "contract_paths"
+            ],
+            "properties": {
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ownership": {
+                "enum": [
+                  "dak_os_integration",
+                  "reaper_policy_contract",
+                  "pytyliki_native_mechanism",
+                  "native_bootstrap_compatibility",
+                  "not_assigned_yet"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "source-present-unqualified",
+                  "partial",
+                  "contract-only",
+                  "planned"
+                ]
+              },
+              "source_paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "test_paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "contract_paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          },
+          "hardware_qualification": {
+            "const": "not_verified"
+          },
+          "current_evidence_note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "remaining_gates": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}
