@@ -41,7 +41,8 @@ static dak_language_policy_v1 make_policy(void)
 static void test_matrix_roles(void)
 {
     assert(dak_language_contract_role(DAK_LAYER_BOOTLOADER, DAK_LANGUAGE_ASSEMBLY) == DAK_LANGUAGE_ROLE_PRIMARY);
-    assert(dak_language_contract_role(DAK_LAYER_BOOTLOADER, DAK_LANGUAGE_C11) == DAK_LANGUAGE_ROLE_ADDITIONAL);
+    assert(dak_language_contract_role(DAK_LAYER_BOOTLOADER, DAK_LANGUAGE_C) == DAK_LANGUAGE_ROLE_ADDITIONAL);
+    assert(dak_language_contract_role(DAK_LAYER_BOOTLOADER, DAK_LANGUAGE_C11) == DAK_LANGUAGE_ROLE_UNSUPPORTED);
     assert(dak_language_contract_role(DAK_LAYER_BOOTLOADER, DAK_LANGUAGE_RUST) == DAK_LANGUAGE_ROLE_UNSUPPORTED);
     assert(dak_language_contract_role(DAK_LAYER_USB_PCIE_NVME, DAK_LANGUAGE_C11) == DAK_LANGUAGE_ROLE_PRIMARY);
     assert(dak_language_contract_role(DAK_LAYER_USB_PCIE_NVME, DAK_LANGUAGE_RUST) == DAK_LANGUAGE_ROLE_PRIMARY);
@@ -60,6 +61,13 @@ static void test_plain_c_gpu_module_uses_abi_minor_one(void)
     );
     assert(module.language_id == 8u);
     assert(module.abi_minor == 1u);
+    assert(dak_language_contract_validate(&module) == DAK_LANGUAGE_OK);
+
+    /* The same appended C identifier is used by the bootloader's C helper. */
+    module = make_module(
+        DAK_LANGUAGE_C, DAK_LAYER_BOOTLOADER,
+        DAK_LANGUAGE_SOURCE_PRESENT, DAK_LANGUAGE_FLAG_FREESTANDING
+    );
     assert(dak_language_contract_validate(&module) == DAK_LANGUAGE_OK);
 
     module.abi_minor = 0u;
