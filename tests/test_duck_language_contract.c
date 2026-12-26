@@ -46,7 +46,24 @@ static void test_matrix_roles(void)
     assert(dak_language_contract_role(DAK_LAYER_USB_PCIE_NVME, DAK_LANGUAGE_C11) == DAK_LANGUAGE_ROLE_PRIMARY);
     assert(dak_language_contract_role(DAK_LAYER_USB_PCIE_NVME, DAK_LANGUAGE_RUST) == DAK_LANGUAGE_ROLE_PRIMARY);
     assert(dak_language_contract_role(DAK_LAYER_USB_PCIE_NVME, DAK_LANGUAGE_REAPER) == DAK_LANGUAGE_ROLE_ADDITIONAL);
+    assert(dak_language_contract_role(DAK_LAYER_GPU, DAK_LANGUAGE_C) == DAK_LANGUAGE_ROLE_PRIMARY);
+    assert(dak_language_contract_role(DAK_LAYER_GPU, DAK_LANGUAGE_RUST) == DAK_LANGUAGE_ROLE_PRIMARY);
+    assert(dak_language_contract_role(DAK_LAYER_GPU, DAK_LANGUAGE_C11) == DAK_LANGUAGE_ROLE_UNSUPPORTED);
     assert(dak_language_contract_role(DAK_LAYER_AI_INFRASTRUCTURE, DAK_LANGUAGE_PYTHON) == DAK_LANGUAGE_ROLE_ADDITIONAL);
+}
+
+static void test_plain_c_gpu_module_uses_abi_minor_one(void)
+{
+    dak_language_module_v1 module = make_module(
+        DAK_LANGUAGE_C, DAK_LAYER_GPU,
+        DAK_LANGUAGE_SOURCE_PRESENT, DAK_LANGUAGE_FLAG_FREESTANDING
+    );
+    assert(module.language_id == 8u);
+    assert(module.abi_minor == 1u);
+    assert(dak_language_contract_validate(&module) == DAK_LANGUAGE_OK);
+
+    module.abi_minor = 0u;
+    assert(dak_language_contract_validate(&module) == DAK_LANGUAGE_ABI_MISMATCH);
 }
 
 static void test_valid_static_module(void)
@@ -140,6 +157,7 @@ static void test_user_dynamic_load_requires_every_guard(void)
 int main(void)
 {
     test_matrix_roles();
+    test_plain_c_gpu_module_uses_abi_minor_one();
     test_valid_static_module();
     test_rejects_invalid_descriptor();
     test_rejects_unsupported_pair();
