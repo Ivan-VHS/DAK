@@ -67,6 +67,16 @@ duck_syscall_status duck_syscall_dispatch(
 }
 
 
+static uint64_t sanitize_user_rflags(uint64_t flags)
+{
+    const uint64_t allowed =
+        (UINT64_C(1) << 0u) | (UINT64_C(1) << 2u) |
+        (UINT64_C(1) << 4u) | (UINT64_C(1) << 6u) |
+        (UINT64_C(1) << 7u) | (UINT64_C(1) << 11u) |
+        (UINT64_C(1) << 21u);
+    return (flags & allowed) | (UINT64_C(1) << 1u) | (UINT64_C(1) << 9u);
+}
+
 uint64_t duck_syscall_arch_dispatch(
     duck_syscall_arch_frame *arch,
     duck_syscall_context *context,
@@ -76,8 +86,14 @@ uint64_t duck_syscall_arch_dispatch(
     duck_syscall_frame frame;
     uint64_t result = 0u;
     duck_syscall_status status;
-    if (arch == NULL || context == NULL || context->table == NULL)
+    if (arch == NULL)
         return (uint64_t)(int64_t)-DUCK_SYSCALL_INVALID_ARGUMENT;
+
+    /* The assembly stub restores this saved word into R11 for SYSRETQ. */
+    arch->r11 = sanitize_user_rflags(arch->r11);
+    if (context == NULL || context->table == NULL)
+        return (uint64_t)(int64_t)-DUCK_SYSCALL_INVALID_ARGUMENT;
+
     frame.number = arch->rax;
     frame.arguments[0] = arch->rdi;
     frame.arguments[1] = arch->rsi;
@@ -92,18 +108,6 @@ uint64_t duck_syscall_arch_dispatch(
         context->table, &frame, context->caller_id,
         context->caller_capabilities, &result
     );
-
-    /*
-     * Only arithmetic condition codes and the user-visible ID flag cross SYSRET.
-     * Force reserved bit 1 and IF, and keep DF/TF/IOPL/NT/RF/VM/AC/VIF/VIP clear.
-     */
-    arch->r11 = (arch->r11 & (
-        UINT64_C(1) << 0u | UINT64_C(1) << 2u |
-        UINT64_C(1) << 4u | UINT64_C(1) << 6u |
-        UINT64_C(1) << 7u | UINT64_C(1) << 11u |
-        UINT64_C(1) << 21u
-    )) | (UINT64_C(1) << 1u) | (UINT64_C(1) << 9u);
-
     if (status != DUCK_SYSCALL_OK)
         return (uint64_t)(int64_t)-((int64_t)status);
     return result;
