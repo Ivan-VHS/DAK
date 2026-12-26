@@ -123,3 +123,38 @@
 @media(max-width:900px){.mt-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-update-layout{grid-template-columns:1fr}.mt-risk-list,.mt-improvement-list{grid-template-columns:1fr}}
 @media(max-width:620px){.mt-header{align-items:flex-start;flex-direction:column}.mt-header-actions{width:100%;justify-content:space-between}.mt-hero{grid-template-columns:1fr;padding:17px}.mt-health-orbit{width:124px;height:124px}.mt-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-section-heading{align-items:flex-start;flex-direction:column}.mt-detail dl{grid-template-columns:1fr}.mt-overview-bottom{grid-template-columns:1fr}.mt-channel-row{flex-direction:column}.mt-tabs button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.mt-center *,.mt-center *:before,.mt-center *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Embed the intelligence workspace in Mora's existing application dialog. */
+#appDialog.moontreach-open {
+  width: min(1510px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,230,0,.28);
+  border-radius: 20px;
+  background: #080808;
+}
+#appDialog.moontreach-open .dialog-body {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 88px);
+  overflow: auto;
+  padding: clamp(18px,2.3vw,34px);
+}
+#appDialog.moontreach-open .dialog-body > :not(#moontreachMount) {
+  display: none !important;
+}
+#moontreachMount { width: 100%; min-width: 0; }
+@media (max-width: 620px) {
+  #appDialog.moontreach-open {
+    width: calc(100vw - 12px);
+    max-height: calc(100vh - 12px);
+    border-radius: 14px;
+  }
+  #appDialog.moontreach-open .dialog-body {
+    max-height: calc(100vh - 78px);
+    padding: 12px;
+  }
+}
