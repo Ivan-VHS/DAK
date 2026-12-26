@@ -3,55 +3,27 @@
   "version": 2,
   "owner": "Ivan-VHS",
   "integration_host": "Ivan-VHS/DAK",
-  "checkout_strategy": "git-submodules",
+  "checkout_strategy": "hybrid-git-submodules+sha256-vendor-snapshots",
   "repositories": [
-    {
-      "id": "pytyliki",
-      "repository": "Ivan-VHS/Pytyliki",
-      "url": "https://github.com/Ivan-VHS/Pytyliki.git",
-      "path": "ecosystem/Pytyliki",
-      "default_branch": "main",
-      "pinned_commit": "ad76f19b722ebf6644989c373e196eae260eceb6",
-      "license": "MIT",
-      "license_file": "LICENSE",
-      "domain": "processor-systems",
-      "responsibility": "Processor and host inventory, bounded benchmarks, profiling evidence, static analysis and C11 systems utilities. Includes a standalone bounded-exact Kaskad K3 radix-1000 integer CLI (signed int64 domain).",
-      "integration_mode": [
-        "versioned C ABI",
-        "JSON evidence reports",
-        "user-space inspection adapter",
-        "Kaskad K3 standalone CLI"
-      ],
-      "runtime_boundary": "user-space",
-      "build_system": "CMake / C11",
-      "depends_on": [],
-      "optional_dependencies": [],
-      "integration_status": "host-tool-package",
-      "auto_build": false,
-      "auto_execute": false,
-      "overlay_path": "projects/pytyliki"
-    },
     {
       "id": "reaper",
       "repository": "Ivan-VHS/Reaper",
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "path": "ecosystem/Reaper",
       "default_branch": "main",
-      "pinned_commit": "421e55351f316f3990dd7e1355798640cd34dc38",
+      "pinned_commit": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c",
+      "source_object_format": "sha1",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
-      "domain": "language-and-toolchain",
-      "responsibility": "Reaper language, reference runtime, CLI/REPL, Studio, LSP/DAP, parser, static type diagnostics and native toolchain contracts. Windows build/test compatibility fixes are backported on a DAK-compatible source revision without importing unrelated upstream history.",
+      "domain": "Programming language, compiler, runtime and developer toolchain",
+      "responsibility": "Reaper language, parser, compiler/runtime, diagnostics, CLI/Studio, LSP/DAP, DABI64 targets and ImageForge tooling.",
       "integration_mode": [
-        "native DAK Desktop workbench",
-        "bounded user-space subprocess bridge",
-        "user-space CLI",
-        "versioned JSON protocol",
-        "sandboxed extension ABI",
-        "DAK-pinned Windows test compatibility backport"
+        "pinned upstream Git submodule",
+        "versioned DABI64 target and user-space toolchain adapter",
+        "Mora developer-workbench descriptor"
       ],
-      "runtime_boundary": "user-space-only; no kernel or OS-sandbox claim",
-      "build_system": "CMake / C17 plus Python reference runtime",
+      "runtime_boundary": "user-space toolchain; compiler policy grants no kernel authority",
+      "build_system": "Python package and CMake/C17 native components; optional ImageForge dependencies",
       "depends_on": [],
       "optional_dependencies": [
         "pytyliki"
@@ -62,28 +34,57 @@
       "overlay_path": "projects/reaper"
     },
     {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "url": "https://github.com/Ivan-VHS/Pytyliki.git",
+      "path": "ecosystem/Pytyliki",
+      "default_branch": "main",
+      "pinned_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
+      "source_object_format": "sha1",
+      "license": "NOASSERTION",
+      "license_file": null,
+      "domain": "C11 processor workstation, bounded compute and host evidence",
+      "responsibility": "CPU topology/ISA inspection, bounded benchmarks, processor/memory tools, evidence reports, CPU-only Software GPU fallback and Embedded C workspace.",
+      "integration_mode": [
+        "pinned upstream Git submodule",
+        "read-only versioned hardware evidence",
+        "bounded compute/report interfaces",
+        "optional Reaper ABI bridge"
+      ],
+      "runtime_boundary": "user-space; host inspection read-only; Software GPU is CPU-only",
+      "build_system": "CMake / C11; optional Windows Workbench and Rust EDAC adapter",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "host-tool-package",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/pytyliki"
+    },
+    {
       "id": "oplague",
       "repository": "Ivan-VHS/OPlague",
       "url": "https://github.com/Ivan-VHS/OPlague.git",
       "path": "ecosystem/OPlague",
       "default_branch": "main",
-      "pinned_commit": "ef52a36dd0dd98d9e77b0f5e78b64676078a4be6",
+      "pinned_commit": "b7b541043422561f28795ad549c52fce116c73c8",
+      "source_object_format": "sha1",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
-      "domain": "device-and-driver-evidence",
-      "responsibility": "Read-only device and driver inventory, package and PE inspection, signature evidence, hashes, SBOM metadata, and bounded NVIDIA GPU telemetry export.",
+      "domain": "Windows device, driver-package and GPU evidence workbench",
+      "responsibility": "Read-only device and driver inventory, package/PE inspection, signature/hash evidence and bounded GPU telemetry.",
       "integration_mode": [
-        "read-only user-space service",
-        "versioned JSON evidence reports",
-        "optional Reaper C17 scalar ABI bridge"
+        "pinned upstream Git submodule",
+        "read-only device/package evidence envelopes"
       ],
-      "runtime_boundary": "user-space-read-only",
-      "build_system": "Python 3.10+ / Tkinter; Windows live inventory",
+      "runtime_boundary": "user-space read-only by default; no automatic driver or firmware changes",
+      "build_system": "Python 3.10+ and Rust workspace; Makefile quality gates",
       "depends_on": [],
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "source-pinned-only",
+      "integration_status": "host-tool-package",
       "auto_build": false,
       "auto_execute": false,
       "overlay_path": "projects/oplague"
@@ -94,39 +95,161 @@
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
       "path": "ecosystem/VentuSample",
       "default_branch": "main",
-      "pinned_commit": "e2664bfdfd8b1c1e87506d8a58c82ea6e62e8484",
+      "pinned_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
+      "source_object_format": "sha1",
       "license": "Apache-2.0",
       "license_file": "LICENSE",
-      "domain": "audio-and-dsp",
-      "responsibility": "C++20 procedural audio and sample generation, offline DSP, WAV/MIDI processing, synthesis, effects and analysis.",
+      "domain": "Offline audio, sample generation and DSP",
+      "responsibility": "Deterministic sample generation, multitrack, synthesis, offline DSP/rendering, audio assets, presets and analysis.",
       "integration_mode": [
-        "versioned C++20/C11 user-space library boundary",
-        "offline render jobs and versioned pack manifests",
-        "optional Reaper C17 FFI via REAPER_SOURCE_DIR"
+        "pinned upstream Git submodule",
+        "versioned offline render jobs and pack manifests",
+        "C11/C++20 user-space library boundary"
       ],
-      "runtime_boundary": "user-space-offline-by-default",
-      "build_system": "CMake / C++20; optional Qt 6 desktop",
+      "runtime_boundary": "user-space offline-by-default; live device authority remains with Duck",
+      "build_system": "CMake / C11 / C++20; optional Qt 6 and .NET engine",
       "depends_on": [],
       "optional_dependencies": [
         "reaper"
       ],
-      "integration_status": "source-pinned-only",
+      "integration_status": "native-workbench",
       "auto_build": false,
       "auto_execute": false,
       "overlay_path": "projects/ventusample"
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "url": "https://github.com/Ivan-VHS/Kaskad.git",
+      "path": "ecosystem/Kaskad",
+      "default_branch": "main",
+      "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
+      "source_object_format": "sha1",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "K3 mathematical system, research corpus and computational evidence",
+      "responsibility": "Mathematical definitions, claim/proof/counterexample registry, exact K3 reference operations and research publications.",
+      "integration_mode": [
+        "pinned upstream Git submodule",
+        "versioned mathematical references and test vectors",
+        "panel-only research workbench"
+      ],
+      "runtime_boundary": "unprivileged research/user-space; finite computation is not proof",
+      "build_system": "Python package (Python 3.11+) with optional pytest",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "research-workbench",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/kaskad"
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "url": "https://github.com/Ivan-VHS/SAM.git",
+      "path": "ecosystem-snapshots/SAM",
+      "default_branch": "main",
+      "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "source_object_format": "sha256",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "Safe GitHub merge gate, merge queue and repository delivery control plane",
+      "responsibility": "PR evidence, fail-closed merge policy, queue planning, decision receipts, fleet audit and request-only GitHub auto-merge actuator.",
+      "integration_mode": [
+        "full tracked-tree snapshot converted from SHA-256 Git object format",
+        "versioned merge-gate and fleet policy contracts",
+        "request-only GitHub adapter"
+      ],
+      "runtime_boundary": "developer/user-space control plane; GitHub retains final merge authority",
+      "build_system": "Makefile; Python, Go, Rust, TypeScript and optional polyglot tests",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "control-plane-workbench",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/sam"
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "url": "https://github.com/Ivan-VHS/Potreby.git",
+      "path": "ecosystem-snapshots/Potreby",
+      "default_branch": "main",
+      "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "source_object_format": "sha256",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "domain": "Native tactical fighting game and game-content pipeline",
+      "responsibility": "C++20 fighting-game source, fighter roster/manifests, combat simulation, sprite/animation contracts, UI and release packaging.",
+      "integration_mode": [
+        "full tracked-tree snapshot converted from SHA-256 Git object format",
+        "Duck-owned Illidia application entry",
+        "Duck game-engine and animation bridge contracts"
+      ],
+      "runtime_boundary": "unprivileged user-space game process; no kernel/device-driver privileges",
+      "build_system": "CMake / C++20; Qt integration through the Duck overlay",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper"
+      ],
+      "integration_status": "user-space-app",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": "projects/potreby"
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "url": "https://github.com/Ivan-VHS/DIND.git",
+      "path": "ecosystem-snapshots/DIND",
+      "default_branch": "main",
+      "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "source_object_format": "sha256",
+      "license": "NOASSERTION",
+      "license_file": null,
+      "domain": "Reaper-native AI animation, anime, film and video production orchestration",
+      "responsibility": "Storyboards, character/style bibles, keyframes, motion plans, provider orchestration, continuity, VFX, NLE delivery and host adapters.",
+      "integration_mode": [
+        "full tracked-tree snapshot converted from SHA-256 Git object format",
+        "Reaper production-plan modules",
+        "Mora panel/workbench descriptor",
+        "explicitly approved host media providers"
+      ],
+      "runtime_boundary": "user-space orchestration; rendering needs configured providers, model weights and host approval",
+      "build_system": "Reaper runtime and Python host adapter; optional ComfyUI, FFmpeg/ffprobe and GPU runtime",
+      "depends_on": [],
+      "optional_dependencies": [
+        "reaper",
+        "ventusample",
+        "pytyliki",
+        "oplague",
+        "potreby"
+      ],
+      "integration_status": "source-pinned-only",
+      "auto_build": false,
+      "auto_execute": false,
+      "overlay_path": null
     }
   ],
   "shared_rules": [
-    "The four authoritative upstream Git checkouts exist only under ecosystem/ and remain independent repositories pinned by exact commits.",
-    "federation/ contains contracts, manifests, schemas and integration evidence; it never contains duplicate source checkouts.",
-    "projects/ contains DAK-owned integration and compatibility snapshots. These files are not upstream mirrors and must not be overwritten by submodule synchronization.",
-    "Refresh upstream pins only through a reviewed change that checks source provenance, interfaces, licenses and compatibility overlays.",
-    "Use git submodule update --init --recursive; never use --remote in reproducible builds.",
-    "Do not automatically build, load, launch or execute imported project content.",
-    "Reaper policy and extensions remain user-space scoped; they do not gain kernel or administrator authority.",
-    "Pytyliki and OPlague hardware inspection remains read-only; VentuSample processing remains offline by default.",
-    "Kaskad remains an independent mathematics-first repository and is integrated through mathematical artifacts and its research shell, not as a DAK source submodule.",
+    "Eight upstream peers are checked out under ecosystem/ (SHA-1 submodules) or ecosystem-snapshots/ (full tracked-tree snapshots for SHA-256 sources), each at an exact main commit.",
+    "federation/ contains contracts, manifests, schemas and integration evidence only; it never contains duplicate peer source checkouts.",
+    "projects/ contains DAK-owned integration/compatibility overlays and must not be overwritten by source synchronization.",
+    "Refresh source pins only through a reviewed change verifying provenance, licenses, interfaces, branch heads and overlay compatibility.",
+    "Use git submodule sync --recursive and git submodule update --init --recursive for SHA-1 source checkouts; do not use --remote in reproducible builds.",
+    "The SHA-256 source importer uses git archive at the exact source commit and records an import receipt; Git history is not copied into Duck for these three peers.",
+    "Do not automatically build, load, launch, install or execute imported project content.",
+    "Reaper owns compiler semantics; Duck owns kernel, DABI64 and native enforcement.",
+    "Pytyliki and OPlague inspection is read-only by default; simulated hardware is not physical device support.",
+    "VentuSample is the sole audio/DSP owner.",
+    "Kaskad owns mathematical claims and proof state; finite computations are not general proofs.",
+    "SAM may request GitHub auto-merge only; GitHub enforces approvals, checks, rulesets and the final merge.",
+    "Potreby and DIND run as unprivileged user-space projects; their real runtime dependencies remain explicit.",
     "A pinned checkout or policy adapter is not proof of a running service, native backend parity, bootability or release readiness."
   ],
-  "source_root": "ecosystem"
+  "source_root": "ecosystem+ecosystem-snapshots"
 }
