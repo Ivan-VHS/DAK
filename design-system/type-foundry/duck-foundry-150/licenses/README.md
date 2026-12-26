@@ -1,0 +1,1 @@
+The companion Duck-Foundry-150.zip includes per-font copyright/licence notices and upstream package copyright texts. Each font remains governed by its original licence. Keep all notices when redistributing the pack; check Reserved Font Name and font-exception terms before modifying any source file.

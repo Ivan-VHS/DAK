@@ -1,9 +1,12 @@
+/* Local Duck Foundry fonts; font files stay inside the OS resource pack. */
+@import url("../design-system/type-foundry/duck-foundry-150/duck-foundry-150.css");
+
 @layer reset, legacy, tokens, base, components, utilities;
 
 @layer legacy {
 :root {
   color-scheme: dark;
-  font-family: Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-family: var(--duck-font-interface, "Lato", "PT Sans", "Arimo", "Segoe UI", system-ui, sans-serif);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --mora-page: #050505;
