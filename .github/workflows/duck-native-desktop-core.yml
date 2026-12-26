@@ -8,7 +8,6 @@ on:
       - "CMakeLists.txt"
       - ".github/workflows/duck-native-desktop-core.yml"
   push:
-    branches: [main]
     paths:
       - "include/dak/desktop/**"
       - "native/desktop/**"
