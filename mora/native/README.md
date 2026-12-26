@@ -49,6 +49,26 @@ cmake --install build --prefix staging
 
 The install tree contains the Qt executable, Mora theme/catalogue, Reaper policy modules, and the Reaper package when its source directory is present.
 
+Before running the installer, stage the Qt runtime alongside the CMake install tree. The GitHub Actions workflow performs these steps automatically.
+
+Windows PowerShell:
+
+```powershell
+& "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --compiler-runtime ".\staging\bin\dak_mora_native.exe"
+```
+
+Linux (Qt 6 xcb/XWayland runtime bundle):
+
+```bash
+mkdir -p staging/lib staging/plugins/platforms
+cp -a "$QT_ROOT_DIR"/lib/libQt6*.so* staging/lib/
+cp -a "$QT_ROOT_DIR"/plugins/platforms/libqxcb.so staging/plugins/platforms/
+# Optional for headless smoke tests:
+cp -a "$QT_ROOT_DIR"/plugins/platforms/libqoffscreen.so staging/plugins/platforms/ 2>/dev/null || true
+```
+
+The Linux bundle still depends on the host's XCB/XWayland system libraries. For local builds, verify these runtime dependencies on the target distribution before shipping.
+
 ## Install on the current user
 
 Extract the installed bundle, then run:
