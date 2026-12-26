@@ -223,7 +223,8 @@ dak_ms_status dak_ms_split_clip(
     }
     if (left_id == 0u || right_id == 0u || left_id == right_id ||
         source->duration_us == 0u ||
-        source->start_us > UINT64_MAX - source->duration_us ||
+        source->start_us > DAK_MS_MAX_DURATION_US ||
+        source->duration_us > DAK_MS_MAX_DURATION_US - source->start_us ||
         split_at_us <= source->start_us ||
         split_at_us >= source->start_us + source->duration_us ||
         source->speed_milli < 50u || source->speed_milli > 16000u) {
@@ -237,7 +238,7 @@ dak_ms_status dak_ms_split_clip(
         return DAK_MS_ERR_TIME_OVERFLOW;
     }
     source_offset = (scaled_offset + 500u) / 1000u;
-    if (source->source_in_us > UINT64_MAX - source_offset) {
+    if (source->source_in_us > DAK_MS_MAX_DURATION_US - source_offset) {
         return DAK_MS_ERR_TIME_OVERFLOW;
     }
 
