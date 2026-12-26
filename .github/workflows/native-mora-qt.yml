@@ -1,0 +1,93 @@
+name: Native Mora Qt
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mora/native/**"
+      - "mora/shell_contract.rpr"
+      - "mora/experience_shell.rpr"
+      - "mora/apps.json"
+      - "mora/theme.json"
+      - "CMakeLists.txt"
+      - ".github/workflows/native-mora-qt.yml"
+  pull_request:
+    paths:
+      - "mora/native/**"
+      - "mora/shell_contract.rpr"
+      - "mora/experience_shell.rpr"
+      - "mora/apps.json"
+      - "mora/theme.json"
+      - "CMakeLists.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            qt_arch: linux_gcc_64
+            config: Release
+          - os: windows-latest
+            qt_arch: win64_msvc2022_64
+            config: Release
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out Duck and project sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ libgl1 libxkbcommon-x11-0 libxcb-cursor0
+
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: ${{ runner.os == 'Windows' && 'windows' || 'linux' }}
+          target: desktop
+          arch: ${{ matrix.qt_arch }}
+          modules: qtbase
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }} -DDAK_BUILD_NATIVE_MORA=ON -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Build native Mora
+        run: cmake --build build --config ${{ matrix.config }} --target dak_mora_native --parallel
+
+      - name: Run native and Reaper policy tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build -C ${{ matrix.config }} --output-on-failure
+
+      - name: Stage install tree
+        run: cmake --install build --config ${{ matrix.config }} --prefix staging
+
+      - name: Deploy Qt runtime on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --compiler-runtime "staging\bin\dak_mora_native.exe"
+
+      - name: Upload native Mora bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: duck-mora-native-${{ runner.os }}
+          path: staging/
+          if-no-files-found: error
+          retention-days: 14
