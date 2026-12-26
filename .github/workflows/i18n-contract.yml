@@ -19,6 +19,11 @@ on:
     paths:
       - "i18n/**"
       - "tools/check_i18n.mjs"
+      - "CMakeLists.txt"
+      - "mora/native/main.cpp"
+      - "tests/test_i18n_locale.c"
+      - "include/dak/i18n/locale.h"
+      - "src/i18n_locale.c"
       - "mora/app.js"
       - "mora/service-worker.js"
       - "tests/i18n-350.test.mjs"
