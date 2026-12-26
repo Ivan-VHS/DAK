@@ -206,4 +206,6 @@ export function mount(target,options={}) {
   };
   ACTIVE.set(target,{dispose});refresh();timer=window.setInterval(refresh,POLL_MS);return dispose;
 }
-window.DAKMoonTreach=Object.freeze({mount,validateOverview,componentIds:Object.freeze(COMPONENTS.map((x)=>x.id))});
+if (typeof window !== "undefined") {
+  window.DAKMoonTreach=Object.freeze({mount,validateOverview,componentIds:Object.freeze(COMPONENTS.map((x)=>x.id))});
+}
