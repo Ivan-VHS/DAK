@@ -32,7 +32,8 @@ typedef enum dak_monitor_status {
     DAK_MONITOR_COUNTER_RESET = 4,
     DAK_MONITOR_CAPACITY = 5,
     DAK_MONITOR_NOT_FOUND = 6,
-    DAK_MONITOR_PROVIDER_ERROR = 7
+    DAK_MONITOR_PROVIDER_ERROR = 7,
+    DAK_MONITOR_OVERFLOW = 8
 } dak_monitor_status;
 
 typedef struct dak_system_metrics_v1 {
@@ -63,6 +64,8 @@ typedef struct dak_system_monitor_sample_v1 {
     uint32_t memory_usage_basis_points;
     uint32_t gpu_memory_usage_basis_points;
     uint32_t valid_derived_mask;
+    uint32_t counter_reset_mask;
+    uint32_t reserved;
     uint64_t network_rx_delta_bytes;
     uint64_t network_tx_delta_bytes;
     uint64_t storage_read_delta_bytes;
