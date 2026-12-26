@@ -311,6 +311,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/system_programs.c
 )
 target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC=1)
+target_link_libraries(dak_reaper_system_abi PUBLIC dak_occult_runtime)
 
 # Install the three Reaper system-program entrypoints and their ownership map.
 install(FILES
@@ -333,6 +334,7 @@ endif()
 
 add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
 target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+target_link_libraries(dak_system_runtime PUBLIC dak_occult_runtime)
 set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_system_runtime PRIVATE /W4 /sdl /experimental:c11atomics)
