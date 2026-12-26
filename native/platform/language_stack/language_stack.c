@@ -1,0 +1,276 @@
+#include "dak/platform/language_stack.h"
+
+#define DESCRIPTOR(id_, name_, primary_, additional_, maturity_, evidence_, gate_) \
+    { \
+        DUCK_LANGUAGE_STACK_ABI_VERSION, \
+        (uint32_t)sizeof(DuckLayerDescriptorV1), \
+        (uint32_t)(id_), \
+        (uint32_t)(primary_), \
+        (uint32_t)(additional_), \
+        (uint32_t)(maturity_), \
+        (name_), \
+        (evidence_), \
+        (gate_) \
+    }
+
+static const DuckLayerDescriptorV1 duck_layers[DUCK_LANGUAGE_STACK_LAYER_COUNT] = {
+    DESCRIPTOR(
+        DUCK_LAYER_BOOTLOADER, "Bootloader",
+        DUCK_LANG_ASSEMBLY, DUCK_LANG_C,
+        DUCK_LAYER_BUILD_INTEGRATED,
+        "The native x86_64 image consumes the Limine boot handoff; the bootloader itself remains an external, versioned component.",
+        "Qualify each firmware/boot protocol path independently; test handoff validation, memory-map ownership and recovery in QEMU."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_CPU_CONTEXT, "CPU modes and context switching",
+        DUCK_LANG_ASSEMBLY, DUCK_LANG_REAPER,
+        DUCK_LAYER_SPECIFIED,
+        "The language/ownership contract is recorded; this descriptor does not claim that every privilege transition or context-switch path is linked.",
+        "Require audited entry/exit stubs, ABI-preserving save/restore tests, interrupt nesting tests and QEMU execution before promotion."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_HAL, "Hardware abstraction layer",
+        DUCK_LANG_C11, DUCK_LANG_REAPER,
+        DUCK_LAYER_POLICY_IMPLEMENTED,
+        "C11 device/input registries and bounded host-facing hardware contracts exist; Reaper describes policy and system operations.",
+        "A device is available only when a concrete bus driver, resource ownership, interrupt/DMA policy and device-specific tests are connected."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_MONOLITHIC_KERNEL, "Monolithic kernel",
+        DUCK_LANG_REAPER, DUCK_LANG_C11,
+        DUCK_LAYER_BUILD_INTEGRATED,
+        "A native x86_64 kernel bring-up target and three Reaper system-program sources are present in the repository build graph.",
+        "Do not equate a kernel image or policy module with a complete OS; qualify privilege transitions, scheduler, VM, syscalls, drivers and user session together."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_MICROKERNEL_COMPONENTS, "Isolated kernel and user-space components",
+        DUCK_LANG_REAPER, DUCK_LANG_RUST,
+        DUCK_LAYER_SPECIFIED,
+        "Isolation is an architectural boundary inside the Duck modular monolith, not a second kernel implementation.",
+        "Add Rust only as a separately built, audited component with an explicit C/DABI64 boundary; prove IPC isolation and lifecycle before integration."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_SCHEDULER, "Scheduler",
+        DUCK_LANG_REAPER, DUCK_LANG_C11,
+        DUCK_LAYER_POLICY_IMPLEMENTED,
+        "Reaper contains bounded process-record validation and scheduling policy; native execution/switching remains a separate kernel gate.",
+        "Require runnable/waiting state transitions, preemption, timer source, priority policy, starvation tests and real context switching."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_MEMORY_MANAGER, "Memory manager",
+        DUCK_LANG_REAPER, DUCK_LANG_C11 | DUCK_LANG_ASSEMBLY,
+        DUCK_LAYER_HOST_TESTED,
+        "The repository contains C11 frame-allocation and memory bring-up code plus Reaper allocation policy.",
+        "Qualify paging, address-space isolation, page faults, kernel/user mappings, reclamation and SMP safety on the target."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_SYSCALLS, "System-call and DABI64 boundary",
+        DUCK_LANG_REAPER, DUCK_LANG_ASSEMBLY,
+        DUCK_LAYER_POLICY_IMPLEMENTED,
+        "DABI64 call-frame contracts and native Reaper system-ABI adapters exist; their presence is not proof of a complete privileged syscall table.",
+        "Require audited entry stubs, caller/argument validation, capability enforcement, copy-in/copy-out and booted-kernel conformance tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_DEVICE_BUSES, "USB, PCIe and NVMe",
+        DUCK_LANG_C11 | DUCK_LANG_RUST, DUCK_LANG_REAPER,
+        DUCK_LAYER_POLICY_IMPLEMENTED,
+        "Input/HID protocol logic and device discovery contracts exist; they are not xHCI, PCIe enumeration or NVMe storage drivers.",
+        "For each controller, require real enumeration, BAR/resource validation, IOMMU/DMA handling, interrupts, reset and hardware/QEMU device tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_GPU_DRIVERS, "GPU drivers and graphics HAL",
+        DUCK_LANG_C | DUCK_LANG_RUST, DUCK_LANG_ASSEMBLY,
+        DUCK_LAYER_HOST_TESTED,
+        "A host-testable GPU runtime and staged fault-recovery policy are present; backend callbacks are supplied by a trusted adapter.",
+        "Do not claim an accelerated GPU driver until a vendor/backend adapter passes device, queue, memory, reset, display and physical-hardware qualification."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_FILESYSTEMS, "Filesystems",
+        DUCK_LANG_REAPER, DUCK_LANG_C11,
+        DUCK_LAYER_POLICY_IMPLEMENTED,
+        "Reaper owns path/volume policy and the bounded RAM-VFS contracts; the documented persistent block/filesystem adapter is not attached.",
+        "Require a real block backend, on-disk format implementation, journaling/recovery policy, crash tests and data-integrity tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_NETWORK_STACK, "Network stack",
+        DUCK_LANG_REAPER | DUCK_LANG_RUST, DUCK_LANG_C11,
+        DUCK_LAYER_HOST_TESTED,
+        "The C11 kernel path contains IPv4/UDP/firewall policy and Reaper validates endpoint/capability requests; a NIC datapath is a separate gate.",
+        "Require PCI/NIC discovery, a qualified driver, packet RX/TX, checksum/offload handling, queue ownership and loopback plus physical NIC tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_PROCESSES_SERVICES, "Processes and services",
+        DUCK_LANG_REAPER | DUCK_LANG_RUST, DUCK_LANG_CPP,
+        DUCK_LAYER_POLICY_IMPLEMENTED,
+        "Reaper system programs describe process/service policy and the repository contains native service contracts.",
+        "Require executable loading, process isolation, IPC dispatch, service supervision, crash containment and booted-session lifecycle tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_COMPOSITOR_WM, "Compositor and window manager",
+        DUCK_LANG_CPP, DUCK_LANG_RUST,
+        DUCK_LAYER_BUILD_INTEGRATED,
+        "Native desktop shell/compositor build targets and Wayland/wlroots build workflows exist as host-side components.",
+        "Require a booted Duck session, input/output hotplug, GPU/software fallback, focus, multi-window and recovery tests on target hardware."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_MORA_DESKTOP, "Mora desktop",
+        DUCK_LANG_CPP, DUCK_LANG_REAPER,
+        DUCK_LAYER_BUILD_INTEGRATED,
+        "Mora desktop surfaces and shared presentation contracts exist; the native kernel bootstrap explicitly reports missing live compositor/input providers.",
+        "A desktop preview is not a native session; require session-manager, compositor, input, services and recovery integration before release claims."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_SYSTEM_UTILITIES, "System utilities",
+        DUCK_LANG_PYTYLIKI, DUCK_LANG_REAPER,
+        DUCK_LAYER_HOST_TESTED,
+        "Pytyliki provides host inspection, bounded measurements and Embedded C workflows; Reaper can express selected system policies.",
+        "A host diagnostic is not a privileged Duck utility; each native utility needs a DABI64/IPC contract, permissions and in-system tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_BUILD_TEST, "Build and test orchestration",
+        DUCK_LANG_PYTYLIKI, DUCK_LANG_PYTHON,
+        DUCK_LAYER_BUILD_INTEGRATED,
+        "The repository already uses CMake, native Make/Meson targets, Python tooling and CI workflows for separate build/test domains.",
+        "Pin compilers and dependencies per target; run host tests, freestanding builds, emulator boots and hardware qualification as distinct evidence."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_GAME_RUNTIME, "Game runtime",
+        DUCK_LANG_CPP | DUCK_LANG_RUST, 0U,
+        DUCK_LAYER_HOST_TESTED,
+        "The DAK host game-engine core and deterministic contract tests exist; this does not imply a kernel graphics driver or a full native game runtime.",
+        "Require Mora window/input integration, graphics backend qualification, audio contracts, controller support and game lifecycle tests."
+    ),
+    DESCRIPTOR(
+        DUCK_LAYER_AI_INFRASTRUCTURE, "AI infrastructure",
+        DUCK_LANG_CPP | DUCK_LANG_RUST, DUCK_LANG_PYTHON,
+        DUCK_LAYER_SPECIFIED,
+        "AI is scoped as a bounded user-space workload and integration boundary, not as an implicit kernel privilege or always-on service.",
+        "Require model/runtime provenance, sandboxing, capability-scoped I/O, GPU/CPU budgets, cancellation, offline behavior and adversarial tests."
+    )
+};
+
+static bool text_present(const char *value)
+{
+    return value != NULL && value[0] != '\0';
+}
+
+size_t duck_language_stack_count(void)
+{
+    return DUCK_LANGUAGE_STACK_LAYER_COUNT;
+}
+
+const DuckLayerDescriptorV1 *duck_language_stack_at(size_t index)
+{
+    if (index >= DUCK_LANGUAGE_STACK_LAYER_COUNT) {
+        return NULL;
+    }
+    return &duck_layers[index];
+}
+
+const DuckLayerDescriptorV1 *duck_language_stack_find(uint32_t layer_id)
+{
+    size_t index;
+    for (index = 0U; index < DUCK_LANGUAGE_STACK_LAYER_COUNT; ++index) {
+        if (duck_layers[index].layer_id == layer_id) {
+            return &duck_layers[index];
+        }
+    }
+    return NULL;
+}
+
+bool duck_language_stack_validate(
+    const DuckLayerDescriptorV1 *layers,
+    size_t layer_count
+)
+{
+    size_t index;
+
+    if (layers == NULL || layer_count == 0U ||
+        layer_count > DUCK_LANGUAGE_STACK_MAX_LAYERS) {
+        return false;
+    }
+
+    for (index = 0U; index < layer_count; ++index) {
+        const DuckLayerDescriptorV1 *layer = &layers[index];
+        size_t prior;
+
+        if (layer->abi_version != DUCK_LANGUAGE_STACK_ABI_VERSION ||
+            layer->struct_size != (uint32_t)sizeof(DuckLayerDescriptorV1) ||
+            layer->layer_id == 0U ||
+            layer->layer_id > DUCK_LAYER_AI_INFRASTRUCTURE ||
+            layer->primary_languages == 0U ||
+            ((layer->primary_languages | layer->additional_languages) &
+             ~DUCK_LANG_ALL_MASK) != 0U ||
+            (layer->primary_languages & layer->additional_languages) != 0U ||
+            layer->maturity < DUCK_LAYER_SPECIFIED ||
+            layer->maturity > DUCK_LAYER_RELEASE_VERIFIED ||
+            !text_present(layer->name) ||
+            !text_present(layer->evidence) ||
+            !text_present(layer->qualification_gate)) {
+            return false;
+        }
+
+        for (prior = 0U; prior < index; ++prior) {
+            if (layers[prior].layer_id == layer->layer_id) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+bool duck_language_stack_validate_current(void)
+{
+    size_t index;
+
+    if (!duck_language_stack_validate(
+            duck_layers, DUCK_LANGUAGE_STACK_LAYER_COUNT)) {
+        return false;
+    }
+
+    for (index = 0U; index < DUCK_LANGUAGE_STACK_LAYER_COUNT; ++index) {
+        if (duck_layers[index].layer_id != (uint32_t)(index + 1U)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+const char *duck_language_name(uint32_t language_mask)
+{
+    switch (language_mask) {
+        case DUCK_LANG_ASSEMBLY: return "Assembly";
+        case DUCK_LANG_C: return "C";
+        case DUCK_LANG_C11: return "C11";
+        case DUCK_LANG_REAPER: return "Reaper";
+        case DUCK_LANG_RUST: return "Rust";
+        case DUCK_LANG_CPP: return "C++";
+        case DUCK_LANG_PYTYLIKI: return "Pytyliki";
+        case DUCK_LANG_PYTHON: return "Python";
+        default: return "unknown";
+    }
+}
+
+const char *duck_layer_maturity_name(uint32_t maturity)
+{
+    switch (maturity) {
+        case DUCK_LAYER_SPECIFIED: return "specified";
+        case DUCK_LAYER_POLICY_IMPLEMENTED: return "policy-implemented";
+        case DUCK_LAYER_HOST_TESTED: return "host-tested";
+        case DUCK_LAYER_BUILD_INTEGRATED: return "build-integrated";
+        case DUCK_LAYER_HARDWARE_QUALIFIED: return "hardware-qualified";
+        case DUCK_LAYER_RELEASE_VERIFIED: return "release-verified";
+        default: return "unknown";
+    }
+}
+
+bool duck_layer_is_hardware_qualified(const DuckLayerDescriptorV1 *layer)
+{
+    return layer != NULL &&
+        layer->abi_version == DUCK_LANGUAGE_STACK_ABI_VERSION &&
+        layer->struct_size == (uint32_t)sizeof(DuckLayerDescriptorV1) &&
+        (layer->maturity == DUCK_LAYER_HARDWARE_QUALIFIED ||
+         layer->maturity == DUCK_LAYER_RELEASE_VERIFIED);
+}
