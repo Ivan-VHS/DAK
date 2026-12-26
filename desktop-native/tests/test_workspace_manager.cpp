@@ -59,6 +59,15 @@ int main(int argc, char **argv) {
     assert(!warning.isEmpty());
     assert(!brokenStore.create(QStringLiteral("No overwrite"), QString(), QStringLiteral("mora-home"), nullptr, &error));
     assert(readFile(brokenPath) == broken);
+
+    const QString oversizedPath = temp.filePath(QStringLiteral("oversized.json"));
+    const QByteArray oversized(64 * 1024 + 1, 'x');
+    assert(writeFile(oversizedPath, oversized));
+    MoraWorkspaceStore oversizedStore(oversizedPath);
+    assert(!oversizedStore.load(&warning));
+    assert(!warning.isEmpty());
+    assert(readFile(oversizedPath) == oversized);
+
     std::puts("MORA_WORKSPACE_MANAGER:PASS");
     return 0;
 }

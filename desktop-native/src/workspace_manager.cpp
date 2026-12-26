@@ -16,6 +16,7 @@
 
 namespace {
 constexpr auto kSchema = "mora.workspace-store.v1";
+constexpr qint64 kMaximumStoreBytes = 64 * 1024;
 const QStringList kProfiles = {
     QStringLiteral("mora-home"), QStringLiteral("nxe-noir"), QStringLiteral("vhs-signal"),
     QStringLiteral("cinematic"), QStringLiteral("tech-grid"), QStringLiteral("minimal-mono"),
@@ -89,6 +90,8 @@ bool MoraWorkspaceStore::load(QString *warning) {
     QFile file(path_);
     if (!file.open(QIODevice::ReadOnly))
         return damaged(QStringLiteral("Не удалось прочитать хранилище: %1").arg(file.errorString()));
+    if (file.size() < 0 || file.size() > kMaximumStoreBytes)
+        return damaged(QStringLiteral("Файл рабочих пространств превышает лимит 64 КиБ."));
     const QByteArray bytes = file.readAll();
     file.close();
 
