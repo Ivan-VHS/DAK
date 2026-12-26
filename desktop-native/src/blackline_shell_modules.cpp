@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
+#include "system_pulse.hpp"
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
@@ -225,6 +226,7 @@ QWidget *BlacklineShellWindow::buildControlPage()
     layout->setContentsMargins(8, 8, 8, 8);
     layout->addWidget(makeEyebrow(QStringLiteral("10 // LOCAL CONTROL SURFACE"), page));
     layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / QUICK CONTROL"), page));
+    layout->addWidget(createSystemPulsePanel(page));
     auto *gridHost = new QWidget(page);
     auto *grid = new QGridLayout(gridHost);
     grid->setSpacing(14);
