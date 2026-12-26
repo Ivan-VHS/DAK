@@ -66,6 +66,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Duck PCI Inventory v1](DUCK_PCI_INVENTORY_V1.md) — bounded bridge-aware PCI/PCIe identity and capability enumeration; BAR mapping, DMA and device drivers remain separate qualification gates.
 - [Duck ACPI MADT Parser v1](DUCK_ACPI_MADT_V1.md) — checksum-verified Local APIC/x2APIC, IOAPIC, interrupt override and NMI topology parser; hardware initialization remains separate.
 - [Duck Static ELF64 Loader v1](DUCK_ELF64_LOADER_V1.md) — bounded ET_EXEC x86_64 segment validation, W^X policy and transactional address-space callbacks; Ring 3 remains separate.
+- [Duck Bounded IPC Broker v1](DUCK_BOUNDED_IPC_V1.md) — fixed-capacity service endpoints, generation handles, sender ACLs and owner-only FIFO receive.
 - [Architecture Decision Records](adr/README.md) — accepted architectural decisions.
 - [Mathematical invariant index](../math/README.md) — traceability for selected algorithms and kernel invariants.
 - [Architectural restructuring program](ARCHITECTURAL_RESTRUCTURING_PROGRAM_V1.md) — component boundaries and staged migration plan.
