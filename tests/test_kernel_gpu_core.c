@@ -211,6 +211,13 @@ static void test_shutdown_busy_is_non_destructive(void)
     assert(device.buffers[in_flight.slot].active == 1u);
     assert(state.release_attempts == 0u);
     assert(state.released_count == 0u);
+    {
+        dak_gpu_buffer_handle rejected;
+        assert(dak_gpu_buffer_create(&device, 32u,
+                   DAK_GPU_BUFFER_WRITE | DAK_GPU_BUFFER_STORAGE, &rejected) == DAK_GPU_BUSY);
+        assert(dak_gpu_buffer_destroy(&device, untouched) == DAK_GPU_BUSY);
+        assert(dak_gpu_submit(&device, &command, 1u, &sequence) == DAK_GPU_BUSY);
+    }
 
     state.completion_state = 1;
     assert(dak_gpu_device_shutdown(&device) == DAK_GPU_OK);
@@ -239,6 +246,10 @@ static void test_shutdown_backend_completion_error_is_non_destructive(void)
     assert(device.buffers[handle.slot].active == 1u);
     assert(state.release_attempts == 0u);
     assert(state.released_count == 0u);
+    assert(dak_gpu_buffer_create(&device, 32u,
+               DAK_GPU_BUFFER_WRITE | DAK_GPU_BUFFER_STORAGE, &handle) == DAK_GPU_BUSY);
+    state.completion_state = 1;
+    assert(dak_gpu_device_shutdown(&device) == DAK_GPU_OK);
 }
 
 static void test_shutdown_release_failure_can_be_retried(void)
@@ -262,6 +273,11 @@ static void test_shutdown_release_failure_can_be_retried(void)
     assert(device.buffers[second.slot].active == 1u);
     assert(state.released_count == 1u);
     assert(state.release_attempts == 2u);
+    {
+        dak_gpu_buffer_handle rejected;
+        assert(dak_gpu_buffer_create(&device, 32u,
+                   DAK_GPU_BUFFER_WRITE | DAK_GPU_BUFFER_STORAGE, &rejected) == DAK_GPU_BUSY);
+    }
 
     state.fail_release_token = 0u;
     assert(dak_gpu_device_shutdown(&device) == DAK_GPU_OK);
