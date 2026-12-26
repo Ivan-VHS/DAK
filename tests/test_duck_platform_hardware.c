@@ -1,8 +1,10 @@
 #include "duck_cpu.h"
 #include "duck_pci.h"
+#include "duck_pci_ecam.h"
 
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -103,9 +105,82 @@ static int test_pci_scan(void)
     return 1;
 }
 
+
+static void write_le16(uint8_t *out, uint16_t value)
+{
+    out[0] = (uint8_t)(value & 0xffu);
+    out[1] = (uint8_t)(value >> 8u);
+}
+
+static void write_le32(uint8_t *out, uint32_t value)
+{
+    out[0] = (uint8_t)(value & 0xffu);
+    out[1] = (uint8_t)((value >> 8u) & 0xffu);
+    out[2] = (uint8_t)((value >> 16u) & 0xffu);
+    out[3] = (uint8_t)(value >> 24u);
+}
+
+static void write_le64(uint8_t *out, uint64_t value)
+{
+    write_le32(out, (uint32_t)(value & UINT64_C(0xffffffff)));
+    write_le32(out + 4u, (uint32_t)(value >> 32u));
+}
+
+static void make_mcfg(uint8_t table[60])
+{
+    uint8_t sum = 0u;
+    size_t index;
+    (void)memset(table, 0, 60u);
+    table[0] = 'M'; table[1] = 'C'; table[2] = 'F'; table[3] = 'G';
+    write_le32(table + 4u, 60u);
+    table[8] = 1u;
+    write_le64(table + 44u, UINT64_C(0xe0000000));
+    write_le16(table + 52u, 0u);
+    table[54] = 4u;
+    table[55] = 4u;
+    for (index = 0u; index < 60u; ++index) sum = (uint8_t)(sum + table[index]);
+    table[9] = (uint8_t)(0u - sum);
+}
+
+static int test_pci_ecam(void)
+{
+    uint8_t table[60];
+    duck_pci_ecam_window windows[1];
+    duck_pci_ecam_mapping mapping;
+    size_t count = 0u;
+    static _Alignas(4096) uint8_t ecam_memory[UINT32_C(0x100000)];
+    volatile uint32_t *register_value;
+    uint32_t value = 0u;
+
+    make_mcfg(table);
+    CHECK(duck_pci_ecam_parse_mcfg(table, sizeof(table), windows, 1u, &count) == DUCK_PCI_ECAM_OK);
+    CHECK(count == 1u);
+    CHECK(windows[0].physical_base == UINT64_C(0xe0000000));
+    CHECK(windows[0].segment_group == 0u);
+    CHECK(windows[0].start_bus == 4u && windows[0].end_bus == 4u);
+
+    table[9] = (uint8_t)(table[9] ^ 1u);
+    CHECK(duck_pci_ecam_parse_mcfg(table, sizeof(table), windows, 1u, &count) == DUCK_PCI_ECAM_CHECKSUM_ERROR);
+    make_mcfg(table);
+    CHECK(duck_pci_ecam_parse_mcfg(table, 20u, windows, 1u, &count) == DUCK_PCI_ECAM_INVALID_MCFG);
+    CHECK(duck_pci_ecam_parse_mcfg(table, sizeof(table), windows, 0u, &count) == DUCK_PCI_ECAM_INVALID_ARGUMENT);
+
+    CHECK(duck_pci_ecam_bind(&mapping, &windows[0], ecam_memory, UINT64_C(0x100000) - 1u) == DUCK_PCI_ECAM_MAPPING_TOO_SMALL);
+    CHECK(duck_pci_ecam_bind(&mapping, &windows[0], ecam_memory, UINT64_C(0x100000)) == DUCK_PCI_ECAM_OK);
+    register_value = (volatile uint32_t *)(void *)(ecam_memory + (3u << 15u) + (1u << 12u) + 0x10u);
+    *register_value = UINT32_C(0xfeedc0de);
+    CHECK(duck_pci_ecam_read32(&mapping, 4u, 3u, 1u, 0x10u, &value) != 0);
+    CHECK(value == UINT32_C(0xfeedc0de));
+    CHECK(duck_pci_ecam_read32(&mapping, 5u, 3u, 1u, 0x10u, &value) == 0);
+    CHECK(duck_pci_ecam_read32(&mapping, 4u, 32u, 1u, 0x10u, &value) == 0);
+    CHECK(duck_pci_ecam_read32(&mapping, 4u, 3u, 1u, 0x11u, &value) == 0);
+    CHECK(duck_pci_ecam_read32(NULL, 4u, 3u, 1u, 0x10u, &value) == 0);
+    return 1;
+}
+
 int main(void)
 {
-    if (!test_cpu_probe() || !test_pci_scan()) return 1;
+    if (!test_cpu_probe() || !test_pci_scan() || !test_pci_ecam()) return 1;
     puts("Duck platform hardware tests: ok");
     return 0;
 }
