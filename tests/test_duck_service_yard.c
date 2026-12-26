@@ -94,8 +94,9 @@ static int test_service_yard(void)
     CHECK(duck_service_register(&yard, &missing, 0u) == DUCK_SERVICE_DEPENDENCY_MISSING);
 
     CHECK(duck_service_start(&yard, 1u) == DUCK_SERVICE_OK);
-    files_fixture.healthy = 0;
+    files_fixture.healthy = 1;
     CHECK(duck_service_restart(&yard, 2u) == DUCK_SERVICE_OK);
+    files_fixture.healthy = 0;
     CHECK(duck_service_health_check(&yard, 2u) == DUCK_SERVICE_HEALTH_FAILED);
     CHECK(duck_service_query(&yard, 2u, &state, &restarts) == DUCK_SERVICE_OK);
     CHECK(state == DUCK_SERVICE_FAILED && restarts == 1u);
