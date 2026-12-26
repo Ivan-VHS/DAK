@@ -18,10 +18,14 @@ on:
       - "distribution/moontreach-system-seller-policy.v1.json"
       - "docs/MOONTREACH_SYSTEM_SELLER_V1.md"
       - "pyproject.toml"
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
+  checks: read
 
 concurrency:
   group: moontreach-system-seller-${{ github.ref }}
@@ -43,5 +47,20 @@ jobs:
         run: PYTHONPATH=python python -m unittest discover -s tests -p 'test_moontreach.py' -v
       - name: Validate MoonTreach policy
         run: python -m json.tool distribution/moontreach-system-seller-policy.v1.json > /dev/null
+      - name: Install DAK package and CLI
+        run: python -m pip install . --no-deps
       - name: Verify CLI entry point
-        run: grep -F 'dak-moontreach = "dak.moontreach:main"' pyproject.toml
+        run: dak-moontreach --help
+      - name: Collect live repository evidence (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build
+          dak-moontreach --collect-live --report-only --output build/moontreach-report.json
+      - name: Publish MoonTreach analysis report
+        uses: actions/upload-artifact@v4
+        with:
+          name: moontreach-delivery-report
+          path: build/moontreach-report.json
+          if-no-files-found: error
+          retention-days: 14
