@@ -45,6 +45,18 @@ test("rejects a browser preview masquerading as native telemetry", () => {
   assert.throws(() => validateOverview(value), /нативный DAK Host/);
 });
 
+test("rejects unknown or duplicate Host capabilities", () => {
+  const value = good();
+  value.source.capabilities.push("updates.flash-firmware");
+  assert.throws(() => validateOverview(value), /Host capabilities/);
+});
+
+test("rejects a component reference that is not in the system graph", () => {
+  const value = good();
+  value.improvements[0].component_id = "invented-subsystem";
+  assert.throws(() => validateOverview(value), /очереди улучшений/);
+});
+
 test("rejects unknown component IDs", () => {
   const value = good();
   value.components[0].id = "made-up-driver";
