@@ -33,16 +33,17 @@ The v2 descriptor includes:
 - explicit memory and execution budgets;
 - flags and reserved fields that must be known and zero respectively.
 
-The host policy independently supplies the granted capabilities, allowed effects and maximum budgets. Admission succeeds only when every requested bit is known and granted and both resource budgets fit the host policy. Unknown language IDs fail closed.
+The host policy independently supplies the granted capabilities, allowed effects and maximum budgets. Admission succeeds only when every requested bit is known and granted and both resource budgets fit the host policy. Each declared effect also requires its matching capability (for example, WRITE_STORAGE requires FILE_WRITE and NETWORK requires NETWORK_CLIENT); a descriptor cannot declare an effect without declaring the authority it consumes. Unknown language IDs fail closed.
 
 The static registry:
 - uses caller-provided storage, a hard limit of 64 entries and no malloc;
 - copies validated strings into bounded records;
 - rejects duplicate IDs and full capacity;
-- supports find, unregister, count and clear;
+- supports find, indexed enumeration, unregister, count and clear;
+- reconciles a changed host policy and prunes metadata entries that no longer fit;
 - retains no caller-owned descriptor or string pointers.
 
-Registry operations must be serialized by the host. The registry is metadata only; a production loader still needs a separate, audited lifecycle, signature/trust policy, isolation, cancellation, health checks and rollback.
+Registry operations must be serialized by the host. Policy reconciliation removes stale admission records only; it does not stop or unload a running module. The lifecycle manager must stop/restrict affected modules before or alongside reconciliation. The registry is metadata only; a production loader still needs a separate, audited lifecycle, signature/trust policy, isolation, cancellation, health checks and rollback.
 
 ## Rust facade
 
