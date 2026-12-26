@@ -125,7 +125,7 @@ dak_i18n_status dak_i18n_locale_normalize(
         if (input[index] == '-' || input[index] == '\0') {
             const size_t segment_length = index - segment_start;
             size_t offset;
-            if (segment_index != 0U) canonical[segment_start] = '-';
+            if (segment_index != 0U) canonical[segment_start - 1U] = '-';
             for (offset = 0U; offset < segment_length; ++offset) {
                 char value = input[segment_start + offset];
                 const size_t target = segment_start + offset;
