@@ -816,3 +816,7 @@ if(DAK_BUILD_NATIVE_MORA)
         message(STATUS "No C++ compiler was found; the optional native Mora target is skipped.")
     endif()
 endif()
+
+
+# Versioned subsystem registry used by native Duck platform contracts.
+add_subdirectory(native/platform)
