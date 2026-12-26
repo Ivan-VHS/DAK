@@ -73,3 +73,60 @@ if(BUILD_TESTING)
         COMMAND dak_subsystem_registry_tests
     )
 endif()
+
+
+# Small freestanding-friendly implementation cores with explicit host tests.
+function(duck_add_platform_component target source test_source)
+    add_library(${target} STATIC ${source})
+    target_include_directories(${target} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+    set_target_properties(${target} PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(${target} PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${target} PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(${target} INTERFACE -fsanitize=address,undefined)
+    endif()
+
+    if(BUILD_TESTING)
+        set(test_target "${target}_tests")
+        add_executable(${test_target} ${test_source})
+        target_link_libraries(${test_target} PRIVATE ${target})
+        if(MSVC)
+            target_compile_options(${test_target} PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(${test_target} PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+            )
+        endif()
+        if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(${test_target} PRIVATE
+                -fsanitize=address,undefined -fno-omit-frame-pointer
+            )
+            target_link_options(${test_target} PRIVATE
+                -fsanitize=address,undefined
+            )
+        endif()
+        add_test(NAME ${target}-contracts COMMAND ${test_target})
+    endif()
+endfunction()
+
+duck_add_platform_component(dak_nvme_queue
+    src/nvme_queue.c tests/test_nvme_queue.c)
+duck_add_platform_component(dak_font_engine
+    src/font_engine.c tests/test_font_engine.c)
+duck_add_platform_component(dak_system_monitor
+    src/system_monitor.c tests/test_system_monitor.c)
+duck_add_platform_component(dak_soft3d
+    src/soft3d.c tests/test_soft3d.c)
