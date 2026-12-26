@@ -1,12 +1,12 @@
 # Duck language stack and layer integration contract v1
 
-**Status:** versioned C11 catalogue and host tests added; this is an integration contract, not a claim that every listed language backend or hardware driver is complete.
+**Status:** versioned C11 catalogue covers 19 OS layers and 25 graphics/desktop subsystems (44 total); host tests verify IDs, language masks and evidence gates. This remains an integration contract, not a claim that every listed language backend or hardware driver is complete.
 
 ## Purpose
 
-This contract makes the language ownership of the 19 Duck layers machine-checkable. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
+This contract makes language ownership machine-checkable across the 19 core Duck layers and 25 graphics/desktop subsystems. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
 
-The C API is in `include/dak/platform/language_stack.h`, its immutable catalogue is in `native/platform/language_stack/language_stack.c`, and its tests are in `native/platform/language_stack/tests/test_language_stack.c`. The root CTest target `dak-language-catalogue-parity` compares its primary/supporting language masks with `foundation/layer_matrix.c` for all 19 layer IDs, preventing the evidence matrix and public catalogue from drifting apart.
+The C API is in `include/dak/platform/language_stack.h`; both immutable catalogues live in `native/platform/language_stack/language_stack.c`, with regression tests in `native/platform/language_stack/tests/test_language_stack.c`. The original 19-entry API and IDs remain stable. The 25 additional entries use IDs 20-44 and the duck_desktop_stack_* API. The root CTest target `dak-language-catalogue-parity` compares its primary/supporting language masks with `foundation/layer_matrix.c` for all 19 layer IDs, preventing the evidence matrix and public catalogue from drifting apart.
 
 ## Language ownership
 
@@ -34,6 +34,39 @@ The C API is in `include/dak/platform/language_stack.h`, its immutable catalogue
 
 The catalogue stores primary and additional languages as independent bitmasks. C and C11 are distinct identifiers. A layer may have multiple primary languages where the boundary genuinely requires more than one implementation language.
 
+
+## Graphics and desktop subsystem language matrix
+
+| Subsystem | Primary language | Additional languages |
+|---|---|---|
+| GPU abstraction layer | C11 | C++, Reaper |
+| Display Manager | Rust | C11 |
+| Graphics Renderer | C++ | Rust, Zig |
+| 2D Rendering Engine | C++ | Rust |
+| 3D Rendering Engine | C++ | Rust, Odin |
+| Compositor | Rust | C++, C11 |
+| Window Manager | Rust | Reaper, C++ |
+| Desktop Shell Mora | Reaper | C++, TypeScript |
+| Desktop Widgets | C++ | Reaper, QML |
+| Animation Engine | C++ | Rust, Dart |
+| Theme Engine | Reaper | TypeScript |
+| Font Engine | C | C++ |
+| Input Manager | C11 | Rust |
+| Touchscreen Manager | C11 | Rust |
+| Accessibility Engine | C++ | Rust |
+| Notification Center | Reaper | C++ |
+| Settings Center | Reaper | C#, C++ |
+| File Manager | C++ | Reaper |
+| System Monitor | C11 | Rust |
+| Application Launcher | Reaper | C++ |
+| App SDK | Reaper | C, C++ |
+| GUI scripting | Lua | Reaper |
+| UI automation | Python | Reaper |
+| Visual Effects | C++ | GLSL, Odin |
+| 3D Desktop | C++ | Rust, Odin |
+
+The expanded language mask registers TypeScript, QML, C#, Zig, Odin, Dart, Lua and GLSL as stable catalogue identifiers. Their presence in this table records the desired implementation boundary only; it does not assert that their compilers, runtimes or in-process adapters are installed.
+
 ## Integration rules
 
 1. **Reaper owns source semantics.** It is the canonical systems/application language and the policy/orchestration surface for Duck. The kernel may still use C11 and Assembly for mechanisms where a bounded, auditable ABI is required. A Reaper policy function is not a substitute for interrupt, paging, context-switch or syscall entry code.
@@ -46,7 +79,7 @@ The catalogue stores primary and additional languages as independent bitmasks. C
 
 ## Current evidence and boundaries
 
-The catalogue maturity field has these meanings:
+The catalogue maturity field has these meanings (the same scale applies to all 44 descriptors):
 
 - `specified`: an ownership contract exists, but implementation evidence is not sufficient to claim a working subsystem.
 - `policy-implemented`: policy, parser, ABI or bounded host-facing mechanism exists; the full target execution path is not proven.
@@ -80,7 +113,7 @@ cmake --build build --target duck_language_stack_tests --parallel
 ctest --test-dir build -R duck-language-stack-contracts --output-on-failure
 ~~~
 
-The test suite checks the complete 19-layer catalogue, exact language masks, unique IDs, ABI/version/size fields, invalid descriptors and the hardware-qualification gate.
+The test suite checks all 19 OS-layer entries and 25 graphics/desktop entries, exact language masks, contiguous/unique IDs, ABI/version/size fields, invalid descriptors and the hardware-qualification gate.
 
 ## Promotion policy
 
