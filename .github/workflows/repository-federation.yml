@@ -5,9 +5,10 @@ on:
     paths:
       - '.gitmodules'
       - 'ecosystem/**'
+      - 'build/federation/**'
       - 'projects/**'
       - 'federation/**'
-      - 'schemas/repository-federation.v2.schema.json'
+      - 'schemas/repository-federation.v3.schema.json'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
       - '.github/workflows/repository-federation.yml'
@@ -18,7 +19,7 @@ on:
       - 'ecosystem/**'
       - 'projects/**'
       - 'federation/**'
-      - 'schemas/repository-federation.v2.schema.json'
+      - 'schemas/repository-federation.v3.schema.json'
       - 'tools/federate_repositories.py'
       - 'tests/test_repository_federation.py'
       - '.github/workflows/repository-federation.yml'
@@ -29,7 +30,7 @@ permissions:
 
 jobs:
   pinned-sources:
-    name: Validate pinned project sources
+    name: Validate all eight pinned source repositories
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,9 +39,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate registry, Git links and .gitmodules
-        run: python tools/federate_repositories.py validate --json
-      - name: Confirm every repository is checked out at its pin
+      - name: Report Git version and object-format support
+        run: git --version
+      - name: Synchronize SHA-1 submodules and SHA-256 source clones
+        run: python tools/federate_repositories.py sync --json
+      - name: Confirm every source is at its recorded commit
         run: python tools/federate_repositories.py status --json
-      - name: Test federation policy
+      - name: Test portfolio and checkout policy
         run: python -m unittest tests.test_repository_federation -v
