@@ -135,6 +135,22 @@
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated"
+    },
+    {
+      "id": "dind",
+      "name": "DIND AI Production Studio",
+      "project": "Ivan-VHS/DIND",
+      "repository": "https://github.com/Ivan-VHS/DIND",
+      "contract_path": "integrations/mora-app.json",
+      "documentation_path": "ARCHITECTURE.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated",
+      "source_revision": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "constraints": [
+        "Mora discovery only; remote content loading is disabled.",
+        "No automatic process launch or code execution.",
+        "Real media generation/rendering requires a separately installed and approved DIND Host Adapter."
+      ]
     }
   ],
   "distinction": {

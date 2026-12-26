@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/portfolio-source-inventory.v1.schema.json",
+  "title": "Duck portfolio source inventory v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "owner",
+    "integration_host",
+    "observed_at",
+    "scope",
+    "source_repositories",
+    "safety_and_integrity"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.portfolio-source-inventory.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "owner": {
+      "const": "Ivan-VHS"
+    },
+    "integration_host": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "included_repositories",
+        "excluded_repositories",
+        "note"
+      ],
+      "properties": {
+        "included_repositories": {
+          "const": 8
+        },
+        "excluded_repositories": {
+          "type": "array",
+          "items": {
+            "const": "Kungen"
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source_repositories": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "repository",
+          "url",
+          "default_branch",
+          "observed_head",
+          "object_format",
+          "tracked_tree_entries",
+          "license",
+          "license_file",
+          "domain",
+          "dak_materialization",
+          "integration_boundary",
+          "maturity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^Ivan-VHS/[A-Za-z0-9_.-]+$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "default_branch": {
+            "const": "main"
+          },
+          "observed_head": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$|^[0-9a-f]{64}$"
+          },
+          "object_format": {
+            "enum": [
+              "sha1",
+              "sha256"
+            ]
+          },
+          "tracked_tree_entries": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dak_materialization": {
+            "enum": [
+              "git-submodule",
+              "domain-reference",
+              "immutable-source-reference",
+              "dak-integration-snapshot-plus-immutable-source-reference",
+              "immutable-source-reference-and-mora-panel-descriptor"
+            ]
+          },
+          "dak_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "current_dak_gitlink": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "current_source_reference": {
+            "type": "string"
+          },
+          "integration_boundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maturity": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "safety_and_integrity": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
