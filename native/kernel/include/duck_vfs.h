@@ -86,7 +86,8 @@ typedef enum duck_vfs_status {
     DUCK_VFS_NO_SPACE = 8,
     DUCK_VFS_CAPACITY = 9,
     DUCK_VFS_BAD_HANDLE = 10,
-    DUCK_VFS_NOT_EMPTY = 11
+    DUCK_VFS_NOT_EMPTY = 11,
+    DUCK_VFS_BUSY = 12
 } duck_vfs_status;
 
 void duck_vfs_init(duck_vfs *vfs);
