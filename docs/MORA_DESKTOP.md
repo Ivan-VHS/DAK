@@ -41,7 +41,7 @@ The machine-readable registry is mora/apps.json. built_in_apps lists the seven w
 | Illidia | Local game library, progress, achievements and user-authorized screen clips | Native executable launcher and cloud saves are not connected |
 | Unify | Local device labels, browser clipboard and bounded manual JSON transfer | Authenticated pairing, live synchronization and phone notifications are not connected |
 
-The browser modules are available in browser-only mode. Microphone, camera, display-capture and clipboard operations depend on browser permissions and support. The default Mora shell does not pretend that these modules are complete native DuckOS applications.
+The browser modules are available in browser-only mode. Microphone, camera, display-capture and clipboard operations depend on browser permissions and support. The default Mora shell does not pretend that these modules are complete native DAK OS applications.
 
 The product roles and prototype maturity are documented in PREINSTALLED_APPLICATIONS.md and catalogs/preinstalled-applications.v1.json.
 
@@ -64,16 +64,16 @@ Mora does not embed native windows in an iframe. The browser window only present
 
 ## 5. Start and configure
 
-Place DuckOS and the project repositories side by side:
+Place DAK OS and the project repositories side by side:
 
     workspace/
-    ├── DuckOS/
+    ├── DAK OS/
     ├── Reaper/
     ├── OPlague/
     ├── VentuSample/
     └── Pytyliki/
 
-From DuckOS:
+From DAK OS:
 
     python mora_host.py
 
@@ -85,13 +85,13 @@ For a browser-only preview:
 
 Open /mora/ on localhost. This preview has no native process bridge, so native launch controls remain unavailable instead of pretending a process started.
 
-If projects are stored in other directories, configure repositories in the local workspace.json file. Relative paths resolve from the DuckOS repository root. The configuration is stored in the standard per-user configuration directory on Windows, macOS or Linux.
+If projects are stored in other directories, configure repositories in the local workspace.json file. Relative paths resolve from the DAK OS repository root. The configuration is stored in the standard per-user configuration directory on Windows, macOS or Linux.
 
 ## 6. Visual and theme integration
 
-ecosystem/mora/DESIGN_SYSTEM.md and mora/theme.json define the canonical MORA Light/Dark palettes, semantic surfaces, typography, spacing, radii, interaction targets, motion and reduced-motion values. The seven embedded web modules receive the current theme from the parent shell. The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes.
+ecosystem/mora/DESIGN_SYSTEM.md and `mora/theme.json` define the shared semantic surfaces, typography, spacing, radii, interaction targets, motion and reduced-motion values. The web shell retains its existing appearance preferences. The native Qt target `dak_mora_native` uses one dark-first appearance named **Signal Modern**. It unifies graphite surfaces, signal-yellow actions, studio depth, a fine engineering grid and ergonomic controls. The former six-way selector has been removed; the Qt shell and its application windows share one stylesheet. See [Mora Signal Modern visual system](MORA_NATIVE_VISUAL_PROFILES.md).
 
-Already running native processes are not remotely repainted. Restart the process to apply a newly selected startup theme. Native adapters remain implemented in their own repositories and do not share a browser CSS runtime.
+The native host passes MORA_THEME_MODE=dark|light to new Reaper, OPlague, VentuSample and Pytyliki processes. Already-running external native processes are not remotely repainted. Native adapters remain implemented in their own repositories and do not share a browser CSS runtime.
 
 ## 7. Security boundaries
 
