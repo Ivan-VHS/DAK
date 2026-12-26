@@ -181,7 +181,8 @@ dak_monitor_status dak_system_monitor_publish(
     monitor->previous = *metrics;
     monitor->has_previous = true;
     ++monitor->generation;
-    return DAK_MONITOR_OK;
+    return sample.counter_reset_mask != 0u
+        ? DAK_MONITOR_COUNTER_RESET : DAK_MONITOR_OK;
 }
 
 dak_monitor_status dak_system_monitor_poll(dak_system_monitor *monitor)
