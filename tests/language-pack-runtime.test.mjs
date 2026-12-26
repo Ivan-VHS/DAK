@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { validateLanguagePack } from "../i18n/language-pack-runtime.v1.js";
 
-const common = JSON.parse(await readFile(new URL("./catalogs.v1.json", import.meta.url), "utf8"));
-const mora = JSON.parse(await readFile(new URL("./mora.v1.json", import.meta.url), "utf8"));
+const common = JSON.parse(await readFile(new URL("../i18n/catalogs.v1.json", import.meta.url), "utf8"));
+const mora = JSON.parse(await readFile(new URL("../i18n/mora.v1.json", import.meta.url), "utf8"));
 const sourceCatalogs = {
   common: common.locales.en.messages,
   mora: mora.locales.en.messages
