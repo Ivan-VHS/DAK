@@ -1,5 +1,5 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
-import { validateLanguagePack as validateLanguagePackDocument } from "../i18n/language-pack-runtime.v1.js";
+import { validateLanguagePack as validateLanguagePackDocument } from "./i18n/language-pack-runtime.v1.js";
 import { readLocalDocument, writeLocalDocument, deleteLocalDocument } from "./local-store.js";
 import {filterDuckSystemTools,summarizeDuckSystemTools,duckSystemToolEvidence,duckSystemToolMaturityLabel} from "./system-tools.js";
 
@@ -65,7 +65,7 @@ let toastTimeout = null;
 let preferences = loadPreferences();
 let pendingIntentPlan = null;
 
-import { normalizeLocaleTag, resolveLocaleMessages, resolveLocaleDirection } from "../i18n/locale-runtime.v1.js";
+import { normalizeLocaleTag, resolveLocaleMessages, resolveLocaleDirection } from "./i18n/locale-runtime.v1.js";
 
 const LOCALE_KEY = "DAK.mora.locale.v1";
 async function readJsonCatalog(path) {
@@ -79,9 +79,9 @@ async function readJsonCatalog(path) {
 }
 
 const [localeRegistry, commonCatalogSet, moraCatalogSet] = await Promise.all([
-  readJsonCatalog("../i18n/languages.v1.json"),
-  readJsonCatalog("../i18n/catalogs.v1.json"),
-  readJsonCatalog("../i18n/mora.v1.json")
+  readJsonCatalog("./i18n/languages.v1.json"),
+  readJsonCatalog("./i18n/catalogs.v1.json"),
+  readJsonCatalog("./i18n/mora.v1.json")
 ]);
 
 let localeTags = Array.isArray(localeRegistry?.languages)
