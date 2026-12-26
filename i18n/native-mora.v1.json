@@ -1,0 +1,120 @@
+{
+  "schema": "duck.native-mora-catalog/v1",
+  "sourceLocale": "en",
+  "surfaces": [
+    "native-mora.chrome",
+    "native-mora.workspace"
+  ],
+  "locales": {
+    "en": {
+      "name": "English",
+      "direction": "ltr",
+      "status": "partial",
+      "messages": {
+        "chrome.workspace": "Workspace",
+        "chrome.search": "Search Duck · Ctrl+K",
+        "nav.home": "Home",
+        "nav.apps": "Applications",
+        "nav.workspace": "Workspace",
+        "workspace.kicker": "WORKSPACE MODE",
+        "workspace.title": "Three windows. One flow.",
+        "workspace.description": "Applications open in separate top-level host windows managed by the operating system.",
+        "workspace.openSet": "Open workspace set",
+        "workspace.language": "Interface language",
+        "workspace.languageHelp": "Choose one of 350 registered BCP-47 languages.",
+        "workspace.translationPartial": "Core navigation strings use the selected catalog when available. Other native panels may still contain source-language text.",
+        "workspace.localeMissing": "No reviewed catalog is installed for this language. Catalog-backed strings use English fallback.",
+        "workspace.localeCore": "A core catalog exists. Native application panels still require complete translation and review.",
+        "workspace.noResults": "No results. Change the query or category."
+      }
+    },
+    "ru": {
+      "name": "Русский",
+      "direction": "ltr",
+      "status": "partial",
+      "messages": {
+        "chrome.workspace": "Рабочее пространство",
+        "chrome.search": "Найти в Duck · Ctrl+K",
+        "nav.home": "Домой",
+        "nav.apps": "Приложения",
+        "nav.workspace": "Рабочее пространство",
+        "workspace.kicker": "РЕЖИМ РАБОЧЕГО СТОЛА",
+        "workspace.title": "Три окна. Один поток.",
+        "workspace.description": "Приложения открываются в самостоятельных окнах хостовой ОС.",
+        "workspace.openSet": "Открыть рабочий набор",
+        "workspace.language": "Язык интерфейса",
+        "workspace.languageHelp": "Выберите один из 350 зарегистрированных языков BCP-47.",
+        "workspace.translationPartial": "Основные элементы навигации используют выбранный каталог, если он доступен. Остальные нативные панели могут сохранять исходный язык.",
+        "workspace.localeMissing": "Проверенный каталог для этого языка не установлен. Строки каталогов используют английский fallback.",
+        "workspace.localeCore": "Базовый каталог доступен. Нативные приложения всё ещё требуют полного перевода и проверки.",
+        "workspace.noResults": "Ничего не найдено. Измените запрос или категорию."
+      }
+    },
+    "uk": {
+      "name": "Українська",
+      "direction": "ltr",
+      "status": "partial",
+      "messages": {
+        "chrome.workspace": "Робочий простір",
+        "chrome.search": "Знайти в Duck · Ctrl+K",
+        "nav.home": "Головна",
+        "nav.apps": "Застосунки",
+        "nav.workspace": "Робочий простір",
+        "workspace.kicker": "РЕЖИМ РОБОЧОГО СТОЛУ",
+        "workspace.title": "Три вікна. Один потік.",
+        "workspace.description": "Застосунки відкриваються в окремих вікнах хостової ОС.",
+        "workspace.openSet": "Відкрити робочий набір",
+        "workspace.language": "Мова інтерфейсу",
+        "workspace.languageHelp": "Виберіть одну з 350 зареєстрованих мов BCP-47.",
+        "workspace.translationPartial": "Основні елементи навігації використовують вибраний каталог, якщо він доступний. Інші нативні панелі можуть залишатися вихідною мовою.",
+        "workspace.localeMissing": "Перевірений каталог для цієї мови не встановлено. Рядки каталогів використовують англійський fallback.",
+        "workspace.localeCore": "Базовий каталог доступний. Нативні застосунки ще потребують повного перекладу й перевірки.",
+        "workspace.noResults": "Нічого не знайдено. Змініть запит або категорію."
+      }
+    },
+    "zh-Hans": {
+      "name": "简体中文",
+      "direction": "ltr",
+      "status": "partial",
+      "messages": {
+        "chrome.workspace": "工作空间",
+        "chrome.search": "搜索 Duck · Ctrl+K",
+        "nav.home": "主页",
+        "nav.apps": "应用程序",
+        "nav.workspace": "工作空间",
+        "workspace.kicker": "桌面工作模式",
+        "workspace.title": "三个窗口，一个流程。",
+        "workspace.description": "应用程序在由主机操作系统管理的独立顶层窗口中打开。",
+        "workspace.openSet": "打开工作空间",
+        "workspace.language": "界面语言",
+        "workspace.languageHelp": "从 350 种已登记的 BCP-47 语言中选择。",
+        "workspace.translationPartial": "可用时，核心导航文本会使用所选目录。其他原生面板可能仍显示源语言文本。",
+        "workspace.localeMissing": "此语言尚未安装经过审核的目录。目录管理的字符串将回退到英语。",
+        "workspace.localeCore": "已有基础目录。原生应用面板仍需完整翻译和审核。",
+        "workspace.noResults": "没有找到结果。请更改搜索词或类别。"
+      }
+    },
+    "ar": {
+      "name": "العربية",
+      "direction": "rtl",
+      "status": "partial",
+      "messages": {
+        "chrome.workspace": "مساحة العمل",
+        "chrome.search": "ابحث في Duck · Ctrl+K",
+        "nav.home": "الرئيسية",
+        "nav.apps": "التطبيقات",
+        "nav.workspace": "مساحة العمل",
+        "workspace.kicker": "وضع مساحة العمل",
+        "workspace.title": "ثلاث نوافذ، تدفق واحد.",
+        "workspace.description": "تُفتح التطبيقات في نوافذ مستقلة يديرها نظام التشغيل المضيف.",
+        "workspace.openSet": "فتح مساحة العمل",
+        "workspace.language": "لغة الواجهة",
+        "workspace.languageHelp": "اختر لغة من بين 350 لغة BCP-47 مسجلة.",
+        "workspace.translationPartial": "تستخدم عناصر التنقل الأساسية الكتالوج المحدد عند توفره. قد تظل اللوحات الأصلية الأخرى بلغة المصدر.",
+        "workspace.localeMissing": "لا يوجد كتالوج تمت مراجعته لهذه اللغة. تعود النصوص المدارة بالكتالوج إلى الإنجليزية.",
+        "workspace.localeCore": "يتوفر كتالوج أساسي. لا تزال لوحات التطبيقات الأصلية بحاجة إلى ترجمة ومراجعة كاملتين.",
+        "workspace.noResults": "لم يتم العثور على نتائج. غيّر البحث أو الفئة."
+      }
+    }
+  }
+}
