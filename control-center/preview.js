@@ -1,3 +1,5 @@
+import { mountSystemGraph } from "./system-graph.js";
+
 const root = document.getElementById("screen");
 if (!root) throw new Error("Mora Control Center needs #screen");
 
@@ -55,7 +57,7 @@ function updateExternalLinks(catalog) {
   const product = $("#brand-product");
   if (product) product.textContent = catalog.product.toUpperCase();
   const footer = $("#footer-product");
-  if (footer) footer.textContent = "LOCAL CATALOGUE · НЕ LIVE-МЕТРИКИ";
+  if (footer) footer.textContent = "CATALOGUE + ROADMAP SNAPSHOT · НЕ LIVE-МЕТРИКИ";
   const sidebarStatus = $("#sidebar-status");
   if (sidebarStatus) sidebarStatus.textContent = "LOCAL PREVIEW · CATALOGUE VERIFIED";
   const breadcrumbs = $("#breadcrumbs");
@@ -69,7 +71,7 @@ function buildNavigation(catalog, state, renderResults) {
   if (!nav) return;
   nav.replaceChildren();
 
-  const entries = [{ id: "all", title: "Обзор" }, ...catalog.groups.map((group) => ({
+  const entries = [{ id: "system-map", title: "Карта системы" }, { id: "all", title: "Обзор" }, ...catalog.groups.map((group) => ({
     id: group.id,
     title: group.title
   }))];
@@ -78,14 +80,19 @@ function buildNavigation(catalog, state, renderResults) {
     const button = make("button", "cc-nav-button", entry.title);
     button.type = "button";
     button.dataset.group = entry.id;
-    button.classList.toggle("active", state.group === entry.id);
-    button.setAttribute("aria-current", state.group === entry.id ? "page" : "false");
+    button.classList.toggle("active", state.activeNav === entry.id);
+    button.setAttribute("aria-current", state.activeNav === entry.id ? "page" : "false");
     button.addEventListener("click", () => {
-      state.group = entry.id;
+      state.activeNav = entry.id;
+      if (entry.id !== "system-map") state.group = entry.id;
       for (const item of nav.querySelectorAll("[data-group]")) {
-        const active = item.dataset.group === state.group;
+        const active = item.dataset.group === state.activeNav;
         item.classList.toggle("active", active);
         item.setAttribute("aria-current", active ? "page" : "false");
+      }
+      if (entry.id === "system-map") {
+        document.getElementById("cc-system-atlas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
       renderResults();
     });
@@ -163,7 +170,7 @@ function renderGroups(container, catalog, state) {
 }
 
 function buildPage(catalog) {
-  const state = { group: "all", query: "" };
+  const state = { group: "all", query: "", activeNav: "system-map" };
   updateExternalLinks(catalog);
 
   const page = make("div", "cc-preview-ready");
@@ -200,6 +207,8 @@ function buildPage(catalog) {
   );
   feature.append(featureCopy, link(sourceUrl(catalog.repo, catalog.mainApplication.path), "ОТКРЫТЬ ИСХОДНИК ↗", "cc-feature-link"));
 
+  const systemAtlas = make("section", "cc-system-atlas");
+  systemAtlas.id = "cc-system-atlas";
   const catalogue = make("section", "cc-catalogue");
   const catalogueHead = make("div", "cc-catalogue-head");
   const title = make("div", "");
@@ -223,10 +232,11 @@ function buildPage(catalog) {
   const results = make("div", "cc-results");
   results.id = "cc-results";
   catalogue.append(catalogueHead, toolbar, results);
-  page.append(hero, summary, stats, feature, catalogue);
+  page.append(hero, summary, stats, feature, systemAtlas, catalogue);
   root.replaceChildren(page);
 
   buildNavigation(catalog, state, () => renderGroups(results, catalog, state));
+  void mountSystemGraph(systemAtlas, catalog.repo);
   renderGroups(results, catalog, state);
 
   search.addEventListener("input", () => {
