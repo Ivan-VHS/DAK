@@ -26,6 +26,7 @@ This change adds a single low-level C11 library used by Mora-facing native code 
 | System monitor | Validated metric snapshots, CPU/RAM/GPU ratios, network/storage deltas, counter-reset detection and 64-sample history |
 | Font engine | Validated caller-owned glyph atlas, strict UTF-8 decoding, codepoint lookup, fallback glyphs, line breaks, tabs and bounded wrapping/clipping |
 | Input manager | Device/driver ownership, event-type validation, hot-unplug cleanup and focused-process-only queue reads over the shared HID event queue |
+| Touchscreen manager | Bounded contact tracking, surface clipping, tap/swipe/pinch recognition, cancellation and focused-process-only gesture delivery |
 | Application launcher | Signed-manifest verifier callback, ABI check, safe entry-path validation, explicit user approval, exact capability set and kernel spawn callback |
 | File manager boundary | Canonical absolute-path normalization and traversal rejection |
 
@@ -35,6 +36,7 @@ This change adds a single low-level C11 library used by Mora-facing native code 
 - The compositor consumes caller-owned pixel surfaces. The caller supplies them in **bottom-to-top order** and owns their lifetime.
 - The application launcher is a user-space admission broker. Signature verification, capability authorization and process creation are injected by trusted providers; a successful manifest registration never executes code by itself. The `registrar_process == 1` convention is a reference boundary and must be bound to the actual system package service by the kernel.
 - Input Manager delegates HID parsing to the existing boot-keyboard, mouse and gamepad decoders. Touchscreen events can be routed through the same event contract, but no generic touchscreen controller driver or multi-seat protocol is implemented here. The manager serializes access in the host-testable reference; the embedding service must provide locking in a concurrent session.
+- Touchscreen Manager consumes already validated contact samples from the trusted input service, tracks at most ten contacts, clips them to the configured surface and emits bounded tap/swipe/pinch/cancel gestures. It does not parse a touch controller report, perform coordinate calibration, palm rejection or multi-seat routing. The embedding service must serialize mutation.
 - The system monitor consumes snapshots from a provider. It calculates metrics and maintains bounded history but does not read CPU MSRs, ACPI sensors, GPU telemetry or physical NIC/storage counters directly. Missing metric families remain absent in the validity mask instead of being reported as zero.
 - The triangle rasterizer is a bounded software reference path, not a complete 3D engine, shader compiler, GPU backend or hardware driver.
 - The font engine consumes an already rasterized, sorted glyph coverage atlas. It performs strict UTF-8 decoding, glyph lookup, fallback, basic LTR layout and wrapping, but it is not a TTF/OTF parser, Unicode shaping engine or bidirectional layout engine.
@@ -49,11 +51,11 @@ This change adds a single low-level C11 library used by Mora-facing native code 
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
-cmake --build build --target dak_desktop_core_tests dak_application_launcher_tests dak_system_monitor_tests dak_input_manager_tests dak_font_engine_tests dak_vfs_mem_tests --parallel
-ctest --test-dir build -R 'dak-native-desktop-core|dak-application-launcher|dak-system-monitor|dak-input-manager|dak-font-engine|dak-bounded-vfs' --output-on-failure
+cmake --build build --target dak_desktop_core_tests dak_application_launcher_tests dak_system_monitor_tests dak_input_manager_tests dak_font_engine_tests dak_touchscreen_manager_tests dak_vfs_mem_tests --parallel
+ctest --test-dir build -R 'dak-native-desktop-core|dak-application-launcher|dak-system-monitor|dak-input-manager|dak-font-engine|dak-touchscreen-manager|dak-bounded-vfs' --output-on-failure
 ```
 
-The desktop tests exercise clipping, alpha composition, depth ordering, owner denial, workspace focus, failed display-mode rollback, theme validation, animation completion, notification capacity, accessibility removal, settings validation, event isolation and path traversal rejection. Application-launcher tests cover signature rejection, ABI admission, unsafe entry paths, explicit approval, exact capabilities and trusted spawn delegation. System-monitor tests cover metric validity, monotonic timestamps, CPU/RAM/GPU ratios, I/O deltas, counter resets and bounded history. Input-manager tests cover trusted device registration, driver ownership, event-type restrictions, focus isolation, hot-unplug and stale-event dropping. Font-engine tests cover UTF-8 scalar validity, glyph atlas validation, fallback lookup, wrapping, tabs and no-partial-draw behavior for malformed text.
+The desktop tests exercise clipping, alpha composition, depth ordering, owner denial, workspace focus, failed display-mode rollback, theme validation, animation completion, notification capacity, accessibility removal, settings validation, event isolation and path traversal rejection. Application-launcher tests cover signature rejection, ABI admission, unsafe entry paths, explicit approval, exact capabilities and trusted spawn delegation. System-monitor tests cover metric validity, monotonic timestamps, CPU/RAM/GPU ratios, I/O deltas, counter resets and bounded history. Input-manager tests cover trusted device registration, driver ownership, event-type restrictions, focus isolation, hot-unplug and stale-event dropping. Font-engine tests cover UTF-8 scalar validity, glyph atlas validation, fallback lookup, wrapping, tabs and no-partial-draw behavior for malformed text. Touchscreen tests cover tap/swipe/pinch, focused-process isolation, out-of-bounds contacts, timestamp regressions, cancellation and gesture queue limits.
 
 ## Remaining integration work
 
