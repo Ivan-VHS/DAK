@@ -449,8 +449,27 @@ endif()
 
 include(CTest)
 
-# Bounded USB descriptor parsing and host-side contract tests.
-add_subdirectory(kernel/drivers/usb)
+# Host-testable PCI, USB, HID and xHCI descriptor policy.
+add_library(dak_kernel_device_classes STATIC
+    kernel/drivers/device_classes.c
+    kernel/drivers/device_classes.h
+    kernel/drivers/device.h
+)
+target_include_directories(dak_kernel_device_classes PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_kernel_device_classes PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_device_classes PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_device_classes PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
@@ -468,6 +487,22 @@ add_subdirectory(projects/potreby)
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+
+    add_executable(dak_kernel_device_classes_tests tests/test_device_classes.c)
+    target_link_libraries(dak_kernel_device_classes_tests PRIVATE dak_kernel_device_classes)
+    set_target_properties(dak_kernel_device_classes_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_device_classes_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_device_classes_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-kernel-device-classes COMMAND dak_kernel_device_classes_tests)
 
     add_executable(dak_hid_input_tests tests/test_hid_input.c)
     target_link_libraries(dak_hid_input_tests PRIVATE dak_input_stack)
