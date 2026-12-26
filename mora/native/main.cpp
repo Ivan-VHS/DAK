@@ -76,7 +76,7 @@ QString resolveMoraAsset(const QString& fileName, const QString& configuredPath)
     const QStringList candidates{
         QDir(appDirectory).filePath(QStringLiteral("../share/duck/mora/") + fileName),
         QDir(appDirectory).filePath(QStringLiteral("mora/") + fileName),
-        QDir::current().filePath(QStringLiteral("mora/") + fileName),
+        QDir(QDir::currentPath()).filePath(QStringLiteral("mora/") + fileName),
         configuredPath
     };
     for (const QString& candidate : candidates) {
