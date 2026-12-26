@@ -391,5 +391,12 @@
     "registeredLocaleCount": 350,
     "completeTranslation": false,
     "note": "A registered language is selectable, but is not evidence of a complete translation pack. Languages without reviewed catalog entries use English fallback."
-  }
+  },
+  "nativeTranslationLocales": [
+    "en",
+    "ru",
+    "uk",
+    "zh-Hans",
+    "ar"
+  ]
 }
