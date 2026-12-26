@@ -62,15 +62,30 @@ BlacklineShellWindow::BlacklineShellWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("Duck // BLACKLINE"));
+    workspaceStore_.load(&workspaceStoreWarning_);
+    setWindowTitle(QStringLiteral("DAK // BLACKLINE"));
     resize(1600, 960);
     setMinimumSize(960, 640);
     setWindowFlag(Qt::Window, true);
     buildUi();
 
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-    activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
-    applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("nxe-noir")).toString(), false);
+    if (!workspaceStore_.hasSavedState()) {
+        const QString legacy = settings.value(QStringLiteral("workspace/active")).toString().trimmed();
+        for (const auto &space : workspaceStore_.workspaces()) {
+            if (space.name.compare(legacy, Qt::CaseInsensitive) == 0 || space.id.compare(legacy, Qt::CaseInsensitive) == 0) {
+                QString migrationError;
+                workspaceStore_.activate(space.id, &migrationError);
+                break;
+            }
+        }
+    }
+    const MoraWorkspaceProfile active = workspaceStore_.activeWorkspace();
+    activeWorkspace_ = active.name;
+    const QString savedAppearance = settings.value(QStringLiteral("appearance/profile"), active.appearanceProfileId).toString();
+    applyProfile(savedAppearance, false);
+    if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
+    refreshWorkspacesPage();
     refreshSystemFacts();
     refreshNotifications();
 
@@ -234,6 +249,10 @@ void BlacklineShellWindow::buildUi()
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
     }
+    auto *previousSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Left), this);
+    connect(previousSpace, &QShortcut::activated, this, [this] { cycleWorkspace(-1); });
+    auto *nextSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Right), this);
+    connect(nextSpace, &QShortcut::activated, this, [this] { cycleWorkspace(1); });
 }
 
 bool BlacklineShellWindow::shellContractSatisfied() const
@@ -245,7 +264,9 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
         && catalog_.find(QStringLiteral("files")) != nullptr
-        && catalog_.find(QStringLiteral("security")) != nullptr;
+        && catalog_.find(QStringLiteral("security")) != nullptr
+        && workspaceGrid_ != nullptr
+        && workspaceStore_.workspaces().size() >= 4;
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
