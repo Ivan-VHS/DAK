@@ -657,5 +657,3 @@ void dak_mora_build_rcc_center_panel(QVBoxLayout *layout)
     autoRefresh->start();
     refreshCandidates();
 }
-
-;
