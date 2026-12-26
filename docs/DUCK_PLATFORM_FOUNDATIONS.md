@@ -12,28 +12,32 @@ This is a registry and bounded-snapshot policy layer. It is not a second kernel,
 - `kernel/reaper-heritage/duck_platform_snapshots.rpr` — typed Reaper validators for provider snapshots.
 - `kernel/reaper-heritage/duck_platform_dabi64.rpr` — validator for the fixed-width native DABI64 snapshot response.
 - `include/dak/platform/platform.h` — versioned C11 provider, snapshot, authority and ticket contracts.
-- `kernel/platform/platform_native.c` — read-only boot, frame-allocator and firewall snapshot providers.
+- `include/dak/platform/service_registry.h` + `kernel/platform/service_registry.c` — bounded native service catalogue, dependency ordering, lifecycle transitions and restart-loop metrics.
+- `include/dak/platform/config_store.h` + `kernel/platform/config_store.c` — bounded in-memory settings registry with typed values, optimistic revisions and FNV-1a integrity checks.
+- `kernel/platform/platform_native.c` — read-only snapshots for boot, frame allocator, firewall policy, services and configuration.
 - `kernel/platform/platform_authority.c` — capability reserve/commit/abort bridge backed by the kernel Capability Ledger.
-- `native/reaper/src/dabi64_platform.c` — DABI64 module that authorizes, copies and returns a native provider snapshot.
-- `native/reaper/tests/test_dabi64_platform.c` — C11 capability-ledger, provider and DABI64 dispatch tests.
+- `native/reaper/src/dabi64_platform.c` — DABI64 module and registered System ABI adapter that authorize, copy and return native provider snapshots.
+- `native/reaper/tests/test_dabi64_platform.c` — C11 capability-ledger, provider, service lifecycle, configuration revision and DABI64 dispatch tests.
 - `tests/reaper/duck_platform_foundations.rpr` — positive, negative, boundary and DABI64 response assertions.
 - `examples/reaper-heritage/duck_platform_audit.rpr` — read-only fixture audit of the currently evidenced providers.
 
 ## Current evidence and limits
 
-Only three domains carry `native-provider-evidence` in this registry:
+Five domains now carry `native-provider-evidence` in this registry:
 
-| Domain | Existing evidence | What this does not prove |
+| Domain | Native C11 implementation | Deliberate limit |
 |---|---|---|
-| Boot | CPIO/initramfs validator in the native kernel build | A complete UEFI/BIOS boot path or live DABI64 utility |
-| Memory | C11 physical frame allocator and accounting tests | A complete virtual-memory manager, swap, OOM policy or live memory syscall |
-| Network | C11 firewall rule validation and tests | A complete NIC driver, TCP/IP stack or live packet datapath |
+| Boot | Validated boot-owned handoff and initramfs evidence | Not a complete UEFI/BIOS boot path or firmware writer |
+| Memory | Physical frame allocator accounting snapshot | Not a complete virtual-memory manager, swap or OOM policy |
+| Network | Firewall policy table validation and counters | Not a NIC driver, TCP/IP stack or live packet datapath |
+| Services | Bounded service registry, dependency checks and lifecycle state transitions | Does not spawn, supervise or restart OS processes |
+| Configuration | Typed in-memory settings registry, revision conflicts and checksums | Does not yet persist to VFS or parse JSON/TOML files |
 
-The remaining 21 domains are `contract-only`. Their entries describe ownership and feature boundaries; they are not marked implemented or callable.
+The remaining 19 domains are `contract-only`. Their entries describe ownership and feature boundaries; they are not marked implemented or callable.
 
 ## Native C11 and DABI64 vertical slice
 
-The first native path is now implemented for three read-only provider domains:
+The native path now exposes five read-only provider domains:
 
 1. The syscall adapter constructs a per-call `DakPlatformAuthorityV1` from current-task identity and process-owned capability bindings. No identity or handle is accepted from the user argument array.
 2. `dak_dabi64_platform_module_v1()` accepts exactly three I64 arguments: numeric domain code, request ID and capability sequence.
@@ -42,11 +46,11 @@ The first native path is now implemented for three read-only provider domains:
 5. The native provider copies a fixed-width, pointer-free snapshot. On provider failure the kernel capability reservation is aborted; on success it is committed before the DABI64 value is returned. This is a second, domain-specific capability check, independent of the outer System ABI permission.
 6. The module returns a 12-element `ARRAY_I64`: ABI version, domain, request ID, provider generation, metric count and seven metric slots. The Reaper contract in `duck_platform_dabi64.rpr` validates the exact response shape and domain-specific invariants.
 
-The current C11 providers read the boot-owned initramfs validation record, the existing physical frame allocator and the existing firewall policy table. The network snapshot is evidence of a validated policy table, not proof of a NIC driver or live packet path. Provider mutations must be serialized by the owning service; the provider contract accepts paired lock/unlock callbacks for that purpose.
+The current C11 providers read the boot-owned initramfs validation record, the existing physical frame allocator and firewall policy table, plus the new in-memory service registry and configuration store. The service registry validates an acyclic registration order (dependencies may reference only earlier registrations), gates RUNNING on ready dependencies and counts repeated failures. It does not execute service binaries. The configuration store uses typed bounded values, revision-checked writes and FNV-1a integrity checks; persistence and VFS-backed JSON/TOML parsing remain future adapters. The network snapshot is evidence of a validated policy table, not proof of a NIC driver or live packet path. Provider mutations must be serialized by the owning service; the provider contract accepts paired lock/unlock callbacks for that purpose.
 
-The native test target is `dak_reaper_dabi64_platform_tests` / CTest name `dak-reaper-dabi64-platform`. It exercises all three real providers, capability issuance and reservation, denied access, invalid snapshots, sequence advancement after abort, owned DABI64 result memory and release.
+The native test target is `dak_reaper_dabi64_platform_tests` / CTest name `dak-reaper-dabi64-platform`. It exercises all five native providers, capability issuance and reservation, denied access, invalid snapshots, dependency readiness, service restart accounting, configuration revision conflicts, sequence advancement after abort, owned DABI64 result memory and release.
 
-## ## Trust boundary
+## Trust boundary
 
 - Reaper validates copied, bounded records only. It never dereferences kernel pointers.
 - Admission requires the capability named by the domain registry, a positive 32-bit request ID and sequence, and an argument budget no greater than 65,536 bytes.
