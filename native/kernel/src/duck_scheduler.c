@@ -1,0 +1,221 @@
+#include "duck_scheduler.h"
+
+#include <limits.h>
+
+static void lock_scheduler(duck_scheduler *scheduler)
+{
+    while (atomic_flag_test_and_set_explicit(&scheduler->lock, memory_order_acquire)) {
+        __asm__ volatile ("pause");
+    }
+}
+
+static void unlock_scheduler(duck_scheduler *scheduler)
+{
+    atomic_flag_clear_explicit(&scheduler->lock, memory_order_release);
+}
+
+static duck_sched_task *find_task(duck_scheduler *scheduler, uint64_t id)
+{
+    uint32_t index;
+    for (index = 0u; index < scheduler->task_count; ++index) {
+        if (scheduler->tasks[index].id == id &&
+            scheduler->tasks[index].state != DUCK_SCHED_UNUSED) return &scheduler->tasks[index];
+    }
+    return NULL;
+}
+
+static duck_sched_task *find_current(duck_scheduler *scheduler, uint32_t cpu_id)
+{
+    if (cpu_id >= scheduler->cpu_count || scheduler->current_task[cpu_id] == 0u) return NULL;
+    return find_task(scheduler, scheduler->current_task[cpu_id]);
+}
+
+static duck_sched_task *pick_ready(duck_scheduler *scheduler, uint32_t cpu_id)
+{
+    uint64_t cpu_bit = UINT64_C(1) << cpu_id;
+    duck_sched_task *best = NULL;
+    uint32_t step;
+    for (step = 0u; step < scheduler->task_count; ++step) {
+        const uint32_t index = (scheduler->cursor[cpu_id] + step) % scheduler->task_count;
+        duck_sched_task *candidate = &scheduler->tasks[index];
+        if (candidate->state != DUCK_SCHED_READY ||
+            (candidate->affinity_mask & cpu_bit) == 0u) continue;
+        if (best == NULL || candidate->priority > best->priority) best = candidate;
+    }
+    if (best != NULL) {
+        const uint32_t index = (uint32_t)(best - scheduler->tasks);
+        scheduler->cursor[cpu_id] = (index + 1u) % scheduler->task_count;
+    }
+    return best;
+}
+
+static uint64_t reschedule_locked(duck_scheduler *scheduler, uint32_t cpu_id)
+{
+    duck_sched_task *next = pick_ready(scheduler, cpu_id);
+    if (next == NULL) {
+        scheduler->current_task[cpu_id] = 0u;
+        return 0u;
+    }
+    next->state = DUCK_SCHED_RUNNING;
+    next->quantum_left = (uint32_t)scheduler->quantum_ticks;
+    scheduler->current_task[cpu_id] = next->id;
+    return next->id;
+}
+
+void duck_sched_init(duck_scheduler *scheduler, uint32_t cpu_count, uint32_t quantum_ticks)
+{
+    uint8_t *bytes;
+    size_t index;
+    if (scheduler == NULL) return;
+    bytes = (uint8_t *)scheduler;
+    for (index = 0u; index < sizeof(*scheduler); ++index) bytes[index] = 0u;
+    atomic_flag_clear(&scheduler->lock);
+    scheduler->cpu_count = cpu_count > DUCK_SCHED_MAX_CPUS ? DUCK_SCHED_MAX_CPUS : cpu_count;
+    scheduler->quantum_ticks = quantum_ticks == 0u ? DUCK_SCHED_DEFAULT_QUANTUM : quantum_ticks;
+}
+
+duck_sched_status duck_sched_add(
+    duck_scheduler *scheduler, uint64_t id, uint8_t priority,
+    uint64_t affinity_mask, uint64_t context_stack
+)
+{
+    duck_sched_task *task;
+    if (scheduler == NULL || id == 0u || affinity_mask == 0u ||
+        scheduler->cpu_count == 0u || (scheduler->cpu_count < 64u &&
+        (affinity_mask >> scheduler->cpu_count) != 0u)) return DUCK_SCHED_INVALID_ARGUMENT;
+    lock_scheduler(scheduler);
+    if (find_task(scheduler, id) != NULL) {
+        unlock_scheduler(scheduler);
+        return DUCK_SCHED_DUPLICATE_ID;
+    }
+    if (scheduler->task_count >= DUCK_SCHED_MAX_TASKS) {
+        unlock_scheduler(scheduler);
+        return DUCK_SCHED_CAPACITY;
+    }
+    task = &scheduler->tasks[scheduler->task_count++];
+    task->id = id;
+    task->priority = priority;
+    task->affinity_mask = affinity_mask;
+    task->context_stack = context_stack;
+    task->quantum_left = (uint32_t)scheduler->quantum_ticks;
+    task->state = DUCK_SCHED_READY;
+    unlock_scheduler(scheduler);
+    return DUCK_SCHED_OK;
+}
+
+duck_sched_status duck_sched_wake(duck_scheduler *scheduler, uint64_t id)
+{
+    duck_sched_task *task;
+    if (scheduler == NULL || id == 0u) return DUCK_SCHED_INVALID_ARGUMENT;
+    lock_scheduler(scheduler);
+    task = find_task(scheduler, id);
+    if (task == NULL) {
+        unlock_scheduler(scheduler);
+        return DUCK_SCHED_NOT_FOUND;
+    }
+    if (task->state != DUCK_SCHED_BLOCKED) {
+        unlock_scheduler(scheduler);
+        return DUCK_SCHED_INVALID_STATE;
+    }
+    task->state = DUCK_SCHED_READY;
+    task->quantum_left = (uint32_t)scheduler->quantum_ticks;
+    unlock_scheduler(scheduler);
+    return DUCK_SCHED_OK;
+}
+
+static duck_sched_status end_current(duck_scheduler *scheduler, uint32_t cpu_id,
+                                     duck_sched_task_state state)
+{
+    duck_sched_task *task;
+    if (scheduler == NULL || cpu_id >= scheduler->cpu_count) return DUCK_SCHED_INVALID_ARGUMENT;
+    lock_scheduler(scheduler);
+    task = find_current(scheduler, cpu_id);
+    if (task == NULL) {
+        unlock_scheduler(scheduler);
+        return DUCK_SCHED_INVALID_STATE;
+    }
+    task->state = (uint8_t)state;
+    scheduler->current_task[cpu_id] = 0u;
+    (void)reschedule_locked(scheduler, cpu_id);
+    unlock_scheduler(scheduler);
+    return DUCK_SCHED_OK;
+}
+
+duck_sched_status duck_sched_block(duck_scheduler *scheduler, uint32_t cpu_id)
+{
+    return end_current(scheduler, cpu_id, DUCK_SCHED_BLOCKED);
+}
+
+duck_sched_status duck_sched_exit(duck_scheduler *scheduler, uint32_t cpu_id)
+{
+    return end_current(scheduler, cpu_id, DUCK_SCHED_ZOMBIE);
+}
+
+duck_sched_status duck_sched_yield(duck_scheduler *scheduler, uint32_t cpu_id)
+{
+    return end_current(scheduler, cpu_id, DUCK_SCHED_READY);
+}
+
+duck_sched_status duck_sched_tick(
+    duck_scheduler *scheduler, uint32_t cpu_id, uint32_t elapsed_ticks,
+    uint64_t *previous_task, uint64_t *next_task
+)
+{
+    duck_sched_task *current;
+    uint64_t old_id;
+    if (previous_task != NULL) *previous_task = 0u;
+    if (next_task != NULL) *next_task = 0u;
+    if (scheduler == NULL || cpu_id >= scheduler->cpu_count || elapsed_ticks == 0u ||
+        previous_task == NULL || next_task == NULL) return DUCK_SCHED_INVALID_ARGUMENT;
+    lock_scheduler(scheduler);
+    old_id = scheduler->current_task[cpu_id];
+    current = find_current(scheduler, cpu_id);
+    scheduler->tick_count += elapsed_ticks;
+    if (current != NULL) {
+        current->runtime_ticks = UINT64_MAX - current->runtime_ticks < elapsed_ticks
+            ? UINT64_MAX : current->runtime_ticks + elapsed_ticks;
+        if (elapsed_ticks >= current->quantum_left) {
+            current->state = DUCK_SCHED_READY;
+            current->quantum_left = (uint32_t)scheduler->quantum_ticks;
+            scheduler->current_task[cpu_id] = 0u;
+        } else {
+            current->quantum_left -= elapsed_ticks;
+        }
+    }
+    if (scheduler->current_task[cpu_id] == 0u)
+        (void)reschedule_locked(scheduler, cpu_id);
+    *previous_task = old_id;
+    *next_task = scheduler->current_task[cpu_id];
+    unlock_scheduler(scheduler);
+    return DUCK_SCHED_OK;
+}
+
+uint64_t duck_sched_current(const duck_scheduler *scheduler, uint32_t cpu_id)
+{
+    if (scheduler == NULL || cpu_id >= scheduler->cpu_count) return 0u;
+    return scheduler->current_task[cpu_id];
+}
+
+int duck_sched_invariants_valid(const duck_scheduler *scheduler)
+{
+    uint32_t cpu, index;
+    if (scheduler == NULL || scheduler->cpu_count > DUCK_SCHED_MAX_CPUS ||
+        scheduler->task_count > DUCK_SCHED_MAX_TASKS || scheduler->quantum_ticks == 0u) return 0;
+    for (cpu = 0u; cpu < scheduler->cpu_count; ++cpu) {
+        const uint64_t id = scheduler->current_task[cpu];
+        if (id != 0u) {
+            uint32_t running_count = 0u;
+            for (index = 0u; index < scheduler->task_count; ++index) {
+                const duck_sched_task *task = &scheduler->tasks[index];
+                if (task->state == DUCK_SCHED_RUNNING && task->id == id) ++running_count;
+            }
+            if (running_count != 1u) return 0;
+        }
+    }
+    for (index = 0u; index < scheduler->task_count; ++index) {
+        const duck_sched_task *task = &scheduler->tasks[index];
+        if (task->id == 0u || task->state < DUCK_SCHED_READY ||
+            task->state > DUCK_SCHED_ZOMBIE || task->affinity_mask == 0u) return 0;
+    }
+    return 1;
+}
