@@ -17,6 +17,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QStringList>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -43,7 +44,9 @@ QString searchableText(const QJsonObject &group, const QJsonObject &entry)
         entry.value(QStringLiteral("name")).toString(),
         entry.value(QStringLiteral("detail")).toString(),
         entry.value(QStringLiteral("path")).toString(),
-        entry.value(QStringLiteral("status")).toString()
+        entry.value(QStringLiteral("status")).toString(),
+        entry.value(QStringLiteral("remote_repo")).toString(),
+        entry.value(QStringLiteral("pinned_commit")).toString()
     }.join(QLatin1Char(' ')).toCaseFolded();
 }
 
@@ -52,6 +55,7 @@ struct MaturitySummary {
     int primary = 0;
     int host = 0;
     int partial = 0;
+    int federated = 0;
 };
 
 MaturitySummary summarizeMaturity(const QJsonArray &groups)
@@ -60,8 +64,10 @@ MaturitySummary summarizeMaturity(const QJsonArray &groups)
     for (const QJsonValue &groupValue : groups) {
         const QJsonObject group = groupValue.toObject();
         for (const QJsonValue &entryValue : group.value(QStringLiteral("items")).toArray()) {
-            const QString status = entryValue.toObject().value(QStringLiteral("status")).toString();
+            const QJsonObject entry = entryValue.toObject();
+            const QString status = entry.value(QStringLiteral("status")).toString();
             ++summary.total;
+            if (!entry.value(QStringLiteral("remote_repo")).toString().isEmpty()) ++summary.federated;
             if (status == QStringLiteral("primary")) ++summary.primary;
             else if (status == QStringLiteral("host")) ++summary.host;
             else if (status == QStringLiteral("partial")) ++summary.partial;
@@ -174,6 +180,22 @@ bool ControlCenterDialog::loadCatalog()
                 error_ = QStringLiteral("Элемент каталога содержит неизвестный статус зрелости.");
                 return false;
             }
+
+            const QString remoteRepo = entry.value(QStringLiteral("remote_repo")).toString();
+            if (!remoteRepo.isEmpty()) {
+                static const QRegularExpression repositoryPattern(
+                    QStringLiteral("^[A-Za-z0-9_.-]{1,100}$"));
+                static const QRegularExpression commitPattern(
+                    QStringLiteral("^(?:[0-9a-f]{40}|[0-9a-f]{64})$"));
+                if (entry.value(QStringLiteral("remote_owner")).toString() != QStringLiteral("Ivan-VHS")
+                    || !repositoryPattern.match(remoteRepo).hasMatch()
+                    || !commitPattern.match(entry.value(QStringLiteral("pinned_commit")).toString()).hasMatch()
+                    || entry.value(QStringLiteral("default_branch")).toString() != QStringLiteral("main")
+                    || entry.value(QStringLiteral("object_format")).toString().isEmpty()) {
+                    error_ = QStringLiteral("Upstream entry violates the pinned GitHub source policy.");
+                    return false;
+                }
+            }
         }
     }
 
@@ -192,7 +214,7 @@ void ControlCenterDialog::buildUi()
         "QLineEdit, QComboBox, QPlainTextEdit, QTreeWidget { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:7px; padding:7px; }"
         "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:7px; padding:8px 12px; }"
         "QPushButton:hover { border-color:#FFE600; }"
-        "QPushButton#primaryAction { background:#FFE600; color:#0A0A0A; border:0; font-weight:700; }"
+        "QPushButton[primaryAction="true"] { background:#FFE600; color:#0A0A0A; border:0; font-weight:700; }"
         "QTreeWidget::item:selected { background:#2E2E2E; color:#FFE600; }"
         "QFrame#maturityOverview { background:#101010; border:1px solid #363636; border-radius:10px; }"
         "QFrame#maturityMetric { background:#171717; border:1px solid #303030; border-radius:8px; }"
@@ -257,6 +279,7 @@ void ControlCenterDialog::buildUi()
     addMetric(QStringLiteral("ОСНОВНЫЕ"), maturity.primary, QStringLiteral("primary"));
     addMetric(QStringLiteral("HOST-SIDE"), maturity.host, QStringLiteral("host integration"));
     addMetric(QStringLiteral("ЧАСТИЧНЫЕ"), maturity.partial, QStringLiteral("требуют завершения"));
+    addMetric(QStringLiteral("UPSTREAM"), maturity.federated, QStringLiteral("закреплённые проекты"));
     layout->addWidget(overview);
 
     auto *controls = new QHBoxLayout;
@@ -313,8 +336,10 @@ void ControlCenterDialog::buildUi()
 
     auto *actions = new QHBoxLayout;
     openLocal_ = new QPushButton(QStringLiteral("Открыть локально"), details);
-    openLocal_->setObjectName(QStringLiteral("primaryAction"));
+    openLocal_->setObjectName(QStringLiteral("openLocalButton"));
+    openLocal_->setProperty("primaryAction", true);
     openRemote_ = new QPushButton(QStringLiteral("GitHub ↗"), details);
+    openRemote_->setObjectName(QStringLiteral("openRemoteButton"));
     actions->addWidget(openLocal_);
     actions->addWidget(openRemote_);
     detailsLayout->addLayout(actions);
@@ -378,6 +403,11 @@ void ControlCenterDialog::rebuildTree()
             item->setData(0, Qt::UserRole + 1, entry.value(QStringLiteral("detail")).toString());
             item->setData(0, Qt::UserRole + 2, entry.value(QStringLiteral("status")).toString());
             item->setData(0, Qt::UserRole + 3, group.value(QStringLiteral("title")).toString());
+            item->setData(0, Qt::UserRole + 4, entry.value(QStringLiteral("remote_owner")).toString());
+            item->setData(0, Qt::UserRole + 5, entry.value(QStringLiteral("remote_repo")).toString());
+            item->setData(0, Qt::UserRole + 6, entry.value(QStringLiteral("default_branch")).toString());
+            item->setData(0, Qt::UserRole + 7, entry.value(QStringLiteral("pinned_commit")).toString());
+            item->setData(0, Qt::UserRole + 8, entry.value(QStringLiteral("object_format")).toString());
             ++visibleCount;
         }
 
@@ -420,8 +450,21 @@ void ControlCenterDialog::updateSelection()
         .arg(item->data(0, Qt::UserRole + 3).toString(),
              statusLabel(item->data(0, Qt::UserRole + 2).toString())));
     componentDescription_->setPlainText(item->data(0, Qt::UserRole + 1).toString());
+    const QString remoteRepo = item->data(0, Qt::UserRole + 5).toString();
+    if (!remoteRepo.isEmpty()) {
+        const QString owner = item->data(0, Qt::UserRole + 4).toString();
+        const QString branch = item->data(0, Qt::UserRole + 6).toString();
+        const QString commit = item->data(0, Qt::UserRole + 7).toString();
+        componentPath_->setText(QStringLiteral("UPSTREAM  %1/%2  ·  %3 @ %4")
+            .arg(owner, remoteRepo, branch, commit.left(12)));
+        openLocal_->setEnabled(false);
+        openRemote_->setText(QStringLiteral("Открыть upstream ↗"));
+        openRemote_->setEnabled(true);
+        return;
+    }
     componentPath_->setText(QStringLiteral("ПУТЬ  %1").arg(item->data(0, Qt::UserRole).toString()));
     openLocal_->setEnabled(true);
+    openRemote_->setText(QStringLiteral("GitHub ↗"));
     openRemote_->setEnabled(true);
 }
 
@@ -444,6 +487,12 @@ void ControlCenterDialog::openSelectedLocal()
 {
     QTreeWidgetItem *item = tree_->currentItem();
     if (item == nullptr || item->parent() == nullptr) {
+        return;
+    }
+
+    if (!item->data(0, Qt::UserRole + 5).toString().isEmpty()) {
+        QMessageBox::information(this, QStringLiteral("Mora Nexus"),
+            QStringLiteral("Этот проект открывается по закреплённому upstream-коммиту; локальная копия в DAK ещё не подтверждена."));
         return;
     }
 
@@ -482,6 +531,28 @@ void ControlCenterDialog::openSelectedRemote()
 {
     QTreeWidgetItem *item = tree_->currentItem();
     if (item == nullptr || item->parent() == nullptr) {
+        return;
+    }
+
+    const QString remoteRepo = item->data(0, Qt::UserRole + 5).toString();
+    if (!remoteRepo.isEmpty()) {
+        const QString owner = item->data(0, Qt::UserRole + 4).toString();
+        const QString commit = item->data(0, Qt::UserRole + 7).toString();
+        static const QRegularExpression repositoryPattern(QStringLiteral("^[A-Za-z0-9_.-]{1,100}$"));
+        static const QRegularExpression commitPattern(QStringLiteral("^(?:[0-9a-f]{40}|[0-9a-f]{64})$"));
+        if (owner != QStringLiteral("Ivan-VHS")
+            || !repositoryPattern.match(remoteRepo).hasMatch()
+            || !commitPattern.match(commit).hasMatch()) {
+            QMessageBox::warning(this, QStringLiteral("Mora Nexus"),
+                QStringLiteral("Upstream target отклонён политикой источников."));
+            return;
+        }
+        const QUrl target(QStringLiteral("https://github.com/Ivan-VHS/%1/commit/%2")
+            .arg(remoteRepo, commit));
+        if (!QDesktopServices::openUrl(target)) {
+            QMessageBox::warning(this, QStringLiteral("Mora Nexus"),
+                QStringLiteral("Не удалось открыть закреплённый upstream-коммит."));
+        }
         return;
     }
 
