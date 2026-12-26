@@ -15,7 +15,7 @@ on:
     paths:
       - 'federation/repositories.v4.json'
       - 'tools/federate_repositories.py'
-      - 'tests/test_repository_federation.py'
+      - 'tests/test_repository-federation.py'
       - '.github/workflows/materialize-source-portfolio.yml'
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: source-portfolio-materialization-${ github.event.pull_request.number || github.ref }}
+  group: source-portfolio-materialization-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -36,8 +36,8 @@ jobs:
       - name: Check out the DAK branch
         uses: actions/checkout@v4
         with:
-          repository: ${ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${ github.event.pull_request.head.ref || github.ref_name }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           fetch-depth: 0
           persist-credentials: true
 
@@ -59,7 +59,7 @@ jobs:
 
       - name: Commit the actual files to the DAK branch
         env:
-          BRANCH_NAME: ${ github.event.pull_request.head.ref || github.ref_name }}
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
