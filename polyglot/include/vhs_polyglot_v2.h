@@ -188,6 +188,20 @@ VHS_POLYGLOT_API vhs_polyglot_v2_status vhs_polyglot_v2_registry_unregister(
     vhs_polyglot_registry_v2 *registry,
     const char *module_id,
     uint32_t module_id_bytes);
+VHS_POLYGLOT_API vhs_polyglot_v2_status vhs_polyglot_v2_registry_get_at(
+    const vhs_polyglot_registry_v2 *registry,
+    uint32_t ordinal,
+    vhs_polyglot_record_v2 *record);
+/*
+ * Reconciles admission metadata with a stricter or changed host policy.
+ * Entries outside the new capability/effect/resource envelope are removed
+ * from the registry. This does not stop or unload a running module; the host
+ * lifecycle manager must perform those actions separately.
+ */
+VHS_POLYGLOT_API vhs_polyglot_v2_status vhs_polyglot_v2_registry_apply_policy(
+    vhs_polyglot_registry_v2 *registry,
+    const vhs_polyglot_host_policy_v2 *policy,
+    uint32_t *removed_count);
 VHS_POLYGLOT_API uint32_t vhs_polyglot_v2_registry_count(
     const vhs_polyglot_registry_v2 *registry);
 VHS_POLYGLOT_API void vhs_polyglot_v2_registry_clear(
