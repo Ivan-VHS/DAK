@@ -45,6 +45,30 @@ jobs:
           python -m reaper --engine vm "$source" | tee dak-delivery-vm.txt
           grep -qx "DAK Delivery Reaper contracts passed." dak-delivery-vm.txt
 
+      - name: Check and execute boot-media, hardware and network-security contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          sources=(
+            "$GITHUB_WORKSPACE/Dak/DAK/system/boot_media.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/hardware_profile.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/network/security_profile.rpr"
+          )
+          tests=(
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/boot_media_tests.rpr"
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/hardware_profile_tests.rpr"
+            "$GITHUB_WORKSPACE/Dak/tests/reaper/network_security_tests.rpr"
+          )
+          for source in "${sources[@]}"; do
+            python -m reaper --check "$source"
+          done
+          for test in "${tests[@]}"; do
+            python -m reaper --check "$test"
+            python -m reaper "$test"
+            python -m reaper --engine vm "$test"
+          done
+
       - name: Execute DABI64, capability and bounded IPC contracts
         run: |
           set -euo pipefail
