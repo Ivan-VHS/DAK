@@ -51,7 +51,7 @@
   "conformance": {
     "smoke_tests": [
       "c-abi-v1",
-      "cpp-abi-v1-and-v2-layout",
+      "cpp-abi-v1-and-v2-layout-and-registry-facade",
       "c-abi-v2-admission-and-registry",
       "rust-no-std-native-abi-v2-integration-tests",
       "csharp-net8-abi-v1"
@@ -66,6 +66,7 @@
   "maturity": {
     "abi_v1": "existing-source",
     "abi_v2_c": "implemented-source-ci-pending",
+    "cpp_v2_facade": "implemented-source-ci-pending",
     "rust_facade": "implemented-source-linked-integration-tests-ci-pending",
     "reaper_language_policy": "implemented-source-ci-pending",
     "zig_adapter": "recognized-but-blocked-until-qualified",
