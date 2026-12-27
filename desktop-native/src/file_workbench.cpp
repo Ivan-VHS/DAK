@@ -107,11 +107,11 @@ QStringList selectedPaths(QTableWidget *table)
     return paths;
 }
 
-QStringList listDirectoryEntries(const QString &directory,
-                                 bool showHiddenFiles,
-                                 const QString &sortBy,
-                                 bool descending,
-                                 QString *error)
+QStringList listDirectoryEntriesInternal(const QString &directory,
+                                         bool showHiddenFiles,
+                                         const QString &sortBy,
+                                         bool descending,
+                                         QString *error)
 {
     if (error) error->clear();
     const QFileInfo root(directory);
@@ -161,7 +161,7 @@ void populateTable(QTableWidget *table, const QString &directory, QString *error
     const bool showHidden = preferences.value(prefix + QStringLiteral("storage.showHiddenFiles"), false).toBool();
 
     QString listingError;
-    const QStringList paths = listDirectoryEntries(directory, showHidden, sortBy, descending, &listingError);
+    const QStringList paths = listDirectoryEntriesInternal(directory, showHidden, sortBy, descending, &listingError);
     if (!listingError.isEmpty()) {
         if (error) *error = listingError;
         return;
@@ -277,6 +277,15 @@ void showRenamePreview(const QString &directory, const QStringList &paths, QWidg
 }
 
 } // namespace
+
+QStringList listDirectoryEntries(const QString &directory,
+                                 bool showHiddenFiles,
+                                 const QString &sortBy,
+                                 bool descending,
+                                 QString *error)
+{
+    return listDirectoryEntriesInternal(directory, showHiddenFiles, sortBy, descending, error);
+}
 
 RenamePlan buildRenamePlan(const QString &directory, const QStringList &sourcePaths,
                            const QString &prefix, const QString &suffix)
