@@ -2,7 +2,7 @@
 set -euo pipefail
 mode=apply
 for arg in "$@"; do
-  case "$arg" in --apply) mode=apply;; --no-apply) mode=install;; --uninstall) mode=uninstall;; *) echo "Usage: $0 [--apply|--uninstall]" >&2; exit 2;; esac
+  case "$arg" in --apply) mode=apply;; --no-apply) mode=install;; --uninstall) mode=uninstall;; *) echo "Usage: $0 [--no-apply|--apply|--uninstall]" >&2; exit 2;; esac
 done
 root="$(cd -- "$(dirname -- "$0")" && pwd)"
 data_home="$HOME/.local/share"
@@ -28,7 +28,20 @@ source_dir="$root/dist/linux/$name"
 mkdir -p "$(dirname "$target")"; rm -rf "$target"; cp -a "$source_dir" "$target"
 if [[ "$mode" == install ]]; then echo "Installed DAK Signal for this user. Run --apply to activate."; exit 0; fi
 mkdir -p "$(dirname "$backup")"
-[[ ! -e "$backup" ]] || { echo "Backup exists; uninstall first."; exit 1; }
+if [[ -e "$backup" ]]; then
+  active_theme=""
+  case "$DAK_BACKEND" in
+    gnome) active_theme="$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'\"" || true)";;
+    xfce) active_theme="$(xfconf-query -c xsettings -p /Gtk/CursorThemeName 2>/dev/null || true)";;
+    kde) active_theme="$(kreadconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme 2>/dev/null || true)";;
+  esac
+  if [[ "$active_theme" == "$name" ]]; then
+    echo "DAK Signal is already active; refreshed cursor assets are in place."
+    exit 0
+  fi
+  echo "A cursor rollback snapshot already exists and another theme is active. Run --uninstall first." >&2
+  exit 1
+fi
 quote(){ printf "%q" "$1"; }
 if command -v gsettings >/dev/null 2>&1 && gsettings list-keys org.gnome.desktop.interface 2>/dev/null | grep -qx cursor-theme; then
   old="$(gsettings get org.gnome.desktop.interface cursor-theme | tr -d "'\"")"
@@ -42,6 +55,7 @@ elif command -v kwriteconfig6 >/dev/null 2>&1; then
   old="$(kreadconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme 2>/dev/null || true)"
   printf 'DAK_BACKEND=kde\nDAK_OLD_THEME=%s\n' "$(quote "$old")" > "$backup"
   kwriteconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme "$name"
+  if command -v qdbus6 >/dev/null 2>&1; then qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true; fi
 else
   rm -f "$backup"; echo "Installed. Select DAK-Signal in desktop mouse settings."; exit 0
 fi
