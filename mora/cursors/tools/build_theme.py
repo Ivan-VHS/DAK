@@ -17,15 +17,15 @@ ROLES=[
 ("busy","Занят",["watch","wait"],["Wait"],(32,32),True),
 ("precision","Точный выбор",["crosshair","tcross"],["Crosshair"],(32,32),False),
 ("text","Текст",["xterm","text"],["IBeam"],(32,32),False),
-("handwriting","Рукопись",["pencil"],["NWPen"],(10,54),False),
+("handwriting","Рукопись",["pencil","pen"],["NWPen"],(10,54),False),
 ("unavailable","Недоступно",["not-allowed","crossed_circle"],["No"],(10,5),False),
-("resize-vertical","Изменение высоты",["sb_v_double_arrow","ns-resize","row-resize"],["SizeNS"],(32,32),False),
-("resize-horizontal","Изменение ширины",["sb_h_double_arrow","ew-resize","col-resize"],["SizeWE"],(32,32),False),
-("resize-diag-1","Диагональ 1",["fd_double_arrow","nwse-resize"],["SizeNWSE"],(32,32),False),
-("resize-diag-2","Диагональ 2",["bd_double_arrow","nesw-resize"],["SizeNESW"],(32,32),False),
-("move","Перемещение",["fleur","all-scroll","move"],["SizeAll"],(32,32),False),
-("alt-select","Альтернативный выбор",["alias","copy"],["UpArrow","Pin"],(10,5),False),
-("link-select","Ссылка",["pointer","hand1","hand2"],["Hand"],(15,8),False),
+("resize-vertical","Изменение высоты",["sb_v_double_arrow","ns-resize","row-resize","size_ver"],["SizeNS"],(32,32),False),
+("resize-horizontal","Изменение ширины",["sb_h_double_arrow","ew-resize","col-resize","size_hor"],["SizeWE"],(32,32),False),
+("resize-diag-1","Диагональ 1",["fd_double_arrow","nwse-resize","size_fdiag"],["SizeNWSE"],(32,32),False),
+("resize-diag-2","Диагональ 2",["bd_double_arrow","nesw-resize","size_bdiag"],["SizeNESW"],(32,32),False),
+("move","Перемещение",["fleur","all-scroll","move","size_all"],["SizeAll"],(32,32),False),
+("alt-select","Альтернативный выбор",["alias","copy","dnd-copy"],["UpArrow","Pin"],(10,5),False),
+("link-select","Ссылка",["pointer","hand","hand1","hand2","pointing_hand"],["Hand"],(15,8),False),
 ("special","Особый",["dnd-link","person"],["Person"],(31,31),False)]
 P=f'<path d="M10 5 L10 46 L20 35 L28 52 L36 48 L28 31 L44 29 Z" fill="{W}" stroke="{D}" stroke-width="5"/><path d="M15 14 L34 27 L25 28 L18 35" fill="none" stroke="{Y}" stroke-width="3"/>'
 def artwork(cid,frame=0):
@@ -94,7 +94,7 @@ def make_ani(frames):
 def build(preview=False):
     SRC.mkdir(parents=True,exist_ok=True); win=OUT/"windows"; linux=OUT/"linux"/"DAK-Signal"; curs=linux/"cursors"
     win.mkdir(parents=True,exist_ok=True); curs.mkdir(parents=True,exist_ok=True)
-    theme={"schema":"dak.cursor-theme.v1","name":"DAK Signal","version":1,"palette":{"black":D,"white":W,"yellow":Y},"sizes":SIZES,"animation":{"frames":FRAMES,"frameDurationMs":DELAY},"cursors":[{"id":i,"name":n,"aliases":a,"windows":wk,"hotspot":hot,"animated":anim} for i,n,a,wk,hot,anim in ROLES]}
+    theme={"schema":"dak.cursor-theme.v1","name":"DAK Signal","version":2,"palette":{"black":D,"white":W,"yellow":Y},"sizes":SIZES,"animation":{"frames":FRAMES,"frameDurationMs":DELAY},"cursors":[{"id":i,"name":n,"aliases":a,"windows":wk,"hotspot":hot,"animated":anim} for i,n,a,wk,hot,anim in ROLES]}
     (ROOT/"theme.json").write_text(json.dumps(theme,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (linux/"index.theme").write_text("[Icon Theme]\nName=DAK-Signal\nComment=DAK Signal cursor theme\nInherits=Adwaita\nDirectories=cursors\n\n[cursors]\nSize=32\nType=Threshold\nThreshold=8\n",encoding="utf-8")
     for cid,name,aliases,wkeys,hot,animated in ROLES:
