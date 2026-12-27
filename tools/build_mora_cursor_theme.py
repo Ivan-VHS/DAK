@@ -54,7 +54,7 @@ def load_sources(source: Path) -> tuple[dict[str, Any], ET.Element, dict[str, ET
     if not isinstance(theme, dict) or theme.get("size") != 32 or theme.get("frames") != 4:
         raise ValueError("DAK Alive requires a 32 px theme with four frames")
 
-    component_pattern = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}\\Z")
+    component_pattern = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}\Z")
     ids: set[str] = set()
     files: set[str] = set()
     for row in rows:
@@ -87,7 +87,10 @@ def load_sources(source: Path) -> tuple[dict[str, Any], ET.Element, dict[str, ET
 
     aliases: set[str] = set()
     for row in rows:
-        for alias in row.get("aliases", []):
+        row_aliases = row.get("aliases", [])
+        if not isinstance(row_aliases, list):
+            raise ValueError(f"aliases must be a list for {row['id']}")
+        for alias in row_aliases:
             if not isinstance(alias, str) or not component_pattern.fullmatch(alias):
                 raise ValueError(f"unsafe Xcursor alias: {alias!r}")
             if alias in aliases or alias in files:
