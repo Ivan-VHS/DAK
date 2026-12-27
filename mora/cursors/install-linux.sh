@@ -5,8 +5,10 @@ for arg in "$@"; do
   case "$arg" in --apply) mode=apply;; --uninstall) mode=uninstall;; *) echo "Usage: $0 [--apply|--uninstall]" >&2; exit 2;; esac
 done
 root="$(cd -- "$(dirname -- "$0")" && pwd)"
-data_home="$HOME/.local/share"; [[ -n "$XDG_DATA_HOME" ]] && data_home="$XDG_DATA_HOME"
-config_home="$HOME/.config"; [[ -n "$XDG_CONFIG_HOME" ]] && config_home="$XDG_CONFIG_HOME"
+data_home="$HOME/.local/share"
+if printenv XDG_DATA_HOME >/dev/null 2>&1; then data_home="$(printenv XDG_DATA_HOME)"; fi
+config_home="$HOME/.config"
+if printenv XDG_CONFIG_HOME >/dev/null 2>&1; then config_home="$(printenv XDG_CONFIG_HOME)"; fi
 name=DAK-Signal; target="$data_home/icons/$name"; backup="$config_home/DAK/cursor-theme-backup.env"
 if [[ "$mode" == uninstall ]]; then
   if [[ -f "$backup" ]]; then
