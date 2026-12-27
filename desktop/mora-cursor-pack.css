@@ -4,6 +4,7 @@ html,body,#shell,.app-shell{cursor:url("../assets/cursors/nexus/svg/arrow.svg") 
 a,button,[role="button"],[role="link"],summary,select,[tabindex]:not([tabindex="-1"]){cursor:url("../assets/cursors/nexus/svg/link.svg") 16 8,pointer}
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,[contenteditable="true"]{cursor:url("../assets/cursors/nexus/svg/text.svg") 24 24,text}
 [aria-busy="true"],.is-loading,[data-cursor="busy"]{cursor:url("../assets/cursors/nexus/svg/busy.svg") 24 24,progress}
+[data-cursor="progress"]{cursor:url("../assets/cursors/nexus/svg/progress.svg") 5 4,progress}
 :disabled,[aria-disabled="true"],[data-cursor="forbidden"]{cursor:url("../assets/cursors/nexus/svg/forbidden.svg") 24 24,not-allowed}
 [data-cursor="move"]{cursor:url("../assets/cursors/nexus/svg/move.svg") 24 24,move}
 [data-cursor="grab"]{cursor:url("../assets/cursors/nexus/svg/grab.svg") 24 24,grab}

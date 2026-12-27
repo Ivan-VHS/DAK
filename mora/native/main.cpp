@@ -57,6 +57,7 @@
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
 #include "settings_center.h"
+#include "cursor_theme.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1625,6 +1626,14 @@ int main(int argc, char* argv[])
     QApplication application(argc, argv);
     QApplication::setApplicationName("DAK Desktop");
     QApplication::setOrganizationName("Ivan-VHS");
+
+    QSettings cursorPreferences("Ivan-VHS", "DAK Mora");
+    const QString cursorProfile = cursorPreferences.value(
+        QStringLiteral("SettingsCenter/activeProfile"), QStringLiteral("work")).toString();
+    const QString cursorPrefix = QStringLiteral("SettingsCenter/profiles/") + cursorProfile + QLatin1Char('/');
+    dak::mora::applyCursorTheme(
+        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerTheme"), QStringLiteral("Nexus")).toString(),
+        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerSize"), 24).toInt());
 
     const int duckFontsLoaded = loadDuckFoundryFonts();
     if (duckFontsLoaded > 0) {

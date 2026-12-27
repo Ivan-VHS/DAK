@@ -8,6 +8,8 @@
 #include <QGuiApplication>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPolygonF>
+#include <QVariant>
 #include <QPixmap>
 #include <QPointer>
 #include <QScreen>
@@ -141,6 +143,24 @@ void draw(QPainter& p,const Palette& c,Role role)
     }
 }
 QPoint hotspot(Role role){if(role==Role::Arrow||role==Role::Help||role==Role::Progress)return {5,4};if(role==Role::Link)return {16,8};return {24,24};}
+Role roleForId(const QString& id)
+{
+    if(id=="arrow")return Role::Arrow;
+    if(id=="text")return Role::Text;
+    if(id=="busy")return Role::Busy;
+    if(id=="link")return Role::Link;
+    if(id=="resize-diagonal")return Role::Diagonal;
+    if(id=="precision")return Role::Crosshair;
+    if(id=="forbidden")return Role::Forbidden;
+    if(id=="move")return Role::Move;
+    if(id=="grab")return Role::Grab;
+    if(id=="grabbing")return Role::Grabbing;
+    if(id=="help")return Role::Help;
+    if(id=="resize-horizontal")return Role::Horizontal;
+    if(id=="resize-vertical")return Role::Vertical;
+    if(id=="progress")return Role::Progress;
+    return Role::Native;
+}
 QCursor render(const Palette& c,Role role,int size)
 {
     const qreal dpr=QGuiApplication::primaryScreen()?QGuiApplication::primaryScreen()->devicePixelRatio():1.0;
@@ -179,5 +199,6 @@ QPointer<CursorFilter> activeFilter;
 QStringList cursorThemeNames(){QStringList names;for(const auto& p:palettes())names.append(QString::fromLatin1(p.id));return names;}
 bool hasCursorTheme(const QString& id){for(const auto& p:palettes())if(id==QLatin1String(p.id))return true;return false;}
 QCursor cursorForShape(const QString& id,Qt::CursorShape shape,int size){const Role role=roleFor(shape);if(role==Role::Native)return QCursor(shape);return render(paletteFor(id),role,std::clamp(size,16,64));}
+QCursor cursorForRole(const QString& id,const QString& roleId,int size){const Role role=roleForId(roleId);if(role==Role::Native)return QCursor(Qt::ArrowCursor);return render(paletteFor(id),role,std::clamp(size,16,64));}
 void applyCursorTheme(const QString& id,int size){if(!qApp)return;if(!activeFilter){activeFilter=new CursorFilter(qApp);qApp->installEventFilter(activeFilter);}activeFilter->apply(id,size);}
 }
