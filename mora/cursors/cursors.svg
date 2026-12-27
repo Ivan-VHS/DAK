@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <symbol id="arrow" viewBox="0 0 32 32"><g id="motion">
+    <path d="M5 3.5 26 22h-9l4.5 7-4 2.2-4.3-7.7-5.2 6Z" fill="#FFFDF5" stroke="#050505" stroke-width="2" stroke-linejoin="round"/>
+    <path d="m9 9 11.5 10H16l-4.2-1.1Z" fill="#FFD400" stroke="#050505" stroke-width=".8" stroke-linejoin="round"/>
+    <path id="accent" d="m13 23 3 5" fill="none" stroke="#FFD400" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="link" viewBox="0 0 32 32"><g id="motion">
+    <path d="M13 27V17.5c0-2.5 3.5-2.7 3.5-.1V9.5c0-2.6 3.5-2.6 3.5 0v7-9c0-2.5 3.5-2.5 3.5 0v9-6c0-2.5 3.5-2.5 3.5 0v9.8c0 5.4-3.2 8.7-8.7 8.7h-1.5c-3 0-5.2-1.7-6.7-4.6L7 19.5c-1.4-2.3 1.5-4.3 3.3-2.2Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="accent" d="M20 18v3m3.5-4v4" fill="none" stroke="#FFD400" stroke-width="2" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="text" viewBox="0 0 32 32"><g id="motion">
+    <path d="M7 6h18M16 6v20M7 26h18" fill="none" stroke="#050505" stroke-width="4" stroke-linecap="round"/>
+    <path d="M7 6h18M16 6v20M7 26h18" fill="none" stroke="#FFFDF5" stroke-width="2.1" stroke-linecap="round"/>
+    <path id="accent" d="M12 16h8" fill="none" stroke="#FFD400" stroke-width="2.4" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="wait" viewBox="0 0 32 32"><g id="motion">
+    <path d="M8 4h16M8 28h16M10 5c0 5 3 8 6 11-3 3-6 6-6 11m12-22c0 5-3 8-6 11 3 3 6 6 6 11" fill="#FFFDF5" stroke="#050505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 8c.5 2.5 2.5 4.5 4 6 1.5-1.5 3.5-3.5 4-6Z" fill="#FFD400" stroke="#050505" stroke-width=".8"/>
+    <path id="accent" d="M13 24h6l-3-4Z" fill="#FFD400" stroke="#050505" stroke-width=".8" stroke-linejoin="round"/>
+  </g></symbol>
+  <symbol id="progress" viewBox="0 0 32 32"><g id="motion">
+    <circle cx="16" cy="16" r="11.5" fill="#FFFDF5" stroke="#050505" stroke-width="2"/>
+    <circle cx="16" cy="16" r="7.5" fill="none" stroke="#050505" stroke-width="1.1" opacity=".45"/>
+    <path id="accent" d="M16 4.5A11.5 11.5 0 0 1 27.5 16" fill="none" stroke="#FFD400" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="16" cy="16" r="2.2" fill="#FFD400" stroke="#050505" stroke-width="1"/>
+  </g></symbol>
+  <symbol id="precision" viewBox="0 0 32 32"><g id="motion">
+    <path d="M16 2.5v8M16 21.5v8M2.5 16h8M21.5 16h8" fill="none" stroke="#050505" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M16 2.5v8M16 21.5v8M2.5 16h8M21.5 16h8" fill="none" stroke="#FFFDF5" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="16" cy="16" r="5.2" fill="#FFFDF5" stroke="#050505" stroke-width="1.6"/>
+    <circle id="accent" cx="16" cy="16" r="2" fill="#FFD400" stroke="#050505" stroke-width=".8"/>
+  </g></symbol>
+  <symbol id="move" viewBox="0 0 32 32"><g id="motion">
+    <path d="M16 3 11.5 8h3v5.5H9V11l-5 5 5 5v-2.5h5.5V24h-3l4.5 5 4.5-5h-3v-5.5H23V21l5-5-5-5v2.5h-5.5V8h3Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.7" stroke-linejoin="round"/>
+    <path id="accent" d="M16 8v16M8 16h16" fill="none" stroke="#FFD400" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="16" cy="16" r="2.5" fill="#FFD400" stroke="#050505" stroke-width="1"/>
+  </g></symbol>
+  <symbol id="openhand" viewBox="0 0 32 32"><g id="motion">
+    <path d="M9 27 6.5 21c-1-2.4 2-4 3.4-1.9l2.6 3.5V9c0-2.7 3.8-2.7 3.8 0v10-12c0-2.7 3.8-2.7 3.8 0v12-9c0-2.6 3.8-2.6 3.8 0v9-6c0-2.5 3.7-2.5 3.7 0v6.2c0 5.1-3.2 8.8-8.2 8.8h-4.1c-2.5 0-4.4-1.1-5.3-2Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.8" stroke-linejoin="round"/>
+    <path id="accent" d="M16.5 7.5v4.5m3.8-3v4m3.8 1v3" fill="none" stroke="#FFD400" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="closedhand" viewBox="0 0 32 32"><g id="motion">
+    <path d="M8 14V9c0-2.8 3.8-2.8 3.8 0v3-5c0-2.8 3.8-2.8 3.8 0v5-4c0-2.8 3.8-2.8 3.8 0v4-2c0-2.5 3.8-2.5 3.8 0v7c0 6.7-3.2 10.3-8.7 10.3h-1.2c-3.2 0-5.6-1.8-6.8-4.9l-2-5c-1-2.6 2-4.2 3.5-1.8Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.8" stroke-linejoin="round"/>
+    <path id="accent" d="M12 16h8m-7 3.2h7" fill="none" stroke="#FFD400" stroke-width="1.8" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="forbidden" viewBox="0 0 32 32"><g id="motion">
+    <circle cx="16" cy="16" r="12.2" fill="#FFFDF5" stroke="#050505" stroke-width="2"/>
+    <path id="accent" d="m7.3 24.7 17.4-17.4" stroke="#FFD400" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="m7.3 24.7 17.4-17.4" stroke="#050505" stroke-width="1.5" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="copy" viewBox="0 0 32 32"><g id="motion">
+    <path d="M10 5h14v17H10z" fill="#FFFDF5" stroke="#050505" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M6 10v17h14" fill="#FFFDF5" stroke="#050505" stroke-width="1.8" stroke-linejoin="round"/>
+    <path id="accent" d="M14 10h6m-6 4h6m-6 4h3" stroke="#FFD400" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="m25 22 1.2 2.8L29 26l-2.8 1.2L25 30l-1.2-2.8L21 26l2.8-1.2Z" fill="#FFD400" stroke="#050505" stroke-width=".8" stroke-linejoin="round"/>
+  </g></symbol>
+  <symbol id="help" viewBox="0 0 32 32"><g id="motion">
+    <path d="M5 3.5 25 21h-8l4 7-3.8 2-4.1-7.4-5 5.8Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="24.5" cy="8" r="6" fill="#FFD400" stroke="#050505" stroke-width="1.5"/>
+    <path id="accent" d="M22.8 6a1.8 1.8 0 1 1 3.2 1c-.9 1-1.8 1.2-1.8 2.3m0 2.1v.1" fill="none" stroke="#050505" stroke-width="1.5" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="ew-resize" viewBox="0 0 32 32"><g id="motion">
+    <path d="M3 16 10 9v4h12V9l7 7-7 7v-4H10v4Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.7" stroke-linejoin="round"/>
+    <path id="accent" d="M10 16h12" stroke="#FFD400" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M16 7v18" stroke="#050505" stroke-width="1.2" stroke-dasharray="1.5 2"/>
+  </g></symbol>
+  <symbol id="ns-resize" viewBox="0 0 32 32"><g id="motion">
+    <path d="m16 3 7 7h-4v12h4l-7 7-7-7h4V10H9Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.7" stroke-linejoin="round"/>
+    <path id="accent" d="M16 10v12" stroke="#FFD400" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M7 16h18" stroke="#050505" stroke-width="1.2" stroke-dasharray="1.5 2"/>
+  </g></symbol>
+  <symbol id="nwse-resize" viewBox="0 0 32 32"><g id="motion">
+    <path d="M4 4h10v3H9l16 16v-5h3v10H18v-3h5L7 9v5H4Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.7" stroke-linejoin="round"/>
+    <path id="accent" d="m9 9 14 14" stroke="#FFD400" stroke-width="2.2" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="nesw-resize" viewBox="0 0 32 32"><g id="motion">
+    <path d="M28 4H18v3h5L7 23v-5H4v10h10v-3H9L25 9v5h3Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.7" stroke-linejoin="round"/>
+    <path id="accent" d="M23 9 9 23" stroke="#FFD400" stroke-width="2.2" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="col-resize" viewBox="0 0 32 32"><g id="motion">
+    <path d="M16 4v24M12 4v24M20 4v24" stroke="#050505" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M16 4v24" stroke="#FFFDF5" stroke-width=".8"/>
+    <path d="m4 16 5-5v3h14v-3l5 5-5 5v-3H9v3Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.4" stroke-linejoin="round"/>
+    <path id="accent" d="M9 16h14" stroke="#FFD400" stroke-width="2" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="row-resize" viewBox="0 0 32 32"><g id="motion">
+    <path d="M4 16h24M4 12h24M4 20h24" stroke="#050505" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M4 16h24" stroke="#FFFDF5" stroke-width=".8"/>
+    <path d="m16 4 5 5h-3v14h3l-5 5-5-5h3V9h-3Z" fill="#FFFDF5" stroke="#050505" stroke-width="1.4" stroke-linejoin="round"/>
+    <path id="accent" d="M16 9v14" stroke="#FFD400" stroke-width="2" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="zoom-in" viewBox="0 0 32 32"><g id="motion">
+    <circle cx="13" cy="13" r="8.5" fill="#FFFDF5" stroke="#050505" stroke-width="2"/>
+    <path d="m19.5 19.5 8 8" stroke="#050505" stroke-width="4" stroke-linecap="round"/>
+    <path d="m19.5 19.5 8 8" stroke="#FFFDF5" stroke-width="2" stroke-linecap="round"/>
+    <path id="accent" d="M13 8.5v9m-4.5-4.5h9" stroke="#FFD400" stroke-width="2" stroke-linecap="round"/>
+  </g></symbol>
+  <symbol id="zoom-out" viewBox="0 0 32 32"><g id="motion">
+    <circle cx="13" cy="13" r="8.5" fill="#FFFDF5" stroke="#050505" stroke-width="2"/>
+    <path d="m19.5 19.5 8 8" stroke="#050505" stroke-width="4" stroke-linecap="round"/>
+    <path d="m19.5 19.5 8 8" stroke="#FFFDF5" stroke-width="2" stroke-linecap="round"/>
+    <path id="accent" d="M8.5 13h9" stroke="#FFD400" stroke-width="2" stroke-linecap="round"/>
+  </g></symbol>
+</svg>
