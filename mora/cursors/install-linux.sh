@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mode=install
+mode=apply
 for arg in "$@"; do
-  case "$arg" in --apply) mode=apply;; --uninstall) mode=uninstall;; *) echo "Usage: $0 [--apply|--uninstall]" >&2; exit 2;; esac
+  case "$arg" in --apply) mode=apply;; --no-apply) mode=install;; --uninstall) mode=uninstall;; *) echo "Usage: $0 [--apply|--uninstall]" >&2; exit 2;; esac
 done
 root="$(cd -- "$(dirname -- "$0")" && pwd)"
 data_home="$HOME/.local/share"
