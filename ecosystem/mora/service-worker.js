@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v12-settings-center";
+const CACHE = "mora-shell-v13-folder-mouse-settings";
 const ASSETS = [
   "./",
   "./index.html",
