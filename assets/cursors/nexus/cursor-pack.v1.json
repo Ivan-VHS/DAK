@@ -1,0 +1,258 @@
+{
+  "schema": "dak.cursor-pack.v1",
+  "version": 1,
+  "id": "nexus",
+  "name": "DAK Nexus Cursor Pack",
+  "design": {
+    "baseGrid": "32x32",
+    "sizePx": {
+      "minimum": 16,
+      "maximum": 64,
+      "default": 24
+    },
+    "visualLanguage": "black outline, white body, bright accent, precise hotspot",
+    "reducedMotion": "busy/progress are static"
+  },
+  "roles": [
+    {
+      "id": "arrow",
+      "file": "svg/arrow.svg",
+      "hotspot": [
+        5,
+        4
+      ],
+      "qt": "ArrowCursor"
+    },
+    {
+      "id": "text",
+      "file": "svg/text.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "IBeamCursor"
+    },
+    {
+      "id": "busy",
+      "file": "svg/busy.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "WaitCursor / BusyCursor"
+    },
+    {
+      "id": "link",
+      "file": "svg/link.svg",
+      "hotspot": [
+        16,
+        8
+      ],
+      "qt": "PointingHandCursor"
+    },
+    {
+      "id": "resize-diagonal",
+      "file": "svg/resize-diagonal.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "SizeBDiagCursor / SizeFDiagCursor"
+    },
+    {
+      "id": "precision",
+      "file": "svg/precision.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "CrossCursor"
+    },
+    {
+      "id": "forbidden",
+      "file": "svg/forbidden.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "ForbiddenCursor"
+    },
+    {
+      "id": "move",
+      "file": "svg/move.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "SizeAllCursor"
+    },
+    {
+      "id": "grab",
+      "file": "svg/grab.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "OpenHandCursor"
+    },
+    {
+      "id": "grabbing",
+      "file": "svg/grabbing.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "ClosedHandCursor"
+    },
+    {
+      "id": "help",
+      "file": "svg/help.svg",
+      "hotspot": [
+        5,
+        4
+      ],
+      "qt": "WhatsThisCursor"
+    },
+    {
+      "id": "resize-horizontal",
+      "file": "svg/resize-horizontal.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "SizeHorCursor / SplitHCursor"
+    },
+    {
+      "id": "resize-vertical",
+      "file": "svg/resize-vertical.svg",
+      "hotspot": [
+        24,
+        24
+      ],
+      "qt": "SizeVerCursor / SplitVCursor"
+    },
+    {
+      "id": "progress",
+      "file": "svg/progress.svg",
+      "hotspot": [
+        5,
+        4
+      ],
+      "qt": "Mora progress role"
+    }
+  ],
+  "themes": [
+    {
+      "id": "nexus",
+      "name": "Nexus",
+      "accent": "#FFE600",
+      "fill": "#FFFFFF",
+      "outline": "#111111"
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "accent": "#E9EDF2",
+      "fill": "#FFFFFF",
+      "outline": "#101114"
+    },
+    {
+      "id": "vhs",
+      "name": "VHS",
+      "accent": "#FFBD28",
+      "fill": "#F7F0DA",
+      "outline": "#17120B"
+    },
+    {
+      "id": "dipset",
+      "name": "Dipset",
+      "accent": "#FFC928",
+      "fill": "#FFFFFF",
+      "outline": "#120D08"
+    },
+    {
+      "id": "matrix",
+      "name": "Matrix",
+      "accent": "#61F36B",
+      "fill": "#E8FFE8",
+      "outline": "#071408"
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "accent": "#FF48D2",
+      "fill": "#FFF0FF",
+      "outline": "#18061A"
+    },
+    {
+      "id": "philly",
+      "name": "Philly",
+      "accent": "#B5F2FF",
+      "fill": "#FFFFFF",
+      "outline": "#0D1720"
+    },
+    {
+      "id": "soviet",
+      "name": "Soviet",
+      "accent": "#EA3434",
+      "fill": "#FFE3A0",
+      "outline": "#1B0808"
+    },
+    {
+      "id": "elbrus",
+      "name": "Elbrus",
+      "accent": "#4EC5FF",
+      "fill": "#E8F8FF",
+      "outline": "#081521"
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "accent": "#E7E7E7",
+      "fill": "#FFFFFF",
+      "outline": "#111111"
+    },
+    {
+      "id": "cinema",
+      "name": "Cinema",
+      "accent": "#FFCB6B",
+      "fill": "#FFF9E8",
+      "outline": "#21170A"
+    },
+    {
+      "id": "kung-fu",
+      "name": "Kung-Fu",
+      "accent": "#FF8A27",
+      "fill": "#FFF0D8",
+      "outline": "#1C0B05"
+    },
+    {
+      "id": "grime",
+      "name": "Grime",
+      "accent": "#C86BFF",
+      "fill": "#FFF0FF",
+      "outline": "#180B22"
+    },
+    {
+      "id": "drill",
+      "name": "Drill",
+      "accent": "#FF3D4D",
+      "fill": "#FFF2F3",
+      "outline": "#18080A"
+    },
+    {
+      "id": "ukraine",
+      "name": "Ukraine",
+      "accent": "#FFD83D",
+      "fill": "#EAF4FF",
+      "outline": "#0A1630"
+    },
+    {
+      "id": "dak-gold",
+      "name": "DAK Gold",
+      "accent": "#F5C400",
+      "fill": "#FCFCFC",
+      "outline": "#111111"
+    }
+  ]
+}\n
