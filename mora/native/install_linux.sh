@@ -97,7 +97,7 @@ fi
 printf 'DAK Mora installed to %s\n' "$install_root"
 printf 'Launch from the application menu or run: %s\n' "$bin_dir/dak-mora"
 if [[ "$apply_cursors" -eq 1 ]]; then
-    printf 'DAK Signal is active for the current desktop user and native applications.\n'
+    printf 'DAK Signal setup completed; unsupported Linux desktops may require manual theme selection.\n'
 else
     printf 'Cursor files are installed; host cursor settings were left unchanged.\n'
 fi
