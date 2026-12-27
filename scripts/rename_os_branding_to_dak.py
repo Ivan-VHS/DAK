@@ -45,6 +45,7 @@ PRESERVED_COMPATIBILITY_PREFIXES = (
     "include/duckos/",
     "include/duck/",
     "kernel/include/duckos/",
+    "native/abi/include/duckos/",
     "federation/",
     "schemas/",
 )
