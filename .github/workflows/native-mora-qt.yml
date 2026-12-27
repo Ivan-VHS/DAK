@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - "mora/native/**"
+      - "mora/cursors/**"
+      - "mora/styles.css"
+      - "mora/app.js"
       - "mora/shell_contract.rpr"
       - "mora/experience_shell.rpr"
       - "mora/apps.json"
@@ -49,11 +52,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Cairo runtime for Windows
+        if: runner.os == 'Windows'
+        uses: yjpictures/GTK-Windows@v1
+
+      - name: Install DAK Signal cursor build dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r mora/cursors/requirements-build.txt
+
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libgl1 libxkbcommon-x11-0 libxcb-cursor0
+          sudo apt-get install -y cmake ninja-build g++ libgl1 libxkbcommon-x11-0 libxcb-cursor0 libcairo2 libffi-dev
 
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4
