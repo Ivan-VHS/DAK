@@ -17,7 +17,10 @@ if [[ "$mode" == uninstall ]]; then
     case "$DAK_BACKEND" in
       gnome) gsettings set org.gnome.desktop.interface cursor-theme "$DAK_OLD_THEME" || true;;
       xfce) xfconf-query -c xsettings -p /Gtk/CursorThemeName --create --type string --set "$DAK_OLD_THEME" || true;;
-      kde) kwriteconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme "$DAK_OLD_THEME" || true;;
+      kde)
+        kwriteconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme "$DAK_OLD_THEME" || true
+        if command -v qdbus6 >/dev/null 2>&1; then qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true; fi
+        ;;
     esac
     rm -f "$backup"
   fi
@@ -29,6 +32,8 @@ mkdir -p "$(dirname "$target")"; rm -rf "$target"; cp -a "$source_dir" "$target"
 if [[ "$mode" == install ]]; then echo "Installed DAK Signal for this user. Run --apply to activate."; exit 0; fi
 mkdir -p "$(dirname "$backup")"
 if [[ -e "$backup" ]]; then
+  # shellcheck disable=SC1090
+  source "$backup"
   active_theme=""
   case "$DAK_BACKEND" in
     gnome) active_theme="$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'\"" || true)";;
