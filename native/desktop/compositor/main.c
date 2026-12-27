@@ -175,6 +175,10 @@ static void reload_cursor_settings(struct duckos_server *server)
 
     dak_cursor_provider_defaults(&next);
     status = dak_cursor_provider_read(server->cursor_config_path, &next);
+    if (status == DAK_CURSOR_PROVIDER_IO_ERROR &&
+        strcmp(server->cursor_config_path, "/etc/dak/cursor.conf") != 0) {
+        status = dak_cursor_provider_read("/etc/dak/cursor.conf", &next);
+    }
     if (status == DAK_CURSOR_PROVIDER_IO_ERROR) {
         dak_cursor_provider_defaults(&next);
     } else if (status != DAK_CURSOR_PROVIDER_OK) {

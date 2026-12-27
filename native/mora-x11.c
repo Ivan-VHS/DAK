@@ -192,6 +192,10 @@ static void apply_cursor_theme(void) {
 
     dak_cursor_provider_defaults(&selected);
     status = dak_cursor_provider_read(cursor_config_file, &selected);
+    if (status == DAK_CURSOR_PROVIDER_IO_ERROR &&
+        strcmp(cursor_config_file, "/etc/dak/cursor.conf") != 0) {
+        status = dak_cursor_provider_read("/etc/dak/cursor.conf", &selected);
+    }
     if (status != DAK_CURSOR_PROVIDER_OK && status != DAK_CURSOR_PROVIDER_IO_ERROR) {
         fprintf(stderr, "DAK cursor provider: ignoring invalid config (%s)\n",
                 dak_cursor_provider_status_name(status));
