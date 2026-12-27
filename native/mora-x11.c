@@ -414,7 +414,7 @@ static void unmanage(Window window, bool destroyed) {
                 XUndefineCursor(display, client->frame);
                 XDestroyWindow(display, client->frame);
             }
-            if (client->window) XUndefineCursor(display, client->window);
+            if (!destroyed && client->window) XUndefineCursor(display, client->window);
             if (focused == client) {
                 focused = NULL;
                 XDeleteProperty(display, root, net_active_window);

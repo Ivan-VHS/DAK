@@ -41,8 +41,8 @@
 #include <algorithm>
 #include <utility>
 
-#if defined(Q_OS_UNIX)
-#include <csignal>
+#if defined(Q_OS_LINUX)
+#include <signal.h>
 #include <limits>
 #include <sys/types.h>
 #include <unistd.h>
@@ -132,7 +132,7 @@ bool writeCursorPreferenceFile(const QString &path, const QByteArray &contents)
 
 void signalCursorCompositors()
 {
-#if defined(Q_OS_UNIX)
+#if defined(Q_OS_LINUX)
     const QString runtimeDirectory = qEnvironmentVariable("XDG_RUNTIME_DIR");
     if (runtimeDirectory.isEmpty()) return;
 
@@ -176,11 +176,14 @@ void publishCursorSettings(const QVariant &themeValue, const QVariant &sizeValue
         QDir(homeDirectory).filePath(QStringLiteral(".config/dak"));
     if (!QDir().mkpath(configDirectory) || !QDir().mkpath(serviceDirectory)) return;
 
+    const QByteArray homeIcons =
+        QDir(homeDirectory).filePath(QStringLiteral(".icons")).toUtf8();
+    const QByteArray cursorPath = homeIcons + ":/usr/share/icons:/usr/share/pixmaps";
     const QByteArray settingsContents =
         QStringLiteral("theme=%1\nsize=%2\n").arg(themeId).arg(size).toUtf8();
     const QByteArray environmentContents =
-        QStringLiteral("XCURSOR_THEME=%1\nXCURSOR_SIZE=%2\n")
-            .arg(themeDirectory).arg(size).toUtf8();
+        QStringLiteral("XCURSOR_THEME=%1\nXCURSOR_SIZE=%2\nXCURSOR_PATH=%3\n")
+            .arg(themeDirectory).arg(size).arg(QString::fromUtf8(cursorPath)).toUtf8();
 
     const bool configSaved = writeCursorPreferenceFile(
         QDir(configDirectory).filePath(QStringLiteral("cursor.conf")), settingsContents);
@@ -190,14 +193,11 @@ void publishCursorSettings(const QVariant &themeValue, const QVariant &sizeValue
 
     const QByteArray themeBytes = themeDirectory.toUtf8();
     const QByteArray sizeBytes = QByteArray::number(size);
-    const QByteArray homeIcons =
-        QDir(homeDirectory).filePath(QStringLiteral(".icons")).toUtf8();
-    const QByteArray cursorPath = homeIcons + ":/usr/share/icons:/usr/share/pixmaps";
     (void)qputenv("XCURSOR_THEME", themeBytes);
     (void)qputenv("XCURSOR_SIZE", sizeBytes);
     (void)qputenv("XCURSOR_PATH", cursorPath);
 
-#if defined(Q_OS_UNIX)
+#if defined(Q_OS_LINUX)
     (void)QProcess::startDetached(QStringLiteral("systemctl"),
         { QStringLiteral("--user"), QStringLiteral("set-environment"),
           QStringLiteral("XCURSOR_THEME=") + themeDirectory,
