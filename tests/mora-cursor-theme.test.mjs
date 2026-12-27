@@ -39,6 +39,8 @@ test("theme builder validates aliases and offers a dependency-free source check"
   ]);
   assert.match(builder, /def check_sources/);
   assert.match(builder, /ANIMATION_TRANSFORMS/);
+  assert.match(builder, /component_pattern\.fullmatch/);
+  assert.match(builder, /refusing to write through a symlinked cursor directory/);
   assert.match(builder, /xcursorgen/);
   assert.match(builder, /python3-cairosvg/);
   assert.match(docs, /XCURSOR_THEME=DAK-Alive/);

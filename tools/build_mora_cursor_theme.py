@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -49,15 +50,25 @@ def load_sources(source: Path) -> tuple[dict[str, Any], ET.Element, dict[str, ET
     if not isinstance(rows, list) or len(rows) != 20:
         raise ValueError("DAK Alive must define exactly 20 cursors")
 
+    theme = manifest.get("theme")
+    if not isinstance(theme, dict) or theme.get("size") != 32 or theme.get("frames") != 4:
+        raise ValueError("DAK Alive requires a 32 px theme with four frames")
+
+    component_pattern = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}\\Z")
     ids: set[str] = set()
     files: set[str] = set()
-    aliases: set[str] = set()
     for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("each cursor manifest entry must be an object")
         cursor_id, filename = row.get("id"), row.get("file")
         if not all(isinstance(value, str) and value.strip() for value in (
             cursor_id, filename, row.get("name"), row.get("description")
         )):
             raise ValueError("each cursor needs an id, filename, Russian name and description")
+        if not component_pattern.fullmatch(cursor_id) or not component_pattern.fullmatch(filename):
+            raise ValueError(f"unsafe cursor id or filename: {cursor_id!r}, {filename!r}")
+        if not re.search(r"[А-Яа-яЁё]", row["name"]) or not re.search(r"[А-Яа-яЁё]", row["description"]):
+            raise ValueError(f"cursor {cursor_id} must have Russian name and description")
         if cursor_id in ids or filename in files:
             raise ValueError(f"duplicate cursor id or filename: {cursor_id}")
         ids.add(cursor_id)
@@ -73,12 +84,14 @@ def load_sources(source: Path) -> tuple[dict[str, Any], ET.Element, dict[str, ET
             raise ValueError(f"unknown animation profile for {cursor_id}: {motion}")
         if isinstance(duration, bool) or not isinstance(duration, int) or not 50 <= duration <= 1000:
             raise ValueError(f"invalid frame delay for {cursor_id}")
-        row_aliases = row.get("aliases", [])
-        if not isinstance(row_aliases, list):
-            raise ValueError(f"aliases must be a list for {cursor_id}")
-        for alias in row_aliases:
-            if not isinstance(alias, str) or not alias or "/" in alias or alias in aliases or alias in files:
-                raise ValueError(f"invalid or duplicate Xcursor alias: {alias}")
+
+    aliases: set[str] = set()
+    for row in rows:
+        for alias in row.get("aliases", []):
+            if not isinstance(alias, str) or not component_pattern.fullmatch(alias):
+                raise ValueError(f"unsafe Xcursor alias: {alias!r}")
+            if alias in aliases or alias in files:
+                raise ValueError(f"duplicate or conflicting Xcursor alias: {alias}")
             aliases.add(alias)
 
     sprite = ET.parse(source / "cursors.svg").getroot()
@@ -128,10 +141,15 @@ def build_theme(source: Path, output: Path) -> None:
     if not generator:
         raise RuntimeError("xcursorgen is missing; install the xcursorgen package")
 
-    output = output.resolve()
+    output = output.expanduser()
     if output.is_symlink():
         raise RuntimeError("refusing to replace a symlink as the cursor theme destination")
+    output = output.resolve()
+    if output.exists() and not output.is_dir():
+        raise RuntimeError("cursor theme destination is not a directory")
     cursor_dir = output / "cursors"
+    if cursor_dir.is_symlink():
+        raise RuntimeError("refusing to write through a symlinked cursor directory")
     cursor_dir.mkdir(parents=True, exist_ok=True)
     frame_count = int(manifest["theme"].get("frames", 4))
     if frame_count != 4:
@@ -152,6 +170,10 @@ def build_theme(source: Path, output: Path) -> None:
             config = temp / f"{row['id']}.conf"
             config.write_text("\n".join(config_lines) + "\n", encoding="utf-8")
             destination = cursor_dir / row["file"]
+            if destination.is_symlink():
+                raise RuntimeError(f"refusing to overwrite symlinked cursor file: {destination.name}")
+            if destination.exists() and not destination.is_file():
+                raise RuntimeError(f"cursor output is not a regular file: {destination.name}")
             result = subprocess.run(
                 [generator, str(config), str(destination)],
                 check=False, capture_output=True, text=True, timeout=20
