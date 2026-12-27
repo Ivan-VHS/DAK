@@ -17,6 +17,10 @@ cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX
 cmake --build "$BUILD" --parallel 2
 cmake --install "$BUILD"
 
+# Build and install the actual X11 compositor used by the packaged Mora session.
+make -C "$SOURCE/native" CC=gcc x11-compositor
+install -D -m 0755 "$SOURCE/build/native/duckos-mora-x11" /usr/bin/duckos-mora-x11
+
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
 
 PYTYLIKI_SOURCE=/usr/share/duckos/Pytyliki
