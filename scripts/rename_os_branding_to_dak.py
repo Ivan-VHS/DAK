@@ -143,7 +143,11 @@ def main() -> int:
             leftovers.append(new)
     for old, new in renamed.items():
         if old not in GENERIC_REAPER_PATHS and old not in {SCRIPT_PATH, WORKFLOW_PATH} and not is_compatibility_path(old):
-            if re.search(r"(?i)duck(?:os|boot|id|story|pkg)|duck-sandbox", new):
+            has_preserved_token = any(
+                token.casefold() in new.casefold()
+                for token in PRESERVED_COMPATIBILITY_TOKENS
+            )
+            if not has_preserved_token and re.search(r"(?i)duck(?:os|boot|id|story|pkg)|duck-sandbox", new):
                 leftovers.append(f"path:{new}")
 
     if leftovers:
