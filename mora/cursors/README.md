@@ -31,7 +31,7 @@ Outputs: SVG masters, multi-size Windows CUR files, two animated ANI states, Lin
 
 Mora imports `web/cursors.css` into its global desktop stylesheet. Every built-in app panel inherits the same default pointer and receives semantic cursor roles for links, buttons, text inputs, disabled controls, title-bar dragging, resize handles, help and busy states. Native Qt and other desktop applications inherit the host OS cursor scheme; the integration deliberately does not set a permanent QApplication override cursor.
 
-The Mora installers activate DAK Signal for the current user by default, so the pointer theme is shared by native applications across the desktop session. Use `-NoCursorApply` on the Windows Mora installer or `--no-cursor-apply` on Linux to install Mora without changing the host pointer scheme.
+The Mora installers activate DAK Signal for the current user by default, so supported host desktop sessions share it with native applications. Linux applies it automatically on GNOME, XFCE and KDE; other desktop environments may require selecting DAK-Signal manually. Use `-NoCursorApply` on the Windows Mora installer or `--no-cursor-apply` on Linux to install Mora without changing the host pointer scheme.
 
 Linux:
     bash install-linux.sh
