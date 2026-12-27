@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Apply,[switch]$Uninstall)
+param([switch]$Apply,[switch]$NoApply,[switch]$Uninstall)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $MyInvocation.MyCommand.Path
 $assets=Join-Path $root 'dist\windows'
@@ -25,7 +25,7 @@ if(-not(Test-Path -LiteralPath $assets -PathType Container)){throw 'Build cursor
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -Path (Join-Path $assets '*') -Destination $target -Recurse -Force
 Write-Host "Cursor assets copied to $target"
-if(-not $Apply){Write-Host 'No host settings changed. Re-run with -Apply to activate.'; exit 0}
+if($NoApply){Write-Host 'Cursor files copied. The host cursor scheme was left unchanged.'; exit 0}
 if(Test-Path -LiteralPath $backup){throw "Backup exists at $backup. Run -Uninstall before applying again."}
 $roles=[ordered]@{
  Arrow='default.cur'; Help='help.cur'; AppStarting='working.ani'; Wait='busy.ani'; Crosshair='precision.cur'
