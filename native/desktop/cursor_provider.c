@@ -24,7 +24,7 @@ static const cursor_theme_entry themes[DAK_CURSOR_THEME_COUNT] = {
     {"grime", "DAK-Grime"},
     {"drill", "DAK-Drill"},
     {"ukraine", "DAK-Ukraine"},
-    {"dak-gold", "DAK-DAK Gold"}
+    {"dak-gold", "DAK-Gold"}
 };
 
 static const char *const role_ids[DAK_CURSOR_ROLE_COUNT] = {
@@ -194,10 +194,10 @@ dak_cursor_provider_status dak_cursor_provider_write(const char *path,
     if (status != DAK_CURSOR_PROVIDER_OK) return status;
     file = fopen(path, "w");
     if (file == NULL) return DAK_CURSOR_PROVIDER_IO_ERROR;
-    if (fprintf(file, "theme=%s\nsize=%u\n", settings->theme_id,
-                (unsigned int)settings->size_px) < 0 || fclose(file) != 0) {
-        return DAK_CURSOR_PROVIDER_IO_ERROR;
-    }
+    const int written = fprintf(file, "theme=%s\nsize=%u\n", settings->theme_id,
+                                (unsigned int)settings->size_px);
+    const int close_status = fclose(file);
+    if (written < 0 || close_status != 0) return DAK_CURSOR_PROVIDER_IO_ERROR;
     return DAK_CURSOR_PROVIDER_OK;
 }
 

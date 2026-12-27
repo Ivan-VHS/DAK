@@ -18,6 +18,7 @@ static void test_theme_catalog_and_sizes(void)
     }
     assert(dak_cursor_provider_theme_id(DAK_CURSOR_THEME_COUNT) == NULL);
     assert(dak_cursor_provider_theme_directory("nexus/../evil") == NULL);
+    assert(strcmp(dak_cursor_provider_theme_directory("dak-gold"), "DAK-Gold") == 0);
     settings.size_px = 15U;
     assert(dak_cursor_provider_validate(&settings) == DAK_CURSOR_PROVIDER_INVALID_SIZE);
     settings.size_px = 65U;
